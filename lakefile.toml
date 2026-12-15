@@ -81,6 +81,7 @@ globs = [
   "ExperimentLib.Papers.Pollmann.+",
   "ExperimentLib.Papers.SpilloverHeterogeneity.+",
   "ExperimentLib.Papers.SussmanAiroldi.+",
+  "ExperimentLib.Papers.SuDuan.+",
   "ExperimentLib.Papers.SuYan.+",
   "ExperimentLib.Papers.UganderKarrerBackstromKleinberg.+",
   "ExperimentLib.Papers.UganderYin.+",
