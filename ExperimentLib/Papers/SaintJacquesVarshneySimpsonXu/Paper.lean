@@ -38,6 +38,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/saint-jacques-varshney-simpson-xu-proof-check.md"
   folders := ["ExperimentLib/Papers/SaintJacquesVarshneySimpsonXu"]
   source := .latex
+  review := .rederivation
 
 /-! ### §2: the one-out assumption, the effects, and Algorithm 1 -/
 
@@ -78,13 +79,14 @@ alias algorithm_1_assign := EgoClustering.assign
 @[paper_result "Algorithm 1" (verdict := asStated)]
 alias algorithm_1_egoOutcome := EgoClustering.egoOutcome_eq
 
-/-- The ego-level two-sample comparison is the classical difference in means for
-`Y_i(1, 1)` and `Y_i(1, 0)`. -/
-@[paper_result "§2 two-sample t-test between egos" (verdict := asStated)]
+/-- Under the added hypothesis of zero loss for every ego, the ego-level two-sample comparison
+is the classical difference in means for `Y_i(1, 1)` and `Y_i(1, 0)`. -/
+@[paper_result "§2 two-sample t-test between egos" (verdict := conditional)]
 alias two_sample_egoDiffInMeans_eq := EgoClustering.egoDiffInMeans_eq
-/-- Under complete randomization of the clusters, the comparison is unbiased for the average
-pure network effect over the egos. -/
-@[paper_result "§2 two-sample t-test between egos" (verdict := asStated)]
+/-- Under zero loss for every ego and complete randomization of the clusters (hypotheses the
+paper does not state; it states no unbiasedness result), the comparison is unbiased for the
+average pure network effect over the egos. -/
+@[paper_result "§2 two-sample t-test between egos" (verdict := conditional)]
 alias two_sample_unbiased := EgoClustering.E_egoDiffInMeans
 
 /-! ### §3.1 and Algorithm 2: the loss rate -/
