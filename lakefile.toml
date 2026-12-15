@@ -126,6 +126,7 @@ globs = [
   "ExperimentLib.ForMathlib.+",
   "ExperimentLib.Economics.+",
   "ExperimentLib.Papers.LiuMaoKang.+",
+  "ExperimentLib.Papers.LiuHuZhang.+",
   "ExperimentLib.Papers.BrightDelarueLobel.+",
   "ExperimentLib.Papers.LiaoKroer.+",
   "ExperimentLib.Papers.ShekharHoward.+",
