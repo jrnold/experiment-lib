@@ -115,6 +115,19 @@ def test_figure4():
     assert ego_loss_rate(e, z, def_c, 0) == F(3, 8)
 
 
+def test_figure4_random_ties():
+    # Step 3 breaks the ties of D, E, F uniformly at random: ego A's expected rate (15) is 3/16.
+    e, z = fig4()
+    rates = []
+    for bits in itertools.product([False, True], repeat=3):
+        x = [True] * 8
+        for k, b in enumerate(bits):
+            x[3 + k] = b
+        assert is_majority(e, z, x)
+        rates.append(ego_loss_rate(e, z, x, 0))
+    assert mean(rates) == F(3, 16)
+
+
 # ---------------------------------------------------------------- Eqs. (8), (9)
 
 

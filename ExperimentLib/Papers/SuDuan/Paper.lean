@@ -26,6 +26,7 @@ open ExperimentLib.ResultsIndex
   venue := some "KDD '24"
   license := "arXiv-1.0"
   source := .latex
+  review := .rederivation
   formalPapers := .ineligible
   linear := []
   note := "docs/notes/su-duan-proof-check.md"
@@ -58,8 +59,9 @@ alias eq_6 := connectedLossRate
 /-- Figure 4 under the text's definition: ego A's loss rate is the printed `3/8`. -/
 @[paper_result "Equation (6)" (verdict := asStated) (severity := minor)]
 alias eq_6_figure4 := figure4_connectedLossRate
-/-- Figure 4 under Equation (15): with the ties of D, E and F broken toward treatment ego A's
-loss rate is `0`, not `3/8`. -/
+/-- Figure 4 under Equation (15): ego A's loss rate is `0` when the ties of D, E and F go to
+treatment and `3/8` when they go to control (expected `3/16` under random tie-breaks), so the
+printed `3/8` matches (15) for only one tie-break. -/
 @[paper_result "Equation (6)" (verdict := asStated) (severity := minor)]
 alias eq_6_figure4_eq15 := figure4_egoLossRate
 
@@ -85,16 +87,18 @@ alias figure_3 := figure3_assignment
 
 /-! ### The leftover-traffic correction -/
 
-/-- Equation (8) is unbiased for the population mean, reading the reserve as part of the
-ego-cluster traffic and disjoint from the leftover (Figure 6); the text's "`n_1` now also
-includes the reserved part" contradicts this (minor). -/
-@[paper_result "Equation (8)" (verdict := asStated) (severity := minor)]
+/-- Equation (8) is unbiased for the population mean if the reserve is a uniformly random sample
+of the ego-cluster traffic, which the paper does not say, and is disjoint from the leftover
+(Figure 6); the text's "`n_1` now also includes the reserved part" contradicts the latter. -/
+@[paper_result "Equation (8)" (verdict := conditional) (severity := minor)]
 alias eq_8 := integral_postStratMean_popShare
-/-- Equation (8) is unbiased for `w ȳ_E + (1 − w) ȳ_L` for any weight `w`. -/
-@[paper_result "Equation (8)" (verdict := asStated) (severity := minor)]
+/-- Equation (8) is unbiased for `w ȳ_E + (1 − w) ȳ_L` for any weight `w`, given uniformly random
+reserve and leftover samples. -/
+@[paper_result "Equation (8)" (verdict := conditional) (severity := minor)]
 alias eq_8_general := integral_postStratMean
-/-- Equation (9), the control-arm copy of Equation (8): unbiased under the same reading. -/
-@[paper_result "Equation (9)" (verdict := asStated) (severity := minor)]
+/-- Equation (9), the control-arm copy of Equation (8): unbiased under the same reading and the
+same added hypothesis of a uniformly random reserve. -/
+@[paper_result "Equation (9)" (verdict := conditional) (severity := minor)]
 alias eq_9 := integral_postStratMean_popShare
 
 /-- Equation (11): `Var(w X_R + (1 − w) X_L) = w² Var X_R + (1 − w)² Var X_L` for independent

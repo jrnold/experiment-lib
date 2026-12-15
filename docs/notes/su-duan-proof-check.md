@@ -22,9 +22,12 @@ The paper is an applied description of LinkedIn's second ego-cluster tool. Its m
 content is the alter-assignment rule (Equation (14)), the loss-rate diagnostics (Equations (6),
 (15) and (16)), the optimality claim for the rule (Lemma A.1), and a post-stratified correction
 for viewer-side experiments run on the traffic the ego clusters leave behind (Equations (8) to
-(13)). The rule and its worked example are right, the post-stratified means are unbiased under the
-setup the paper's Figure 6 draws, and the variance of each arm's post-stratified mean (Equations
-(11) and (12)) is right when `Var(·)` is read as the variance of a stratum mean.
+(13)). The rule and its worked example are right. The post-stratified means are unbiased under the
+setup the paper's Figure 6 draws, provided the reserve is a random sample of the ego-cluster
+traffic, which the paper does not say (so Equations (8) and (9) are `conditional`). The variance of
+each arm's post-stratified mean (Equations (11) and (12)) is right when `Var(·)` is read as the
+variance of a stratum mean and the two stratum means are independent, the standard
+independent-arms presupposition of a formula with no covariance term.
 
 Findings, most severe first:
 
@@ -55,15 +58,20 @@ Findings, most severe first:
    Equation (15) counts it when the alter itself is assigned the other variant. The first does not
    depend on the alter assignment at all, so under it Lemma A.1 would say nothing. In Figure 4
    alters D, E and F each tie (one impression to each side), and breaking all three ties toward
-   treatment gives ego A loss rate 0 under (15) against the printed 3/8. Verified in Lean
-   (`figure4_connectedLossRate`, `figure4_egoLossRate`) and the mirror test.
+   treatment gives ego A loss rate 0 under (15) against the printed 3/8; only the tie-break
+   toward control gives 3/8, and with the paper's uniformly random tie-breaks ego A's expected
+   rate under (15) is 3/16. Verified in Lean (`figure4_connectedLossRate`, `figure4_egoLossRate`)
+   and the mirror test.
 4. **The leftover count `n_1` is described two ways (minor).** The text says `n_1` "now also
    includes the reserved part `n_R`", but Figure 6 draws the reserve inside the ego-cluster block,
    disjoint from `P¹`, and only that reading makes Equations (8) and (9) unbiased. Under the
    literal reading (leftover mean over `P¹ ∪ P^R`, `n_1 = |P¹| + n_R`) the estimate is biased:
    with every ego-cluster outcome 1 and every leftover outcome 0, `n_E = 2`, `|P¹| = 2` and
    `n_R = 1`, its mean is `3/5` against a population mean of `1/2`. Verified by hand and in the
-   mirror test; the Lean formalizes the figure's reading (`integral_postStratMean`).
+   mirror test; the Lean formalizes the figure's reading (`integral_postStratMean`). The Lean
+   also assumes the reserve is a uniformly random sample of `P²`. The paper only says it "sets
+   aside a reserved population" and backs unbiasedness with a back test, and with a reserve chosen
+   by engagement the estimator is biased, so the verdict for (8) and (9) is `conditional`.
 5. **Typos (nit).** Equation (15)'s denominator sums `e_{j,i}` over egos `i ∈ c` and `i ∈ t`
    with `j` free; the next sentence ("the total edge value of the ego") and Figure 4 show it is
    `∑_j e_{j,i}`. Equation (14) uses a strict inequality and so leaves ties undefined; the text
@@ -344,6 +352,11 @@ paper gives for p-values, and the bias-corrected MDEs in Table 4 rest on it; a r
 gets anticonservative tests. Mirror test: `test_eq13_*` enumerates i.i.d. two-point outcomes
 exactly.
 
+Equation (13) also omits a covariance term between `Mean_T` and `Mean_C`. That is the standard
+first-order delta-method formula for independent arms, which disjoint randomized arms satisfy
+under the i.i.d. reading, so it is a presupposition, not a further finding; the Lean's `varRatio`
+makes the same assumption.
+
 A design-based reading (finite strata, sampling without replacement) adds finite-population
 corrections `(1 − n_R/n_E)`, which only lower the true variance by those factors; with the
 reserve and samples small relative to the strata the comparison is unchanged. The Lean takes the
@@ -386,7 +399,10 @@ it the algorithm cannot change the loss rate and Lemma A.1 would be empty. In Fi
 E and F has one impression to ego A (treatment) and one to ego C (control), a tie under (14).
 Breaking the three ties toward treatment is a valid outcome of the algorithm, and gives ego A a
 loss rate of 0 under (15), against 3/8 under the text's definition (`figure4_connectedLossRate`,
-`figure4_egoLossRate`). The two agree on ego A only when all three ties go to control. Severity
+`figure4_egoLossRate`). The two agree on ego A only when all three ties go to control. With the
+uniformly random tie-breaks of step 3, each of D, E and F goes to control with probability 1/2,
+so ego A's expected rate under (15) is `3 · (1/2) · (1/8) = 3/16` (mirror test
+`test_figure4_random_ties`): the printed 3/8 is the text's measure, not (15)'s. Severity
 minor: the appendix fixes the measure used in the lemma, but the numbers in Figure 4 and the
 prose definition describe a different one.
 
@@ -402,6 +418,14 @@ and the weights count the reserve twice. With all `P²` outcomes 1, all `P¹` ou
 population mean `1/2` (mirror test `test_literal_n1_reading_biased`, exact enumeration). Severity
 minor: a definition slip whose intended meaning the figure and the unbiasedness claim make plain.
 
+The unbiasedness theorems also need the reserve to be random. The Lean takes the treated reserve
+units to be a uniformly random `m`-subset of `P²`, which holds when `P^R` is a simple random
+sample of `P²` split at random into arms. The paper never says how the reserve is chosen ("we set
+aside a reserved population"), and supports unbiasedness only with a back test. If the reserve
+were, say, the least engaged ego-cluster members, `Mean(reserve)` would not estimate the `P²`
+mean and the correction would stay biased. So Equations (8) and (9) are `conditional`, severity
+minor: the hypothesis is the natural design, but it is added.
+
 ### 5. Typos (nit)
 
 Equation (15)'s denominator `∑_{i∈c} e_{j,i} + ∑_{i∈t} e_{j,i}` sums over egos with the alter
@@ -414,8 +438,8 @@ without saying it is the ego of alter `i`.
 
 - Figure 3: treatment total `2 + 2 + 2 = 6`, control total `6 + 5 = 11`, so the alter goes to
   control and then to the control ego with weight 6 (`figure3_assignment`).
-- Equations (8) and (9) under the figure's reading: unbiased for the population mean
-  (`integral_postStratMean_popShare`).
+- Equations (8) and (9) under the figure's reading, with a uniformly random reserve: unbiased for
+  the population mean (`integral_postStratMean_popShare`).
 - Equations (11) and (12) under reading (a): `Var(w X̄_R + (1 − w) X̄_L) = w² Var X̄_R +
   (1 − w)² Var X̄_L` for independent stratum means (`variance_postStrat`).
 
@@ -426,8 +450,11 @@ without saying it is the ego of alter `i`.
 | Equation (14), Lemma A.1 | `IsMajority`: own-side aggregate at least the other side's, ties either way | (14) is strict and leaves ties open | stated elsewhere in the paper (step 3: ties broken at random) |
 | Lemma A.1 (step (17)) | strict majority at the moved alter | the strict increase needs a strict inequality | stated in the proof (17) |
 | Equation (15) | `W_i = ∑_j e_{j,i}`; `x / 0 = 0` for an ego with no edges | the printed denominator has the wrong index; an ego with no alters has no defined rate | implied (finding 5); an ego with `W_i = 0` gets rate 0, regularity |
-| Equation (8), (9) | treated reserve units a uniform `m`-subset of `P²`, treated leftover units a uniform `k`-subset of `P¹`, `1 ≤ m ≤ n_E`, `1 ≤ k ≤ n_1` | the design is described only in words and Figure 6 | implied by the setting (a simple random reserve split at random is a uniform subset of `P²`); nonempty arms are regularity the means presuppose |
-| Equation (11), (12) | `X̄_R`, `X̄_L` independent and square-integrable | the variance of a sum needs it | implied by the setting (disjoint strata randomized separately); regularity |
+| Equation (8), (9) | treated reserve units a uniform `m`-subset of `P²` | `Mean(reserve)` must estimate the `P²` mean | omitted by the paper: it never says the reserve is random ("we set aside a reserved population"); an extra hypothesis, hence `conditional` |
+| Equation (8), (9) | treated leftover units a uniform `k`-subset of `P¹`, `1 ≤ m ≤ n_E`, `1 ≤ k ≤ n_1` | the viewer experiment's randomization; nonempty arms | implied by the setting (a randomized viewer experiment); nonempty arms are regularity the means presuppose |
+| Equation (11), (12) | `X̄_R`, `X̄_L` independent | a variance formula with no covariance term presupposes it | the standard independent-arms presupposition, which disjoint strata randomized separately satisfy; regularity (grade `regularity`) |
+| Equation (11), (12) | `X̄_R`, `X̄_L` square-integrable | variances must be finite | regularity |
+| Equation (13) | `Mean_T`, `Mean_C` independent (no covariance term) | the delta-method formula has no covariance term | the standard independent-arms presupposition; `varRatio` builds it in |
 | Equation (13) | outcomes within a stratum and arm pairwise independent, common variance; `n_R, n_L ≥ 1` | to compute the true variance the formula is compared with | the setting's i.i.d. reading; regularity |
 | Equation (13) | `Mean_C ≠ 0` | the ratio and its variance divide by it | regularity the expressions presuppose |
 
@@ -441,7 +468,7 @@ without saying it is the ego of alter `i`.
 | Equation (16) | `lossRate` | asStated | none |
 | Lemma A.1 | `lossRate_not_minimized_by_majority` (counterexample), `totalLoss_le_of_isMajority`, `totalLoss_lt_update`, `lossRate_le_of_isMajority_normalized` (repair) | corrected | moderate |
 | Figure 3 | `figure3_assignment` | asStated | none |
-| Equations (8), (9) | `integral_postStratMean`, `integral_postStratMean_popShare` | asStated | minor |
+| Equations (8), (9) | `integral_postStratMean`, `integral_postStratMean_popShare` | conditional (random reserve) | minor |
 | Equations (11), (12) | `variance_postStrat` | asStated | none |
 | Equation (13) | `paperVarRatio_lt_varRatio`, `paperVarRatio_lt_of_varOfMean`, `varPostStrat_eq` (repair) | corrected | major |
 
@@ -504,20 +531,301 @@ loss rate as total misaligned weight over total weight (`SuYan.olr`), a fixed mu
 total loss, while Equation (16) here is the simple average of per-ego ratios, which the rule does
 not minimize.
 
+## Statement grades
+
+```yaml
+- alias: "eq_14_aggWeight"
+  label: "Equation (14)"
+  grade: "matched"
+  back_translation: |
+    For real edge weights e (alters j, egos i), a variant assignment z of egos (two variants, Bool) and a variant b:
+    aggWeight(j, b) = sum over egos i with z i = b of e j i. This is the paper's "aggregated edge value from alter j
+    to the egos of variant b", the two sums compared in Equation (14). No sign condition is imposed (the paper's
+    weights are nonnegative counts, so this is more general).
+- alias: "eq_14"
+  label: "Equation (14)"
+  grade: "matched"
+  back_translation: |
+    A (possibly tie-broken) alter assignment x is a majority assignment for ego assignment z iff for every alter j,
+    the aggregated weight from j to the egos of the variant opposite to x j is at most the aggregated weight to the
+    egos of x j. Every strict winner is forced; a tie allows either variant. The paper's rule assigns the variant with
+    the strictly larger sum and breaks ties uniformly at random (step 3), so each tie-broken outcome of the paper's
+    algorithm satisfies this, and each assignment satisfying it is a possible outcome. Two variants only, as in the
+    paper's experiments.
+- alias: "eq_15"
+  label: "Equation (15)"
+  grade: "regularity"
+  back_translation: |
+    For ego i with total incoming weight W_i = sum over all alters j of e j i, and alter assignment x: the loss rate
+    of i is (sum over alters j with x j different from z i of e j i) divided by W_i, with Lean's convention that a
+    division by zero gives 0 (so an ego with W_i = 0 has rate 0). This is the paper's "total edge value of misaligned
+    alters assigned to the different variant over the ego's total edge value". The printed denominator has the alter
+    index free inside a sum over egos and is read as W_i, as the paper's gloss and Figure 4 (denominator 8) say.
+    The paper presupposes W_i nonzero; the convention only matters when it is zero.
+- alias: "eq_16"
+  label: "Equation (16)"
+  grade: "regularity"
+  back_translation: |
+    The loss rate of an alter assignment x is the sum over egos of the ego loss rates divided by the number of egos
+    (card G), with 0 when there are no egos. This is the paper's "simple average of the loss rate of all egos"
+    with N_c + N_t read as the number of egos. The empty-ego and zero-weight-ego cases are conventions the paper's
+    average presupposes away.
+- alias: "eq_6"
+  label: "Equation (6)"
+  grade: "matched"
+  back_translation: |
+    For ego i: (sum over alters j such that j sends positive total weight to egos of the variant opposite to i's, of
+    e j i) divided by the total weight W_i into i (zero if W_i = 0). It does not depend on any alter assignment. This is
+    the paper's prose "weighted alters that are also connected with egos of different variants, over the total
+    alters", read with weights in both numerator and denominator (equal to counts under unit weights, as in
+    Figure 4). Positivity of the weight stands in for "connected", which agrees for nonnegative weights. The
+    unweighted-count denominator of the prose is not distinguished from the weighted one, since the paper only
+    evaluates unit weights.
+- alias: "eq_6_figure4"
+  label: "Equation (6)"
+  grade: "matched"
+  back_translation: |
+    Figure 4 encoded with unit weights: ego A receives from all eight alters A to H, ego B from A, B, C, ego C from D, E,
+    F; egos A and B are treatment, C control. (Checked against loss_rate.png.) Under the connected-alter definition,
+    ego A's loss rate is 3/8: the alters D, E, F also reach the control ego C, out of eight alters. This is the
+    printed 3/8.
+- alias: "eq_6_figure4_eq15"
+  label: "Equation (6)"
+  grade: "side result"
+  back_translation: |
+    In the same Figure 4 network, both tie-breakings of alters D, E, F (all to treatment, or D, E, F to control) satisfy
+    the majority rule, since each of D, E, F ties 1 to 1. Under the ego loss rate of Equation (15) with D, E, F to
+    treatment, ego A's rate is 0; with D, E, F to control it is 3/8. So the printed 3/8 agrees with Equation (15) only
+    for one tie-breaking. A related example beside the claim, not a version of it.
+- alias: "lemma_A_1_counterexample"
+  label: "Lemma A.1"
+  grade: "counterexample"
+  back_translation: |
+    Two alters and two egos: ego 0 in treatment and ego 1 in control; alter 0 has weight 2 to ego 0 and 1 to ego 1,
+    alter 1 has weight 98 to ego 0 and 0 to ego 1. All weights are nonnegative. Both alters strictly prefer
+    treatment (2 over 1; 98 over 0), so the Equation (14) assignment is unique: both to treatment. Its loss rate (16)
+    is (0 + 1)/2 = 1/2 (ego 0 has no misaligned alter; ego 1 loses weight 1 over total 1). Assigning alter 0 to control
+    and alter 1 to treatment has loss rate (2/100 + 0)/2 = 1/100, strictly smaller. So the rule of (14) does not
+    minimize the loss rate (16) over alter assignments, for a fixed ego assignment. This refutes Lemma A.1 read
+    with the paper's loss rate.
+- alias: "lemma_A_1_totalLoss"
+  label: "Lemma A.1"
+  grade: "repair"
+  back_translation: |
+    For any real weights and ego assignment, and any assignment x satisfying the majority rule (ties either way), the
+    total misaligned weight, summed over egos and alters (equivalently over alters, the weight to egos of the variant
+    opposite to the alter's own), is at most that of every other alter assignment x'. This is the lemma under the
+    proof's own "total loss" reading, which is the unnormalized sum. It does not say anything about the loss rate (16).
+- alias: "lemma_A_1_step"
+  label: "Lemma A.1"
+  grade: "side result"
+  back_translation: |
+    If alter k's weight to the opposite variant is strictly smaller than to its own assigned variant, then flipping
+    only k's assignment strictly increases the total misaligned weight (the proof's inequality (17) and the sentence
+    after it). This is for the total loss, whereas the proof's last sentence claims the loss rate (16) rises, which
+    is not what is proved here. A proof step, not a version of the lemma.
+- alias: "lemma_A_1_repair"
+  label: "Lemma A.1"
+  grade: "repair"
+  back_translation: |
+    For any real weights and ego assignment, if x satisfies the majority rule with respect to the normalized
+    weights e j i / W_i (zero where W_i = 0), then the loss rate (16) of x is at most that of every alter assignment x'.
+    This is a different algorithm (aggregating normalized weights) from Equation (14), and is the correct minimizer
+    of (16); proved by the identity that (16) equals the total loss of the normalized weights over the number of egos.
+- alias: "figure_3"
+  label: "Figure 3"
+  grade: "matched"
+  back_translation: |
+    One alter with weights 2, 2, 2 to three treatment egos and 6, 5 to two control egos (checked against
+    algorithm.png). The aggregated weight to treatment is 6, to control 11. The assignment of all alters (here one) to
+    control satisfies the majority rule, the assignment to treatment does not, and the weight to the first control
+    ego (6) exceeds that to the second (5). The ego-level assignment of step 4 is not modelled: it appears only as the
+    weight comparison 6 over 5 that the paper gives as its reason. Borderline, since this leaves "assigned to the top ego"
+    as the stated comparison rather than a defined assignment.
+- alias: "eq_8"
+  label: "Equation (8)"
+  grade: "extra hypothesis"
+  back_translation: |
+    Let E and L be disjoint finite populations (ego-cluster traffic with the reserve counted inside E, and leftover
+    traffic), with fixed outcomes yE and yL. Let S be a random subset of E and T a random subset of L, with S uniform
+    over m-subsets and T uniform over k-subsets (1 ≤ m ≤ card E, 1 ≤ k ≤ card L), on a probability space, with no
+    assumption on their joint law. Then the expectation of w * (mean of yE over S) + (1 - w) * (mean of yL over T), with
+    w = card E over (card E + card L), is the mean of the outcomes over all of E and L together. So the estimator of
+    Equation (8) is unbiased for the whole-population mean. This uses that the treated reserve units are a uniform
+    random sample of the ego-cluster traffic with fixed size, and the treated leftover units a uniform sample of fixed
+    size, and that the leftover excludes the reserve. The paper does not say the reserve is a random sample (it "sets
+    aside a reserved population"), gives only a back test for unbiasedness, and its text says n_1 includes the reserve,
+    contradicting the reading from Figure 6. Without a random reserve the claim fails, so this is an added design
+    hypothesis. The note should either carry verdict conditional or defend the random reserve as the paper's setting.
+- alias: "eq_8_general"
+  label: "Equation (8)"
+  grade: "side result"
+  back_translation: |
+    The same expectation statement for any real weight w: the expectation is w times the mean of yE over E plus (1 - w)
+    times the mean of yL over L. The general step behind the unbiasedness claim, not the paper's weights.
+- alias: "eq_9"
+  label: "Equation (9)"
+  grade: "extra hypothesis"
+  back_translation: |
+    The control-arm copy of Equation (8): the same theorem with the control outcomes and control subset sizes, so the
+    same random-subset and disjointness hypotheses, and the same conclusion of unbiasedness for the control mean.
+- alias: "eq_11"
+  label: "Equation (11)"
+  grade: "regularity"
+  back_translation: |
+    For real random variables XR and XL that are square-integrable and independent, and any real w, the variance of
+    w XR + (1 - w) XL equals w squared times Var XR plus (1 - w) squared times Var XL. With XR and XL read as the
+    stratum means (reading (a) in the outline) and w = n_E over (n_E + n_1), this is Equation (11). Integrability is
+    regularity; independence of the two stratum means is what a formula with no covariance term presupposes (and holds
+    for separate randomization of the two strata), but the paper does not state it. Under reading (b), where Var(.) is the
+    unit-level variance, (11) is a definition and this alias does not capture it (that is `paperVarPS`, used only in
+    the Equation (13) counterexample). Judgment call between regularity and extra hypothesis.
+- alias: "eq_12"
+  label: "Equation (12)"
+  grade: "regularity"
+  back_translation: |
+    The control-arm copy of Equation (11): the same theorem applied to the control stratum means, with the same
+    hypotheses of square-integrability and independence.
+- alias: "eq_13_counterexample"
+  label: "Equation (13)"
+  grade: "counterexample"
+  back_translation: |
+    Take unit-level stratum variances sRT, sLT (treatment) and sRC, sLC (control), all nonnegative, positive stratum
+    sizes nRT, nLT, nRC, nLC, mC nonzero, and the treatment weighted variance w squared sRT + (1 - w) squared sLT
+    positive. Let Var_T be that weighted variance (Equation (11) read with unit-level variances), Var_C its control
+    analogue, and n_T = nRT + nLT, n_C = nRC + nLC. Then the printed Var_T over (mC squared n_T) plus mT squared Var_C over
+    (mC to the fourth n_C) is strictly smaller than the delta-method variance VT over mC squared plus mT squared VC over mC
+    to the fourth, built from the true variances w squared sR over nR plus (1 - w) squared sL over nL of the
+    post-stratified arm means. That those are the true variances is the separate theorem varPostStrat_eq; this
+    statement compares the two expressions only. So the printed Equation (13) understates the variance under reading (b).
+- alias: "eq_13_counterexample_mean"
+  label: "Equation (13)"
+  grade: "counterexample"
+  back_translation: |
+    If Var_T and Var_C are already the variances of the arm means (VT positive, VC nonnegative), with n_T and n_C
+    greater than 1 and mC nonzero, the printed formula Var_T over (mC squared n_T) plus mT squared Var_C over
+    (mC to the fourth n_C) is strictly smaller than VT over mC squared plus mT squared VC over mC to the fourth, the first-order
+    delta-method variance of mean_T over mean_C minus one for independent arms. So under reading (a) the printed
+    formula divides by n_T and n_C a second time.
+- alias: "eq_13_repair"
+  label: "Equation (13)"
+  grade: "repair"
+  back_translation: |
+    Let Z be a family of square-integrable random variables indexed by the disjoint union of a finite reserve index set
+    and a finite leftover index set, pairwise independent, with variance sR2 on every reserve unit and sL2 on every
+    leftover unit. For any real w, the post-stratified combination w (reserve sample mean) + (1 - w) (leftover sample mean) has
+    variance w squared sR2 over nR plus (1 - w) squared sL2 over nL, with nR and nL the index set sizes (a term with
+    zero size contributes 0). This is the corrected input for the delta-method formula varRatio, which is only a
+    definition; the first-order validity of the delta method is not proved. It matches the finding's statement of
+    the repair (independent units of common stratum variance).
+```
+
+## Proof sketches
+
+```yaml
+- label: "Equation (6)"
+  sketch: |
+    A definition with two readings, compared on Figure 4 (alters A to C connect to egos A and B,
+    D to F to egos A and C, G and H to ego A; A and B treatment, C control). The text's rate
+    counts alters connected to some ego of the other variant, so it ignores the alter assignment
+    and `figure4_connectedLossRate` evaluates it to 3/8 for ego A by unfolding the sums. Under
+    Equation (15) alters D, E and F each tie (weight 1 to each side), so both tie-breaks are
+    majority assignments; `figure4_egoLossRate` evaluates ego A's rate to 0 when the ties go to
+    treatment and to 3/8 when they go to control. The two definitions agree on ego A only for the
+    second tie-break, which is the finding.
+- label: "Equation (8)"
+  sketch: |
+    Write the treated-reserve mean as the mean of a uniformly random m-subset of the ego-cluster
+    traffic and the treated-leftover mean as that of a uniformly random k-subset of the leftover
+    traffic. Each sample mean is unbiased for its stratum mean (PaperLib's expectation of a
+    uniform-subset sum), so by linearity the post-stratified mean has expectation
+    w ybar_E + (1 - w) ybar_L whatever the joint law of the two subsets. With
+    w = n_E/(n_E + n_1) and the strata disjoint this is the mean over the whole population
+    (`integral_postStratMean_popShare`, by `field_simp`).
+- label: "Equation (9)"
+  sketch: |
+    Identical to Equation (8) with the control arm's subsets in place of the treated ones: the
+    same unbiasedness of a uniform-subset mean and linearity give the population mean, so the
+    Lean reuses `integral_postStratMean_popShare`.
+- label: "Equation (11)"
+  sketch: |
+    Read Var(reserve) and Var(leftover) as variances of the two stratum means, which are
+    independent. Scaling by w and 1 - w gives independent summands (independence is preserved by
+    measurable maps), the variance of an independent sum is the sum of variances, and
+    `variance_const_mul` pulls out w^2 and (1 - w)^2. This is Mathlib's `IndepFun.variance_add`
+    applied after composing with the two scalings.
+- label: "Equation (12)"
+  sketch: |
+    The control-arm copy of Equation (11): the same lemma `variance_postStrat` applies verbatim to
+    the control reserve and leftover means.
+- label: "Equation (13)"
+  sketch: |
+    The printed formula is Var_T/(Mean_C^2 n_T) + Mean_T^2 Var_C/(Mean_C^4 n_C), the delta-method
+    variance of Mean_T/Mean_C with an extra division by n_T and n_C. If Var_T already is the
+    variance of the arm mean, the extra division strictly shrinks the first term once
+    n_T > 1 and Var_T > 0 (`paperVarRatio_lt_of_varOfMean`). If Var_T is the unit-level
+    w^2 s_R^2 + (1 - w)^2 s_L^2 and n_T = n_R + n_L, the true variance of the post-stratified
+    mean is w^2 s_R^2/n_R + (1 - w)^2 s_L^2/n_L (`varPostStrat_eq`, from the variance of a sum of
+    pairwise independent scaled units), and each term loses by dividing by n_R + n_L instead of n_R
+    or n_L, so the printed value is strictly smaller (`paperVarRatio_lt_varRatio`). With
+    w = 1/2, equal variances and strata, the printed value is exactly half the true one.
+- label: "Equation (14)"
+  sketch: |
+    A definition. `aggWeight` is the sum of an alter's edge weights to the egos of one variant,
+    and `IsMajority` asks that the assigned variant's sum be at least the other's, which covers
+    the strict rule of (14) and either tie-break; the text's step 3 breaks ties at random, so
+    the weak inequality is the intended reading.
+- label: "Equation (15)"
+  sketch: |
+    A definition. `egoLossRate` divides the edge weight into ego i from alters assigned to the
+    other variant by the ego's total incoming weight W_i = sum_j e_{j,i}, with x/0 = 0 in Lean.
+    The printed denominator sums e_{j,i} over egos with j free, which is a typo for W_i, as the
+    next sentence and Figure 4 show.
+- label: "Equation (16)"
+  sketch: |
+    A definition: `lossRate` is the average of the per-ego rates over the egos. The Lean proof
+    that matters is `lossRate_eq_totalLoss_normalize`: swapping the sums, it equals the total
+    misaligned weight for the edge weights e_{j,i}/W_i, divided by the number of egos.
+- label: "Lemma A.1"
+  sketch: |
+    The printed proof moves one alter off its majority side and claims the overall loss rate (16)
+    rises. The total misaligned weight is a sum over alters of that alter's weight to the egos of
+    the variant it was not assigned, so each term is minimal at the majority side and the rule
+    minimizes the total loss for any tie-break (`totalLoss_le_of_isMajority`, strict increase for
+    a strict-majority move in `totalLoss_lt_update`). The loss rate (16) is the same total loss on
+    the normalized weights e_{j,i}/W_i, so the claim fails when egos have different totals: with
+    egos 0 (treatment) and 1 (control), alter 0 weights (2, 1) and alter 1 weights (98, 0), rule
+    (14) gives rate (0 + 1)/2 = 1/2 while moving alter 0 to control gives (2/100 + 0)/2 = 1/100
+    (`lossRate_not_minimized_by_majority`). The repair is the majority rule on normalized weights
+    (`lossRate_le_of_isMajority_normalized`), by the same term-by-term argument.
+- label: "Figure 3"
+  sketch: |
+    One alter with weights 2, 2, 2 to three treatment egos and 6, 5 to two control egos.
+    `figure3_assignment` computes the treatment aggregate 6 and the control aggregate 11 by
+    unfolding `aggWeight`, shows the all-control assignment satisfies `IsMajority` and the
+    all-treatment one does not, and that the control ego with weight 6 beats the one with 5.
+```
+
 ## Verification
 
 - `scripts/lake-locked.sh build ExperimentLib.Papers.SuDuan.Paper`: builds with no errors or
   warnings in the paper's files; no `sorry`.
 - `scripts/axcheck.sh SuDuan`: 20 of 20 aliases use only `propext`, `Classical.choice` and
   `Quot.sound`.
-- `tests/test_exact_su_duan.py` (9 tests, exact `Fraction` arithmetic): the Lemma A.1
+- `tests/test_exact_su_duan.py` (10 tests, exact `Fraction` arithmetic): the Lemma A.1
   counterexample and 300 random instances (the rule always minimizes the total loss, the
   normalized rule always minimizes (16), the raw rule often does not); Figures 3 and 4;
   unbiasedness of (8) by enumerating every pair of subsets; the literal-`n_1` bias (3/5 against
   1/2); the variance of the post-stratified mean by enumerating i.i.d. two-point outcomes,
   against (11) under reading (a) and the printed (13) under reading (b).
-- `scripts/check-outline-coverage.py --require`: passes.
-- Review (step 9): not yet run; the "Statement grades" section is left to the reviewer.
+- `scripts/check-outline-coverage.py --require`, `scripts/check-grades.py --require` and
+  `scripts/check-sketches.py --require`: pass.
+- Review (step 9): a re-derivation reviewer confirmed every finding and found no statement
+  mismatches, and wrote the proof sketches. A fresh-context reviewer back-translated every alias
+  (the statement grades). Changes from the review: Equations (8) and (9) moved from `asStated` to
+  `conditional` (the random reserve is an added hypothesis); the ledger records independence of
+  the stratum means and of the arms as presuppositions; finding 3 gives the expected rate 3/16
+  under random tie-breaks; finding 1 notes the omitted covariance term.
 
 ## Upstream results used
 
