@@ -1,0 +1,149 @@
+name = "ExperimentLib"
+version = "0.1.0"
+defaultTargets = ["ExperimentLib", "Causalean"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+autoImplicit = false
+
+# PaperLib (google-deepmind/formal-papers) has no v4.37 release yet. We use its v4.36.0 release
+# (73c76b4) with the fixes v4.37 needs, on branch `v437-port` of the fork jrnold/formal-papers;
+# no statement is changed. Return to upstream once it releases v4.37. Only the modules we import
+# are built.
+[[require]]
+name = "PaperLib"
+git = "https://github.com/jrnold/formal-papers.git"
+rev = "8542796196625535b8d30989261006f3d06f356c"
+
+# Statlib (e-values, sequential tests) and LMLExplore (e-processes, test martingales, confidence
+# sequences, betting), both on Lean v4.37.0-rc1.
+[[require]]
+name = "Statlib"
+git = "https://github.com/stat-lib/statlib"
+rev = "8c95743db43600d829d675bf3f8675be65e1ef10"
+
+[[require]]
+name = "LMLExplore"
+git = "https://github.com/LeanMachineLearning/LMLExplore"
+rev = "2b92f896aa0ac5dc359b7c76bc72593bfe7bd033"
+
+# LML (Lean Machine Learning), the curated library LMLExplore builds on. Required directly to pin
+# it; keep it at the commit LMLExplore's manifest uses.
+[[require]]
+name = "LeanMachineLearning"
+git = "https://github.com/LeanMachineLearning/LML"
+rev = "859f9b0659861e7a9b66227c6a1a7dade324d6a8"
+
+# Mathlib is required last so its pin wins over the ones inherited above (Lake gives later
+# requires precedence). Pinned to the commit Statlib and LMLExplore use.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+# The 85 Causalean modules this library uses (47 for ExperimentLib, plus 38 for
+# M/Z-estimation and the CLTs, JRN-646), vendored from
+# https://github.com/Jiyuan-Tan/CausalSmith at 176974158fbbdd62b709ba138d9bdcd3140acad3
+# (Apache-2.0; see vendor/Causalean/LICENSE and NOTICE). Module names are unchanged.
+[[lean_lib]]
+name = "Causalean"
+srcDir = "vendor"
+globs = ["Causalean.+"]
+
+[[lean_lib]]
+name = "ExperimentLib"
+# Build every module, not only those the umbrella file imports. Add a new paper folder here.
+globs = [
+  "ExperimentLib",
+  "ExperimentLib.Core.+",
+  "ExperimentLib.Results.+",
+  "ExperimentLib.Meta.+",
+  "ExperimentLib.Probability.+",
+  "ExperimentLib.Statistics.+",
+  "ExperimentLib.Papers.AronowSamii.+",
+  "ExperimentLib.Papers.BasseAiroldi.+",
+  "ExperimentLib.Papers.CortezEichhornYu.+",
+  "ExperimentLib.Papers.DengLi.+",
+  "ExperimentLib.Papers.DengLiLu.+",
+  "ExperimentLib.Papers.DifferencesInNeighbors.+",
+  "ExperimentLib.Papers.EcklesKarrerUgander.+",
+  "ExperimentLib.Papers.FeitBerman.+",
+  "ExperimentLib.Papers.HuLiWager.+",
+  "ExperimentLib.Papers.JiaKallusYu.+",
+  "ExperimentLib.Papers.JiangWang.+",
+  "ExperimentLib.Papers.KojevnikovMarmerSong.+",
+  "ExperimentLib.Papers.Leung2022.+",
+  "ExperimentLib.Papers.LiMiao.+",
+  "ExperimentLib.Papers.LiWager.+",
+  "ExperimentLib.Papers.NeymanJackknife.+",
+  "ExperimentLib.Papers.ParkWager.+",
+  "ExperimentLib.Papers.Pollmann.+",
+  "ExperimentLib.Papers.SpilloverHeterogeneity.+",
+  "ExperimentLib.Papers.SussmanAiroldi.+",
+  "ExperimentLib.Papers.SuYan.+",
+  "ExperimentLib.Papers.UganderKarrerBackstromKleinberg.+",
+  "ExperimentLib.Papers.UganderYin.+",
+  "ExperimentLib.Papers.Viviano.+",
+  "ExperimentLib.Papers.WangJetsupphasuk.+",
+  "ExperimentLib.Papers.WeinsteinNevo.+",
+  "ExperimentLib.Papers.YuAiroldiBorgsChayes.+",
+  "ExperimentLib.Papers.Harshaw.+",
+  "ExperimentLib.Papers.PapadogeorgouSongImbensMealli.+",
+  "ExperimentLib.Papers.FaridaniLeung.+",
+  "ExperimentLib.Papers.Ogburn.+",
+  "ExperimentLib.Papers.ZiglerPapadogeorgou.+",
+  "ExperimentLib.Papers.MissaultEtAl.+",
+  "ExperimentLib.Papers.MasoeroEtAl.+",
+  "ExperimentLib.Papers.LeeSunSunTaylor.+",
+  "ExperimentLib.Papers.HuWager.+",
+  "ExperimentLib.Papers.LuShiFangZhangDing.+",
+  "ExperimentLib.Papers.LuShiDing.+",
+  "ExperimentLib.Papers.WangBakhitovCoey.+",
+  "ExperimentLib.Papers.WangSamiiChangAronow.+",
+  "ExperimentLib.Papers.DimmeryBakshySekhon.+",
+  "ExperimentLib.Papers.JohariKoomenPekelisWalsh.+",
+  "ExperimentLib.Papers.DengLuChen.+",
+  "ExperimentLib.Papers.BohleMarynychMeiners.+",
+  "ExperimentLib.Papers.DengXuKohaviWalker.+",
+  "ExperimentLib.Papers.DengHagarStevens.+",
+  "ExperimentLib.Papers.DengYuanTriggering.+",
+  "ExperimentLib.Papers.DengKnoblichLu.+",
+  "ExperimentLib.Papers.SchultzbergAnkargrenFranberg.+",
+  "ExperimentLib.Papers.SchultzbergAnkargren.+",
+  "ExperimentLib.Papers.BibautChouEjdemyrKallus.+",
+  "ExperimentLib.Papers.BojinovSimchiLeviZhao.+",
+  "ExperimentLib.Papers.TangLinSahni.+",
+  "ExperimentLib.Papers.WongLewisWardrop.+",
+  "ExperimentLib.Papers.LindonMalek.+",
+  "ExperimentLib.Papers.BergerHsu.+",
+  "ExperimentLib.Papers.LindonSandenShirikian.+",
+  "ExperimentLib.Papers.LindonHamTingley.+",
+  "ExperimentLib.Papers.HamBojinovLindon.+",
+  "ExperimentLib.ForMathlib.+",
+  "ExperimentLib.Economics.+",
+  "ExperimentLib.Papers.LiuMaoKang.+",
+  "ExperimentLib.Papers.BrightDelarueLobel.+",
+  "ExperimentLib.Papers.LiaoKroer.+",
+  "ExperimentLib.Papers.ShekharHoward.+",
+  "ExperimentLib.Papers.MunroKuangWager.+",
+  "ExperimentLib.Papers.JohariLiLiskovichWeintraub.+",
+  "ExperimentLib.Papers.ChawlaSyrgkanis.+",
+  "ExperimentLib.Papers.Wald1945.+",
+  "ExperimentLib.Papers.Pocock1977.+",
+  "ExperimentLib.Papers.OBrienFleming1979.+",
+  "ExperimentLib.Papers.LanDeMets1983.+",
+]
+
+# Results index (docs/index.json; see docs/notes/results-index.md). `LibraryIndexCore` is vendored
+# from CausalSmith (Apache-2.0; see the header of tools/index/LibraryIndexCore.lean). Neither is a
+# default target: run `lake exe results_index` after `lake build`.
+[[lean_lib]]
+name = "LibraryIndexCore"
+srcDir = "tools/index"
+
+[[lean_exe]]
+name = "results_index"
+srcDir = "tools/index"
+root = "ResultsIndex"
+supportInterpreter = true

@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.HamBojinovLindon"
+  description: "Lean 4 formalization of arXiv:2210.08639v4, part of the experiment-lib library (ExperimentLib/Papers/HamBojinovLindon). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Design-Based Confidence Sequences: A General Approach to Risk Mitigation in Panel Experiments"
+    authors:
+      - "Dae Woong Ham"
+      - "Michael Lindon"
+      - "Martin Tingley"
+      - "Iavor Bojinov"
+    id: "arxiv:2210.08639"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.08639"
+    source_category: "arxiv"
+    arxiv: "2210.08639"
+    arxiv_version: "v4"
+    doi: "10.1287/mnsc.2024.08235"
+    venue: "Management Science"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

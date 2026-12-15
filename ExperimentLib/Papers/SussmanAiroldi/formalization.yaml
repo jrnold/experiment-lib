@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.SussmanAiroldi"
+  description: "Lean 4 formalization of arXiv:1702.03578v1, part of the experiment-lib library (ExperimentLib/Papers/SussmanAiroldi). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Elements of estimation theory for causal effects in the presence of network interference"
+    authors:
+      - "Daniel L. Sussman"
+      - "Edoardo M. Airoldi"
+    id: "arxiv:1702.03578"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1702.03578"
+    source_category: "arxiv"
+    arxiv: "1702.03578"
+    arxiv_version: "v1"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

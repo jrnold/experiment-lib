@@ -1,0 +1,247 @@
+/-
+Index of Ugander, Karrer, Backstrom & Kleinberg, "Graph cluster randomization: network exposure to
+multiple universes" (KDD 2013, arXiv:1305.6979v1), by the paper's numbering. Each numbered result
+and each section with mathematical content has an alias pointing to the Lean result that
+formalizes it, in this directory or in `Core/Exposure/`. The theorem counter runs within sections
+(Definition 2.1; Propositions 3.1–3.3 in §3; Propositions 4.2–4.4 in §4); the §2 exposure
+conditions, §3 estimator and §4.1 cycle computations carry the section number. Where the printed
+statement is wrong, the alias names the counterexample and the repair, or the exact value;
+`docs/notes/ugander-proof-check.md` gives the verdicts and severities.
+
+Each alias carries a `paper_result` tag (label, verdict, severity of the finding) for the results
+index (`lake exe results_index`, `docs/notes/results-index.md`).
+
+Not formalized: component exposure and "fractional 1-core = component exposure"; Monte Carlo
+core-exposure probabilities (§3.1); the greedy marking procedure of §4.2 as an algorithm
+(`ThreeNet` records its output and `ThreeNet.exists_` constructs one); Figure 2(c) (simulation).
+-/
+module
+
+public import ExperimentLib.Papers.UganderKarrerBackstromKleinberg.Witness
+public import ExperimentLib.Papers.UganderKarrerBackstromKleinberg.UganderAsymptotic
+public import ExperimentLib.Meta.ResultsIndex
+
+@[expose] public section
+
+namespace ExperimentLib
+namespace UganderKarrerBackstromKleinberg
+namespace Paper
+
+open ExperimentLib.ResultsIndex
+
+/-- Metadata for the results index. -/
+@[paper_metadata] def metadata : PaperMeta where
+  title := "Graph cluster randomization: network exposure to multiple universes"
+  authors := ["Johan Ugander", "Brian Karrer", "Lars Backstrom", "Jon Kleinberg"]
+  arxiv := "1305.6979"
+  arxivVersion := 1
+  venue := some "Proceedings of the 19th ACM SIGKDD International Conference on Knowledge \
+    Discovery and Data Mining (KDD 2013)"
+  doi := some "10.1145/2487575.2487695"
+  license := "arXiv-1.0"
+  formalPapers := .ineligible
+  linear := []
+  note := "docs/notes/ugander-proof-check.md"
+  folders := ["ExperimentLib/Papers/UganderKarrerBackstromKleinberg",
+    "ExperimentLib/Core/Exposure"]
+
+/-! ### §2: exposure conditions -/
+
+/-- §2: the full, absolute-`k` and fractional-`q` conditions are neighborhood thresholds, and
+the full condition is the threshold at the degree. -/
+@[paper_result "§2 exposure conditions" (verdict := asStated)]
+alias sec_2_full_iff_thresh := fullExp_iff_threshExp
+/-- §2: a lower threshold is a weaker exposure condition. -/
+@[paper_result "§2 exposure conditions" (verdict := asStated)]
+alias sec_2_thresh_mono := threshExp_mono
+/-- Definition 2.1: exposure through the heterogeneous `k`-core. -/
+@[paper_result "Definition 2.1" (verdict := asStated)]
+alias def_2_1 := coreExp
+/-- §2: core exposure implies neighborhood exposure. -/
+@[paper_result "§2 core exposure implies neighborhood exposure" (verdict := asStated)]
+alias sec_2_core_imp_nbhd := threshExp_of_coreExp
+
+/-! ### §3: the estimator and its variance -/
+
+/-- §3: the Horvitz–Thompson estimator under an exposure model is unbiased. -/
+@[paper_result "§3 Horvitz–Thompson unbiasedness" (verdict := asStated)]
+alias sec_3_ht_unbiased := E_htExp
+/-- §3.1: the full-exposure probability is `p^{|Sᵢ|}` (the paper swaps `σ⁰` and `σ¹`). -/
+@[paper_result "§3.1 full-exposure probability" (verdict := asStated) (severity := nit)]
+alias sec_3_1_prob_treat := expProb_fullExp_true
+/-- §3.1: the full-exposure-to-control probability is `(1 − p)^{|Sᵢ|}`. -/
+@[paper_result "§3.1 full-exposure probability" (verdict := asStated) (severity := nit)]
+alias sec_3_1_prob_control := expProb_fullExp_false
+
+/-- Proposition 3.1 as printed: the base case `f(1, T) = p·1[T < w_{i1}]` gives `0` for a
+probability `p²` and `1 − p` for `(1 − p)²` on two adjacent singleton clusters. -/
+@[paper_result "Proposition 3.1" (verdict := corrected) (severity := moderate)]
+alias prop_3_1_counterexample := published_expProb_counterexample
+/-- Proposition 3.1 repaired (base case `f(0, T) = 1[T ≤ 0]`): treatment exposure probability,
+for any threshold. -/
+@[paper_result "Proposition 3.1" (verdict := corrected) (severity := moderate)]
+alias prop_3_1_treat := expProb_threshExp_treat_eq
+/-- Proposition 3.1 repaired: control exposure probability, for any threshold. -/
+@[paper_result "Proposition 3.1" (verdict := corrected) (severity := moderate)]
+alias prop_3_1_control := expProb_threshExp_control_eq
+/-- Proposition 3.1 repaired: the recursion equals the direct sum over cluster assignments. -/
+@[paper_result "Proposition 3.1" (verdict := corrected) (severity := moderate)]
+alias prop_3_1_recursion := Pr_wsum_ge
+
+/-- Proposition 3.2: core exposure is rarer than neighborhood exposure. -/
+@[paper_result "Proposition 3.2" (verdict := asStated)]
+alias prop_3_2 := expProb_coreExp_le_threshExp
+
+/-- Equation (4) preamble and (5): the exact variance decomposition (the paper's `π^{xy}_{ij}`
+has `∪` for `∩`, and (5) has `Yᵢ(^0_i)`). -/
+@[paper_result "Equations (3)–(5)" (verdict := asStated) (severity := nit)]
+alias eq_3_5_decomp := var_htExp_decomp
+/-- Equations (3)–(5): the variance of one exposure-mean estimate. -/
+@[paper_result "Equations (3)–(5)" (verdict := asStated) (severity := nit)]
+alias eq_3_5_var_mean := var_hatY
+/-- Equations (3)–(5): the covariance between the treatment and control means (needs
+`σ¹ᵢ ∩ σ⁰ᵢ = ∅`). -/
+@[paper_result "Equations (3)–(5)" (verdict := asStated) (severity := nit)]
+alias eq_3_5_cov_means := cov_hatY
+/-- Equations (3)–(5): the all-pairs variance formula, with no disjointness needed. -/
+@[paper_result "Equations (3)–(5)" (verdict := asStated) (severity := nit)]
+alias eq_3_5_var_all_pairs := var_htExp
+
+/-- Proposition 3.3 with an explicit constant: bounded degree and cluster size give `O(1/n)`
+variance. -/
+@[paper_result "Proposition 3.3" (verdict := asStated) (severity := moderate)]
+alias prop_3_3 := var_htExp_le_of_bounded_degree
+/-- The proof of Proposition 3.3 claims `π^{xx}_{ij} = πˣᵢπˣⱼ` iff `Sᵢ ∩ Sⱼ = ∅`; absolute
+`k = 0` exposure on two adjacent singleton clusters refutes the "only if". -/
+@[paper_result "Proposition 3.3" (verdict := asStated) (severity := moderate)]
+alias prop_3_3_proof_iff_false := shared_cluster_indep_counterexample
+/-- The direction the proof of Proposition 3.3 needs: disjoint cluster sets give uncorrelated
+Horvitz–Thompson terms. -/
+@[paper_result "Proposition 3.3" (verdict := asStated) (severity := moderate)]
+alias prop_3_3_proof_if := cov_htUnit_eq_zero
+
+/-! ### §4.1: cycles and cycle powers -/
+
+/-- §4.1: singleton clusters on the `n`-cycle have `Var(τ̂) = 15Ȳ²/n` exactly for `n ≥ 5`, twice
+the printed `(15/2)Ȳ²/n`. -/
+@[paper_result "§4.1 cycle variances" (verdict := corrected) (severity := moderate)]
+alias sec_4_1_cycle_singleton := ugander_cycle_singleton
+/-- §4.1: the printed singleton variance `(15/2)Ȳ²/n + O(1/n²)` is false. -/
+@[paper_result "§4.1 cycle variances" (verdict := corrected) (severity := moderate)]
+alias sec_4_1_cycle_singleton_false := ugander_cycle_singleton_published_false
+/-- §4.1: `Var − (15/2)Ȳ²/n` is not `O(1/n²)`. -/
+@[paper_result "§4.1 cycle variances" (verdict := corrected) (severity := moderate)]
+alias sec_4_1_cycle_singleton_not_bigO := not_isBigO_cycleSingletonVar_published
+/-- §4.1: blocks of `c ≥ 2` have `Var(τ̂) = (c + 4 + 8/c)Ȳ²/n` exactly when `c | n` and
+`n/c ≥ 3`, twice the printed `(c/2 + 2 + 4/c)Ȳ²/n`. -/
+@[paper_result "§4.1 cycle variances" (verdict := corrected) (severity := moderate)]
+alias sec_4_1_cycle_blocks := ugander_cycle_blocks
+/-- §4.1: the printed block variance is false. -/
+@[paper_result "§4.1 cycle variances" (verdict := corrected) (severity := moderate)]
+alias sec_4_1_cycle_blocks_false := ugander_cycle_blocks_published_false
+/-- §4.1: the block variance error `Var − (c/2 + 2 + 4/c)Ȳ²/n` is not `O(1/n²)`. -/
+@[paper_result "§4.1 cycle variances" (verdict := corrected) (severity := moderate)]
+alias sec_4_1_cycle_blocks_not_bigO := not_isBigO_cycleBlockVar_published
+/-- §4.1: the paper's bracketed sum for `c ≥ 3` does equal `n(c + 4 + 8/c)`; the factor of 2 is
+lost in "This reduces to". -/
+@[paper_result "§4.1 cycle variances" (verdict := corrected) (severity := moderate)]
+alias sec_4_1_cycle_bracket := ugander_cycle_bracket
+
+/-- §4.1: `c = 3` is the strict minimizer of the cycle variance constant (the factor of 2 does
+not move it). -/
+@[paper_result "§4.1 cycle, c = 3 is optimal" (verdict := asStated)]
+alias sec_4_1_c_three_optimal := cycleConst_three_lt
+
+/-- §4.1: the cycle-power bound `Var ≤ Y_M²(p⁻² − 1)(3d + 2)/n` holds, with room to spare. -/
+@[paper_result "§4.1 cycle powers bound" (verdict := asStated) (severity := remark)]
+alias sec_4_1_cycle_power_bound := ugander_cycle_power_bound
+/-- §4.1: the exact cycle-power variance with uniform outcomes, which grows like `5d`, not the
+bound's `9d`. -/
+@[paper_result "§4.1 cycle powers bound" (verdict := asStated) (severity := remark)]
+alias sec_4_1_cycle_power_exact := ugander_cycle_power_exact
+
+/-- The cycle-power hypotheses have a model with edges for every reach `k ≥ 1`. -/
+@[paper_witness "§4.1 cycle powers bound"]
+alias witness_cycle_power := ugander_cycle_power_bound_witness
+
+/-! ### §4.2: clusterings of restricted-growth graphs -/
+
+/-- Proposition 4.2: a 3-net clustering of a `d`-regular graph with restricted growth `κ` puts at
+most `κ³` clusters in each closed neighborhood. -/
+@[paper_result "Proposition 4.2" (verdict := asStated)]
+alias prop_4_2 := card_clusSet_le_pow_three
+/-- A 3-net clustering exists on every finite graph. -/
+@[paper_result "Proposition 4.2" (verdict := asStated)]
+alias prop_4_2_exists := ThreeNet.exists_
+/-- The remark after Proposition 4.2: without regularity there are at most `κ⁶` clusters per
+neighborhood (the paper only sketches the proof). -/
+@[paper_result "Remark after Proposition 4.2" (verdict := asStated)]
+alias remark_prop_4_2_general := card_clusSet_le_pow_six
+
+/-- Proposition 4.2 is not vacuous (single edge, `κ = 1`, `d = 1`). -/
+@[paper_witness "Proposition 4.2"]
+alias witness_prop_4_2 := Witness.Ugander.witness_card_clusSet_le
+
+/-- Proposition 4.3 (vertex randomization has variance exponential in the degree), in a sharper
+form than the stated and proved bounds. The statement writes `O` for `Ω`, and statement and proof
+end with different constants, both valid. -/
+@[paper_result "Proposition 4.3" (verdict := asStated) (severity := nit)]
+alias prop_4_3 := le_var_htExp_fullExp
+/-- Proposition 4.3 with the printed constant `… − 1`. -/
+@[paper_result "Proposition 4.3" (verdict := asStated) (severity := nit)]
+alias prop_4_3_stated := le_var_htExp_fullExp_sub_one
+/-- Proposition 4.3 with the proof's constant `… − 2`. -/
+@[paper_result "Proposition 4.3" (verdict := asStated) (severity := nit)]
+alias prop_4_3_proof := le_var_htExp_fullExp_sub_two
+/-- Proposition 4.3 for arbitrary degrees, as in the paper's remark. -/
+@[paper_result "Proposition 4.3" (verdict := asStated) (severity := nit)]
+alias prop_4_3_vertex := var_fullExp_vertex_ge
+/-- Proposition 4.3 for any clustering, with `|Sᵢ|` in place of `d + 1`. -/
+@[paper_result "Proposition 4.3" (verdict := asStated) (severity := nit)]
+alias prop_4_3_any_clustering := var_htExp_fullExp_ge
+
+/-- Proposition 4.4 with the paper's constants (the exponent `−2κ³ − 1` is looser than the
+proof's `1 − 2κ³`, so the statement holds). -/
+@[paper_result "Proposition 4.4" (verdict := asStated) (severity := remark)]
+alias prop_4_4 := var_htExp_threeNet_le
+/-- Proposition 4.4, sharper: the pairwise inflation is at most `p^{−⌊κ³⌋}`. -/
+@[paper_result "Proposition 4.4" (verdict := asStated) (severity := remark)]
+alias prop_4_4_sharp := var_htExp_threeNet_le_floor
+/-- Proposition 4.4 specialized to full exposure. -/
+@[paper_result "Proposition 4.4" (verdict := asStated) (severity := remark)]
+alias prop_4_4_full := var_htExp_threeNet_fullExp_le
+/-- Proposition 4.4 for arbitrary degrees (the paper's closing remark), with `κ⁶` clusters per
+neighborhood. -/
+@[paper_result "Proposition 4.4" (verdict := asStated) (severity := remark)]
+alias prop_4_4_general := var_htExp_threeNet_le_of_maxDeg
+
+/-- Proposition 4.4 is not vacuous (single edge, `κ = 1`, `d = 1`, `p = 1/2`). -/
+@[paper_witness "Proposition 4.4"]
+alias witness_prop_4_4 := Witness.Ugander.witness_var_htExp_threeNet_le
+
+/-- "A parsimonious solution … `max(degree, k)`-core exposure" should read `min`: with `max`, a
+vertex of degree below `k` can never be exposed. A check on the printed text, not formalized. -/
+paper_not_formalized "§3.1 max-degree core exposure" (severity := minor)
+
+/-- "Core exposure conditions are strictly stronger" than neighborhood exposure: containment
+holds (`threshExp_of_coreExp`) but is not always strict (for example `q = 0`). A check on the
+printed text. -/
+paper_not_formalized "§2 core exposure strictly stronger" (severity := nit)
+
+/-- Component exposure and "fractional 1-core = component exposure": nothing else in the paper
+uses it, and it needs connected components. -/
+paper_not_formalized "§2 component exposure"
+
+/-- Monte Carlo estimation of core-exposure probabilities (§3.1): the paper only mentions it. -/
+paper_not_formalized "§3.1 Monte Carlo core-exposure probabilities"
+
+/-- The greedy marking procedure of §4.2 as an algorithm; `ThreeNet` records its output
+properties and `ThreeNet.exists_` constructs one non-algorithmically. -/
+paper_not_formalized "§4.2 greedy marking procedure"
+
+/-- Figure 2(c), simulated variance for cycle powers: a simulation, not a claim. -/
+paper_not_formalized "Figure 2(c)"
+
+end Paper
+end UganderKarrerBackstromKleinberg
+end ExperimentLib

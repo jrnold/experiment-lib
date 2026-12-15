@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.LuShiDing"
+  description: "Lean 4 formalization of arXiv:2603.19573v2, part of the experiment-lib library (ExperimentLib/Papers/LuShiDing). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Estimating within-cluster and between-cluster spillover effects in randomized saturation designs"
+    authors:
+      - "Sizhu Lu"
+      - "Lei Shi"
+      - "Peng Ding"
+    id: "arxiv:2603.19573"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-NC-SA-4.0"
+    license_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.19573"
+    source_category: "arxiv"
+    arxiv: "2603.19573"
+    arxiv_version: "v2"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

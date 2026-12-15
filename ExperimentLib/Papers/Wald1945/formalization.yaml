@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.Wald1945"
+  description: "Lean 4 formalization of doi:10.1214/aoms/1177731118, part of the experiment-lib library (ExperimentLib/Papers/Wald1945). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sequential tests of statistical hypotheses"
+    authors:
+      - "Abraham Wald"
+    id: "doi:10.1214/aoms/1177731118"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-AllRightsReserved"
+    author_endorsement: "not-contacted"
+    year: 1945
+    url: "https://doi.org/10.1214/aoms/1177731118"
+    source_category: "journals"
+    doi: "10.1214/aoms/1177731118"
+    venue: "Annals of Mathematical Statistics 16(2), 117–186 (1945)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    name: "PaperLib"
+    relationship: "builds-on"
+    note: "Paper.lean imports PaperLib.Statistics.Sequential (LikelihoodRatioTest, InformationBound) and aliases its SPRT, Wald identity and Wald-Hoeffding theorems alongside this library's; the library's Stein, Wald identity and SPRT error-bound theorems are derived from PaperLib's through StoppingRule/Bridge.lean."
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Sonnet (re-derivation)"
+    - "Claude Sonnet (back-translation)"
+  notes: "AGENTS.md step 9: a re-derivation review of the findings from the page images and a fresh-context back-translation of every tagged statement."

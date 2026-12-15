@@ -1,0 +1,207 @@
+/-
+Index of Wang, Bakhitov & Coey, "Experimentation on Endogenous Graphs" (arXiv:2410.09267v2), by
+the paper's numbering. Definitions 1–3, Remarks 1–3, Examples 1–3, Lemmas 1–4, Theorems 1–3 and
+Corollaries 1–2 each have their own counter; the numbered displays are (1) the TTE under the linear
+model, (2) and (3) the estimators `β̂` and `Ŵ` (tagged by their expectations), (4)–(6) the
+estimators `μ̂`, `μ̃` and `μ̂_uni`, and (7)–(14) the steps of the appendix proofs.
+
+The setting is design-based: randomization units get independent Bernoulli(`p`) treatments, the
+edge potential outcomes `E_ar(T)` are fixed, and the outcome is linear in the weighted exposure.
+Theorem 1 (unbiasedness) is proved exactly for any design whose treatments have mean `p` and are
+pairwise uncorrelated (`cov_sum_mul_ind_eq`) and Bernoulli for the product step; Theorem 2
+(consistency) as a finite variance bound, a Chebyshev bound, a finite Kolmogorov bound (Rinott) and
+a CLT along sequences; Theorem 3 (randomization test) as exact validity of the p-value test.
+`docs/notes/wang-bakhitov-coey-proof-check.md` gives the verdicts.
+
+Each alias carries a `paper_result` or `paper_witness` tag for the results index
+(`lake exe results_index`, `docs/notes/results-index.md`); the results without Lean content are
+recorded with `paper_not_formalized`.
+-/
+module
+
+public import ExperimentLib.Papers.WangBakhitovCoey.Witness
+public import ExperimentLib.Papers.WangBakhitovCoey.Examples
+public import ExperimentLib.Papers.WangBakhitovCoey.Test
+public import ExperimentLib.Meta.ResultsIndex
+
+@[expose] public section
+
+namespace ExperimentLib
+namespace WangBakhitovCoey
+namespace Paper
+
+open ExperimentLib.ResultsIndex
+
+/-- Metadata for the results index. -/
+@[paper_metadata] def metadata : PaperMeta where
+  title := "Experimentation on Endogenous Graphs"
+  authors := ["Wenshuo Wang", "Edvard Bakhitov", "Dominic Coey"]
+  arxiv := "2410.09267"
+  arxivVersion := 2
+  license := "arXiv non-exclusive distribution license 1.0"
+  formalPapers := .ineligible
+  linear := ["JRN-671"]
+  note := "docs/notes/wang-bakhitov-coey-proof-check.md"
+  folders := ["ExperimentLib/Papers/WangBakhitovCoey"]
+
+/-! ### §2: setting -/
+
+/-- Definition 1 (exogenous interference graph): edges do not depend on the assignment. -/
+@[paper_result "Definition 1" (verdict := asStated)]
+alias def_1 := IsExogInterference
+/-- Definition 2 (endogenous interference graph): outcomes depend on the assignment only through
+the realized graph and the treatments of the realized neighbors. -/
+@[paper_result "Definition 2" (verdict := asStated)]
+alias def_2 := IsEndogInterference
+/-- Remark 1: with constant edges, endogenous interference is exogenous interference. -/
+@[paper_result "Remark 1" (verdict := asStated)]
+alias remark_1 := endog_iff_exog_of_const
+/-- Remark 3, corrected: with `r`-driven edges, `E′ = {(a, r) : ∃ T, E_ar(T) = 1}` is a
+consistent exogenous graph. -/
+@[paper_result "Remark 3" (verdict := corrected) (severity := minor)]
+alias remark_3_rdriven := isExogInterference_everEdge_of_rDriven
+/-- Remark 3 as printed fails without `r`-driven edges: an edge to one randomization unit that
+forms iff another is treated makes `E′` inconsistent with Definition 2's outcomes. -/
+@[paper_result "Remark 3" (verdict := corrected) (severity := minor)]
+alias remark_3_counterexample := everEdge_exog_counterexample
+/-- The setting's claim before Example 1: with one randomization unit, `ERL_post` is HT on the
+realized graph (the term set to `0` when no edge forms). -/
+@[paper_result "§2 ERL = HT" (verdict := asStated)]
+alias erl_eq_ht := erlPost_eq_htEndog
+/-- Example 1: `E[μ̂_HT] = y` while the TTE is `0`. -/
+@[paper_result "Example 1" (verdict := asStated)]
+alias example_1 := Ex1.E_htEndog_and_tte
+/-- Example 2, corrected: `E[μ̂_HT] = (y₁ − y₂)/2`, not the printed `y₁ − y₂` (the `1/n_a` is
+dropped); biased iff `y₁ ≠ y₂`. -/
+@[paper_result "Example 2" (verdict := corrected) (severity := nit)]
+alias example_2 := Ex2.E_htEndog_eq_half_sub
+/-- Example 3, corrected: `E[μ̂_HT] = y₂/2`, not the printed `y₂/16`. -/
+@[paper_result "Example 3" (verdict := corrected) (severity := minor)]
+alias example_3 := Ex3.E_htEndog_eq_half
+/-- Example 3: the printed case value at `T = (1, 1)` is wrong (`y₁ + 2y₂`, not `y₁/2 + y₂/4`);
+the printed values multiply by `p^{|𝓡_a|}` where they should divide. -/
+@[paper_result "Example 3" (verdict := corrected) (severity := minor)]
+alias example_3_case11 := Ex3.htEndog_all_true
+
+/-! ### §4: the anchor estimator, unbiasedness (Lemmas 1–2 are in Appendix B) -/
+
+/-- Definition 3 (anchor subgraph). -/
+@[paper_result "Definition 3" (verdict := asStated)]
+alias def3 := IsAnchor
+/-- Eq. (1): under the linear model the TTE is `n⁻¹ ∑_a β_a W_a(1)`. -/
+@[paper_result "Eq. (1)" (verdict := asStated)]
+alias eq_1 := tte_linear
+/-- The linear exposure model is endogenous interference in the sense of Definition 2. -/
+@[paper_result "Eq. (1)" (verdict := asStated)]
+alias eq_1_endog := yLin_isEndog
+/-- Lemma 1: `Cov(x_a, z_a) = p(1 − p)∑_r w_ar u_ar e_ar(1)` for `r`-driven edges; holds for any
+design with mean-`p`, pairwise uncorrelated treatments. -/
+@[paper_result "Lemma 1" (verdict := asStated)]
+alias lemma_1 := cov_sum_mul_ind_eq
+/-- Lemma 1 under Bernoulli(`p`) with anchor instrument. -/
+@[paper_result "Lemma 1" (verdict := asStated)]
+alias lemma_1_anchor := cov_x_zU_anchor
+/-- Eq. (2): `E β̂_a = β_a`. -/
+@[paper_result "Eq. (2)" (verdict := asStated)]
+alias eq_2 := E_betaHat
+/-- Eq. (3): `E Ŵ_a = W_a(1)`. -/
+@[paper_result "Eq. (3)" (verdict := asStated)]
+alias eq_3 := E_WHat
+/-- Lemma 2: `E[β̂_a Ŵ_a] = β_a W_a(1)`, since `z_a` reads the instrument's units and `Ŵ_a` the
+others; conditions (e) and (f) of Theorem 1 are not needed. -/
+@[paper_result "Lemma 2" (verdict := asStated)]
+alias lemma_2 := cov_WHat_betaHat_eq_zero
+/-- The product identity behind Lemma 2. -/
+@[paper_result "Lemma 2" (verdict := asStated)]
+alias lemma_2_product := E_y_zeta_WHat
+/-- Theorem 1, corrected: `E μ̂ = μ` given `∑_r w_ar u_ar ≠ 0` for every `a`; the printed
+conditions (a)–(f) do not ensure `Cov(x_a, z_a) ≠ 0`. -/
+@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+alias thm_1 := E_muHat_eq
+/-- Theorem 1, corrected, with the anchor exposure `c = G`. -/
+@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+alias thm_1_anchor := E_muHat_eq_tte_of_isAnchor
+/-- Theorem 1: with mixed-sign weights every printed condition, and those of Theorem 2 (a)–(c),
+holds while `Cov(x, z) = 0`, so `β̂` is undefined; `E μ̂ = 0 ≠ 1 = μ` uses Lean's `x/0 = 0`.
+Nonnegative weights (the paper's default `w_ar = 1/#edges`) are unaffected. -/
+@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+alias thm_1_counterexample := Thm1CE.muHat_undefined_counterexample
+/-- Non-vacuity: Theorem 1 on an endogenous experiment with `μ = 1`. -/
+@[paper_witness "Theorem 1"]
+alias thm_1_witness := E_muHat_eq_tte_seq
+/-- Corollary 1 (unipartite), with the same correction `∑_r w_ar u_ar ≠ 0`. -/
+@[paper_result "Corollary 1" (verdict := corrected) (severity := minor)]
+alias cor_1 := E_muHatUni_eq_tte
+/-- Non-vacuity: Corollary 1 on two units. -/
+@[paper_witness "Corollary 1"]
+alias cor_1_witness := E_muHatUni_eq_tte_uni
+
+/-! ### §4.1: consistency (Lemma 3 is in Appendix B) -/
+
+/-- Lemma 3 (bound `|μ̂_a| ≤ K d_𝒜`), with Theorem 2 (c) in the signed form
+`W_l ≤ |𝓡_a| w_ar` on the instrument's support; the printed `|w_ar|` allows mixed signs, and the
+proof's step `w ≥ W_l/|𝓡_a|` needs `w > 0`. -/
+@[paper_result "Lemma 3" (verdict := corrected) (severity := minor)]
+alias lemma_3 := abs_muA_le
+/-- Lemma 3 in the form used for Theorem 2. -/
+@[paper_result "Lemma 3" (verdict := corrected) (severity := minor)]
+alias lemma_3_dA := abs_muA_le_dA
+/-- Theorem 2 (i): `Var μ̂ ≤ K² d_𝒜³ d_𝓡/n_a`, with (c) signed. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
+alias thm_2_var := var_muHat_le
+/-- Theorem 2 (i) as consistency: Chebyshev. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
+alias thm_2_chebyshev := pr_abs_muHat_sub_ge_le
+/-- Theorem 2 (ii), finite form: Rinott's Kolmogorov bound for the standardized estimator. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
+alias thm_2_kolmogorov := kolmogorov_dist_muHat_le
+/-- Theorem 2 (ii): the Kolmogorov distance tends to `0` along sequences with
+`d_𝒜¹⁰ d_𝓡⁴/n_a → 0` and `n_a Var μ̂` bounded below. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
+alias thm_2_clt := eventually_kolmogorov_dist_muHat_le
+/-- Non-vacuity: Theorem 2 (i) on the endogenous experiment `Seq`. -/
+@[paper_witness "Theorem 2"]
+alias thm_2_witness_var := var_muHat_le_seq
+/-- Non-vacuity: every hypothesis of Theorem 2 (ii) along `Seq` (`n_a Var μ̂ = 21/2`). -/
+@[paper_witness "Theorem 2"]
+alias thm_2_witness_clt := eventually_kolmogorov_dist_muHat_le_seq
+
+/-! ### §4.2: testing; §3: the exogeneity test -/
+
+/-- Theorem 3, corrected: the randomization p-value test has size at most `α`; the printed rule
+"reject if `|μ̃| ≥ c_α`" with `c_α` the `1 − α` quantile need not (ties). -/
+@[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
+alias thm_3 := pval_test_valid
+/-- Theorem 3: the printed rule rejects with probability 1 under the null when `μ̃` is
+constant. -/
+@[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
+alias thm_3_counterexample := Thm3CE.upperQuantile_rule_not_level
+/-- Theorem 3: under the null of no effect `μ̃` is a function of the assignment only. -/
+@[paper_result "Theorem 3 (null law)" (verdict := asStated)]
+alias thm_3_null := muTilde_null
+/-- The variance display after Theorem 3. -/
+@[paper_result "Theorem 3 (null law)" (verdict := asStated)]
+alias thm_3_var := var_muTilde_null
+/-- The §3 test of exogeneity, by the same p-value argument. -/
+@[paper_result "§3 exogeneity test" (verdict := asStated)]
+alias exog_test := exog_test_valid
+
+/-- Remark 2: a self-loop convention (`E_aa ≡ 1`), definitional. -/
+paper_not_formalized "Remark 2"
+/-- Lemma 4 (Ross 2011, Theorem 3.6, Stein's method under local dependence), cited; the
+formalization uses Rinott's bound instead. -/
+paper_not_formalized "Lemma 4"
+/-- Theorem 3's power statement (consistency of the test against fixed alternatives); its proof's
+last step writes "→ 1" for "→ 0". -/
+paper_not_formalized "Theorem 3 (power)" (severity := nit)
+/-- Corollary 2 (unipartite consistency): Theorem 2 (c) with `w_aa = 0` contradicts the self-loop
+`a ∈ 𝓡_a`, so the hypotheses are unsatisfiable under Remark 2's self-loop convention `E_aa = 1`
+(which the paper says is typical, not required); (c) should range over
+`𝓡_a \ {a}`, after which the proof is Theorem 2's. Checked by hand. -/
+paper_not_formalized "Corollary 2" (severity := nit)
+/-- Appendix A, `x_a^post`: the numerator uses `e^pre` (typo); the simulations are not checked. -/
+paper_not_formalized "Appendix A" (severity := nit)
+
+end Paper
+end WangBakhitovCoey
+end ExperimentLib

@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.DengYuanTriggering"
+  description: "Lean 4 formalization of arXiv:2112.13299v3, part of the experiment-lib library (ExperimentLib/Papers/DengYuanTriggering). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Zero to Hero: Exploiting Null Effects to Achieve Variance Reduction in Experiments with One-sided Triggering"
+    authors:
+      - "Alex Deng"
+      - "Lo-Hua Yuan"
+      - "Naoya Kanai"
+      - "Alexandre Salama-Manteau"
+    id: "arxiv:2112.13299"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2112.13299"
+    source_category: "arxiv"
+    arxiv: "2112.13299"
+    arxiv_version: "v3"
+    doi: "10.1145/3539597.3570413"
+    venue: "Proceedings of the Sixteenth ACM International Conference on Web Search and Data Mining (WSDM '23), 823–831 (2023)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

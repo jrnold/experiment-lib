@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "lean-lsp": {
+      "command": "uvx",
+      "args": ["lean-lsp-mcp@0.33.0"],
+      "env": {
+        "PATH": "${HOME}/.elan/bin:${PATH}",
+        "LEAN_MCP_DISABLED_TOOLS": "lean_build"
+      }
+    }
+  }
+}

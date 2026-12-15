@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.JohariKoomenPekelisWalsh"
+  description: "Lean 4 formalization of arXiv:1512.04922v3, part of the experiment-lib library (ExperimentLib/Papers/JohariKoomenPekelisWalsh). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Always Valid Inference: Continuous Monitoring of A/B Tests"
+    authors:
+      - "Ramesh Johari"
+      - "Pete Koomen"
+      - "Leonid Pekelis"
+      - "David Walsh"
+    id: "arxiv:1512.04922"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2015
+    url: "https://arxiv.org/abs/1512.04922"
+    source_category: "arxiv"
+    arxiv: "1512.04922"
+    arxiv_version: "v3"
+    doi: "10.1287/opre.2021.2135"
+    venue: "Operations Research 70(3), 2022"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

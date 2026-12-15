@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.PapadogeorgouSongImbensMealli"
+  description: "Lean 4 formalization of arXiv:2507.20231v1, part of the experiment-lib library (ExperimentLib/Papers/PapadogeorgouSongImbensMealli). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Causal inference when intervention units and outcome units differ"
+    authors:
+      - "Georgia Papadogeorgou"
+      - "Zhaoyan Song"
+      - "Guido Imbens"
+      - "Fabrizia Mealli"
+    id: "arxiv:2507.20231"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-NC-ND-4.0"
+    license_url: "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2507.20231"
+    source_category: "arxiv"
+    arxiv: "2507.20231"
+    arxiv_version: "v1"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

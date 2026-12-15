@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.HuLiWager"
+  description: "Lean 4 formalization of arXiv:2104.03802v1, part of the experiment-lib library (ExperimentLib/Papers/HuLiWager). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Average direct and indirect causal effects under interference"
+    authors:
+      - "Yuchen Hu"
+      - "Shuangning Li"
+      - "Stefan Wager"
+    id: "arxiv:2104.03802"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2104.03802"
+    source_category: "arxiv"
+    arxiv: "2104.03802"
+    arxiv_version: "v1"
+    doi: "10.1093/biomet/asac008"
+    venue: "Biometrika 109(4), 1165–1172 (2022)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

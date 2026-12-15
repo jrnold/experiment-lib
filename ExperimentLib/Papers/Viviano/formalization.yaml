@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.Viviano"
+  description: "Lean 4 formalization of arXiv:2310.14983v4, part of the experiment-lib library (ExperimentLib/Papers/Viviano). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Causal clustering: design of cluster experiments under network interference"
+    authors:
+      - "Davide Viviano"
+      - "Lihua Lei"
+      - "Guido Imbens"
+      - "Brian Karrer"
+      - "Okke Schrijvers"
+      - "Liang Shi"
+    id: "arxiv:2310.14983"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2310.14983"
+    source_category: "arxiv"
+    arxiv: "2310.14983"
+    arxiv_version: "v4"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

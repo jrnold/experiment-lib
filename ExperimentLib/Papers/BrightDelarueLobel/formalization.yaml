@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.BrightDelarueLobel"
+  description: "Lean 4 formalization of arXiv:2205.02274v4, part of the experiment-lib library (ExperimentLib/Papers/BrightDelarueLobel). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reducing Marketplace Interference Bias Via Shadow Prices"
+    authors:
+      - "Ido Bright"
+      - "Arthur Delarue"
+      - "Ilan Lobel"
+    id: "arxiv:2205.02274"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.02274"
+    source_category: "arxiv"
+    arxiv: "2205.02274"
+    arxiv_version: "v4"
+    doi: "10.1287/mnsc.2022.01881"
+    venue: "Management Science"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

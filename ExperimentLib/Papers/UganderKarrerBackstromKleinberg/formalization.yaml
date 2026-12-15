@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.UganderKarrerBackstromKleinberg"
+  description: "Lean 4 formalization of arXiv:1305.6979v1, part of the experiment-lib library (ExperimentLib/Papers/UganderKarrerBackstromKleinberg). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Graph cluster randomization: network exposure to multiple universes"
+    authors:
+      - "Johan Ugander"
+      - "Brian Karrer"
+      - "Lars Backstrom"
+      - "Jon Kleinberg"
+    id: "arxiv:1305.6979"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://arxiv.org/abs/1305.6979"
+    source_category: "arxiv"
+    arxiv: "1305.6979"
+    arxiv_version: "v1"
+    doi: "10.1145/2487575.2487695"
+    venue: "Proceedings of the 19th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD 2013)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean results index</title>
+<meta name="claude:search" content="A browsable index of Lean formalizations of research papers on causal inference under network interference. Each paper lists its numbered results with a verdict (proved as stated, corrected, false with a counterexample, conditional, partial, not formalized) and the severity of any finding, with the Lean statements and links to the source. A Foundations view ranks the general library theorems (probability, statistics, design-based inference, Causalean) by how many papers depend on them, with each theorem's dependencies and users. A search box finds any declaration by name, docstring or statement. It looks like a ruled reference table under a dark blue title band with stacked verdict bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0f1b3d);--ink:light-dark(#0b1f4b,#e8edf8);--mute:light-dark(#56627e,#9aa6c4);
+--rule:light-dark(#d9deea,#22305a);--band:#0b1f4b;--acc:#e0115f;--code:light-dark(#eef1f8,#0a1430);
+--asStated:light-dark(#2f6fd6,#6ea2ff);--corrected:#e0115f;--falseCounterexample:light-dark(#8b0f3c,#ff6b9a);--conditional:light-dark(#0f8f8a,#3fd0c6);
+--partialProof:light-dark(#7a5bd1,#a990ff);--specialization:light-dark(#5a7a2e,#9bc15e);--notFormalized:light-dark(#b9c1d4,#3a4670)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+code,.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.88em}
+code{background:var(--code);padding:0 .25em;border-radius:3px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--code);padding:12px 14px;border-radius:6px;margin:6px 0 0;font:13.5px/1.5 "Red Hat Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.band{background:var(--band);color:#fff;padding:clamp(24px,4vw,52px) max(5vw,16px) 20px}
+.wrap{max-width:1240px;margin:0 auto}
+main{padding:24px max(5vw,16px) 64px}
+h1{font:700 clamp(32px,5vw,52px)/1.05 "Red Hat Display",sans-serif;margin:0 0 10px}
+h2{font:700 clamp(24px,3vw,34px)/1.1 "Red Hat Display",sans-serif;margin:0 0 6px}
+h3{font:700 19px/1.2 "Red Hat Display",sans-serif;margin:30px 0 10px}
+.lede{max-width:70ch;color:#c9d3ec;margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:8px 36px;margin:22px 0 18px}
+.fig b{display:block;font:700 clamp(28px,4vw,40px)/1 "Red Hat Display",sans-serif}
+.fig span{color:#c9d3ec;font-size:14px}
+.fig.hot b{color:#ff4f8f}
+.total{display:flex;height:16px;border-radius:3px;overflow:hidden;background:#22305a}
+.total i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;font-size:14px;color:#c9d3ec}
+.keys span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.bar{display:flex;align-items:center;gap:20px;margin-top:22px}
+.bar input{flex:1;font:16px "Red Hat Text",sans-serif;padding:11px 14px;border-radius:6px;border:1px solid #33457a;background:#0f1b3d;color:#fff;min-height:44px}
+.bar input:focus{outline:2px solid #ff4f8f;outline-offset:1px}
+.bar a{color:#fff;white-space:nowrap}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th{text-align:left;font:500 13px "Red Hat Text",sans-serif;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}
+.scroll{overflow-x:auto}
+tr.pp{cursor:pointer}tr.pp:hover td{background:var(--code)}
+.pt{font-weight:500}.pt small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.vb{display:flex;height:12px;border-radius:2px;overflow:hidden;background:var(--rule);min-width:120px;margin-top:6px}
+.vb i{display:block;height:100%}
+.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.chip{display:inline-block;font-size:13px;font-weight:500;padding:1px 8px;border-radius:99px;white-space:nowrap;border:1.5px solid var(--c);color:var(--ink)}
+.chip.f{background:var(--c);color:#fff;border-color:var(--c)}
+.sev{font-size:13px;color:var(--mute);white-space:nowrap}
+.sev.major,.sev.moderate{color:var(--acc);font-weight:700}
+.gap{color:light-dark(#9a5a00,#ffb347);font-weight:500}
+.meta{display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--mute);font-size:15px;margin:6px 0 0}
+.back{display:inline-block;margin-bottom:14px;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.filters button{font:500 14px "Red Hat Text",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--c);background:var(--panel);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--c);color:#fff}
+.filters button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lab{font-weight:700;white-space:nowrap}
+.decls{margin:8px 0 0;padding:0;list-style:none}
+.decls li{margin:4px 0}
+details summary{cursor:pointer;color:var(--mute);font-size:14px}
+details summary:focus-visible{outline:2px solid var(--acc)}
+.src{font-size:13px;color:var(--mute);margin-top:4px}
+.hit{background:var(--panel);border-bottom:1px solid var(--rule);padding:12px 14px}
+.hit .nm{font-family:"Red Hat Mono",monospace;font-size:14px;overflow-wrap:anywhere}
+.hit .kind{font-size:13px;color:var(--mute);margin-left:8px}
+.status{color:var(--mute);margin:14px 0}
+.empty{color:var(--mute)}
+foot{display:block;color:var(--mute);font-size:14px;margin-top:40px}
+.uses{margin-top:8px;font-size:14px;color:var(--mute)}
+.uses a{color:var(--ink)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:0 7px;border-radius:99px;background:var(--ink);color:var(--panel);margin-left:6px;vertical-align:1px}
+.fname{font-family:"Red Hat Mono",monospace;font-size:14px;overflow-wrap:anywhere}
+.fdoc{font-size:14.5px;margin-top:3px;max-width:80ch}
+.fsearch{width:100%;max-width:520px;font:15px "Red Hat Text",sans-serif;padding:8px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);min-height:40px}
+.filters button.t{--c:var(--ink)}
+.dir{color:var(--acc);font-weight:700;font-size:13px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--rule)}.bar{flex-wrap:wrap}}
+.caveat{background:#ffffff1a;border-left:3px solid #ffb347;padding:8px 12px;margin:12px 0;max-width:80ch;font-size:14px}.caveat a{color:#fff}
+.plain .pl{white-space:pre-wrap;background:var(--code);padding:10px 14px;border-radius:6px;margin-top:6px;font-size:15px}
+.grade{font-size:12px;border:1px solid var(--rule);border-radius:99px;padding:0 7px;margin-left:6px;color:var(--ink)}
+.sketch{margin-top:8px}.sketch p{white-space:pre-wrap;margin:6px 0 0;font-size:15px}
+.dg>.graph{contain:inline-size}.dg .gv{overflow:auto;max-height:70vh;margin-top:6px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
+.dg svg{display:block;font:12px "Red Hat Mono",ui-monospace,monospace}
+.dg .nd rect{stroke-width:1.2}.dg .nd{cursor:pointer}.dg .nd text{fill:var(--ink)}
+.dg .nd.root rect{fill:var(--acc);stroke:var(--acc)}.dg .nd.root text{fill:#fff;font-weight:700}
+.dg .nd.own rect{fill:var(--panel);stroke:var(--mute)}.dg .nd.own.def rect{stroke-dasharray:3 2}
+.dg .nd.fnd rect{fill:light-dark(#e3ebfb,#1b2b57);stroke:light-dark(#3d6fd6,#7ea2f0)}.dg .nd.fnd.main rect{fill:light-dark(#3d6fd6,#3d6fd6);stroke:light-dark(#3d6fd6,#7ea2f0)}.dg .nd.fnd.main text{fill:#fff}
+.dg .nd.cs rect{fill:light-dark(#eaf6ef,#123a2a);stroke:light-dark(#2e8b57,#6fcf97)}
+.dg path{fill:none;stroke:var(--rule);stroke-width:1.2}.dg path.hl{stroke:var(--acc);stroke-width:2}.dg .nd.hl rect{stroke:var(--acc);stroke-width:2.4}
+.dg .legend{font-size:13px;color:var(--mute);margin:6px 0 0;display:flex;gap:14px;flex-wrap:wrap}.dg .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1.2px solid var(--mute)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Lean results index</h1>
+<p class="lede">Papers on the design and analysis of experiments (A/B tests, interference, design-based and sequential inference), checked in Lean 4. Every tagged result is proved with the standard axioms only: no <code style="background:#22305a">sorry</code>, no new axioms.</p>
+<p class="caveat"><strong>Work in progress.</strong> These formalizations were written with AI assistance. Lean has checked every proof, but whether each Lean statement says what the paper says has been reviewed independently only for papers without the <em>Unchecked</em> mark. Treat the findings about papers as provisional, and read the paper's proof-check note before relying on one. Source: <a href="https://github.com/jrnold/experiment-lib">github.com/jrnold/experiment-lib</a>.</p>
+<div class="figs" id="figs"></div>
+<div class="total" id="total"></div>
+<div class="keys" id="keys"></div>
+<div class="bar"><input id="q" type="search" placeholder="Search results and all declarations (this library and Causalean): name, docstring or statement" aria-label="Search" autocomplete="off"><a href="#">All papers</a><a href="#f">Foundations</a></div>
+</div></header>
+<main><div class="wrap" id="view"><p class="status">Loading papers…</p></div></main>
+<script>
+{
+const V=['asStated','corrected','falseCounterexample','conditional','partialProof','specialization','notFormalized'];
+const VN={asStated:'As stated',corrected:'Corrected',falseCounterexample:'False',conditional:'Conditional',partialProof:'Partial',specialization:'Specialization',notFormalized:'Not formalized'};
+const SEV=['major','moderate','minor','nit','remark','none'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\[([^\]]+)\]\((?:goal|hyp:[^)]*|[^)\s]*)\)/g,'$1').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+const col=v=>`var(--${v})`;
+const short=n=>n.replace(/^ExperimentLib\./,'');
+const view=document.getElementById('view'),q=document.getElementById('q');
+let P=null,D=null,Dload=null,src=null,filter=new Set();
+
+const gh=(file,line)=>src?`${src.repo}/blob/${src.commit}/${src.prefix}${file}${line?'#L'+line:''}`:'#';
+const bars=(counts,cls)=>{const t=V.reduce((a,v)=>a+(counts[v]||0),0)||1;return `<div class="${cls}" role="img" aria-label="${esc(V.filter(v=>counts[v]).map(v=>counts[v]+' '+VN[v]).join(', '))}">${V.filter(v=>counts[v]).map(v=>`<i style="width:${100*counts[v]/t}%;background:${col(v)}" title="${VN[v]}: ${counts[v]}"></i>`).join('')}</div>`};
+const SRC={latex:'Read from LaTeX source',pdfText:'Read from PDF text',ocr:'Read from OCR of a scan'};
+const gaps=p=>[p.review!=='rederivation'&&'no re-derivation review recorded',p.source==='unrecorded'&&'source not recorded'].filter(Boolean);
+const checkMarks=p=>{const g=gaps(p);return (SRC[p.source]?`<span>${SRC[p.source]}</span>`:'')+(p.review==='rederivation'?'<span>Re-derivation reviewed</span>':'')+(g.length?`<span class="gap">Unchecked: ${g.join('; ')}</span>`:'')};
+const chip=v=>`<span class="chip${v==='notFormalized'?'':' f'}" style="--c:${col(v)}">${VN[v]||esc(v)}</span>`;
+const sev=s=>s&&s!=='none'?`<span class="sev ${esc(s)}">${esc(s)}</span>`:'';
+
+function header(){
+  const tot={};let res=0,find=0,maj=0;
+  for(const p of P.papers){for(const v in p.verdictCounts)tot[v]=(tot[v]||0)+p.verdictCounts[v];
+    const labs=new Map();for(const r of [...p.results,...p.notFormalized])labs.set(r.label,r);
+    for(const r of labs.values()){if(r.verdict!=='notFormalized')res++;if(r.severity&&r.severity!=='none'&&r.severity!=='remark')find++;if(r.severity==='major'||r.severity==='moderate')maj++}}
+  const lab=V.reduce((a,v)=>a+(tot[v]||0),0);
+  document.getElementById('figs').innerHTML=[[P.papers.length,'papers'],[lab.toLocaleString(),'numbered results'],[res.toLocaleString(),'with a Lean proof'],[(tot.corrected||0)+(tot.falseCounterexample||0),'shown false as printed',1],[maj,'major or moderate findings',1],[(P.foundations||[]).filter(x=>x.k==='theorem'&&x.tr).length.toLocaleString(),'foundation theorems in use']].map(([n,l,h])=>`<div class="fig${h?' hot':''}"><b>${n}</b><span>${l}</span></div>`).join('');
+  document.getElementById('total').innerHTML=bars(tot,'total').replace(/^<div[^>]*>|<\/div>$/g,'');
+  document.getElementById('keys').innerHTML=V.filter(v=>tot[v]).map(v=>`<span style="--c:${col(v)}">${VN[v]} ${tot[v]}</span>`).join('');
+}
+
+function home(){
+  const rows=[...P.papers].sort((a,b)=>a.authors[0].split(' ').pop().localeCompare(b.authors[0].split(' ').pop()));
+  const auth=a=>a.length>2?a[0].split(' ').pop()+' et al.':a.map(x=>x.split(' ').pop()).join(' & ');
+  view.innerHTML=`<h2>Papers</h2><p class="empty">Each bar shows the paper's numbered results by verdict. Open a paper for its results, findings, Lean statements and the foundation results each one is built on; <a href="#f">Foundations</a> lists the general library results by how many papers use them. ${P.papers.filter(p=>gaps(p).length).length} papers are marked <span class="gap">Unchecked</span>: they have no recorded re-derivation review, or no record of whether they were read from LaTeX, PDF text or OCR.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Verdicts</th><th class="n">Results</th><th class="n">False as printed</th></tr></thead><tbody>${rows.map(p=>{const c=p.verdictCounts,t=V.reduce((a,v)=>a+(c[v]||0),0),f=(c.corrected||0)+(c.falseCounterexample||0);
+  return `<tr class="pp" data-k="${esc(p.key)}"><td class="pt"><a href="#p-${esc(p.key)}">${esc(auth(p.authors))}</a><small>${esc(p.title)}</small>${gaps(p).length?`<small class="gap">Unchecked: ${gaps(p).join('; ')}</small>`:''}</td><td>${bars(c,'vb')}</td><td class="n">${t}</td><td class="n">${f||''}</td></tr>`}).join('')}</tbody></table></div>
+  <foot>Index of commit <a href="${src?`${src.repo}/commit/${src.commit}`:'#'}" class="mono">${esc(src?.commit.slice(0,8))}</a>, built ${esc(src?.indexDate.slice(0,10))} with ${esc(P.toolchain)}. Verdicts and severities are defined in <a href="${gh('docs/notes/results-index.md')}">docs/notes/results-index.md</a>.</foot>`;
+  view.querySelectorAll('tr.pp').forEach(r=>r.addEventListener('click',e=>{if(e.target.tagName!=='A')location.hash='p-'+r.dataset.k}));
+}
+
+function declItem(r){
+  const tgt=r.target&&r.target!==r.decl?`<div class="src">alias of <code>${esc(short(r.target))}</code></div>`:'';
+  const pl=r.plain?`<details class="plain"><summary>In plain mathematics <span class="grade" title="Back-translation grade (docs/proof-check-guide.md, section 2)">${esc(r.grade)}</span></summary><div class="pl">${md(r.plain)}</div></details>`:'';
+  return `<li><code>${esc(short(r.decl))}</code> <a class="src" href="${gh(r.file,r.line)}">source</a>${tgt}${pl}
+  <details data-n="${esc(r.target||r.decl)}" data-m="${esc(r.module)}" data-a="${esc(r.decl)}"><summary>Lean statement</summary><div class="st"></div></details></li>`;
+}
+
+function paper(key){
+  const p=P.papers.find(x=>x.key===key);if(!p){view.innerHTML='<p class="status">No paper with that key.</p>';return}
+  const groups=new Map();
+  for(const r of p.results){if(!groups.has(r.label))groups.set(r.label,{label:r.label,verdict:r.verdict,severity:r.severity,decls:[]});groups.get(r.label).decls.push(r)}
+  for(const r of p.notFormalized){if(!groups.has(r.label))groups.set(r.label,{label:r.label,verdict:'notFormalized',severity:r.severity,decls:[],reason:r.reason,file:r.file,line:r.line})}
+  const G=[...groups.values()],present=V.filter(v=>G.some(g=>g.verdict===v));
+  const draw=()=>{
+    const show=G.filter(g=>!filter.size||filter.has(g.verdict));
+    document.getElementById('rows').innerHTML=show.map(g=>`<tr><td class="lab">${esc(g.label)}</td><td>${chip(g.verdict)} ${sev(g.severity)}</td><td>${
+      g.decls.length?`${md(g.decls[0].doc||'')}${sketch(p,g.label)}<ul class="decls">${g.decls.map(declItem).join('')}</ul>${builtOn(g.decls)}${graphBox(g.decls)}`:`${md(g.reason||'')}${g.file?` <a class="src" href="${gh(g.file,g.line)}">entry</a>`:''}${sketch(p,g.label)}`}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No results with these verdicts.</td></tr>';
+    view.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',filter.has(b.dataset.v)));
+  };
+  view.innerHTML=`<a class="back" href="#">← All papers</a>
+  <h2>${esc(p.title)}</h2>
+  <div class="meta"><span>${esc(p.authors.join(', '))}</span><a href="https://arxiv.org/abs/${esc(p.arxiv)}v${esc(p.arxivVersion)}">arXiv ${esc(p.arxiv)}v${esc(p.arxivVersion)}</a>${p.venue?`<span>${esc(p.venue)}</span>`:''}</div>
+  <div class="meta"><a href="${gh(p.note)}">Proof-check note</a><a href="${gh(p.file)}">Paper.lean</a><span>${esc(p.license)}</span>${checkMarks(p)}</div>
+  ${bars(p.verdictCounts,'vb')}
+  <div class="filters">${present.map(v=>`<button type="button" data-v="${v}" style="--c:${col(v)}" aria-pressed="false">${VN[v]} ${G.filter(g=>g.verdict===v).length}</button>`).join('')}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Label</th><th>Verdict</th><th>Finding and Lean declarations</th></tr></thead><tbody id="rows"></tbody></table></div>
+  ${p.witnesses.length?`<h3>Non-vacuity witnesses</h3><p class="empty">Concrete instances where the hypotheses of these results hold.</p><div class="scroll"><table class="stack"><thead><tr><th>Results</th><th>Witness</th></tr></thead><tbody>${p.witnesses.map(w=>`<tr><td class="lab">${esc(w.labels.join(', '))}</td><td>${md(w.doc||'')}<ul class="decls">${declItem(w)}</ul></td></tr>`).join('')}</tbody></table></div>`:''}`;
+  view.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{filter.has(b.dataset.v)?filter.delete(b.dataset.v):filter.add(b.dataset.v);draw()}));
+  draw();
+}
+
+const sketch=(p,label)=>p.sketches&&p.sketches[label]?`<details class="sketch"><summary>Proof sketch</summary><p>${md(p.sketches[label])}</p></details>`:'';
+const graphBox=decls=>`<details class="dg" data-roots="${esc(JSON.stringify(decls.map(r=>[r.target||r.decl,r.module,r.decl])))}"><summary>Dependency graph</summary><div class="graph"></div></details>`;
+const isOwn=m=>m.startsWith('ExperimentLib.Papers.');
+const GMAX=160;
+// The declarations a result's proof uses: the paper's own declarations are expanded, foundation
+// declarations (subject folders, Core, Causalean) are leaves; Mathlib and PaperLib are not in the index.
+function depGraph(roots,defs){
+  const nodes=new Map(),q=[];
+  for(const r of roots){if(!nodes.has(r)){nodes.set(r,{i:r,root:true});q.push(r)}}
+  const edges=[];
+  while(q.length){const v=q.shift(),nv=nodes.get(v);
+    if(!nv.root&&!isOwn(D[v][2]))continue;
+    for(const u of D[v][6]){const own=isOwn(D[u][2]);
+      if(!defs&&D[u][1]!=='theorem'&&!own)continue;
+      if(!nodes.has(u)){nodes.set(u,{i:u});q.push(u)}edges.push([v,u])}}
+  return {nodes,edges};
+}
+function layout(g){
+  const ids=[...g.nodes.keys()],out=new Map(ids.map(i=>[i,[]])),inn=new Map(ids.map(i=>[i,[]]));
+  for(const [a,b] of g.edges){out.get(a).push(b);inn.get(b).push(a)}
+  const layer=new Map(),state=new Map();
+  const depth=v=>{if(layer.has(v))return layer.get(v);if(state.get(v))return 0;state.set(v,1);
+    let L=0;for(const a of inn.get(v))if(!g.nodes.get(v).root)L=Math.max(L,depth(a)+1);layer.set(v,L);return L};
+  ids.forEach(depth);
+  const cols=[];for(const v of ids){const L=layer.get(v);(cols[L]||(cols[L]=[])).push(v)}
+  const pos=new Map();cols.forEach(c=>c.forEach((v,k)=>pos.set(v,k)));
+  for(let sweep=0;sweep<6;sweep++){const down=sweep%2===0;
+    for(const c of (down?cols.slice(1):cols.slice(0,-1).reverse())){
+      const bc=v=>{const ns=(down?inn:out).get(v).filter(u=>layer.get(u)!==layer.get(v));return ns.length?ns.reduce((a,u)=>a+pos.get(u),0)/ns.length:pos.get(v)};
+      c.sort((a,b)=>bc(a)-bc(b));c.forEach((v,k)=>pos.set(v,k))}}
+  return {cols,layer,pos};
+}
+const FI=()=>P._fi||(P._fi=new Map(F().map((x,k)=>[x.i,k])));
+const glabel=n=>{const s=short(n).split('.').slice(-2).join('.');return s.length>34?s.slice(0,33)+'…':s};
+function drawGraph(box,roots){
+  const defs=box.dataset.defs!=='0';
+  let g=depGraph(roots,defs),note='';
+  if(defs&&g.nodes.size>GMAX){g=depGraph(roots,false);box.dataset.defs='0';note=`The graph with definitions has more than ${GMAX} nodes, so foundation definitions are hidden. `}
+  const {cols,pos}=layout(g),RH=26,PAD=14,CW=7.3,GAP=56;
+  const xs=[];let x=PAD;const W=cols.map(c=>Math.max(...c.map(v=>glabel(D[v][0]).length))*CW+16);
+  cols.forEach((c,L)=>{xs[L]=x;x+=W[L]+GAP});
+  const H=Math.max(...cols.map(c=>c.length))*RH+2*PAD,Wt=x-GAP+PAD;
+  const at=new Map();cols.forEach((c,L)=>{const off=(H-2*PAD-c.length*RH)/2;c.forEach(v=>at.set(v,{x:xs[L],y:PAD+off+pos.get(v)*RH,w:W[L]}))});
+  const fi=FI();
+  const cls=v=>{const n=g.nodes.get(v),d=D[v];if(n.root)return 'root';if(isOwn(d[2]))return 'own'+(d[1]==='theorem'?'':' def');
+    const k=fi.get(v);return (d[2].startsWith('Causalean')?'cs':'fnd')+(k!==undefined&&F()[k].main?' main':'')};
+  const ep=g.edges.map(([a,b])=>{const p=at.get(a),q=at.get(b),x1=p.x+p.w,y1=p.y+RH/2-2,x2=q.x,y2=q.y+RH/2-2,mx=(x1+x2)/2;
+    return `<path data-a="${a}" data-b="${b}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`}).join('');
+  const np=[...g.nodes.keys()].map(v=>{const p=at.get(v),d=D[v];
+    return `<g class="nd ${cls(v)}" data-v="${v}" transform="translate(${p.x},${p.y})"><title>${esc(short(d[0]))} (${esc(d[1])})${d[5]?'\n'+esc(d[5].split(/\n\s*\n/)[0].slice(0,300)):''}</title><rect width="${p.w}" height="${RH-6}" rx="4"/><text x="8" y="${RH/2+1}">${esc(glabel(d[0]))}</text></g>`}).join('');
+  const nOwn=[...g.nodes.keys()].filter(v=>!g.nodes.get(v).root&&isOwn(D[v][2])).length,nF=g.nodes.size-roots.length-nOwn;
+  box.innerHTML=`<p class="empty" style="margin:4px 0">${note}${nOwn} of the paper's own declarations and ${nF} foundation ${defs?'declarations':'theorems'} (left to right: the result, then what each proof uses). Mathlib and PaperLib are not drawn. Click a foundation result for its page, anything else for its source; hover for its docstring. <a href="#" class="dgtoggle">${defs?'Hide':'Show'} definitions</a></p>
+  <div class="legend"><span><i style="background:var(--acc);border-color:var(--acc)"></i>this result</span><span><i style="background:var(--panel)"></i>the paper's own lemmas</span><span><i style="background:var(--panel);border-style:dashed"></i>its definitions</span><span><i style="background:#3d6fd6;border-color:#3d6fd6"></i>foundation main result</span><span><i style="background:light-dark(#e3ebfb,#1b2b57);border-color:#3d6fd6"></i>other foundation</span><span><i style="background:light-dark(#eaf6ef,#123a2a);border-color:#2e8b57"></i>Causalean</span></div>
+  <div class="gv"><svg width="${Wt}" height="${H}" role="img" aria-label="Dependency graph">${ep}${np}</svg></div>`;
+  const svg=box.querySelector('svg');
+  svg.addEventListener('mouseover',e=>{const n=e.target.closest('.nd');if(!n)return;const v=n.dataset.v;
+    svg.querySelectorAll(`path[data-a="${v}"],path[data-b="${v}"]`).forEach(x=>x.classList.add('hl'));n.classList.add('hl')});
+  svg.addEventListener('mouseout',()=>svg.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl')));
+  svg.addEventListener('click',e=>{const n=e.target.closest('.nd');if(!n)return;const v=+n.dataset.v,k=fi.get(v);
+    if(k!==undefined&&!g.nodes.get(v).root)location.hash='f-'+k;else window.open(gh(P.moduleFiles[D[v][2]],D[v][3]),'_blank','noopener')});
+  box.querySelector('.dgtoggle').addEventListener('click',e=>{e.preventDefault();box.dataset.defs=defs?'0':'1';drawGraph(box,roots)});
+}
+
+const F=()=>P.foundations||[];
+const FOLD=['Core','Probability','Statistics','Results','ForMathlib','Economics','Causalean'];
+const fname=x=>short(x.n);
+const fdoc=s=>{const t=(s||'').split(/\n\s*\n/)[0];return md(t.length>220?t.slice(0,220)+'…':t)};
+const flink=(k,full)=>{const x=F()[k],nm=fname(x);return `<a class="fname" href="#f-${k}" title="${esc(x.n)}">${esc(full?nm:nm.split('.').slice(-2).join('.'))}</a>`};
+function builtOn(decls){
+  const ks=[...new Set(decls.flatMap(r=>r.uses||[]))].sort((a,b)=>F()[b].main-F()[a].main||F()[b].tp-F()[a].tp||F()[a].n.localeCompare(F()[b].n));
+  if(!ks.length)return '';
+  const th=ks.filter(k=>F()[k].k==='theorem'),df=ks.filter(k=>F()[k].k!=='theorem');
+  const list=xs=>xs.slice(0,10).map(flink).join(', ')+(xs.length>10?`, <details style="display:inline"><summary style="display:inline">and ${xs.length-10} more</summary>${xs.slice(10).map(flink).join(', ')}</details>`:'');
+  return `<div class="uses">${th.length?`Built on ${list(th)}`:''}${th.length&&df.length?'<br>':''}${df.length?`Uses definitions ${list(df)}`:''}</div>`;
+}
+
+let fst={folders:new Set(),main:true,unused:false,defs:false,shown:100,q:''};
+function foundations(){
+  const all=F();
+  const ok=x=>(fst.defs||x.k==='theorem')&&(fst.unused||x.tr>0)&&(!fst.main||x.main);
+  const words=fst.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const base=all.map((x,k)=>[x,k]).filter(([x])=>ok(x)&&words.every(w=>`${x.n} ${x.doc} ${x.m}`.toLowerCase().includes(w)));
+  const fc={};for(const [x] of base)fc[x.f]=(fc[x.f]||0)+1;
+  const xs=base.filter(([x])=>!fst.folders.size||fst.folders.has(x.f)).sort((a,b)=>b[0].tp-a[0].tp||b[0].tr-a[0].tr||a[0].n.localeCompare(b[0].n));
+  const nUsed=all.filter(x=>x.k==='theorem'&&x.tr).length,nMain=all.filter(x=>x.main).length;
+  view.innerHTML=`<a class="back" href="#">← All papers</a><h2>Foundations</h2>
+  <p class="empty">The general library under the papers: this repo's subject folders (<code>Core</code>, <code>Probability</code>, <code>Statistics</code>, <code>Results</code>, <code>ForMathlib</code>, <code>Economics</code>) and the vendored Causalean. ${nUsed.toLocaleString()} foundation theorems are used by at least one paper result; ${nMain} are listed as main results in their module docstrings. The table starts with the main results; switch to all theorems to see the basic lemmas (linearity of expectation and the like) that most papers lean on. <b>Papers</b> and <b>Results</b> count the paper results that depend on a theorem through any chain of proofs; <b>Direct</b> counts those whose own proofs reach it without passing through another foundation result. Mathlib and PaperLib are not counted.</p>
+  <div class="filters" style="margin-top:14px"><input class="fsearch" id="fq" type="search" placeholder="Filter by name, docstring or module" aria-label="Filter foundation results" value="${esc(fst.q)}"></div>
+  <div class="filters">${FOLD.filter(f=>fc[f]).map(f=>`<button type="button" class="t" data-f="${f}" aria-pressed="${fst.folders.has(f)}">${f} ${fc[f].toLocaleString()}</button>`).join('')}</div>
+  <div class="filters"><button type="button" class="t" data-o="main" aria-pressed="${!fst.main}">All theorems, not only main results</button><button type="button" class="t" data-o="unused" aria-pressed="${fst.unused}">Include unused</button><button type="button" class="t" data-o="defs" aria-pressed="${fst.defs}">Include definitions</button></div>
+  <p class="empty">${xs.length.toLocaleString()} shown.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>Folder</th><th class="n">Papers</th><th class="n">Results</th><th class="n">Direct</th></tr></thead><tbody>${xs.slice(0,fst.shown).map(([x,k])=>`<tr><td>${flink(k,1)}${x.main?'<span class="badge">main</span>':''}${x.k!=='theorem'?` <span class="sev">${esc(x.k)}</span>`:''}${x.doc?`<div class="fdoc">${fdoc(x.doc)}</div>`:''}<div class="src">${esc(short(x.m))}</div></td><td>${esc(x.f)}</td><td class="n">${x.tp||''}</td><td class="n">${x.tr||''}</td><td class="n">${x.dr||''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nothing matches.</td></tr>'}</tbody></table></div>
+  ${xs.length>fst.shown?`<div class="filters"><button type="button" class="t" id="fmore">Show ${Math.min(100,xs.length-fst.shown)} more of ${(xs.length-fst.shown).toLocaleString()}</button></div>`:''}`;
+  view.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f;fst.folders.has(f)?fst.folders.delete(f):fst.folders.add(f);fst.shown=100;foundations()});
+  view.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{fst[b.dataset.o]=!fst[b.dataset.o];fst.shown=100;foundations()});
+  const fq=document.getElementById('fq');let ft;fq.oninput=()=>{clearTimeout(ft);ft=setTimeout(()=>{fst.q=fq.value;fst.shown=100;foundations();const e=document.getElementById('fq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},200)};
+  const m=document.getElementById('fmore');if(m)m.onclick=()=>{fst.shown+=100;const y=scrollY;foundations();scrollTo(0,y)};
+}
+
+async function foundation(k){
+  const x=F()[k];if(!x){view.innerHTML='<p class="status">No foundation result with that index. <a href="#f">Foundations</a></p>';return}
+  const direct=[];for(const p of P.papers)for(const r of p.results)if((r.uses||[]).includes(k))direct.push([p,r]);
+  view.innerHTML=`<a class="back" href="#f">← Foundations</a>
+  <h2 class="fname" style="font-size:clamp(20px,2.4vw,28px)">${esc(fname(x))}</h2>
+  <div class="meta"><span>${esc(x.k)}${x.main?' · main result of its module':''}</span><span>${esc(x.f)}</span><a href="${gh(P.moduleFiles[x.m],x.l)}">${esc(short(x.m))}</a><a href="browse.html#d=${encodeURIComponent(x.n)}">in the library browser</a></div>
+  ${x.doc?`<p class="fdoc" style="font-size:16px">${md(x.doc)}</p>`:''}
+  <div id="fbody"><p class="status" id="fl">Loading declarations…</p></div>`;
+  try{await loadDecls(n=>{const e=document.getElementById('fl');if(e)e.textContent=`Loading declarations… ${(n/1e6).toFixed(1)} MB`})}catch(e){document.getElementById('fbody').innerHTML='<p class="empty">Could not load the declarations.</p>';return}
+  if(location.hash!=='#f-'+k)return;
+  const d=D[x.i];
+  if(!D.rev){D.rev=D.map(()=>[]);D.forEach((r,i)=>{for(const j of r[6]||[])D.rev[j].push(i)})}
+  if(!D.fk){D.fk=new Map();F().forEach((y,j)=>D.fk.set(y.i,j))}
+  const up=new Set([x.i]),todo=[x.i];while(todo.length){const v=todo.pop();for(const u of D.rev[v])if(!up.has(u)){up.add(u);todo.push(u)}}
+  if(!D.ix){D.ix=new Map();D.forEach((r,i)=>{if(!D.ix.has(r[0]))D.ix.set(r[0],i)})}
+  const users=[];for(const p of P.papers)for(const r of p.results){const t=D.ix.get(r.target)??D.ix.get(r.decl);if(t!==undefined&&up.has(t))users.push([p,r,(r.uses||[]).includes(k)])}
+  const nLab=new Set(users.map(([p,r])=>p.key+'\u0000'+r.label)).size;
+  const byP=new Map();for(const u of users){if(!byP.has(u[0].key))byP.set(u[0].key,[]);byP.get(u[0].key).push(u)}
+  const auth=a=>a.length>2?a[0].split(' ').pop()+' et al.':a.map(z=>z.split(' ').pop()).join(' & ');
+  const declLink=i=>{const r=D[i];const j=D.fk.get(i);return j!==undefined?flink(j):`<a class="fname" href="browse.html#d=${encodeURIComponent(r[0])}">${esc(short(r[0]))}</a>`};
+  const isF=i=>{const m=D[i][2];return m.startsWith('Causalean')||(m.startsWith('ExperimentLib')&&!m.startsWith('ExperimentLib.Papers')&&!m.startsWith('ExperimentLib.Meta'))};
+  const on=(d[6]||[]).filter(isF),fUsers=D.rev[x.i].filter(isF);
+  const list=(xs,cap)=>xs.length?`<p>${xs.slice(0,cap).map(declLink).join(', ')}${xs.length>cap?` <details style="display:inline"><summary style="display:inline">and ${xs.length-cap} more</summary>${xs.slice(cap).map(declLink).join(', ')}</details>`:''}</p>`:'<p class="empty">None.</p>';
+  document.getElementById('fbody').innerHTML=`<details open><summary>Lean statement</summary><pre>${esc(d[4])}</pre></details>
+  <h3>Used by ${byP.size} paper${byP.size===1?'':'s'}, ${nLab} result${nLab===1?'':'s'}</h3>
+  ${users.length?`<p class="empty">Results marked <span class="dir">direct</span> reach this result through the paper's own lemmas only; the others reach it through another foundation result.</p><div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Result</th><th>Verdict</th><th>Use</th></tr></thead><tbody>${[...byP.values()].map(us=>us.map(([p,r,dir],i)=>`<tr><td>${i?'':`<a href="#p-${esc(p.key)}">${esc(auth(p.authors))}</a><div class="src">${esc(p.title)}</div>`}</td><td class="lab">${esc(r.label)}<div class="src"><code>${esc(short(r.decl).split('.').pop())}</code></div></td><td>${chip(r.verdict)} ${sev(r.severity)}</td><td>${dir?'<span class="dir">direct</span>':''}</td></tr>`).join('')).join('')}</tbody></table></div>`:'<p class="empty">No paper result depends on it.</p>'}
+  <h3>Builds on ${on.length} foundation declaration${on.length===1?'':'s'}</h3>${list(on,30)}
+  <h3>Used directly by ${fUsers.length} foundation declaration${fUsers.length===1?'':'s'}</h3>${list(fUsers,30)}`;
+}
+
+async function loadDecls(onp){
+  if(D)return D;
+  if(!Dload)Dload=(async()=>{const r=await fetch('decls.json');const rd=r.body.getReader();const ch=[];let n=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onp&&onp(n)}
+    const txt=new TextDecoder().decode(await new Blob(ch).arrayBuffer());D=JSON.parse(txt);
+    D.byName=new Map();for(const d of D){const k=d[0];if(!D.byName.has(k))D.byName.set(k,[]);D.byName.get(k).push(d)}return D})();
+  return Dload;
+}
+
+view.addEventListener('toggle',async e=>{
+  const d=e.target;if(d.tagName!=='DETAILS'||!d.open||d.dataset.done)return;d.dataset.done=1;
+  if(d.classList.contains('dg')){const box=d.querySelector(':scope>.graph');box.innerHTML='<p class="status">Loading declarations…</p>';
+    try{await loadDecls(n=>box.firstChild&&(box.firstChild.textContent=`Loading declarations… ${(n/1e6).toFixed(1)} MB`));
+      const roots=[...new Set(JSON.parse(d.dataset.roots).map(([n,m,a])=>{const xs=D.byName.get(n)||D.byName.get(a)||[];const x=xs.find(y=>y[2]===m)||xs[0];return x?D.indexOf(x):-1}).filter(i=>i>=0))];
+      if(!roots.length){box.innerHTML='<p class="empty">The result is an alias of a Mathlib or PaperLib theorem, which the index does not cover.</p>';return}
+      drawGraph(box,roots)}catch(err){console.error(err);box.innerHTML='<p class="empty">Could not draw the graph.</p>'}
+    return}
+  const st=d.querySelector(':scope>.st');if(!st)return;st.innerHTML='<p class="status">Loading declarations…</p>';
+  try{await loadDecls(n=>st.firstChild&&(st.firstChild.textContent=`Loading declarations… ${(n/1e6).toFixed(1)} MB`));
+    const find=nm=>{const xs=D.byName.get(nm)||[];return xs.find(x=>x[2]===d.dataset.m)||xs[0]};
+    const x=find(d.dataset.n)||find(d.dataset.a);
+    st.innerHTML=x?`<pre>${esc(x[4])}</pre>${x[0]!==d.dataset.a?`<div class="src">Statement of <code>${esc(short(x[0]))}</code>, <a href="${gh(P.moduleFiles[x[2]],x[3])}">source</a></div>`:''}`:`<p class="empty">The target is outside this library and the vendored Causalean (a Mathlib or PaperLib theorem); see the source link.</p>`;
+  }catch(err){st.innerHTML='<p class="empty">Could not load the declarations.</p>'}
+},true);
+
+let tok=0;
+async function search(s){
+  const my=++tok;s=s.trim();if(!s){route();return}
+  const terms=s.toLowerCase().split(/\s+/);const ok=t=>terms.every(w=>t.includes(w));
+  const res=[];for(const p of P.papers)for(const r of [...p.results,...p.notFormalized])if(ok(`${r.label} ${r.doc||''} ${r.reason||''} ${r.decl||''} ${p.key} ${p.authors.join(' ')}`.toLowerCase()))res.push([p,r]);
+  const paint=decl=>{if(my!==tok)return;
+    view.innerHTML=`<a class="back" href="#">← All papers</a><h2>Search</h2>
+    <h3>Paper results (${res.length}${res.length>100?', first 100':''})</h3>${res.length?`<div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Label</th><th>Verdict</th><th>Finding</th></tr></thead><tbody>${res.slice(0,100).map(([p,r])=>`<tr><td><a href="#p-${esc(p.key)}">${esc(p.key)}</a></td><td class="lab">${esc(r.label)}</td><td>${chip(r.verdict)} ${sev(r.severity)}</td><td>${md(r.doc||r.reason||'')}${r.decl?`<div class="src"><code>${esc(short(r.decl))}</code></div>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">None.</p>'}
+    <h3>All declarations</h3>${decl}`};
+  paint(D?'':'<p class="status" id="dl">Loading declarations…</p>');
+  await loadDecls(n=>{const e=document.getElementById('dl');if(e)e.textContent=`Loading declarations… ${(n/1e6).toFixed(1)} MB`});
+  if(my!==tok)return;
+  const hits=[];for(const d of D){if(ok(`${d[0]} ${d[5]} ${d[4]}`.toLowerCase())){hits.push(d);if(hits.length>=200)break}}
+  hits.sort((a,b)=>ok(a[0].toLowerCase())===ok(b[0].toLowerCase())?0:ok(a[0].toLowerCase())?-1:1);
+  paint(hits.length?`<p class="empty">${hits.length>=200?'First 200 matches':hits.length+' matches'}; names that match come first.</p>${hits.map(d=>`<div class="hit"><span class="nm">${esc(short(d[0]))}</span><span class="kind">${esc(d[1])} · <a href="${gh(P.moduleFiles[d[2]],d[3])}">${esc(short(d[2]))}</a></span>${d[5]?`<div>${md(d[5])}</div>`:''}<details><summary>Statement</summary><pre>${esc(d[4])}</pre></details></div>`).join('')}`:'<p class="empty">No declarations match.</p>');
+}
+
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('p-')){filter=new Set();paper(h.slice(2))}
+  else if(h==='f')foundations();
+  else if(h.startsWith('f-'))foundation(+h.slice(2));
+  else home();
+  window.scrollTo(0,0);
+}
+
+let timer;
+q.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>search(q.value),250)});
+window.addEventListener('hashchange',()=>{q.value='';tok++;route()});
+
+fetch('papers.json').then(r=>r.json()).then(j=>{P=j;src=j.source;header();route()}).catch(()=>{view.innerHTML='<p class="status">Could not load papers.json.</p>'});
+}
+</script>
+</body>
+</html>

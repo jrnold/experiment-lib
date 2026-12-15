@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.DengXuKohaviWalker"
+  description: "Lean 4 formalization of doi:10.1145/2433396.2433413, part of the experiment-lib library (ExperimentLib/Papers/DengXuKohaviWalker). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Improving the sensitivity of online controlled experiments by utilizing pre-experiment data"
+    authors:
+      - "Alex Deng"
+      - "Ya Xu"
+      - "Ron Kohavi"
+      - "Toby Walker"
+    id: "doi:10.1145/2433396.2433413"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-AllRightsReserved"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://doi.org/10.1145/2433396.2433413"
+    source_category: "journals"
+    doi: "10.1145/2433396.2433413"
+    venue: "Proceedings of the Sixth ACM International Conference on Web Search and Data Mining (WSDM '13), 123–132 (2013)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

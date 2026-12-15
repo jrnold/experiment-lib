@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.LanDeMets1983"
+  description: "Lean 4 formalization of doi:10.2307/2336502, part of the experiment-lib library (ExperimentLib/Papers/LanDeMets1983). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Discrete sequential boundaries for clinical trials"
+    authors:
+      - "K. K. Gordon Lan"
+      - "David L. DeMets"
+    id: "doi:10.2307/2336502"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-AllRightsReserved"
+    author_endorsement: "not-contacted"
+    year: 1983
+    url: "https://doi.org/10.2307/2336502"
+    source_category: "journals"
+    doi: "10.2307/2336502"
+    venue: "Biometrika 70(3), 659–663 (1983)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

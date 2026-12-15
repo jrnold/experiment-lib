@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.Ogburn"
+  description: "Lean 4 formalization of arXiv:1705.08527v6, part of the experiment-lib library (ExperimentLib/Papers/Ogburn). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Causal inference for social network data"
+    authors:
+      - "Elizabeth L. Ogburn"
+      - "Oleg Sofrygin"
+      - "Iván Díaz"
+      - "Mark J. van der Laan"
+    id: "arxiv:1705.08527"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1705.08527"
+    source_category: "arxiv"
+    arxiv: "1705.08527"
+    arxiv_version: "v6"
+    venue: "Journal of the American Statistical Association 119(545), 597–611 (2024)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

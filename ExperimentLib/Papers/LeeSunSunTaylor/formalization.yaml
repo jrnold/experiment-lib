@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.LeeSunSunTaylor"
+  description: "Lean 4 formalization of arXiv:1311.6238v8, part of the experiment-lib library (ExperimentLib/Papers/LeeSunSunTaylor). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact post-selection inference, with application to the lasso"
+    authors:
+      - "Jason D. Lee"
+      - "Dennis L. Sun"
+      - "Yuekai Sun"
+      - "Jonathan E. Taylor"
+    id: "arxiv:1311.6238"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://arxiv.org/abs/1311.6238"
+    source_category: "arxiv"
+    arxiv: "1311.6238"
+    arxiv_version: "v8"
+    doi: "10.1214/15-AOS1371"
+    venue: "Annals of Statistics 44(3), 907–927 (2016)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

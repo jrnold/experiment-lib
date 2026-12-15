@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.EcklesKarrerUgander"
+  description: "Lean 4 formalization of arXiv:1404.7530v2, part of the experiment-lib library (ExperimentLib/Papers/EcklesKarrerUgander). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Design and analysis of experiments in networks: Reducing bias from interference"
+    authors:
+      - "Dean Eckles"
+      - "Brian Karrer"
+      - "Johan Ugander"
+    id: "arxiv:1404.7530"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2014
+    url: "https://arxiv.org/abs/1404.7530"
+    source_category: "arxiv"
+    arxiv: "1404.7530"
+    arxiv_version: "v2"
+    doi: "10.1515/jci-2015-0021"
+    venue: "Journal of Causal Inference 5(1) (2017)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
