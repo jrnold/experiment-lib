@@ -248,8 +248,8 @@ theorem figure4_connectedLossRate : connectedLossRate fig4Weight fig4Ego 0 = 3 /
   norm_num
 
 /-- **Figure 4, Equation (15).** Both tie-breaks of D, E and F are majority assignments; with
-the ties broken toward treatment, ego A's loss rate (15) is `0`, not `3/8`, and with them broken
-toward control it is `3/8`. -/
+the ties broken toward treatment ego A's loss rate (15) is `0`, and with them broken toward
+control it is `3/8`. -/
 theorem figure4_egoLossRate :
     IsMajority fig4Weight fig4Ego fig4AllT ∧ IsMajority fig4Weight fig4Ego fig4DEFC ∧
       egoLossRate fig4Weight fig4Ego fig4AllT 0 = 0 ∧
