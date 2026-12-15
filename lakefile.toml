@@ -89,6 +89,7 @@ globs = [
   "ExperimentLib.Papers.WeinsteinNevo.+",
   "ExperimentLib.Papers.YuAiroldiBorgsChayes.+",
   "ExperimentLib.Papers.Harshaw.+",
+  "ExperimentLib.Papers.DoudchenkoEtAl.+",
   "ExperimentLib.Papers.PapadogeorgouSongImbensMealli.+",
   "ExperimentLib.Papers.FaridaniLeung.+",
   "ExperimentLib.Papers.Ogburn.+",
