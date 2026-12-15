@@ -55,19 +55,8 @@ variable {Ω : Type*} [Fintype Ω]
 /-- [A statistic that takes different values at two assignments of positive probability has
 positive variance](goal). -/
 lemma Var_pos_of_ne (D : FiniteDesign Ω) (X : Ω → ℝ) {z₀ z₁ : Ω} (h₀ : 0 < D.p z₀)
-    (h₁ : 0 < D.p z₁) (hne : X z₀ ≠ X z₁) : 0 < D.Var X := by
-  classical
-  unfold FiniteDesign.Var FiniteDesign.E
-  have hnn : ∀ z, 0 ≤ D.p z * (X z - ∑ z', D.p z' * X z') ^ 2 :=
-    fun z => mul_nonneg (D.p_nonneg z) (sq_nonneg _)
-  by_cases h : X z₀ = ∑ z', D.p z' * X z'
-  · have hne' : X z₁ - ∑ z', D.p z' * X z' ≠ 0 := by
-      intro h'; exact hne (by linarith)
-    exact lt_of_lt_of_le (mul_pos h₁ (pow_pos (abs_pos.2 hne') 2 |>.trans_eq (sq_abs _)))
-      (Finset.single_le_sum (fun z _ => hnn z) (Finset.mem_univ z₁))
-  · have hne' : X z₀ - ∑ z', D.p z' * X z' ≠ 0 := sub_ne_zero.2 h
-    exact lt_of_lt_of_le (mul_pos h₀ (pow_pos (abs_pos.2 hne') 2 |>.trans_eq (sq_abs _)))
-      (Finset.single_le_sum (fun z _ => hnn z) (Finset.mem_univ z₀))
+    (h₁ : 0 < D.p z₁) (hne : X z₀ ≠ X z₁) : 0 < D.Var X :=
+  ExperimentLib.Statistics.DesignBased.Var_pos_of_ne D X h₀ h₁ hne
 
 end DesignFacts
 
