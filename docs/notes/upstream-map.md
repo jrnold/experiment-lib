@@ -274,6 +274,7 @@ Counts are definition or proof sites found by name and statement.
 | D20 | Reweighted / conditioned design | DengXuKohaviWalker/Stratification (`condDesign`), CortezEichhornYu/RealizedCounts (`condDesign`) | no | MERGE |
 | D21 | Two-stage law | Core/Design/MixtureDesign (`mixDesign`), DengHagarStevens/Augmentation (`mixDesign`), HuLiWager (`compound`), upstream `compoundCore` | yes | ADAPT |
 | D22 | Finite-population variance with three normalisations | YuAiroldiBorgsChayes/Variance (`popVar`, ÷N), LuShiFangZhangDing/Setting (`mean`), Causalean NeymanVariance (`S1`, ÷(n-1), `Fin n`), MissaultEtAl (`sig2`), PaperLib `finPopMean`, `finPopVar` (÷(N-1), Fintype) | PaperLib | ADAPT: state all in terms of `finPopVar` |
+| D-ego | Ego-cluster majority (argmax) alter assignment minimizes the total misaligned weight | SuYan/AlterOptimality.lean (`totalLoss_argmax_le`, ties to treatment); SuDuan/LossRate.lean (`totalLoss_le_of_isMajority`, any tie-break) | no | MERGE → a subject folder (ego-cluster designs) |
 
 ### 3. Which folders import Causalean design-based layers, and which reprove them
 
