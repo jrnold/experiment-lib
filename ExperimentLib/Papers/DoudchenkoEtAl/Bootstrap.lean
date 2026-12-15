@@ -12,7 +12,8 @@ covariance `σ_ε² I + σ_γ² W Wᵀ`. Theorem 5's first display is the exact 
 `Var(√N (β̂ - β)) = σ_ε² Q_Φ⁻¹ + σ_γ² Q_Φ⁻¹ Q_{ΦW} Q_Φ⁻¹`,
 
 with `Q_Φ = N⁻¹ ΦᵀΦ` and `Q_{ΦW} = N⁻¹ Φᵀ W Wᵀ Φ`, here proved at each `N` (probabilities are
-conditional on `(E, W)`, so `Φ` and `W` are fixed matrices). The second claim of Theorem 5, about
+conditional on `(E, W)`, so `Φ` and `W` are fixed matrices). In the Lean statements the
+parameters `σγ` and `σε` are the variances `σ_γ²` and `σ_ε²`, not standard deviations. The second claim of Theorem 5, about
 the naive bootstrap, is not formalized (see the proof-check note).
 
 ## Main results

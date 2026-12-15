@@ -38,6 +38,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/doudchenko-gps-proof-check.md"
   folders := ["ExperimentLib/Papers/DoudchenkoEtAl"]
   source := .latex
+  review := .rederivation
 
 /-! ### Section 2: assumptions and the generalized propensity score -/
 
@@ -78,7 +79,7 @@ alias thm_2_general := ExperimentLib.DoudchenkoEtAl.integral_ipw_eq_setIntegral_
 /-- Theorem 2 repaired: with `r ≥ δ > 0`, `E[1{E = e} Y / r(e, W)] = μ(e)`. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2_repair := ExperimentLib.DoudchenkoEtAl.thm_2_repair
-/-- Theorem 2 fails without positivity, under Assumptions 0 and 2. -/
+/-- Theorem 2 fails without positivity, under weak unconfoundedness (Assumption 2). -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2_counterexample := ExperimentLib.DoudchenkoEtAl.Positivity.thm_2_counterexample
 /-- Lemma 3: the GPS of the GPS is the GPS. -/
@@ -90,7 +91,7 @@ alias thm_3_general := ExperimentLib.DoudchenkoEtAl.integral_dd_eq_setIntegral_p
 /-- Theorem 3 repaired: with `r ≥ δ > 0` the estimating equation identifies `μ(e)`. -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := moderate)]
 alias thm_3_repair := ExperimentLib.DoudchenkoEtAl.thm_3_repair
-/-- Theorem 3 fails without positivity, under Assumptions 0 and 2. -/
+/-- Theorem 3 fails without positivity, under weak unconfoundedness (Assumption 2). -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := moderate)]
 alias thm_3_counterexample := ExperimentLib.DoudchenkoEtAl.Positivity.thm_3_counterexample
 
@@ -114,13 +115,15 @@ alias variance_bound_counterexample := ExperimentLib.DoudchenkoEtAl.variance_bou
 alias thm_5_error_cov := ExperimentLib.DoudchenkoEtAl.cov_error
 /-- Theorem 5, first display, exact at each `N`: `Cov(√N (β̂ - β)) = σ_ε² Q⁻¹ +
 σ_γ² Q⁻¹ Q_{ΦW} Q⁻¹`. The bootstrap claim is not formalized; its HC0 target differs from the
-printed formula unless the rows of `W` have equal norm (mirror test). -/
+printed formula unless `‖Wᵢ‖²` is uncorrelated with `Φᵢ Φᵢᵀ` (for example, equal row norms;
+mirror test). -/
 @[paper_result "Theorem 5" (verdict := partialProof) (severity := minor)]
 alias thm_5_cov := ExperimentLib.DoudchenkoEtAl.thm_5_cov
 
 /-- Theorem 4 (bootstrap intervals under model (4)): asymptotic, with regularity conditions
-given only as a sketch, and bootstrap consistency needs conditional weak convergence, which no
-upstream library provides. -/
+given only as a sketch. PaperLib's bootstrap CLTs cover i.i.d. observations; the paper's rows are
+independent but not identically distributed given `(E, W)`, and the parametric bootstrap needs a
+separate argument. -/
 paper_not_formalized "Theorem 4"
 
 /-- Theorem 6 (sandwich intervals under model (5)): asymptotic, as Theorem 4; the proof's

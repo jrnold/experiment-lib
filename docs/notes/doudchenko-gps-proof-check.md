@@ -448,6 +448,12 @@ needs `M / N -> 0`, which the theorem does not state, and a vanishing variance y
 in probability, not the almost-sure convergence claimed. Not formalized (see below); severity
 minor, verified by hand and in the mirror test for the variance formula.
 
+Suspected, not tested (raised in review): consistency of
+`sigma_gamma_hat^2 = (u_hat' u_hat - N sigma_eps_hat^2) / tr(W W')` needs
+`gamma' W' W gamma / tr(W' W) -> sigma_gamma^2`. That fails when `gamma` has fixed dimension `M`
+or `W' W` has bounded effective rank, since the ratio is then a non-degenerate weighted
+chi-square.
+
 ### 8. The proof of Theorem 3 (minor)
 
 The proof's last step reads "By Lemma 1, given the network information `W`,
@@ -459,11 +465,25 @@ is folded into Theorem 3's severity (moderate, from Finding 1).
 ### Remarks
 
 - Assumption 0 (`Z` independent of `W`) is used by no proof; the results condition on `W`.
+- The Proposition 1 counterexample makes `Y_i(e)` the other unit's realized coin, which breaks
+  randomization of `Z` with respect to all potential outcomes. The paper's Assumptions 0 and 2
+  do not require that, so the counterexample refutes the proposition as printed; a repair would
+  add independence of `Y_i(e)` from every unit's exposure (the mirror test checks this repair).
 - Lemma 3 holds for any function of `r(e, W)`, with no assumption: a random variable measurable
   with respect to the conditioning sigma-algebra is conditionally independent of everything.
 - Theorem 1(i)'s middle term `E[Y(e) | E = e, R = r]` conditions on `E = e` and so presupposes
   `r > 0`; the Lean states it in product form, `E[Y 1(E = e) | R] = R beta(e, R)`, which needs no
   division.
+- Theorem 3 needs no unconfoundedness once positivity holds: `beta(e, r(e, W))` is
+  `sigma(r)`-measurable, so the weighting identity and Theorem 1(ii) give `mu(e)` directly. The
+  Lean repair `thm_3_repair` takes positivity and measurability only. As an identification result,
+  "double deconfounding" therefore adds nothing beyond Theorem 1(ii).
+- Theorem 5's bootstrap remark, made exact: the pairs bootstrap targets
+  `Q^{-1} N^{-1} sum_i (sigma_eps^2 + sigma_gamma^2 ||W_i||^2) Phi_i Phi_i' Q^{-1}`, which equals the
+  printed formula if and only if `sum_i (||W_i||^2 - avg) Phi_i Phi_i' = 0`, that is, when
+  `||W_i||^2` is uncorrelated with `Phi_i Phi_i'`. Equal row norms are sufficient, not necessary.
+- In `thm_5_cov` the parameters `sigma_eps` and `sigma_gamma` stand for the variances
+  `sigma_eps^2` and `sigma_gamma^2`.
 - Theorem 4: the model of equation 4 assumes uncorrelated errors, while the proof's central limit
   step (footnote) uses independence. Not formalized.
 
@@ -516,9 +536,13 @@ Declarations live in namespace `ExperimentLib.DoudchenkoEtAl` (files `Setting.le
 ## What is not formalized, and why
 
 - **Theorems 4 and 6** ("valid confidence intervals"): the statements leave the regularity
-  conditions to a sketch (Assumptions 3 and 4 and an informal sequence of sigma-algebras), and
-  bootstrap consistency needs conditional weak convergence of the bootstrap law, which no upstream
-  library has (see Upstream search). Theorem 6 carries the minor finding above.
+  conditions to a sketch (Assumptions 3 and 4 and an informal sequence of sigma-algebras).
+  PaperLib has bootstrap CLTs for i.i.d. observations and a conditional bootstrap delta method
+  (see Upstream search), so the pairs bootstrap of Theorem 4 is reachable when the rows
+  `(Phi_i, Y_i)` are i.i.d.; the paper conditions on `(E, W)`, which makes the rows independent
+  but not identically distributed and needs a triangular-array bootstrap CLT for the OLS
+  functional, and the parametric bootstrap needs a separate argument. Left for later. Theorem 6
+  carries the minor finding above.
 - **Assumptions 3 and 4**: used only by Theorems 4 to 6 in their limit forms; Theorem 5's finite
   display needs neither.
 
@@ -549,17 +573,357 @@ Logs: `~/data/experiment-lib/logs/upstream-search/2026-12-15-doudchenko-propensi
   of the GLS estimator when the weighting matrix is the error covariance; it does not cover OLS
   with `Sigma != sigma^2 I`. We follow its proof (Mathlib `covariance_fun_sum_fun_sum`) and use
   PaperLib's `multipleOlsEstimate` and `gramMatrix` (`Statistics/LinearModel/MultipleOLS.lean`).
-- **Bootstrap consistency (Theorems 4 and 6): absent.** Terms `bootstrap`, `parametric
-  bootstrap`, `Freedman`, `sandwich`, `heteroske\w*`: the only statistical bootstrap file is
-  PaperLib `Probability/Gaussian/Hilbert/BootstrapCalibration.lean` (Gaussian multiplier
-  calibration in Hilbert spaces), which does not cover the pairs or parametric bootstrap for OLS.
-  PaperLib `Statistics/LinearModel/EickerHuberWhite.lean` and `RobustVariance.lean` define HC
-  sandwich estimators (finite algebra), without bootstrap limits.
+- **Bootstrap consistency (Theorems 4 and 6): partial.** (Corrected in review: the first search
+  missed PaperLib `Statistics/Resampling/`; log
+  `~/data/experiment-lib/logs/upstream-search/2026-12-15-doudchenko-gps-review.txt`.) PaperLib
+  `Statistics/Resampling/BootstrapCLTExt.lean`,
+  `ae_tendstoInDistribution_bootstrap_finiteMean_multivariateGaussian` (multivariate bootstrap
+  CLT for i.i.d. observations, after Bickel and Freedman); `BootstrapCLT.lean`,
+  `tendstoInDistribution_bootstrapSampleLaw_sampleMean_of_lindeberg` (a triangular-array
+  Lindeberg bootstrap CLT for the sample mean); `BootstrapPercentile.lean`,
+  `ae_tendstoInDistribution_bootstrap_delta_multivariateGaussian` (conditional bootstrap delta
+  method). These lack the OLS functional for independent, non-identically distributed rows given
+  `(E, W)`, and the parametric bootstrap under the Gaussian error model. PaperLib
+  `Statistics/LinearModel/EickerHuberWhite.lean`, `RobustVariance.lean`, and
+  `Statistics/Causal/RegressionAdjustmentEHW.lean` give HC sandwich estimators and EHW variance
+  consistency.
+
+## Proof sketches
+
+```yaml
+- label: "Assumption 0"
+  sketch: |
+    Formalized as a definition, `FixedNetworkWeights`: the assignment `Z` is independent of the
+    network weights `W` under the law (`IndepFun Z W μ`). Nothing is proved; no proof in the paper
+    uses it. In `Naive.lean` it is checked for the constant network by `indepFun_const_right`.
+- label: "Assumption 1"
+  sketch: |
+    Formalized as a definition, `StrongUnconfoundedness`: the exposure sigma-algebra is
+    conditionally independent of the sigma-algebra generated by the whole potential-outcome path
+    `e ↦ Y(e)`, given `σ(W)` (`CondIndep`). In the examples it is proved from independence of
+    unit `i`'s own coin from the other unit's coin (`condIndep_net`, via
+    `condIndep_comap_const_of_indep`) or because `Y` is a function of `W` alone.
+- label: "Assumption 2"
+  sketch: |
+    Formalized as a definition, `WeakUnconfoundedness`: for each `e`, `E` and `Y(e)` are
+    conditionally independent given `σ(W)`. Lemmas 2 and 3 and Theorems 1 and 2 use it only through
+    `isUnconfounded_of_weak`, which weakens it to PaperLib's `IsUnconfounded` for the treatment
+    `1{E = e}` with `condIndep_of_condIndep_of_le_left` and `_right`.
+- label: "Definition 1"
+  sketch: |
+    Formalized as `gps E W e μ = propensityScore (atLevel E e) (netSigma W) μ`, the conditional
+    probability `Pr(E = e | W) = E[1{E = e} | σ(W)]`, not a density. This is the reading every
+    proof in the paper uses. Under the density reading with a continuous exposure, `1{E = e} = 0`
+    almost surely and the left side of Theorem 2 is 0, so the probability reading is forced.
+- label: "Lemma 1"
+  sketch: |
+    This is the Rosenbaum and Rubin balancing property for the binary treatment `1{E = e}` with
+    propensity score `r(e, W)`. `lemma_1` is `isBalancingSigma_comap_propensityScore` (PaperLib),
+    flipped with `.symm`: `E[1{E = e} | W, r] = r = E[1{E = e} | r]`, so `W` and `1{E = e}` are
+    conditionally independent given `σ(r)`. This matches the paper's proof.
+- label: "Lemma 2"
+  sketch: |
+    `isUnconfounded_of_weak` turns Assumption 2 into PaperLib's `IsUnconfounded` for `1{E = e}`
+    and `Y(e)` given `σ(W)`; `IsUnconfounded.comap_propensityScore` then conditions on the coarser
+    `σ(r(e, W))` (the tower property: `E[1{E = e} | Y(e), r] = E[r | Y(e), r] = r`). A
+    monotonicity step (`condIndep_of_condIndep_of_le_right`) drops the duplicated copy of `Y(e)`.
+    The paper's proof is the same two-line tower computation.
+- label: "Lemma 3"
+  sketch: |
+    The outcome model `β(e, r(e, W)) = E[Y(e) | σ(r)]` is `σ(r)`-measurable, and a variable
+    measurable with respect to the conditioning sigma-algebra is conditionally independent of
+    everything (`condIndep_of_le_right`, with `stronglyMeasurable_condExp`). So the lemma needs no
+    assumption, which is stronger than the paper's proof (which reruns the tower argument under
+    Assumption 2).
+- label: "Theorem 1"
+  sketch: |
+    Part (i), product form (`thm_1_i`): since `1{E = e} Y = 1{E = e} Y(e)`
+    (`treatedIndicator_mul_observed`), `condExp_indicator_mul_ae_eq_of_isUnconfounded` (applied to
+    the unconfoundedness given `σ(r)` from Lemma 2's route) gives
+    `E[1{E = e} Y | r] = E[1{E = e} | r] E[Y(e) | r] = r β`, using `propensityScore_gpsSigma`
+    (the propensity of `1{E = e}` given `σ(r)` is `r`). The ratio form `thm_1_i_ratio` divides by
+    `r` where `r > 0`; this is the paper's conditioning on `{E = e}`, which needs positivity.
+    Part (ii) (`thm_1_ii`) is `integral_condExp`: `E[E[Y(e) | σ(r)]] = E[Y(e)]`. The Lean route
+    avoids conditioning on a possibly null event.
+- label: "Theorem 2"
+  sketch: |
+    Without positivity (`integral_ipw_eq_setIntegral_pos`): `condExp_indicator_mul_ae_eq_of_isUnconfounded`
+    gives `E[1{E = e} Y(e) | W] = r E[Y(e) | W]`, so
+    `E[1{E = e} Y(e) / r] = E[1{r ≠ 0} E[Y(e) | W]] = E[Y(e); r ≠ 0]` by
+    `integral_indicator_mul_div_propensityScore` (Lean's `x / 0 = 0` matches the convention that
+    the weight is dropped where `r = 0`). The paper's proof divides and multiplies by `r`, which
+    is `E[Y(e)]` only where `r > 0`. Repair (`thm_2_repair`): with `r ≥ δ > 0` almost surely the
+    indicator is 1 almost surely, via `integral_indicator_mul_div_propensityScore_of_le`.
+    Counterexample (`thm_2_counterexample`): in the worked example with baseline outcome 1 for
+    single-edge units, `Y(e)` is a function of `W` (so Assumption 2 holds), `r(1/2, W) = 0` on
+    single-edge units (`gps_half_eq_zero_of_single`, by `setIntegral_condExp` and a nonnegativity
+    argument), so the weighted mean is at most `1/4` while `μ(1/2) = 3/4`, computed by
+    `integral_law` over the eight outcomes of the type and two coins.
+- label: "Theorem 3"
+  sketch: |
+    `β(e, r(e, W))` is `σ(r)`-measurable, hence `σ(W)`-measurable, so
+    `E[1{E = e} β | W] = r β` (`condExp_indicator_mul_ae_eq_of_stronglyMeasurable`). Hence
+    `E[1{E = e} β / r] = E[1{r ≠ 0} β]`, which equals `E[Y(e); r ≠ 0]` because the indicator
+    `1{r ≠ 0}` is `σ(r)`-measurable and commutes with `E[· | σ(r)]` (`condExp_indicator`,
+    `integral_condExp`); this is `integral_dd_eq_setIntegral_pos`, and it uses no unconfoundedness.
+    With `r ≥ δ > 0` (`thm_3_repair`) the indicator drops and `thm_1_ii` gives `E[Y(e)]`. The
+    paper's proof cites Lemma 1 for `E[β | W] = Y(e)`, which is wrong; the Lean route uses
+    Theorem 1(ii) instead. The counterexample (`thm_3_counterexample`) is the same example as for
+    Theorem 2, through `integral_dd_eq_setIntegral_pos` and `setIntegral_pos_lt`.
+- label: "Section 3.3.2 variance upper bound"
+  sketch: |
+    Repair (`variance_bound_repair`): the summands `X_i = 1{A_i} Y_i / r_i` are bounded by `M/δ`
+    (`abs_ipwTerm_le`), hence in `L²`. Uncorrelatedness turns `Var(Σ X_i)` into `Σ Var(X_i)`
+    (Mathlib `variance_fun_sum'`), and `Var(X_i) ≤ E[X_i²] ≤ (M²/δ²) Pr(A_i)`
+    (`variance_le_expectation_sq`, `sq_ipwTerm_le`). Dividing by `n²` gives the bound with
+    `Pr(E = e)` read as the average of the `Pr(E_i = e)`; `variance_bound_repair_simple` uses
+    `Pr ≤ 1`. This is the paper's route with the uncorrelatedness hypothesis stated.
+    Counterexample (`variance_bound_counterexample`): five outcome units share one fair-coin
+    diversion unit, so all five summands equal `6 · 1{Z = 1}` (`Y = 3`, `r = 1/2`) and are
+    perfectly correlated; the variance is `36 · 1/4 = 9`, above `18/5` and `36/5`.
+- label: "Theorem 5"
+  sketch: |
+    Only the first display is proved, exactly at each `N` with `Φ` and `W` fixed (conditioning on
+    `(E, W)`). `cov_error` expands `Cov(Wγ + ε)` by bilinearity of covariance
+    (`covariance_fun_sum_fun_sum`) into `σ_ε² I + σ_γ² W Wᵀ`, using that `γ` and `ε` are
+    uncorrelated. Then `cov_multipleOlsEstimate` (this repo's OLS covariance sandwich) gives
+    `Cov(β̂) = A S Aᵀ` with `A = (ΦᵀΦ)⁻¹Φᵀ`, and `olsMap_mul_transpose` simplifies `A Aᵀ`. Scaling
+    by `N` converts to `Q_Φ = N⁻¹ΦᵀΦ` and `Q_{ΦW}`. The paper takes a limit under
+    Assumption 4; the identity holds before the limit. The claim about the naive bootstrap is not
+    formalized.
+- label: "Proposition 1"
+  sketch: |
+    Counterexample, not a proof. Two outcome units on one constant network, each with its own fair
+    coin, so `E_i ∈ {0, 1}` independently. Let `Y_i(e) = E_j` for `j ≠ i`. Then `Y_i(e)` is
+    independent of `E_i` (`condIndep_net`) and `E[Y_i(e) | W] = 1/2 = μ(e)`, so Assumptions 0
+    and 2 and the hypothesis hold. At `e = 1` the observed naive mean is 1 if both coins are 1,
+    0 if exactly one is 1, and undefined if neither is. The restriction to the defined event gives
+    `E[mean; J(1) ≠ ∅] = 1/4` against `μ(1) Pr(J(1) ≠ ∅) = 3/8` (equivalently `1/3` against `1/2`),
+    computed with `integral_law`. The failing step of the paper's proof is the factorization
+    `E[D_i/ΣD_k · Y_i(e) | W] = E[D_i/ΣD_k | W] E[Y_i(e) | W]`, which needs `Y_i(e)` independent
+    of every unit's exposure, not only `E_i`.
+- label: "Proposition 2"
+  sketch: |
+    Counterexample, not a proof. Same two-coin setting with `Y_i(e) = e + E_j - 1/2`. Assumptions
+    0, 1, and 2 hold, `E[Y_i(e) | W] = e` (so `α = 0`, `β = 1`, `Δ = 1`). The observed outcomes are
+    `Y_1 = Y_2 = E_1 + E_2 - 1/2`, so the OLS slope of `Y` on `E` is 0 whenever the exposures differ
+    and undefined otherwise; hence `E[slope; defined] = 0` against `Δ Pr(defined) = 1/2`
+    (`naiveSlope`, `olsSlope`, by `integral_law`). The failing step is the paper's
+    `E[β̂_OLS] = Cov(Y_i, E_i)/Var(E_i)`, a ratio of expectations, together with unstated strong
+    unconfoundedness across units.
+```
 
 ## Statement grades
 
 ```yaml
-[]
+- alias: "assumption_0"
+  label: "Assumption 0"
+  grade: "matched"
+  back_translation: |
+    For an assignment Z and network weights W on one probability space, Z and W are independent
+    random elements. This is the paper's Z independent of {W_ij}, for any value spaces.
+- alias: "assumption_1"
+  label: "Assumption 1"
+  grade: "regularity"
+  back_translation: |
+    E and the whole path of potential outcomes e -> Y(e) (a random element of the product
+    space with the product sigma-algebra) are conditionally independent given sigma(W). This is
+    the paper's E_i independent of {Y_i(e): e} given W. The only additions are the standing
+    ones that make conditional independence defined: Omega standard Borel, finite measure.
+- alias: "assumption_2"
+  label: "Assumption 2"
+  grade: "regularity"
+  back_translation: |
+    For each exposure level e, Y(e) and E are conditionally independent given sigma(W). This is
+    the paper's Y_i(e) independent of E_i given W for each e. Same standing conditions as
+    Assumption 1.
+- alias: "definition_1"
+  label: "Definition 1"
+  grade: "matched"
+  back_translation: |
+    For an exposure space with measurable singletons, r(e, W) is a version of the conditional
+    probability E[1{E = e} | sigma(W)], a sigma(W)-measurable function (hence a function of W by
+    Doob-Dynkin). This is the paper's r(e, w) = Pr(E = e | W = w), which is the conditional
+    density with respect to counting measure when the exposure is discrete; it differs from the
+    printed word "density" when the exposure is continuous (then 1{E = e} = 0 a.s. and r = 0
+    a.s.). Graded matched under the reading recorded in the outline (the paper's proofs,
+    Section 3.3.2 and the worked example all use the probability), which is the only reading
+    under which the downstream statements are meaningful.
+- alias: "lemma_1"
+  label: "Lemma 1"
+  grade: "regularity"
+  back_translation: |
+    For measurable E and W, W and 1{E = e} are conditionally independent given sigma(r(e, W)),
+    for every e. No further assumption. This is the paper's W independent of I(E = e) given
+    r(e, W), for all e. Adds only measurability and the standing conditions.
+- alias: "lemma_2"
+  label: "Lemma 2"
+  grade: "regularity"
+  back_translation: |
+    If Y(e') is conditionally independent of E given sigma(W) for every e' (Assumption 2) and
+    Y(e) is measurable, then 1{E = e} and Y(e) are conditionally independent given sigma(r(e, W)).
+    The paper has Assumption 2 for each e and the conclusion for each e; the hypothesis quantified
+    over all e is the same assumption, and only the level e is used. Adds measurability of Y(e).
+- alias: "thm_1_i"
+  label: "Theorem 1"
+  grade: "regularity"
+  back_translation: |
+    Under Assumption 2, with Y(e) measurable and integrable, E[1{E = e} Y(E) | sigma(r(e, W))]
+    = r(e, W) * beta(e, r(e, W)) a.s., where beta(e, r(e, W)) = E[Y(e) | sigma(r(e, W))] and
+    1{E = e} Y(E) = 1{E = e} Y(e). This is Theorem 1(i) in product form: where r > 0 it says
+    beta = E[1{E = e} Y | r] / Pr(E = e | r) = E[Y | E = e, R = r], the paper's middle term, which
+    the Lean does not write as a conditional expectation given the event. The product form needs
+    no division; the equivalence to the printed form on {r > 0} is the reading in the outline.
+    Assumption 1 (inherited in the paper) is not used, so the Lean hypotheses are weaker.
+- alias: "thm_1_i_ratio"
+  label: "Theorem 1"
+  grade: "side result"
+  back_translation: |
+    Under the hypotheses of thm_1_i and r(e, W) > 0 almost surely, beta(e, r(e, W)) =
+    E[1{E = e} Y | sigma(r)] / r(e, W) a.s. A division-form corollary of the product form. It
+    assumes positivity globally, which the paper's conditioning on E = e only needs on {r > 0},
+    so it is not a version of the claim in its own right; thm_1_i carries the claim.
+- alias: "thm_1_ii"
+  label: "Theorem 1"
+  grade: "matched"
+  back_translation: |
+    For measurable W, E[beta(e, r(e, W))] = E[Y(e)], where beta(e, r(e, W)) = E[Y(e) |
+    sigma(r(e, W))] (the tower property; sigma(r) is a sub-sigma-algebra of the ambient one). This
+    is the paper's mu(e) = E[beta(e, r(e, W))]. No unconfoundedness, integrability or
+    measurability of Y is assumed, so the Lean proves more.
+- alias: "thm_2_general"
+  label: "Theorem 2"
+  grade: "repair"
+  back_translation: |
+    Under Assumption 2 with Y(e) measurable and integrable and the weighted summand
+    1{E = e} Y(E) / r(e, W) integrable (division by zero is 0 in Lean, but r > 0 a.s. on
+    {E = e}, so the summand is the paper's a.s.): E[1{E = e} Y / r(e, W)] = E[Y(e) 1{r(e, W) != 0}].
+    So the printed identity E[...] = E[Y(e)] holds exactly when E[Y(e); r(e, W) = 0] = 0. Graded
+    against Finding 1, which states this. The integrability hypothesis is regularity (the
+    expectation must exist).
+- alias: "thm_2_repair"
+  label: "Theorem 2"
+  grade: "repair"
+  back_translation: |
+    Under Assumption 2, Y(e) measurable and integrable, and r(e, W) >= delta > 0 a.s. for some
+    delta: E[1{E = e} Y / r(e, W)] = E[Y(e)]. The printed Theorem 2 with the positivity the proof
+    uses in its last line added; graded against Finding 1.
+- alias: "thm_2_counterexample"
+  label: "Theorem 2"
+  grade: "counterexample"
+  back_translation: |
+    On the eight-point space (type, Z1, Z2) with uniform law, W = type, exposure Z1 for type S
+    and (Z1 + Z2)/2 for type D, Y(e) = 1 for type S and e for type D (a function of W): Assumption
+    2 holds and, at e = 1/2, E[1{E = 1/2} Y / r(1/2, W)] < E[Y(1/2)] (1/4 against 3/4). The
+    statement asserts only Assumption 2 and the strict inequality; it does not assert
+    Assumption 0 (true in the example) although the Paper.lean docstring says it does. Theorem 2
+    inherits only Assumption 2 and Definition 1 (outline), so it is a counterexample to the
+    printed statement.
+- alias: "lemma_3"
+  label: "Lemma 3"
+  grade: "matched"
+  back_translation: |
+    For measurable E and W, 1{E = e} and beta(e, r(e, W)) = E[Y(e) | sigma(r(e, W))] are
+    conditionally independent given sigma(r(e, W)), with no assumption on Y or on
+    unconfoundedness (beta is sigma(r)-measurable). The paper has this under Assumption 2 and
+    Definition 1, so the Lean hypotheses are weaker. The reading beta(e, r) = beta(e, r(e, W)) is
+    the one in the outline.
+- alias: "thm_3_general"
+  label: "Theorem 3"
+  grade: "repair"
+  back_translation: |
+    For Y(e) integrable and the summand 1{E = e} beta(e, r(e, W)) / r(e, W) integrable, with no
+    unconfoundedness at all: E[1{E = e} beta / r(e, W)] = E[Y(e) 1{r(e, W) != 0}], beta =
+    E[Y(e) | sigma(r(e, W))]. So the printed Theorem 3 holds iff E[Y(e); r = 0] = 0. Graded
+    against Finding 1.
+- alias: "thm_3_repair"
+  label: "Theorem 3"
+  grade: "repair"
+  back_translation: |
+    If r(e, W) >= delta > 0 a.s. then E[1{E = e} beta(e, r(e, W)) / r(e, W)] = E[Y(e)], with
+    beta = E[Y(e) | sigma(r(e, W))]; no unconfoundedness or integrability of Y is needed (the
+    proof goes through Theorem 1(ii)). The printed Theorem 3 with positivity added, which also
+    replaces the printed proof's wrong last step (Finding 8) by Theorem 1(ii).
+- alias: "thm_3_counterexample"
+  label: "Theorem 3"
+  grade: "counterexample"
+  back_translation: |
+    In the same eight-point example, Assumption 2 holds and at e = 1/2,
+    E[1{E = 1/2} beta(1/2, r) / r(1/2, W)] < E[Y(1/2)], with beta the conditional expectation
+    given sigma(r). Asserts only Assumption 2 (not Assumption 0, despite the Paper.lean
+    docstring); Theorem 3 inherits Assumption 2 and Definition 1.
+- alias: "variance_bound_repair"
+  label: "Section 3.3.2 variance upper bound"
+  grade: "repair"
+  back_translation: |
+    For n >= 1 units with binary events A_i, outcomes Y_i with |Y_i| <= M a.s., arbitrary
+    measurable weights r_i >= delta > 0 a.s., if the summands X_i = 1{A_i} Y_i / r_i are
+    pairwise uncorrelated, then Var(n^-1 sum X_i) <= (M^2/delta^2) * (n^-1 sum Pr(A_i)) / n.
+    The weights are not tied to the GPS, so the bound is more general than the paper's setting
+    (A_i = {E_i = e}, r_i = r(e, W_i), Y_i the observed outcome is an instance). It adds the
+    appendix proof's uncorrelated summands and reads Pr(E = e) as the average of Pr(E_i = e)
+    (both in the ledger). Graded against Finding 4.
+- alias: "variance_bound_repair_simple"
+  label: "Section 3.3.2 variance upper bound"
+  grade: "repair"
+  back_translation: |
+    Same hypotheses as variance_bound_repair; conclusion Var(n^-1 sum X_i) <= M^2 / (n delta^2),
+    from Pr(A_i) <= 1. The paper's second, simpler bound with the uncorrelated hypothesis added.
+- alias: "variance_bound_counterexample"
+  label: "Section 3.3.2 variance upper bound"
+  grade: "counterexample"
+  back_translation: |
+    One fair coin Z with exposure E_i = Z for all five units (so the estimator is a sum of
+    five identical terms divided by 5), W constant, Y_i(e) = 3 so M = 3, r(1, W) = 1/2 = delta,
+    Pr(E = 1) = 1/2: the estimator equals 6 Z with variance 9, which exceeds both
+    M^2 Pr(E = e)/(n delta^2) = 18/5 and M^2/(n delta^2) = 36/5. The units are encoded as five
+    copies of one term rather than five distinct units, which is faithful for the estimator's
+    value. It satisfies the main text's hypotheses (bounded outcomes, positivity, no
+    independence stated), so it refutes the printed bound.
+- alias: "thm_5_error_cov"
+  label: "Theorem 5"
+  grade: "side result"
+  back_translation: |
+    If gamma and eps are square integrable with Cov(gamma) = s_g I, Cov(eps) = s_e I (the Lean
+    names s_g, s_e are the variances sigma_gamma^2, sigma_eps^2) and Cov(gamma, eps) = 0, then
+    for a fixed matrix W the error u = W gamma + eps has Cov(u_i, u_k) = s_e 1{i = k} + s_g
+    (W W^T)_ik. Means need not be zero, and normality is not used. The proof step of Theorem 5
+    that gives the error covariance; not a version of the theorem.
+- alias: "thm_5_cov"
+  label: "Theorem 5"
+  grade: "weaker"
+  back_translation: |
+    For N >= 1, fixed matrices Phi (N x p) with Phi^T Phi invertible and W (N x m), a parameter
+    beta, and Y = Phi beta + W gamma + eps under the error assumptions above (the probability
+    law is read as the law given (E, W), which makes Phi and W fixed), the entrywise covariance
+    of sqrt(N)(beta_hat - beta_) equals s_e Q^-1 + s_g Q^-1 Q_PhiW Q^-1 with Q = N^-1 Phi^T Phi,
+    Q_PhiW = N^-1 Phi^T W W^T Phi, exact at each N. This is the first display of Theorem 5, with
+    weaker hypotheses (only uncorrelatedness, no Assumptions 3 and 4). The theorem's second
+    sentence (the naive bootstrap's limit) is not stated, so the alias is graded weaker.
+- alias: "prop_1_counterexample"
+  label: "Proposition 1"
+  grade: "counterexample"
+  back_translation: |
+    Two outcome units, independent fair coins, one constant network; unit i's exposure is its
+    own coin, Y_i(e) = the other unit's coin for every e. Then: the assignment is independent of
+    the constant W (Assumption 0); for each i, Y_i(e) is conditionally independent of E_i given
+    W (Assumption 2, per unit as the paper states it); E[Y_i(1) | W] = 1/2 = mu(1); but with
+    the naive mean taken as 0 when J(1) is empty, E[naive mean] = 1/4 differs from
+    mu(1) Pr(J(1) nonempty) = 3/8. Since Lean's x/0 = 0 makes the integral the expectation
+    restricted to {J(1) nonempty}, this refutes E[mean; J nonempty] = mu Pr(J nonempty), equally
+    E[mean | J nonempty] = mu (the reading in the outline). Y_i(e) depends on another unit's
+    realized exposure, so it violates a randomization assumption that Z is independent of all
+    potential outcomes, which the paper's Assumptions 0 and 2 do not state.
+- alias: "prop_2_counterexample"
+  label: "Proposition 2"
+  grade: "counterexample"
+  back_translation: |
+    Same two-unit setup, Y_i(e) = e + (other coin) - 1/2. Assumptions 0, 1 and 2 all hold (the
+    paper's statement lists 0 and 2; asserting 1 as well makes the counterexample stronger),
+    E[Y_i(e) | W] = 0 + 1 * e for all e so Delta = mu(1) - mu(0) = 1, but the OLS slope of Y on
+    E (with intercept, N = 2, taken as 0 when the two exposures are equal) has
+    E[slope] = 0 (slope is 0 where defined) while Delta Pr(defined) = 1/2. This refutes
+    "E[beta_OLS; defined] = Delta Pr(defined)", the reading in the outline.
 ```
 
 ## Verification
