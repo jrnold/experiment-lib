@@ -35,13 +35,16 @@ open ExperimentLib.ResultsIndex
   linear := []
   note := "docs/notes/liu-hu-zhang-ego-cluster-proof-check.md"
   folders := ["ExperimentLib/Papers/LiuHuZhang"]
+  review := .rederivation
 
 /-! ### §2: model, design and estimands -/
 
-/-- §2.1: `τ_GTE = β + γ`, the global treatment parameter. -/
+/-- §2.1: `τ_GTE = β + γ`, the global treatment parameter. It holds for every draw of the errors,
+so the paper's expectation is not needed. -/
 @[paper_result "Section 2.1 estimands" (verdict := asStated)]
 alias sec_2_1_tauGTE := tauGTE_eq
-/-- §2.1: `τ_SE = γ` for either own treatment. -/
+/-- §2.1: `τ_SE = γ` for either own treatment (Lean allows every real `t`), for every draw of the
+errors. -/
 @[paper_result "Section 2.1 estimands" (verdict := asStated)]
 alias sec_2_1_tauSE := tauSE_eq
 
@@ -94,7 +97,9 @@ alias sec_3_1_cr := lam_id_iff
 independent of every `ρ_j` with `𝒦_i ∩ 𝒦_j = ∅`). -/
 @[paper_result "Section 3.1 dependency graph" (verdict := asStated)]
 alias sec_3_1_rho_local := rho_congr
-/-- §3.1: `T_i` is a function of the egos in `𝒦_i` only. -/
+/-- §3.1: `T_i` is a function of the egos in `𝒦_i` only. The independence claims of §3.1
+(`(Y_i, T_i, ρ_i)` independent of the units outside `N_i`, and dependence iff `Λ_ij = 1`) are not
+formalized; these locality facts are their deterministic core. -/
 @[paper_result "Section 3.1 dependency graph" (verdict := asStated)]
 alias sec_3_1_T_local := treat_congr
 
@@ -143,7 +148,8 @@ alias text_ass_4_cr_q := qOut_id
 `b_n = n⁻¹ ∑ 1/D_i`. -/
 @[paper_result "Text after Assumption 4" (verdict := asStated) (severity := remark)]
 alias text_ass_4_cr := bN_id
-/-- The text after Assumption 4: the upper bound by `n⁻¹ ∑ r_i² + n⁻¹ ∑ (r_i − r̄_n)²`. -/
+/-- The text after Assumption 4: the upper bound by `n⁻¹ ∑ r_i² + n⁻¹ ∑ (r_i − r̄_n)²`. This is
+the sum form the paper prints after Theorem 2; it implies the printed bound on the maximum. -/
 @[paper_result "Text after Assumption 4" (verdict := asStated) (severity := remark)]
 alias text_ass_4_upper := bN_le_mean_sq_add_var
 /-- The text after Assumption 4: `0 ≤ r_i`. -/
@@ -198,16 +204,19 @@ splitting): it is a remark about conditioning on `(A, ℰ)`, which every formal 
 already does; there is nothing further to prove. -/
 paper_not_formalized "Remark 3.1"
 
-/-- Theorem 3 (consistency of `σ̂²_ε`): asymptotic, proof in the unavailable supplement. -/
-paper_not_formalized "Theorem 3"
+/-- Theorem 3 (consistency of `σ̂²_ε`): asymptotic, proof in the unavailable supplement. Like
+Theorem 2 it omits Assumption 3, which Assumption 5 implies (`sq_avg_card_depSet_le`). -/
+paper_not_formalized "Theorem 3" (severity := remark)
 
-/-- Not Assumption 6 (a probabilistic condition on the errors): the substitute shows that its
-part (c1) adds nothing to Assumption 3 when the variances are uniformly bounded, since
+/-- Not Assumption 6 (a probabilistic condition on the errors). Its part (a) asks only pairwise
+independence of far-apart errors, strictly weaker than the dependency-graph property the paper
+uses it for (minor). The substitute shows that part (c1) adds nothing to Assumption 3 under the
+uniform reading of (b), since
 `𝒩(i;2) ⊆ N_i` and `∑ᵢ ∑_{j ∈ 𝒩(i;2)\{i}} |ν_ij| ≤ M ∑ᵢ |N_i|`. -/
-@[paper_result "Assumption 6" (verdict := notFormalized) (severity := remark)]
+@[paper_result "Assumption 6" (verdict := notFormalized) (severity := minor)]
 alias assumption_6_c1 := sum_abs_cov_le
 /-- Not Assumption 6: units within graph distance 2 are dependent, `𝒩(i;2) ⊆ N_i`. -/
-@[paper_result "Assumption 6" (verdict := notFormalized) (severity := remark)]
+@[paper_result "Assumption 6" (verdict := notFormalized) (severity := minor)]
 alias assumption_6_ball := ball_two_subset_depSet
 
 /-- Theorem 4 (consistency under correlated errors): asymptotic, proof in the unavailable
@@ -215,8 +224,9 @@ supplement. -/
 paper_not_formalized "Theorem 4"
 
 /-- Theorem 5 (asymptotic normality under correlated errors): asymptotic; its variances are given
-only in the unavailable supplement. -/
-paper_not_formalized "Theorem 5"
+only in the unavailable supplement. Like Theorem 2 it omits Assumption 3, which Assumption 5
+implies (`sq_avg_card_depSet_le`). -/
+paper_not_formalized "Theorem 5" (severity := remark)
 
 /-- Algorithm 1 (ego selection) is a randomized greedy procedure with no claim to prove. -/
 paper_not_formalized "Algorithm 1"
