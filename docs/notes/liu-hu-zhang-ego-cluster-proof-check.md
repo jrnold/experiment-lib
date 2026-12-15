@@ -460,12 +460,13 @@ model); the simulations and applications.
 |---|---|---|---|
 | §2.2 row sums, §2.3 `ρ_i = T_i`, moments, Theorem 2 substitutes, text bounds | `(G.N i).Nonempty` (`D_i ≥ 1`) | `ρ_i`, `R_ik`, `r_i` divide by `D_i` | regularity the paper's expressions presuppose |
 | all | degree `max(1, D_i)` (`Graph.degC`) | the repo's graph convention | equal to `D_i` under the previous row |
-| `mTT_eq` and the other moment results, `tauGTE_eq` | `Nonempty U` | averages divide by `n` | regularity |
+| `mTT_eq` and the other moment results, `tauGTE_eq`, `tauSE_eq` | `Nonempty U` | averages divide by `n` | regularity |
 | `inv_momentMatrix_gamma`, `inv_momentMatrix_tau` | `b_n ≠ 0` | `M` must be invertible | implied by Assumption 4 (`b_n ≥ max{…} > c₀`) |
 | `depSet_subset_ball_four`, `card_depSet_le` | `IsEgoPartition` | every alter is a neighbour of its ego | stated in the setting (§2.2) |
 | `sum_abs_cov_le` | `|ν_ij| ≤ M` | the bound on covariances | implied by Assumption 6(b) under the uniform reading |
 | `sq_lossRate_le_qOut_mul` | division-free form | `|𝒦_i| = 1` gives `0/0` | reading (finding 5) |
-| `R_update_k1`, `R_update_k2`, `sum_sq_R_update`, `bN_update` | `k₁ ≠ k₂` | for `k₁ = k₂` the move changes nothing, so `b*_n = b_n`, but the printed `b*_n` display adds `(2/n) ∑_{h ∈ 𝒩_m} 1/D_h²`, positive whenever `𝒩_m` is nonempty | the paper's §4.2 move is to a different cluster; implicit |
+| every §4.2 update lemma (`R_update*`, `lossRate_update*`, `rbar_update`, `bN_update`) | `e m = k₁` | names the cluster `m` leaves | the paper's setup; the Lean does not require `m` to be adjacent to the ego of `k₂`, so it proves more than the paper |
+| `R_update_k1`, `R_update_k2`, `lossRate_update_k1`, `lossRate_update_k2`, `sum_sq_R_update`, `bN_update` | `k₁ ≠ k₂` | for `k₁ = k₂` the move changes nothing, so `b*_n = b_n`, but the printed `b*_n` display adds `(2/n) ∑_{h ∈ 𝒩_m} 1/D_h²`, positive whenever `𝒩_m` is nonempty | the paper's §4.2 move is to a different cluster; implicit |
 
 ## What is formalized
 
@@ -491,13 +492,18 @@ Section 3.1 is formalized only in part. Proved: `Λ` is symmetric (`lam_symm`), 
 (`lam_id_iff`), and the locality of `T_i` and `ρ_i` (each is a function of the egos in `𝒦_i`:
 `treat_congr`, `rho_congr`). Not formalized: the independence claims, that `(Y_i, T_i, ρ_i)` is
 independent of the units outside `N_i`, and that two units are dependent if and only if
-`Λ_ij = 1`. The locality lemmas are the deterministic core of the first claim; the second, in its
-"only if" direction, needs a nondegeneracy condition the paper does not state.
+`Λ_ij = 1`. The locality lemmas are the deterministic core of the first claim. The converse of
+the second is true (a shared cluster `k` gives a covariance of `R_jk/4` or `R_ik R_jk/4`, which is
+positive) but is not formalized either.
+
+Text after Assumption 3: only the bound `N_i ⊆ 𝒩(i;4)` and `|N_i| ≤ |𝒩(i;4)|` are formalized,
+not that the radius 4 is attained.
 
 `text_ass_4_upper` (`bN_le_mean_sq_add_var`) proves the sum form `b_n ≤ n⁻¹ ∑ r_i² +
 n⁻¹ ∑ (r_i − r̄_n)²`, the form the paper uses after Theorem 2, rather than the bound on the
 maximum of the two terms printed after Assumption 4. The sum bounds the maximum, so the tagged
-statement implies the printed one.
+statement implies the printed one; the step for the maximum's second term is the untagged lemma
+`qOut_le_sq_lossRate`.
 
 Witnesses: `fig1_variance` discharges every hypothesis of the variance identities on the Figure 1
 partition (`b_n = 113/1296 > 0` by `bN_pos_of_cut`; `r̄_n = 5/36` in Python).
@@ -546,11 +552,20 @@ Logs: `~/data/experiment-lib/logs/upstream-search/2026-12-15-liu-hu-zhang-ego-cl
   `ProbabilityTheory.tendsto_measureReal_streamOlsEstimate_sub` and
   `tendstoInDistribution_sqrt_streamOlsEstimate_sub_homoscedastic`
   (`PaperLib/Statistics/LinearModel/AsymptoticOLS.lean`) assume i.i.d. rows from one stream; here
-  the rows `(1, T_i, ρ_i)` form a triangular array dependent along `G_Λ`.
+  the rows `(1, T_i, ρ_i)` form a triangular array dependent along `G_Λ`. Other partial
+  candidates, from the review's search (log `2026-12-15-lhz-review-ols.txt`): PaperLib
+  `Statistics/LinearModel/Consistency.lean` (clustered OLS, independent clusters),
+  `Statistics/LinearModel/SandwichAsymptotics.lean` (White sandwich, i.i.d.), and the building
+  blocks `Probability/CentralLimitTheorem/RandomWeightLyapunov.lean` and `MatrixSlutsky.lean`.
 * **Dependency-graph CLT: present for sums, not combined with OLS.** PaperLib
   `Probability/CentralLimitTheorem/NormalStein/DependencyGraphCLT.lean`,
   `Probability/SteinMethod/DependencyGraph/Rinott.lean`; Causalean
   `Mathlib/Probability/SteinMethod/DepGraphCLT.lean`; this repo's `Probability/RinottError.lean`.
+  The review's search (log `2026-12-15-lhz-review-clt.txt`) adds PaperLib
+  `Probability/SteinMethod/DependencyGraph.lean`, `LocalDependence.lean` and
+  `LocalBerryEsseen.lean`, and, partial and copy-only since it is a paper folder,
+  `ExperimentLib/Papers/KojevnikovMarmerSong/BerryEsseen.lean` (a Kolmogorov bound for
+  ψ-dependent sums).
 * **Leung (2020)'s regression results under network interference: absent** (log `-design`, term
   `Leung`: the matches are Leung (2022) and other papers).
 
