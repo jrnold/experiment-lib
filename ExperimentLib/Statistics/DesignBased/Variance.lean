@@ -18,6 +18,9 @@ Elementary bounds for a `FiniteDesign` that Causalean lacks, stated once.
 * `abs_E_le_E`: `|X| ≤ Y ⇒ |E X| ≤ E Y`.
 * `E_congr_supp`: expectations agree when the integrands agree on the support (Causalean has
   it only on `Fin n → Bool`).
+* `Var_pos_of_ne`: a statistic that differs at two assignments of positive probability has
+  positive variance (moved from ZiglerPapadogeorgou; also used by
+  ThiyageswaranMcCormickBrennan).
 
 ## Implementation notes
 
@@ -131,6 +134,23 @@ theorem Var_sub_le (X Y : Ω → ℝ) :
   rw [D.Var_congr (fun ω => show X ω - Y ω = 1 * X ω + (-1) * Y ω by ring)]
   refine (Var_linear_le D 1 (-1) X Y).trans (le_of_eq ?_)
   ring
+
+/-- [A statistic that takes different values at two assignments of positive
+probability](hyp:h₀,h₁,hne) has [positive variance](goal). -/
+theorem Var_pos_of_ne (X : Ω → ℝ) {z₀ z₁ : Ω} (h₀ : 0 < D.p z₀) (h₁ : 0 < D.p z₁)
+    (hne : X z₀ ≠ X z₁) : 0 < D.Var X := by
+  classical
+  unfold FiniteDesign.Var FiniteDesign.E
+  have hnn : ∀ z, 0 ≤ D.p z * (X z - ∑ z', D.p z' * X z') ^ 2 :=
+    fun z => mul_nonneg (D.p_nonneg z) (sq_nonneg _)
+  by_cases h : X z₀ = ∑ z', D.p z' * X z'
+  · have hne' : X z₁ - ∑ z', D.p z' * X z' ≠ 0 := by
+      intro h'; exact hne (by linarith)
+    exact lt_of_lt_of_le (mul_pos h₁ (pow_pos (abs_pos.2 hne') 2 |>.trans_eq (sq_abs _)))
+      (Finset.single_le_sum (fun z _ => hnn z) (Finset.mem_univ z₁))
+  · have hne' : X z₀ - ∑ z', D.p z' * X z' ≠ 0 := sub_ne_zero.2 h
+    exact lt_of_lt_of_le (mul_pos h₀ (pow_pos (abs_pos.2 hne') 2 |>.trans_eq (sq_abs _)))
+      (Finset.single_le_sum (fun z _ => hnn z) (Finset.mem_univ z₀))
 
 end ExperimentLib.Statistics.DesignBased
 
