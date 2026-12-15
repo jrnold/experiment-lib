@@ -25,16 +25,19 @@ they are not formalized and their proofs were not checked.
 
 Findings, most severe first:
 
-1. **Assumption 6(a) is stated as pairwise independence (suspected, minor).** A dependency-graph
-   CLT needs `ε_i` independent of the whole family `{ε_j : j far from i}`, not of each `ε_j`
-   separately. Without the supplement it is not known whether the proof of Theorem 5 uses only
-   the pairwise form. Not verified.
+1. **Assumption 6(a) is too weak for a dependency graph (minor, confirmed).** It asks only that
+   `ε_i ⊥ ε_j` for each far-apart pair. The dependency-graph property behind Stein's method needs
+   `ε_i` independent of the whole family `{ε_j : j far from i}` (and pairs independent of their
+   joint complement, PaperLib's `ProbabilityTheory.IsPairDependencyNeighborhood`). Pairwise
+   independence is strictly weaker (three-variable parity), so Assumption 6(a) does not make
+   `G_Λ` a dependency graph for the errors. Whether the proof of Theorem 5 needs more than
+   pairwise independence is unknown, since the proof is in the unavailable supplement.
 2. **Figure 1's `N₁` omits unit 1 (nit, verified in Lean).** The paper defines `N_i = {j : Λ_ij
    = 1}` with `Λ_ii = 1`, so `1 ∈ N₁`; the printed list `{2, 3, 4, 5, 6, 7, 8, 10}` is `N₁ \ {1}`
    (`Fig1.fig1_depSet`, `Fig1.fig1_depSet_ne_printed`).
 3. **Assumption 6(c1) adds nothing to Assumption 3 (remark, verified in Lean).** Every unit within
-   graph distance 2 of `i` lies in `N_i` (`ball_two_subset_depSet`), so with uniformly bounded
-   variances `∑ᵢ ∑_{j ∈ 𝒩(i;2)\{i}} |ν_ij| ≤ M ∑ᵢ |N_i| = o(n²)` (`sum_abs_cov_le`).
+   graph distance 2 of `i` lies in `N_i` (`ball_two_subset_depSet`), so under the uniform reading
+   of (b) (variances bounded uniformly in `n`) `∑ᵢ ∑_{j ∈ 𝒩(i;2)\{i}} |ν_ij| ≤ M ∑ᵢ |N_i| = o(n²)` (`sum_abs_cov_le`).
 4. **Theorems 2, 3 and 5 omit Assumption 3, which Assumption 5 implies (remark, verified in
    Lean).** `(n⁻¹ ∑ |N_i|)² ≤ n⁻¹ ∑ |N_i|²` (`sq_avg_card_depSet_le`), so
    `n⁻¹ ∑ |N_i|² = o(√n)` gives `n⁻¹ ∑ |N_i| = o(n^{1/4})`. The omission is harmless.
@@ -359,18 +362,27 @@ symbols:
 
 ## Findings
 
-### 1. Assumption 6(a): pairwise independence (suspected, minor)
+### 1. Assumption 6(a): pairwise independence is too weak (minor, confirmed)
 
-Printed: "(a) `ε_i ⊥ ε_j` if `A_ij = max_k A_ik A_kj = 0` for `i ≠ j`". Stein's-method bounds for
-sums over a dependency graph (Ross 2011, the source the paper cites; PaperLib's
-`DependencyGraphCLT`) require that `X_i` be independent of the collection
-`{X_j : j ∉ N_i}` jointly. Pairwise independence does not give that. Theorem 5's proof, which would
-show which form is used, is in the unavailable supplement, so this is recorded as suspected. The
-intended meaning (joint independence of far-apart errors) is plain, so if the proof uses it this
-is a hypothesis slip of severity `minor` or `nit`. Parts (c1) and (c2) also sum signed covariances
-`ν_ij`; consistency needs `∑ |ν_ij| = o(n²)` (finding 3 shows this follows from Assumption 3 and
-bounded variances anyway). Not formalized: Assumption 6 is a probabilistic condition on the errors
-and enters only Theorems 4 and 5.
+Printed: "(a) `ε_i ⊥ ε_j` if `A_ij = max_k A_ik A_kj = 0` for `i ≠ j`". The paper then says the
+dependency graph `Λ` is unchanged under Assumption 6, that is, that the errors are local along
+`G_Λ`. Stein's-method bounds for sums over a dependency graph (Ross 2011, the source the paper
+cites) need each `X_i` independent of the whole family `{X_j : j ∉ N_i}`, and pairs `(X_i, X_j)`
+independent of the family outside `N_i ∪ N_j`. PaperLib states this as
+`ProbabilityTheory.IsPairDependencyNeighborhood`
+(`PaperLib/Probability/SteinMethod/DependencyGraph.lean`); its parity counterexample
+`ProbabilityTheory.exists_singleton_indep_not_isPairDependencyNeighborhood` shows that even
+independence of each variable from its whole complement does not give the pair condition.
+Pairwise independence is weaker still: three variables `ε₁, ε₂` independent fair signs and
+`ε₃ = ε₁ε₂` are pairwise independent, yet `ε₃` is a function of `(ε₁, ε₂)`. So Assumption 6(a)
+as printed does not make `G_Λ` a dependency graph for the errors; the intended meaning (joint
+independence of far-apart errors) is plain, so this is a hypothesis slip of severity `minor`.
+Confirmed by the standard parity example; not formalized, since Assumption 6 is a probabilistic
+condition on the errors that enters only Theorems 4 and 5.
+
+Whether the proof of Theorem 5 needs more than pairwise independence is unknown: the proof is in
+the unavailable supplement. Parts (c1) and (c2) also sum signed covariances `ν_ij`; consistency
+needs `∑ |ν_ij| = o(n²)`, which finding 3 shows follows from Assumption 3 and bounded variances.
 
 ### 2. Figure 1: `N₁` omits unit 1 (nit)
 
@@ -386,7 +398,7 @@ definition `Fig1.e`), `𝒦₇ = {2, 4}` (`Fig1.fig1_Kset_seven`), egos `{1, 5, 
 (`Fig1.fig1_isEgoPartition`). Python: `test_figure_1`. Severity `nit`: the slip is in an example
 and changes nothing downstream.
 
-### 3. Assumption 6(c1) is implied by Assumption 3 (remark)
+### 3. Assumption 6(c1) is implied by Assumption 3, under the uniform reading of (b) (remark)
 
 For any partition, if `dist(i, j) ≤ 2` then some `u` is in both closed neighbourhoods, and
 `e(u) ∈ 𝒦_i ∩ 𝒦_j`, so `Λ_ij = 1`: `𝒩(i;2) ⊆ N_i` (`ball_two_subset_depSet`). Under the uniform
@@ -396,6 +408,10 @@ Assumption 3. Theorem 4 assumes both Assumption 3 and (c1); (c1) is redundant. P
 `test_dependency_sets` checks `𝒩(i;2) ⊆ N_i ⊆ 𝒩(i;4)`.
 
 ### 4. Theorems 2, 3 and 5 do not list Assumption 3 (remark)
+
+Tagged with severity `remark` on Theorem 2's substitute aliases and on the
+`paper_not_formalized` entries for Theorems 3 and 5.
+
 
 Theorem 1 lists Assumptions 1 to 4; Theorem 2 lists 1, 2, 4 and 5, dropping 3, which consistency
 of the Gram matrix needs. By Cauchy–Schwarz `(n⁻¹ ∑ |N_i|)² ≤ n⁻¹ ∑ |N_i|²`
@@ -449,6 +465,7 @@ model); the simulations and applications.
 | `depSet_subset_ball_four`, `card_depSet_le` | `IsEgoPartition` | every alter is a neighbour of its ego | stated in the setting (§2.2) |
 | `sum_abs_cov_le` | `|ν_ij| ≤ M` | the bound on covariances | implied by Assumption 6(b) under the uniform reading |
 | `sq_lossRate_le_qOut_mul` | division-free form | `|𝒦_i| = 1` gives `0/0` | reading (finding 5) |
+| `R_update_k1`, `R_update_k2`, `sum_sq_R_update`, `bN_update` | `k₁ ≠ k₂` | for `k₁ = k₂` the move changes nothing, so `b*_n = b_n`, but the printed `b*_n` display adds `(2/n) ∑_{h ∈ 𝒩_m} 1/D_h²`, positive whenever `𝒩_m` is nonempty | the paper's §4.2 move is to a different cluster; implicit |
 
 ## What is formalized
 
@@ -467,7 +484,20 @@ model); the simulations and applications.
 | Theorem 2 (substitute) | `inv_momentMatrix_gamma`, `inv_momentMatrix_tau`, `det_momentMatrix`, `sq_avg_card_depSet_le`; witness `fig1_variance` | notFormalized | remark |
 | Assumption 1 (substitute) | `egoDesign` | notFormalized | none |
 | Assumption 4 (substitute) | `bN` | notFormalized | none |
-| Assumption 6 (substitute) | `sum_abs_cov_le`, `ball_two_subset_depSet` | notFormalized | remark |
+| Assumption 6 (substitute) | `sum_abs_cov_le`, `ball_two_subset_depSet` | notFormalized | minor |
+
+Section 3.1 is formalized only in part. Proved: `Λ` is symmetric (`lam_symm`), `Λ_ii = 1`
+(`mem_depSet_self`), the complete-randomization form `Λ_ij = I(A_ij + max_k A_ik A_kj)`
+(`lam_id_iff`), and the locality of `T_i` and `ρ_i` (each is a function of the egos in `𝒦_i`:
+`treat_congr`, `rho_congr`). Not formalized: the independence claims, that `(Y_i, T_i, ρ_i)` is
+independent of the units outside `N_i`, and that two units are dependent if and only if
+`Λ_ij = 1`. The locality lemmas are the deterministic core of the first claim; the second, in its
+"only if" direction, needs a nondegeneracy condition the paper does not state.
+
+`text_ass_4_upper` (`bN_le_mean_sq_add_var`) proves the sum form `b_n ≤ n⁻¹ ∑ r_i² +
+n⁻¹ ∑ (r_i − r̄_n)²`, the form the paper uses after Theorem 2, rather than the bound on the
+maximum of the two terms printed after Assumption 4. The sum bounds the maximum, so the tagged
+statement implies the printed one.
 
 Witnesses: `fig1_variance` discharges every hypothesis of the variance identities on the Figure 1
 partition (`b_n = 113/1296 > 0` by `bN_pos_of_cut`; `r̄_n = 5/36` in Python).
@@ -481,6 +511,10 @@ partition (`b_n = 113/1296 > 0` by `bN_pos_of_cut`; `r̄_n = 5/36` in Python).
   Theorem 2's variances is formalized as its substitute.
 * **Assumptions 1 to 6** are conditions on sequences of designs or on the error law, used only by
   Theorems 1 to 5. Assumptions 1, 4 and 6 have substitutes (the design, `b_n`, and finding 3).
+* **The independence claims of §3.1**, that `(Y_i, T_i, ρ_i)` is independent of the units
+  outside `N_i` and that two units are dependent if and only if `Λ_ij = 1`, are not formalized.
+  Only symmetry, `Λ_ii = 1`, the complete-randomization form, and the locality of `T_i` and `ρ_i`
+  are proved.
 * **Remark 3.1** is about conditioning on `(A, ℰ)`, which every statement here already does.
 * **Algorithms 1 and 2** are procedures with no claim of their own; the formulas Algorithm 2 uses
   are formalized under "Section 4.2 update formulas".
@@ -526,7 +560,7 @@ Logs: `~/data/experiment-lib/logs/upstream-search/2026-12-15-liu-hu-zhang-ego-cl
 * `scripts/axcheck.sh LiuHuZhang`: 47/47 aliases use only `propext`, `Classical.choice`,
   `Quot.sound`.
 * `uv run -q --with pytest … pytest tests/test_exact_liu_hu_zhang_ego_cluster.py -q`: 423 passed.
-* Review (step 9) not yet done; the "Statement grades" section is added by that review.
+* Step-9 review done; see "Review" below.
 
 ## Upstream results used
 
@@ -534,3 +568,493 @@ Causalean `clusterDesign` and its first- and second-order inclusion probabilitie
 `sq_sum_le_card_mul_sum_sq`, `Finset.sum_sq_le_sq_sum_of_nonneg`, `Matrix.inv_def`,
 `Matrix.adjugate_fin_two_of`, `Matrix.det_fin_two_of`; this repo's `Graph`, `Graph.ball`,
 `Graph.bn`.
+
+## Review
+
+Independent re-derivation (Sonnet, 2026-12-15; upstream searches logged as
+`~/data/experiment-lib/logs/upstream-search/2026-12-15-lhz-review-{ego,ols,clt}.txt`). Its proof
+sketches are below. Changes made after the review: finding 1 is now confirmed, minor, since
+Assumption 6(a)'s pairwise independence is strictly weaker than the dependency-graph property
+(PaperLib's `ProbabilityTheory.IsPairDependencyNeighborhood`), while whether Theorem 5's proof
+needs more remains unknown; the `paper_not_formalized` entries for Theorems 3 and 5 carry
+severity `remark` (finding 4); finding 3 says "under the uniform reading of (b)"; the §3.1
+independence claims are recorded as not formalized; the note says that `text_ass_4_upper` proves
+the sum form printed after Theorem 2; and `k₁ ≠ k₂` is in the assumption ledger.
+
+Back-translation (Sonnet, fresh context, 2026-12-15): 46 aliases graded (the witness
+`wit_thm_2` gets no grade), 22 matched, 9 regularity, 8 substitute, 5 side result, 1 repair and
+1 counterexample, with no drift or assumed crux.
+
+## Statement grades
+
+Back-translated from the Lean alone (step 9, before opening the paper), then compared with the
+"Paper outline" and the LaTeX source. Notation: `U` is the unit set with `n = |U|`, `G.N i` is the
+neighbour set `𝒩_i`, `G.cnbhd i = insert i (G.N i)` is `𝒩(i;1)`, `G.ball r i` is `𝒩(i;r)`
+(`ball 0 = {i}`, `ball (r+1) i = ⋃_{u ∈ ball r i} cnbhd u`), `e : U → C` is the cluster map,
+`degC i = max(1, |𝒩_i|)` equals `D_i` whenever `D_i ≥ 1`, `z : C → Bool` is an ego assignment, and
+`treatInd k z = 1` if `z k` and `0` otherwise. Every statement is for a fixed (deterministic) ego
+assignment `z`, so it holds for every draw of the egos. The Lean degree is clamped, so definitions
+that divide by `degC` agree with the paper wherever the paper's expressions are defined
+(`D_i ≥ 1`); where an alias states a hypothesis `∀ i, (G.N i).Nonempty` it is graded
+`regularity`. Aliases whose label is `notFormalized` are graded `substitute`. The witness
+`wit_thm_2` is a `paper_witness`, not a `paper_result`, so it has no entry.
+
+```yaml
+- alias: "sec_2_1_tauGTE"
+  label: "Section 2.1 estimands"
+  grade: "regularity"
+  back_translation: |
+    Let U be nonempty and α, β, γ real, ε : U → ℝ. Put Y_i(t, ρ) = α + β t + γ ρ + ε_i. Then
+    τ_GTE := n⁻¹ ∑_i (Y_i(1,1) − Y_i(0,0)) equals β + γ, for every ε. The paper's τ_GTE takes an
+    expectation of the same difference; the errors cancel unit by unit, so the expectation is
+    the same number. The paper's "τ = τ_GTE" with τ = β + γ is this identity. The only addition
+    is Nonempty U (an average over n units).
+- alias: "sec_2_1_tauSE"
+  label: "Section 2.1 estimands"
+  grade: "regularity"
+  back_translation: |
+    Under the same model, for every real t, τ_SE(t) := n⁻¹ ∑_i (Y_i(t,1) − Y_i(t,0)) = γ, for
+    every ε. The paper's "γ = τ_SE" for t in {0,1}; Lean allows every real t. Adds only
+    Nonempty U.
+- alias: "sec_2_2_R_matrix"
+  label: "Section 2.2 interference matrix"
+  grade: "matched"
+  back_translation: |
+    For a graph with adjacency A_ij = 1[j ∈ 𝒩_i] and membership matrix C_jk = 1[e(j) = k], and
+    R_ik := |𝒩_i ∩ E_k| / D_i (clamped degree): R_ik = (1/D_i) ∑_j A_ij C_jk, i.e.
+    R = diag(D)⁻¹ A C entrywise. No hypothesis; the clamped degree only extends the statement to
+    isolated units, where the paper's R is undefined.
+- alias: "sec_2_2_rho"
+  label: "Section 2.2 interference matrix"
+  grade: "matched"
+  back_translation: |
+    For every ego assignment z and unit i, ρ_i := ∑_{j ∈ 𝒩_i} T^E_{e(j)} / D_i (the fraction of
+    treated neighbours, every unit taking its cluster's treatment) equals ∑_k R_ik T^E_k. No
+    hypothesis.
+- alias: "sec_2_2_cr_lossRate"
+  label: "Section 2.2 interference matrix"
+  grade: "matched"
+  back_translation: |
+    Under complete randomization (e = id), the loss rate r_i = 1 − R_{i e(i)} equals 1 for every
+    unit i. No hypothesis (an isolated unit also gets 1 under the clamp). The paper: "r_i = 1".
+- alias: "sec_2_2_cr_Kset"
+  label: "Section 2.2 interference matrix"
+  grade: "matched"
+  back_translation: |
+    With 𝒦_i := {e(u) : u ∈ 𝒩(i;1)} (the clusters meeting the closed neighbourhood), e = id
+    gives 𝒦_i = 𝒩(i;1). The paper defines 𝒦_i = {k : 𝒩(i;1) ∩ E_k ≠ ∅}, the same set.
+- alias: "sec_2_2_rbar_eq_bn"
+  label: "Section 2.2 interference matrix"
+  grade: "side result"
+  back_translation: |
+    If every unit has a neighbour, the average loss rate r̄_n = n⁻¹ ∑ (1 − R_{i e(i)}) equals
+    the repo's cut share bn = n⁻¹ ∑ |{j ∈ 𝒩_i : e(j) ≠ e(i)}| / D_i. A cross-reference to
+    another paper's quantity (Viviano et al.), not a claim of Liu, Hu and Zhang.
+- alias: "assumption_1_design"
+  label: "Assumption 1"
+  grade: "substitute"
+  back_translation: |
+    The product measure on assignments z : C → Bool in which every cluster is treated
+    independently with probability 1/2 (Causalean's clusterDesign with all probabilities 1/2).
+    This is the distributional half of Assumption 1 (ego assignments i.i.d. Bernoulli(1/2),
+    T_i = T^E_{e(i)}); the condition max_k |E_k| = o(n) is a condition on a sequence of designs
+    and is not stated.
+- alias: "sec_2_3_decomp"
+  label: "Section 2.3 decomposition"
+  grade: "matched"
+  back_translation: |
+    For every z and i, ρ_i = (1 − r_i) T^E_{e(i)} + ∑_{k ≠ e(i)} R_ik T^E_k. No hypothesis.
+    The paper's displayed decomposition.
+- alias: "sec_2_3_rho_eq_T"
+  label: "Section 2.3 decomposition"
+  grade: "regularity"
+  back_translation: |
+    If every unit has a neighbour and r_i = 0 for all i, then for every z and i, ρ_i = T_i
+    (= T^E_{e(i)}). The paper: "if r_i = 0 for all units then ρ_i = T_i". The neighbour
+    hypothesis is implied by r_i = 0 under the clamp (an isolated unit has r_i = 1), so it is a
+    harmless regularity condition that the paper's divisions presuppose.
+- alias: "sec_3_1_symm"
+  label: "Section 3.1 dependency graph"
+  grade: "matched"
+  back_translation: |
+    Λ_ij = 1 iff 𝒦_i ∩ 𝒦_j ≠ ∅. Then Λ_ij = 1 iff Λ_ji = 1: Λ is symmetric. The paper's
+    "by definition Λ is symmetric".
+- alias: "sec_3_1_self"
+  label: "Section 3.1 dependency graph"
+  grade: "matched"
+  back_translation: |
+    For every unit i, Λ_ii = 1 (i ∈ N_i), because e(i) ∈ 𝒦_i. The paper's "Λ_ii = 1".
+- alias: "sec_3_1_cr"
+  label: "Section 3.1 dependency graph"
+  grade: "matched"
+  back_translation: |
+    Under complete randomization (e = id), for i ≠ j: Λ_ij = 1 iff j ∈ 𝒩_i or some k has
+    k ∈ 𝒩_i and j ∈ 𝒩_k. That is Λ_ij = I(A_ij + max_k A_ik A_kj), the paper's formula.
+- alias: "sec_3_1_rho_local"
+  label: "Section 3.1 dependency graph"
+  grade: "side result"
+  back_translation: |
+    If two ego assignments z, z' agree on every cluster in 𝒦_i, then ρ_i(z) = ρ_i(z'). A
+    deterministic locality fact, the combinatorial core behind the paper's "(Y_i, T_i, ρ_i) is
+    independent of {(Y_j, T_j, ρ_j)}_{j ∉ N_i}". The independence itself (product measure,
+    disjoint 𝒦's, independent errors) and the converse "dependent iff Λ_ij = 1" are not stated.
+- alias: "sec_3_1_T_local"
+  label: "Section 3.1 dependency graph"
+  grade: "side result"
+  back_translation: |
+    If z and z' agree on 𝒦_i then T_i(z) = T_i(z') (T_i = T^E_{e(i)} and e(i) ∈ 𝒦_i). The same
+    locality fact for T_i; see sec_3_1_rho_local.
+- alias: "fig1_counterexample"
+  label: "Figure 1 example"
+  grade: "counterexample"
+  back_translation: |
+    On the 15-unit network with the listed edges and cluster map (units numbered from 0), the
+    dependence set of unit 0 (paper unit 1) is not {1,2,3,4,5,6,7,9} (paper {2,3,4,5,6,7,8,10}).
+    The edges and clusters were compared with the figure image and match. The printed list fails
+    because Λ_11 = 1 puts unit 1 in N_1, as the paper's own definition requires.
+- alias: "fig1_depSet"
+  label: "Figure 1 example"
+  grade: "repair"
+  back_translation: |
+    On the same network, the dependence set of unit 0 is {0,1,2,3,4,5,6,7,9}, i.e. paper
+    N_1 = {1,2,3,4,5,6,7,8,10}. The corrected statement of the finding; checked by hand:
+    𝒦_1 = {E_1, E_2}, and the units whose closed neighbourhood meets E_1 ∪ E_2 are 1..8 and 10.
+- alias: "fig1_depSet_erase"
+  label: "Figure 1 example"
+  grade: "side result"
+  back_translation: |
+    Removing unit 0 from the dependence set of unit 0 gives {1,2,3,4,5,6,7,9}, the printed
+    list. Diagnoses the slip (the printed N_1 omits i itself); not a version of a paper claim.
+- alias: "fig1_Kset_seven"
+  label: "Figure 1 example"
+  grade: "matched"
+  back_translation: |
+    On the Figure 1 network, 𝒦 of unit 6 (paper unit 7) is {1,3} (paper clusters {2,4}). The
+    paper: 𝒦_7 = {2,4}. Matches the printed claim.
+- alias: "fig1_isEgoPartition"
+  label: "Figure 1 example"
+  grade: "matched"
+  back_translation: |
+    With ego map [0,4,7,9] (paper egos 1,5,8,10), every cluster k contains its ego, and every
+    unit is in the closed neighbourhood of its cluster's ego. Figure 1 is an ego-cluster
+    partition with egos {1,5,8,10}, as the caption says (the definition of ego-cluster partition
+    is the outline's reading).
+- alias: "text_ass_3_dist"
+  label: "Text after Assumption 3"
+  grade: "matched"
+  back_translation: |
+    If e is an ego-cluster partition (a map ego with e(ego k) = k and every a in the closed
+    neighbourhood of ego(e(a))), then for every i, N_i ⊆ 𝒩(i;4): each j ∈ N_i is within graph
+    distance 4 of i (i, a, ego, b, j). The paper: the maximum distance is 4, so |N_i| is bounded
+    by |𝒩(i;4)|.
+- alias: "text_ass_3_card"
+  label: "Text after Assumption 3"
+  grade: "matched"
+  back_translation: |
+    On an ego-cluster partition, |N_i| ≤ |𝒩(i;4)| for every i. The paper's bound.
+- alias: "assumption_4_bN"
+  label: "Assumption 4"
+  grade: "substitute"
+  back_translation: |
+    b_n := n⁻¹ ∑_i ∑_{k ≠ e(i)} R_ik² + n⁻¹ ∑_i (r_i − r̄_n)², with r̄_n the mean loss rate. This
+    is Theorem 2's b_n, the sum of Assumption 4's two terms; the positive lower bound c_0 along a
+    sequence of designs is not stated.
+- alias: "text_ass_4_cs"
+  label: "Text after Assumption 4"
+  grade: "regularity"
+  back_translation: |
+    If unit i has a neighbour, then r_i² ≤ (|𝒦_i| − 1) ∑_{k ≠ e(i)} R_ik². This is the printed
+    inequality ∑_{k ≠ e(i)} R_ik² ≥ r_i²/(|𝒦_i| − 1) cleared of its denominator (it is 0/0 when
+    |𝒦_i| = 1, where r_i = 0), stated per unit; averaging over units gives the printed average
+    form whenever |𝒦_i| ≥ 2. Adds the neighbour hypothesis the paper's divisions presuppose.
+- alias: "text_ass_4_cr_q"
+  label: "Text after Assumption 4"
+  grade: "regularity"
+  back_translation: |
+    Under complete randomization, if unit i has a neighbour, ∑_{k ≠ i} R_ik² = 1/D_i. The
+    paper: R_ik = 1/D_i on 𝒩_i, so the first term of Assumption 4 reduces to n⁻¹ ∑ 1/D_i. This
+    is the per-unit identity; the neighbour hypothesis is presupposed by 1/D_i.
+- alias: "text_ass_4_cr"
+  label: "Text after Assumption 4"
+  grade: "regularity"
+  back_translation: |
+    Under complete randomization, if every unit has a neighbour: n⁻¹ ∑ (r_i − r̄_n)² = 0 and
+    b_n = n⁻¹ ∑ 1/D_i. The paper: the second term equals 0 and the first reduces to
+    n⁻¹ ∑ 1/D_i. Adds the neighbour hypothesis.
+- alias: "text_ass_4_upper"
+  label: "Text after Assumption 4"
+  grade: "regularity"
+  back_translation: |
+    If every unit has a neighbour, b_n ≤ n⁻¹ ∑ r_i² + n⁻¹ ∑ (r_i − r̄_n)². This is the sum form
+    printed as "Recall that b_n ≤ ..." after Theorem 2. The text after Assumption 4 states the
+    max form: the Assumption 4 quantity is at most max{n⁻¹ ∑ r_i², n⁻¹ ∑ (r_i − r̄_n)²}. The sum
+    form implies the max form: the variance term is common to both sides, so the first term is
+    at most n⁻¹ ∑ r_i², and max is monotone. So Lean implies the paper, and Lean is the paper's
+    own recalled statement. Adds the neighbour hypothesis.
+- alias: "text_ass_4_r_nonneg"
+  label: "Text after Assumption 4"
+  grade: "regularity"
+  back_translation: |
+    If unit i has a neighbour, 0 ≤ r_i. The paper's "0 ≤ r_i"; the neighbour hypothesis is
+    needed because the clamped r_i would otherwise not be a share of neighbours.
+- alias: "text_ass_4_r_le_one"
+  label: "Text after Assumption 4"
+  grade: "matched"
+  back_translation: |
+    For every unit i, r_i ≤ 1 (R_{i e(i)} ≥ 0). The paper's "r_i ≤ 1". No hypothesis.
+- alias: "text_ass_5_pow"
+  label: "Text after Assumption 5"
+  grade: "matched"
+  back_translation: |
+    For every natural p, ∑_i |N_i|^p ≤ n (max_i |N_i|)^p. The paper states n⁻¹ ∑ |N_i|^p ≤
+    (max_i |N_i|)^p for p = 2, 3; Lean covers every p.
+- alias: "text_ass_5_cube"
+  label: "Text after Assumption 5"
+  grade: "matched"
+  back_translation: |
+    For the 0/1 matrix Λ (Λ_ij = 1 iff 𝒦_i ∩ 𝒦_j ≠ ∅, so Λ_ii = 1), ∑_{i,j} (Λ³)_ij ≤
+    n (max_i |N_i|)³. The paper: n⁻¹ ∑_{i,j} (Λ³)_ij ≤ (max_i |N_i|)³.
+- alias: "thm_2_substitute_gamma"
+  label: "Theorem 2"
+  grade: "substitute"
+  back_translation: |
+    Under the Bernoulli(1/2) ego design, let M be the matrix with entries
+    m_TT = n⁻¹ ∑ E T_i² − (n⁻¹ ∑ E T_i)², m_Tρ = n⁻¹ ∑ E T_i ρ_i − (n⁻¹ ∑ E T_i)(n⁻¹ ∑ E ρ_i),
+    m_ρρ = n⁻¹ ∑ E ρ_i² − (n⁻¹ ∑ E ρ_i)² (the design limit of the centred sample moment of
+    (T, ρ)). If every unit has a neighbour and b_n ≠ 0, then (M⁻¹)_{ρρ} = 4/b_n. So
+    σ²_{γ,n} = 4σ²_ε/b_n is σ²_ε (M⁻¹)_{ρρ}, as printed. The CLT itself is not stated.
+- alias: "thm_2_substitute_tau"
+  label: "Theorem 2"
+  grade: "substitute"
+  back_translation: |
+    Under the same hypotheses, the sum of all four entries of M⁻¹ equals
+    4 (r̄_n²/b_n + 1), i.e. (1,1) M⁻¹ (1,1)ᵀ, so σ²_{τ,n} = 4σ²_ε (r̄_n²/b_n + 1) for
+    τ̂ = β̂ + γ̂, as printed. The CLT is not stated.
+- alias: "thm_2_substitute_det"
+  label: "Theorem 2"
+  grade: "substitute"
+  back_translation: |
+    If every unit has a neighbour (and U is nonempty), det M = b_n / 16, so Assumption 4 keeps
+    M invertible. A side computation behind Theorem 2, not a claim of the paper.
+- alias: "thm_2_substitute_ass_3"
+  label: "Theorem 2"
+  grade: "substitute"
+  back_translation: |
+    (n⁻¹ ∑ |N_i|)² ≤ n⁻¹ ∑ |N_i|² (Cauchy–Schwarz), so Assumption 5's first condition implies
+    Assumption 3, which Theorem 2 does not list. A remark about the hypotheses, not Theorem 2.
+- alias: "text_thm_2"
+  label: "Text after Theorem 2"
+  grade: "regularity"
+  back_translation: |
+    If every unit has a neighbour, b_n ≤ r̄_n (2 − r̄_n) and r̄_n (2 − r̄_n) ≤ 2 r̄_n. The
+    paper: b_n ≤ 2 r̄_n − r̄_n² = r̄_n (2 − r̄_n) ≤ 2 r̄_n. Adds the neighbour hypothesis.
+- alias: "assumption_6_c1"
+  label: "Assumption 6"
+  grade: "substitute"
+  back_translation: |
+    For any ν : U → U → ℝ with |ν_ij| ≤ M for all i, j: ∑_i ∑_{j ∈ 𝒩(i;2) \ {i}} |ν_ij| ≤
+    M ∑_i |N_i|. So (c1), read with absolute values and a uniform bound M, is implied by
+    Assumption 3. The probabilistic Assumption 6 is not stated.
+- alias: "assumption_6_ball"
+  label: "Assumption 6"
+  grade: "substitute"
+  back_translation: |
+    For every partition, 𝒩(i;2) ⊆ N_i: units within graph distance 2 are dependent. A
+    combinatorial fact used for the previous alias, not a statement of Assumption 6.
+- alias: "sec_4_2_R_k1"
+  label: "Section 4.2 update formulas"
+  grade: "matched"
+  back_translation: |
+    Move a unit m with e(m) = k₁ to cluster k₂ ≠ k₁ (new map = update e m k₂). For h ∈ 𝒩_m,
+    the new R_{h k₁} equals R_{h k₁} − 1/D_h. The paper's formula; Lean allows any unit m, not
+    only an alter connected to several egos.
+- alias: "sec_4_2_R_k2"
+  label: "Section 4.2 update formulas"
+  grade: "matched"
+  back_translation: |
+    Same move: for h ∈ 𝒩_m, new R_{h k₂} = R_{h k₂} + 1/D_h.
+- alias: "sec_4_2_R_other"
+  label: "Section 4.2 update formulas"
+  grade: "side result"
+  back_translation: |
+    Same move: R_{hk} is unchanged whenever h ∉ 𝒩_m, or k ∉ {k₁, k₂}. The paper prints only
+    the changed entries; this is the outline's reading that only rows in 𝒩_m change.
+- alias: "sec_4_2_r_k1"
+  label: "Section 4.2 update formulas"
+  grade: "matched"
+  back_translation: |
+    Same move (k₁ ≠ k₂): for h ∈ 𝒩_m with e(h) = k₁, the new loss rate is r_h + 1/D_h. The
+    paper: r*_h = r_h + 1/D_h for h ∈ E_{k₁} ∩ 𝒩_m.
+- alias: "sec_4_2_r_k2"
+  label: "Section 4.2 update formulas"
+  grade: "matched"
+  back_translation: |
+    Same move: for h ∈ 𝒩_m with e(h) = k₂, the new loss rate is r_h − 1/D_h. The paper's
+    r*_h = r_h − 1/D_h for h ∈ E_{k₂} ∩ 𝒩_m.
+- alias: "sec_4_2_r_m"
+  label: "Section 4.2 update formulas"
+  grade: "matched"
+  back_translation: |
+    Same move: the new loss rate of m is r_m + |𝒩_m ∩ E_{k₁}|/D_m − |𝒩_m ∩ E_{k₂}|/D_m (the
+    difference taken in the reals). The paper's r*_m.
+- alias: "sec_4_2_rbar"
+  label: "Section 4.2 update formulas"
+  grade: "matched"
+  back_translation: |
+    Same move: r̄* = r̄ + n⁻¹ (∑_{h ∈ 𝒩_m, e(h) = k₁} 1/D_h − ∑_{h ∈ 𝒩_m, e(h) = k₂} 1/D_h
+    + (|𝒩_m ∩ E_{k₁}| − |𝒩_m ∩ E_{k₂}|)/D_m). The paper's display for r̄*_n.
+- alias: "sec_4_2_bN"
+  label: "Section 4.2 update formulas"
+  grade: "matched"
+  back_translation: |
+    Same move: b* = b + (2/n) ∑_{h ∈ 𝒩_m} (1/D_h² − (R_{hk₁} − R_{hk₂})/D_h) + (1 − r̄)² −
+    (1 − r̄*)². The paper's display for b*_n.
+```
+
+## Proof sketches
+
+```yaml
+- label: "Section 2.1 estimands"
+  sketch: |
+    Unfold the potential outcome `po α β γ ε i t ρ = α + β t + γ ρ + ε_i` (`tauGTE_eq`, `tauSE_eq`). In each
+    summand `Y_i(1,1) − Y_i(0,0)` the intercept and the unit's own error `ε_i` cancel, leaving `β + γ`,
+    and `Y_i(t,1) − Y_i(t,0)` leaves `γ`, both by `ring`. The sum of a constant over `n` units divided
+    by `n` is that constant (`n ≠ 0` from `Nonempty U`). The Lean statement holds for every draw of
+    the errors, so the paper's expectation `E{·}` and the assumption `E(ε_i | A, T) = 0` are not
+    needed; the paper gives no proof ("it can be shown").
+
+- label: "Section 2.2 interference matrix"
+  sketch: |
+    `R_eq_matrix` rewrites the count `|N_i ∩ E_k|` as the sum `∑_j A_ij C_jk` of indicators
+    (`Finset.natCast_card_filter`, `Finset.sum_filter`), which is `R = diag(D)⁻¹ A C` entrywise.
+    `rho_eq_sum_R` groups the neighbour sum `∑_{j ∈ N_i} T^E_{e(j)}` by the cluster of `j`
+    (`Finset.sum_fiberwise_of_maps_to`) and divides by `D_i`. Under complete randomization (`e = id`)
+    the loss rate is 1 because `nbrIn i i = ∅` (no self-loops, `Graph.irrefl`; `lossRate_id`), and
+    `𝒦_i = id '' N[i] = N[i]` (`Kset_id`). `rbar_eq_bn` splits `|N_i| = |N_i ∩ E_{e(i)}| + cut_i`, so
+    `r_i = cut_i / D_i` and `r̄_n` is the library's cut share `Graph.bn` (the clamped degree
+    `degC` equals `D_i` once every unit has a neighbour).
+
+- label: "Section 2.3 decomposition"
+  sketch: |
+    `rho_eq_decomp` takes `ρ_i = ∑_k R_ik T^E_k`, removes the `k = e(i)` term with
+    `Finset.add_sum_erase`, and uses `R_{i e(i)} = 1 − r_i` (the definition of the loss rate). For
+    `ρ_i = T_i` when `r_i = 0`: the rows of `R` sum to one (`sum_R_eq_one`, by
+    `Finset.card_eq_sum_card_fiberwise`), so `r_i = ∑_{k ≠ e(i)} R_ik` (`lossRate_eq_sum`), a sum of
+    nonnegative terms that vanishes only if each term does. Then the decomposition collapses to
+    `ρ_i = T^E_{e(i)}`. The Lean route is the paper's own two-line argument.
+
+- label: "Section 3.1 dependency graph"
+  sketch: |
+    `Lam G e i j` is `𝒦_i ∩ 𝒦_j ≠ ∅`, with `𝒦_i = e '' N[i]` (`Kset`). Symmetry is `Finset.inter_comm`
+    (`lam_symm`) and `Λ_ii = 1` holds because `e i ∈ 𝒦_i` (`mem_depSet_self`). `lam_iff` rewrites
+    `Λ_ij` as "some `a ∈ N[i]` and `b ∈ N[j]` share a cluster"; with `e = id` this forces `a = b`, and a
+    case split on `a = i` or `a ∈ N_i` and `b = j` or `b ∈ N_j` gives `A_ij = 1` or a common neighbour
+    (`lam_id_iff`, using `i ≠ j`). `rho_congr` and `treat_congr` show that `ρ_i` and `T_i` are unchanged
+    when two ego assignments agree on `𝒦_i`, since every `e(j)` with `j ∈ N[i]` lies in `𝒦_i`. Under the
+    product design this is the "if `Λ_ij = 0` then independent" direction that a dependency-graph CLT
+    uses; the paper's converse ("dependent only if ... iff") is not formalized, and independence
+    itself is not stated in Lean, only the locality that gives it.
+
+- label: "Figure 1 example"
+  sketch: |
+    The network (edges read from the figure image, checked against it in this review) and the
+    partition are finite data on `Fin 15`, so each claim is closed by `decide` after unfolding
+    `depSet`, `Lam`, `Kset` and `Graph.cnbhd` (`fig1_depSet`, `fig1_Kset_seven`,
+    `fig1_isEgoPartition`). The computed dependence set of unit 1 is `{1, …, 8, 10}`; the printed list
+    `{2, …, 8, 10}` differs from it exactly by unit 1 (`fig1_depSet_ne_printed`,
+    `fig1_depSet_erase`), which belongs to `N_1` because `Λ_11 = 1` by the paper's own definition.
+    This is a notational slip in an example, and nothing downstream uses it.
+
+- label: "Text after Assumption 3"
+  sketch: |
+    From `lam_iff`, `j ∈ N_i` gives `a ∈ N[i]`, `b ∈ N[j]` with `e a = e b`. On an ego partition both `a`
+    and `b` lie in `N[ego(e a)]` (`IsEgoPartition`), so the walk `i, a, ego, b, j` has four steps and `j`
+    lies in `Graph.ball 4 i`, built one step at a time with `Graph.mem_ball_succ`
+    (`depSet_subset_ball_four`). The cardinality bound is `Finset.card_le_card` (`card_depSet_le`).
+    Only the upper bound is formalized; the remark that distance 4 is attained is not.
+
+- label: "Text after Assumption 4"
+  sketch: |
+    `R_ik = 0` outside `𝒦_i`, so `r_i = ∑_{k ∈ 𝒦_i \ {e(i)}} R_ik` is a sum over `|𝒦_i| − 1` terms, and
+    Mathlib's `sq_sum_le_card_mul_sum_sq` gives `r_i² ≤ (|𝒦_i| − 1) ∑_{k ≠ e(i)} R_ik²`
+    (`sq_lossRate_le_qOut_mul`). This is the paper's Cauchy-Schwarz bound written without division,
+    which avoids the printed `0/0` when `|𝒦_i| = 1`. The upper bound uses
+    `∑_{k ≠ e(i)} R_ik² ≤ (∑_{k ≠ e(i)} R_ik)² = r_i²` (`Finset.sum_sq_le_sq_sum_of_nonneg`,
+    `bN_le_mean_sq_add_var`), applied to the first term of `b_n`; `0 ≤ r_i ≤ 1` follows from the
+    nonnegative row sum and `R_{i e(i)} ≥ 0`. Under complete randomization `R_ik = 1/D_i` on
+    neighbours (`R_id`), so `qOut = D_i · D_i⁻² = 1/D_i`, `r̄_n = 1` and the variance term is zero
+    (`qOut_id`, `bN_id`). The statement tagged here bounds the sum `b_n`, as the text after Theorem 2
+    does, rather than the maximum printed after Assumption 4; the maximum version is the same
+    termwise bound (`qOut_le_sq_lossRate`) and is not tagged separately.
+
+- label: "Text after Assumption 5"
+  sketch: |
+    `∑_i |N_i|^p ≤ n (max_i |N_i|)^p` is the termwise bound `|N_i| ≤ maxDep` raised to the `p`-th power
+    (`pow_le_pow_left₀`) and summed (`sum_card_pow_le`). For `Λ³`, the row sums of the 0/1 matrix `Λ`
+    are `|N_i|` (`sum_lamMat_row`), and multiplying a nonnegative matrix whose row sums are at most
+    `s` by `Λ` gives row sums at most `maxDep · s` (`lamMat_mul_row_le`, by exchanging the two sums).
+    Applying this twice to `Λ³ = Λ(ΛΛ)` bounds every row sum by `maxDep³`, and summing the `n` rows
+    gives `sum_lamMat_cube_le`. The paper says "easy to verify" and the Lean route is that argument.
+
+- label: "Text after Theorem 2"
+  sketch: |
+    Since `0 ≤ r_i ≤ 1`, `r_i² ≤ r_i`, so `n⁻¹ ∑ r_i² ≤ r̄_n` (`nlinarith`). The variance identity
+    `n⁻¹ ∑ (r_i − r̄_n)² = n⁻¹ ∑ r_i² − r̄_n²` is `mean_sq_dev_eq`. With `bN_le_mean_sq_add_var`
+    (`b_n ≤ n⁻¹ ∑ r_i² + n⁻¹ ∑ (r_i − r̄_n)²`) this gives `b_n ≤ 2 r̄_n − r̄_n² = r̄_n (2 − r̄_n)`, and
+    `r̄_n (2 − r̄_n) ≤ 2 r̄_n` because `r̄_n ≥ 0`. The empty unit set is handled separately. The route
+    is the paper's.
+
+- label: "Section 4.2 update formulas"
+  sketch: |
+    Moving `m` from `k₁ = e m` to `k₂` replaces `e` by `Function.update e m k₂`; only the count of
+    `N_h ∩ E_k` changes, by `[m ∈ N_h]([k₂ = k] − [k₁ = k])` (`card_filter_update`), while the degrees
+    do not. This gives the exact update `R_update`, whose special cases are `R_update_k1`,
+    `R_update_k2` and `R_update_of_ne` (using `m ∈ N_h ↔ h ∈ N_m`). Loss rates follow from
+    `r_h = 1 − R_{h e(h)}`: for `h ≠ m` the change is `±1/D_h` according to `e(h) ∈ {k₁, k₂}`
+    (`lossRate_update_k1`, `lossRate_update_k2`), and for `m` itself the row is unchanged because
+    `m ∉ N_m`, so `r*_m = 1 − R_{m k₂} = r_m + R_{m k₁} − R_{m k₂}` (`lossRate_update_self`).
+    `rbar_update` sums the single formula `lossRate_update_sub` over all units, regrouping
+    the sum over `{h : m ∈ N_h}` as a sum over `N_m` (`sum_ite_mem_N`). For `b*_n`, only columns `k₁`
+    and `k₂` of rows `h ∈ N_m` change, so `∑_k R_hk²` changes by `2(1/D_h² − (R_{hk₁} − R_{hk₂})/D_h)`
+    (`sum_sq_R_update`, needing `k₁ ≠ k₂`); the identity `n⁻¹ ∑_i ∑_k R_ik² = b_n + (1 − r̄_n)²`
+    (`avg_sum_sq_R`, from `R_{i e(i)} = 1 − r_i`) turns that into the printed display with the
+    correction `(1 − r̄_n)² − (1 − r̄*_n)²` (`bN_update`). The paper states the formulas without proof.
+
+- label: "Theorem 2"
+  sketch: |
+    This is the substitute for the not-formalized CLT: the finite-`n` algebra that fixes its
+    variances. `egoDesign` is Causalean's `clusterDesign` with every probability `1/2`, whose first and
+    second inclusion probabilities give `E T_i = 1/2` and `E T_i T_j` (`E_ind_mul`). With `ρ_i = ∑_k R_ik T^E_k`
+    and rows summing to one, `E ρ_i = 1/2`, `E T_i ρ_i = (1 − r_i)/2 + r_i/4` and
+    `E ρ_i² = ∑_k R_ik²/4 + 1/4` (`E_rho`, `E_treat_mul_rho`, `E_rho_sq`). The centred averages are
+    `m_TT = 1/4`, `m_Tρ = (1 − r̄_n)/4` and `m_ρρ = (b_n + (1 − r̄_n)²)/4`
+    (`mTT_eq`, `mTrho_eq`, `mrhorho_eq`, `avg_sum_sq_R`), so `det M = b_n/16`. `Matrix.inv_def` with
+    `Matrix.adjugate_fin_two_of` then gives `(M⁻¹)_{ρρ} = 4/b_n` and
+    `(1,1) M⁻¹ (1,1)ᵀ = 4(r̄_n²/b_n + 1)`, the printed `σ²_{γ,n}` and `σ²_{τ,n}` up to the factor `σ²_ε`.
+    The step from `M⁻¹` to the limiting variance (the OLS sandwich with homoskedastic errors) and the
+    CLT itself are not formalized. `sq_avg_card_depSet_le` is Cauchy-Schwarz
+    (`sq_sum_le_card_mul_sum_sq`) showing that Assumption 5 implies Assumption 3.
+
+- label: "Assumption 1"
+  sketch: |
+    Only the design is formalized: `egoDesign` is `clusterDesign` with constant probability `1/2` on
+    `C → Bool`, so ego assignments are independent Bernoulli(1/2) and `T_i = T^E_{e(i)}`. The
+    condition `max_k |E_k| = o(n)` is a condition on a sequence of designs that only Theorems 1 to 5
+    use, so it is not stated in Lean.
+
+- label: "Assumption 4"
+  sketch: |
+    The substitute is the finite-`n` quantity `bN`, the sum of the two terms of Assumption 4. Since the
+    sum is at least the maximum, Assumption 4 gives `b_n > c_0`, and `det_momentMatrix` shows that
+    `b_n ≠ 0` is exactly what keeps the limiting Gram matrix invertible. The "exists `c_0` along a
+    sequence of designs" is not formalized.
+
+- label: "Assumption 6"
+  sketch: |
+    The substitute shows that (c1) adds nothing to Assumption 3 when variances are uniformly bounded.
+    Units within distance 2 of `i` are in `N_i` (`ball_two_subset_depSet`): `j ∈ 𝒩(i;2)` gives `u ∈ N[i]`
+    with `j ∈ N[u]`, and `a = b = u` witnesses `lam_iff`. If every `|ν_ij| ≤ M` (which `|ν_ij| ≤ ν_i ν_j`
+    gives under the uniform reading of (b)), each of the at most `|N_i|` terms of the inner sum is at
+    most `M`, so `∑_i ∑_{j ∈ 𝒩(i;2) \ {i}} |ν_ij| ≤ M ∑_i |N_i|` (`sum_abs_cov_le`), which is `o(n²)` under
+    Assumption 3. Assumption 6 itself, a probabilistic condition on the errors, is not formalized.
+```
