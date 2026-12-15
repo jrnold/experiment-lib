@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.DoudchenkoEtAl"
+  description: "Lean 4 formalization of arXiv:2010.02108v4, part of the experiment-lib library (ExperimentLib/Papers/DoudchenkoEtAl). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Causal inference with bipartite designs: A generalized propensity score approach"
+    authors:
+      - "Nick Doudchenko"
+      - "Minzhengxiong Zhang"
+      - "Evgeni Drynkin"
+      - "Edoardo M. Airoldi"
+      - "Vahab Mirrokni"
+      - "Jean Pouget-Abadie"
+    id: "arxiv:2010.02108"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2010.02108"
+    source_category: "arxiv"
+    arxiv: "2010.02108"
+    arxiv_version: "v4"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
