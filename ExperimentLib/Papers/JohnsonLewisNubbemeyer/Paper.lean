@@ -40,6 +40,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/johnson-lewis-nubbemeyer-proof-check.md"
   folders := ["ExperimentLib/Papers/JohnsonLewisNubbemeyer"]
   source := .pdfText
+  review := .rederivation
 
 /-! ### Section 2.1: the potential-outcomes model -/
 
@@ -95,7 +96,7 @@ alias eq_2 := itt
 
 /-- Equation (3): if exposure requires eligibility (`D(T) = 1 ⇒ ξ = 1`),
 `ATET = ITT / Pr[D = 1 | Z = T, ξ = 1]` (Imbens and Angrist 1994; Bloom 1984). -/
-@[paper_result "Equation (3)" (verdict := asStated)]
+@[paper_result "Equation (3)" (verdict := asStated) (severity := minor)]
 alias eq_3 := atet_eq_itt_div
 
 /-- Equation (4): the ghost-ad control group, logged as `D = GA` exactly when `D(T) = 1`,

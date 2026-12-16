@@ -309,7 +309,7 @@ symbols:
 
 ## Findings
 
-### 1. Lemmas 3 and 4 need joint independence (minor)
+### 1. Lemmas 3 and 4, and Equation (3), need joint independence (minor)
 
 Printed (p. 23): "A3: If `D̂` and `Z` are statistically independent, then ...". The paper's
 randomization assumption (p. 9) makes `Z` independent of `[Y(1), Y(0)]` and `[D(T), D(C)]`. The
@@ -336,6 +336,20 @@ arms, which tests only the pairwise statement.
 Checked exactly in the mirror test (`test_lemma_3_4_fail_under_pairwise_a3`); the Lean proofs
 (`atet_eq_latePGA_mul_add`, `latePGA_eq_wald`) take the joint independence.
 
+The counterexample's `D̂ = Z xor A` is a function of `Z`, which the paper's own description rules
+out ("does not depend on the experimental treatment assignment `Z`", p. 23). That is why the
+review kept `asStated` rather than `corrected`: the printed pairwise statement is false, but the
+paper's text fixes the intended joint reading. The statement grader preferred `corrected`; the
+re-derivation reviewer preferred `asStated`, and we follow the latter.
+
+Equation (3) has the same slip (found in review). With `Z, A, W` independent fair bits,
+`D(T) = A`, `Y(1) = Y(0) = W`, and `ξ = 1` if `A = 1`, else `ξ = Z xor W`: `Z` is independent of
+`ξ` and of `(A, W)`, and `D(T) = 1` implies `ξ = 1`, yet `ATET = 0` while `ITT = -1/3`,
+`Pr[D = 1 | Z = T, ξ = 1] = 2/3`, and the right side of (3) is `-1/2` (verified by exact
+enumeration). Again `ξ` depends on `Z`, contrary to the paper's "pre-condition to exposure and
+orthogonal to treatment assignment" (p. 12); under joint independence (3) holds. Equation (3)
+moves from severity none to minor.
+
 ### 2. Lemma 2, notation in the proof (nit)
 
 On p. 51 the proof writes `Var[y | Z = z, ξ₁ = 1, ξ₂ = e] ≡ σ_{z,e}` and then uses `σ²_{z,e}`
@@ -343,6 +357,11 @@ as that variance; and it introduces "the less refined `ITT₂` estimator varianc
 `ITT₁`. Neither affects the argument.
 
 ### 3. Lemma 2, variance with random stratum counts (remark)
+
+(Review qualification: the comparison below sets an unconditional `Var(ITT₁)` against a
+stratum-conditional `Var(ITT₂)` and drops `E[1/n]` terms of order `1/N`, so it holds to first
+order in `1/N`; "lower bounds" below should be read in that sense. The Lean takes the mixture
+variance as a formula, `varITT1iid`, rather than deriving it.)
 
 The proof's formulas treat the counts of exposed and unexposed consumers in each arm as fixed
 (`ατN` and `(1 - α)τN` in treatment). Under that model the variance of the arm mean is
@@ -384,6 +403,8 @@ concentrated test costs `2 × 0.06 / 0.7 = 17.1%` of the original with the round
 | All identification results | `μ {Z = T} ≠ 0`, `μ {Z = C} ≠ 0` | conditional means on the arms | implied by the setting (both arms are used) |
 | All identification results | measurability of `Z`, `D(T)`, `D̂`, `ξ` and the outcomes; integrability of `Y(1)`, `Y(0)` (and `Y(P)`) | expectations must exist | regularity the expectations presuppose |
 | Equation (3) | `D(T) = 1 → ξ = 1` | eligibility is a precondition to exposure | stated (p. 12) |
+| Equation (3) | `Z` independent of `(Y(1), Y(0), D(T), ξ)` jointly | pairwise fails (Finding 1) | implied by "orthogonal to treatment assignment" (p. 12) |
+| Equation (4) | `GA := (Z = C) ∧ D(T)`: the ghost-ad indicator is the control unit's counterfactual exposure | A1 (the ghost-ad log records exactly the would-be exposures) is built into the definition; whether the platform logs it correctly is empirical | stated as A1 (p. 13) |
 | Equation (3) | `Pr(D = 1 | Z = T, ξ = 1) ≠ 0` | denominator | regularity |
 | Lemma 4 | `Pr[D = 1 | Z = T, D̂ = 1] ≠ 0` | denominator of (5) | regularity |
 | Lemma 2 | draws pairwise independent and square integrable, with variance `σ²_{z,e}` by arm and stratum; stratum counts fixed | the variance of the estimators | the proof's model (p. 51) |
@@ -466,6 +487,380 @@ Logs: `~/data/experiment-lib/logs/upstream-search/2026-12-15-ghost-ads.txt` and
   ghost ads, intent to treat**: no other matches (searched those terms, log above). Causalean's
   design-based estimators are finite-population (randomization of a fixed population), not the
   superpopulation model the paper uses.
+
+- **Variance of a weighted sum of independent coordinates: present (found in review).**
+  TauCeti `variance_weighted_coordinate_sum` gives the `Fintype` form of
+  `ForMathlib/Probability/Moments/VarianceSum.lean`'s `IndepFun.variance_sum_mul`; consolidating
+  onto it is a follow-up.
+
+## Statement grades
+
+```yaml
+- alias: "sec_2_1_outcome"
+  label: "Section 2.1, assumptions"
+  grade: "matched"
+  back_translation: |
+    For maps Z, DT : Omega -> Bool (Z = true is T) the realized exposure is D = Z && DT, that is
+    D(T) = DT and D(C) = 0, and the realized outcome is Y = Y(1) if D = 1 and Y(0) otherwise. This
+    is the exclusion restriction (Y depends on Z only through D), one-sided noncompliance, and
+    SUTVA (each unit's outcome is a function of its own coordinates). The independence of Z from
+    the potential outcomes is not part of the definition; every theorem takes it as a hypothesis.
+- alias: "sec_2_1_atet"
+  label: "Section 2.1, assumptions"
+  grade: "matched"
+  back_translation: |
+    ATET = E[Y(1) - Y(0) | D = 1], the set average of Y1 - Y0 over {Z = T and DT = 1} (mu-average
+    over that set; Mathlib's convention gives 0 on a null set, where the paper's conditional mean
+    is undefined). This is the paper's ATET with D = 1 unfolded using D(C) = 0.
+- alias: "display_p9"
+  label: "Display on p. 9"
+  grade: "regularity"
+  back_translation: |
+    Let mu be a probability measure, Z, DT measurable Bool maps, Y(1), Y(0) measurable and
+    integrable, Pr[Z = T] > 0, Pr[Z = C] > 0, and Z independent of the triple (Y(1), Y(0), D(T))
+    (joint independence). Then ATET = E[Y(1) | Z = T, D(T) = 1] - E[Y(0) | Z = C, D(T) = 1].
+    The paper's Section 2.1 prints independence of Z from [Y(1), Y(0)] "and" [D(T), D(C)]; the joint
+    reading is what the display needs (it conditions Y(0) on D(T)) and is the natural reading of
+    "Z independent of the potential outcomes". Side conditions are measurability, integrability
+    and positive arm probabilities.
+- alias: "lemma_1"
+  label: "Lemma 1"
+  grade: "regularity"
+  back_translation: |
+    Z in {T, C^P} (Bool), Y(1), Y(0), Y(P) real, D(T), D(C^P)=P-indicator Bool, Z independent of
+    the 5-tuple (Y(1), Y(0), Y(P), D(T), DP) jointly, A1 for every omega (DP and DT, or neither),
+    A2 for every omega (Y(P) = Y(0)). Realized exposure: focal if Z = T and DT; placebo if
+    Z = C^P and DP; none otherwise; Y is Y(1), Y(P), Y(0) accordingly. Conclusion: E[Y(1) - Y(0) |
+    focal] = E[Y | Z = T, focal] - E[Y | Z = C^P, placebo]. Side conditions: measurability,
+    integrability of Y(1), Y(0), positive arm probabilities. Matches the printed lemma.
+- alias: "eq_1"
+  label: "Equation (1)"
+  grade: "regularity"
+  back_translation: |
+    The same theorem as Lemma 1, for a general placebo P. Equation (1) is the instance P = PSA, so
+    the Lean statement is at least as general as the paper's.
+- alias: "eq_1_def"
+  label: "Equation (1)"
+  grade: "matched"
+  back_translation: |
+    placeboContrast = E[Y | Z = T, D = focal] - E[Y | Z = C^P, D = placebo] with Y the realized
+    outcome of the placebo design: the right side of equation (1) with the PSA replaced by a
+    generic placebo.
+- alias: "sec_3_1_3_bias"
+  label: "Section 3.1.3, PSA bias"
+  grade: "regularity"
+  back_translation: |
+    Under joint independence of Z from (Y(1), Y(0), Y(P), D(T), DP), perfect blinding A1 (but no
+    A2), integrable Y(1), Y(0), Y(P) and positive arm probabilities:
+    ATET_PSA = ATET - E[Y(P) - Y(0) | D(T) = 1]. The paper states only the sign of the bias in
+    words; this is the exact quantity behind it, so the Lean is more precise.
+- alias: "sec_3_1_3_too_low"
+  label: "Section 3.1.3, PSA bias"
+  grade: "regularity"
+  back_translation: |
+    Same hypotheses. ATET_PSA is below ATET if and only if E[Y(P) - Y(0) | D(T) = 1] is positive. Reading: "competing
+    advertisers pull customers away on net" is E[Y(P) - Y(0) | D(T) = 1] positive (Y(0) is the outcome
+    with the displaced competitors' ads, Y(P) with a neutral PSA). The Lean states the iff, which
+    contains the paper's one-way claim.
+- alias: "sec_3_1_3_too_high"
+  label: "Section 3.1.3, PSA bias"
+  grade: "regularity"
+  back_translation: |
+    Same hypotheses. ATET is below ATET_PSA if and only if E[Y(P) - Y(0) | D(T) = 1] is negative, read as "the
+    displaced ads have positive spillovers". Contains the paper's one-way claim.
+- alias: "eq_2"
+  label: "Equation (2)"
+  grade: "matched"
+  back_translation: |
+    ITT = E[Y | Z = T, xi = 1] - E[Y | Z = C, xi = 1] for any Bool xi and real Y, as set averages.
+- alias: "eq_3"
+  label: "Equation (3)"
+  grade: "regularity"
+  back_translation: |
+    Probability mu, Z, DT, xi measurable Bool, Y(1), Y(0) integrable, Z independent of the 4-tuple
+    (Y(1), Y(0), D(T), xi) jointly, D(T) = 1 implies xi = 1 for every omega, positive arm
+    probabilities, and Pr[D = 1 | Z = T, xi = 1] != 0. Then ATET = ITT / Pr[D = 1 | Z = T, xi = 1]
+    with ITT of equation (2) applied to the realized outcome. Side conditions are regularity. The
+    joint independence of Z with xi is a reading of p. 12 ("pre-condition to exposure and
+    orthogonal to treatment assignment"); see the flag in the report: a pairwise reading makes
+    (3) false in the same way as Lemmas 3 and 4.
+- alias: "eq_4"
+  label: "Equation (4)"
+  grade: "regularity"
+  back_translation: |
+    With the ghost-ad log defined as GA = 1 exactly when Z = C and D(T) = 1 (A1 by construction)
+    and control outcomes Y(0) (A2, the ghost-ad control group is the ITT control group), under
+    Z independent of (Y(1), Y(0), D(T)) jointly and positive arm probabilities,
+    ATET = E[Y | Z = T, D = 1] - E[Y | Z = C, GA = 1]. A1 and A2 are encoded in the definitions
+    (ghostAd, outcome), not taken as hypotheses; that is the paper's Section 3 claim that the ghost
+    log records the counterfactual exposed.
+- alias: "lemma_2_A"
+  label: "Lemma 2"
+  grade: "regularity"
+  back_translation: |
+    Sampling model of the proof: finitely many units i with outcomes X_i in L2, pairwise
+    independent, Var(X_i) = sigma2(arm_i, stratum_i); the cell counts are exactly alpha*tau*N,
+    (1-alpha)*tau*N, alpha*(1-tau)*N, (1-alpha)*(1-tau)*N with tau strictly between 0 and 1, N positive, alpha strictly between 0 and 1,
+    and (1-tau) sigma2_{T,0} + tau sigma2_{C,0} positive (K's numerator positive). Strata are
+    xi_2 = D(T). Then Var(ITT2 hat) is below Var(ITT1 hat / alpha), that is Var(ATET_GA hat) is below
+    Var(ATET_ITT hat) with the known rate alpha. The paper states a strict inequality; the Lean
+    needs alpha below 1 and K positive (without them the ratio is 1 and the printed strict inequality is
+    false). Graded regularity as a nondegeneracy the strict ">" presupposes; this is a judgement
+    call (see the report).
+- alias: "lemma_2_A_ratio"
+  label: "Lemma 2"
+  grade: "regularity"
+  back_translation: |
+    Same model, alpha positive and (1-tau) sigma2_{T,1} + tau sigma2_{C,1} positive (the denominator of K).
+    Var(ITT1 hat / alpha) / Var(ITT2 hat) = 1 + ((1 - alpha)/alpha) K. This is the displayed ratio
+    on p. 52 under the paper's fixed-count convention.
+- alias: "lemma_2_A_isBigO"
+  label: "Lemma 2"
+  grade: "matched"
+  back_translation: |
+    For any real K, the function alpha |-> 1 + ((1 - alpha)/alpha) K is O(1/alpha) along alpha -> 0+.
+    This is the paper's O(1/alpha) claim for the closed-form ratio with K (so tau and the
+    variances) held fixed, which is how the paper's own proof (p. 52) reads it. The statement is
+    about the formula; its use for the actual variance ratio goes through lemma_2_A_ratio, and the
+    two are not composed in one Lean statement.
+- alias: "lemma_2_A_limit"
+  label: "Lemma 2"
+  grade: "side result"
+  back_translation: |
+    For any real K, alpha * (1 + ((1 - alpha)/alpha) K) -> K as alpha -> 0+. The limit step in the
+    paper's proof of the O(1/alpha) claim, not a claim of the lemma itself.
+- alias: "lemma_2_B"
+  label: "Lemma 2"
+  grade: "regularity"
+  back_translation: |
+    Same sampling model with strata xi_2 inside the xi_1-eligible sample, exposure rates alpha_1
+    and alpha_2 any reals with alpha_2 nonzero and alpha_1 = alpha * alpha_2, alpha strictly between 0 and 1, and
+    K's numerator positive. Then Var(ITT2 hat / alpha_2) is below Var(ITT1 hat / alpha_1). The rates are
+    free reals, not tied to probabilities, so the Lean is more general than the paper's.
+    The strict inequality needs the same nondegeneracy as lemma_2_A.
+- alias: "lemma_2_B_ratio"
+  label: "Lemma 2"
+  grade: "regularity"
+  back_translation: |
+    Same, with alpha positive and K's denominator positive:
+    Var(ITT1 hat / alpha_1) / Var(ITT2 hat / alpha_2) = 1 + ((1 - alpha)/alpha) K.
+- alias: "lemma_2_B_rates"
+  label: "Lemma 2"
+  grade: "side result"
+  back_translation: |
+    For events with C inside B and mu(A cap B) != 0: Pr[C | A] = Pr[B | A] * Pr[C | A cap B].
+    The chain rule behind alpha_1 = alpha * alpha_2 in the proof. The Lean variance theorems take
+    alpha_1 = alpha * alpha_2 as a hypothesis and do not derive it from this lemma.
+- alias: "lemma_2_equal_variances"
+  label: "Lemma 2"
+  grade: "matched"
+  back_translation: |
+    If all four sigma2 values equal s > 0 and alpha > 0, then 1 + ((1 - alpha)/alpha) K = 1/alpha
+    (K = 1). The paper's remark that equal variances give a ratio of 1/alpha, for the formula.
+- alias: "lemma_2_iid"
+  label: "Lemma 2"
+  grade: "side result"
+  back_translation: |
+    If the stratum counts are random (independent sampling), each arm's variance gains the
+    between-stratum term alpha(1-alpha) Delta_z^2 and the ratio equals 1 + ((1 - alpha)/alpha) K +
+    (1 - alpha) M / A_1 with M >= 0. Not a version of Lemma 2; a check of the variance convention
+    that shows the printed exact ratio is a lower bound under random counts.
+- alias: "lemma_3"
+  label: "Lemma 3"
+  grade: "regularity"
+  back_translation: |
+    Probability mu, Z, DT, Dhat measurable Bool, Y(1), Y(0) integrable, positive arm
+    probabilities, and Z independent of the 4-tuple (Y(1), Y(0), D(T), Dhat) jointly. Then
+    ATET = LATE_PGA * Pr[Dhat = 1 | Z = T, D = 1] + LATE_0 * Pr[Dhat = 0 | Z = T, D = 1] with
+    LATE_PGA = E[Y | Z = T, D = 1, Dhat = 1] - E[Y(0) | Z = C, D(T) = 1, Dhat = 1] and LATE_0 the same
+    with Dhat = 0. The conclusion is the printed one; the hypothesis is stronger than the printed
+    A3 ("Dhat and Z are statistically independent") combined with Section 2.1, which gives only
+    Z independent of (Y(1), Y(0), D(T)) and of Dhat separately. The printed statement is false:
+    the note's 16-atom example has both separate independences, every conditioning cell of positive
+    probability, ATET = 0 and right side 1/3. The Lean is the repair that finding 1 describes. It
+    is not a faithful version of the printed text, because the printed hypotheses do not entail the
+    joint independence; calling Dhat "predetermined" supports it as the intended assumption.
+- alias: "lemma_4"
+  label: "Lemma 4"
+  grade: "regularity"
+  back_translation: |
+    Same hypotheses as lemma_3 plus Pr[D = 1 | Z = T, Dhat = 1] != 0. Then LATE_PGA = (E[Y | Z = T,
+    Dhat = 1] - E[Y | Z = C, Dhat = 1]) / Pr[D = 1 | Z = T, Dhat = 1], numerator the ITT contrast of
+    (2) with eligibility Dhat. Again joint independence, stronger than the printed "independence
+    of Dhat and Z"; under the pairwise reading the note's example gives LATE_PGA = 1/3 and right
+    side 0. Repair, graded against finding 1.
+- alias: "fn_7"
+  label: "Footnote 7"
+  grade: "regularity"
+  back_translation: |
+    For p strictly between 0 and 1, delta nonzero, sigma and N positive: 2 delta / (sigma / sqrt(N p (1 - p))) =
+    delta / (sigma / sqrt(N * 0.3 * 0.7)) if and only if 4 p (1 - p) = 0.21. The footnote's equation,
+    with the nondegeneracy its expressions presuppose, reduced to the quadratic.
+- alias: "fn_7_roots"
+  label: "Footnote 7"
+  grade: "matched"
+  back_translation: |
+    4 p (1 - p) = 0.21 if and only if p = (1 - sqrt 0.79)/2 or p = (1 + sqrt 0.79)/2. Contains the
+    root below one half that the footnote's 6/94 design uses, and the symmetric root.
+- alias: "fn_7_value"
+  label: "Footnote 7"
+  grade: "matched"
+  back_translation: |
+    (1 - sqrt 0.79)/2 lies strictly between 0.0555 and 0.0556, so the root rounds to 5.6%. With fn_7 this is the
+    footnote's p = 5.6% (the exact root is 5.56%; the paper's value is a rounding). The link to the
+    original t-statistic equation is the composition with fn_7 and fn_7_roots, not one statement.
+- alias: "app_A_identity"
+  label: "Appendix A"
+  grade: "regularity"
+  back_translation: |
+    For a nonempty finite list y of N reals, N * ((1/N) sum y_i^2 - ((1/N) sum y_i)^2) =
+    sum y_i^2 - (sum y_i)^2 / N. The second and third lines of the displayed chain, with Var(y)
+    the divisor-N population variance. The first line, Var(sum y_i) = N Var(y) for independent
+    draws, is not formalized; the Lean reads Var(sum y_i) as N Var(y), as the note's finite-list
+    setting does (see the report).
+- alias: "app_A_le"
+  label: "Appendix A"
+  grade: "matched"
+  back_translation: |
+    For any finite list, sum y_i^2 - (sum y_i)^2 / N is at most sum y_i^2. The conservative bound
+    Var(sum y_i) at most sum y_i^2 with Var(sum y_i) taken as N Var(y).
+- alias: "app_A_nonzero"
+  label: "Appendix A"
+  grade: "matched"
+  back_translation: |
+    sum y_i^2 equals the sum of y_i^2 over the indices with y_i != 0: the observed sum of squared
+    non-zero outcomes.
+```
+
+## Proof sketches
+
+```yaml
+- label: "Section 2.1, assumptions"
+  sketch: |
+    The aliases `sec_2_1_outcome` and `sec_2_1_atet` are definitions, so there is no proof. `exposed Z DT ω`
+    is `Z ω && DT ω` (one-sided noncompliance: `D(C) = 0`, so `D = 1` exactly when assigned to treatment
+    and `D(T) = 1`), `outcome` is `Y(1)` on the exposed and `Y(0)` otherwise (exclusion restriction and
+    SUTVA), and `atet` is the set average of `Y(1) - Y(0)` over `{D = 1}`. Randomization is not part of
+    the definitions: each theorem takes `IndepFun Z (tuple of potential outcomes, D(T) and any further
+    pre-treatment variable)`, read jointly, which is what the paper's proofs use when they condition
+    `Y(0)` on `D(T)` (the printed sentence lists the two vectors separately).
+- label: "Display on p. 9"
+  sketch: |
+    `atet_eq_of_indep`. Write `{D = 1} = {Z = T} ∩ {D(T) = 1}` (`setOf_exposed`). The transport lemma
+    `setAverage_arm`, a specialization of `setAverage_preimage_inter_of_indepFun` (conditioning on an
+    event of `Z` does not change the mean of a function of a variable independent of `Z`), gives
+    `E[Y(1) | Z = T, D(T) = 1] = E[Y(1) | D(T) = 1]` and
+    `E[Y(0) | Z = C, D(T) = 1] = E[Y(0) | D(T) = 1]`. The difference of the two is
+    `E[Y(1) - Y(0) | D(T) = 1]` by linearity of the set average (`average_sub`), which is `ATET`. The
+    printed display is the same two-line argument; the Lean adds the nonzero arm probabilities and
+    integrability of `Y(1)` and `Y(0)` as regularity.
+- label: "Lemma 1"
+  sketch: |
+    `atet_eq_placebo_contrast`. A1 makes `D(C^P) = D(T)` pointwise, so the placebo-exposed control
+    consumers are `{Z = C^P, D(T) = 1}` and the focal-exposed are `{Z = T, D(T) = 1}`. A2 sets
+    `Y(P) = Y(0)`. The proof first proves the general identity `atetPSA_eq_atet_sub` (see Section 3.1.3),
+    which needs A1 only, and then substitutes A2 so that the bias term `E[Y(P) - Y(0) | D(T) = 1]`
+    vanishes. The printed proof (p. 51) starts by equating `E[Y(0) | Z = C, D(T) = 1]` with the same mean
+    given `Z = C^P`, although the placebo design has no arm `C`; the Lean skips that step and compares
+    `Y(P)` in `C^P` with `Y(0)` in the population of `{D(T) = 1}` through independence directly.
+- label: "Equation (1)"
+  sketch: |
+    Equation (1) is Lemma 1 with the PSA playing the role of the placebo `P`, so `eq_1` is
+    `atet_eq_placebo_contrast` and `eq_1_def` is the definition `placeboContrast`, the observable contrast
+    `E[Y | Z = T, D = 1] - E[Y | Z = C^PSA, D = PSA]`. Under the stated A1 and A2 it equals `ATET`
+    (Lemma 1); without A2 it equals `ATET` minus the displaced-ads term (Section 3.1.3). The specialization
+    is by name only: the Lean has one placebo model and nothing PSA-specific.
+- label: "Equation (2)"
+  sketch: |
+    `itt` is a definition: the difference of the two arm set averages of `Y` over `{ξ = 1}`. No proof.
+    It is reused with `ξ = D̂` for the numerator of equation (5).
+- label: "Equation (3)"
+  sketch: |
+    `atet_eq_itt_div`. Let `W = (Y(1), Y(0), D(T), ξ)` with `Z ⫫ W`. The auxiliary lemma `itt_eq_mul`
+    splits each arm mean on `{ξ = 1}` into `{D(T) = 1}` and `{D(T) = 0}`. On `{D(T) = 0}` both arms
+    have outcome `Y(0)`, so by `setAverage_arm` the two arm means agree and cancel (the unexposed
+    contribute zero experimental difference). What remains is `E[Y(1) - Y(0) | ξ = 1, D(T) = 1] *
+    Pr[D(T) = 1 | ξ = 1]`. Exposure requires eligibility (`D(T) = 1 -> ξ = 1`), so `{ξ = 1} ∩ {D(T) = 1} =
+    {D(T) = 1}` and the first factor is `ATET`. `prob_arm` gives
+    `Pr[D = 1 | Z = T, ξ = 1] = Pr[D(T) = 1 | ξ = 1]`, so dividing by it (nonzero by hypothesis) recovers
+    `ATET`. This is the Bloom (1984) argument for one-sided noncompliance; the Wald route of PaperLib's
+    `waldRatio_eq_localAvgTreatmentEffect` is not used because it is stated for unconditional arm averages.
+- label: "Equation (4)"
+  sketch: |
+    `atet_eq_ghostAd_contrast`. The ghost-ad indicator is defined as `GA = (Z = C) ∧ (D(T) = 1)`, which
+    is the platform guarantee of A1, and control outcomes are `Y(0)`, which is A2 (the ghost-ad control
+    group is the ITT control group). Then `{Z = T, D = 1} = {Z = T, D(T) = 1}` and
+    `{Z = C, GA = 1} = {Z = C, D(T) = 1}`, the outcome on each cell is `Y(1)` respectively `Y(0)`
+    (`setAverage_congr_fun`), and the claim is the display on p. 9 (`atet_eq_of_indep`). So the Lean
+    result is a restatement of the display under the two defining properties of the logged variable; the
+    empirical claim that the platform logs `GA` correctly is not provable and is part of the definition.
+- label: "Section 3.1.3, PSA bias"
+  sketch: |
+    `atetPSA_eq_atet_sub`. Under A1 alone, `D(C^P) = D(T)` pointwise. The treated cell is
+    `{Z = T, D(T) = 1}` with outcome `Y(1)`; the placebo cell is `{Z = C^P, D(T) = 1}` with outcome
+    `Y(P)`. Transport across arms (`setAverage_arm`, with the tuples `(Y(1), Y(0), D(T))` and
+    `(Y(1), Y(P), D(T))`) turns the contrast into `E[Y(1) | D(T) = 1] - E[Y(P) | D(T) = 1]`, which equals
+    `ATET - E[Y(P) - Y(0) | D(T) = 1]` by linearity. The two sign statements `atetPSA_lt_atet_iff` and
+    `atet_lt_atetPSA_iff` are `linarith` on this identity: the contrast is below `ATET` iff
+    `E[Y(P) - Y(0) | D(T) = 1] > 0` (competitors pull customers away on net, the PSA control does better than
+    the true counterfactual) and above iff it is negative (positive spillovers). The paper states the signs
+    in words; the Lean pins the sign convention to `Y(P) - Y(0)`.
+- label: "Lemma 2"
+  sketch: |
+    The model is a `Fintype` of units with pairwise independent square-integrable outcomes, cell variance
+    `σ²_{z,e}` depending on arm `z` and `ξ₂`-stratum `e`, and cell counts `ατN`, `(1-α)τN`, `α(1-τ)N`,
+    `(1-α)(1-τ)N`. Both `ITT₁ hat` and `ITT₂ hat` are weighted sums `Σ c_i X_i` with weights depending on arm
+    and stratum (`ittHat1_eq_sum`, `ittHat2_eq_sum`), so `IndepFun.variance_sum_mul` (the ForMathlib lemma
+    `Var(Σ c_i X_i) = Σ c_i² Var(X_i)`) and a count regrouping (`sum_eq_sum_cnt`) give the paper's formulas
+    `varITT1` and `varITT2` (`variance_ittHat1`, `variance_ittHat2`). Rescaling by a known exposure rate divides
+    the variance by its square (`variance_div_const`), `prob_chain` gives `α₁ = α α₂` for nested eligibility
+    criteria, and clearing denominators (`field_simp`) turns the ratio into `1 + ((1 - α)/α) K`
+    (`varianceRatio_eq`). The ratio exceeds one when `α < 1` and `K > 0` (`varITT2_lt_varITT1`); it is `O(1/α)`
+    because `α(1 + ((1 - α)/α)K) = α + (1 - α)K` tends to `K` (`varianceRatio_GA_isBigO`,
+    `tendsto_mul_varianceRatio`); equal variances give `K = 1` and ratio `1/α`. Part A is Part B with
+    `ξ₂ = D(T)` and `α₂ = 1`. The side result `varianceRatio_iid_eq` takes the mixture variance with random
+    stratum counts as a formula, `ασ²_{z,1} + (1-α)σ²_{z,0} + α(1-α)Δ_z²`, and shows the ratio gains the
+    nonnegative term `(1-α)M/A₁`, so the printed ratio is a lower bound in that model; it compares the
+    unconditional ITT₁ variance with the stratum-conditional ITT₂ variance, so it is first-order in `1/N`.
+- label: "Lemma 3"
+  sketch: |
+    `atet_eq_latePGA_mul_add`, with `Z ⫫ (Y(1), Y(0), D(T), D̂)` jointly. By `setAverage_arm`, the cell
+    averages `E[Y | Z = T, D = 1, D̂ = b] - E[Y(0) | Z = C, D(T) = 1, D̂ = b]` equal
+    `E[Y(1) - Y(0) | D(T) = 1, D̂ = b]` for `b = 0, 1` (`latePGA_eq_setAverage`), and `prob_dh_exposed` gives
+    `Pr[D̂ = b | Z = T, D = 1] = Pr[D̂ = b | D(T) = 1]`. The law of total expectation over the partition of
+    `{D(T) = 1}` by `D̂` (`setAverage_eq_add_sdiff`) then writes `ATET = E[Y(1) - Y(0) | D(T) = 1]` as the
+    `Pr[D̂ = 1 | D(T) = 1]`-weighted sum of the two cell effects, which is `LATE_PGA * Pr[D̂ = 1 | ...] + ε`.
+    The paper's proof (p. 52) splits each arm mean on `D̂` and equates the conditional probabilities across arms
+    "by the independence of Z from D̂ and D(T)"; that step needs the joint independence and fails under the
+    printed pairwise A3 (16-atom example, `ATET = 0` against right side `1/3`, in the mirror test). The Lean
+    takes the joint reading.
+- label: "Lemma 4"
+  sketch: |
+    `latePGA_eq_wald`, under the same joint independence. `itt_eq_mul` with `ξ = D̂` gives
+    `E[Y | Z = T, D̂ = 1] - E[Y | Z = C, D̂ = 1] = E[Y(1) - Y(0) | D̂ = 1, D(T) = 1] * Pr[D(T) = 1 | D̂ = 1]`:
+    among `{D̂ = 1}` the unexposed consumers have outcome `Y(0)` in both arms and the two arm means cancel,
+    which is the paper's step "the experimental difference among unexposed consumers is zero in expectation".
+    `prob_arm` identifies `Pr[D = 1 | Z = T, D̂ = 1]` with `Pr[D(T) = 1 | D̂ = 1]`, and
+    `latePGA_eq_setAverage` identifies `LATE_PGA` with `E[Y(1) - Y(0) | D(T) = 1, D̂ = 1]`. Dividing by the
+    nonzero probability gives equation (5). The paper's route (law of iterated expectations over `D`) is the
+    same computation; the Lean replaces it with the one lemma `itt_eq_mul` shared with equation (3).
+- label: "Footnote 7"
+  sketch: |
+    Pure algebra. With `SE(δ) = σ/√(N p (1-p))`, equating the two t-statistics (`footnote7_iff`) and
+    cancelling `δ, σ` gives `2√(N p (1-p)) = √(N * 0.3 * 0.7)`; squaring and cancelling `N` gives
+    `4p(1-p) = 0.21`, and conversely. The quadratic `p² - p + 0.0525 = 0` factors as
+    `(p - (1 - √0.79)/2)(p - (1 + √0.79)/2)` (`footnote7_iff_root`), and the root below one half lies in
+    `(0.0555, 0.0556)` because `0.8888 < √0.79 < 0.889` (`footnote7_root_bounds`), so the printed 5.6% is
+    correctly rounded.
+- label: "Appendix A"
+  sketch: |
+    Algebra on a finite list. `appendixA_identity` expands `N * ((1/N) Σ y² - ((1/N) Σ y)²)` to
+    `Σ y² - (Σ y)²/N` (`field_simp`); `appendixA_le` drops the nonnegative term `(Σ y)²/N`; and
+    `appendixA_sum_sq_nonzero` filters out the zero terms of `Σ y²`, which is why only the nonzero outcomes
+    are needed. The first equality `Var(Σ y_i) = N Var(y)` is the variance of a sum of independent draws
+    (Mathlib's `IndepFun.variance_sum`); it is not proved here, and the "variance" in the bound is the
+    plug-in population variance of the list, as the second displayed line uses it.
+```
 
 ## Verification
 
