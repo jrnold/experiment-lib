@@ -30,16 +30,17 @@ cases, for example when `w_i x_i = 1` for every `i`.
 * `cov_mulVec_eq`: `Cov((AY)_j, (AY)_k) = (A Σ Aᵀ)_{jk}` for any matrix `A`.
 * `cov_wlsEstimate`: `Cov(β̂_j, β̂_k) = σ² ((XᵀWX)⁻¹)_{jk}`.
 * `inv_wlsGram_interceptDesign_one_one`, `_one_two`, `_two_two`: the closed-form entries.
-* `inv_wlsGram_interceptDesign_two_two_eq_unweighted_of_mul_eq_one`,
-  `inv_wlsGram_interceptDesign_one_two_eq_unweighted_of_mul_eq_one`: when `w_i x_i = 1`, the
+* `wCross_uMean_eq_of_mul_eq_one`, `div_det_uMean_eq_of_mul_eq_one`: when `w_i x_i = 1`, the
   `d` entries computed with unweighted means agree with the correct ones.
 
 ## Implementation notes
 
-PaperLib's `ProbabilityTheory.cov_glsEstimator` (`Statistics/LinearModel/
-GeneralizedLeastSquares.lean`) proves the GLS covariance, of which this is the case
-`Ω = σ² W⁻¹`; that module is not built in this project (its imports need unbuilt TauCeti
-modules), so `cov_wlsEstimate` follows its proof, as `OLSCovariance.lean` does for OLS.
+`cov_wlsEstimate` overlaps PaperLib's `PaperLib.ProbabilityTheory.estimatorCov_glsEstimate`
+(`Statistics/LinearModel/GaussMarkov.lean`), which with `Ω = diag(1/w)` is exactly
+`σ² (XᵀWX)⁻¹`, and `ProbabilityTheory.cov_glsEstimator` (`GeneralizedLeastSquares.lean`). It is
+not derived from them because `GaussMarkov.lean` is not built in this environment (the only
+unbuilt module in its import closure), so `cov_wlsEstimate` follows the GLS proof, as
+`OLSCovariance.lean` does for OLS. Replace it once that module is built.
 
 ## References
 
