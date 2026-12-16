@@ -7,7 +7,8 @@ claims of Section 2 under their own labels (see the outline in the proof-check n
 The design-based results are formalized exactly: the identity `ρ_I = Γ Z_A` on an independent set,
 Theorem 2's bias and variance bounds under complete randomization of half of `V_I`, and the OLS
 mean and variance of Theorems 3 and 4 under homoskedastic uncorrelated errors with the design
-fixed. Theorem 1 (the greedy independent set on `G(n, s/n)`) is not formalized; the note shows it
+fixed (Theorem 4's variance holds as printed; the means are conditioned on the outcomes in the
+paper). Theorem 1 (the greedy independent set on `G(n, s/n)`) is not formalized; the note shows it
 fails for part of its stated regime. `docs/notes/cai-zhang-airoldi-proof-check.md` gives the
 verdicts.
 
@@ -42,6 +43,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/cai-zhang-airoldi-proof-check.md"
   folders := ["ExperimentLib/Papers/CaiZhangAiroldi"]
   source := .latex
+  review := .rederivation
 
 /-! ### Section 2: the setting -/
 
@@ -75,15 +77,16 @@ alias remark_eq_2_zero := rho_eq_zero_of_aux_false
 @[paper_result "Remark after Equation (2)" (verdict := asStated) (severity := remark)]
 alias remark_eq_2_isolated := rho_eq_zero_of_isolated
 
-/-- Remark after (4) is false as printed: the objective `∑(ρ_i − ρ̄)²` is not bounded below by
-`n_I/4` (`Z_A = 0` gives `0`); `n_I/4` is an upper bound, and the centering matrix's largest
-eigenvalue is `1`, not `n_I/4`. -/
+/-- Remark after (4): "bounded below by `n_I/4`" is a slip for "above". Read literally, the
+objective `∑(ρ_i − ρ̄)²` is not bounded below by `n_I/4` (`Z_A = 0` gives `0`, an `n_I = 2`
+instance); the centering matrix's largest eigenvalue is `1`, not `n_I/4`. -/
 @[paper_result "Remark after Equation (4)" (verdict := corrected) (severity := minor)]
 alias remark_eq_4_counterexample := objective_lower_bound_counterexample
 /-- Remark after (4), corrected: the objective is at most `n_I/4` on `[0, 1]^{n_I}`. -/
 @[paper_result "Remark after Equation (4)" (verdict := corrected) (severity := minor)]
 alias remark_eq_4_upper := sum_sq_dev_le_card_div_four
-/-- Remark after (4): the bound `n_I/4` is attained at `(1, …, 1, 0, …, 0)`. -/
+/-- Remark after (4): the bound `n_I/4` is attained at `(1, 0)`, the `n_I = 2` instance of
+`(1, …, 1, 0, …, 0)`; attainment needs `n_I` even. -/
 @[paper_result "Remark after Equation (4)" (verdict := corrected) (severity := minor)]
 alias remark_eq_4_attained := objective_bound_attained
 /-- Remark after (4): the objective of (4) is `∑_i (ρ_i − ρ̄)²` with `ρ_I = Γ Z_A`. -/
@@ -136,7 +139,7 @@ alias thm_3 := spillover_mean_variance
 @[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
 alias thm_3_estimand := avg_spillover_linPO
 /-- Theorem 3 as printed fails: given `𝒴` the errors are fixed, and with a point-mass graph law
-`γ̂ = γ + 1 ≠ τ̄^{(i)}`. -/
+`γ̂ = γ + 1 ≠ τ̄^{(i)}`. Lean states only the arithmetic; the conditioning step is in the note. -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
 alias thm_3_given_outcomes_counterexample := spillover_given_outcomes_counterexample
 /-- Theorem 3: with `Z_I = z 1` the three-column design is singular; the regression is on
@@ -144,8 +147,8 @@ alias thm_3_given_outcomes_counterexample := spillover_given_outcomes_counterexa
 @[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
 alias thm_3_design_singular := design3_const_not_injective
 
-/-- Theorem 4 holds with the errors random and the design fixed: `E(β̂ + γ̂) = β + γ` and the
-printed variance formula. -/
+/-- Theorem 4 holds with the errors random and the design fixed: `E(β̂ + γ̂) = β + γ`, repaired
+from conditioning on `𝒴`, and the variance formula, as printed. -/
 @[paper_result "Theorem 4" (verdict := corrected) (severity := minor)]
 alias thm_4 := total_mean_variance
 /-- Theorem 4: the lower bound `σ²/(n_I Var ρ_I)`. -/
@@ -154,7 +157,8 @@ alias thm_4_lower_bound := total_variance_ge
 /-- Theorem 4: under (5) the total effect `τ̄^{(t)}` is `β + γ`. -/
 @[paper_result "Theorem 4" (verdict := corrected) (severity := minor)]
 alias thm_4_estimand := avg_total_linPO
-/-- Theorem 4 as printed fails given `𝒴`: with a point-mass graph law, `β̂ + γ̂ = β + γ + 1`. -/
+/-- Theorem 4's mean fails given `𝒴`: with a point-mass graph law, `β̂ + γ̂ = β + γ + 1`. Lean
+states only the arithmetic; the conditioning step is in the note. -/
 @[paper_result "Theorem 4" (verdict := corrected) (severity := minor)]
 alias thm_4_given_outcomes_counterexample := total_given_outcomes_counterexample
 /-- Theorem 4: the lower bound is attained with a binary `Z_I`, `Z = (0, 0, 1)`,

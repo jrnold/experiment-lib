@@ -14,9 +14,16 @@ model (5), `Y_i = α + β Z_i + γ ρ_i + ε_i`, the independent units' outcomes
 
 Both theorems hold when the errors are random with mean zero, common variance `σ²` and no
 correlation, and the design `(Z_I, ρ_I)` is fixed (`spillover_mean_variance`,
-`total_mean_variance`, `total_variance_ge`). The paper conditions on the potential outcomes
-table `𝒴`, which fixes the errors; then `γ̂` and `β̂ + γ̂` are fixed numbers that differ from the
-effect (`spillover_given_outcomes_counterexample`, `total_given_outcomes_counterexample`).
+`total_mean_variance`, `total_variance_ge`). Theorem 4's variance conditions on `(𝒢, Z_A, Z_I)`
+and holds as printed. The paper's means, and Theorem 3's variance, condition on the potential
+outcomes table `𝒴`, which fixes the errors; then `γ̂` and `β̂ + γ̂` are fixed numbers that can
+differ from the effect. `spillover_given_outcomes_counterexample` and
+`total_given_outcomes_counterexample` state only the arithmetic of such a case; the conditioning
+step is argued in the proof-check note.
+
+`contrast_mean_variance` overlaps `ExperimentLib.Statistics.Regression.cov_multipleOlsEstimate`,
+which gives the coordinate covariances `(A Σ Aᵀ)_{jk}`; the contrast form with its mean is
+proved here directly.
 
 ## Main definitions
 
@@ -508,10 +515,11 @@ theorem total_variance_ge (h : HomoskedasticErrors P u σSq) {Z ρ : ι → ℝ}
 
 /-! ### Conditioning on the outcomes -/
 
-/-- **Theorem 3 given the outcomes.** Conditioning on `𝒴` fixes the errors. For the fixed design
-`ρ_I = (0, 1)` (a graph law with one point mass satisfies Assumption 3) and errors
-`ε = (0, 1)`, the estimate is `γ̂ = γ + 1`, so `E[γ̂ | 𝒴] = γ̂ ≠ τ̄^{(i)} = γ`, and the conditional
-variance is `0`, not `σ²/(n_I Var[ρ_I])`. -/
+/-- **Theorem 3 given the outcomes, the arithmetic.** For the design `ρ_I = (0, 1)` and errors
+`ε = (0, 1)`, [the OLS slope is `γ̂ = γ + 1`](goal). Only this identity is in Lean. The note
+argues the rest: conditioning on `𝒴` fixes the errors, a graph law with one point mass satisfies
+Assumption 3, so `E[γ̂ | 𝒴] = γ̂ ≠ τ̄^{(i)} = γ`, and the conditional variance is `0`, not
+`σ²/(n_I Var[ρ_I])`. -/
 theorem spillover_given_outcomes_counterexample (a γ : ℝ) :
     gammaHat ![0, 1] (fun i => a + γ * (![0, 1] : Fin 2 → ℝ) i + (![0, 1] : Fin 2 → ℝ) i) =
       γ + 1 := by
@@ -521,9 +529,11 @@ theorem spillover_given_outcomes_counterexample (a γ : ℝ) :
   norm_num [pvar, avg, Fin.sum_univ_two]
   ring
 
-/-- **Theorem 4 given the outcomes.** For the fixed design `Z_I = (0, 0, 1)`,
-`ρ_I = (0, 1/2, 1)` and errors `ε = (0, 0, 1)`, the estimate is `β̂ + γ̂ = β + γ + 1`, so
-`E[τ̂^{(t)} | 𝒴] ≠ τ̄^{(t)}` under a point-mass graph law. -/
+/-- **Theorem 4's mean given the outcomes, the arithmetic.** For the design `Z_I = (0, 0, 1)`,
+`ρ_I = (0, 1/2, 1)` and errors `ε = (0, 0, 1)`, [the estimate is `β̂ + γ̂ = β + γ + 1`](goal).
+Only this identity is in Lean; the note argues that under a point-mass graph law it gives
+`E[τ̂^{(t)} | 𝒴] ≠ τ̄^{(t)}`. Theorem 4's variance, conditional on `(𝒢, Z_A, Z_I)`, is not
+affected. -/
 theorem total_given_outcomes_counterexample (α β γ : ℝ) :
     tauTotalHat ![0, 0, 1] ![0, 1 / 2, 1]
       (fun i => α + β * (![0, 0, 1] : Fin 3 → ℝ) i + γ * (![0, 1 / 2, 1] : Fin 3 → ℝ) i +
@@ -587,15 +597,16 @@ theorem sum_sq_dev_le_card_div_four (x : ι → ℝ) (hx : ∀ i, x i ∈ Set.Ic
   have hn : (0 : ℝ) ≤ Fintype.card ι := Nat.cast_nonneg _
   nlinarith [mul_nonneg hn (sq_nonneg (avg x - 1 / 2))]
 
-/-- **Remark after (4) as printed.** The objective is [not bounded below by `n_I/4`](goal):
-`Z_A = 0` gives `ρ_I = 0` and objective `0 < n_I/4`. -/
+/-- **Remark after (4) as printed.** Read as a lower bound over `[0, 1]^{n_I}`, the objective is
+[not bounded below by `n_I/4`](goal): `Z_A = 0` gives `ρ_I = 0` and objective `0 < n_I/4`. The
+instance is `n_I = 2`. -/
 theorem objective_lower_bound_counterexample :
     ∃ x : Fin 2 → ℝ, (∀ i, x i ∈ Set.Icc (0 : ℝ) 1) ∧
       ∑ i, (x i - avg x) ^ 2 < (Fintype.card (Fin 2) : ℝ) / 4 :=
   ⟨fun _ => 0, fun _ => by simp, by norm_num [avg]⟩
 
-/-- The bound `n_I/4` is [attained at `ρ_I = (1, 0)`](goal), the paper's witness
-`(1, …, 1, 0, …, 0)`. -/
+/-- The bound `n_I/4` is [attained at `ρ_I = (1, 0)`](goal), the `n_I = 2` instance of the
+paper's witness `(1, …, 1, 0, …, 0)`. For odd `n_I` the maximum is `(n_I² − 1)/(4 n_I)`. -/
 theorem objective_bound_attained :
     ∑ i, ((![1, 0] : Fin 2 → ℝ) i - avg (![1, 0] : Fin 2 → ℝ)) ^ 2 =
       (Fintype.card (Fin 2) : ℝ) / 4 := by
