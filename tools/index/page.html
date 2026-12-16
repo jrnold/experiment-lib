@@ -129,8 +129,9 @@ let P=null,D=null,Dload=null,src=null,filter=new Set();
 const gh=(file,line)=>src?`${src.repo}/blob/${src.commit}/${src.prefix}${file}${line?'#L'+line:''}`:'#';
 const bars=(counts,cls)=>{const t=V.reduce((a,v)=>a+(counts[v]||0),0)||1;return `<div class="${cls}" role="img" aria-label="${esc(V.filter(v=>counts[v]).map(v=>counts[v]+' '+VN[v]).join(', '))}">${V.filter(v=>counts[v]).map(v=>`<i style="width:${100*counts[v]/t}%;background:${col(v)}" title="${VN[v]}: ${counts[v]}"></i>`).join('')}</div>`};
 const SRC={latex:'Read from LaTeX source',pdfText:'Read from PDF text',ocr:'Read from OCR of a scan'};
-const gaps=p=>[p.review!=='rederivation'&&'no re-derivation review recorded',p.source==='unrecorded'&&'source not recorded'].filter(Boolean);
-const checkMarks=p=>{const g=gaps(p);return (SRC[p.source]?`<span>${SRC[p.source]}</span>`:'')+(p.review==='rederivation'?'<span>Re-derivation reviewed</span>':'')+(g.length?`<span class="gap">Unchecked: ${g.join('; ')}</span>`:'')};
+const unchecked=p=>p.review!=='rederivation';
+const noSource=p=>p.source==='unrecorded';
+const checkMarks=p=>(SRC[p.source]?`<span>${SRC[p.source]}</span>`:'')+(unchecked(p)?'<span class="gap">Unchecked: no re-derivation review recorded</span>':'<span>Re-derivation reviewed</span>')+(noSource(p)?'<span>Source not recorded</span>':'');
 const chip=v=>`<span class="chip${v==='notFormalized'?'':' f'}" style="--c:${col(v)}">${VN[v]||esc(v)}</span>`;
 const sev=s=>s&&s!=='none'?`<span class="sev ${esc(s)}">${esc(s)}</span>`:'';
 
@@ -148,9 +149,9 @@ function header(){
 function home(){
   const rows=[...P.papers].sort((a,b)=>a.authors[0].split(' ').pop().localeCompare(b.authors[0].split(' ').pop()));
   const auth=a=>a.length>2?a[0].split(' ').pop()+' et al.':a.map(x=>x.split(' ').pop()).join(' & ');
-  view.innerHTML=`<h2>Papers</h2><p class="empty">Each bar shows the paper's numbered results by verdict. Open a paper for its results, findings, Lean statements and the foundation results each one is built on; <a href="#f">Foundations</a> lists the general library results by how many papers use them. ${P.papers.filter(p=>gaps(p).length).length} of ${P.papers.length} papers are marked <span class="ubadge" style="margin-left:0">Unchecked</span>: they have no recorded re-derivation review, or no record of whether they were read from LaTeX, PDF text or OCR.</p>
+  view.innerHTML=`<h2>Papers</h2><p class="empty">Each bar shows the paper's numbered results by verdict. Open a paper for its results, findings, Lean statements and the foundation results each one is built on; <a href="#f">Foundations</a> lists the general library results by how many papers use them. ${P.papers.filter(unchecked).length} of ${P.papers.length} papers are marked <span class="ubadge" style="margin-left:0">Unchecked</span>: they have no recorded re-derivation review.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Verdicts</th><th class="n">Results</th><th class="n">False as printed</th></tr></thead><tbody>${rows.map(p=>{const c=p.verdictCounts,t=V.reduce((a,v)=>a+(c[v]||0),0),f=(c.corrected||0)+(c.falseCounterexample||0);
-  return `<tr class="pp${gaps(p).length?' unchecked':''}" data-k="${esc(p.key)}"><td class="pt"><a href="#p-${esc(p.key)}">${esc(auth(p.authors))}</a>${gaps(p).length?'<span class="ubadge">Unchecked</span>':''}<small>${esc(p.title)}</small>${gaps(p).length?`<small class="gap">Unchecked: ${gaps(p).join('; ')}</small>`:''}</td><td>${bars(c,'vb')}</td><td class="n">${t}</td><td class="n">${f||''}</td></tr>`}).join('')}</tbody></table></div>
+  return `<tr class="pp${unchecked(p)?' unchecked':''}" data-k="${esc(p.key)}"><td class="pt"><a href="#p-${esc(p.key)}">${esc(auth(p.authors))}</a>${unchecked(p)?'<span class="ubadge">Unchecked</span>':''}<small>${esc(p.title)}</small>${unchecked(p)?'<small class="gap">No re-derivation review recorded</small>':''}${noSource(p)?'<small>Source not recorded</small>':''}</td><td>${bars(c,'vb')}</td><td class="n">${t}</td><td class="n">${f||''}</td></tr>`}).join('')}</tbody></table></div>
   <foot>Index of commit <a href="${src?`${src.repo}/commit/${src.commit}`:'#'}" class="mono">${esc(src?.commit.slice(0,8))}</a>, built ${esc(src?.indexDate.slice(0,10))} with ${esc(P.toolchain)}. Verdicts and severities are defined in <a href="${gh('docs/notes/results-index.md')}">docs/notes/results-index.md</a>.</foot>`;
   view.querySelectorAll('tr.pp').forEach(r=>r.addEventListener('click',e=>{if(e.target.tagName!=='A')location.hash='p-'+r.dataset.k}));
 }
