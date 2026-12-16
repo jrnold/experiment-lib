@@ -19,6 +19,7 @@ The deterministic and finite-design parts of the threshold-selection bounds of
   `|b̂² − b*²| > Δ/4 ⇒ (b̂ − b*)² > Δ/8 ∨ (b̂ − b*)² > Δ²/(16U)²` when `|b*| ≤ U`.
 * `step_slope_counterexample`: step 4 of the proof fails: `(γ̂W − γ*w)² > x` does not imply
   `(γ̂ − γ*)² > x`, even for weights in `[0, 1]`.
+* `cor1_selection_error_le`: Corollary 1's first inequality, centered at the true `M**`.
 * `abs_bias_sub_le`: Corollary 1's `|b* − b**| ≤ 4δ` when the outcomes differ by at most `δ`.
 * `abs_sq_sub_sq_le_deltaTilde`: `|b*² − b**²| ≤ 16δ² + 8δU*`.
 * `event_subset_of_close`: `|M* − M**| ≤ δ̃` and `|M̂ − M**| > Δ/2` give `|M̂ − M*| > Δ/2 − δ̃`.
@@ -129,9 +130,12 @@ theorem bias_sq_event_subset {bhat bstar U Δ : ℝ} (hU : 0 < U) (hb : |bstar| 
       _ = Δ / 8 := by field_simp; ring
   linarith
 
-/-- **Theorem 1, step 4 of the proof fails.** [It is not true that `(γ̂W − γ*w)² > x` implies
-`(γ̂ − γ*)² > x`](goal), even with both weights in `[0, 1]`: take `γ̂ = γ* = 2`, `W = 1`,
-`w = 1/2`, `x = 1/2`. -/
+/-- **Theorem 1, step 4 of the proof fails pointwise.** [It is not true that
+`(γ̂W − γ*w)² > x` implies `(γ̂ − γ*)² > x`](goal), even with both weights in `[0, 1]`: take
+`γ̂ = γ* = 2`, `W = 1`, `w = 1/2`, `x = 1/2`. This refutes only the deterministic inclusion. The
+paper's step is a probability inequality about the random HT weight `W(Z)`; its failure (on the
+7-cycle `P{(b̂ − b*)² > 10⁻³} = 1` against `P{(γ̂ − γ*)² > 10⁻³} ≤ 1/64`, also with the true
+`b* = γ* E W`) is checked in the mirror test only. -/
 theorem step_slope_counterexample :
     ¬ ∀ γhat γstar W w x : ℝ, 0 ≤ W → W ≤ 1 → 0 ≤ w → w ≤ 1 → 0 < x →
       x < (γhat * W - γstar * w) ^ 2 → x < (γhat - γstar) ^ 2 := by
@@ -141,6 +145,18 @@ theorem step_slope_counterexample :
   norm_num at this
 
 /-! ### Corollary 1 -/
+
+/-- **Corollary 1, first inequality (non-strict events).** Let [`h**` minimize the true
+criterion `M**` with gap `Δ`](hyp:hgap) and let [`ĥ(ω)` minimize `M̂(ω, ·)`](hyp:hmin) under
+[a design](hyp:D). Then [`P{ĥ ≠ h**} ≤ ∑_h P{|M̂(h) − M**(h)| ≥ Δ/2}`](goal). The printed strict
+form fails at ties, as in Theorem 1. -/
+theorem cor1_selection_error_le (D : FiniteDesign Ω) (Mss : H → ℝ) (Mhat : Ω → H → ℝ)
+    (hss : H) (hhat : Ω → H) (Δ : ℝ)
+    (hgap : ∀ h, h ≠ hss → Mss hss + Δ ≤ Mss h)
+    (hmin : ∀ ω h, Mhat ω (hhat ω) ≤ Mhat ω h) :
+    D.Pr (fun ω => hhat ω ≠ hss)
+      ≤ ∑ h, D.Pr (fun ω => Δ / 2 ≤ |Mhat ω h - Mss h|) :=
+  selection_error_le D Mss Mhat hss hhat Δ hgap hmin
 
 variable {U : Type*} [Fintype U]
 

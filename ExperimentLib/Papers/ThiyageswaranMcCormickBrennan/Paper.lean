@@ -39,6 +39,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/thiyageswaran-mccormick-brennan-proof-check.md"
   folders := ["ExperimentLib/Papers/ThiyageswaranMcCormickBrennan"]
   source := .latex
+  review := .rederivation
 
 /-! ### §2: the model and the estimator -/
 
@@ -89,9 +90,9 @@ alias prop_2_counterexample := prop2_counterexample
 @[paper_result "Proposition 3" (verdict := falseCounterexample) (severity := moderate)]
 alias prop_3_counterexample := prop3_counterexample
 
-/-- Proposition 4 is false: at `h = 0` the display's left side is a positive multiple of `1/n`
-and its right side is `0`. -/
-@[paper_result "Proposition 4" (verdict := falseCounterexample) (severity := moderate)]
+/-- Proposition 4's display is false at `h = 0`: its left side is a positive multiple of `1/n`
+and its right side is `0`. This refutes the display's arithmetic, not a design variance. -/
+@[paper_result "Proposition 4" (verdict := falseCounterexample) (severity := minor)]
 alias prop_4_counterexample := prop4_counterexample
 
 /-! ### §4: assumptions and threshold selection -/
@@ -120,9 +121,14 @@ alias thm_1_union_bound_strict := selection_error_le_strict
 @[paper_result "Theorem 1" (verdict := partialProof) (severity := moderate)]
 alias thm_1_step_3 := bias_sq_event_subset
 
-/-- Theorem 1, proof step 4 (reduction to the regression slope) fails. -/
+/-- Theorem 1, proof step 4 (reduction to the regression slope) fails pointwise; the probability
+version fails in the mirror test. -/
 @[paper_result "Theorem 1" (verdict := partialProof) (severity := moderate)]
 alias thm_1_step_4_fails := step_slope_counterexample
+
+/-- Corollary 1, first inequality with `≥ Δ/2`, centered at the true criterion `M**`. -/
+@[paper_result "Corollary 1" (verdict := partialProof) (severity := moderate)]
+alias cor_1_union_bound := cor1_selection_error_le
 
 /-- Corollary 1: outcomes within `δ` give biases within `4δ`. -/
 @[paper_result "Corollary 1" (verdict := partialProof) (severity := moderate)]
