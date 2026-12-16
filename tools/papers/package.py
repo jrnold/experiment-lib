@@ -59,6 +59,7 @@ NO_OPEN_LICENSE = {
     "IMS copyright (free to read on Project Euclid; no open licence)": "LicenseRef-AllRightsReserved",
     "ACM copyright (no open licence)": "LicenseRef-AllRightsReserved",
     "Biometrika Trust copyright (no open licence)": "LicenseRef-AllRightsReserved",
+    "SSRN, all rights reserved (no open licence)": "LicenseRef-AllRightsReserved",
     "International Biometric Society copyright (no open licence)": "LicenseRef-AllRightsReserved",
 }
 VERDICT = {
