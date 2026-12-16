@@ -28,9 +28,9 @@ Read this before relying on anything here.
   has not crept in.
 - **Not every formalization has been double-checked yet.** The process ends with two independent
   reviews: a re-derivation of the main findings from the paper, and a back-translation of every
-  Lean statement into plain mathematics graded against the paper. So far 11 of the 70 papers have
-  the re-derivation review and 5 have the statement-by-statement grades. The results page marks
-  the others *Unchecked*.
+  Lean statement into plain mathematics graded against the paper. So far 18 of the 77 papers have
+  the re-derivation review and 12 have the statement-by-statement grades. The results page marks
+  the papers without the re-derivation review *Unchecked*.
 - **Findings about papers are provisional.** A verdict such as "corrected" or "false as printed"
   has not been checked by the papers' authors or peer-reviewed. Read the paper's proof-check note
   (`docs/notes/<paper>-proof-check.md`), which gives the argument and says which claims were
