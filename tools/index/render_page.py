@@ -8,7 +8,9 @@ Reads docs/papers.json and the full index .lake/build/results_index.json (both w
 - papers.json  the papers file plus the commit that source links point to, the foundation
                results (below), for each paper result the foundation declarations it uses, and
                from each proof-check note its statement grades (each alias's grade and
-               back-translation) and its proof sketches (by label), when the note has them
+               back-translation) and its proof sketches (by label), when the note has them, and
+               each paper's abstract from docs/abstracts.json (tools/papers/fetch_abstracts.py)
+- the favicons in tools/index/assets/
 - decls.json   one array per declaration: [name, kind, module, line, statement, doc, deps], where
                deps are indices into this array
 
@@ -253,12 +255,19 @@ def main() -> None:
     }
     papers["moduleFiles"] = modfile
     n_plain, n_sketch = attach_notes(papers)
+    abstracts_file = ROOT / "docs/abstracts.json"
+    abstracts = json.loads(abstracts_file.read_text()) if abstracts_file.exists() else {}
+    for p in papers["papers"]:
+        if a := abstracts.get(p["key"]):
+            p["abstract"] = {"text": a["abstract"], "source": a["source"], "url": a["url"]}
     papers["foundations"] = foundations
 
     out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "tools/index/page.html", out / "index.html")
     shutil.copyfile(ROOT / "tools/index/browse.html", out / "browse.html")
+    for asset in (ROOT / "tools/index/assets").iterdir():
+        shutil.copyfile(asset, out / asset.name)
     (out / "papers.json").write_text(json.dumps(papers, ensure_ascii=False, separators=(",", ":")))
     with (out / "decls.json").open("w") as f:
         f.write("[\n")
