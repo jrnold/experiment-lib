@@ -203,3 +203,43 @@ Every WIP module from the 2026-12-05 provers is now reviewed against its paper, 
 | Lu, Shi & Ding (2603.19573) | JRN-669 | `Papers/LuShiDing/` | Dependency range is 2m + 1, not 2m; conclusions survive with (Δ + 1)³ |
 | Li & Miao, dyadic paper B (2505.20780) | JRN-670 | `Papers/LiMiao/` | Theorem 5 fails at the printed scale; Theorem 6's coverage claim is false (limit 0.386) |
 | Wang, Bakhitov & Coey (2410.09267) | JRN-671 | `Papers/WangBakhitovCoey/` | Theorem 1 needs Σ w u ≠ 0 (only for signed weights); the product estimator is unbiased without sample splitting |
+
+## Queue additions 2026-12-16
+
+Added at the user's request, with Lu, Shi, Fang, Zhang & Ding (2501.09844). That paper is
+already formalized (JRN-631, `Papers/LuShiFangZhangDing/`) against v2, still the latest
+version on 2026-12-16, so nothing new was queued for it.
+
+- **Kurennoy, "EARL: Exposure- and Allocation-Reweighted Linear Estimator for Bipartite
+  Experiments with Partial Assignment"** (arXiv 2609.31022v1, stat.ME, posted 2026-09-25).
+  Linear JRN-733.
+  - **What it is.** The ERL estimator of Harshaw et al. extended to bipartite designs in which
+    only some randomization units are assigned. Each outcome is weighted by its centred
+    exposure among participating connections and by its number of participating connections,
+    each inverse-weighted by its participation propensity. Results: unbiasedness, consistency,
+    a CLT, two variance estimators, and minimal variance among linear estimators (5 theorems,
+    1 proposition, 4 lemmas). Unbiasedness holds whatever the unassigned units receive, as
+    long as their contribution to expected outcomes is additive.
+  - **Reuse.** `Core/Model/Bipartite.lean`, `BipartiteERL.lean`, `BipartiteCAERL.lean` and
+    `Papers/Harshaw/` (JRN-630). At full participation EARL should reduce to ERL.
+  - **Source.** `~/data/experiment-lib/papers/2609.31022/src/main-arxiv.tex`; the proofs are in
+    its appendix.
+  - **License.** CC BY 4.0, so it is eligible for formal-papers.
+- **Yu, Zhao & Liu, "Unbiased Treatment Effect Estimation under Network Interference via
+  Neighborhood-Excluded Cross-Fitting"** (arXiv 2609.23284v1, stat.ME, posted 2026-09-20).
+  Linear JRN-734.
+  - **What it is.** Under interference, cross-fitting alone no longer keeps an HT-weighted
+    adjusted estimator unbiased, because evaluation-fold assignments also move training-sample
+    outcomes. Training samples that exclude each estimand's neighborhood restore the
+    conditional independence needed for finite-sample unbiasedness. Then Wald inference for
+    direct and indirect effects under Bernoulli designs and for the GATE under Bernoulli
+    cluster randomization, and variance-optimal linear adjustment with a diverging covariate
+    dimension (7 theorems, 1 corollary, 8 assumptions in the main text).
+  - **Reuse.** `Core/Model/DirectIndirectBernoulli.lean` and `NeighborhoodInterference.lean`.
+    PaperLib's `Statistics/Asymptotic/CrossFitSample.lean` covers i.i.d. cross-fitting only;
+    check whether its fold machinery fits a design-based setting. Exact unbiasedness first.
+  - **Source.** `~/data/experiment-lib/papers/2609.23284/src/main.tex`. The proofs are in a
+    Supplementary Material that the arXiv source does not include (only `SM.aux`); get it
+    before the proof check.
+  - **License.** CC BY 4.0, so it is eligible for formal-papers.
+- **Before starting either.** Triage against the latest arXiv version.
