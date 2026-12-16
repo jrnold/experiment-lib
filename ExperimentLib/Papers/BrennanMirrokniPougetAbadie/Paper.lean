@@ -24,6 +24,7 @@ open ExperimentLib.BrennanMirrokniPougetAbadie
   arxivVersion := 1
   license := "arXiv-1.0"
   source := .latex
+  review := .rederivation
   formalPapers := .ineligible
   linear := []
   note := "docs/notes/brennan-mirrokni-pouget-abadie-proof-check.md"
@@ -120,7 +121,8 @@ alias lemma_4_1_argmin' := lemma_4_1_argmin
 alias eq_4 := Eq4
 
 /-- Lemma 4.2: under Equation (4), `|E[τ̂_DIM] − τ*| ≤ (2B/(NΔ))(K/(K−1)) H(C)`. The proof has
-sign and `1/N` slips and a strict inequality for a weak one (nit). -/
+sign and `1/N` slips, and its strict inequality makes the intermediate bound false at
+`|Z − e| = Δ`; the final bound holds (nit). -/
 @[paper_result "Lemma 4.2" (verdict := asStated) (severity := nit)]
 alias lemma_4_2 := lemma_4_2_bound
 
@@ -133,16 +135,18 @@ alias eq_5_trace' := eq_5_trace
 @[paper_result "Equation (5)" (verdict := asStated)]
 alias eq_5_argmax' := eq_5_argmax
 
-/-- Appendix A: the bias formula holds for any linear exposure `e = CZ`, normalized or not
-(remark: the normalization is not needed). -/
-@[paper_result "Appendix A" (verdict := asStated) (severity := remark)]
+/-- Appendix A: the bias formula holds for any linear exposure `e = CZ`, normalized or not. The
+text says the objective "minimizes" `Tr Cov(Z, e)` where it maximizes it, and swaps `w_is` and
+`w_js` in the unnormalized flip differences (nit). The graphical interpretation for a general `C`
+is not formalized. -/
+@[paper_result "Appendix A" (verdict := asStated) (severity := nit)]
 alias appendixA_bias := bias_linearExposure
 /-- Appendix A: for a nonnegative `C`, the minimax clusterings over `γ ∈ [Γ_0, Γ_1]^N` minimize
 `Σ_i Σ_{j ∉ C(i)} C_ij`. -/
-@[paper_result "Appendix A" (verdict := asStated) (severity := remark)]
+@[paper_result "Appendix A" (verdict := asStated) (severity := nit)]
 alias appendixA_argmin := argmin_linBiasSetC
 /-- Appendix A: for any `C`, maximizing `Tr Cov(Z, CZ)` is minimizing `Σ_i Σ_{j ∉ C(i)} C_ij`. -/
-@[paper_result "Appendix A" (verdict := asStated) (severity := remark)]
+@[paper_result "Appendix A" (verdict := asStated) (severity := nit)]
 alias appendixA_trace := argmax_trace_cov
 
 end ExperimentLib.BrennanMirrokniPougetAbadie.Paper
