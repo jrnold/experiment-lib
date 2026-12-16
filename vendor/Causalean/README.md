@@ -134,6 +134,11 @@ Changes from upstream are listed here as they are made:
     Causalean's `Tendsto_dist_vec`; `ConvergenceInDistribution.lean`'s deterministic-scalar
     Slutsky lemmas are proved from Mathlib's `continuous_comp_prodMk_of_tendstoInMeasure_const`,
     and a search of Mathlib and PaperLib found no equivalent statement.
+- 2026-12-16, forward-compatibility with Mathlib v4.37.0 (no statement changed):
+  - `Stat/Limit/Modes.lean` (`tendstoInLaw_iff_boundedContinuous`,
+    `TendstoInLaw.tendstoInProbability_const`): Mathlib v4.37.0 writes the laws in
+    `TendstoInDistribution` with `Measure.toProbabilityMeasure`, so the three `simpa only` calls
+    also unfold `Measure.coe_toProbabilityMeasure`. The proofs still build on v4.37.0-rc1.
 
 ## Also vendored
 
