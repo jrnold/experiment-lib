@@ -8,8 +8,8 @@ For each paper in docs/papers.json, looks up its abstract and stores it under th
 
 Each entry is {"abstract": ..., "source": "arxiv" | "crossref", "url": ...}. Papers already in
 the file are skipped unless --refresh is given, so the file can be edited by hand (for example to
-fix an abstract Crossref garbled) and rerun safely. Papers with no abstract available are listed
-at the end.
+spell out a \\citet the authors left in an arXiv abstract) and rerun safely; --refresh undoes such
+edits. Papers with no abstract available are listed at the end.
 
 Usage: uv run --with defusedxml python3 tools/papers/fetch_abstracts.py [--refresh] [--only Key ...]
 """
@@ -45,9 +45,10 @@ def escape_percent(match: re.Match[str]) -> str:
 
 
 def tidy(text: str) -> str:
-    """Join hard-wrapped lines into paragraphs, squeeze spaces, and escape % in math."""
+    """Join hard-wrapped lines, squeeze spaces, curl TeX quotes, and escape % in math."""
     paras = re.split(r"\n\s*\n", text.strip())
     out = "\n\n".join(re.sub(r"\s+", " ", p).strip() for p in paras if p.strip())
+    out = re.sub(r"``(.*?)''", "\u201c\\1\u201d", out)  # TeX quotes to curly quotes
     return re.sub(r"\$[^$]+\$", escape_percent, out)
 
 
