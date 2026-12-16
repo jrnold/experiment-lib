@@ -93,7 +93,7 @@ repos:
         entry: python tools/index/render_page.py --out .lake/build/results-page
         language: python
         additional_dependencies: [pyyaml]
-        files: ^(tools/index/|docs/papers\.json$|docs/notes/.*-proof-check\.md$)
+        files: ^(tools/index/|docs/(papers|abstracts)\.json$|docs/notes/.*-proof-check\.md$)
         pass_filenames: false
         stages: [pre-push]
 

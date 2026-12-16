@@ -204,6 +204,13 @@ Each label also has a dependency graph: the result, the paper's own lemmas and d
 proof uses, and the foundation results they rest on (Mathlib and PaperLib are not in the index). The library browser shows what each declaration uses and what uses it. Dependencies come from
 the `deps` field of the full index. The search box covers paper results and every declaration.
 
+Each paper's page shows its abstract, taken from `docs/abstracts.json`: the arXiv abstract
+(arXiv metadata is CC0) or, for a paper not on arXiv, the one Crossref holds, if any. Math in an
+abstract is typeset with KaTeX, loaded from jsDelivr only when the abstract has some. When you add
+a paper, fetch its abstract with `uv run --with defusedxml python3 tools/papers/fetch_abstracts.py`
+(it skips papers already in the file). The favicons in `tools/index/assets/` are copies of the
+jrnold logo files (`~/jrnold-projects/logo/output/`).
+
 The page is served by GitHub Pages at <https://jrnold.github.io/experiment-lib/>. It needs a full
 build, so it is rendered locally, not in CI. After a PR merges into `main`, pull it, then run
 

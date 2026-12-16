@@ -243,11 +243,13 @@ own language server.
     `lake build && lake exe results_index`, then write the paper's PaperLib-format files with
     `python3 tools/papers/package.py --only <Folder>`: a `README.md`, `formalization.yaml`, and
     attribution headers for CC BY papers. Replace the README's placeholder "Formalization Notes"
-    with a short summary of the proof-check note. Republish the results page (README, "The
-    results page").
-11. **Commit, push and open a PR.** Stage only the paper's folder, note, test, its lakefile line
-    and `docs/papers.json`; run `prek run --files <files>` and `git status --short` before
-    committing. Push the branch right after and land it through a PR ("Branches and worktrees").
+    with a short summary of the proof-check note. Add the paper's abstract to
+    `docs/abstracts.json` with `uv run --with defusedxml python3 tools/papers/fetch_abstracts.py
+    --only <Folder>`. Republish the results page (README, "The results page").
+11. **Commit, push and open a PR.** Stage only the paper's folder, note, test, its lakefile line,
+    `docs/papers.json`, and `docs/abstracts.json`; run `prek run --files <files>` and
+    `git status --short` before committing. Push the branch right after and land it through a PR
+    ("Branches and worktrees").
 
 ## Changing shared code
 

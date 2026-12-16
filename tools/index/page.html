@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon-auto.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Lean results index</title>
 <meta name="claude:search" content="A browsable index of Lean formalizations of research papers on causal inference under network interference. Each paper lists its numbered results with a verdict (proved as stated, corrected, false with a counterexample, conditional, partial, not formalized) and the severity of any finding, with the Lean statements and links to the source. A Foundations view ranks the general library theorems (probability, statistics, design-based inference, Causalean) by how many papers depend on them, with each theorem's dependencies and users. A search box finds any declaration by name, docstring or statement. It looks like a ruled reference table under a dark blue title band with stacked verdict bars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,6 +87,7 @@ foot{display:block;color:var(--mute);font-size:14px;margin-top:40px}
 .caveat{background:#ffffff1a;border-left:3px solid #ffb347;padding:8px 12px;margin:12px 0;max-width:80ch;font-size:14px}.caveat a{color:#fff}
 .plain .pl{white-space:pre-wrap;background:var(--code);padding:10px 14px;border-radius:6px;margin-top:6px;font-size:15px}
 .grade{font-size:12px;border:1px solid var(--rule);border-radius:99px;padding:0 7px;margin-left:6px;color:var(--ink)}
+.abstract{max-width:80ch;margin:14px 0 6px}.abstract summary{font-weight:600;cursor:pointer}.abstract p{margin:8px 0 0;font-size:15px;line-height:1.55}.abstract p.src{font-size:13px}
 .sketch{margin-top:8px}.sketch p{white-space:pre-wrap;margin:6px 0 0;font-size:15px}
 .dg>.graph{contain:inline-size}.dg .gv{overflow:auto;max-height:70vh;margin-top:6px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
 .dg svg{display:block;font:12px "Red Hat Mono",ui-monospace,monospace}
@@ -156,6 +160,20 @@ function declItem(r){
   <details data-n="${esc(r.target||r.decl)}" data-m="${esc(r.module)}" data-a="${esc(r.decl)}"><summary>Lean statement</summary><div class="st"></div></details></li>`;
 }
 
+const ABS_SRC={arxiv:'arXiv',crossref:'Crossref'};
+const abstractBox=p=>p.abstract?`<details class="abstract" open><summary>Abstract</summary>${p.abstract.text.split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('')}<p class="src">From <a href="${esc(p.abstract.url)}">${ABS_SRC[p.abstract.source]||esc(p.abstract.source)}</a>.</p></details>`:'';
+let katexP=null;
+function typeset(el){
+  if(!el||!/\$/.test(el.textContent))return;
+  const K='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
+  katexP=katexP||new Promise((ok,no)=>{
+    const css=document.createElement('link');css.rel='stylesheet';css.href=K+'katex.min.css';document.head.append(css);
+    const a=document.createElement('script');a.src=K+'katex.min.js';a.onerror=no;
+    a.onload=()=>{const b=document.createElement('script');b.src=K+'contrib/auto-render.min.js';b.onload=ok;b.onerror=no;document.head.append(b)};
+    document.head.append(a);
+  });
+  katexP.then(()=>renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})).catch(()=>{});
+}
 function paper(key){
   const p=P.papers.find(x=>x.key===key);if(!p){view.innerHTML='<p class="status">No paper with that key.</p>';return}
   const groups=new Map();
@@ -170,14 +188,16 @@ function paper(key){
   };
   view.innerHTML=`<a class="back" href="#">← All papers</a>
   <h2>${esc(p.title)}</h2>
-  <div class="meta"><span>${esc(p.authors.join(', '))}</span><a href="https://arxiv.org/abs/${esc(p.arxiv)}v${esc(p.arxivVersion)}">arXiv ${esc(p.arxiv)}v${esc(p.arxivVersion)}</a>${p.venue?`<span>${esc(p.venue)}</span>`:''}</div>
+  <div class="meta"><span>${esc(p.authors.join(', '))}</span>${p.arxiv?`<a href="https://arxiv.org/abs/${esc(p.arxiv)}v${esc(p.arxivVersion)}">arXiv ${esc(p.arxiv)}v${esc(p.arxivVersion)}</a>`:''}${p.doi?`<a href="https://doi.org/${esc(p.doi)}">doi:${esc(p.doi)}</a>`:''}${p.venue?`<span>${esc(p.venue)}</span>`:''}</div>
   <div class="meta"><a href="${gh(p.note)}">Proof-check note</a><a href="${gh(p.file)}">Paper.lean</a><span>${esc(p.license)}</span>${checkMarks(p)}</div>
+  ${abstractBox(p)}
   ${bars(p.verdictCounts,'vb')}
   <div class="filters">${present.map(v=>`<button type="button" data-v="${v}" style="--c:${col(v)}" aria-pressed="false">${VN[v]} ${G.filter(g=>g.verdict===v).length}</button>`).join('')}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>Label</th><th>Verdict</th><th>Finding and Lean declarations</th></tr></thead><tbody id="rows"></tbody></table></div>
   ${p.witnesses.length?`<h3>Non-vacuity witnesses</h3><p class="empty">Concrete instances where the hypotheses of these results hold.</p><div class="scroll"><table class="stack"><thead><tr><th>Results</th><th>Witness</th></tr></thead><tbody>${p.witnesses.map(w=>`<tr><td class="lab">${esc(w.labels.join(', '))}</td><td>${md(w.doc||'')}<ul class="decls">${declItem(w)}</ul></td></tr>`).join('')}</tbody></table></div>`:''}`;
   view.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{filter.has(b.dataset.v)?filter.delete(b.dataset.v):filter.add(b.dataset.v);draw()}));
   draw();
+  typeset(view.querySelector('.abstract'));
 }
 
 const sketch=(p,label)=>p.sketches&&p.sketches[label]?`<details class="sketch"><summary>Proof sketch</summary><p>${md(p.sketches[label])}</p></details>`:'';
