@@ -86,6 +86,16 @@ repos:
         language: python
         additional_dependencies: [pyyaml]
         files: ^(docs/notes/.*-proof-check\.md|ExperimentLib/Papers/.*\.lean)$
+      # Rebuild the results page locally to verify render_page.py against the built index and notes.
+      # Skipped in GitHub Actions (CI does not build .lake/build/results_index.json).
+      - id: results-page
+        name: render results page
+        entry: python tools/index/render_page.py --out .lake/build/results-page
+        language: python
+        additional_dependencies: [pyyaml]
+        files: ^(tools/index/|docs/papers\.json$|docs/notes/.*-proof-check\.md$)
+        pass_filenames: false
+        stages: [pre-push]
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
