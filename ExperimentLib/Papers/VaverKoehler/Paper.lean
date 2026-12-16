@@ -40,6 +40,7 @@ open ExperimentLib.Statistics.Regression ExperimentLib.Statistics.GeoExperiments
   note := "docs/notes/vaver-koehler-2011-proof-check.md"
   folders := ["ExperimentLib/Papers/VaverKoehler"]
   source := .pdfText
+  review := .rederivation
 
 /-! ### Section 3: the linear model -/
 
@@ -73,8 +74,8 @@ alias eq_3_control := spendDifferential_of_not_mem
 printed; "`σ_ε` is the residual variance" should read `σ_ε²`. -/
 @[paper_result "Equation (4)" (verdict := asStated) (severity := nit)]
 alias eq_4 := var_wlsEstimate_beta2_eq_eq4
-/-- Equation (4) with other weights is wrong: weights `(1, 1, 1, 2)` give `20/17` against the
-true `46/39`. -/
+/-- Side result, not a claim of the paper (whose weights are `1/y_{i,0}`): with weights
+`(1, 1, 1, 2)` the formula of Equation (4) gives `20/17` against the true `46/39`. -/
 @[paper_result "Equation (4)" (verdict := asStated) (severity := nit)]
 alias eq_4_general_weights := eq4_general_weights_counterexample
 
@@ -82,7 +83,8 @@ alias eq_4_general_weights := eq4_general_weights_counterexample
 @[paper_result "Equation (5)" (verdict := asStated)]
 alias eq_5 := rhoSq
 
-/-- Equation (6): the proportional allocation, reading the unindexed sum as over `T`. -/
+/-- Equation (6): the proportional allocation, reading the unindexed sum as over `T` (the
+paper's own convention elsewhere would be all `N` geos; suspected). -/
 @[paper_result "Equation (6)" (verdict := asStated) (severity := nit)]
 alias eq_6 := propAllocation
 /-- Equation (6): the allocation adds up to the aggregate `Δ` over the treatment geos. -/
@@ -125,11 +127,12 @@ alias fn2_iac := footnote2_iac
 
 /-! ### Appendix -/
 
-/-- Equation (8) as printed, with error `ε_i`, fails: centering leaves `ε_i - ε̄`. -/
-@[paper_result "Equation (8)" (verdict := corrected) (severity := nit)]
+/-- Equation (8) as printed, with error `ε_i`, fails (an `N = 1` instance): centering leaves
+`ε_i - ε̄`, so Equation (10) does not apply to the centered model. -/
+@[paper_result "Equation (8)" (verdict := corrected) (severity := minor)]
 alias eq_8_counterexample := eq8_counterexample
 /-- Equation (8) corrected: the centered model's error is `ε_i - ε̄`. -/
-@[paper_result "Equation (8)" (verdict := corrected) (severity := nit)]
+@[paper_result "Equation (8)" (verdict := corrected) (severity := minor)]
 alias eq_8_corrected := eq8_corrected
 
 /-- Equation (10): the WLS covariance `σ²(XᵀWX)⁻¹`, for uncorrelated errors of variance
@@ -153,11 +156,11 @@ alias eq_12_corrected := eq12_corrected
 @[paper_result "Equation (13)" (verdict := asStated)]
 alias eq_13 := inv_wlsGram_two_one_one
 
-/-- Equation (14) holds with `1 - ρ²`; printed with `(1 - ρ)²`, a typo. -/
-@[paper_result "Equation (14)" (verdict := asStated) (severity := nit)]
+/-- Equation (14) corrected: the identity holds with `1 - ρ²`. -/
+@[paper_result "Equation (14)" (verdict := corrected) (severity := nit)]
 alias eq_14 := eq14
 /-- Equation (14) as printed, with `(1 - ρ)²`, fails at `a = b = 1`, `ρ = 1/2`. -/
-@[paper_result "Equation (14)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (14)" (verdict := corrected) (severity := nit)]
 alias eq_14_printed := eq14_printed_counterexample
 
 end Paper
