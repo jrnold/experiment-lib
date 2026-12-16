@@ -56,7 +56,9 @@ tr.pp{cursor:pointer}tr.pp:hover td{background:var(--code)}
 .chip.f{background:var(--c);color:#fff;border-color:var(--c)}
 .sev{font-size:13px;color:var(--mute);white-space:nowrap}
 .sev.major,.sev.moderate{color:var(--acc);font-weight:700}
-.gap{color:light-dark(#9a5a00,#ffb347);font-weight:500}
+.gap,.pt small.gap{color:light-dark(#9a5a00,#ffb347);font-weight:500}
+.ubadge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.5;vertical-align:2px;background:light-dark(#fff1dc,#4a3410);color:light-dark(#8a4f00,#ffb347);border:1px solid light-dark(#e8b765,#8a6420)}
+tr.unchecked td:first-child{box-shadow:inset 4px 0 0 light-dark(#e8a33d,#c98a2b)}
 .meta{display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--mute);font-size:15px;margin:6px 0 0}
 .back{display:inline-block;margin-bottom:14px;color:var(--mute)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
@@ -146,9 +148,9 @@ function header(){
 function home(){
   const rows=[...P.papers].sort((a,b)=>a.authors[0].split(' ').pop().localeCompare(b.authors[0].split(' ').pop()));
   const auth=a=>a.length>2?a[0].split(' ').pop()+' et al.':a.map(x=>x.split(' ').pop()).join(' & ');
-  view.innerHTML=`<h2>Papers</h2><p class="empty">Each bar shows the paper's numbered results by verdict. Open a paper for its results, findings, Lean statements and the foundation results each one is built on; <a href="#f">Foundations</a> lists the general library results by how many papers use them. ${P.papers.filter(p=>gaps(p).length).length} papers are marked <span class="gap">Unchecked</span>: they have no recorded re-derivation review, or no record of whether they were read from LaTeX, PDF text or OCR.</p>
+  view.innerHTML=`<h2>Papers</h2><p class="empty">Each bar shows the paper's numbered results by verdict. Open a paper for its results, findings, Lean statements and the foundation results each one is built on; <a href="#f">Foundations</a> lists the general library results by how many papers use them. ${P.papers.filter(p=>gaps(p).length).length} of ${P.papers.length} papers are marked <span class="ubadge" style="margin-left:0">Unchecked</span>: they have no recorded re-derivation review, or no record of whether they were read from LaTeX, PDF text or OCR.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Verdicts</th><th class="n">Results</th><th class="n">False as printed</th></tr></thead><tbody>${rows.map(p=>{const c=p.verdictCounts,t=V.reduce((a,v)=>a+(c[v]||0),0),f=(c.corrected||0)+(c.falseCounterexample||0);
-  return `<tr class="pp" data-k="${esc(p.key)}"><td class="pt"><a href="#p-${esc(p.key)}">${esc(auth(p.authors))}</a><small>${esc(p.title)}</small>${gaps(p).length?`<small class="gap">Unchecked: ${gaps(p).join('; ')}</small>`:''}</td><td>${bars(c,'vb')}</td><td class="n">${t}</td><td class="n">${f||''}</td></tr>`}).join('')}</tbody></table></div>
+  return `<tr class="pp${gaps(p).length?' unchecked':''}" data-k="${esc(p.key)}"><td class="pt"><a href="#p-${esc(p.key)}">${esc(auth(p.authors))}</a>${gaps(p).length?'<span class="ubadge">Unchecked</span>':''}<small>${esc(p.title)}</small>${gaps(p).length?`<small class="gap">Unchecked: ${gaps(p).join('; ')}</small>`:''}</td><td>${bars(c,'vb')}</td><td class="n">${t}</td><td class="n">${f||''}</td></tr>`}).join('')}</tbody></table></div>
   <foot>Index of commit <a href="${src?`${src.repo}/commit/${src.commit}`:'#'}" class="mono">${esc(src?.commit.slice(0,8))}</a>, built ${esc(src?.indexDate.slice(0,10))} with ${esc(P.toolchain)}. Verdicts and severities are defined in <a href="${gh('docs/notes/results-index.md')}">docs/notes/results-index.md</a>.</foot>`;
   view.querySelectorAll('tr.pp').forEach(r=>r.addEventListener('click',e=>{if(e.target.tagName!=='A')location.hash='p-'+r.dataset.k}));
 }
