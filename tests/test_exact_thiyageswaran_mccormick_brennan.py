@@ -194,6 +194,21 @@ def test_prop2_not_proportional():
     assert len(ratios) > 1
 
 
+def test_prop2_not_proportional_generic():
+    # Generic parameters, not only the zero-bracket edge case: at n = 9, k = 1, h = 1/2 the
+    # exact n Var is the same for (alpha, beta, gamma) = (0, 1, 0) and (0, 0, 1) while the
+    # brackets are 2 and 1, and (1, 0, 0) has bracket 2 but a different n Var.
+    k, h, n = 1, F(1, 2), 9
+    d = 2 * k
+    nv = {
+        par: n * variance(unit_cycle(n, k, h), *par) for par in [(0, 1, 0), (0, 0, 1), (1, 0, 0)]
+    }
+    br = {par: prop2_bracket(*par, d, h) for par in nv}
+    assert nv[(0, 1, 0)] == nv[(0, 0, 1)] == F(31, 9)
+    assert br[(0, 1, 0)] == 2 and br[(0, 0, 1)] == 1
+    assert br[(1, 0, 0)] == 2 and nv[(1, 0, 0)] == F(104, 9)
+
+
 # ---------------------------------------------------------------------------------------------
 # Proposition 3
 
@@ -259,6 +274,22 @@ def test_prop4_not_proportional():
         v = n * variance(cluster_cycle(n, k, h), 0, 1, 1)
         ratios.add(v / prop4_lhs_coeff(1, 1, 2 * k, h, p))
     assert len(ratios) > 1
+
+
+def test_prop4_same_variance_at_h0_and_half():
+    # k = 1, three clusters: the exact n Var is the same at h = 0 and h = 1/2, while the left
+    # side of Proposition 4's display differs, for (beta, gamma) = (1, 0), (0, 1), (1, 1).
+    k, m = 1, 3
+    n = m * (2 * k + 1)
+    p = F(1, 2)
+    expected = {(1, 0): F(3), (0, 1): F(10, 3), (1, 1): F(37, 3)}
+    for (beta, gamma), nv in expected.items():
+        v0 = n * variance(cluster_cycle(n, k, F(0)), 0, beta, gamma)
+        vh = n * variance(cluster_cycle(n, k, F(1, 2)), 0, beta, gamma)
+        assert v0 == vh == nv
+        assert prop4_lhs_coeff(beta, gamma, 2 * k, F(0), p) != prop4_lhs_coeff(
+            beta, gamma, 2 * k, F(1, 2), p
+        )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -387,3 +418,29 @@ if __name__ == "__main__":
         for l in range(0, 2 * k + 1):
             print("prop3", k, l, bias(cluster_cycle(n, k, F(l, 2 * k)), 5, 2, 1),
                   prop3_exact(k, l, 1))
+
+
+def test_thm1_step_d_fails_with_true_bias():
+    # The probability inequality of step 4, with b* = gamma* E[W] (the HT bias under the linear
+    # fit) in place of the appendix's uniform average: P{(b_hat - b*)^2 > x} = 1 while
+    # P{(gamma_hat - gamma*)^2 > x} <= P{exposures constant} = 1/64.
+    n, k, h = 7, 1, F(1, 2)
+    alpha, gamma = 0, 1
+    s = unit_cycle(n, k, h)
+    EW = s.mean(lambda z: W_stat(s, z))
+    assert EW == F(2, 3)
+    x = F(1, 1000)
+    p_b = F(0)
+    p_undef = F(0)
+    for z, w in s.design:
+        es = [s.e(z, i) for i in range(n)]
+        g = ols_slope(es, [alpha + gamma * e for e in es])
+        if g is None:
+            p_undef += w
+            g = 0  # any convention: the event below has probability at most p_undef
+        else:
+            assert g == gamma
+        if (g * W_stat(s, z) - gamma * EW) ** 2 > x:
+            p_b += w
+    assert p_undef == F(1, 64)
+    assert p_b == 1
