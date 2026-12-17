@@ -19,6 +19,7 @@ module
 
 public import ExperimentLib.Papers.UganderKarrerBackstromKleinberg.Witness
 public import ExperimentLib.Papers.UganderKarrerBackstromKleinberg.UganderAsymptotic
+public import ExperimentLib.Papers.UganderKarrerBackstromKleinberg.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -146,6 +147,10 @@ alias sec_4_1_cycle_blocks_not_bigO := not_isBigO_cycleBlockVar_published
 lost in "This reduces to". -/
 @[paper_result "§4.1 cycle variances" (verdict := corrected) (severity := moderate)]
 alias sec_4_1_cycle_bracket := ugander_cycle_bracket
+
+/-- §4.1 with `Ȳ = 1` and blocks of `c = 3`: both non-`O(1/n²)` statements apply. -/
+@[paper_witness "§4.1 cycle variances"]
+alias witness_cycle_not_bigO := WitnessApplied.cycle_not_bigO_model
 
 /-- §4.1: `c = 3` is the strict minimizer of the cycle variance constant (the factor of 2 does
 not move it). -/
