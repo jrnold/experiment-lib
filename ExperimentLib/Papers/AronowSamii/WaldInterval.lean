@@ -717,8 +717,10 @@ noncomputable def tinyPairDesign (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1 / 2) 
 `aᵢⱼ(Dᵢ, Dⱼ)` is bounded by a constant "by Condition 3". For [every `K`](hyp:K) there is a
 two-unit design with `πᵢ(d) = 1/2` and outcomes `±1` (Condition 3 with `c₁ = 1`, `c₂ = 2`) in
 which [the pair term of `V̂[ŷᵀ(1)]` exceeds `K` at an assignment of positive probability](goal):
-it equals `1/ε − 4` when `π₁₂(1) = ε`. This is the step that fails in finding 9; the repair
-bounds `1/πᵢⱼ`. -/
+it equals `1/ε − 4` when `π₁₂(1) = ε`. At the witness assignment (`d = true`, `i = false`,
+`j = true`, both coordinates `true`) every other summand of `aᵢⱼ` vanishes: the `d_l` and cross
+indicators are `0`, and `πᵢⱼ ≠ 0` removes the Young terms. So `aᵢⱼ` itself equals this term,
+not just one piece of it. This is the step that fails in finding 9; the repair bounds `1/πᵢⱼ`. -/
 theorem varPairTerm_unbounded (K : ℝ) :
     ∃ D : FiniteDesign (Bool × Bool),
       (∀ i d, |1 / prop D (fun z (t : Bool) => if t then z.2 else z.1) id i d| ≤ 2) ∧

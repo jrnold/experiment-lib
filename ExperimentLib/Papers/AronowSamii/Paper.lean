@@ -187,18 +187,19 @@ Prop. 6.2 fails under the printed reading because of this condition. -/
 alias condition_5_vacuous := literalDep_of_refl
 /-- Proposition 6.2, repaired: under Conditions 3 and 6, Condition 5 read as a dependency graph
 (symmetric, bounded degree), and the added bound `|1/πᵢⱼ| ≤ c₃`, the Wald interval
-`τ̂ ± z √V̂` has liminf coverage at least `1 − α`. As printed the claim fails: Condition 5 is
-vacuous (coverage 0.457 at `N = 400`, Python, finding 2), and even under the dependency-graph
-reading `πᵢⱼ ~ N⁻²` gives coverage about 0.91 (Python, finding 9). -/
-@[paper_result "Proposition 6.2" (verdict := corrected) (severity := moderate)]
+`τ̂ ± z √V̂` has liminf coverage at least `1 − α`. As printed the claim fails, which is verified
+in Python, not in Lean: Condition 5 is vacuous (coverage 0.457 at `N = 400`, finding 2), and
+even under the dependency-graph reading `πᵢⱼ ~ N⁻²` gives coverage about 0.91 at nominal 0.95
+(finding 9). -/
+@[paper_result "Proposition 6.2" (verdict := corrected) (severity := major)]
 alias prop_6_2_repaired := htEffect_wald_coverage
 /-- Proposition 6.2, the proof's quadruple count: `Var(∑ᵢ∑ⱼ aᵢⱼ) ≤ 8 (8T₀)² (m + 1)³ N`, so
 `Var(N V̂) = O(1/N)`, once `1/πᵢⱼ` is bounded. -/
-@[paper_result "Proposition 6.2" (verdict := corrected) (severity := moderate)]
+@[paper_result "Proposition 6.2" (verdict := corrected) (severity := major)]
 alias prop_6_2_var_bound := Var_sum_vhatPair_le
 /-- Proposition 6.2, the failing step: Condition 3 does not bound the terms `aᵢⱼ` of `V̂`; with
 `πᵢ = 1/2` and `|yᵢ| = 1` a pair term equals `1/ε − 4` when `π₁₂ = ε`. -/
-@[paper_result "Proposition 6.2" (verdict := corrected) (severity := moderate)]
+@[paper_result "Proposition 6.2" (verdict := corrected) (severity := major)]
 alias prop_6_2_step_counterexample := varPairTerm_unbounded
 
 /-! ### §7: difference, regression and Hájek estimators -/

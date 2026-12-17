@@ -68,7 +68,7 @@ equation and condition numbering) and every outline statement was checked agains
   | Proposition 5.4 (no effect ⇒ `Ĉov` unbiased)                               | Correct; it is also necessary                                                                                               | Causalean `E_htCovEst_eq_of_noEffect`; iff: `E_htCovEst_eq_iff`; does not extend to `Ĉov_A`: `htCovEstA_noEffect_biased`                             |
   | Proposition 6.1 (consistency)                                              | Correct                                                                                                                     | `htEffect_consistent_of_bounded_dep` (paper's Conditions 3–4, contrast); Causalean `htMean_consistent_of_bounded_dependency`                                      |
   | **Condition 5** (local dependence)                                         | **Vacuous as printed** (a typo in the definition of `h`); Proposition 6.2 fails under the printed reading                   | `literalDep_of_refl`; counterexample in Python                                                                                                       |
-  | **Proposition 6.2** (Wald intervals)                                       | **False as printed** (findings 2 and 9). Repaired: Conditions 3 and 6, Condition 5 read as a dependency graph, and `1/πᵢⱼ` bounded give liminf coverage `≥ 1 − α` | `htEffect_wald_coverage` (`WaldInterval.lean`), `Var_sum_vhatPair_le`, `varPairTerm_unbounded`; Causalean `conservative_wald_liminf_of_feasible_studentized_cdf`, `dependency_studentized_cdf`, `var_edge_sum_le` |
+  | **Proposition 6.2** (Wald intervals)                                       | **False as printed** (major; findings 2 and 9, verified in Python, not in Lean). Repaired: Conditions 3 and 6, Condition 5 read as a dependency graph, and `1/πᵢⱼ` bounded give liminf coverage `≥ 1 − α` | `htEffect_wald_coverage` (`WaldInterval.lean`), `Var_sum_vhatPair_le`, `varPairTerm_unbounded`; Causalean `conservative_wald_liminf_of_feasible_studentized_cdf`, `dependency_studentized_cdf`, `var_edge_sum_le` |
   | §7.1 difference estimator                                                  | Correct (finite-sample parts)                                                                                               | `diffTotal_eq_resid`, `E_diffTotal`, `Var_diffTotal`, `E_resid_varEst_ge`, `E_resid_effectVarEst_ge`, `diffTotal_shift`                              |
   | §7.1 regression estimator (linear `g = ξx`, estimated `ξ̂`)                 | Correct given `ξ̂ → ξ*`; the paper gives no conditions. The gap to `ŷ_G(ξ*)` is exactly `(ξ̂ − ξ*)(xᵀ − x̂ᵀ)`                  | `regTotal_sub_diffTotal`, `regTotal_asymp_equiv` (`√N`), `regTotal_consistent` (M41a)                                                                |
   | §7.2 Hájek: `E Ŵ = N`, Hartley–Ross bound, WLS                             | Correct                                                                                                                     | `E_htWeight`, `hajekMean_bias` (exact), `abs_hajekMean_bias_le`, `hajekEffect_bias`, `hajekMean_wls_le`, `hajekMean_add_const` vs `htMean_add_const` |
@@ -964,8 +964,8 @@ over ordered pairs, and all `πᵢ > 0`.
 
 ### Found in the 2026-12-14 re-derivation review
 
-9. **Proposition 6.2 fails even with Condition 5 repaired (moderate; Python, exact block law plus
-   simulation).** Condition 3 bounds `1/πᵢ`, but the estimator's weights contain
+9. **Proposition 6.2 fails even with Condition 5 repaired (major; verified in Python, exact
+   block law plus simulation, not in Lean).** Condition 3 bounds `1/πᵢ`, but the estimator's weights contain
    `(πᵢⱼ − πᵢπⱼ)/πᵢⱼ`. Take independent blocks of two units with `P(D₁ = D₂ = d_k) =
    P(D₁ = D₂ = d_l) = ε`, `ε = N⁻²`, the other two cells `1/2 − ε`, and outcomes `(+1, −1)` in
    both exposures, so `τ = 0`. Conditions 3, 5 (dependency-graph reading) and 6 hold and every
@@ -1005,7 +1005,7 @@ Hypotheses of `htEffect_wald_coverage` (Proposition 6.2) that the paper does not
 
 | Result | Hypothesis | Why it is needed | Status |
 |---|---|---|---|
-| Prop. 6.2 | `|1/πᵢⱼ(d_k)|`, `|1/πᵢⱼ(d_l)|`, `|1/πᵢⱼ(d_k, d_l)| ≤ c₃` for all `i, j` (`hkk`, `hll`, `hkl`) | Bounds every `aᵢⱼ`, so that `Var(N V̂) = O(1/N)` | Omitted by the paper (finding 9). Stated for all pairs; a zero `πᵢⱼ` passes because `1/0 = 0` in Lean, so it binds only on positive pairs, as finding 9's repair asks |
+| Prop. 6.2 | `|1/πᵢⱼ(d_k)|`, `|1/πᵢⱼ(d_l)|`, `|1/πᵢⱼ(d_k, d_l)| ≤ c₃` for all `i, j` (`hkk`, `hll`, `hkl`) | Bounds every `aᵢⱼ`, so that `Var(N V̂) = O(1/N)` | Omitted by the paper (finding 9). Stated for all pairs; a zero `πᵢⱼ` passes because `1/0 = 0` in Lean, so it binds only on positive pairs, as finding 9's repair asks. It binds only on `h`-edge pairs: non-adjacent pairs are independent, so `πᵢⱼ = πᵢπⱼ ≥ 1/c₂²` already holds there. On the diagonal `πᵢᵢ(d) = πᵢ(d)` and `πᵢᵢ(d_k, d_l) = 0`, so it needs only `c₃ ≥ c₂` |
 | Prop. 6.2 | `DepGraphIndicator` with symmetric `h` (`hsymm`) of row sums at most `m` (`hdeg`) | The dependency-graph CLT and the quadruple count | Condition 5 in its intended reading (finding 2); the symmetry is finding 11's nit |
 | Prop. 6.2 | `πᵢ(d_k), πᵢ(d_l) ≠ 0` (`hk`, `hl`) and `d_k ≠ d_l` (`hne`) | Unbiasedness of `τ̂`; the cross term of `V̂` | Regularity: Condition 3 bounds `1/πᵢ`, and the contrast compares two exposures |
 | Prop. 6.2 | `Φ(z) = 1 − α/2`, `z ≥ 0` | Defines `z_{1−α/2}` | Implied by the notation |
@@ -1034,7 +1034,7 @@ index").
 |---|---|---|---|
 | Prop. 4.1 | corrected | moderate | The relative-bias bound fails for outcomes of mixed sign (`htTotalSim_relBias_counterexample`). It is guidance for choosing the number of replicates `R`, not a main claim, and the repair (one-signed outcomes, or `∑ᵢ |yᵢ|` in place of `|yᵀ|`) is a one-line change. |
 | Condition 5 | falseCounterexample | moderate | As printed the definition is vacuous (`literalDep_of_refl`), so Prop. 6.2 fails under the printed reading. Not `major`: the intended dependency-graph reading is standard, the proof uses it, and the main conclusion survives under it. |
-| Prop. 6.2 | corrected | moderate | False as printed, not only unproved: even under the intended dependency-graph reading of Condition 5, Conditions 3, 5 and 6 allow `πᵢⱼ ~ N⁻²`, and then the nominal 95% interval covers about 91% (finding 9). The repair bounds `1/πᵢⱼ` on positive pairs and is proved (`htEffect_wald_coverage`). Changed from minor on 2026-12-14 (re-derivation review); from notFormalized to corrected on 2026-12-17 (JRN-749). |
+| Prop. 6.2 | corrected | major | False as printed, not only unproved (verified in Python, not in Lean): even under the intended dependency-graph reading of Condition 5, Conditions 3, 5 and 6 allow `πᵢⱼ ~ N⁻²`, and then the nominal 95% interval covers about 91% (finding 9). The repair bounds `1/πᵢⱼ` on positive pairs and is proved (`htEffect_wald_coverage`). Changed from minor on 2026-12-14 (re-derivation review); from notFormalized to corrected on 2026-12-17 (JRN-749), and from moderate to major the same day on the independent grader's advice: a main claim, whose conclusion itself fails under finding 9, which is "major" by the README table. |
 | §7.1 difference estimator | corrected | minor | The printed sufficient condition `Cov[g(xᵢ, ξᵢ(d_k)), Zᵢ] = 0` fails when `g` is random (finding 10); the Lean proves unbiasedness for fixed `g`, the repair. Changed from asStated on 2026-12-14 (re-derivation review). |
 | §7 linearized variance estimators | corrected | moderate | Changed from conditional on 2026-12-14 (JRN-714 back-translation graded the aliases `repair`): the claim is shown false (the bias identity `E_htVarEst_add_htA2` and the cycle test) and the asymptotic equivalence is the repair. The paper calls them consistent; they are asymptotically equivalent to the fixed-residual estimator, which is conservative (finding 7). The bias is of the order of the variance on cycles. A secondary claim; the main estimators are unaffected. |
 | Prop. 3.1 | asStated | nit | The proof says "without replacement" where it means with replacement. |
@@ -1077,12 +1077,17 @@ were missing from this repo; they were restored on 2026-12-14 from monorepo comm
 (79 tests pass).
 
 Status, 2026-12-17 (JRN-749): Proposition 6.2 is formalized in its repaired form
-(`WaldInterval.lean`, verdict `corrected`, severity moderate), with a witness along the
+(`WaldInterval.lean`, verdict `corrected`, severity major), with a witness along the
 fair-coin experiments (`WitnessWald.lean`, `htEffect_wald_coverage_coinExp`). Its three
-Statement grades are provisional, written by the prover, and await an independent
-back-translation; its proof sketch is the prover's and awaits re-derivation review.
+Statement grades were written by an independent grader; its severity was raised to major on
+that review. Its proof sketch is the prover's, revised after the grader's review.
 
 ## Statement grades
+
+The three entries for Proposition 6.2 (`prop_6_2_repaired`, `prop_6_2_var_bound`,
+`prop_6_2_step_counterexample`) were written on 2026-12-17 by an independent fresh-context
+grader, who read the Lean before the paper (review
+`~/data/experiment-lib/reviews/aronow-samii/prop-6-2-grades.md`).
 
 ```yaml
 - alias: "sec_3_propPairCross_self_of_ne"
@@ -1525,34 +1530,56 @@ back-translation; its proof sketch is the prover's and awaits re-derivation revi
   label: "Proposition 6.2"
   grade: "repair"
   back_translation: |
-    PROVISIONAL, to be replaced by an independent grader. For a sequence of experiments n with
-    exposures d_k(n) != d_l(n) and pi_i(d_k(n)), pi_i(d_l(n)) != 0: if |y_i(d)| ≤ c1 and
-    |1/pi_i(d)| ≤ c2 for all n, i, d (Condition 3); |1/pi_ij(d_k)|, |1/pi_ij(d_l)| and
-    |1/pi_ij(d_k, d_l)| ≤ c3 for all n, i, j (added); h_n is a symmetric relation on units with
-    at most m neighbours per unit such that the exposure blocks of any two disjoint unit sets with
-    no h_n-edge between them are independent (Condition 5 as a dependency graph); N_n tends to
-    infinity; and N_n Var(tauhat_n) tends to c > 0 (Condition 6): then for z ≥ 0 with
-    Phi(z) = 1 - alpha/2, liminf_n Pr(|tau_n - tauhat_n| ≤ z sqrt(Vhat_n)) ≥ 1 - alpha, where
-    Vhat_n is the paper's estimator (11) (htEffectVarEstA). This is finding 9's repair.
+    Take a sequence of finite experiments n = 0, 1, 2, ... (assignment space, units, design D_n,
+    outcomes y_n(i, d), exposure mapping f_n, traits theta_n), exposures d_k(n) != d_l(n), and
+    constants c1, c2, c3 ≥ 0 and m in N, not depending on n. Let pi_i(d) = Pr(exposure of i is d),
+    pi_ij(d) = E[1(D_i = d) 1(D_j = d)] and pi_ij(d, d') = E[1(D_i = d) 1(D_j = d')]. Assume:
+    pi_i(d_k) and pi_i(d_l) are nonzero; |y_i(d)| ≤ c1 and |1/pi_i(d)| ≤ c2 for all i, d
+    (Condition 3, with 1/0 = 0 so the second bound only constrains positive pi_i(d)); and, added
+    beyond the paper, |1/pi_ij(d_k)|, |1/pi_ij(d_l)| and |1/pi_ij(d_k, d_l)| ≤ c3 for every
+    ordered pair (i, j), i = j included (with 1/0 = 0, so a pair with pi_ij = 0 is allowed and a
+    positive pair needs pi_ij ≥ 1/c3). Let h_n be a symmetric relation on the units with
+    #{j : h_n(i, j)} ≤ m for every i, such that for all disjoint unit sets G1, G2 with no h_n-edge
+    between them (neither h(i, j) nor h(j, i) for i in G1, j in G2), the exposure vectors
+    (D_i)_{i in G1} and (D_j)_{j in G2} are independent under D_n (Condition 5 read as a
+    dependency graph). Assume N_n = #units tends to infinity (hN) and N_n Var(tauhat_n) tends to
+    c positive (Condition 6), where tauhat_n is the Horvitz-Thompson contrast of the exposure d_k(n) and
+    d_l(n) and tau_n = mean y(d_k) - mean y(d_l). For z ≥ 0 with Phi(z) = 1 - alpha/2:
+    liminf_n Pr(|tau_n - tauhat_n| ≤ z sqrt(Vhat_n)) ≥ 1 - alpha, where Vhat_n is Causalean's
+    htEffectVarEstA, the conservative estimator of eq. (11): [the two HT variance estimators with
+    their Young corrections minus twice the cross-exposure covariance estimator with its Young
+    correction] / N^2. Compared with the printed Proposition 6.2: Condition 5 is replaced by the
+    standard dependency graph (printed version vacuous, finding 2), h is symmetric, and the three
+    bounds on 1/pi_ij are added (finding 9). All three are the repair the note describes.
 - alias: "prop_6_2_var_bound"
   label: "Proposition 6.2"
   grade: "side result"
   back_translation: |
-    PROVISIONAL, to be replaced by an independent grader. For one design, under Condition 3, the
-    bounds |1/pi_ij| ≤ c3 above, pi_i(d_k), pi_i(d_l) != 0, and a symmetric dependency graph h of
-    degree at most m: Var(sum_i sum_j a_ij) ≤ 8 (8 T0)^2 (m + 1)^3 N, where a_ij is the pair
-    term of N^2 Vhat (sum_i sum_j a_ij = N^2 Vhat) and T0 = c3 (c1 c2)^2 + (c1 c2)^2 + c1^2 c2.
-    The quadruple-count step of the paper's proof.
+    For one finite experiment with exposures d_k, d_l, pi_i(d_k) and pi_i(d_l) nonzero,
+    |y_i(d)| ≤ c1, |1/pi_i(d)| ≤ c2, the three bounds |1/pi_ij| ≤ c3 above for all pairs (i, j),
+    and a symmetric relation h with at most m neighbours per unit under which disjoint unblocked
+    unit sets have independent exposures: write a_ij for the sum of the terms of N^2 Vhat that
+    involve the ordered pair (i, j) (diagonal terms when j = i; for j != i the two pair terms, the
+    two Young pair terms and minus twice the cross-exposure pair term, plus twice the cross Young
+    term for every (i, j)); these satisfy sum_i sum_j a_ij = N^2 Vhat. Then
+    Var(sum_i sum_j a_ij) ≤ 8 (8 T0)^2 (m + 1)^3 N with T0 = c3 (c1 c2)^2 + (c1 c2)^2 + c1^2 c2.
+    Hence Var(N Vhat) ≤ 64 · 8 T0^2 (m+1)^3 / N, which is the O(1/N) rate of the paper's proof,
+    with the paper's 4 N m^3 count replaced by a cruder constant. Proof step, not the claim.
 - alias: "prop_6_2_step_counterexample"
   label: "Proposition 6.2"
   grade: "side result"
   back_translation: |
-    PROVISIONAL, to be replaced by an independent grader. For every real K there is a design on
-    two units (pairs of booleans), with each unit's exposure its own coordinate, such that
-    |1/pi_i(d)| ≤ 2 for every unit and exposure, and an assignment of positive probability at
-    which, for outcomes y = 1 for one unit and -1 for the other, the (i, j) pair term of the
-    variance estimator for the treated total exceeds K in absolute value. It shows the proof's
-    step "a_ij is bounded by Condition 3" fails; the statement's failure is finding 9 (Python).
+    For every real K there is a probability distribution on two units' assignments (z1, z2) in
+    {0,1}^2 with Pr(z1 = z2) = 2 eps and the two off-diagonal cells each 1/2 - eps, where
+    eps = 1/(4(|K| + 5)), unit t's exposure is its own coordinate z_t, and outcomes are
+    y_i(d) = +1 for unit i = false and -1 for unit i = true, for both d. Then pi_i(d) = 1/2 for
+    all i, d (so |1/pi_i(d)| = 2 and |y| = 1: Condition 3 with c1 = 1, c2 = 2), and the pair term
+    of the variance estimator for exposure d = true at (i, j) = (false, true), evaluated at the
+    assignment (true, true) of probability eps positive, equals 1/eps - 4, whose absolute value
+    exceeds K. This shows the proof's sentence "each a_ij is bounded by Condition 3" is false. It
+    is the single pair term varPairTerm, not the full a_ij, but at this assignment every other
+    summand of a_ij vanishes (exposure d_l indicators are 0, pi_ij != 0 kills the Young terms,
+    the cross indicators are 0), so a_ij equals it. It does not by itself refute the proposition.
 ```
 
 ## Proof sketches
@@ -1785,13 +1812,18 @@ back-translation; its proof sketch is the prover's and awaits re-derivation revi
     expectation formula for the contrast, with no specification assumption.
 - label: "Proposition 6.2"
   sketch: |
-    False as printed: under the printed Condition 5 (vacuous, finding 2) or with `πᵢⱼ ~ N⁻²`
-    (finding 9) the coverage falls below `1 − α`; `varPairTerm_unbounded` shows the proof's
-    step "each `aᵢⱼ` is bounded by Condition 3" fails. The repair `htEffect_wald_coverage`
-    follows the paper. `sum_vhatPair` writes `N² V̂` as `∑ᵢ∑ⱼ aᵢⱼ`; `abs_vhatPair_le` bounds each
+    False as printed (verified in Python): under the printed Condition 5 (vacuous, finding 2)
+    the coverage falls below `1 − α`, and so it does in finding 9's design, independent pairs
+    with `Pr(D₁ = D₂ = d_k) = Pr(D₁ = D₂ = d_l) = ε = N⁻²` and outcomes `(+1, −1)`, where the
+    nominal 95% interval covers 0.91. `varPairTerm_unbounded` shows the proof's step "each
+    `aᵢⱼ` is bounded by Condition 3" fails. The repair `htEffect_wald_coverage` avoids that step
+    by adding `|1/πᵢⱼ| ≤ c₃`, which binds only on `h`-edge pairs (elsewhere
+    `πᵢⱼ = πᵢπⱼ ≥ 1/c₂²`), and otherwise follows the paper. `sum_vhatPair` writes `N² V̂` as `∑ᵢ∑ⱼ aᵢⱼ`; `abs_vhatPair_le` bounds each
     term by `8T₀` using `1/πᵢⱼ ≤ c₃`; `vhatPair_eq_zero` kills off-graph terms. Causalean's
     `var_edge_sum_le` (the quadruple count) gives `Var(N V̂) = O(1/N)`, and Chebyshev with
     `E V̂ ≥ Var τ̂` (Proposition 5.6) gives `Pr(N V̂ < (1 − η) N Var τ̂) → 0` (`Pr_undershoot_le`).
+    Unlike the paper, which concludes that `(Var/V̂)^½` converges in probability to a limit in
+    `(0, 1]` (needing `N E V̂` to converge), the Lean uses only this undershoot bound.
     `N(τ̂ − τ) = ∑ᵢ Xᵢ` with bounded mean-zero `Xᵢ` on the dependency graph
     (`summandDepGraph`), so `dependency_studentized_cdf` gives the CLT, and
     `conservative_wald_liminf_of_feasible_studentized_cdf` combines the two.
