@@ -9,6 +9,7 @@ carries a `paper_result` tag (label, verdict, severity of the finding) for the r
 module
 
 public import ExperimentLib.Papers.MasoeroEtAl.Witness
+public import ExperimentLib.Papers.MasoeroEtAl.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -250,6 +251,42 @@ alias witness_card_ne := ExperimentLib.MasoeroEtAl.Witness.card_ne
 /-- A concrete instance of Example 2.5's outcome model. -/
 @[paper_witness "Example 2.5"]
 alias witness_example_2_5 := ExperimentLib.MasoeroEtAl.Witness.example_2_5_instance
+/-- The hypotheses of `E_ybarHat` are satisfiable. -/
+@[paper_witness "Lemma 4.1"]
+alias witness_E_ybarHat_four_applied := ExperimentLib.MasoeroEtAl.WitnessApplied.E_ybarHat_four
+/-- The hypotheses of `E_tauHat` are satisfiable. -/
+@[paper_witness "Theorem 4.2"]
+alias witness_E_tauHat_four_applied := ExperimentLib.MasoeroEtAl.WitnessApplied.E_tauHat_four
+/-- The hypotheses of `Cov_ybarHat` are satisfiable. -/
+@[paper_witness "Theorem A.9"]
+alias witness_Cov_ybarHat_four_applied := ExperimentLib.MasoeroEtAl.WitnessApplied.Cov_ybarHat_four
+/-- The hypotheses of `Var_ybarHat` are satisfiable. -/
+@[paper_witness "Lemma A.7"]
+alias witness_Var_ybarHat_four_applied := ExperimentLib.MasoeroEtAl.WitnessApplied.Var_ybarHat_four
+/-- The hypotheses of `E_sigmaHat` are satisfiable. -/
+@[paper_witness "Theorem 4.4"]
+alias witness_E_sigmaHat_four_applied := ExperimentLib.MasoeroEtAl.WitnessApplied.E_sigmaHat_four
+/-- The hypotheses of `thm_4_5` are satisfiable. -/
+@[paper_witness "Theorem 4.5"]
+alias witness_thm_4_5_four_applied := ExperimentLib.MasoeroEtAl.WitnessApplied.thm_4_5_four
+/-- The hypotheses of `E_l1Hat_ge` are satisfiable. -/
+@[paper_witness "Lemma A.18"]
+alias witness_E_l1Hat_ge_four_applied := ExperimentLib.MasoeroEtAl.WitnessApplied.E_l1Hat_ge_four
+/-- The hypotheses of `lemma_A_10_unbiased` are satisfiable. -/
+@[paper_witness "Lemma A.10"]
+alias witness_lemma_A_10_unbiased_four_applied :=
+  ExperimentLib.MasoeroEtAl.WitnessApplied.lemma_A_10_unbiased_four
+/-- The hypotheses of `Cov_ybarHat` are satisfiable. -/
+@[paper_witness "Lemma A.8"]
+alias witness_Cov_ybarHat_five_applied := ExperimentLib.MasoeroEtAl.WitnessApplied.Cov_ybarHat_five
+/-- The hypotheses of `lemma_A_8_is_cc_printed_false` are satisfiable. -/
+@[paper_witness "Lemma A.8"]
+alias witness_lemma_A_8_is_cc_printed_false_five_applied :=
+  ExperimentLib.MasoeroEtAl.WitnessApplied.lemma_A_8_is_cc_printed_false_five
+/-- The hypotheses of `lemma_A_14` are satisfiable. -/
+@[paper_witness "Lemma A.14"]
+alias witness_lemma_A_14_two_three_applied :=
+  ExperimentLib.MasoeroEtAl.WitnessApplied.lemma_A_14_two_three
 
 /-! ### Not formalized -/
 
