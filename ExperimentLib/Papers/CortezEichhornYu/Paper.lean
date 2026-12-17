@@ -18,6 +18,7 @@ public import ExperimentLib.Papers.CortezEichhornYu.CrazyBound
 public import ExperimentLib.Papers.CortezEichhornYu.Asymptotic
 public import ExperimentLib.Papers.CortezEichhornYu.WitnessCRD
 public import ExperimentLib.Papers.CortezEichhornYu.WitnessGeneral
+public import ExperimentLib.Papers.CortezEichhornYu.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -155,6 +156,13 @@ alias bern_interp_sum := CortezEichhornYu.sum_abs_wt_le
 /-- Bound on `∑ w_t²`. -/
 @[paper_result "Lemma bern_interp_bound" (verdict := asStated)]
 alias bern_interp_sq := CortezEichhornYu.sum_wt_sq_le
+
+/-- The hypotheses of `var_est_le_cov` are satisfiable. -/
+@[paper_witness "Lemma gen_var_bound"]
+alias witness_gen_var_bound_applied := CortezEichhornYu.WitnessApplied.gen_var_model
+/-- The hypotheses of `abs_wt_le` are satisfiable. -/
+@[paper_witness "Lemma bern_interp_bound"]
+alias witness_bern_interp_bound_applied := CortezEichhornYu.WitnessApplied.bern_interp_model
 
 /-! ### Lemma crazy_bound -/
 /-- The ratio changes by at most `a/(k − i)` per factor, by induction on `b`. -/
