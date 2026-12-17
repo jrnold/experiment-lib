@@ -23,21 +23,23 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Lemma 2 | Conditional | minor | `JiangWang.Paper.lemma_2`, `JiangWang.Paper.lemma_2_iff`, `JiangWang.Paper.lemma_2_only_if_needs_interference` |
 | Lemma 3 | As stated | moderate | `JiangWang.Paper.lemma_3` |
 | Corollary 1 | Corrected | moderate | `JiangWang.Paper.cor_1_counterexample`, `JiangWang.Paper.cor_1_single_cluster`, `JiangWang.Paper.cor_1_corrected` |
-| Equation (6) | As stated |  | `JiangWang.Paper.eq_6` |
+| Equation (6) | As stated |  | `JiangWang.Paper.eq_6`, `JiangWang.Paper.eq_6_cauchy_schwarz` |
 | Lemma 4 | As stated | nit | `JiangWang.Paper.lemma_4`, `JiangWang.Paper.lemma_4_bernoulli`, `JiangWang.Paper.lemma_4_eta` |
-| Theorem 6 | Conditional | moderate | `JiangWang.Paper.thm_6`, `JiangWang.Paper.thm_6_pair_clustering` |
+| Theorem 6 | Corrected | moderate | `JiangWang.Paper.thm_6_counterexample`, `JiangWang.Paper.thm_6`, `JiangWang.Paper.thm_6_pair_clustering` |
 | Theorem 1 | Corrected | major | `JiangWang.Paper.thm_1_counterexample`, `JiangWang.Paper.thm_1_star`, `JiangWang.Paper.thm_1_corrected`, `JiangWang.Paper.thm_1_algorithm_1`, `JiangWang.Paper.thm_1_algorithm_1_signed`, `JiangWang.Paper.thm_1_signed_needs_factor` |
 | Theorem 2 | Corrected | major | `JiangWang.Paper.thm_2_counterexample`, `JiangWang.Paper.thm_2_clique_clustering`, `JiangWang.Paper.thm_2_corrected`, `JiangWang.Paper.thm_2_corrected_variance` |
 | Remark after Theorem 2 | Corrected | moderate | `JiangWang.Paper.remark_thm_2_randomized_fails`, `JiangWang.Paper.remark_thm_2_randomized`, `JiangWang.Paper.remark_thm_2_alg2` |
+| Remark before Lemma 6 | As stated |  | `JiangWang.Paper.remark_lemma_6` |
 | Equation (9) | As stated |  | `JiangWang.Paper.eq_9` |
 | Lemma 6 | As stated |  | `JiangWang.Paper.lemma_6` |
-| Theorem 3 | Conditional | minor | `JiangWang.Paper.thm_3`, `JiangWang.Paper.thm_3_real` |
+| Theorem 3 | As stated | minor | `JiangWang.Paper.thm_3_connected`, `JiangWang.Paper.thm_3_irreducible`, `JiangWang.Paper.thm_3_perron`, `JiangWang.Paper.thm_3_lambda_max`, `JiangWang.Paper.thm_3`, `JiangWang.Paper.thm_3_real` |
 | Theorem 4 | Corrected | major | `JiangWang.Paper.thm_4_counterexample`, `JiangWang.Paper.thm_4_star`, `JiangWang.Paper.thm_4_corrected` |
-| Equation (10) | Conditional | minor | `JiangWang.Paper.eq_10_half`, `JiangWang.Paper.eq_10_general` |
-| Theorem 5 | Conditional | moderate | `JiangWang.Paper.thm_5_corrected`, `JiangWang.Paper.thm_5_random_kolmogorov`, `JiangWang.Paper.thm_5_random_clt`, `JiangWang.Paper.thm_5_alg2` |
+| Equation (10) | Corrected | minor | `JiangWang.Paper.eq_10_half`, `JiangWang.Paper.eq_10_general` |
+| Theorem 5 | Partial | moderate | `JiangWang.Paper.thm_5_corrected`, `JiangWang.Paper.thm_5_random_kolmogorov`, `JiangWang.Paper.thm_5_random_clt`, `JiangWang.Paper.thm_5_alg2` |
 | Lemma 7 | Corrected | moderate | `JiangWang.Paper.lemma_7_corrected` |
 | Lemma 8 | Corrected | moderate | `JiangWang.Paper.lemma_8_corrected` |
 | Lemma 5 | Corrected | moderate | `JiangWang.Paper.lemma_5_singular`, `JiangWang.Paper.lemma_5_ols`, `JiangWang.Paper.lemma_5_corrected` |
+| Lemma 9 | Corrected | minor | `JiangWang.Paper.lemma_9` |
 
 ### Non-vacuity witnesses
 
@@ -54,15 +56,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Not formalized
 
-- **Remark before Lemma 6**: The remark before Lemma 6 that eq. (9) is the "only way" to be weight-invariant is not formalized.
 - **Algorithm 1**: Algorithm 1's merge loop is not formalized as a procedure; Theorem 1 covers any clustering whose surrogate `S` is at most the matching's. Whether actual outputs need the signed-weight factor is open in Lean.
-- **Lemma 9** (nit): Lemma 9 is Ross (2011, Theorem 3.6), cited; the paper's "pairwise dependent" phrasing is weaker than Ross's hypothesis, which does hold here.
 - **Section 7**: The simulations of §7 are not formalized.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.JiangWang.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Mathlib.Probability.SteinMethod.DepGraphCLT`, `Causalean.Stat.FiniteDesign.DesignCore`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.Design.MixedGraphWeights`, `ExperimentLib.Core.Design.MixedSplit`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Core.Design.RandomRanking`, `ExperimentLib.Core.Probability.GrowingDegreeCLT`, `ExperimentLib.Results.LinearInterference`, `ExperimentLib.Statistics.DesignBased.DependencyVariance`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Mathlib.Probability.SteinMethod.DepGraphCLT`, `Causalean.Stat.FiniteDesign.DesignCore`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.Design.MixedGraphWeights`, `ExperimentLib.Core.Design.MixedSplit`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Core.Design.RandomRanking`, `ExperimentLib.Core.Probability.GrowingDegreeCLT`, `ExperimentLib.Probability.CentralLimitTheorem.DependencyGraphW1`, `ExperimentLib.Results.LinearInterference`, `ExperimentLib.Statistics.DesignBased.DependencyVariance`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.Variance`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
@@ -97,12 +97,18 @@ formalization proves. The full argument is in
   version is centered at `E[τ̂_m | clustering]` rather than the TTE, so it does not give a
   confidence interval.
 - **Theorem 6** needs `d` to bound the number of interacting units in both directions, which is
-  the gap behind Theorem 1. Equation (10) holds as printed only at `q = 1/2`; in general the
+  the gap behind Theorem 1: on the directed star (`d = 1`, `W = n`) no matching carries `W/(2d)`. Equation (10) holds as printed only at `q = 1/2`; in general the
   coefficient is `ρw̃/q + (1−ρ)(1−w̃)/(1−q)`.
 - **Lemma 2.** The "if" direction holds, including for `φ₁ ≠ φ₀`. The "only if" direction needs
-  `γ ≠ 0`. **Theorem 3** needs a positive eigenvector, and A.5's claim that `M` is irreducible
-  fails for a disconnected network whose parts have different Perron roots.
+  `γ ≠ 0`. **Theorem 3** holds as stated for connected networks, the paper's standing
+  assumption: `M` is then irreducible, and Perron–Frobenius gives a positive eigenvector for the
+  largest eigenvalue `λ*`. The paper's "without loss of generality" for connectedness is not:
+  the components of a disconnected network can have different Perron roots, so no single `ρ`
+  works.
+- **Lemma 9** (Ross's bound, as cited) is false with `D` counting pairwise dependence: the
+  `2^k − 1` parities of `k` signs are pairwise independent, so `D = 1`, yet the bound fails from
+  `k = 6`. It is proved for a dependency graph, which the paper's application has, with the
+  smaller constant `√8` in place of `√28`.
 - **Lemma 5** is ill-posed as printed, since OLS is undefined on the all-control assignment, and Lemma 3's lower-half argument in A.1 does not work as written, although its statement holds.
 - Small typos: the cycle network's degree is `2(d + κ − 1)`, not `2(d + κ)`; A.2's third line
-  has `x_{ii'}` for `x_{ij'}`; and "pairwise dependent" in Lemma 9 is weaker than Ross's
-  hypothesis, which holds here.
+  has `x_{ii'}` for `x_{ij'}`.
