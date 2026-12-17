@@ -18,6 +18,7 @@ module
 
 public import ExperimentLib.Papers.BibautChouEjdemyrKallus.Estimators
 public import ExperimentLib.Papers.BibautChouEjdemyrKallus.NPIV
+public import ExperimentLib.Papers.BibautChouEjdemyrKallus.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -145,6 +146,12 @@ alias sec_4_4_tc_fixed := CellModel.integral_tcHat_fixed
 /-- The constant-outcome model satisfies the hypotheses of Proposition 2 and §4.2. -/
 @[paper_witness "Proposition 2"]
 alias witness_const := constModel
+/-- Proposition 2, exact, applies to the constant-outcome model with `K = m = 1`, `c = 1`. -/
+@[paper_witness "Proposition 2"]
+alias witness_prop_2_exact := WitnessApplied.integral_jkHat_model
+/-- Proposition 2, repaired, applies to the centred constant model (`c = 0`, `B = 0`). -/
+@[paper_witness "Proposition 2"]
+alias witness_prop_2_repaired := WitnessApplied.abs_integral_jkHat_sub_le_model
 /-- The kernel of `Λ_K` is nontrivial, so the TLS statement is not vacuous. -/
 @[paper_witness "Section 3.1, β = θ₁ = θ₂"]
 alias witness_kernel := lam_kernel_witness
