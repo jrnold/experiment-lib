@@ -954,28 +954,25 @@ Runs of `scripts/find-upstream.py` by the re-derivation reviewer (2026-12-16); l
 
 ## Statement grades
 
-Back-translations by the step-9 grades reviewer (2026-12-16), who read only the Lean. After the
-review fixes, the entries for `prop_1`, `thm_3`, `thm_3_step1_tendsto` and `thm_4` (new
-targets) were written by the prover, and `prop_1_bound`, `thm_3_general`, `thm_4_general` are
-the reviewer's entries for the old targets, regraded as side results.
+Back-translations by the step-9 grades reviewer (2026-12-16), who read only the Lean. The
+review fixes retargeted `prop_1`, `thm_3` and `thm_4` and added `thm_3_step1_tendsto`; a second
+independent reviewer, reading the new Lean first, wrote those four entries. `prop_1_bound`,
+`thm_3_general` and `thm_4_general` are the first reviewer's entries for the old targets,
+regraded as side results.
 
 ```yaml
 - alias: prop_1
   label: "Proposition 1"
-  grade: matched
+  grade: regularity
   back_translation: |
-    For a finite unit set U, a real matrix V, reals alpha, beta, a vector eps, nonnegative
-    "distances" rho(i,j) ≥ 0, gamma > 2, a constant K with sum_j |V_ij| rho(i,j)^gamma ≤ K for
-    every i, and Ymax ≥ 0 with |Y_i(d)| ≤ Ymax for all i, d, where
-    Y_i(d) = sum_j V_ij (alpha + beta d_j + eps_j): put c = max(2 Ymax, |beta| K) + 1 and
-    psi(s) = c max(s, 1)^(-gamma) (= c min{s^-gamma, 1} for s > 0, = c for s ≤ 1). Then c > 0,
-    psi is nonincreasing on R, psi(0) = c, sum_{s in N} s psi(s) < infinity, and for every real s,
-    unit i and d, d' agreeing on {j : rho(i,j) ≤ s}, |Y_i(d) - Y_i(d')| ≤ psi(s). This is the
-    paper's Proposition 1 (Assumption 3 with psi = c min{s^-gamma, 1}, c depending only on the
-    uniform constants Ymax, beta, K, so uniform in n). The bounded-outcome hypothesis is
-    Assumption 1, a standing assumption that the paper's proof uses for the s < 1 branch
-    (c_1 = 2 sup|Y|); a general nonnegative rho in place of the sup metric is more general.
-    Written by the prover (2026-12-16), not by an independent reviewer.
+    Finite U; V: UxU -> R; alpha, beta; eps: U -> R; rho: UxU -> [0, inf) (only nonnegative).
+    Y_i(d) = sum_j V_ij (alpha + beta 1[d_j] + eps_j). gamma > 2, sum_j |V_ij| rho(i,j)^gamma ≤ K for
+    all i, and |Y_i(d)| ≤ Ymax for all i, d. With c = max(2 Ymax, |beta| K) + 1 and
+    psi(s) = c max(s, 1)^(-gamma) on R (= c min{s^-gamma, 1} for s > 0, psi(0) = c): c > 0; psi
+    nonincreasing; sum_{s in N} s psi(s) < inf; and for every real s, i, and d, d' agreeing on
+    {j : rho(i,j) ≤ s}, |Y_i(d) - Y_i(d')| ≤ psi(s). The constant depends only on (Ymax, beta, K).
+    The bounded-outcome hypothesis is not in the proposition's text, but the paper maintains
+    Assumption 1 and its proof uses c_1 = 2 sup|Y|, so regularity.
 - alias: prop_1_bound
   label: "Proposition 1"
   grade: side result
@@ -1156,20 +1153,17 @@ the reviewer's entries for the old targets, regraded as side results.
   label: "Theorem 3"
   grade: matched
   back_translation: |
-    For a sequence of finite unit sets U_n with n units at positions pos_n in R^2 (sup metric),
-    rho0-separated (rho0 > 0, the same for all n), p in (0,1), outcomes mu_n bounded by Y ≥ 0, a
-    function psi with psi(s) ≥ 0 and psi nonincreasing on [0, infinity), sum_{s in N} s psi(s) <
-    infinity, and |mu_n,i(d) - mu_n,i(d')| ≤ psi(s) whenever s ≥ 0 and d, d' agree on the units
-    within s of i; radii r_n > 0 and scalings M_n > 0 with M_n -> infinity, M_n/n -> 0 and, for
-    all large n, c1 n/M_n ≤ r_n^2 ≤ c n/M_n (c1 > 0); clusters the occupied grid cells
-    (floor(x1/2r_n), floor(x2/2r_n)), each unit watching the clusters of the units within r_n/2,
-    clusters treated independently with probability p; and sd(sqrt(M_n) theta_hat) ≥ sigma_min >
-    0 for all large n. Then for every x, P(sqrt(M_n)(theta_hat - E theta_hat)/sd(sqrt(M_n)
-    theta_hat) ≤ x) -> Phi(x). This is Theorem 3 under Assumptions 1 to 5 with m_n -> infinity,
-    m_n = o(n): the paper's r_n = R_n/sqrt(m_n) with R_n/sqrt(n) -> c gives the two-sided bound with
-    M_n = m_n, and the standardized statistic does not depend on the scale of M_n. Step 1, the
-    degree bound and non-degeneracy of the conditional-expectation part are proved, not assumed.
-    Written by the prover (2026-12-16), not by an independent reviewer.
+    n units at rho0-separated positions in R x R (sup metric); deterministic mu_n(i, d),
+    |mu_n| ≤ Y; psi ≥ 0 nonincreasing on [0, inf), sum s psi(s) < inf, bounding
+    |mu_n(i,d) - mu_n(i,d')| when d, d' agree on the closed ball of radius s ≥ 0. r_n > 0, M_n > 0,
+    M_n -> inf, M_n/n -> 0, c1 n/M_n ≤ r_n^2 ≤ c n/M_n eventually; p in (0,1). Clusters are the
+    occupied cells of the origin-anchored grid of side 2 r_n, Bernoulli(p) per cell; Gamma_i is
+    the cells of units within r_n/2 of i (including its own cell); theta_hat = (1/n) sum Z_i with
+    the paper's Z_i. sd(sqrt(M_n) theta_hat) ≥ sigma_min > 0 eventually. Conclusion: the
+    standardized sqrt(M_n)(theta_hat - E theta_hat) converges in CDF to Phi. Step 1, the
+    dependency degree and the non-degeneracy transfer are proved, not assumed. With M_n = m_n,
+    r_n = R_n/sqrt(m_n), m_n in {4^s}, the grid is the paper's partition; the Lean is more general
+    (free r_n and M_n, psi(0) ≥ 0, no population region).
 - alias: thm_3_general
   label: "Theorem 3"
   grade: side result
@@ -1188,9 +1182,9 @@ the reviewer's entries for the old targets, regraded as side results.
   label: "Theorem 3"
   grade: side result
   back_translation: |
-    Under the grid hypotheses of thm_3 (without non-degeneracy), Var((sqrt(M_n)/n) sum_i R_i) -> 0,
-    where R_i = Z_i - E[Z_i | the clusters i watches]. Step 1 of the paper's proof of Theorem 3,
-    as a limit.
+    Under thm_3's grid hypotheses without M_n -> inf and Assumption 5, with
+    R_i = Z_i - E[Z_i | Gamma_i]: Var((sqrt(M_n)/n) sum_i R_i) -> 0. Exactly Step 1 of the paper's
+    proof of Theorem 3.
 - alias: thm_3_step1_grid
   label: "Theorem 3"
   grade: side result
@@ -1210,13 +1204,13 @@ the reviewer's entries for the old targets, regraded as side results.
   label: "Theorem 4"
   grade: matched
   back_translation: |
-    Under the hypotheses of thm_3 (grid design, Assumptions 1 to 5, M_n -> infinity, M_n = o(n),
-    c1 n/M_n ≤ r_n^2 ≤ c n/M_n), for every eta > 0,
-    P(|(sigma_hat^2 - R_n)/Var(sqrt(M_n) theta_hat) - 1| ≥ eta) -> 0, where
-    sigma_hat^2 = (M_n/n^2) sum_{i,j} A_ij (Z_i - Zbar)(Z_j - Zbar), A_ij = 1[the clusters i and j
-    watch intersect], and R_n = (M_n/n^2) sum A_ij (E Z_i - E Zbar)(E Z_j - E Zbar). This is
-    Theorem 4; the remainder bound, the covariance-sum bound, Step 1 and the degree bound are
-    proved on the grid. Written by the prover (2026-12-16), not by an independent reviewer.
+    The hypotheses of thm_3, plus eta > 0. With A_ij = 1[Gamma_i meets Gamma_j],
+    sigma_hat^2 = (M_n/n^2) sum_ij A_ij (Z_i - Zbar)(Z_j - Zbar),
+    R_n = (M_n/n^2) sum_ij A_ij (E Z_i - E Zbar)(E Z_j - E Zbar) and
+    sigma_n^2 = Var(sqrt(M_n) theta_hat): P(|(sigma_hat^2 - R_n)/sigma_n^2 - 1| ≥ eta) -> 0 for
+    every eta > 0. The remainder bound, the dependency degree and the covariance-sum bound are
+    derived, not assumed. This matches the paper's sigma_hat^2 and R_n = (m_n/n) sigma_tilde^2 at
+    M = m_n.
 - alias: thm_4_general
   label: "Theorem 4"
   grade: side result
