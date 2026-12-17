@@ -33,6 +33,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - `KMS.Paper.witness_indep` (Definition 2.2): Independent variables are ψ-dependent with `θ ≡ 0`.
 - `KMS.Paper.witness_clt` (Theorem 3.2): An i.i.d. Rademacher array (`θ ≡ 0`, nodes pairwise at distance 2) satisfies the hypotheses of `clt_of_raw` jointly. It does not exercise the `cₙ` form `clt` or any positive `θ`.
+- `KMS.Paper.witness_rad_psi_applied` (Assumption 2.1): The Rademacher array is ψ-dependent with `θ ≡ 0` and `C = 0`: Assumption 2.1(a) holds.
+- `KMS.Paper.witness_isPsiDependent_smul_model_applied` (Lemma 2.1): The hypotheses of `isPsiDependent_smul` are satisfiable.
+- `KMS.Paper.witness_lln_model_applied` (Theorem 3.1): The hypotheses of `lln` are satisfiable.
+- `KMS.Paper.witness_lln_lipschitz_model_applied` (Proposition 3.1): The hypotheses of `lln_lipschitz` are satisfiable.
+- `KMS.Paper.witness_abs_pcov_pair_le_model_applied` (Corollary A.1): The hypotheses of `abs_pcov_pair_le` are satisfiable.
+- `KMS.Paper.witness_abs_pcov_triple_le_model_applied` (Corollary A.2): The hypotheses of `abs_pcov_triple_le` are satisfiable.
+- `KMS.Paper.witness_wasserstein_le_model_applied` (Lemma A.2): The hypotheses of `wasserstein_le` are satisfiable.
+- `KMS.Paper.witness_kolmogorov_le_model_applied` (Lemma A.3): The hypotheses of `kolmogorov_le` are satisfiable.
 
 ### Not formalized
 
