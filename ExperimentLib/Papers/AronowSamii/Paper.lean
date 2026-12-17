@@ -20,6 +20,7 @@ public import ExperimentLib.Papers.AronowSamii.AronowSamii
 public import ExperimentLib.Papers.AronowSamii.AronowSamiiSim
 public import ExperimentLib.Papers.AronowSamii.AronowSamiiAsymptotic
 public import ExperimentLib.Papers.AronowSamii.Witness
+public import ExperimentLib.Papers.AronowSamii.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -285,6 +286,9 @@ alias cor_8_1 := E_htEffectObs
 
 /-! ### Witnesses -/
 
+/-- The hypotheses of `ae_tendsto_simSame_and_simCross` are satisfiable. -/
+@[paper_witness "Proposition 3.1"]
+alias witness_prop_3_1_applied := ExperimentLib.AronowSamii.WitnessApplied.prop_3_1_model
 /-- Proposition 6.1 along the coin experiments. -/
 @[paper_witness "Proposition 6.1"]
 alias witness_prop_6_1 := ExperimentLib.Witness.AronowSamii.htEffect_consistent_coinExp
