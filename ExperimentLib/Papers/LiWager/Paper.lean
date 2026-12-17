@@ -10,9 +10,10 @@ counters.
 
 The direct-effect results are formalized design-based, conditional on the graph and the outcome
 functions: Lemma 2 for HT as an `L²` bound, and Theorem 4 for HT with the limiting variance as a
-hypothesis, through Park & Wager's route (`Papers/ParkWager/`). The graphon identification of the
-variance, the Hájek half of Theorem 4 and the indirect-effect CLT (Theorem 6 and the random-matrix
-lemmas behind it) are not formalized. `docs/notes/li-wager-proof-check.md` gives the verdicts.
+hypothesis, through Park & Wager's route (`Statistics/DesignBased/AnonymousInterference/`). The
+graphon identification of the variance, the Hájek half of Theorem 4 and the indirect-effect CLT
+(Theorem 6 and the random-matrix lemmas behind it) are not formalized.
+`docs/notes/li-wager-proof-check.md` gives the verdicts.
 
 Each alias carries a `paper_result` or `paper_witness` tag for the results index
 (`lake exe results_index`, `docs/notes/results-index.md`); the results without Lean content are
@@ -98,7 +99,8 @@ alias prop_3 := avg_dev_mul_frac_bounds
 /-- Theorem 4 (HT), conditional on the graph, with the limiting variance as a hypothesis. -/
 @[paper_result "Theorem 4" (verdict := conditional) (severity := minor)]
 alias thm_4_ht := htEst_clt_of_tendsto_var
-/-- Theorem 4: Li & Wager's `Mᵢ/Nᵢ` is Park & Wager's share, so their Theorem 1 machinery applies. -/
+/-- Theorem 4: Li & Wager's `Mᵢ/Nᵢ` is Park & Wager's share, so their Theorem 1 machinery
+applies. -/
 @[paper_result "Theorem 4" (verdict := conditional) (severity := minor)]
 alias thm_4_bridge := fracTreated_eq_share
 /-- Theorem 4: `Rᵢ + Qᵢ` is Park & Wager's `ψᵢ`. -/
@@ -171,7 +173,8 @@ alias example_1 := lwQ_eq_zero_of_additive
 `φ ≤ 0`): a counterexample with `φ = (1, −1)`. -/
 @[paper_result "Example 2" (verdict := corrected) (severity := minor)]
 alias example_2_counterexample := exQ_sq_bound_fails_of_neg_phi
-/-- Example 2, eq. `disjoint_bound`, on a step graphon with `φ ≥ 0` added (the case `φ ≤ 0` is symmetric and not proved separately). -/
+/-- Example 2, eq. `disjoint_bound`, on a step graphon with `φ ≥ 0` added (the case `φ ≤ 0` is
+symmetric and not proved separately). -/
 @[paper_result "Example 2" (verdict := corrected) (severity := minor)]
 alias example_2_bound := half_E_exQ_sq_le
 /-- Non-vacuity: Example 2's repaired bound on two cells. -/
@@ -194,8 +197,8 @@ alias lemma_24 := E_sq_sum_nbrDev_mul_eq
 graphons and the identification of the variance limit. -/
 paper_not_formalized "Eq. CLT_DIR_POP"
 /-- Theorem 4 for Hájek: a ratio estimator; the linearization with coefficient `Rᵢ − R̄ + Qᵢ` is
-worked out in the note but not formalized; centering at `E[R]` is a presentational nit (an `O_p(1/n)`
-change to the estimator). The appendix's last display writes `E[Q²]` for
+worked out in the note but not formalized; centering at `E[R]` is a presentational nit (an
+`O_p(1/n)` change to the estimator). The appendix's last display writes `E[Q²]` for
 `(EQ)²`. -/
 paper_not_formalized "Theorem 4 (Hájek)" (severity := nit)
 /-- The CLT for the PC-balancing estimator of the indirect effect in sparse rank-`r` graphons:

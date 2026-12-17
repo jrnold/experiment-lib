@@ -2,11 +2,15 @@
 Park & Wager (arXiv:2603.25032v2): second-moment tools and consistency of HT.
 
 Bernoulli(`π`) assignment, `0 < π < 1`, anonymous interference `Yᵢ = fᵢ(Wᵢ, Rᵢ)` on a simple graph.
-`E_share_sub_sq` (`E[(Rᵢ − π)²] = π(1 − π)/degᵢ`), the variance bound
+From `E_share_sub_sq` (`E[(Rᵢ − π)²] = π(1 − π)/degᵢ`): the variance bound
 `Var τ̂_HT ≤ 2C²/(nπ(1 − π)) + 2L² (1/n) ∑ᵢ 1/degᵢ` (`var_htPW_le`, `var_htPW_le_minDeg`) and
 consistency when the minimum degree diverges (`ht_consistent`). The paper does not state
 consistency separately; it is the first-moment shadow of Theorem 1 and needs no cut-norm
 convergence.
+
+The moment identities it uses (`E_sq_lin`, `E_share_sub_sq`, `pwWeight`) are in
+`Statistics/DesignBased/AnonymousInterference/LinearStat.lean`, and Markov's inequality on the
+second moment (`Pr_le_E_sq`) is in `Statistics/DesignBased/Variance.lean`.
 -/
 module
 
@@ -15,12 +19,15 @@ public import Causalean.Experimentation.DesignBased.IndepSummandsCLT
 public import Causalean.Experimentation.DesignBased.Slutsky
 public import Causalean.Stat.FiniteDesign.Chebyshev
 public import Causalean.Stat.FiniteDesign.MeasureBridge
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.LinearStat
 public import ExperimentLib.Papers.ParkWager.Degrees
+
 @[expose] public section
 
 open scoped BigOperators Topology
 open Finset Filter
 open Causalean.Experimentation.DesignBased
+open ExperimentLib.Statistics.DesignBased.AnonymousInterference
 
 namespace ExperimentLib
 
@@ -33,22 +40,6 @@ section Tools
 variable {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω)
 
 lemma var_eq_E_sq_dev (X : Ω → ℝ) : D.Var X = D.E (fun z => (X z - D.E X) ^ 2) := rfl
-
-/-- **Markov's inequality on the second moment:** `P(|X| ≥ ε) ≤ E[X²]/ε²`. -/
-theorem Pr_le_E_sq (X : Ω → ℝ) {ε : ℝ} (hε : 0 < ε) :
-    D.Pr (fun z => ε ≤ |X z|) ≤ D.E (fun z => X z ^ 2) / ε ^ 2 := by
-  rw [le_div_iff₀ (by positivity)]
-  unfold FiniteDesign.Pr
-  rw [← D.E_mul_const]
-  refine FiniteDesign.E_mono D fun z => ?_
-  unfold FiniteDesign.ind
-  split_ifs with h
-  · have : ε ^ 2 ≤ X z ^ 2 := by
-      rw [← sq_abs (X z)]
-      exact pow_le_pow_left₀ hε.le h 2
-    linarith
-  · simp only [zero_mul]
-    positivity
 
 lemma E_sq_add_le (X Y : Ω → ℝ) :
     D.E (fun z => (X z + Y z) ^ 2) ≤ 2 * D.E (fun z => X z ^ 2) + 2 * D.E (fun z => Y z ^ 2) := by
@@ -75,86 +66,7 @@ end Tools
 
 variable {U : Type*} [Fintype U] [DecidableEq U]
 
-/-! ### Linear forms in the centered assignment -/
-
-/-- `E[(∑ⱼ cⱼ (Wⱼ − π))²] = π(1 − π) ∑ⱼ cⱼ²` under Bernoulli(`π`). -/
-theorem E_sq_lin (π : ℝ) (hπ0 : 0 ≤ π) (hπ1 : π ≤ 1) (c : U → ℝ) :
-    (bern U π hπ0 hπ1).E (fun z => (∑ j, c j * (treatInd j z - π)) ^ 2)
-      = π * (1 - π) * ∑ j, c j ^ 2 := by
-  set D := bern U π hπ0 hπ1 with hD
-  have hE : D.E (fun z => ∑ j, c j * (treatInd j z - π)) = 0 := by
-    rw [D.E_sum]
-    refine Finset.sum_eq_zero fun j _ => ?_
-    rw [D.E_const_mul, D.E_sub, D.E_const]
-    have h : D.E (fun z => treatInd j z) = π :=
-      bernoulliDesign_E_treat (fun _ : U => π) (fun _ => hπ0) (fun _ => hπ1) j
-    rw [h]
-    ring
-  have hV := FiniteDesign.Var_prod_linear_comb (fun _ : U => coinDesign π hπ0 hπ1) c
-    (fun _ b => (if b then (1 : ℝ) else 0) - π)
-  have hv : (coinDesign π hπ0 hπ1).Var (fun b => (if b then (1 : ℝ) else 0) - π)
-      = π * (1 - π) := by
-    rw [FiniteDesign.Var_eq, coinDesign_E, coinDesign_E]
-    simp
-    ring
-  have hVar : D.Var (fun z => ∑ j, c j * (treatInd j z - π)) = π * (1 - π) * ∑ j, c j ^ 2 := by
-    change (prodDesign (fun _ : U => coinDesign π hπ0 hπ1)).Var
-      (fun w => ∑ i, c i * (fun (_ : U) (b : Bool) => (if b then (1 : ℝ) else 0) - π) i (w i))
-      = _
-    rw [hV]
-    simp only [hv, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => by ring
-  have h2 := D.Var_eq (fun z => ∑ j, c j * (treatInd j z - π))
-  rw [hE, hVar] at h2
-  linarith
-
-/-- **`E[(Rᵢ − π)²] = π(1 − π)/degᵢ`** for a unit with [at least one neighbor](hyp:hN). -/
-theorem E_share_sub_sq (π : ℝ) (hπ0 : 0 ≤ π) (hπ1 : π ≤ 1) (G : Graph U) (i : U)
-    (hN : (G.N i).Nonempty) :
-    (bern U π hπ0 hπ1).E (fun z => (share G z i - π) ^ 2) = π * (1 - π) / (G.N i).card := by
-  have hcard : (1 : ℝ) ≤ (G.N i).card := by exact_mod_cast hN.card_pos
-  have hd : G.degC i = ((G.N i).card : ℝ) := max_eq_right hcard
-  have hd0 : ((G.N i).card : ℝ) ≠ 0 := by linarith
-  set c : U → ℝ := fun j => (if j ∈ G.N i then 1 else 0) / ((G.N i).card : ℝ) with hc
-  have hlin : ∀ z, share G z i - π = ∑ j, c j * (treatInd j z - π) := by
-    intro z
-    have e1 : ∑ j, c j * (treatInd j z - π) = ∑ j ∈ G.N i, c j * (treatInd j z - π) :=
-      (Finset.sum_subset (Finset.subset_univ _) fun j _ hj => by simp [c, hj]).symm
-    have e2 : ∑ j ∈ G.N i, c j * (treatInd j z - π)
-        = ∑ j ∈ G.N i, (treatInd j z - π) / ((G.N i).card : ℝ) :=
-      Finset.sum_congr rfl fun j hj => by simp only [c, hj, ite_true]; ring
-    rw [e1, e2, ← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
-    unfold share
-    rw [hd]
-    field_simp
-  rw [(bern U π hπ0 hπ1).E_congr (fun z => by rw [hlin z]), E_sq_lin]
-  have hs : ∑ j, c j ^ 2 = 1 / ((G.N i).card : ℝ) := by
-    have : ∀ j, c j ^ 2 = (if j ∈ G.N i then 1 else 0) / ((G.N i).card : ℝ) ^ 2 := by
-      intro j
-      by_cases hj : j ∈ G.N i <;> simp [c, hj]
-    simp only [this]
-    rw [← Finset.sum_div, Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter]
-    field_simp
-  rw [hs]
-  ring
-
 /-! ### Consistency -/
-
-/-- The [Horvitz–Thompson weight](goal) `ω(b) = b/π − (1 − b)/(1 − π)` of [a unit's
-treatment](hyp:b) under [treatment probability](hyp:π) `π`. -/
-noncomputable def pwWeight (π : ℝ) : Bool → ℝ
-  | true => 1 / π
-  | false => -(1 / (1 - π))
-
-lemma E_pwWeight_sq (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (i : U) :
-    (bern U π hπ0.le hπ1.le).E (fun z => pwWeight π (z i) ^ 2) = 1 / (π * (1 - π)) := by
-  have h := bernoulliDesign_E_treatInd (fun _ : U => π) (fun _ => hπ0.le) (fun _ => hπ1.le) i
-    (fun b => pwWeight π b ^ 2)
-  rw [h]
-  have h1 : (1 - π) ≠ 0 := by linarith
-  simp only [pwWeight]
-  field_simp
-  ring
 
 omit [DecidableEq U] in
 /-- `τ̂_HT = A + B` with `A = (1/n) ∑ᵢ ω(Wᵢ) fᵢ(Wᵢ, π)` (independent summands) and

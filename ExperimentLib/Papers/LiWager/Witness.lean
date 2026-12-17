@@ -15,7 +15,7 @@ module
 
 public import ExperimentLib.Papers.LiWager.DirectCLT
 public import ExperimentLib.Papers.LiWager.Examples
-public import ExperimentLib.Papers.ParkWager.Witness
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.Examples
 
 @[expose] public section
 
@@ -28,27 +28,31 @@ namespace ExperimentLib
 
 namespace LiWagerWitness
 
-open ParkWager.Witness
+open ExperimentLib.Statistics.DesignBased.AnonymousInterference (shareOutcome
+  shareOutcomeDeriv shareOutcomeDeriv2 shareOutcome_classF psi_complete_shareOutcome gamma)
 
-lemma degR_complete (n : ℕ) (i : Fin n) : degR (ParkWager.complete (Fin n)) i = ((n - 1 : ℕ) : ℝ) := by
+lemma degR_complete (n : ℕ) (i : Fin n) : degR (Graph.complete (Fin n)) i = ((n - 1 : ℕ) : ℝ) := by
   unfold degR
-  rw [card_N_complete]
+  rw [Graph.card_N_complete_fin]
 
 lemma nonempty_complete (n : ℕ) (hn : 2 ≤ n) (i : Fin n) :
-    ((ParkWager.complete (Fin n)).N i).Nonempty :=
-  Finset.card_pos.mp (by rw [card_N_complete]; omega)
+    ((Graph.complete (Fin n)).N i).Nonempty :=
+  Finset.card_pos.mp (by rw [Graph.card_N_complete_fin]; omega)
 
 /-- **Witness for Theorem 4 (HT).** On `Kₙ` with `π = 1/2`, `fᵢ(1, x) = x`, `fᵢ(0, x) = 0`,
 [`√n(τ̂ᴴᵀ − τ̄_DIR) → N(0, 1)`](goal), with every hypothesis of `htEst_clt_of_tendsto_var`
 discharged. -/
 theorem witness_htEst_clt (hπ0 : (0 : ℝ) < 1 / 2) (hπ1 : (1 / 2 : ℝ) < 1) :
     TendstoInDistribution (fun (n : ℕ) z => Real.sqrt (n : ℝ) *
-        (htEst (fun _ : Fin n => (1 / 2 : ℝ)) (anonOutcome (ParkWager.complete (Fin n)) (wf n)) z
-          - ade (bernC (1 / 2) hπ0.le hπ1.le) (anonOutcome (ParkWager.complete (Fin n)) (wf n))))
+        (htEst (fun _ : Fin n => (1 / 2 : ℝ))
+            (anonOutcome (Graph.complete (Fin n)) (shareOutcome n)) z
+          - ade (bernC (1 / 2) hπ0.le hπ1.le)
+              (anonOutcome (Graph.complete (Fin n)) (shareOutcome n))))
       atTop id (fun n => (bernC (U := Fin n) (1 / 2) hπ0.le hπ1.le).toMeasure)
       (gaussianReal 0 1) := by
-  refine htEst_clt_of_tendsto_var (1 / 2) hπ0 hπ1 (fun n => ParkWager.complete (Fin n)) wf wf' wf''
-    1 zero_le_one wf_classF (fun _ => 1) (fun _ => one_pos) ?_ 1 (1 / 2) zero_le_one
+  refine htEst_clt_of_tendsto_var (1 / 2) hπ0 hπ1 (fun n => Graph.complete (Fin n)) shareOutcome
+    shareOutcomeDeriv shareOutcomeDeriv2
+    1 zero_le_one shareOutcome_classF (fun _ => 1) (fun _ => one_pos) ?_ 1 (1 / 2) zero_le_one
     (by norm_num) ?_ ?_ 1 ?_ HasLaw.id
   · simpa using tendsto_natCast_atTop_atTop
   · refine Eventually.of_forall fun n => ?_
@@ -64,7 +68,8 @@ theorem witness_htEst_clt (hπ0 : (0 : ℝ) < 1 / 2) (hπ1 : (1 / 2 : ℝ) < 1) 
     linarith
   · refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop 2] with n hn
-    simp only [lw_psi_eq (ParkWager.complete (Fin n)) (nonempty_complete n hn), psi_complete n hn,
+    simp only [lw_psi_eq (Graph.complete (Fin n)) (nonempty_complete n hn),
+      psi_complete_shareOutcome n hn,
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, NNReal.coe_one]
     have : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
     field_simp
@@ -74,32 +79,35 @@ theorem witness_htEst_clt (hπ0 : (0 : ℝ) < 1 / 2) (hπ1 : (1 / 2 : ℝ) < 1) 
 with `π = 1/2`, `C = 1` and `δ = 2`, so [its bound applies](goal). -/
 theorem witness_E_htEst_remainder_sq_le :
     (bernC (U := Fin 3) (1 / 2) (by norm_num) (by norm_num)).E (fun z =>
-        (htEst (fun _ : Fin 3 => (1 / 2 : ℝ)) (anonOutcome (ParkWager.complete (Fin 3)) (wf 3)) z
+        (htEst (fun _ : Fin 3 => (1 / 2 : ℝ))
+            (anonOutcome (Graph.complete (Fin 3)) (shareOutcome 3)) z
           - ade (bernC (1 / 2) (by norm_num) (by norm_num))
-              (anonOutcome (ParkWager.complete (Fin 3)) (wf 3))
-          - lwLin (ParkWager.complete (Fin 3)) (wf 3) (fun i w => wf' 3 i w (1 / 2)) (1 / 2) z) ^ 2)
+              (anonOutcome (Graph.complete (Fin 3)) (shareOutcome 3))
+          - lwLin (Graph.complete (Fin 3)) (shareOutcome 3)
+              (fun i w => shareOutcomeDeriv 3 i w (1 / 2)) (1 / 2) z) ^ 2)
       ≤ 4 * (((1 * (1 / (1 / 2) + 1 / (1 - 1 / 2))) ^ 2
               + 4 * (1 / (1 / 2) + 1 / (1 - 1 / 2)) ^ 2 * 1 ^ 2) / ((Fintype.card (Fin 3) : ℝ) * 2)
           + ((1 * (1 / (1 / 2) + 1 / (1 - 1 / 2))) ^ 2
               + 10 * (1 / (1 / 2) + 1 / (1 - 1 / 2)) ^ 2 * 1 ^ 2)
-            * ((∑ i, ∑ j, ParkWager.gamma (ParkWager.complete (Fin 3)) i j : ℕ) : ℝ)
+            * ((∑ i, ∑ j, gamma (Graph.complete (Fin 3)) i j : ℕ) : ℝ)
             / ((Fintype.card (Fin 3) : ℝ) ^ 2 * 2 ^ 3)) :=
-  E_htEst_remainder_sq_le (1 / 2) (by norm_num) (by norm_num) (ParkWager.complete (Fin 3)) (wf 3)
-      (wf' 3)
-    (wf'' 3) 1 zero_le_one (wf_classF 3) 2 (by norm_num)
+  E_htEst_remainder_sq_le (1 / 2) (by norm_num) (by norm_num) (Graph.complete (Fin 3))
+    (shareOutcome 3) (shareOutcomeDeriv 3) (shareOutcomeDeriv2 3) 1 zero_le_one
+    (shareOutcome_classF 3) 2 (by norm_num)
     (fun i => by rw [degR_complete]; norm_num) (by norm_num)
 
 /-- **Witness for Example 2 with `φ ≥ 0`.** Two cells of mass `1/2` in one community with
 `a₀ = a = 1` and `φ = (1, 0)` satisfy every hypothesis of `half_E_exQ_sq_le`, so [its bound
 applies](goal). -/
 theorem witness_half_E_exQ_sq_le :
-    (1 / 2) * ∑ c : Fin 2, (1 / 2 : ℝ) * exQ (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) ![1, 0]
-        (fun _ => (0 : Fin 1)) c ^ 2
+    (1 / 2) * ∑ c : Fin 2, (1 / 2 : ℝ) * exQ (fun _ : Fin 2 => (1 / 2 : ℝ))
+        (fun _ : Fin 2 => (1 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) ![1, 0] (fun _ => (0 : Fin 1)) c ^ 2
       ≤ (∑ c : Fin 2, (1 / 2 : ℝ) * (fun _ : Fin 2 => (1 : ℝ)) c ^ 2)
           / exBar0 (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) ^ 2
           * (∑ d : Fin 2, (1 / 2 : ℝ) * (![1, 0] : Fin 2 → ℝ) d) ^ 2
         + ∑ c : Fin 2, (1 / 2 : ℝ) * ((fun _ : Fin 2 => (1 : ℝ)) c ^ 2
-          / exBar (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) (fun _ => (0 : Fin 1)) 0 ^ 2
+          / exBar (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+              (fun _ => (0 : Fin 1)) 0 ^ 2
           * exPhiOn (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 0] (fun _ => (0 : Fin 1)) 0 ^ 2) := by
   have hb0 : (0 : ℝ) < exBar0 (fun _ => (1 / 2 : ℝ)) (fun _ : Fin 2 => 1) := by
     simp [exBar0]

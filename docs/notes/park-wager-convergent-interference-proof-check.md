@@ -1,7 +1,11 @@
 # Proof check: Park & Wager, "Treatment effect estimation under convergent network interference" (arXiv:2603.25032)
 
-Lean: `ExperimentLib/Papers/ParkWager/` (namespace `ExperimentLib.ParkWager`). It has
-no `sorry`. `#print axioms` on every `Paper.lean` alias and the witness shows only `propext`,
+Lean: `ExperimentLib/Papers/ParkWager/` (namespace `ExperimentLib.ParkWager`), with the general
+anonymous-interference setting, the linearization and the HT central limit theorem in
+`ExperimentLib/Statistics/DesignBased/AnonymousInterference/` (namespace
+`ExperimentLib.Statistics.DesignBased.AnonymousInterference`), which Li & Wager's formalization
+also uses (moved out of the paper folder in JRN-755; the old names remain as deprecated aliases in
+`Papers/ParkWager/Deprecated.lean`). It has no `sorry`. `#print axioms` on every `Paper.lean` alias and the witness shows only `propext`,
 `Classical.choice` and `Quot.sound`. The `ExperimentLib.Papers.ParkWager.+` glob in
 `lakefile.toml` builds it. `Paper.lean` indexes the results by the paper's numbering
 (`Paper.thm_1_ht`, `Paper.lemma_4`, `Paper.lemma_16_ht`, ...). Python mirror:
@@ -42,7 +46,8 @@ The other findings are nits and remarks:
 
 ## Setting as formalized
 
-`Setting.lean`, `Regularity.lean`.
+`Statistics/DesignBased/AnonymousInterference/Setting.lean` and `Regularity.lean`; the paper's
+self-loop construction is in `Papers/ParkWager/Setting.lean`.
 
 - **Graph and exposure.** `Graph U` is a simple graph given by neighbour sets (symmetric,
   irreflexive). `share G z i = (∑_{j ∼ i} Wⱼ)/degC i` with `degC i = max 1 deg i`, the paper's
@@ -87,7 +92,7 @@ The other findings are nits and remarks:
 | Lemma 9 | SUTVA convergence gives `Fₙ ⇒ F` | Not formalized | — |
 | Lemma 10 (`interpret`) (a) | `ρₙ ≥ n^α` eventually | As stated, from `log ρₙ/log n > α` eventually | `interpret_a` |
 | Lemma 10 (b), (c) | restate Condition 3 | Definitions | hypotheses `h3b`, `h3a` of `tendstoInDistribution_htPW_of_var` |
-| Lemma 10 (d), (e) | Cauchy–Schwarz chain | As stated | `interpret_d`, `interpret_e`, `interpret_de` |
+| Lemma 10 (d), (e) | Cauchy–Schwarz chain | As stated | `sum_sq_le_of_sum_pow_four_le`, `sum_le_of_sum_pow_four_le`, `sum_degC_le_of_sum_pow_four_le` (formerly `interpret_d`, `interpret_e`, `interpret_de`) |
 | Lemma 11 (`rare`), 12 (`exp`), 13 (`concentration_deg`) | degree facts for `Lₙ` | Not formalized (random-graph side); Lemma 12's `E[deg]^k` should read `E[deg^k]` (nit) | — |
 | Eq. (`useful`) | `∑ᵢⱼ γᵢⱼ = ∑ₖ degₖ²` | As stated | `sum_gamma_eq`, `sum_gamma_le` |
 | Lemma 14 (`move_Haj`) | Hájek linearization | Not formalized | — |
@@ -202,22 +207,32 @@ Results not listed have severity `none`.
 
 ## Modules
 
-- `Setting.lean`: Bernoulli design, `share`, HT, Hájek, ADE, unbiasedness, Lemma 2's matrix and
-  the self-loop bias.
-- `Relabel.lean`: Lemma 16.
+In `Statistics/DesignBased/AnonymousInterference/`, shared with Li & Wager:
+
+- `Setting.lean`: Bernoulli design, `share`, HT, Hájek, ADE, unbiasedness.
 - `Degrees.lean`: eq. (`useful`), Lemma 10 (d), (e).
-- `LinearStat.lean`: moments of `(1/n)∑cᵢ(Wᵢ − π)`; the `D₃` factorization.
+- `LinearStat.lean`: moments of `(1/n)∑cᵢ(Wᵢ − π)`, `E[(Rᵢ − π)²]`, the HT weight.
+- `Regularity.lean`: the class `ℱ` and its Taylor bounds.
+- `Linearization.lean`: Lemma 7 for HT, exact decomposition and Efron–Stein bound.
+- `CLT.lean`: the CLT for statistics close to a linear form (Lyapunov, then Slutsky).
+- `HTCLT.lean`: the rates under Conditions 1(a) and 3, and `tendstoInDistribution_htPW_of_var`.
+- `Examples.lean`: the `Kₙ` population with `fᵢ(1, x) = x`, `fᵢ(0, x) = 0` (`shareOutcome`).
+
+`Graph.complete` is in `Core/GraphExamples.lean` and `Pr_le_E_sq` in
+`Statistics/DesignBased/Variance.lean`. In `Papers/ParkWager/`:
+
+- `Setting.lean`: Lemma 2's matrix and the self-loop bias.
+- `Relabel.lean`: Lemma 16.
+- `Degrees.lean`: the minimum degree, `lwRemainder`, relabeling invariance.
+- `LinearStat.lean`: the `D₃` factorization.
 - `CutNorm.lean`: Definition 2, Lemma 4.
 - `Gaps.lean`: the 3(b) gap and the half graph.
 - `LimitVariance.lean`: §4.2.
 - `Consistency.lean`: the first-moment form of Theorem 1 (HT consistency).
-- `Regularity.lean`: the class `ℱ` and its Taylor bounds.
-- `Linearization.lean`: Lemma 7 for HT, exact decomposition and Efron–Stein bound.
-- `CLT.lean`: the CLT for statistics close to a linear form (Lyapunov, then Slutsky).
-- `Theorem1.lean`: the rates under Conditions 1(a) and 3, and `tendstoInDistribution_htPW_of_var`.
 - `Remarks.lean`: edge densities, dense Condition 3(a), Lemma 10(a).
 - `Witness.lean`: `Kₙ` witness for Theorem 1.
 - `Paper.lean`: aliases by paper numbering.
+- `Deprecated.lean`: the old `ExperimentLib.ParkWager` names of the moved declarations.
 
 ## Re-check of the triage
 

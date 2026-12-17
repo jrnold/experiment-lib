@@ -75,7 +75,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.LiWager.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Experimentation.DesignBased.ProductVariance`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.GraphSum`, `ExperimentLib.Core.Model.DirectIndirectBernoulli`, `ExperimentLib.Papers.ParkWager.Degrees`, `ExperimentLib.Papers.ParkWager.Theorem1`, `ExperimentLib.Papers.ParkWager.Witness`, `ExperimentLib.Statistics.DesignBased.CenteredCoins`, `ExperimentLib.Statistics.DesignBased.FlipBounds`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Experimentation.DesignBased.ProductVariance`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.GraphSum`, `ExperimentLib.Core.Model.DirectIndirectBernoulli`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Examples`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.HTCLT`, `ExperimentLib.Statistics.DesignBased.CenteredCoins`, `ExperimentLib.Statistics.DesignBased.FlipBounds`, `ExperimentLib.Statistics.DesignBased.Variance`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_li_wager.py`.
 <!-- END GENERATED -->
 ## Formalization Notes

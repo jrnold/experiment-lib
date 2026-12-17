@@ -16,6 +16,8 @@ Elementary bounds for a `FiniteDesign` that Causalean lacks, stated once.
   `Var_linear_le`, `Var_add_le` and `Var_sub_le` (`≤ 2 Var X + 2 Var Y`).
 * `Var_le_E_sq`, `Var_le_E_sq_sub`: `Var X ≤ E (X − c)²`, from Causalean's `var_le_mse`.
 * `abs_E_le_E`: `|X| ≤ Y ⇒ |E X| ≤ E Y`.
+* `Pr_le_E_sq`: Markov's inequality on the second moment, `P(|X| ≥ ε) ≤ E[X²]/ε²` (moved from
+  ParkWager, also used by LiWager).
 * `E_congr_supp`: expectations agree when the integrands agree on the support (Causalean has
   it only on `Fin n → Bool`).
 * `Var_pos_of_ne`: a statistic that differs at two assignments of positive probability has
@@ -54,6 +56,23 @@ theorem E_congr_supp {X Y : Ω → ℝ} (h : ∀ ω, D.p ω ≠ 0 → X ω = Y �
   by_cases hω : D.p ω = 0
   · simp [hω]
   · rw [h ω hω]
+
+/-- **Markov's inequality on the second moment.** For [a threshold `ε > 0`](hyp:hε),
+[`P(|X| ≥ ε) ≤ E[X²]/ε²`](goal). -/
+theorem Pr_le_E_sq (X : Ω → ℝ) {ε : ℝ} (hε : 0 < ε) :
+    D.Pr (fun z => ε ≤ |X z|) ≤ D.E (fun z => X z ^ 2) / ε ^ 2 := by
+  rw [le_div_iff₀ (by positivity)]
+  unfold FiniteDesign.Pr
+  rw [← D.E_mul_const]
+  refine FiniteDesign.E_mono D fun z => ?_
+  unfold FiniteDesign.ind
+  split_ifs with h
+  · have : ε ^ 2 ≤ X z ^ 2 := by
+      rw [← sq_abs (X z)]
+      exact pow_le_pow_left₀ hε.le h 2
+    linarith
+  · simp only [zero_mul]
+    positivity
 
 /-- [`|E X| ≤ E Y`](goal) when [`|X| ≤ Y` pointwise](hyp:h); from Causalean's
 `abs_E_le_E_abs` and `E_mono`. -/

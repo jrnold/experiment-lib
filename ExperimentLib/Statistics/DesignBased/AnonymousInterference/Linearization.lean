@@ -1,27 +1,48 @@
-/-
-Park & Wager (arXiv:2603.25032v2), Lemma `move` (Lemma 7 in the paper's numbering) for HT, on a
-fixed graph, with an explicit second-moment bound in place of `o_p(1/√n)`.
-
-The paper cites Li & Wager's Lemma 2 for the remainder `O_p(R(A))`. Here it is proved directly:
-
-* `htPW_decomp`: the exact identity `τ̂_HT = c₀ + (1/n) ∑ᵢ ψᵢ (Wᵢ − π) + T₂ + T₃`, where
-  `ψᵢ = fᵢ(1, π)/π + fᵢ(0, π)/(1 − π) + ∑_{j ∼ i} (fⱼ'(1, π) − fⱼ'(0, π))/dⱼ` is the paper's
-  `ψᵢ(Gₙ, vₙ)` (`psi`), `T₂ = (1/n) ∑ᵢ (Wᵢ − π) aᵢ (Rᵢ − π)` (`crossTerm`) and `T₃` collects the
-  second-order Taylor remainders (`taylorTerm`). It needs every unit to have a neighbor.
-* `E_remHT_sq_le`: with minimum degree at least `δ > 0`, coefficients `|aᵢ| ≤ A` and Taylor
-  remainders obeying the flip bound with constant `K` (which `ClassF` supplies,
-  `taylorFlip_of_classF`),
-  `E[(τ̂_HT − τ̄ − (1/n) ∑ ψᵢ (Wᵢ − π))²]
-    ≤ (4/n²) ∑ₖ ((A² + 4W²K²)/δ + A² degₖ/δ² + 10 W²K² degₖ²/δ³)` with `W = 1/π + 1/(1 − π)`.
-  The proof is Efron–Stein: flipping `Wₖ` moves only unit `k`'s term and its neighbors' terms.
--/
 module
 
-public import ExperimentLib.Papers.ParkWager.Consistency
-public import ExperimentLib.Papers.ParkWager.LinearStat
-public import ExperimentLib.Papers.ParkWager.Regularity
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.LinearStat
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.Regularity
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.Degrees
 public import ExperimentLib.Statistics.DesignBased.FlipBounds
 public import ExperimentLib.Core.GraphSum
+
+/-!
+# Linearization of the Horvitz–Thompson estimator under anonymous interference
+
+On a fixed graph with Bernoulli(`π`) assignment, the Horvitz–Thompson estimator of the average
+direct effect is a linear statistic of the centered assignment plus a remainder whose second
+moment is bounded explicitly. This is Park and Wager's Lemma `move` (Lemma 7) for HT
+([parkwager2026]), which cites Li and Wager's Lemma 2 ([liwager2022]); here it is proved directly.
+
+## Main definitions
+
+* `psi`: the coefficient `ψᵢ = fᵢ(1, π)/π + fᵢ(0, π)/(1 − π) + ∑_{j ∼ i} (fⱼ'(1, π) − fⱼ'(0, π))/dⱼ`
+  (`rPart` plus `qPart`).
+* `linHT`: the linear term `(1/n) ∑ᵢ ψᵢ (Wᵢ − π)`.
+* `remHT`: the remainder `τ̂_HT − τ̄ − linHT`.
+* `TaylorFlip`: the flip bound on second-order Taylor remainders that `ClassF` supplies.
+
+## Main results
+
+* `htPW_decomp`: the exact identity `τ̂_HT = c₀ + (1/n) ∑ᵢ ψᵢ (Wᵢ − π) + T₂ + T₃`, where
+  `T₂ = (1/n) ∑ᵢ (Wᵢ − π) aᵢ (Rᵢ − π)` (`crossTerm`) and `T₃` collects the second-order Taylor
+  remainders (`taylorTerm`). It needs every unit to have a neighbor.
+* `taylorFlip_of_classF`: outcome functions in `ℱ` satisfy the flip bound.
+* `E_remHT_sq_le`: with minimum degree at least `δ > 0`, coefficients `|aᵢ| ≤ A` and Taylor
+  remainders obeying the flip bound with constant `K`,
+  `E[remHT²] ≤ (4/n²) ∑ₖ ((A² + 4W²K²)/δ + A² degₖ/δ² + 10 W²K² degₖ²/δ³)` with
+  `W = 1/π + 1/(1 − π)`. The proof is Efron–Stein: flipping `Wₖ` moves only unit `k`'s term and
+  its neighbors' terms.
+
+## Implementation notes
+
+Moved from `Papers/ParkWager/Linearization.lean` (JRN-755).
+
+## References
+
+* [liwager2022]
+* [parkwager2026]
+-/
 
 @[expose] public section
 
@@ -29,9 +50,7 @@ open scoped BigOperators
 open Finset
 open Causalean.Experimentation.DesignBased
 
-namespace ExperimentLib
-
-namespace ParkWager
+namespace ExperimentLib.Statistics.DesignBased.AnonymousInterference
 
 variable {U : Type*} [Fintype U] [DecidableEq U]
 
@@ -297,7 +316,8 @@ theorem flip_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : Graph U) (f : U 
     have e : ∑ i ∈ G.N k, (Ψc i (z i) (share G z i) - Ψc i (z i) (share G z' i))
         = (treatInd k z - (if b then 1 else 0)) * ∑ j, nbrCoef G d π k j * (treatInd j z - π) := by
       have e1 : ∀ i ∈ G.N k, Ψc i (z i) (share G z i) - Ψc i (z i) (share G z' i)
-          = (treatInd k z - (if b then 1 else 0)) * (aCoef d π i / G.degC i * (treatInd i z - π)) := by
+          = (treatInd k z - (if b then 1 else 0))
+            * (aCoef d π i / G.degC i * (treatInd i z - π)) := by
         intro i hi
         have hs := share_sub_update G z ((G.symm k i).mp hi) b
         have hd := (G.degC_pos i).ne'
@@ -376,7 +396,8 @@ theorem flip_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : Graph U) (f : U 
   -- Assemble.
   have hsplit : (crossTerm G d π z + taylorTerm G f d π z)
       - (crossTerm G d π z' + taylorTerm G f d π z')
-      = (crossTerm G d π z - crossTerm G d π z') + (taylorTerm G f d π z - taylorTerm G f d π z') := by
+      = (crossTerm G d π z - crossTerm G d π z')
+        + (taylorTerm G f d π z - taylorTerm G f d π z') := by
     ring
   rw [hsplit, hc, ht, ← mul_add, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / _)]
   unfold flipBound
@@ -449,7 +470,8 @@ theorem E_flipBound_sq_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : Graph 
     intro z
     have e : flipBound G d π W K k z = 1 / n * (x1 z + x2 z + x3 z + x4 z) := rfl
     rw [e, mul_pow, div_pow, one_pow]
-    have h4 : (x1 z + x2 z + x3 z + x4 z) ^ 2 ≤ 4 * (x1 z ^ 2 + x2 z ^ 2 + x3 z ^ 2 + x4 z ^ 2) := by
+    have h4 : (x1 z + x2 z + x3 z + x4 z) ^ 2
+        ≤ 4 * (x1 z ^ 2 + x2 z ^ 2 + x3 z ^ 2 + x4 z ^ 2) := by
       nlinarith [sq_nonneg (x1 z - x2 z), sq_nonneg (x1 z - x3 z), sq_nonneg (x1 z - x4 z),
         sq_nonneg (x2 z - x3 z), sq_nonneg (x2 z - x4 z), sq_nonneg (x3 z - x4 z)]
     calc 1 / n ^ 2 * (x1 z + x2 z + x3 z + x4 z) ^ 2
@@ -621,7 +643,8 @@ theorem E_remHT_sq_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : Graph U) (
     rw [← hW] at this
     convert this using 2
     ring
-  have hE2 : D.E (fun z => remHT π hπ0.le hπ1.le G f d z ^ 2) = D.Var (remHT π hπ0.le hπ1.le G f d) := by
+  have hE2 : D.E (fun z => remHT π hπ0.le hπ1.le G f d z ^ 2)
+      = D.Var (remHT π hπ0.le hπ1.le G f d) := by
     rw [D.Var_eq, hmean]
     ring
   rw [hE2]
@@ -631,6 +654,4 @@ theorem E_remHT_sq_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : Graph U) (
   refine (E_flipBound_sq_le π hπ0 hπ1 G d W K A δ hδ hdeg hA k).trans (le_of_eq ?_)
   ring
 
-end ParkWager
-
-end ExperimentLib
+end ExperimentLib.Statistics.DesignBased.AnonymousInterference

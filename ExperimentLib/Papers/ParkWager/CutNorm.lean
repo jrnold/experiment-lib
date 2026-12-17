@@ -16,6 +16,7 @@ public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 open scoped BigOperators Topology
 open Finset Filter
 open Causalean.Experimentation.DesignBased
+open ExperimentLib.Statistics.DesignBased.AnonymousInterference
 
 namespace ExperimentLib
 

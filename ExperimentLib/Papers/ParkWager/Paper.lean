@@ -22,6 +22,7 @@ public import ExperimentLib.Papers.ParkWager.Witness
 public import ExperimentLib.Papers.ParkWager.Remarks
 public import ExperimentLib.Papers.ParkWager.Consistency
 public import ExperimentLib.Papers.ParkWager.LimitVariance
+public import ExperimentLib.Papers.ParkWager.LinearStat
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -31,6 +32,7 @@ namespace ParkWager
 namespace Paper
 
 open ExperimentLib.ResultsIndex
+open ExperimentLib.Statistics.DesignBased.AnonymousInterference
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
@@ -145,10 +147,10 @@ alias lemma_10_a := interpret_a
 alias witness_lemma_10_a := Witness.interpret_a_const_two
 /-- Lemma 10 (c) ⇒ (d). -/
 @[paper_result "Lemma 10" (verdict := asStated)]
-alias lemma_10_d := interpret_d
+alias lemma_10_d := sum_sq_le_of_sum_pow_four_le
 /-- Lemma 10 (c) ⇒ (e). -/
 @[paper_result "Lemma 10" (verdict := asStated)]
-alias lemma_10_e := interpret_e
+alias lemma_10_e := sum_le_of_sum_pow_four_le
 /-- Eq. (`useful`): `∑ᵢⱼ γᵢⱼ = ∑ₖ degₖ²`. -/
 @[paper_result "Eq. (useful)" (verdict := asStated)]
 alias eq_useful := sum_gamma_eq
