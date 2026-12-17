@@ -1,5 +1,10 @@
 # Handoff: M13 (Leung 2022), Theorem SA and the Theorem 3/4 vacuity fix
 
+> **Status 2026-12-17: historical.** The review, commit, and Theorem SA(a) under α-mixing are done
+> (JRN-628; `ExperimentLib/Papers/Leung2022/`, `leung-proof-check.md` finding 7). Still open:
+> Theorem SA(b) under mixing (proved under finite-range dependence only) and near-epoch
+> dependence, both tagged `paper_not_formalized`. The step 9 review is JRN-746.
+
 **Date:** 2026-10-01. Nothing is committed. Details are in `leung-proof-check.md`
 (findings 5 and 6).
 
