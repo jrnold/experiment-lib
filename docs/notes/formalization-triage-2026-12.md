@@ -277,3 +277,17 @@ version on 2026-12-16, so nothing new was queued for it.
     statement about a 3×3 correlation matrix, so it should formalize fully.
   - **Source.** `~/data/experiment-lib/papers/2311.17858/src/code-5pp.tex`.
   - **License.** CC BY 4.0, so it is eligible for formal-papers.
+
+- **Najmi & Keselman, "Optimal variance reduction in randomized experiments"** (arXiv
+  2608.23615v1, August 2026; Zotero 28MZCUG2). Linear JRN-752.
+  - **What it is.** Covariate adjustment with arbitrary ML models, in the style of double ML.
+    Lemma 1 is the optimal adjustment `f* = (1 − η)E[Y₁ | X] + ηE[Y₀ | X]`, minimizing
+    `Var(Y₁ − f)/w₁ + Var(Y₀ − f)/w₀`. Theorems 2 and 4, Lemma 3, and Corollary 1 are calculus
+    rules for the paper's delta-method variance `VarDM`. Theorem 5 gives the adjusted estimator
+    for a differentiable metric `f(μ₁, μ₀)`, and Theorem 6 shows its optimum is invariant
+    under a reparameterization `t`.
+  - **Reuse.** Lemma 1 is an exact L² projection (`condExp`, PaperLib's control-variate
+    modules). Theorems 2–6 hinge on how `VarDM` is defined in Section 4.1. Settle that first,
+    including whether the condition `h′(θ) ≠ 0` is needed.
+  - **Source.** `~/data/experiment-lib/papers/2608.23615/src/main.tex`.
+  - **License.** arXiv non-exclusive licence, so it is not eligible for formal-papers.
