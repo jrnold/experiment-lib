@@ -26,6 +26,7 @@ module
 
 public import ExperimentLib.Papers.DengLi.DengLiDyadic
 public import ExperimentLib.Papers.DengLi.Witness
+public import ExperimentLib.Papers.DengLi.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -162,6 +163,9 @@ alias remark_3_3_counterexample := Dyadic.cluster_enrollment_counterexample
 /-- The received, sent and summed contrasts on a three-user outcome (means `13/2`, `9/2`, `11`). -/
 @[paper_witness "Proposition 3.1"]
 alias witness_prop_3_1 := Witness.Dyadic.contrasts_witness
+/-- Proposition 3.1 applied to the three-unit outcome `Y3` under Bernoulli(1/2) assignment. -/
+@[paper_witness "Proposition 3.1"]
+alias witness_prop_3_1_applied := WitnessApplied.E_recvHT_bdc_model
 /-- Theorem 3.2 with 20% of users enrolled and half of them treated: bias `−24/5`. -/
 @[paper_witness "Theorem 3.2"]
 alias witness_thm_3_2 := Witness.Dyadic.dl_theorem2_witness
