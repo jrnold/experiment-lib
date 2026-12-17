@@ -19,6 +19,7 @@ arithmetic. Checks:
 from __future__ import annotations
 
 import itertools
+import math
 import random
 from fractions import Fraction as F
 
@@ -357,17 +358,33 @@ def test_retention(K):
             assert F(kept, len(splits)) == (1 - F(1, K)) ** (deg(i) + 1)
 
 
-def test_choice_of_K_counterexample_and_repair():
-    # one unit, no edges, C = 1/2: K = max(2, ceil(1.5)) = 2, excluded fraction 1/2 > 1/3
-    C = F(1, 2)
-    frac = 1 - (1 - F(1, 2)) ** 1
-    assert frac == F(1, 2) > C / (C + 1)
-    # C >= 1: the bound holds on NET for K >= (C+1)(1+d), d = max in-degree / C
-    n = len(NET)
-    C = F(1)
-    d = F(max(len(NET[i]) for i in range(n)))
-    import math
+def excluded_fraction_enum(N, K, k=0):
+    """Expected excluded fraction for the direct effect, by enumerating all unit-level splits."""
+    n = len(N)
+    splits = list(itertools.product(range(K), repeat=n))
+    tot = sum(F(len(excl("dir", N, {j for j in range(n) if s[j] == k})), n) for s in splits)
+    return tot / len(splits)
 
-    K = max(2, math.ceil((C + 1) * (1 + d)))
-    exp_frac = sum(1 - (1 - F(1, K)) ** (len(NET[i]) + 1) for i in range(n)) / n
-    assert exp_frac <= C / (C + 1)
+
+def test_choice_of_K_counterexample_and_repair():
+    # edgeless graphs, C = 1/2: n rho_n = 0, K = max(2, ceil(1.5)) = 2, fraction 1/2 > 1/3
+    C = F(1, 2)
+    assert max(2, math.ceil((C + 1) * 1)) == 2
+    for n in (1, 2, 3):
+        N = make_network(n, [])
+        assert excluded_fraction_enum(N, 2) == F(1, 2) > C / (C + 1)
+    # with an edge, n rho_n is the average in-degree, so (iv) forces C >= 1
+    n = len(NET)
+    avg = F(sum(len(NET[i]) for i in range(n)), n)
+    mx = max(len(NET[i]) for i in range(n))
+    C_min = mx / avg
+    assert avg > 0 and C_min >= 1
+    # and the bound holds with the paper's K for the smallest admissible C
+    for C in (C_min, C_min + 1):
+        K = max(2, math.ceil((C + 1) * (1 + avg)))
+        exact = sum(1 - (1 - F(1, K)) ** (len(NET[i]) + 1) for i in range(n)) / n
+        assert exact <= C / (C + 1)
+    assert (
+        excluded_fraction_enum(NET, 3)
+        == sum(1 - (1 - F(1, 3)) ** (len(NET[i]) + 1) for i in range(n)) / n
+    )

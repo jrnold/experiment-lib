@@ -35,6 +35,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/yu-zhao-liu-proof-check.md"
   folders := ["ExperimentLib/Papers/YuZhaoLiu"]
   source := .latex
+  review := .rederivation
 
 /-! ### Section 2 -/
 
@@ -127,14 +128,23 @@ alias sec_3_2_cluster_assumption_2 := cluster_assumption2
   (verdict := asStated)]
 alias sec_3_2_cluster_unbiased := cluster_unbiased
 
-/-- Section 3.2: `K = max{2, ⌈(C+1)(1+nρ_n)⌉}` does not keep the expected excluded fraction
-below `C/(C+1)` when `C < 1`: one unit, no edges, `C = 1/2` gives `1/2 > 1/3`. -/
-@[paper_result "Section 3.2 (choice of K)" (verdict := corrected) (severity := minor)]
+/-- Section 3.2: for an edgeless graph (`nρ_n = 0`) and `C < 1`,
+`K = max{2, ⌈(C+1)(1+nρ_n)⌉}` does not keep the expected excluded fraction below `C/(C+1)`:
+`C = 1/2` gives `K = 2` and `1/2 > 1/3`, for every number of units. -/
+@[paper_result "Section 3.2 (choice of K)" (verdict := corrected) (severity := remark)]
 alias sec_3_2_choice_of_K_counterexample := excluded_fraction_counterexample
 /-- Section 3.2, repaired: with `C ≥ 1`, `K ≥ (C+1)(1+nρ_n)` keeps the expected excluded fraction
 at most `C/(C+1)`. -/
-@[paper_result "Section 3.2 (choice of K)" (verdict := corrected) (severity := minor)]
+@[paper_result "Section 3.2 (choice of K)" (verdict := corrected) (severity := remark)]
 alias sec_3_2_choice_of_K := excluded_fraction_le
+/-- Section 3.2: Assumption 3(iv) forces `C ≥ 1` once the graph has an edge, since `nρ_n` is the
+average in-degree and the maximum is at least the average. -/
+@[paper_result "Section 3.2 (choice of K)" (verdict := corrected) (severity := remark)]
+alias sec_3_2_choice_of_K_C_ge_one := one_le_of_inDeg_le_avg
+/-- Section 3.2, in the paper's setting: for every graph with an edge, the printed claim holds
+with no condition on `C`. -/
+@[paper_result "Section 3.2 (choice of K)" (verdict := corrected) (severity := remark)]
+alias sec_3_2_choice_of_K_of_edge := excluded_fraction_le_of_edge
 
 /-- Assumption 3 (network sparsity as `n → ∞`) is used only by the asymptotic Theorems 2, 3, 5
 and 6 and Corollary 1, which are not formalized. Part (iv) enters the Section 3.2 choice of `K`
@@ -153,16 +163,21 @@ paper_not_formalized "Assumption 5"
 used only by the asymptotic results, which are not formalized. -/
 paper_not_formalized "Assumption 6"
 
-/-- Theorem 2 (asymptotic normality of `τ̂_dir^adj` and `τ̂_ind^adj`): the proof and the baseline
-CLT of Lu et al. (2026) it extends (summarized in Section S2) are in the unavailable
-Supplementary Material. -/
+/-- Theorem 2 (asymptotic normality of `τ̂_dir^adj` and `τ̂_ind^adj`): not attempted. Its
+statement is in the main text, but the paper's proof and the baseline CLT of Lu et al. (2026) it
+extends are in the unavailable Supplementary Material, so there is no printed proof to follow.
+The route needs a growing-degree dependency-graph CLT for Bernoulli designs (present:
+`design_cdf_clt_of_depGraph_growing`, `bernDepGraph`), control of the cross-fitted remainder
+under Assumption 4 (absent), and the variance lower bound of Assumption 6 (a hypothesis). -/
 paper_not_formalized "Theorem 2"
 
-/-- Theorem 3 (variance estimators): the proof and the formulas for `Δ_AS,*` and `Δ_dense,dir`
-(Lemma S2) are in the unavailable Supplementary Material. -/
+/-- Theorem 3 (variance estimators): the bias terms `Δ_AS,*` and `Δ_dense,dir` it states are
+defined only in the unavailable Supplementary Material (Lemma S2), so the statement cannot be
+written down faithfully. -/
 paper_not_formalized "Theorem 3"
 
-/-- Corollary 1 (Wald coverage) follows from Theorems 2 and 3, which are not formalized. -/
+/-- Corollary 1 (Wald coverage): not attempted. It follows from Theorems 2 and 3, which are not
+formalized, and its part (ii) uses `Δ_dense,dir`, defined only in the supplement (Lemma S2). -/
 paper_not_formalized "Corollary 1"
 
 /-! ### Section 4 -/
@@ -193,8 +208,13 @@ paper_not_formalized "Assumption 7"
 not formalized; its nonsingularity parts are the hypotheses of Theorem 4. -/
 paper_not_formalized "Assumption 8"
 
-/-- Theorem 5 (stability of variance-optimal linear adjustment as `n → ∞`): the proof is in the
-unavailable Supplementary Material. -/
+/-- Theorem 5 (stability of variance-optimal linear adjustment as `n → ∞`): not attempted. Its
+statement is in the main text but its proof is in the unavailable Supplementary Material. The
+route needs Theorem 2 (not formalized), consistency of the fold-wise `β̂^V` uniformly over folds
+under Assumptions 7 and 8 (partial: PaperLib's McDiarmid inequality,
+`Probability/Concentration/BoundedDifferences.lean`, is for independent coordinates, and nothing
+upstream treats the fold-wise coefficients), and a design-based Slutsky step (present: Causalean
+`Experimentation/DesignBased/Slutsky.lean`). -/
 paper_not_formalized "Theorem 5"
 
 /-- Section 4.2: the CI-length-optimal direct-effect coefficient is the unique minimizer of the
@@ -205,8 +225,9 @@ alias sec_4_2_dir := ci_optimal_dir
 @[paper_result "Section 4.2 (CI-length-optimal coefficients)" (verdict := asStated)]
 alias sec_4_2_ind := ci_optimal_ind
 
-/-- Theorem 6 (stability of CI-length-optimal linear adjustment): the proof is in the unavailable
-Supplementary Material. -/
+/-- Theorem 6 (stability of CI-length-optimal linear adjustment): not attempted, for the reasons
+of Theorem 5; it also needs the `O(ρ_n)` approximations of Section 4.2, which rest on Lu et al.
+(2026). -/
 paper_not_formalized "Theorem 6"
 
 /-! ### Section 5 -/

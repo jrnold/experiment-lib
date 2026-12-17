@@ -264,21 +264,58 @@ theorem excluded_fraction_le [NeZero K] (C d : ℝ) (hC : 1 ≤ C) (hd : 0 ≤ d
         ≤ ∑ _j : U, C / (C + 1) := sum_le_sum fun j _ => hterm j
       _ = Fintype.card U * (C / (C + 1)) := by rw [sum_const, card_univ, nsmul_eq_mul]
 
-/-- **Section 3.2, the choice of `K`, counterexample.** With one unit, no edges (`nρ_n = 0`, so
-Assumption 3(iv) holds with `C = 1/2`) and `K = max{2, ⌈(C+1)(1+nρ_n)⌉} = 2`, [the expected
-excluded fraction is `1/2 > C/(C+1) = 1/3`](goal). The paper's bound needs `C ≥ 1`. -/
-theorem excluded_fraction_counterexample :
+/-- The [average in-degree](goal) `nρ_n = m/n = n⁻¹ ∑ⱼ |N_j|` of the network. -/
+noncomputable def avgInDeg : ℝ := (Fintype.card U : ℝ)⁻¹ * ∑ j, ((g.N j).card : ℝ)
+
+/-- **Assumption 3(iv) forces `C ≥ 1` once there is an edge.** If [some unit has an
+in-neighbor](hyp:hedge) and [every in-degree is at most `C nρ_n`](hyp:hdeg), with `nρ_n` the
+average in-degree, then [`C ≥ 1`](goal): the maximum in-degree is at least the average. -/
+theorem one_le_of_inDeg_le_avg (C : ℝ) (hedge : ∃ j, (g.N j).Nonempty)
+    (hdeg : ∀ j, ((g.N j).card : ℝ) ≤ C * avgInDeg g) : 1 ≤ C := by
+  obtain ⟨j0, hj0⟩ := hedge
+  have hn : (0 : ℝ) < Fintype.card U := by
+    have : Nonempty U := ⟨j0⟩
+    exact_mod_cast Fintype.card_pos
+  have hS : (0 : ℝ) < ∑ j, ((g.N j).card : ℝ) :=
+    lt_of_lt_of_le (by exact_mod_cast hj0.card_pos)
+      (single_le_sum (f := fun j => ((g.N j).card : ℝ)) (fun _ _ => by positivity) (mem_univ j0))
+  have hsum : ∑ j, ((g.N j).card : ℝ) ≤ ∑ _j : U, C * avgInDeg g := sum_le_sum fun j _ => hdeg j
+  rw [sum_const, card_univ, nsmul_eq_mul, avgInDeg, ← mul_assoc, mul_comm _ C, mul_assoc,
+    ← mul_assoc (Fintype.card U : ℝ), mul_inv_cancel₀ hn.ne', one_mul] at hsum
+  nlinarith
+
+/-- **Section 3.2, the choice of `K`, in the paper's setting.** Under [unit-level
+splitting](hyp:K), if [the network has an edge](hyp:hedge), [every in-degree is at most
+`C nρ_n`](hyp:hdeg) with `nρ_n` the average in-degree (Assumption 3(iv)), and
+[`K ≥ (C+1)(1+nρ_n)`](hyp:hK), then [the expected fraction of units excluded from each
+direct-effect training set is at most `C/(C+1)`](goal). No condition on `C` is needed:
+`one_le_of_inDeg_le_avg` supplies `C ≥ 1`. -/
+theorem excluded_fraction_le_of_edge [NeZero K] (C : ℝ) (hedge : ∃ j, (g.N j).Nonempty)
+    (hdeg : ∀ j, ((g.N j).card : ℝ) ≤ C * avgInDeg g)
+    (hK : (C + 1) * (1 + avgInDeg g) ≤ K) (k : Fin K) :
+    (unitSplit U K).E (fun s => ((exclSet g .dir s k).card : ℝ) / Fintype.card U)
+      ≤ C / (C + 1) :=
+  excluded_fraction_le g C (avgInDeg g) (one_le_of_inDeg_le_avg g C hedge hdeg)
+    (by unfold avgInDeg; positivity) hdeg hK k
+
+/-- **Section 3.2, the choice of `K`, counterexample.** For every number of units `n + 1`, the
+edgeless graph (`nρ_n = 0`, so Assumption 3(iv) holds with `C = 1/2`) and
+`K = max{2, ⌈(C+1)(1+nρ_n)⌉} = 2` give [an expected excluded fraction `1/2 > C/(C+1) = 1/3`](goal).
+The printed bound fails only for edgeless graphs with `C < 1`. -/
+theorem excluded_fraction_counterexample (n : ℕ) :
     (2 : ℤ) = max 2 ⌈((1 / 2 : ℝ) + 1) * (1 + 0)⌉
-      ∧ (∀ j : Fin 1, (((InNbhd.empty : InNbhd (Fin 1)).N j).card : ℝ) ≤ (1 / 2) * 0)
-      ∧ (unitSplit (Fin 1) 2).E
-          (fun s => ((exclSet (InNbhd.empty : InNbhd (Fin 1)) .dir s 0).card : ℝ)
-            / Fintype.card (Fin 1)) = 1 / 2
+      ∧ avgInDeg (InNbhd.empty : InNbhd (Fin (n + 1))) = 0
+      ∧ (∀ j : Fin (n + 1), (((InNbhd.empty : InNbhd (Fin (n + 1))).N j).card : ℝ) ≤ (1 / 2) * 0)
+      ∧ (unitSplit (Fin (n + 1)) 2).E
+          (fun s => ((exclSet (InNbhd.empty : InNbhd (Fin (n + 1))) .dir s 0).card : ℝ)
+            / Fintype.card (Fin (n + 1))) = 1 / 2
       ∧ (1 / 2 : ℝ) / (1 / 2 + 1) < 1 / 2 := by
-  refine ⟨?_, fun j => by simp [InNbhd.empty], ?_, by norm_num⟩
+  refine ⟨?_, by simp [avgInDeg, InNbhd.empty], fun j => by simp [InNbhd.empty], ?_, by norm_num⟩
   · have : ⌈((1 / 2 : ℝ) + 1) * (1 + 0)⌉ = 2 := by
       rw [Int.ceil_eq_iff]; norm_num
     rw [this]; rfl
   · rw [E_excluded_fraction_dir]
     simp [InNbhd.empty]
+    field_simp
 
 end ExperimentLib.YuZhaoLiu
