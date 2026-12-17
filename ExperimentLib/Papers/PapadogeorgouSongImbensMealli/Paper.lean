@@ -31,6 +31,7 @@ module
 
 public import ExperimentLib.Papers.PapadogeorgouSongImbensMealli.Witness
 public import ExperimentLib.Papers.PapadogeorgouSongImbensMealli.PlusK
+public import ExperimentLib.Papers.PapadogeorgouSongImbensMealli.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -227,6 +228,22 @@ alias witness_thm3 := Witness.stoch_unbiased_and_conservative
 /-- The contrast of Bernoulli(1/3) and Bernoulli(2/3): Theorem 3(a) and Proposition 3 apply. -/
 @[paper_witness "Theorem 3(a)" "Proposition 3"]
 alias witness_prop3 := Witness.contrast_unbiased_and_conservative
+/-- The hypotheses of `var_hatYa_eq` are satisfiable. -/
+@[paper_witness "Theorem 1(b)"]
+alias witness_var_hatYa_eq_applied := WitnessApplied.var_hatYa_eq_model
+/-- The hypotheses of `pi2_cst_false_true_eq_zero_of_mem` are satisfiable. -/
+@[paper_witness "Remark 1"]
+alias witness_pi2_cst_false_true_eq_zero_of_mem_applied :=
+  WitnessApplied.pi2_cst_false_true_eq_zero_of_mem_model
+/-- The hypotheses of `hatYa_consistent` are satisfiable. -/
+@[paper_witness "Theorem 2"]
+alias witness_hatYa_consistent_applied := WitnessApplied.hatYa_consistent_model
+/-- The hypotheses of `var_hatY_eq` are satisfiable. -/
+@[paper_witness "Theorem 3(b)"]
+alias witness_var_hatY_eq_applied := WitnessApplied.var_hatY_eq_model
+/-- The hypotheses of `hatY_consistent` are satisfiable. -/
+@[paper_witness "Theorem 4"]
+alias witness_hatY_consistent_applied := WitnessApplied.hatY_consistent_model
 
 /-! ### Not formalized -/
 
