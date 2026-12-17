@@ -263,3 +263,17 @@ version on 2026-12-16, so nothing new was queued for it.
     appendix.
   - **License.** CC BY 4.0, so it is eligible for formal-papers.
   - **Before starting.** Triage against the latest arXiv version.
+
+- **Ting & Hung, "On the limits of regression adjustment"** (arXiv 2311.17858v1, 2023).
+  Linear JRN-751.
+  - **What it is.** A five-page note with one theorem. If `X` is the best covariate for
+    regression adjustment and `corr(X, Y_post) ≤ corr(X, Y_pre)`, then
+    `(1 − τ²)/(1 − ρ²) ≥ 1/(1 + ρ)`. So feature engineering can cut variance by at most a further
+    50% beyond basic CUPED.
+  - **Suspected gaps, not yet verified.** The step `τ² ≤ στ` needs `τ ≥ 0`, the Lagrange
+    condition needs `|σ| < 1`, and the bound needs `ρ < 1`. Reading "best covariate" as
+    maximizing the correlation over the span of `X` and `Y_pre` gives `ρ = στ` directly.
+  - **Reuse.** `Statistics/Regression/ControlVariate.lean`. The theorem is a finite
+    statement about a 3×3 correlation matrix, so it should formalize fully.
+  - **Source.** `~/data/experiment-lib/papers/2311.17858/src/code-5pp.tex`.
+  - **License.** CC BY 4.0, so it is eligible for formal-papers.
