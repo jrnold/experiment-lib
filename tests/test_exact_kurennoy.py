@@ -180,7 +180,7 @@ def correction(a1, a2, shift=F(0)):
 
 
 def vhat_bias(shift):
-    """``E[V-hat] - Var(EARL)`` under A3* and A4*; ``shift`` mis-calibrates one correction."""
+    """``E[V-hat] - Var(EARL)`` under A3* and A4*; a nonzero ``shift`` breaks one calibration."""
     b = {0: (F(1), F(2), F(3)), 1: (F(-1), F(1, 2), F(5)), 2: (F(2), F(0), F(-3, 2))}
     eps_vals = {0: (F(-1), F(1)), 1: (F(-2), F(2)), 2: (F(-1, 2), F(1, 2))}
     corr = {(a1, a2): correction(a1, a2, shift if (a1, a2) == (0, 1) else F(0))

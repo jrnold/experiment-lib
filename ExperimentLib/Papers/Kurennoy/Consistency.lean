@@ -380,10 +380,10 @@ theorem lemma_A_4 {Q : Type*} [Fintype Q] {η : Q → Ω → ℝ} (hη : ∀ π,
       (hVX.trans (div_nonpos_of_nonpos_of_nonneg hV0 (by positivity))) (variance_nonneg _ _)
     have hev : evariance X P = 0 := by
       rw [← hX.ofReal_variance_eq, hvar0, ENNReal.ofReal_zero]
-    have hae := (evariance_eq_zero_iff hX.aemeasurable).1 hev
+    have hconst := (evariance_eq_zero_iff hX.aemeasurable).1 hev
     have hnull : P {ω | t * √V / n ^ 2 < |X ω - ∫ ω, X ω ∂P|} = 0 := by
       rw [Real.sqrt_eq_zero'.2 hV0, mul_zero, zero_div]
-      refine measure_mono_null (fun ω hω => ?_) (ae_iff.1 hae)
+      refine measure_mono_null (fun ω hω => ?_) (ae_iff.1 hconst)
       simp only [Set.mem_ofPred_eq] at hω ⊢
       intro h
       rw [h, sub_self, abs_zero] at hω

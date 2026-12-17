@@ -41,6 +41,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/kurennoy-proof-check.md"
   folders := ["ExperimentLib/Papers/Kurennoy"]
   source := .latex
+  review := .rederivation
 
 /-! ### Assumptions -/
 
