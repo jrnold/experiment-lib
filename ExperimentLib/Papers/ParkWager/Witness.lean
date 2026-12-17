@@ -10,11 +10,15 @@ a control unit's outcome is `0`. These lie in `ℱ` with `C = 1`. With `ρₙ = 
 
 The limit matches the paper: `Kₙ` converges to `L ≡ 1`, and for this `f` the paper's `V^HT` is
 `π(1 − π) E[(R + Q)²]` with `R = 1`, `Q = 1`, which is `1`.
+
+Two smaller witnesses: the remark after Definition 3 (`edgeDensity_tendsto`) along the graphs of
+`gap_sequence`, and Lemma 10(a) (`interpret_a`) at `ρₙ = 2`, `α = 0`.
 -/
 module
 
 public import ExperimentLib.Papers.ParkWager.Theorem1
 public import ExperimentLib.Papers.ParkWager.Gaps
+public import ExperimentLib.Papers.ParkWager.Remarks
 
 @[expose] public section
 
@@ -98,6 +102,26 @@ theorem tendstoInDistribution_htPW_complete (hπ0 : (0 : ℝ) < 1 / 2) (hπ1 : (
     have : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
     field_simp
     norm_num
+
+/-- **Witness for the remark after Definition 3.** Along the graphs `Bₙ` of `gap_sequence`
+(`Kₙ₊₁` with every edge at unit `0` deleted), which converge to `L ≡ 1` in cut norm at `ρ = 1`,
+[the edge densities converge to `1`](goal). -/
+theorem edgeDensity_tendsto_gap :
+    Tendsto (fun n : ℕ => (1 : ℝ)⁻¹ * ((∑ i, ∑ j, adj (isolate (complete (Fin (n + 1))) 0) i j)
+        / (Fintype.card (Fin (n + 1)) : ℝ) ^ 2)
+      - (∑ _i : Fin (n + 1), ∑ _j : Fin (n + 1), (1 : ℝ)) / (Fintype.card (Fin (n + 1)) : ℝ) ^ 2)
+      atTop (𝓝 0) :=
+  edgeDensity_tendsto (ι := fun n => Fin (n + 1))
+    (fun n => isolate (complete (Fin (n + 1))) 0) (fun _ _ _ => 1) (fun _ => 1) gap_sequence.1
+
+/-- **Witness for Lemma 10(a).** With `ρₙ = 2` and `α = 0`, `log ρₙ / log n > 0` for `n ≥ 2`, so
+[eventually `n⁰ ≤ 2`](goal). -/
+theorem interpret_a_const_two :
+    ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ (0 : ℝ) ≤ (fun _ : ℕ => (2 : ℝ)) n :=
+  interpret_a (fun _ => 2) (fun _ => two_pos) 0 <| by
+    filter_upwards [eventually_ge_atTop 2] with n hn
+    have hn1 : (1 : ℝ) < n := by exact_mod_cast (by omega : 1 < n)
+    exact div_pos (Real.log_pos one_lt_two) (Real.log_pos hn1)
 
 end Witness
 
