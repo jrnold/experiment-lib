@@ -358,7 +358,7 @@ alias witness_lemma_5_random := E_tauRg_eq_random3
 non-adjacent sets) and `Var(∑ Xᵢ) = 1`, with `√8` in place of the paper's `√28`. With `D`
 counting pairwise dependence, as printed, the lemma is false (a parity family, by hand and in
 the Python test); in A.7 the stronger hypothesis holds. -/
-@[paper_result "Lemma 9" (verdict := conditional) (severity := minor)]
+@[paper_result "Lemma 9" (verdict := corrected) (severity := minor)]
 alias lemma_9 :=
   ExperimentLib.Probability.DependencyGraph.w1_stdNormal_of_dependencyGraph_fourthMoment
 

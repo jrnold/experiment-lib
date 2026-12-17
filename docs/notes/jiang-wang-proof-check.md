@@ -1127,14 +1127,16 @@ during the JRN-648 backfill from the findings above. Results not listed have sev
 | Lemma 2 | conditional | `minor` | "Only if" needs `γ ≠ 0`; the proof's `E[τ̂_b] = β̄` fails for `φ₁ ≠ φ₀`. |
 | Theorem 3 | asStated | `minor` | True for connected networks (Perron-Frobenius from TauCeti); the "without loss of generality" connectedness is not WLOG for one `ρ`. |
 | Equation (10) | corrected | `minor` | The printed coefficient is right only at `q = 1/2`; the general coefficient is proved. |
-| Lemma 9 | conditional | `minor` | False with `D` counting pairwise dependence (parity family, by hand); proved for a dependency graph, which A.7 has. |
+| Lemma 9 | corrected | `minor` | False with `D` counting pairwise dependence (parity family, by hand); proved for a dependency graph, which A.7 has. |
 | Lemma 4 | asStated | `nit` | A.2's third line has `x_{ii'}` for `x_{ij'}`. |
 
 Changed in the step-9 review (2026-12-16): Theorem 6 `conditional` to `corrected` (the paper's
 `d` is the out-degree, as for Theorem 1); Equation (10) `conditional` to `corrected` (the printed
 identity is false for `q ≠ 1/2`); Theorem 5 `conditional` to `partialProof` (condition (2) is
 proved only for the conditionally standardized statistic); Theorem 3 `conditional` to `asStated`
-(the positive eigenvector is now derived); Lemma 9 `notFormalized`/`nit` to `conditional`/`minor`;
+(the positive eigenvector is now derived); Lemma 9 `notFormalized`/`nit` to
+`corrected`/`minor` (false as printed, shown by hand as for Lemma 7; the dependency-graph
+version is proved);
 the remark before Lemma 6 `notFormalized` to `asStated`.
 
 ## Not formalized
@@ -1183,6 +1185,7 @@ Hypotheses the Lean carries that the paper does not state, by result.
 | Theorems 1, 4, 5, 6 (corrected) | `Δ` bounds interacting units in either direction | the paper's out-degree `d` fails on the directed star | omitted by the paper (finding) |
 | Theorem 1 for Algorithm 1 | `vᵢⱼ ≥ 0`, or the `(1 + n/W)²` factor for signed weights | `ρ ≥ 1` for the surrogate route | omitted by the paper (finding) |
 | Theorem 3 | the interaction network is connected | irreducibility of `M`, so the Perron vector is positive | stated elsewhere in the paper (§3.1); its "WLOG" is the finding |
+| Theorem 3 | the edge set is the support of `v`, and connectivity is of that support | `thm_3_connected` builds `M` from the nonzero weights | regularity; if the paper's `E` has zero-weight pairs and is connected while the support is not, the result still follows from `thm_3_real` with `ω` from `v = 1_E`, but no single theorem states it |
 | Theorem 3 (`thm_3_real`) | a positive eigenvector, any network | the clock rates must be positive | cited result (Perron-Frobenius) taken as a hypothesis, witness `E_tauM_partClusterR_path4`; discharged for connected networks by `thm_3_connected` |
 | Theorems 3–4, Lemma 8 (integer-rate versions) | integer clock rates | the token-ranking model of exponential clocks | Lean modelling choice; real rates covered for Theorem 3 only |
 | Theorem 4, Lemma 8 (corrected) | parts of at most `s` units spanned by their edges (`hspan`) | the covariance count | the paper's `\|V(E_i)\| = O(1)`; `hspan` is implied by `V(E_i)` |
@@ -1219,12 +1222,12 @@ Not searched: Chin (2019), the source of Lemma 5, which is not in Zotero or the 
 ## Statement grades
 
 Pasted from the step-9 back-translation reviewer (`~/data/experiment-lib/reviews/jiang-wang/grades.md`).
-The fixer (2026-12-16) changed two grades, `thm_3` (extra hypothesis to side result) and
-`thm_3_real` (cited hypothesis to side result), because `thm_3_connected` now proves Theorem 3 as
-stated; and wrote the entries for the aliases added in that round, each marked "Written by the
-fixer": `eq_6_cauchy_schwarz`, `thm_6_counterexample`, `thm_3_connected`, `thm_3_irreducible`,
-`thm_3_perron`, `thm_3_lambda_max`, `remark_lemma_6` and `lemma_9`. These have not been reviewed by a
-fresh back-translation reviewer.
+The review fixes regraded `thm_3` (extra hypothesis to side result) and `thm_3_real` (cited
+hypothesis to side result), because `thm_3_connected` now proves Theorem 3 as stated, and added
+eight aliases: `eq_6_cauchy_schwarz`, `thm_6_counterexample`, `thm_3_connected`,
+`thm_3_irreducible`, `thm_3_perron`, `thm_3_lambda_max`, `remark_lemma_6` and `lemma_9`. A second
+independent reviewer, reading the new Lean first, wrote those eight entries and agreed with both
+regrades (`~/data/experiment-lib/reviews/jiang-wang/grades-2.md`).
 
 ```yaml
 - alias: lemma_1
@@ -1299,9 +1302,11 @@ fresh back-translation reviewer.
   label: "Equation (6)"
   grade: matched
   back_translation: |
-    For any finite design, any two statistics X, Y and real a, b: Var(aX + bY) ≤ (|a| sd X + |b| sd Y)².
-    With a = ρ, b = 1 − ρ, X = τ̂_c, Y = τ̂_b this is the first inequality of eq. (6). (Written by the
-    fixer, not the grades reviewer.)
+    For any finite design, any reals a, b and any two statistics X, Y,
+    Var(aX + bY) <= (|a| sqrt(Var X) + |b| sqrt(Var Y))^2. With a = rho, b = 1 - rho, X = tau_c,
+    Y = tau_b this is the first inequality of Eq. (6), which the paper derives from
+    |Cov| <= sqrt(Var Var). The Lean statement is the general two-statistic form, with no
+    restriction on the statistics.
 - alias: lemma_4
   label: "Lemma 4"
   grade: matched
@@ -1325,9 +1330,16 @@ fresh back-translation reviewer.
   label: "Theorem 6"
   grade: counterexample
   back_translation: |
-    Directed star on n ≥ 5 units (every unit has exactly one out-neighbour, so d = max|N_i| = 1, and W = n):
-    for every clustering whose clusters have at most two units, 2·1·W_in < W. So no matching (pair
-    clustering) carries W/(2d), refuting Theorem 6 read with the paper's d. (Written by the fixer.)
+    Let n ≥ 5 and let W be the directed star: v_i0 = 1 for every i != 0 and v_01 = 1, all other
+    weights 0 (every row has exactly one nonzero entry, so d = max_i |N_i| = 1, the paper's own
+    definition at line 398; total weight W = n). For every clustering of the n units into clusters
+    of size at most 2 (every clustering induced by a matching is one), the within-cluster weight
+    W_in satisfies 2 * 1 * W_in is less than W. So no matching has weight ≥ W/(2d) = n/2. The Lean statement
+    is for all clusterings with cluster size ≤ 2, which contains the matching case, and W_in counts
+    both directions of a matched pair, which is the most generous reading of matching weight, so
+    the counterexample survives any reading of "weight of a matching". It refutes Theorem 6 only
+    with d the out-degree; with d the maximum in-plus-out neighbour count the repaired statement
+    (alias thm_6) holds.
 - alias: thm_6
   label: "Theorem 6"
   grade: repair
@@ -1446,13 +1458,17 @@ fresh back-translation reviewer.
     total Var τ̂_m ≥ δ W²/(n³ q p(1−p)). The same corrected bound for the weight-invariant design, integer rates only.
 - alias: remark_lemma_6
   label: "Remark before Lemma 6"
-  grade: matched
+  grade: regularity
   back_translation: |
-    Fix a finite design DL over clusterings, real ρ, γ ≠ 0 and a loopless edge relation E. Suppose for every
-    weight matrix v with support in E, absolute row sums at most 1 and Σ v_ij ≥ 0, and every α, β, the mixed
-    estimator with ρ (φ₁ = φ₀ = γ) is unbiased. Then for every edge (a, b) in E: ρ ≥ 1 and
-    P(c(a) = c(b)) = 1/ρ. The paper's "the only way [to be weight-invariant] is ρ ≥ 1 with P = 1/ρ on every
-    edge", with a fixed γ ≠ 0 (weaker hypothesis than unbiasedness for every γ). (Written by the fixer.)
+    Fix a finite design over clusterings of U, a real rho, gamma != 0, and an irreflexive edge
+    relation E. Suppose that for every weight matrix v supported on E with every absolute row sum
+    ≤ 1 and total weight ≥ 0, and every alpha, beta, the mixed estimator with parameter rho has
+    expectation (over clustering and assignment) equal to the TTE of Y_i(z) = alpha_i + beta_i z_i +
+    gamma sum_j v_ij z_j. Then for every (a,b) in E: rho ≥ 1 and P(c(b) = c(a)) = 1/rho. This is
+    the paper's "the only way to achieve this is if there exists rho ≥ 1 such that P(c(i) = c(j))
+    = 1/rho for all (i,j) in E". Regularity: gamma != 0 is needed (gamma = 0 is trivially unbiased
+    for every rho) and is implicit in the paper's fixed gamma; the design has finite support
+    (the paper's k clusterings). The converse direction is Lemma 6 (alias lemma_6).
 - alias: eq_9
   label: "Equation (9)"
   grade: matched
@@ -1469,35 +1485,55 @@ fresh back-translation reviewer.
     only ρ ≠ 0 and only on pairs of nonzero weight.
 - alias: thm_3_connected
   label: "Theorem 3"
-  grade: matched
+  grade: regularity
   back_translation: |
-    v_ii = 0; the undirected interaction network (i – j when v_ij ≠ 0 or v_ji ≠ 0) is connected; parts V_g
-    nonempty, every pair with v_ij ≠ 0 lies in exactly one V_g; ω ≥ 0, ω ≠ 0, λ real with
-    Σ_{h: V_h ∩ V_g ≠ ∅} ω_h = λ ω_g for every g. Clocks X_g ~ Exp(ω_g) independent, part g selected iff
-    X_g < X_h for every other part h meeting g; selected parts are clusters, the rest singletons. Then with
-    ρ = λ, E over clocks and design of τ̂_m = TTE for all α, β, φ₁, φ₀. Connectedness is the paper's
-    standing assumption of §3.1; a nonnegative eigenvector is "a corresponding eigenvector" with the sign
-    the rates need, and by thm_3_lambda_max its eigenvalue is λ*. (Written by the fixer.)
+    Let U be a finite unit set and v weights with v_ii = 0. Let V_g (g in a finite index set P) be
+    nonempty subsets of U such that every pair with v_ij != 0 lies together in exactly one V_g (a
+    proper edge partitioning of the support of v). Let the undirected graph on U with i ~ j iff
+    v_ij != 0 or v_ji != 0 be connected (the paper's standing assumption, line 196). Let M be the
+    P x P incidence matrix, M_gh = 1 iff V_g and V_h meet. Take any nonnegative nonzero omega with
+    M omega = lam omega. Draw independent clocks X_g ~ Exp(omega_g), form Algorithm 2's clustering
+    (V_g becomes a cluster if X_g is smaller than X_h for every meeting h != g; every other unit is
+    a singleton), run the mixed design with probabilities q, p in (0,1), and set rho = lam. Then for
+    every alpha, beta and every phi_1, phi_0 the expectation of the mixed estimator, averaged over
+    the clocks, equals the TTE of Y_i(z) = alpha_i + beta_i z_i + (phi_1 z_i + phi_0 (1 - z_i))
+    sum_j v_ij z_j. The paper's model is phi_1 = phi_0 = gamma, and Assumption 1's row-sum and
+    total >= 0 constraints are not needed. The hypotheses "nonnegative nonzero eigenvector" are
+    equivalent, for a connected network, to "Perron vector of the largest eigenvalue lambda*":
+    pos_of_incM_eigen gives omega > 0 and lam > 0, and thm_3_lambda_max gives lam = spectral radius.
+    So under the paper's hypotheses (lambda* and its eigenvector) the paper's Theorem 3 follows.
+    Differences from the paper, all regularity: (i) the edge set is the support of v, and
+    connectivity is of that support, while the paper's E may in principle include pairs with
+    v_ij = 0; (ii) self-weights are excluded (hv); (iii) connectivity is weak (undirected), which
+    is weaker than the "strongly connected" the A.5 proof invokes, so the Lean theorem is stronger;
+    (iv) the paper's "for all weights on E" is the universally quantified v here, with the partition
+    re-stated for each v.
 - alias: thm_3_irreducible
   label: "Theorem 3"
   grade: side result
   back_translation: |
-    Under the same connectivity, nonempty parts and "each interacting pair lies in some part", the incidence
-    matrix M (M_gh = 1 iff V_g ∩ V_h ≠ ∅) is irreducible: nonnegative with a strongly connected graph of
-    positive entries. A.5's irreducibility claim. (Written by the fixer.)
+    If the graph on U with i ~ j iff v_ij != 0 or v_ji != 0 is connected, every V_g is nonempty and
+    every pair with v_ij != 0 lies in some V_g, then the incidence matrix M (M_gh = 1 iff V_g and
+    V_h meet) is irreducible. This is the step in A.5 "M is nonnegative and irreducible since M can
+    be associated with a strongly connected graph", a proof step and not Theorem 3's statement.
 - alias: thm_3_perron
   label: "Theorem 3"
   grade: side result
   back_translation: |
-    Same hypotheses: there are λ > 0 and ω with every ω_g > 0 and Mω = λω. The Perron-Frobenius step of
-    A.5. (Written by the fixer.)
+    Under the same hypotheses (connected support graph, nonempty parts, every edge in some part)
+    there exist lam > 0 and a strictly positive omega with M omega = lam omega, from Perron-Frobenius
+    for irreducible matrices. This is the existence of the eigenpair that Algorithm 2 uses in its
+    line 2 ("find the maximum eigenvalue lambda* of M and a corresponding eigenvector"). It does
+    not itself say lam is the largest eigenvalue (that is thm_3_lambda_max), so it is a proof step.
 - alias: thm_3_lambda_max
   label: "Theorem 3"
   grade: side result
   back_translation: |
-    If ω > 0 entrywise and Mω = λω, then every complex eigenvalue μ of M (Mz = μz, z ≠ 0) has |μ| ≤ λ. So the
-    eigenvalue of a positive eigenvector is the largest eigenvalue λ* (the spectral radius). (Written by
-    the fixer.)
+    Let omega > 0 and M omega = lam omega for the incidence matrix of any family of vertex sets.
+    Then every complex eigenvalue mu of M has |mu| <= lam, so lam is the spectral radius and the
+    largest real eigenvalue. This identifies the eigenvalue used in thm_3_connected with the paper's
+    lambda*, "the maximum eigenvalue of M" in Algorithm 2 and Theorem 3. A proof step of the
+    paper's Theorem 3 (the paper only asserts it via Perron-Frobenius).
 - alias: thm_3
   label: "Theorem 3"
   grade: side result
@@ -1631,14 +1667,21 @@ fresh back-translation reviewer.
     coefficient sum evaluated at a fixed w̄ (the paper's Σ_{j in N_i} v_ij depends on i), without condition (2).
 - alias: lemma_9
   label: "Lemma 9"
-  grade: extra hypothesis
+  grade: repair
   back_translation: |
-    Finite family X_i on a probability space, a simple graph G that is a dependency graph (for disjoint
-    vertex sets with no edges between them the two subfamilies are independent), closed neighbourhoods of
-    at most D vertices, E X_i = 0, E X_i⁴ < ∞, E(Σ X_i)² = 1. Then W1(law of Σ X_i, N(0,1)) ≤
-    2√(2/π) D^{3/2} √(Σ E X_i⁴) + D² Σ E|X_i|³. The paper's Lemma 9 at σ = 1 (the general σ is a
-    rescaling) with √8 ≤ √28, under a dependency graph instead of the printed pairwise dependence, which is
-    not enough (parity family). (Written by the fixer.)
+    Let G be a finite simple graph on V and X_i (i in V) measurable, centered, fourth-moment random
+    variables such that for all disjoint A, B subsets of V with no G-edge between A and B, the
+    families (X_a)_{a in A} and (X_b)_{b in B} are independent (a strong dependency graph). Let D
+    bound |{i} union N_G(i)| for every i, and let W = sum X_i have E W^2 = 1. Then
+    d_W(law W, N(0,1)) <= 2 sqrt(2/pi) D^{3/2} sqrt(sum E X_i^4) + D^2 sum E |X_i|^3.
+    Compared with the printed Lemma 9 (Ross 2011, as cited): (i) the independence hypothesis is the
+    dependency-graph one, with D counting graph neighbours, not "the number of j with X_j dependent
+    on X_i" (pairwise), under which the printed lemma is false (pairwise independent parities give
+    D = 1 with W1 near sqrt(2/pi)); (ii) unit variance sigma = 1 (the general sigma is the scaling
+    in ExperimentLib.Probability.CentralLimitTheorem.DependencyGraph, not this alias);
+    (iii) the constant sqrt(28)/sqrt(pi) is replaced by sqrt(8)/sqrt(pi) = 2 sqrt(2/pi), which is
+    smaller, so the conclusion is stronger than the printed one under the stronger hypothesis.
+    The repair is graded against the finding that the printed lemma fails under pairwise D.
 ```
 
 ## Proof sketches
