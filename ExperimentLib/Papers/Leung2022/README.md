@@ -28,7 +28,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Eq. (A.1) | Corrected | minor | `Leung.Paper.eq_A_1_counterexample`, `Leung.Paper.eq_A_1_repair` |
 | Theorem SA | As stated | nit | `Leung.Paper.thm_SA_mixing`, `Leung.Paper.thm_SA_mixing_fixed`, `Leung.Paper.thm_SA`, `Leung.Paper.thm_SA_depGraph`, `Leung.Paper.thm_SA_fixed` |
 | Theorem SA(a) | Corrected | moderate | `Leung.Paper.thm_SA_a_counterexample`, `Leung.Paper.thm_SA_a_mixing`, `Leung.Paper.thm_SA_a_finite`, `Leung.Paper.thm_SA_a` |
-| Theorem SA(b) | Partial | nit | `Leung.Paper.thm_SA_b` |
+| Theorem SA(b) | As stated | nit | `Leung.Paper.thm_SA_b_mixing`, `Leung.Paper.thm_SA_b_mixing_sharp`, `Leung.Paper.thm_SA_b_mixing_fixed`, `Leung.Paper.thm_SA_b` |
 | Eq. (nointer) | As stated |  | `Leung.Paper.eq_nointer` |
 | Remark: Necessity of rate condition | As stated |  | `Leung.Paper.remark_necessity_sphere`, `Leung.Paper.remark_necessity_box`, `Leung.Paper.remark_necessity_sphere_inter` |
 
@@ -38,6 +38,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Leung.Paper.witness_thm_3` (Theorem 3): The hypotheses of Theorem 3 are satisfiable.
 - `Leung.Paper.witness_thm_4` (Theorem 4): The hypotheses of Theorem 4 are satisfiable.
 - `Leung.Paper.witness_thm_SA_a` (Theorem SA(a)): The hypotheses of the repaired Theorem SA(a) are satisfiable.
+- `Leung.Paper.witness_thm_SA_b` (Theorem SA(b)): The hypotheses of Theorem SA(b) under mixing, at the paper's rate, are satisfiable.
+- `Leung.Paper.witness_thm_SA_b_sharp` (Theorem SA(b)): The hypotheses of Theorem SA(b) under mixing, at the sharper rate, are satisfiable.
 
 ### Not formalized
 
@@ -45,7 +47,6 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Remark: Confidence interval**: An informal consequence of Theorems 1, 3 and 4.
 - **Section 3.2, design discussion**: Beyond the `worstCase_mse_*` and `untrimmed_mse_*` optima.
 - **Theorem SA under near-epoch dependence**: Near-epoch dependence needs Jenish's `L²`-NED definition and the covariance bound it implies, neither in Mathlib nor PaperLib; the paper itself only states the mixing case.
-- **Theorem SA(b) under mixing**: The `O(n/m²)` bound on `Var σ̃̂²` under mixing: the same calculation gives it, but it is not formalized separately.
 
 ## Build and checks
 
@@ -73,6 +74,9 @@ repair that the formalization proves. The full argument is in
   the kernel's reach is `κₙ = rₙ/2`, and `mₙ → ∞` allows `rₙ` to stay bounded, in which case
   `E σ̃̂² → σ̃²` fails (`hac_unbiased_fails_of_fixed_kappa`). Theorem 4 already assumes
   `mₙ = o(n)`, and with it the statement holds under α-mixing (`tendsto_integral_hac_of_mixing`).
+- **Theorem SA(b)** holds as stated under α-mixing, with the sharper rate `O(n/mₙ²)` beside the
+  paper's `O(n²/mₙ³)`. Pair mixing suffices, since each product `(Z̃ᵢ − ν)(Z̃ⱼ − ν)` is a bounded
+  function of one pair; SA.1 implies it. The printed `var(σ̃̂)` means `var(σ̃̂²)`.
 - **Equation (A.1)** has upper bandwidth `2rₙ + κₙ`; the formal version needs `3rₙ`. A unit `κ`
   outside one side of a cluster and a unit `κ` outside the other can be at distance `2κ + 2r`;
   with `r = 4` this is `11 > 10`. The proof of Theorem 3 uses `3rₙ`, and only a constant changes.

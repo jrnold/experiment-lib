@@ -18,6 +18,10 @@ unbiasedness once `A` covers the dependence range).
   `|Cov(Z̃ᵢ, Z̃ₖ)| ≤ 4 α̃(ρᵢₖ) B²` is PaperLib's Ibragimov inequality
   (`abs_cov_comp_le_of_mixing`).
 * `tendsto_integral_hac_of_mixing`: if `κₙ → ∞` and SA.2(b) holds, then `E σ̃̂² → σ̃²`.
+* `var_hac_le_of_mixing`, `var_hac_le_of_separated_mixing`: Theorem SA(b) under α-mixing of
+  pairs, `Var σ̃̂² ≤ 16 B⁴ c² Λ n/m²` (Ibragimov's inequality for `Cov(XᵢXⱼ, XₖXₗ)`).
+* `isBigO_var_hac_of_mixing`, `isBigO_var_hac_paperRate_of_mixing`: `Var σ̃̂² = O(n/mₙ²)`, and
+  the paper's `O(n²/mₙ³)` when `mₙ ≤ n`.
 
 **The hypothesis `κₙ → ∞` is necessary and missing from the paper.** The paper assumes only
 `mₙ → ∞`. On the grid `κₙ = rₙ/2 ≍ √(n/mₙ)`, so `κₙ → ∞` is `mₙ = o(n)`. With bounded clusters
@@ -314,6 +318,247 @@ theorem tendsto_integral_hac_of_mixing {U C : ℕ → Type*} [∀ n, Fintype (U 
   ring
 
 end Limit
+
+/-! ### Theorem SA(b) under α-mixing -/
+
+section VarMixing
+
+variable {U C : Type*} [Fintype U] [Fintype C] [DecidableEq C]
+  {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+  (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → C) (Γ : U → Finset C)
+  (μ : Ω → U → (U → Bool) → ℝ)
+
+/-- **Theorem SA(b) under α-mixing, finite sample, abstract dependence weight.** Let
+[the potential outcomes be drawn at random](hyp:μ), [measurably](hyp:hμ) and
+[bounded by `Y`](hyp:hY), with [at most four watched clusters per unit](hyp:hΓ4) and
+[rows of `A` summing to at most `c n/m`](hyp:hdeg). Suppose [the conditional means share a
+common mean `ν`](hyp:hν) (Assumption SA.2(a)), [events of `(Z̃ᵢ, Z̃ⱼ)` and `(Z̃ₖ, Z̃ₗ)` are
+`aᵢⱼₖₗ`-close to independent](hyp:hmix), and [`aᵢⱼₖₗ ≤ gᵢₖ + gᵢₗ + gⱼₖ + gⱼₗ`](hyp:ha) for
+[a nonnegative weight `g`](hyp:hg0) with [row sums at most `Λ`](hyp:hg). Then the
+`ν`-centered HAC statistic `σ̃̂² = (1/n) ∑ᵢ∑ⱼ Aᵢⱼ (Z̃ᵢ − ν)(Z̃ⱼ − ν)` has
+`Var σ̃̂² ≤ 16 (2W₄Y)⁴ c² Λ n/m²`. -/
+theorem var_hac_le_of_mixing (hμ : ∀ i d, Measurable fun ω => μ ω i d)
+    (Y : ℝ) (hY0 : 0 ≤ Y) (hY : ∀ ω k d, |μ ω k d| ≤ Y) (hΓ4 : ∀ i, (Γ i).card ≤ 4)
+    (M : ℝ) (hM : 0 < M) (hN : 0 < Fintype.card U)
+    (c : ℝ) (hc : 0 ≤ c) (hdeg : ∀ i, ∑ j, depA Γ i j ≤ c * (Fintype.card U : ℝ) / M)
+    (ν : ℝ) (hν : ∀ i, ∫ ω, condMean p hp0 hp1 clus Γ μ i ω ∂P = ν)
+    (a : U → U → U → U → ℝ)
+    (hmix : ∀ i j k l (S T : Set (ℝ × ℝ)), MeasurableSet S → MeasurableSet T →
+      |P.real ((fun ω => (condMean p hp0 hp1 clus Γ μ i ω, condMean p hp0 hp1 clus Γ μ j ω)) ⁻¹' S
+          ∩ (fun ω => (condMean p hp0 hp1 clus Γ μ k ω, condMean p hp0 hp1 clus Γ μ l ω)) ⁻¹' T)
+        - P.real ((fun ω => (condMean p hp0 hp1 clus Γ μ i ω,
+            condMean p hp0 hp1 clus Γ μ j ω)) ⁻¹' S)
+          * P.real ((fun ω => (condMean p hp0 hp1 clus Γ μ k ω,
+            condMean p hp0 hp1 clus Γ μ l ω)) ⁻¹' T)| ≤ a i j k l)
+    (g : U → U → ℝ) (hg0 : ∀ i j, 0 ≤ g i j) (Λ : ℝ) (hg : ∀ i, ∑ k, g i k ≤ Λ)
+    (ha : ∀ i j k l, a i j k l ≤ g i k + g i l + g j k + g j l) :
+    let S := fun ω => 1 / (Fintype.card U : ℝ) * ∑ i, ∑ j, depA Γ i j *
+        ((condMean p hp0 hp1 clus Γ μ i ω - ν) * (condMean p hp0 hp1 clus Γ μ j ω - ν))
+    ∫ ω, (S ω - ∫ ω', S ω' ∂P) ^ 2 ∂P
+      ≤ 16 * (2 * ((1 / p ^ 4 + 1 / (1 - p) ^ 4) * Y)) ^ 4 * c ^ 2 * Λ
+          * (Fintype.card U : ℝ) / M ^ 2 := by
+  intro S
+  set N : ℝ := (Fintype.card U : ℝ)
+  have hN0 : (0 : ℝ) < N := by simp only [N]; exact_mod_cast hN
+  obtain ⟨hXm, hB, hmean⟩ := condMean_centered P p hp0 hp1 clus Γ μ hμ Y hY hΓ4 hN ν hν
+  have hW0 : 0 ≤ 1 / p ^ 4 + 1 / (1 - p) ^ 4 := by
+    have : (0 : ℝ) < p ^ 4 := pow_pos hp0 _
+    have : (0 : ℝ) < (1 - p) ^ 4 := pow_pos (by linarith) _
+    positivity
+  set B := 2 * ((1 / p ^ 4 + 1 / (1 - p) ^ 4) * Y)
+  have hB0 : 0 ≤ B := by positivity
+  set Z := condMean p hp0 hp1 clus Γ μ
+  have hZm : ∀ i, Measurable (Z i) := measurable_condMean p hp0 hp1 clus Γ μ hμ
+  set X : U → Ω → ℝ := fun i ω => Z i ω - ν
+  set u : U → U → ℝ := fun i j => depA Γ i j / N
+  have hS : S = quadForm u X := by
+    funext ω
+    simp only [S, quadForm, u, X, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  have hu0 : ∀ i j, 0 ≤ u i j := fun i j => div_nonneg (depA_nonneg Γ i j) hN0.le
+  have hrow : ∀ i, ∑ j, u i j ≤ c / M := fun i => by
+    simp only [u, ← Finset.sum_div]
+    rw [div_le_iff₀ hN0]
+    calc _ ≤ c * N / M := hdeg i
+      _ = c / M * N := by ring
+  have hcol : ∀ j, ∑ i, u i j ≤ c / M := fun j => by
+    simpa only [u, depA_symm Γ _ j] using hrow j
+  -- fourth-order covariances from Ibragimov's inequality for the pairs
+  have h4 : ∀ i j k l, |∫ ω, X i ω * X j ω * (X k ω * X l ω) ∂P
+      - (∫ ω, X i ω * X j ω ∂P) * ∫ ω, X k ω * X l ω ∂P| ≤ 4 * a i j k l * (B ^ 2 * B ^ 2) := by
+    intro i j k l
+    have hb : ∀ x y ω, |(Z x ω - ν) * (Z y ω - ν)| ≤ B ^ 2 := fun x y ω => by
+      rw [abs_mul, sq]; exact mul_le_mul (hB x ω) (hB y ω) (abs_nonneg _) hB0
+    have hm : Measurable fun q : ℝ × ℝ => (q.1 - ν) * (q.2 - ν) :=
+      (measurable_fst.sub_const ν).mul (measurable_snd.sub_const ν)
+    exact abs_cov_comp_le_of_mixing P ((hZm i).prodMk (hZm j)) ((hZm k).prodMk (hZm l)) hm hm
+      (B ^ 2) (B ^ 2) (a i j k l) (hb i j) (hb k l) (hmix i j k l)
+  have hV := var_quadForm_le P X hXm B hB0 hB u _ h4
+  have hcount := sum_quad_decay_le u hu0 (c / M) (by positivity) hrow hcol g hg0 Λ hg
+  rw [hS]
+  refine hV.trans ?_
+  calc _ ≤ 4 * B ^ 4 * ∑ i, ∑ j, ∑ k, ∑ l, u i j * u k l * (g i k + g i l + g j k + g j l) := by
+        simp only [Finset.mul_sum]
+        refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+          Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun l _ => ?_
+        rw [abs_of_nonneg (hu0 i j), abs_of_nonneg (hu0 k l)]
+        have h2 : u i j * u k l * a i j k l ≤ u i j * u k l * (g i k + g i l + g j k + g j l) :=
+          mul_le_mul_of_nonneg_left (ha i j k l) (mul_nonneg (hu0 i j) (hu0 k l))
+        have e : u i j * u k l * (4 * a i j k l * (B ^ 2 * B ^ 2))
+            = 4 * B ^ 4 * (u i j * u k l * a i j k l) := by ring
+        rw [e]
+        exact mul_le_mul_of_nonneg_left h2 (by positivity)
+    _ ≤ 4 * B ^ 4 * (4 * N * (c / M) ^ 2 * Λ) :=
+        mul_le_mul_of_nonneg_left hcount (by positivity)
+    _ = _ := by field_simp; ring
+
+/-- **Theorem SA(b) under α-mixing, finite sample.** As `var_hac_le_of_mixing`, for
+[`ρ₀`-separated units in the plane](hyp:hsep) whose conditional means are
+[α-mixing over pairs](hyp:hmix): for events `S, T` of `(Z̃ᵢ, Z̃ⱼ)` and `(Z̃ₖ, Z̃ₗ)`,
+`|P(S ∩ T) − P(S)P(T)| ≤ α̃(ρ({i,j},{k,l}))`, with `ρ` the minimum cross distance, for
+[`α̃ ≥ 0` nonincreasing](hyp:hα0,hanti) with [`∑ₛ (s+1) α̃(s) ≤ S_α`](hyp:hS) (implied by
+Assumption SA.1). Then `Var σ̃̂² ≤ 16 (2W₄Y)⁴ c² · 4(1/ρ₀ + 1)(2/ρ₀ + 1) S_α · n/m²`, with a
+constant that does not depend on `n`. -/
+theorem var_hac_le_of_separated_mixing (hμ : ∀ i d, Measurable fun ω => μ ω i d)
+    (Y : ℝ) (hY0 : 0 ≤ Y) (hY : ∀ ω k d, |μ ω k d| ≤ Y) (hΓ4 : ∀ i, (Γ i).card ≤ 4)
+    (M : ℝ) (hM : 0 < M) (hN : 0 < Fintype.card U)
+    (c : ℝ) (hc : 0 ≤ c) (hdeg : ∀ i, ∑ j, depA Γ i j ≤ c * (Fintype.card U : ℝ) / M)
+    (ν : ℝ) (hν : ∀ i, ∫ ω, condMean p hp0 hp1 clus Γ μ i ω ∂P = ν)
+    (ρ₀ : ℝ) (hρ : 0 < ρ₀) (pos : U → ℝ × ℝ)
+    (hsep : ∀ i j, i ≠ j → ρ₀ ≤ dist (pos i) (pos j))
+    (α : ℝ → ℝ) (hα0 : ∀ s, 0 ≤ α s) (hanti : Antitone α) (Sα : ℝ)
+    (hS : ∀ N : ℕ, ∑ s ∈ Finset.range N, ((s : ℝ) + 1) * α s ≤ Sα)
+    (hmix : ∀ i j k l (S T : Set (ℝ × ℝ)), MeasurableSet S → MeasurableSet T →
+      |P.real ((fun ω => (condMean p hp0 hp1 clus Γ μ i ω, condMean p hp0 hp1 clus Γ μ j ω)) ⁻¹' S
+          ∩ (fun ω => (condMean p hp0 hp1 clus Γ μ k ω, condMean p hp0 hp1 clus Γ μ l ω)) ⁻¹' T)
+        - P.real ((fun ω => (condMean p hp0 hp1 clus Γ μ i ω,
+            condMean p hp0 hp1 clus Γ μ j ω)) ⁻¹' S)
+          * P.real ((fun ω => (condMean p hp0 hp1 clus Γ μ k ω,
+            condMean p hp0 hp1 clus Γ μ l ω)) ⁻¹' T)|
+        ≤ α (min (min (dist (pos i) (pos k)) (dist (pos i) (pos l)))
+              (min (dist (pos j) (pos k)) (dist (pos j) (pos l))))) :
+    let S := fun ω => 1 / (Fintype.card U : ℝ) * ∑ i, ∑ j, depA Γ i j *
+        ((condMean p hp0 hp1 clus Γ μ i ω - ν) * (condMean p hp0 hp1 clus Γ μ j ω - ν))
+    ∫ ω, (S ω - ∫ ω', S ω' ∂P) ^ 2 ∂P
+      ≤ 16 * (2 * ((1 / p ^ 4 + 1 / (1 - p) ^ 4) * Y)) ^ 4 * c ^ 2
+          * (4 * (1 / ρ₀ + 1) * (2 / ρ₀ + 1) * Sα) * (Fintype.card U : ℝ) / M ^ 2 :=
+  var_hac_le_of_mixing P p hp0 hp1 clus Γ μ hμ Y hY0 hY hΓ4 M hM hN c hc hdeg ν hν _ hmix
+    (fun i k => α (dist (pos i) (pos k))) (fun _ _ => hα0 _) _
+    (fun i => decay_sum_le hρ pos hsep α hα0 hanti Sα hS i)
+    (fun _ _ _ _ => min4_le_sum hα0 _ _ _ _)
+
+end VarMixing
+
+section VarMixingLimit
+
+/-- **Theorem SA(b) under α-mixing: `Var σ̃̂² = O(n/mₙ²)`.** For each `n`, let
+[`n` units](hyp:hcard) carry [random potential outcomes](hyp:μ), [measurable](hyp:hμ) and
+[bounded by `Y`](hyp:hY), with [at most four watched clusters per unit](hyp:hΓ4) and
+[rows of `A` summing to at most `c n/mₙ`](hyp:hdeg). Suppose the conditional means
+[share a mean `νₙ`](hyp:hν) (SA.2(a)), sit on [`ρ₀`-separated units](hyp:hsep), and are
+[α-mixing over pairs](hyp:hmix) with coefficient at most `α̃` of the minimum cross distance,
+[`α̃ ≥ 0` nonincreasing](hyp:hα0,hanti) and [`∑ₛ (s+1) α̃(s) < ∞`](hyp:hS) (implied by SA.1).
+Then the `ν`-centered HAC statistic has `Var σ̃̂² = O(n/mₙ²)`. Neither `mₙ → ∞` nor SA.2(b)
+is needed. -/
+theorem isBigO_var_hac_of_mixing {U C : ℕ → Type*} [∀ n, Fintype (U n)]
+    [∀ n, Fintype (C n)] [∀ n, DecidableEq (C n)]
+    {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)] (P : ∀ n, Measure (Ω n))
+    [∀ n, IsProbabilityMeasure (P n)]
+    (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1)
+    (clus : ∀ n, U n → C n) (Γ : ∀ n, U n → Finset (C n))
+    (μ : ∀ n, Ω n → U n → (U n → Bool) → ℝ) (hμ : ∀ n i d, Measurable fun ω => μ n ω i d)
+    (hcard : ∀ n, Fintype.card (U n) = n) (hΓ4 : ∀ n i, (Γ n i).card ≤ 4)
+    (Y : ℝ) (hY0 : 0 ≤ Y) (hY : ∀ n ω k d, |μ n ω k d| ≤ Y)
+    (M : ℕ → ℝ) (hMpos : ∀ n, 0 < M n)
+    (c : ℝ) (hc : 0 ≤ c) (hdeg : ∀ n i, ∑ j, depA (Γ n) i j ≤ c * n / M n)
+    (ν : ℕ → ℝ) (hν : ∀ n i, ∫ ω, condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω ∂(P n) = ν n)
+    (ρ₀ : ℝ) (hρ : 0 < ρ₀) (pos : ∀ n, U n → ℝ × ℝ)
+    (hsep : ∀ n i j, i ≠ j → ρ₀ ≤ dist (pos n i) (pos n j))
+    (α : ℝ → ℝ) (hα0 : ∀ s, 0 ≤ α s) (hanti : Antitone α) (Sα : ℝ)
+    (hS : ∀ N : ℕ, ∑ s ∈ Finset.range N, ((s : ℝ) + 1) * α s ≤ Sα)
+    (hmix : ∀ n i j k l (S T : Set (ℝ × ℝ)), MeasurableSet S → MeasurableSet T →
+      |(P n).real ((fun ω => (condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω,
+            condMean p hp0 hp1 (clus n) (Γ n) (μ n) j ω)) ⁻¹' S
+          ∩ (fun ω => (condMean p hp0 hp1 (clus n) (Γ n) (μ n) k ω,
+            condMean p hp0 hp1 (clus n) (Γ n) (μ n) l ω)) ⁻¹' T)
+        - (P n).real ((fun ω => (condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω,
+            condMean p hp0 hp1 (clus n) (Γ n) (μ n) j ω)) ⁻¹' S)
+          * (P n).real ((fun ω => (condMean p hp0 hp1 (clus n) (Γ n) (μ n) k ω,
+            condMean p hp0 hp1 (clus n) (Γ n) (μ n) l ω)) ⁻¹' T)|
+        ≤ α (min (min (dist (pos n i) (pos n k)) (dist (pos n i) (pos n l)))
+              (min (dist (pos n j) (pos n k)) (dist (pos n j) (pos n l))))) :
+    (fun n => ∫ ω, ((1 / (Fintype.card (U n) : ℝ) * ∑ i, ∑ j, depA (Γ n) i j *
+        ((condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω - ν n)
+          * (condMean p hp0 hp1 (clus n) (Γ n) (μ n) j ω - ν n)))
+        - ∫ ω', 1 / (Fintype.card (U n) : ℝ) * ∑ i, ∑ j, depA (Γ n) i j *
+        ((condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω' - ν n)
+          * (condMean p hp0 hp1 (clus n) (Γ n) (μ n) j ω' - ν n)) ∂(P n)) ^ 2 ∂(P n))
+      =O[atTop] (fun n => (n : ℝ) / M n ^ 2) := by
+  set K := 16 * (2 * ((1 / p ^ 4 + 1 / (1 - p) ^ 4) * Y)) ^ 4 * c ^ 2
+    * (4 * (1 / ρ₀ + 1) * (2 / ρ₀ + 1) * Sα)
+  refine Asymptotics.IsBigO.of_bound K ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hN : 0 < Fintype.card (U n) := by rw [hcard n]; omega
+  have h := var_hac_le_of_separated_mixing (P n) p hp0 hp1 (clus n) (Γ n) (μ n) (hμ n) Y hY0
+    (hY n) (hΓ4 n) (M n) (hMpos n) hN c hc (by simpa only [hcard n] using hdeg n) (ν n) (hν n)
+    ρ₀ hρ (pos n) (hsep n) α hα0 hanti Sα hS (hmix n)
+  have e : (Fintype.card (U n) : ℝ) = n := by rw [hcard n]
+  have hM2 : 0 < M n ^ 2 := pow_pos (hMpos n) 2
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun ω => sq_nonneg _),
+    abs_of_nonneg (by positivity)]
+  refine h.trans (le_of_eq ?_)
+  rw [e]
+  ring
+
+/-- **Theorem SA(b) under α-mixing, at the paper's rate: `Var σ̃̂² = O(n²/mₙ³)`.** As
+`isBigO_var_hac_of_mixing`, with [`mₙ ≤ n` for `n ≥ 1`](hyp:hmn) (Assumption 4), under which
+`n/mₙ² ≤ n²/mₙ³`. -/
+theorem isBigO_var_hac_paperRate_of_mixing {U C : ℕ → Type*} [∀ n, Fintype (U n)]
+    [∀ n, Fintype (C n)] [∀ n, DecidableEq (C n)]
+    {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)] (P : ∀ n, Measure (Ω n))
+    [∀ n, IsProbabilityMeasure (P n)]
+    (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1)
+    (clus : ∀ n, U n → C n) (Γ : ∀ n, U n → Finset (C n))
+    (μ : ∀ n, Ω n → U n → (U n → Bool) → ℝ) (hμ : ∀ n i d, Measurable fun ω => μ n ω i d)
+    (hcard : ∀ n, Fintype.card (U n) = n) (hΓ4 : ∀ n i, (Γ n i).card ≤ 4)
+    (Y : ℝ) (hY0 : 0 ≤ Y) (hY : ∀ n ω k d, |μ n ω k d| ≤ Y)
+    (M : ℕ → ℝ) (hMpos : ∀ n, 0 < M n) (hmn : ∀ n, 1 ≤ n → M n ≤ n)
+    (c : ℝ) (hc : 0 ≤ c) (hdeg : ∀ n i, ∑ j, depA (Γ n) i j ≤ c * n / M n)
+    (ν : ℕ → ℝ) (hν : ∀ n i, ∫ ω, condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω ∂(P n) = ν n)
+    (ρ₀ : ℝ) (hρ : 0 < ρ₀) (pos : ∀ n, U n → ℝ × ℝ)
+    (hsep : ∀ n i j, i ≠ j → ρ₀ ≤ dist (pos n i) (pos n j))
+    (α : ℝ → ℝ) (hα0 : ∀ s, 0 ≤ α s) (hanti : Antitone α) (Sα : ℝ)
+    (hS : ∀ N : ℕ, ∑ s ∈ Finset.range N, ((s : ℝ) + 1) * α s ≤ Sα)
+    (hmix : ∀ n i j k l (S T : Set (ℝ × ℝ)), MeasurableSet S → MeasurableSet T →
+      |(P n).real ((fun ω => (condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω,
+            condMean p hp0 hp1 (clus n) (Γ n) (μ n) j ω)) ⁻¹' S
+          ∩ (fun ω => (condMean p hp0 hp1 (clus n) (Γ n) (μ n) k ω,
+            condMean p hp0 hp1 (clus n) (Γ n) (μ n) l ω)) ⁻¹' T)
+        - (P n).real ((fun ω => (condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω,
+            condMean p hp0 hp1 (clus n) (Γ n) (μ n) j ω)) ⁻¹' S)
+          * (P n).real ((fun ω => (condMean p hp0 hp1 (clus n) (Γ n) (μ n) k ω,
+            condMean p hp0 hp1 (clus n) (Γ n) (μ n) l ω)) ⁻¹' T)|
+        ≤ α (min (min (dist (pos n i) (pos n k)) (dist (pos n i) (pos n l)))
+              (min (dist (pos n j) (pos n k)) (dist (pos n j) (pos n l))))) :
+    (fun n => ∫ ω, ((1 / (Fintype.card (U n) : ℝ) * ∑ i, ∑ j, depA (Γ n) i j *
+        ((condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω - ν n)
+          * (condMean p hp0 hp1 (clus n) (Γ n) (μ n) j ω - ν n)))
+        - ∫ ω', 1 / (Fintype.card (U n) : ℝ) * ∑ i, ∑ j, depA (Γ n) i j *
+        ((condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω' - ν n)
+          * (condMean p hp0 hp1 (clus n) (Γ n) (μ n) j ω' - ν n)) ∂(P n)) ^ 2 ∂(P n))
+      =O[atTop] (fun n => (n : ℝ) ^ 2 / M n ^ 3) := by
+  refine (isBigO_var_hac_of_mixing P p hp0 hp1 clus Γ μ hμ hcard hΓ4 Y hY0 hY M hMpos c hc hdeg
+    ν hν ρ₀ hρ pos hsep α hα0 hanti Sα hS hmix).trans ?_
+  refine Asymptotics.IsBigO.of_bound 1 ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn1
+  have hM := hMpos n
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+    abs_of_nonneg (by positivity), one_mul, div_le_div_iff₀ (by positivity) (by positivity)]
+  have := mul_le_mul_of_nonneg_left (hmn n hn1) (by positivity : (0 : ℝ) ≤ n * M n ^ 2)
+  nlinarith
+
+end VarMixingLimit
 
 end ExperimentLib.Leung
 

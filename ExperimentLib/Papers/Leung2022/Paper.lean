@@ -21,6 +21,7 @@ public import ExperimentLib.Papers.Leung2022.LeungSuperpopMixing
 public import ExperimentLib.Papers.Leung2022.LeungSuperpopReach
 public import ExperimentLib.Papers.Leung2022.LeungLemmaB1
 public import ExperimentLib.Papers.Leung2022.WitnessSuperpopMixing
+public import ExperimentLib.Papers.Leung2022.WitnessSuperpop
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -202,9 +203,19 @@ alias thm_SA_a_finite := abs_sigmaTilde_sub_le
 unbiased. -/
 @[paper_result "Theorem SA(a)" (verdict := corrected) (severity := moderate)]
 alias thm_SA_a := integral_hac_eq_of_cover
-/-- Theorem SA(b): `Var σ̃̂² = O(n/m²)`, proved under finite-range dependence only. The paper
-prints `var(σ̃̂)` for `var(σ̃̂²)`. -/
-@[paper_result "Theorem SA(b)" (verdict := partialProof) (severity := nit)]
+/-- Theorem SA(b) as the paper states it, under α-mixing: `Var σ̃̂² = O(n²/mₙ³)` once
+`mₙ ≤ n`. The paper prints `var(σ̃̂)` for `var(σ̃̂²)`; `mₙ → ∞` and SA.2(b) are not needed. -/
+@[paper_result "Theorem SA(b)" (verdict := asStated) (severity := nit)]
+alias thm_SA_b_mixing := isBigO_var_hac_paperRate_of_mixing
+/-- Theorem SA(b) under α-mixing at the sharper rate `Var σ̃̂² = O(n/mₙ²)`. -/
+@[paper_result "Theorem SA(b)" (verdict := asStated) (severity := nit)]
+alias thm_SA_b_mixing_sharp := isBigO_var_hac_of_mixing
+/-- Theorem SA(b) under α-mixing, the finite-sample bound
+`Var σ̃̂² ≤ 16 (2W₄Y)⁴ c² · 4(1/ρ₀ + 1)(2/ρ₀ + 1) S_α · n/m²`. -/
+@[paper_result "Theorem SA(b)" (verdict := asStated) (severity := nit)]
+alias thm_SA_b_mixing_fixed := var_hac_le_of_separated_mixing
+/-- Theorem SA(b) under finite-range dependence: `Var σ̃̂² ≤ 8 (2W₄Y)⁴ c² Δ n/m²`. -/
+@[paper_result "Theorem SA(b)" (verdict := asStated) (severity := nit)]
 alias thm_SA_b := var_hac_le
 
 /-- Eq. (nointer): `Rₙ = (1/n)∑(τᵢ − τ̄)²` without interference. -/
@@ -234,6 +245,14 @@ alias witness_thm_4 := ExperimentLib.LeungWitness.sigmaHat_consistent_witness
 /-- The hypotheses of the repaired Theorem SA(a) are satisfiable. -/
 @[paper_witness "Theorem SA(a)"]
 alias witness_thm_SA_a := Reach.tendsto_integral_hac_of_mixing_witness
+/-- The hypotheses of Theorem SA(b) under mixing, at the paper's rate, are satisfiable. -/
+@[paper_witness "Theorem SA(b)"]
+alias witness_thm_SA_b :=
+  Witness.LeungSuperpop.isBigO_var_hac_paperRate_of_mixing_witness
+/-- The hypotheses of Theorem SA(b) under mixing, at the sharper rate, are satisfiable. -/
+@[paper_witness "Theorem SA(b)"]
+alias witness_thm_SA_b_sharp :=
+  Witness.LeungSuperpop.isBigO_var_hac_of_mixing_witness
 
 /-! ### Not formalized -/
 
@@ -246,9 +265,6 @@ paper_not_formalized "Section 3.2, design discussion"
 /-- Near-epoch dependence needs Jenish's `L²`-NED definition and the covariance bound it implies,
 neither in Mathlib nor PaperLib; the paper itself only states the mixing case. -/
 paper_not_formalized "Theorem SA under near-epoch dependence"
-/-- The `O(n/m²)` bound on `Var σ̃̂²` under mixing: the same calculation gives it, but it is not
-formalized separately. -/
-paper_not_formalized "Theorem SA(b) under mixing"
 
 end Paper
 end Leung
