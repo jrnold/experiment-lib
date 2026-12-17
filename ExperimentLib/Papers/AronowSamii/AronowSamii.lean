@@ -391,8 +391,10 @@ theorem htCovEstA_noEffect_biased :
     ∃ (D : FiniteDesign Bool) (y : Fin 2 → Bool → ℝ),
       (∀ i, y i true = y i false) ∧
       D.E (htCovEstA D y (fun z (_ : Fin 2) => z) id true false)
-        < D.Cov (htTotal D y (fun z (_ : Fin 2) => z) id true) (htTotal D y (fun z _ => z) id false) := by
-  let D : FiniteDesign Bool := ⟨fun _ => 1 / 2, fun _ => by norm_num, by rw [Fintype.sum_bool]; norm_num⟩
+        < D.Cov (htTotal D y (fun z (_ : Fin 2) => z) id true)
+        (htTotal D y (fun z _ => z) id false) := by
+  let D : FiniteDesign Bool := ⟨fun _ => 1 / 2, fun _ => by norm_num, by
+    rw [Fintype.sum_bool]; norm_num⟩
   let y : Fin 2 → Bool → ℝ := fun i _ => if i = 0 then 1 else 2
   refine ⟨D, y, fun _ => rfl, ?_⟩
   have hp : ∀ (i : Fin 2) (b : Bool), prop D (fun z (_ : Fin 2) => z) id i b = 1 / 2 := by

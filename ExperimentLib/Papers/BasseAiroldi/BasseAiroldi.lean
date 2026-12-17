@@ -642,9 +642,9 @@ def OntoIcc (𝒴 : Set ℝ) (g : (U → ℝ) → (U → ℝ) → ℝ) (M : ℝ)
   ∀ x ∈ Set.Icc 0 M, ∃ ya yb, BoxVec 𝒴 ya ∧ BoxVec 𝒴 yb ∧ g ya yb = x
 
 omit [DecidableEq U] in
-/-- **Theorem 2 whenever `Pr(Z = A) + Pr(Z = B) ≤ 1/2`.** For [such a design](hyp:h), [`M ≥ 0`](hyp:hM)
-and [`g` onto `[0, M]` from outcomes in `(0, M)`](hyp:hg), [every estimator has MSE at least
-`M²/8` at some schedule satisfying Assumption 1](goal). -/
+/-- **Theorem 2 whenever `Pr(Z = A) + Pr(Z = B) ≤ 1/2`.** For [such a design](hyp:h),
+[`M ≥ 0`](hyp:hM) and [`g` onto `[0, M]` from outcomes in `(0, M)`](hyp:hg), [every estimator has
+MSE at least `M²/8` at some schedule satisfying Assumption 1](goal). -/
 theorem exists_mse_ge_of_Pr_le (D : FiniteDesign Ω) (a : Ω → U → Bool)
     (h : D.Pr (fun ω => a ω = fun _ => true) + D.Pr (fun ω => a ω = fun _ => false) ≤ 1 / 2)
     {M : ℝ} (hM : 0 ≤ M) (g : (U → ℝ) → (U → ℝ) → ℝ) (hg : OntoIcc (Set.Ioo 0 M) g M)
@@ -696,10 +696,12 @@ lemma clampTwo_mem {M : ℝ} (hM : 0 ≤ M) (t : ℝ) : 0 ≤ clampTwo M t ∧ c
 
 /-- The [estimand of the `N = 1` counterexample](goal) `(φ(Y(A)) + φ(Y(B)))/2`, `φ = clampTwo M`,
 for [a bound](hyp:M). -/
-noncomputable def cexG (M : ℝ) (ya yb : Fin 1 → ℝ) : ℝ := (clampTwo M (ya 0) + clampTwo M (yb 0)) / 2
+noncomputable def cexG (M : ℝ) (ya yb : Fin 1 → ℝ) : ℝ :=
+    (clampTwo M (ya 0) + clampTwo M (yb 0)) / 2
 
 /-- The [estimator of the `N = 1` counterexample](goal) `φ(Y)/2 + M/4`, for [a bound](hyp:M). -/
-noncomputable def cexT (M : ℝ) (_ : Fin 1 → Bool) (y : Fin 1 → ℝ) : ℝ := clampTwo M (y 0) / 2 + M / 4
+noncomputable def cexT (M : ℝ) (_ : Fin 1 → Bool) (y : Fin 1 → ℝ) : ℝ :=
+    clampTwo M (y 0) / 2 + M / 4
 
 /-- **Theorem 2 is false for the Bernoulli design with `N = 1`.** For [`M > 0`](hyp:hM), [the
 estimand `cexG` is onto `[0, M]` from outcomes in `(0, M)`, and the estimator `cexT` has MSE at
@@ -760,8 +762,8 @@ lemma gate_attains [Nonempty U] {M δ : ℝ} (hδ : 0 < δ) (hδM : δ < M) (s :
 omit [DecidableEq U] in
 /-- **The A/B-testing estimand.** For [any design](hyp:D), [estimator](hyp:T), [`N ≥ 1`](hyp:U) and
 [`0 < δ < M`](hyp:hδ,hδM), [some schedule with outcomes in `(0, M)` has
-`Pr(|θ̂ − τ| ≥ M − δ) ≥ (1 − Pr(Z = A) − Pr(Z = B))/2` for the global effect `τ = Ȳ(A) − Ȳ(B)`](goal):
-the error can be nearly the whole outcome range. -/
+`Pr(|θ̂ − τ| ≥ M − δ) ≥ (1 − Pr(Z = A) − Pr(Z = B))/2` for the global effect
+`τ = Ȳ(A) − Ȳ(B)`](goal): the error can be nearly the whole outcome range. -/
 theorem gate_error_lower_bound [Nonempty U] (D : FiniteDesign Ω) (a : Ω → U → Bool) {M δ : ℝ}
     (hδ : 0 < δ) (hδM : δ < M) (T : Ω → (U → ℝ) → ℝ) :
     ∃ μ, InSet (Set.Ioo 0 M) μ ∧
@@ -828,9 +830,9 @@ lemma dimObs_const (n₁ : ℕ) (h0 : 0 < n₁) (hN : n₁ < Fintype.card U)
 
 /-- **The difference in means under complete randomization can see nothing.** For
 [`0 < N_A < N`](hyp:h0,hN) and [`0 < δ < M`](hyp:hδ,hδM) [there is a schedule with outcomes in
-`(0, M)` whose difference in means is `0` at every assignment while `τ = Ȳ(A) − Ȳ(B) = M − δ`](goal).
-Its bias is `−(M − δ)` and its variance `0` for every `N`. Under no interference it is unbiased
-(Causalean `unbiased_diffInMeans`). -/
+`(0, M)` whose difference in means is `0` at every assignment while
+`τ = Ȳ(A) − Ȳ(B) = M − δ`](goal). Its bias is `−(M − δ)` and its variance `0` for every `N`. Under
+no interference it is unbiased (Causalean `unbiased_diffInMeans`). -/
 theorem dim_blind_crd (n₁ : ℕ) (h0 : 0 < n₁) (hN : n₁ < Fintype.card U) {M δ : ℝ} (hδ : 0 < δ)
     (hδM : δ < M) :
     ∃ μ : U → (U → Bool) → ℝ, InSet (Set.Ioo 0 M) μ ∧

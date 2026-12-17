@@ -108,7 +108,8 @@ lemma partCount_empty (pt : ι → κ) : partCount pt ∅ = 0 := by simp [partCo
 /-- [`UB = ∑_B #{k : B ∩ V_k ≠ ∅} E f_B²`](goal). -/
 theorem oracleUB_eq_sum (pt : ι → κ) (f : (∀ i, α i) → ℝ) :
     oracleUB D pt f
-      = ∑ B : Finset ι, (partCount pt B : ℝ) * (prodDesign D).E (fun w => hoeffding D f B w ^ 2) := by
+      = ∑ B : Finset ι, (partCount pt B : ℝ)
+      * (prodDesign D).E (fun w => hoeffding D f B w ^ 2) := by
   unfold oracleUB
   simp only [E_sq_sub_intOut, Finset.sum_filter]
   rw [Finset.sum_comm]
@@ -138,7 +139,8 @@ theorem Var_le_oracleUB (pt : ι → κ) (f : (∀ i, α i) → ℝ) :
   have h := oracleUB_sub_Var D pt f
   have : 0 ≤ oracleUB D pt f - (prodDesign D).Var f := by
     rw [h]
-    refine Finset.sum_nonneg fun B hB => mul_nonneg ?_ ((prodDesign D).E_nonneg fun _ => sq_nonneg _)
+    refine Finset.sum_nonneg fun B hB =>
+      mul_nonneg ?_ ((prodDesign D).E_nonneg fun _ => sq_nonneg _)
     have := one_le_partCount pt (Finset.mem_filter.mp hB).2
     have : (1 : ℝ) ≤ partCount pt B := by exact_mod_cast this
     linarith
@@ -224,7 +226,8 @@ lemma partCount_le_nu (N : U → Finset ι) (pt : ι → κ) {B : Finset ι} {i 
 
 omit [Fintype U] [DecidableEq U] in
 /-- [`νᵢ ≥ 1`](goal) when [`Nᵢ ≠ ∅`](hyp:h). -/
-lemma one_le_nu_cov (N : U → Finset ι) (pt : ι → κ) {i : U} (h : (N i).Nonempty) : 1 ≤ nu N pt i := by
+lemma one_le_nu_cov (N : U → Finset ι) (pt : ι → κ) {i : U} (h : (N i).Nonempty) : 1
+    ≤ nu N pt i := by
   obtain ⟨j, hj⟩ := h
   refine Finset.card_pos.mpr ⟨pt j, ?_⟩
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -409,7 +412,8 @@ noncomputable def q (i : U) : ℝ := (prodDesign D).E (M.C i)
 def N (i : U) : Finset ι := M.N1 i ∪ M.N0 i
 
 /-- [The IPW unit statistic `ψᵢ = (Tᵢ/pᵢ) Yᵢ(1) − (Cᵢ/qᵢ) Yᵢ(0)`](goal). -/
-noncomputable def psi (i : U) (w : ∀ i, α i) : ℝ := M.T i w / M.p i * M.Y1 i - M.C i w / M.q i * M.Y0 i
+noncomputable def psi (i : U) (w : ∀ i, α i) : ℝ :=
+    M.T i w / M.p i * M.Y1 i - M.C i w / M.q i * M.Y0 i
 
 /-- [`τᵢ = Yᵢ(1) − Yᵢ(0)`](goal). -/
 def tau (i : U) : ℝ := M.Y1 i - M.Y0 i
@@ -420,7 +424,8 @@ omit [Fintype U] [DecidableEq U] in
 lemma q_pos' (i : U) : 0 < M.q i := M.q_pos i
 
 omit [Fintype U] [DecidableEq U] in
-lemma psi_eq (i : U) : M.psi i = fun w => (M.Y1 i / M.p i) * M.T i w + (-(M.Y0 i / M.q i)) * M.C i w :=
+lemma psi_eq (i : U) : M.psi i = fun w =>
+    (M.Y1 i / M.p i) * M.T i w + (-(M.Y0 i / M.q i)) * M.C i w :=
   funext fun w => by unfold psi; ring
 
 omit [Fintype U] [DecidableEq U] in
@@ -809,7 +814,8 @@ def cxCovPt : Unit → Unit := fun _ => ()
 0`](goal). The IPW setting rules this out (`IPW.N_nonempty`). -/
 theorem oracle_bias_literal_false :
     (∀ i, DependsOn (cxCovN i) (cxCovψ i)) ∧ (∀ i w, |cxCovψ i w| ≤ 1) ∧
-      (1 : ℝ) ^ 2 * hStar cxCovN / (Fintype.card (Fin 2) : ℝ) ^ 2 * ∑ i, ((nu cxCovN cxCovPt i : ℝ) - 1)
+      (1 : ℝ) ^ 2 * hStar cxCovN / (Fintype.card (Fin 2) : ℝ) ^ 2 * ∑ i,
+      ((nu cxCovN cxCovPt i : ℝ) - 1)
         < oracleUB cxCovD cxCovPt (tauHat cxCovψ) - (prodDesign cxCovD).Var (tauHat cxCovψ) := by
   have hdep : ∀ i, DependsOn (cxCovN i) (cxCovψ i) := fun i => by
     rw [dependsOn_iff]; intro w w' _; rfl

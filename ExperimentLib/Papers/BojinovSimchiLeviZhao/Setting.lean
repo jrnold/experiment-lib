@@ -174,11 +174,14 @@ lemma allInd_mul_same (A B : Finset (Fin T)) (a : Bool) (z : Fin T → Bool) :
   rw [if_congr hU rfl rfl]
   by_cases hA : ∀ u ∈ A, z u = a <;> by_cases hB : ∀ u ∈ B, z u = a
   · rw [ite_eq_left hA, ite_eq_left hB, ite_eq_left ⟨hA, hB⟩]; norm_num
-  · rw [ite_eq_right hB, ite_eq_right (show ¬((∀ u ∈ A, z u = a) ∧ ∀ u ∈ B, z u = a) from fun h => hB h.2)]
+  · rw [ite_eq_right hB, ite_eq_right (show ¬((∀ u ∈ A, z u = a) ∧ ∀ u ∈ B, z u = a) from fun h =>
+    hB h.2)]
     norm_num
-  · rw [ite_eq_right hA, ite_eq_right (show ¬((∀ u ∈ A, z u = a) ∧ ∀ u ∈ B, z u = a) from fun h => hA h.1)]
+  · rw [ite_eq_right hA, ite_eq_right (show ¬((∀ u ∈ A, z u = a) ∧ ∀ u ∈ B, z u = a) from fun h =>
+    hA h.1)]
     norm_num
-  · rw [ite_eq_right hA, ite_eq_right (show ¬((∀ u ∈ A, z u = a) ∧ ∀ u ∈ B, z u = a) from fun h => hA h.1)]
+  · rw [ite_eq_right hA, ite_eq_right (show ¬((∀ u ∈ A, z u = a) ∧ ∀ u ∈ B, z u = a) from fun h =>
+    hA h.1)]
     norm_num
 
 /-- Opposite arms on overlapping coin sets never co-occur. -/

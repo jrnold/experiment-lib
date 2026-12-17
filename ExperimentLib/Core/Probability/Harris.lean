@@ -4,7 +4,8 @@ Dependency for Leung (2022): the Harris (FKG) inequality for independent, non-un
 Mathlib only has the uniform (`p = 1/2`, counting-measure) Harris–Kleitman inequality
 (`Mathlib/Combinatorics/SetFamily/HarrisKleitman.lean`). Here we prove it for the
 cluster-randomization design `clusterDesign p` with an arbitrary per-cluster probability vector
-`p : C → [0,1]` (so in particular for `ExperimentLib.design p`, which is `clusterDesign (fun _ => p)`):
+`p : C → [0,1]` (so in particular for `ExperimentLib.design p`, which is
+`clusterDesign (fun _ => p)`):
 
 * `harris_design`: two coordinatewise-monotone `f g : (C → Bool) → ℝ` satisfy
   `E[f]·E[g] ≤ E[f·g]`; `cov_nonneg_of_monotone`, `cov_nonneg_of_antitone` are the covariance forms.
@@ -12,7 +13,8 @@ cluster-randomization design `clusterDesign p` with an arbitrary per-cluster pro
   reverse inequality.
 * `cov_allTreated_nonneg`, `cov_allControl_nonneg`, `cov_allTreated_allControl_nonpos`: the
   corollary used by Leung for the all-treated / all-control exposure indicators
-  `∏_{c∈S} 1(z c)` and `∏_{c∈S} 1(¬ z c)` (definitionally `ExperimentLib.T1 S`, `ExperimentLib.T0 S`).
+  `∏_{c∈S} 1(z c)` and `∏_{c∈S} 1(¬ z c)` (definitionally `ExperimentLib.T1 S`,
+  `ExperimentLib.T0 S`).
 
 Proof: the design's mass `P(z) = ∏_c p_c^{z_c} (1 − p_c)^{1 − z_c}` satisfies
 `P(z) P(z') = P(z ⊓ z') P(z ⊔ z')` (`clusterDesign_p_mul_p`), so Mathlib's FKG inequality
@@ -36,8 +38,9 @@ namespace ExperimentLib.Deps
 variable {C : Type*} [Fintype C] [DecidableEq C]
 
 /-- The cluster design's probability mass is [log-modular](goal):
-`P(z) P(z') = P(z ⊓ z') P(z ⊔ z')`, since in each coordinate `{z c, z' c} = {z c ⊓ z' c, z c ⊔ z' c}`. -/
-lemma clusterDesign_p_mul_p (p : C → ℝ) (hp0 : ∀ c, 0 ≤ p c) (hp1 : ∀ c, p c ≤ 1)
+`P(z) P(z') = P(z ⊓ z') P(z ⊔ z')`, since in each coordinate
+`{z c, z' c} = {z c ⊓ z' c, z c ⊔ z' c}`. -/ lemma clusterDesign_p_mul_p (p : C → ℝ) (hp0 : ∀ c, 0 ≤
+p c) (hp1 : ∀ c, p c ≤ 1)
     (z z' : C → Bool) :
     (clusterDesign p hp0 hp1).p z * (clusterDesign p hp0 hp1).p z' =
       (clusterDesign p hp0 hp1).p (z ⊓ z') * (clusterDesign p hp0 hp1).p (z ⊔ z') := by

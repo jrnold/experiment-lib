@@ -787,8 +787,8 @@ lemma sum_fin3_bool (f : (Fin 3 → Bool) → ℝ) :
     ∑ z, f z = ∑ t : Bool × Bool × Bool, f ![t.1, t.2.1, t.2.2] :=
   Fintype.sum_equiv boolFin3Equiv _ _ fun z => congrArg f (boolFin3Equiv.left_inv z).symm
 
-/-- Three of the eight draws are an empty arm; the other six are nonsingular: `P(ns) = 3p(1 − p)`. -/
-theorem E_regNs_G5 (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+/-- Three of the eight draws are an empty arm; the other six are nonsingular: `P(ns) = 3p(1 − p)`.
+-/ theorem E_regNs_G5 (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     (design (C := Fin 3) p hp0 hp1).E (regNs G5 clus5) = 3 * p * (1 - p) := by
   simp only [FiniteDesign.E, design, clusterDesign, bernoulliDesign, prodDesign_p]
   rw [sum_fin3_bool]

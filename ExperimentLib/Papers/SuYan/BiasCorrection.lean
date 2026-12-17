@@ -247,9 +247,9 @@ lemma loss2 : lossW w z a 2 = 0 := by rw [lossW, Fin.sum_univ_six]; simp [w, a, 
 end Ex2
 
 /-- **Counterexample to the §6.3 identity with unweighted `α`.** Both arms have mean degree
-`n̄ = 2`, the baseline is zero and `τ = 1`. Then [`μ̂_naive = 1/2` but `τ n̄ (α_T − α_C) = 1`](goal),
-while [the OLR-based estimator is exact](goal). The paper's `α` must be weight-aggregated, which
-is what its OLR estimates are. -/
+`n̄ = 2`, the baseline is zero and `τ = 1`. Then [`μ̂_naive = 1/2` but
+`τ n̄ (α_T − α_C) = 1`](goal), while [the OLR-based estimator is exact](goal). The paper's `α` must
+be weight-aggregated, which is what its OLR estimates are. -/
 theorem alpha_identity_counterexample :
     nbar univ Ex2.w = 2 ∧ amean (armT univ Ex2.z) (deg Ex2.w) = 2 ∧
     amean (armC univ Ex2.z) (deg Ex2.w) = 2 ∧

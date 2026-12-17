@@ -306,7 +306,8 @@ theorem prop_A1 (m₁ m₂ ε₁ ε₂ : Ω → ℝ) {μ₁ μ₂ σ₁ σ₂ τ
     convert this using 2
     simp only [hc₀]; ring
   have hEmax : ∫ ω, max (S ω + c₀) 0 ∂P =
-      v * gaussianPDFReal 0 1 ((μ₂ - μ₁) / v) + (μ₂ - μ₁) * cdf (gaussianReal 0 1) ((μ₂ - μ₁) / v) := by
+      v * gaussianPDFReal 0 1 ((μ₂ - μ₁) / v) + (μ₂ - μ₁)
+        * cdf (gaussianReal 0 1) ((μ₂ - μ₁) / v) := by
     rw [← integral_max_zero_gaussianReal _ hv]
     exact hlawD.integral_comp (f := fun x ↦ max x 0) (by fun_prop)
   have hImax : Integrable (fun ω ↦ max (S ω + c₀) 0) P :=

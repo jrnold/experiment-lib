@@ -197,7 +197,8 @@ lemma card_touch_le (Y : PairOut U) (u : U) : (touch Y u).card ≤ 2 * (nbrAll Y
     simp only [Finset.mem_product, Finset.mem_univ, and_true, φ]
     split_ifs with h
     · unfold nbrAll
-      refine Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨fun h' => hne (h.trans h'.symm), Finset.mem_univ _⟩, ?_⟩
+      refine Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr
+        ⟨fun h' => hne (h.trans h'.symm), Finset.mem_univ _⟩, ?_⟩
       rw [← h]
       rcases hs with hs | hs
       · exact Or.inl (Or.inl hs)
@@ -330,10 +331,10 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open Causalean.Mathlib.Probability.SteinMethod (depSum tendsto_zero_of_pow_tendsto_zero)
 
 /-- **Theorem 4 for `τ̂_HT`, with Assumption 4 in cube form.** Take populations `U n` with
-[probabilities in `[c, 1 − c]`](hyp:hc,hcp,hcq) (and so [in `(0, 1)`](hyp:hp0,hp1)), [outcomes bounded by
-`K`](hyp:hK) (Assumption 2), [every counterfactual degree at most `d_∞(n)`](hyp:hd), [positive
-variance](hyp:hσ) and [`d_∞³/(n² sd(τ̂_HT)³) → 0`](hyp:hrate), the cube of Assumption 4. Then
-[the CDF of `(τ̂_HT − τ)/sd(τ̂_HT)` converges pointwise to `Φ`](goal). -/
+[probabilities in `[c, 1 − c]`](hyp:hc,hcp,hcq) (and so [in `(0, 1)`](hyp:hp0,hp1)), [outcomes
+bounded by `K`](hyp:hK) (Assumption 2), [every counterfactual degree at most `d_∞(n)`](hyp:hd),
+[positive variance](hyp:hσ) and [`d_∞³/(n² sd(τ̂_HT)³) → 0`](hyp:hrate), the cube of Assumption 4.
+Then [the CDF of `(τ̂_HT − τ)/sd(τ̂_HT)` converges pointwise to `Φ`](goal). -/
 theorem pairHTb_clt_of_cube_rate {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)]
     [hne : ∀ n, Nonempty (U n)]
     (p : ∀ n, U n → ℝ) (hp0 : ∀ n i, 0 < p n i) (hp1 : ∀ n i, p n i < 1)
@@ -394,7 +395,8 @@ theorem pairHTb_clt_of_cube_rate {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀
     have := (hN n).ne'
     have := (hsd n).ne'
     field_simp
-  have hET : ∀ n, (Dn n).E (T n) = tauP (Y n) := fun n => E_pairHT_bernoulli (p n) (hp0 n) (hp1 n) (Y n)
+  have hET : ∀ n, (Dn n).E (T n) = tauP (Y n) := fun n =>
+    E_pairHT_bernoulli (p n) (hp0 n) (hp1 n) (Y n)
   have hmean : ∀ n e, (Dn n).E (X' n e) = 0 := fun n e => by
     simp only [X', div_eq_mul_inv]
     have h0 : (Dn n).E (pairR (p n) (Y n) e.1.1 e.1.2) = 0 :=

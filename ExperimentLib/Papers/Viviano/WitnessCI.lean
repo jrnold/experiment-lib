@@ -116,7 +116,8 @@ lemma directOutcome_inClass (n : ℕ) : InClass (isoGraph n) 0 1 0 (directOutcom
   control_side i d h := by simp [directOutcome, h]
   treated_side i d h := by simp [directOutcome, h]
 
-lemma clusterSize_id (n : ℕ) (c : Fin (n + 1)) : clusterSize (id : Fin (n + 1) → Fin (n + 1)) c = 1 := by
+lemma clusterSize_id (n : ℕ) (c : Fin (n + 1)) : clusterSize (id : Fin (n + 1) → Fin (n + 1)) c
+    = 1 := by
   simp [clusterSize, Finset.filter_eq']
 
 lemma sizeShare_id (n : ℕ) : sizeShare (id : Fin (n + 1) → Fin (n + 1)) = 1 / ((n : ℝ) + 1) := by

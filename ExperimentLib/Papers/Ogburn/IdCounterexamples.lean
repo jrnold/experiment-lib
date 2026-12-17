@@ -83,7 +83,8 @@ noncomputable def sharedLatent : FiniteDesign (Bool × Bool) where
 [`ε_Y = ε_X` (a latent trait driving both)](hyp:sharedLatent). Positivity holds, yet [the
 g-formula gives `m(1) = 1` while `E[Y*] = 1/2` under treat-everyone](goal). -/
 theorem gFormula_ne_of_shared_latent :
-    sharedLatent.E (Ycf (fun (_ : Unit) (_ : Bool) (_ : Unit) (b : Bool) => if b then (1 : ℝ) else 0)
+    sharedLatent.E
+      (Ycf (fun (_ : Unit) (_ : Bool) (_ : Unit) (b : Bool) => if b then (1 : ℝ) else 0)
         (fun _ _ => true) (fun _ _ => ()) ()) = 1 / 2 ∧
       ∑ v, ∑ w, hJoint sharedLatent (liftA (fun (_ : Unit) (_ : Bool) => true))
           (liftA (fun (_ : Unit) (_ : Bool) => ())) () v w

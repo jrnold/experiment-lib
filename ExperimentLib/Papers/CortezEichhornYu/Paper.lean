@@ -2,9 +2,10 @@
 Index of Cortez, Eichhorn & Yu, "Staggered Rollout Designs Enable Causal Inference Under
 Interference Without Network Knowledge" (arXiv:2205.14552v4, NeurIPS 2022), by the paper's
 numbering. Each result has aliases pointing to the Lean results of this directory. The paper's
-claims hold; the proofs have gaps and slips, recorded in `docs/notes/cortez-eichhorn-yu-proof-check.md`
-with the verdicts and the severities. Theorem 3's variance bound, Lemma `inv_bin_bound` and the
-sharp constant of Lemma `crazy_bound` have no Lean proof.
+claims hold; the proofs have gaps and slips, recorded in
+`docs/notes/cortez-eichhorn-yu-proof-check.md` with the verdicts and the severities. Theorem 3's
+variance bound, Lemma `inv_bin_bound` and the sharp constant of Lemma `crazy_bound` have no Lean
+proof.
 
 Each alias carries a `paper_result` tag (label, verdict, severity of the finding) for the results
 index (`lake exe results_index`, `docs/notes/results-index.md`).
@@ -31,7 +32,8 @@ open ExperimentLib.ResultsIndex
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Staggered Rollout Designs Enable Causal Inference Under Interference Without Network Knowledge"
+  title :=
+    "Staggered Rollout Designs Enable Causal Inference Under Interference Without Network Knowledge"
   authors := ["Mayleen Cortez", "Matthew Eichhorn", "Christina Lee Yu"]
   arxiv := "2205.14552"
   arxivVersion := 4
@@ -44,7 +46,8 @@ open ExperimentLib.ResultsIndex
   folders := ["ExperimentLib/Papers/CortezEichhornYu"]
 
 /-! ### Theorem 1 -/
-/-- Staggered Bernoulli rollout with distinct `p_t` and degree `β`: `E TTÊ = TTE`; `p_0 = 0` and `T = β` are not needed. -/
+/-- Staggered Bernoulli rollout with distinct `p_t` and degree `β`: `E TTÊ = TTE`; `p_0 = 0` and
+`T = β` are not needed. -/
 @[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
 alias thm_1_unbiased := CortezEichhornYu.unbiased_bernoulli
 /-- The generic unbiasedness argument: Lagrange interpolation of the polynomial stage means. -/
@@ -82,7 +85,8 @@ alias thm_2_cross_moment := CortezEichhornYu.Counts.E_mono_pair_q
 /-- The covariance of two monomials at two stages. -/
 @[paper_result "Theorem 2" (verdict := asStated) (severity := minor)]
 alias thm_2_cov := CortezEichhornYu.Counts.cov_mono_pair
-/-- Disjoint-set covariance is `O(β²/n)` for every pair of stages, sharper than the printed `O(β²/k_1)`. -/
+/-- Disjoint-set covariance is `O(β²/n)` for every pair of stages, sharper than the printed
+`O(β²/k_1)`. -/
 @[paper_result "Theorem 2" (verdict := asStated) (severity := minor)]
 alias thm_2_cov_disjoint := CortezEichhornYu.Counts.abs_cov_mono_disjoint_le
 /-- Theorem 2's variance bound with explicit constants. -/
@@ -272,7 +276,8 @@ alias witness_witnesscrd_cross_cov_le := CortezEichhornYu.WitnessCRD.cross_cov_l
 alias witness_witnesscrd_variance_crd := CortezEichhornYu.WitnessCRD.variance_crd
 /-- Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.variance_crd_two_stage`. -/
 @[paper_witness "Theorem 2"]
-alias witness_witnesscrd_variance_crd_two_stage := CortezEichhornYu.WitnessCRD.variance_crd_two_stage
+alias witness_witnesscrd_variance_crd_two_stage :=
+    CortezEichhornYu.WitnessCRD.variance_crd_two_stage
 /-- Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.variance_crd_paper`. -/
 @[paper_witness "Theorem 2"]
 alias witness_witnesscrd_variance_crd_paper := CortezEichhornYu.WitnessCRD.variance_crd_paper

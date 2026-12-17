@@ -39,16 +39,18 @@ open PSIM (Loc res pi1 cb bern)
 variable {N M : Type*} [Fintype N] [DecidableEq N] [Fintype M] [DecidableEq M]
 
 omit [Fintype M] [DecidableEq M] in
-/-- [Every local assignment is possible under a Bernoulli design](goal) with [`0 < p < 1`](hyp:hp0,hp1). -/
-theorem fullPos_bern {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (S : M → Finset N) :
+/-- [Every local assignment is possible under a Bernoulli design](goal) with
+[`0 < p < 1`](hyp:hp0,hp1). -/ theorem fullPos_bern {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (S : M →
+Finset N) :
     FullPos (bern p hp0.le hp1.le) S := by
   intro j v
   rw [PSIM.pi1_bern]
   exact Finset.prod_ne_zero_iff.2 fun x _ => (PSIM.cb_pos hp0 hp1 (v x)).ne'
 
 omit [Fintype M] [DecidableEq M] in
-/-- [Every treatment vector has positive Bernoulli probability](goal) when [`0 < p < 1`](hyp:hp0,hp1). -/
-theorem bern_p_ne_zero {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (z : N → Bool) :
+/-- [Every treatment vector has positive Bernoulli probability](goal) when
+[`0 < p < 1`](hyp:hp0,hp1). -/ theorem bern_p_ne_zero {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (z : N →
+Bool) :
     (bern p hp0.le hp1.le).p z ≠ 0 := by
   simp only [bern, bernoulliDesign, prodDesign_p, coinDesign]
   exact Finset.prod_ne_zero_iff.2 fun i _ => by
@@ -59,7 +61,8 @@ theorem bern_p_ne_zero {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (z : N → Bool) :
 omit [Fintype N] [Fintype M] [DecidableEq M] in
 /-- With [outcome `c_j` when the key unit is treated and `0` otherwise](hyp:Y) and [a probability
 allocation](hyp:hπ), [the key-associated direct effect is `c_j`](goal). -/
-theorem DEij_keyInd {S : M → Finset N} (π : Alloc S) (hπ : IsProb π) (key : (j : M) → ↥(S j)) (c : M → ℝ) (j : M) :
+theorem DEij_keyInd {S : M → Finset N} (π : Alloc S) (hπ : IsProb π) (key : (j : M) → ↥(S j))
+    (c : M → ℝ) (j : M) :
     DEij (fun j v => if v (key j) then c j else 0) π j (key j) = c j := by
   unfold DEij Yi
   simp only [ins_self, ↓reduceIte, Bool.false_eq_true, zero_mul, Finset.sum_const_zero,

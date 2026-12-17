@@ -750,8 +750,10 @@ theorem abs_hajekLead_le (Y : ℝ) (hY1 : ∀ i, |y1 i| ≤ Y) (hY0 : ∀ i, |y0
   have a0 := abs_sizeCov_le clus y0 Y hY0 hU
   unfold hajekLead shareH
   set S := ∑ c, (clusterSize clus c : ℝ) ^ 2
-  set X1 := ∑ i, (clusterSize clus (clus i) : ℝ) * y1 i - (1 / (Fintype.card U : ℝ)) * (∑ i, y1 i) * S
-  set X0 := ∑ i, (clusterSize clus (clus i) : ℝ) * y0 i - (1 / (Fintype.card U : ℝ)) * (∑ i, y0 i) * S
+  set X1 := ∑ i, (clusterSize clus (clus i) : ℝ) * y1 i - (1 / (Fintype.card U : ℝ)) * (∑ i, y1 i)
+    * S
+  set X0 := ∑ i, (clusterSize clus (clus i) : ℝ) * y0 i - (1 / (Fintype.card U : ℝ)) * (∑ i, y0 i)
+    * S
   have hw1 : (0 : ℝ) < (1 - p) / p := by positivity
   have hw0 : (0 : ℝ) < p / (1 - p) := by positivity
   have b1 : |(1 - p) / p * X1| ≤ (1 - p) / p * (2 * Y * S) := by

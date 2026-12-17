@@ -89,7 +89,8 @@ open scoped Classical in
 /-- `(∑_{j ≠ i} S_ij(b))² ≤ 4K² d_i(b)²` (Cauchy–Schwarz on the support). -/
 lemma sq_sum_pairS_le (i : U) (b : Bool) :
     (∑ j ∈ univ.erase i, pairS Y i j b) ^ 2 ≤ 4 * K ^ 2 * (degS Y i b : ℝ) ^ 2 := by
-  have h0 : (∑ j ∈ univ.erase i, pairS Y i j b) ^ 2 ≤ (∑ j ∈ univ.erase i, |pairS Y i j b|) ^ 2 := by
+  have h0 : (∑ j ∈ univ.erase i, pairS Y i j b) ^ 2 ≤ (∑ j ∈ univ.erase i, |pairS Y i j b|)
+    ^ 2 := by
     rw [← sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) (Finset.abs_sum_le_sum_abs _ _) 2
   have hcs := sq_sum_abs_le (univ.erase i) (fun j => pairS Y i j b)
@@ -184,7 +185,8 @@ lemma prod_term_le (i j : U) :
   rw [div_le_iff₀ hden]
   set qi := 1 - p i
   set qj := 1 - p j
-  have h1 : (qi * qj * a - p i * p j * b) ^ 2 ≤ 2 * (qi * qj) ^ 2 * a ^ 2 + 2 * (p i * p j) ^ 2 * b ^ 2 := by
+  have h1 : (qi * qj * a - p i * p j * b) ^ 2 ≤ 2 * (qi * qj) ^ 2 * a ^ 2 + 2 * (p i * p j) ^ 2 * b
+    ^ 2 := by
     nlinarith [sq_nonneg (qi * qj * a + p i * p j * b)]
   -- `(q_i q_j)² ≤ p_i p_j q_i q_j / P₁²` since `q ≤ 1 ≤ p/P₁`
   have hqa : qi ≤ p i / P1 := le_trans (by linarith) ((one_le_div hP1).mpr (hP1p i))

@@ -105,7 +105,8 @@ noncomputable abbrev D4 : FiniteDesign (∀ k, Block cl4 Bool k) := eggerDesign 
 abbrev d4 : Fin 4 → (∀ k, Block cl4 Bool k) → Expo := dSat X4
 
 lemma single_thresh (m : Fin 4) (z : Fin 4 → Bool) :
-    decide (({m} : Finset (Fin 4)).card < 2 * (({m} : Finset (Fin 4)).filter fun j => z j = true).card)
+    decide (({m} : Finset (Fin 4)).card < 2
+      * (({m} : Finset (Fin 4)).filter fun j => z j = true).card)
       = z m := by
   cases h : z m <;> simp [Finset.filter_singleton, h]
 
@@ -196,8 +197,8 @@ theorem witness_joint_zero_mates (a h : Bool) :
     · simp [hb]
   · simp [ha]
 
-/-- **Mutual neighbours never share a cell with `a ≠ h`:** [`π₀₂((a, s, !a); (a, s, !a)) = 0`](goal),
-because `H₀ = A₂` and `H₂ = A₀`. -/
+/-- **Mutual neighbours never share a cell with `a ≠ h`:**
+[`π₀₂((a, s, !a); (a, s, !a)) = 0`](goal), because `H₀ = A₂` and `H₂ = A₀`. -/
 theorem witness_joint_zero_near (a s : Bool) :
     pi2 D4 d4 0 2 (a, s, !a) (a, s, !a) = 0 := by
   unfold pi2 propPairCross

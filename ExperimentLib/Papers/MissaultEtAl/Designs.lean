@@ -394,7 +394,8 @@ theorem balanced_half_stack {V : Type*} [Fintype V] (Wt : Assign V S)
 /-! ### The complement sampler is not uniform on the balanced set -/
 
 /-- A `4 × 2` balanced matrix in which units `n` and `n + 2` have the same row. -/
-def wStar : Assign (Fin 2 ⊕ Fin 2) 2 := Sum.elim (fun v s => decide (s = v)) (fun v s => decide (s = v))
+def wStar : Assign (Fin 2 ⊕ Fin 2) 2 := Sum.elim (fun v s => decide (s = v))
+    (fun v s => decide (s = v))
 
 lemma wStar_balanced : Balanced (1 / 2) wStar := by
   have hr : ∀ u, rowCount wStar u = 1 := by decide

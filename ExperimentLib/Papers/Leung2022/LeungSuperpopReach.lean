@@ -528,7 +528,8 @@ theorem hac_unbiased_fails_of_fixed_kappa (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) 
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     have hn : (0 : ℝ) < Fintype.card (Pt q) := by rw [card_pt]; positivity
     field_simp
-  refine ⟨abs_μR_le, sep, pos_mem_region, region_ratio, by norm_num, fun q V W h => indep_sets 2 (by norm_num) p hp0 hp1 q V W h,
+  refine ⟨abs_μR_le, sep, pos_mem_region, region_ratio, by norm_num, fun q V W h =>
+    indep_sets 2 (by norm_num) p hp0 hp1 q V W h,
     fun q i => integral_condMean_R 2 (by norm_num) p hp0 hp1 q i,
     fun q => integral_var_R 2 (by norm_num) p hp0 hp1 q,
     fun q => ⟨card_cells_two q, card_pt q⟩, hE, ?_⟩

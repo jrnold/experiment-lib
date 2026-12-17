@@ -149,7 +149,8 @@ theorem var_sum_eqInd_le :
     unfold eqInd
     rw [h (k, false) (by simp), h (k, true) (by simp)]
   have hoff : ∀ k l, k ≠ l → D.Cov (eqInd k) (eqInd l) = 0 := fun k l hkl => by
-    have hd : Disjoint ({(k, false), (k, true)} : Finset (Fin m × Bool)) {(l, false), (l, true)} := by
+    have hd : Disjoint ({(k, false), (k, true)} : Finset (Fin m × Bool))
+      {(l, false), (l, true)} := by
       simp [Finset.disjoint_left, hkl]
     exact Statistics.DesignBased.Cov_eq_zero_of_disjoint (fun i => coinDesign (1 / 2 : ℝ)
       ((half_pos'' i).le) ((half_lt_one'' i).le)) hd (hblock k) (hblock l)
@@ -190,7 +191,8 @@ lemma scaled_var_le [NeZero m] (a : ℝ) :
     _ = a ^ 2 / (4 * m) := by field_simp
 
 /-- `a/(4(n + 1)) → 0`. -/
-lemma tendsto_div_succ (a : ℝ) : Tendsto (fun n : ℕ => a / (4 * ((n + 1 : ℕ) : ℝ))) atTop (𝓝 0) := by
+lemma tendsto_div_succ (a : ℝ) : Tendsto (fun n : ℕ => a / (4 * ((n + 1 : ℕ) : ℝ))) atTop
+    (𝓝 0) := by
   have : Tendsto (fun n : ℕ => 4 * ((n + 1 : ℕ) : ℝ)) atTop atTop := by
     refine Tendsto.const_mul_atTop (by norm_num) ?_
     exact tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
@@ -211,12 +213,15 @@ lemma corrScale_pos (n : ℕ) : 0 < corrScale n := by
 [`(N/max_b d₂(b)) (σ̂² − σ² − bias) → 0` in probability](goal), by `tendsto_Pr_varHat_dev_ge`. -/
 theorem witness_tendsto_Pr_varHat_dev_ge {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n => (bd (fun _ : Fin (n + 1) × Bool => (1 / 2 : ℝ)) half_pos''
-        half_lt_one'').Pr (fun z => ε ≤ |corrScale n * (varHat (fun _ => 1 / 2) (matchY (m := n + 1)) z
+        half_lt_one'').Pr (fun z => ε ≤ |corrScale n
+          * (varHat (fun _ => 1 / 2) (matchY (m := n + 1)) z
           - (bd (fun _ : Fin (n + 1) × Bool => (1 / 2 : ℝ)) half_pos'' half_lt_one'').Var
-              (pairHTb (fun _ => 1 / 2) (matchY (m := n + 1))) - biasVarHat (matchY (m := n + 1)))|))
+              (pairHTb (fun _ => 1 / 2) (matchY (m := n + 1)))
+              - biasVarHat (matchY (m := n + 1)))|))
       atTop (𝓝 0) := by
   refine tendsto_Pr_varHat_dev_ge (U := fun n => Fin (n + 1) × Bool) (fun n _ => 1 / 2)
-    (fun n => half_pos'') (fun n => half_lt_one'') (fun n => matchY (m := n + 1)) corrScale corrScale_pos ?_ hε
+    (fun n => half_pos'') (fun n => half_lt_one'') (fun n => matchY (m := n + 1)) corrScale
+    corrScale_pos ?_ hε
   refine squeeze_zero (fun n => mul_nonneg (sq_nonneg _) (FiniteDesign.Var_nonneg _ _))
     (fun n => ?_) (tendsto_div_succ ((2 * 32) ^ 2))
   have e : varHat (fun _ : Fin (n + 1) × Bool => (1 / 2 : ℝ)) matchY
@@ -230,7 +235,8 @@ with [`Δ = 1 = d_∞`](goal), `Pr((N/max_b d₂(b)) (σ̂²(Δ) − σ²) ≤ �
 `tendsto_Pr_varHatAdj_le_var_sub`. -/
 theorem witness_tendsto_Pr_varHatAdj {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n => (bd (fun _ : Fin (n + 1) × Bool => (1 / 2 : ℝ)) half_pos''
-        half_lt_one'').Pr (fun z => corrScale n * (varHatAdj (fun _ => 1 / 2) 1 (matchY (m := n + 1)) z
+        half_lt_one'').Pr (fun z => corrScale n
+          * (varHatAdj (fun _ => 1 / 2) 1 (matchY (m := n + 1)) z
           - (bd (fun _ : Fin (n + 1) × Bool => (1 / 2 : ℝ)) half_pos'' half_lt_one'').Var
               (pairHTb (fun _ => 1 / 2) (matchY (m := n + 1)))) ≤ -ε))
       atTop (𝓝 0) := by

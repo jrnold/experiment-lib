@@ -31,7 +31,8 @@ open ExperimentLib.ResultsIndex
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Limitations of design-based causal inference and A/B testing under arbitrary and network interference"
+  title :=
+    "Limitations of design-based causal inference and A/B testing under arbitrary and network interference"
   authors := ["Guillaume Basse", "Edoardo Airoldi"]
   arxiv := "1705.05752"
   arxivVersion := 1
@@ -222,7 +223,8 @@ alias witness_thm_1 := ExperimentLib.Witness.BasseAiroldi.not_unbiasedOn_crd_wit
 alias witness_thm_2 := ExperimentLib.Witness.BasseAiroldi.exists_mse_ge_bd_witness
 /-- The no-consistent-estimator hypothesis (`Pr(A) + Pr(B) ≤ 1/2`) is satisfiable. -/
 @[paper_witness "Consequence of Theorem 2"]
-alias witness_no_consistent := ExperimentLib.Witness.BasseAiroldi.no_consistent_gate_estimator_witness
+alias witness_no_consistent :=
+    ExperimentLib.Witness.BasseAiroldi.no_consistent_gate_estimator_witness
 /-- Table 2, sparse effective treatments, along a sequence of populations. -/
 @[paper_witness "Table 2"]
 alias witness_table_2 := tendsto_E_card_effTreat_sparse_witness

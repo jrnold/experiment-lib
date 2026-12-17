@@ -259,7 +259,8 @@ theorem msmEval_injective : Function.Injective (msmEval : (Finset P → ℝ) →
 `β`](goal), so the AMR is exactly linear in `β` and each coefficient is a linear combination of
 AMRs. -/
 theorem msmEval_bijective : Function.Bijective (msmEval : (Finset P → ℝ) → Finset P → ℝ) :=
-  ⟨msmEval_injective, (LinearMap.injective_iff_surjective (f := (msmLin : (Finset P → ℝ) →ₗ[ℝ] _))).mp
+  ⟨msmEval_injective,
+  (LinearMap.injective_iff_surjective (f := (msmLin : (Finset P → ℝ) →ₗ[ℝ] _))).mp
     msmEval_injective⟩
 
 /-- **WLS with a saturated MSM fits the cell-wise weighted means.** With [nonnegative
@@ -342,8 +343,8 @@ section Welfare
 
 variable {U : Type*} [Fintype U] [DecidableEq U]
 
-/-- **Welfare derivative, one unit.** At [Bernoulli probabilities](hyp:π) [in `[0, 1]`](hyp:hp0,hp1),
-[the derivative of `E[Y_i]` in `π_j` is `μ_{i;j}(1) − μ_{i;j}(0)`](goal). -/
+/-- **Welfare derivative, one unit.** At [Bernoulli probabilities](hyp:π) [in
+`[0, 1]`](hyp:hp0,hp1), [the derivative of `E[Y_i]` in `π_j` is `μ_{i;j}(1) − μ_{i;j}(0)`](goal). -/
 theorem wj_welfare_partial (π : U → ℝ) (hp0 : ∀ i, 0 ≤ π i) (hp1 : ∀ i, π i ≤ 1)
     (y : U → (U → Bool) → ℝ) (i j : U) :
     HasDerivAt (fun t => bernPoly (Function.update π j t) (y i))

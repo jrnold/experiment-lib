@@ -39,7 +39,8 @@ g(A, W_{−A}))²]`](goal). -/
 theorem nj_conservative_indep (q : Finset ι → ℝ) (hq : ∀ A, 0 ≤ q A) (lam : ℝ) (hpos : 0 < lam)
     (hlam : ∀ j, lam ≤ inclProb q j) (f : (∀ i, α i) → ℝ) (g : Finset ι → (∀ i, α i) → ℝ)
     (hg : Computable g) :
-    (prodDesign D).Var f ≤ (prodDesign D).E (fun w => (1 / lam) * ∑ A, q A * (f w - g A w) ^ 2) := by
+    (prodDesign D).Var f ≤ (prodDesign D).E
+    (fun w => (1 / lam) * ∑ A, q A * (f w - g A w) ^ 2) := by
   rw [FiniteDesign.E_const_mul, FiniteDesign.E_sum, one_div, le_inv_mul_iff₀ hpos]
   refine (efronStein_subset D f q hq lam hlam).trans (Finset.sum_le_sum fun A _ => ?_)
   rw [FiniteDesign.E_const_mul]
@@ -60,7 +61,8 @@ theorem nj_conservative_indep_min [Nonempty ι] (q : Finset ι → ℝ) (hq : �
     (hs : 0 < sEffIndep q) (f : (∀ i, α i) → ℝ) (g : Finset ι → (∀ i, α i) → ℝ)
     (hg : Computable g) :
     (prodDesign D).Var f
-      ≤ (prodDesign D).E (fun w => (Fintype.card ι / sEffIndep q) * ∑ A, q A * (f w - g A w) ^ 2) := by
+      ≤ (prodDesign D).E (fun w => (Fintype.card ι / sEffIndep q) * ∑ A,
+      q A * (f w - g A w) ^ 2) := by
   have hm : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.mpr Fintype.card_pos
   have hmin : 0 < Finset.univ.inf' Finset.univ_nonempty (inclProb q) := by
     unfold sEffIndep at hs; exact pos_of_mul_pos_right hs hm.le

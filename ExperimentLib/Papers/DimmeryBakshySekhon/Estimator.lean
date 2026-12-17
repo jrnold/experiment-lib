@@ -102,7 +102,8 @@ theorem js_eq_self_of_card_three (σ2 m : ι → ℝ) (k : ι) (hK : Fintype.car
 theorem xi_neg_of_card_lt_three {σ2 m : ι → ℝ} {k : ι} (hK : Fintype.card ι < 3)
     (hσ : 0 < σ2 k) (hS : 0 < s2 m) : xi σ2 m k < 0 := by
   have hK' : (Fintype.card ι : ℝ) < 3 := by exact_mod_cast hK
-  exact (min_le_left _ _).trans_lt (div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hσ (by linarith)) hS)
+  exact (min_le_left _ _).trans_lt (div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hσ (by linarith))
+    hS)
 
 lemma mbar_affine [Nonempty ι] (c σ : ℝ) (x : ι → ℝ) :
     mbar (fun k => c + σ * x k) = c + σ * mbar x := by

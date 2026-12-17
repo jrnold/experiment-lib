@@ -11,8 +11,8 @@ outcome is again linear (`αᵢ − λ fᵢ + βᵢ xᵢ`), so Harshaw et al.'s 
   `λ* = Cov(τ̂, τ̂_f)/V[τ̂_f]` that does not assume the sharp null.
 - `Var_tauF_eq`: `V[τ̂_f] = (1/n²) ∑ᵢⱼ fᵢ fⱼ Cov(ψᵢ, ψⱼ)` is known exactly (no estimation).
 - `cupedVar_unbiased`: the variant `V̂(Y) − 2λĈov + λ² V[τ̂_f]` (exact `V[τ̂_f]`) is also
-  unbiased for `V[τ̂ − λ τ̂_f]`. The code (`bipex.estimators.cuped_erl` in `bipartite-experiments`) uses
-  `V̂(Y − λf)` instead (`varHat_resid_unbiased`), which is exactly zero when `Y = λf`.
+  unbiased for `V[τ̂ − λ τ̂_f]`. The code (`bipex.estimators.cuped_erl` in `bipartite-experiments`)
+  uses `V̂(Y − λf)` instead (`varHat_resid_unbiased`), which is exactly zero when `Y = λf`.
 All results assume the normal equations are solvable for every pair (Thm 5.1's setting); with
 degenerate pairs the Prop 5.2 fallback makes each `V̂` conservative instead (B5).
 -/

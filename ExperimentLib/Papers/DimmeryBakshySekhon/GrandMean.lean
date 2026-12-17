@@ -78,7 +78,8 @@ lemma js_vec (σ2 : ℝ) (y : EuclideanSpace ℝ ι) (k : ι) :
 omit [DecidableEq ι] in
 lemma loss_vec (σ2 : ℝ) (y μ : EuclideanSpace ℝ ι) :
     ∑ k, (js (fun _ => σ2) (fun j => y j) k - μ k) ^ 2 =
-      ‖y - xiW (ι := ι) σ2 (‖contrast.starProjection y‖ ^ 2) • contrast.starProjection y - μ‖ ^ 2 := by
+      ‖y - xiW (ι := ι) σ2 (‖contrast.starProjection y‖ ^ 2) • contrast.starProjection y - μ‖
+        ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq]
   simp [js_vec]
 
@@ -100,7 +101,8 @@ lemma loss_eq (σ : ℝ) (μ x : EuclideanSpace ℝ ι) :
         phi σ (contrast.orthogonalProjectionOnto μ) (contrast.orthogonalProjectionOnto x) := by
   set a := contrast.orthogonalProjectionOnto μ
   set u := contrast.orthogonalProjectionOnto x
-  have hP : contrast.starProjection (μ + σ • x) = ((a + σ • u : contrast) : EuclideanSpace ℝ ι) := by
+  have hP : contrast.starProjection (μ + σ • x)
+    = ((a + σ • u : contrast) : EuclideanSpace ℝ ι) := by
     rw [Submodule.starProjection_apply, map_add, map_smul]
   have hn : ‖contrast.starProjection (μ + σ • x)‖ = ‖a + σ • u‖ := by
     rw [hP, Submodule.norm_coe]
@@ -212,7 +214,8 @@ theorem js_risk_lt (μ : EuclideanSpace ℝ ι) {σ : ℝ} (hσ : σ ≠ 0) :
     have := TauCeti.Probability.map_add_smul_multivariateGaussian (0 : EuclideanSpace ℝ (Fin n))
       Matrix.PosSemidef.one θ 1
     simpa using this.symm
-  have hstdW : (stdGaussian (EuclideanSpace ℝ (Fin n))).map eW.symm = stdGaussian (contrast (ι := ι)) :=
+  have hstdW : (stdGaussian (EuclideanSpace ℝ (Fin n))).map eW.symm
+    = stdGaussian (contrast (ι := ι)) :=
     stdGaussian_map _
   have hstdP : (stdGaussian (EuclideanSpace ℝ ι)).map contrast.orthogonalProjectionOnto =
       stdGaussian (contrast (ι := ι)) := Submodule.map_orthogonalProjectionOnto_stdGaussian _

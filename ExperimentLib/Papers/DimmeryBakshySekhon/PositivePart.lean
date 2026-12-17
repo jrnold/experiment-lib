@@ -174,7 +174,8 @@ theorem integral_mul_inner_nonneg (θ : EuclideanSpace ℝ ι) {h : EuclideanSpa
     · have hexp : exp (-‖y - θ‖ ^ 2 / 2) ≤ exp (-‖y + θ‖ ^ 2 / 2) :=
         exp_le_exp.2 (by linarith)
       exact mul_nonneg_of_nonpos_of_nonpos (by nlinarith) (mul_nonpos_of_nonneg_of_nonpos (h0 y) hs)
-  have hsum : 0 ≤ ∫ y, f y ∂(multivariateGaussian θ 1) - ∫ y, f y ∂(multivariateGaussian (-θ) 1) := by
+  have hsum : 0 ≤ ∫ y, f y ∂(multivariateGaussian θ 1) - ∫ y,
+    f y ∂(multivariateGaussian (-θ) 1) := by
     rw [hint_eq, hint_eq, ← integral_sub (hint_vol θ hint) (hint_vol (-θ) hint')]
     refine integral_nonneg fun y => ?_
     have := hpt y; simpa [sub_mul] using this

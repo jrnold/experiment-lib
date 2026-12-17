@@ -200,8 +200,8 @@ theorem E_tauHat_eq_tau (D : FiniteDesign (Assign U S)) {Y : Outcomes U S}
 
 /-! ### Lagged estimand and estimator of Theorem 2 -/
 
-/-- The [lag window](goal) `{s − ℓ, …, s}` (truncated at step 1) of [step `s` and lag `ℓ`](hyp:s,ℓ). -/
-def winSet (ℓ : ℕ) (s : Fin S) : Finset (Fin S) :=
+/-- The [lag window](goal) `{s − ℓ, …, s}` (truncated at step 1) of [step `s` and lag `ℓ`](hyp:s,ℓ).
+-/ def winSet (ℓ : ℕ) (s : Fin S) : Finset (Fin S) :=
   univ.filter fun t => s.val ≤ t.val + ℓ ∧ t ≤ s
 
 /-- [A row is constantly `b` on the lag window](goal) `W_{n, s−ℓ:s} = b^{ℓ+1}`. -/

@@ -123,7 +123,8 @@ lemma sum_abs_coef (M : Model U) (x : ℕ → ℝ) (T : ℕ) (i : U) :
       = (1 / (Fintype.card U : ℝ)) * (∑ t ∈ range (T + 1), |wt x T t|) * M.absSum i := by
   unfold coef Model.absSum
   rw [Finset.sum_product]
-  calc ∑ t ∈ range (T + 1), ∑ S, |wt x T (i, t, S).2.1 / (Fintype.card U : ℝ) * M.c (i, t, S).1 (i, t, S).2.2|
+  calc ∑ t ∈ range (T + 1), ∑ S, |wt x T (i, t, S).2.1 / (Fintype.card U : ℝ)
+         * M.c (i, t, S).1 (i, t, S).2.2|
       = ∑ t ∈ range (T + 1), ∑ S, (1 / (Fintype.card U : ℝ) * |wt x T t|) * |M.c i S| := by
         refine Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun S _ => ?_
         rw [abs_mul, abs_div, Nat.abs_cast]
@@ -296,7 +297,8 @@ theorem var_bernoulli_le {T : ℕ} (P : Schedule T) {Δ : ℝ} (hΔ : 0 < Δ)
     pow_le_pow_left₀ hW0 hW 2
   have hrest : 0 ≤ Y ^ 2 * (dIn * dOut) / (Fintype.card U : ℝ) := by positivity
   calc (∑ t ∈ range (T + 1), |wt P.p T t|) ^ 2 * Y ^ 2 * (dIn * dOut) / (Fintype.card U : ℝ)
-      = (∑ t ∈ range (T + 1), |wt P.p T t|) ^ 2 * (Y ^ 2 * (dIn * dOut) / (Fintype.card U : ℝ)) := by
+      = (∑ t ∈ range (T + 1), |wt P.p T t|) ^ 2
+      * (Y ^ 2 * (dIn * dOut) / (Fintype.card U : ℝ)) := by
         ring
     _ ≤ (2 * (T + 1) / Δ ^ T) ^ 2 * (Y ^ 2 * (dIn * dOut) / (Fintype.card U : ℝ)) :=
         mul_le_mul_of_nonneg_right hsq hrest

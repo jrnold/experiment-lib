@@ -481,7 +481,8 @@ theorem sigmaHat_bound (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → C) (�
       have := hZb i z; have := hEθb
       calc _ ≤ |expZ p clus Γ μ i z - EZ i| + |EZ i - D.E (expHat p clus Γ μ)| := abs_add_le _ _
         _ ≤ (W * Y + W * Y) + (W * Y + W * Y) := add_le_add
-            ((abs_sub _ _).trans (by linarith [hEZb i])) ((abs_sub _ _).trans (by linarith [hEZb i]))
+            ((abs_sub _ _).trans (by linarith [hEZb i]))
+            ((abs_sub _ _).trans (by linarith [hEZb i]))
         _ = _ := by ring
   have hQ : |∑ i, ∑ j, depA Γ i j| ≤ N * Δ * 1 :=
     by simpa using abs_sumA_le Γ Δ hdeg (fun _ _ => 1) 1 zero_le_one fun _ _ => by simp
@@ -594,7 +595,8 @@ theorem sigmaHat_consistent {U C : ℕ → Type*} [∀ n, Fintype (U n)]
     rcases Nat.eq_zero_or_pos (Fintype.card (U n)) with h0 | h0
     · simp [h0]; positivity
     · rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / (Fintype.card (U n) : ℝ))]
-      calc 1 / (Fintype.card (U n) : ℝ) * |∑ i, _| ≤ 1 / (Fintype.card (U n) : ℝ) * ∑ _i : U n, W * Y :=
+      calc 1 / (Fintype.card (U n) : ℝ) * |∑ i, _| ≤ 1 / (Fintype.card (U n) : ℝ) * ∑ _i : U n,
+             W * Y :=
             mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans
               (Finset.sum_le_sum fun i _ => hZb n i z)) (by positivity)
         _ = W * Y := by

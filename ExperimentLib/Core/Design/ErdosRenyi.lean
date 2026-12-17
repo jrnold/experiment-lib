@@ -9,10 +9,12 @@ independently with probability `p`), and `erGraph ω` is the `Graph` of a realiz
 
 * `E_prod_one_add`: for pairwise disjoint edge blocks `B k`,
   `E ∏ₖ (1 + cₖ 1{B k ⊆ E}) = ∏ₖ (1 + cₖ p^|B k|)` (under any product Bernoulli design).
-* `E_prod_cnb`: `E ∏ₖ α^{1{k ∈ N̄(i)}} = α (1 + (α − 1)p)^{N−1}`; so `E 2^{|N̄(i)|} = 2(1 + p)^{N−1}`
-  (`E_two_pow_card_cnb`) and `E 2^{−|N̄(i)|} = (1 − p/2)^{N−1}/2` (`E_half_pow_card_cnb`).
-* `E_prod_cnb_inter` (`i ≠ j`): `E ∏ₖ α^{1{k ∈ N̄(i) ∩ N̄(j)}} = (1 + (α² − 1)p)(1 + (α − 1)p²)^{N−2}`;
-  so `E 2^{|N̄(i) ∩ N̄(j)|} = (1 + 3p)(1 + p²)^{N−2}` (`E_two_pow_card_inter`) and
+* `E_prod_cnb`: `E ∏ₖ α^{1{k ∈ N̄(i)}} = α (1 + (α − 1)p)^{N−1}`; so
+  `E 2^{|N̄(i)|} = 2(1 + p)^{N−1}` (`E_two_pow_card_cnb`) and `E 2^{−|N̄(i)|} = (1 − p/2)^{N−1}/2`
+  (`E_half_pow_card_cnb`).
+* `E_prod_cnb_inter` (`i ≠ j`):
+  `E ∏ₖ α^{1{k ∈ N̄(i) ∩ N̄(j)}} = (1 + (α² − 1)p)(1 + (α − 1)p²)^{N−2}`; so
+  `E 2^{|N̄(i) ∩ N̄(j)|} = (1 + 3p)(1 + p²)^{N−2}` (`E_two_pow_card_inter`) and
   `Pr(N̄(i) ∩ N̄(j) = ∅) = (1 − p)(1 − p²)^{N−2}` (`Pr_disjoint_cnb`).
 -/
 module

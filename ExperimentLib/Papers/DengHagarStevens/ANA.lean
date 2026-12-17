@@ -243,7 +243,8 @@ theorem thetaCorr_optimal (h : Moments D d e L S)
       ((L 0 1 + L 1 1) + t * (L 0 0 + L 0 1)) / Real.sqrt ((L 0 0 + 2 * L 0 1 + L 1 1) *
         ((L 1 1 + S 1 1) + 2 * t * (L 0 1 + S 0 1) + t ^ 2 * (L 0 0 + S 0 0))) := by
     intro t; unfold corr; rw [h.cov_target_ana, h.var_target, h.var_ana]
-  have hts : thetaCorr L S = ((L 0 0 + L 0 1) * (L 1 1 + S 1 1) - (L 0 1 + L 1 1) * (L 0 1 + S 0 1)) /
+  have hts : thetaCorr L S = ((L 0 0 + L 0 1) * (L 1 1 + S 1 1) - (L 0 1 + L 1 1) * (L 0 1 + S 0 1))
+    /
       ((L 0 1 + L 1 1) * (L 0 0 + S 0 0) - (L 0 0 + L 0 1) * (L 0 1 + S 0 1)) := by
     unfold thetaCorr
     have hk' : (L 0 1 + S 0 1) * (L 0 0 + L 0 1) - (L 0 1 + L 1 1) * (L 0 0 + S 0 0) ≠ 0 := by

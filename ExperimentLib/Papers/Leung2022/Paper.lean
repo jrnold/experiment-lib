@@ -1,9 +1,9 @@
 /-
-Index of Leung, "Rate-optimal cluster-randomized designs for spatial interference" (arXiv:2111.04219v4;
-Annals of Statistics 50(5)), by the paper's numbering. Each numbered result and remark with Lean
-content has an alias pointing to the Lean result that formalizes it. Where the printed statement
-is wrong, the alias names the counterexample and the repair; `docs/notes/leung-proof-check.md`
-gives the verdicts and severities.
+Index of Leung, "Rate-optimal cluster-randomized designs for spatial interference"
+(arXiv:2111.04219v4; Annals of Statistics 50(5)), by the paper's numbering. Each numbered result and
+remark with Lean content has an alias pointing to the Lean result that formalizes it. Where the
+printed statement is wrong, the alias names the counterexample and the repair;
+`docs/notes/leung-proof-check.md` gives the verdicts and severities.
 
 Each alias carries a `paper_result` tag (label, verdict, severity of the finding) for the results
 index (`lake exe results_index`, `docs/notes/results-index.md`). `bias_expHat_linB` (the exact

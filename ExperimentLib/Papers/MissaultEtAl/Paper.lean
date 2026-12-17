@@ -11,9 +11,9 @@ Source paper attribution (adapted work):
 END ATTRIBUTION -/
 /-
 Index of Missault, Masoero, Delbé, Richardson & Imbens, "Robust and efficient multiple-unit
-switchback experimentation" (arXiv:2506.12654v1): the paper's results, by its numbering. Each alias points to a Lean result in this
-directory and carries a `paper_result` tag (label, verdict, severity of the finding) for the
-results index (`lake exe results_index`, `docs/notes/results-index.md`).
+switchback experimentation" (arXiv:2506.12654v1): the paper's results, by its numbering. Each alias
+points to a Lean result in this directory and carries a `paper_result` tag (label, verdict, severity
+of the finding) for the results index (`lake exe results_index`, `docs/notes/results-index.md`).
 `docs/notes/missault-et-al-proof-check.md` gives the verdicts and findings in prose.
 -/
 module

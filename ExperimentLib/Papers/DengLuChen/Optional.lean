@@ -11,8 +11,8 @@ nesting), matching the paper's "Important Remark". On a path space `Fin N → α
 * `cyl obs μ t ω`: the mass `μ{ω' : obs t ω' = obs t ω}` of the data seen at `t`.
 * `bf`: the Bayes factor at `t`, `BF_t = P(𝐗_t | H₁)/P(𝐗_t | H₀)`, and `bfStop` the Bayes factor at
   the random time `τ`.
-* `IsStoppingTime obs τ`: `{τ = t}` is decided by `obs t` (a "proper stopping rule"); `ObsAt obs τ f`:
-  `f` is a function of what has been seen at `τ` (`f` is `ℱ_τ`-measurable).
+* `IsStoppingTime obs τ`: `{τ = t}` is decided by `obs t` (a "proper stopping rule");
+  `ObsAt obs τ f`: `f` is a function of what has been seen at `τ` (`f` is `ℱ_τ`-measurable).
 * `calib` (**Theorem 1, general form**): if `μ₁ ≪ μ₀` and `τ` is a stopping time, then for every
   `ℱ_τ`-measurable `f`, `E₁[f] = E₀[f · BF_τ]`. No bound on `τ` is used beyond finiteness of `Ω`.
 * `calib_atom` (**Eq. (bfeq)**): `P(BF_τ = K | H₁) = K P(BF_τ = K | H₀)`.

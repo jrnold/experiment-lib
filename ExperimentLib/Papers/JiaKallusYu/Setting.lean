@@ -8,7 +8,8 @@ radius-`r` truncated exposure.
   and a treatment probability `q ∈ (0, 1)`. The paper's design (Definition 2.4) is `q = 1/2`; any
   `q` is allowed here.
 * `design`: independent `Bernoulli(q)` coins on the cluster × time-block cells (`K × Fin T`; cells
-  `(C, b)` with `b` beyond the last block are drawn but never read). `treat A i t = A (clus i, blk t)`.
+  `(C, b)` with `b` beyond the last block are drawn but never read).
+  `treat A i t = A (clus i, blk t)`.
 * `Exposed`, `X`: the radius-`r` truncated exposure `X^r_{ita}` (eq. `eq:def_X`): every unit of
   `nb i` has treatment `a` at every time of the window `[t − r, t]` (truncated at time `0`).
 * `cells`, `exposed_treat_iff`: the exposure reads exactly the cells `(clus j, blk s)` with
@@ -269,7 +270,8 @@ omit [Fintype U] [DecidableEq U] [Fintype K] in
 lemma dep_refl (i : U) : S.Dep i i := by
   unfold Dep
   rw [Finset.not_disjoint_iff]
-  exact ⟨S.clus i, Finset.mem_image_of_mem _ (S.self_mem i), Finset.mem_image_of_mem _ (S.self_mem i)⟩
+  exact ⟨S.clus i, Finset.mem_image_of_mem _ (S.self_mem i),
+    Finset.mem_image_of_mem _ (S.self_mem i)⟩
 
 omit [Fintype U] [DecidableEq U] [Fintype K] in
 lemma dep_symm {i i' : U} (h : S.Dep i i') : S.Dep i' i := by

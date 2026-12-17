@@ -399,12 +399,14 @@ lemma bt_JS (v : ES κ) :
   rw [hq, one_mul]
 
 omit [MeasurableSpace O] [MeasurableSingletonClass O] hcell in
-lemma bc_JinvS (c : κ) (v : ES κ) : bc c (JinvS tr num cell law v) = (AS tr cell law c)⁻¹ * bc c v := by
+lemma bc_JinvS (c : κ) (v : ES κ) : bc c (JinvS tr num cell law v) = (AS tr cell law c)⁻¹
+    * bc c v := by
   simp [JinvS, Pi.single_apply]
 
 omit [MeasurableSpace O] [MeasurableSingletonClass O] hcell in
 lemma bt_JinvS (v : ES κ) :
-    bt (JinvS tr num cell law v) = ∑ c, (AS tr cell law c)⁻¹ * bc c v * GS tr num cell law c - bt v := by
+    bt (JinvS tr num cell law v) = ∑ c, (AS tr cell law c)⁻¹ * bc c v * GS tr num cell law c
+      - bt v := by
   simp [JinvS]
 
 /-- **The saturated stacked score satisfies the smooth Z-estimator regularity** when [every cell
@@ -812,7 +814,8 @@ theorem sat_variance_reduction
         + (-2 * kS tr num cell law c * τ) * sc tr (β₀S tr cell law c) o
         + (kS tr num cell law c ^ 2 * ((1 - pS tr cell law c) / pS tr cell law c) ^ 2
           - kS tr num cell law c ^ 2) * treated tr o + kS tr num cell law c ^ 2)
-      = (-2 * kS tr num cell law c / pS tr cell law c) * (ind cell c o * g' tr num (β₀S tr cell law c) o)
+      = (-2 * kS tr num cell law c / pS tr cell law c)
+      * (ind cell c o * g' tr num (β₀S tr cell law c) o)
         + (-2 * kS tr num cell law c * τ) * (ind cell c o * sc tr (β₀S tr cell law c) o)
         + (kS tr num cell law c ^ 2 * ((1 - pS tr cell law c) / pS tr cell law c) ^ 2
           - kS tr num cell law c ^ 2) * (ind cell c o * treated tr o)

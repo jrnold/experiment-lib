@@ -88,7 +88,8 @@ uniformly random part independent of `W`](hyp:pt) (`s_eff = m/K`), [`(m/s_eff) �
 f^{(−A)})² = ∑ₖ (τ̂ − f^{(−V_k)})²`](goal). -/
 theorem njSum_qParts [Nonempty ι] (N : U → Finset ι) (pt : ι → κ) (ψ : U → (∀ i, α i) → ℝ)
     (w : ∀ i, α i) :
-    (Fintype.card ι / sEffIndep (qParts pt)) * ∑ A, qParts pt A * (tauHat ψ w - dropProxy N ψ A w) ^ 2
+    (Fintype.card ι / sEffIndep (qParts pt)) * ∑ A,
+    qParts pt A * (tauHat ψ w - dropProxy N ψ A w) ^ 2
       = vHatParts N pt ψ w := by
   have : Nonempty κ := ⟨pt (Classical.arbitrary ι)⟩
   have hK : (0 : ℝ) < Fintype.card κ := Nat.cast_pos.mpr Fintype.card_pos
@@ -170,7 +171,8 @@ lemma E_zPart (N : U → Finset ι) (pt : ι → κ) (ψ : U → (∀ i, α i) �
 
 lemma sum_compl_eq_mul (x : U → ℝ) (S : Finset U) :
     ∑ i ∈ Sᶜ, x i
-      = ((Fintype.card U : ℝ) - S.card) * ((1 / ((Fintype.card U : ℝ) - S.card)) * ∑ i ∈ Sᶜ, x i) := by
+      = ((Fintype.card U : ℝ) - S.card) *
+      ((1 / ((Fintype.card U : ℝ) - S.card)) * ∑ i ∈ Sᶜ, x i) := by
   have hcard : ((Sᶜ).card : ℝ) = (Fintype.card U : ℝ) - S.card := by
     rw [Finset.card_compl, Nat.cast_sub (Finset.card_le_univ _)]
   rcases eq_or_ne ((Fintype.card U : ℝ) - S.card) 0 with h | h
@@ -705,7 +707,8 @@ lemma sum_xi_sq_le (N : U → Finset ι) (pt : ι → κ) (ψ : U → (∀ i, α
     exact div_le_div₀ (Nat.cast_nonneg _) hdk (by nlinarith)
       (pow_le_pow_left₀ (by linarith) (by linarith) 2)
   calc ∑ i, xi N pt ψ i w ^ 2 ≤ ∑ i, ζ i ^ 2 := hmean
-    _ ≤ ∑ i, (nuStar N pt : ℝ) * ∑ k ∈ K i, (Z k / (n - d k)) ^ 2 := Finset.sum_le_sum fun i _ => hζsq i
+    _ ≤ ∑ i, (nuStar N pt : ℝ) * ∑ k ∈ K i, (Z k / (n - d k)) ^ 2 := Finset.sum_le_sum fun i _ =>
+      hζsq i
     _ = (nuStar N pt : ℝ) * ∑ k, d k / (n - d k) ^ 2 * Z k ^ 2 := by
         rw [← Finset.mul_sum, hswap]
         congr 1
@@ -828,7 +831,8 @@ theorem bounded_deg_bv [Nonempty U] (D : ∀ i, FiniteDesign (α i)) (N : U → 
   have hlt : ∀ k, (halo N (part pt k)).card < Fintype.card U := fun k => by
     have : ((halo N (part pt k)).card : ℝ) < n := by linarith [hdk k]
     simp only [n] at this; exact_mod_cast this
-  have hν : (nuStar N pt : ℝ) ≤ b := (by exact_mod_cast nuStar_le_NStar N pt : (nuStar N pt : ℝ) ≤ NStar N).trans hN
+  have hν : (nuStar N pt : ℝ) ≤ b :=
+    (by exact_mod_cast nuStar_le_NStar N pt : (nuStar N pt : ℝ) ≤ NStar N).trans hN
   have hc1 : 0 ≤ c₁ * n / K := hds0.trans hd
   have hEV : 0 ≤ (prodDesign D).E (vHatParts N pt ψ) :=
     (prodDesign D).E_nonneg fun w => Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -918,7 +922,8 @@ lemma card_ball2_le (Δ : ℕ) (hΔ : ∀ v, G.degree v ≤ Δ) (i : V) :
   have h2 : ((G.neighborFinset i).biUnion (fun v => G.neighborFinset v)).card ≤ Δ * Δ :=
     Finset.card_biUnion_le.trans ((Finset.sum_le_sum fun v _ => hΔ v).trans
       (by rw [Finset.sum_const, smul_eq_mul]; exact Nat.mul_le_mul h1 le_rfl))
-  calc _ ≤ (G.neighborFinset i ∪ (G.neighborFinset i).biUnion (fun v => G.neighborFinset v)).card + 1 :=
+  calc _ ≤ (G.neighborFinset i ∪ (G.neighborFinset i).biUnion (fun v => G.neighborFinset v)).card
+         + 1 :=
         Finset.card_insert_le _ _
     _ ≤ (Δ + Δ * Δ) + 1 := by
         have := Finset.card_union_le (G.neighborFinset i)
@@ -953,7 +958,8 @@ def cxN : Fin 3 → Finset (Fin 2) := ![{0}, {1}, ∅]
 def cxs (b : Bool) : ℝ := if b then 1 else -1
 
 /-- `ψ₀ = ε₀`, `ψ₁ = ε₁`, `ψ₂ = 0`. -/
-noncomputable def cxψ : Fin 3 → (Fin 2 → Bool) → ℝ := ![fun w => cxs (w 0), fun w => cxs (w 1), fun _ => 0]
+noncomputable def cxψ : Fin 3 → (Fin 2 → Bool) → ℝ :=
+    ![fun w => cxs (w 0), fun w => cxs (w 1), fun _ => 0]
 
 lemma cx_E (X : (Fin 2 → Bool) → ℝ) :
     (prodDesign cxD).E X
@@ -961,7 +967,8 @@ lemma cx_E (X : (Fin 2 → Bool) → ℝ) :
   unfold FiniteDesign.E
   rw [← (piFinTwoEquiv fun _ => Bool).symm.sum_comp]
   simp [Fintype.sum_prod_type, cxD, piFinTwoEquiv]
-  have e : ∀ a b : Bool, (Fin.cons a (Fin.cons b finZeroElim : Fin 1 → Bool) : Fin 2 → Bool) = ![a, b] :=
+  have e : ∀ a b : Bool, (Fin.cons a (Fin.cons b finZeroElim : Fin 1 → Bool) : Fin 2 → Bool)
+    = ![a, b] :=
     fun a b => funext fun i => by fin_cases i <;> rfl
   simp only [e]
   ring

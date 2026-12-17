@@ -471,8 +471,8 @@ theorem optBeta_balance {lam d γ : ℝ} (hl : 0 < lam) (hd : 0 < d) (hγ : 0 < 
   field_simp
 
 /-- **Remark 1.** For [`d > 0`](hyp:hd) and [`γ > 0`](hyp:hγ), with `λ = n^{1/d}` the rate-optimal
-`β = n^{−1/(d(1 + d/(2γ)))}` is `o(n^{−4/(5d)})` [iff `4/5 < 1/(1 + d/(2γ))`, iff `γ > 2d`](goal). -/
-theorem four_fifths_lt_rate_exp_iff {d γ : ℝ} (hd : 0 < d) (hγ : 0 < γ) :
+`β = n^{−1/(d(1 + d/(2γ)))}` is `o(n^{−4/(5d)})` [iff `4/5 < 1/(1 + d/(2γ))`, iff `γ > 2d`](goal).
+-/ theorem four_fifths_lt_rate_exp_iff {d γ : ℝ} (hd : 0 < d) (hγ : 0 < γ) :
     4 / 5 < 1 / (1 + d / (2 * γ)) ↔ 2 * d < γ := by
   have h1 : 0 < 1 + d / (2 * γ) := by positivity
   rw [lt_div_iff₀ h1]

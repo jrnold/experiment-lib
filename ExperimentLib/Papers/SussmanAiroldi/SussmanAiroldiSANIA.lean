@@ -213,8 +213,10 @@ theorem sania_isMIV (hq : ∀ s, 0 ≤ q s) (hΓ0 : ∀ s i, Γs s i 0 = 0)
       simp only [expoInd_degExpo_mul_treatInd, if_true, Bool.false_eq_true, if_false, E_expoInd,
         hz, zero_div, sub_zero]
       have h2 : ∀ d, cellC g D a q αs βs Γs i d / cellCsum g D a q αs βs Γs i
-          * (1 / (Fintype.card U : ℝ) * (prop D (degExpo g a) id i (true, d) / cellPr g D a i true d))
-          = cellC g D a q αs βs Γs i d / cellCsum g D a q αs βs Γs i * (1 / (Fintype.card U : ℝ)) := by
+          *
+          (1 / (Fintype.card U : ℝ) * (prop D (degExpo g a) id i (true, d) / cellPr g D a i true d))
+          = cellC g D a q αs βs Γs i d / cellCsum g D a q αs βs Γs i
+          * (1 / (Fintype.card U : ℝ)) := by
         intro d
         have := cellC_mul_div_self (g := g) (D := D) (a := a) (q := q) (αs := αs) (βs := βs)
           (Γs := Γs) (i := i) (d := d) true
@@ -267,7 +269,8 @@ theorem sania_isMIV (hq : ∀ s, 0 ≤ q s) (hΓ0 : ∀ s i, Γs s i 0 = 0)
     if 0 < cellPr g D a i false d then F i false d else F i true d - β' i
   have hν : SANIA g (saniaOut g (fun i => G i 0) β' (fun i d => G i d - G i 0)) :=
     (sania_iff _).2 ⟨_, _, _, fun i => sub_self _, rfl⟩
-  refine ivar_le_of_kkt D a q hq (saniaDraw g αs βs Γs) (fun s => (sania_iff _).2 ⟨_, _, _, hΓ0 s, rfl⟩) hLUE hw hν ?_
+  refine ivar_le_of_kkt D a q hq (saniaDraw g αs βs Γs)
+    (fun s => (sania_iff _).2 ⟨_, _, _, hΓ0 s, rfl⟩) hLUE hw hν ?_
   intro ω hω i
   rw [crossMoment_of_uncorr a q _ _ ω (fun i j hij => hunc (a ω) i j hij) i, sq_saniaDraw]
   set t := a ω i with ht
@@ -495,9 +498,9 @@ theorem stratNaive_isLUE (hvt : VertexTransitive g) (D : FiniteDesign (U → Boo
     simp [FiniteDesign.E]
 
 /-- **Proposition 6.5 (optimality).** Under the hypotheses of `stratNaive_isLUE`, for [every
-nonnegative weighting](hyp:hq) of SANIA outcomes whose parameters [`αc`, `βc`, `Γc`](hyp:αc,βc,Γc) are
-equal across units, [the stratified difference in means has zero integrated variance, so no LUE does
-better](goal). -/
+nonnegative weighting](hyp:hq) of SANIA outcomes whose parameters [`αc`, `βc`, `Γc`](hyp:αc,βc,Γc)
+are equal across units, [the stratified difference in means has zero integrated variance, so no LUE
+does better](goal). -/
 theorem stratNaive_isMIV {S : Type*} [Fintype S] (D : FiniteDesign (U → Bool))
     (hbal : ∀ z, D.p z ≠ 0 → Balanced g z) (q : S → ℝ) (hq : ∀ s, 0 ≤ q s)
     (αc βc : S → ℝ) (Γc : S → ℕ → ℝ) (w : (U → Bool) → U → ℝ) :
@@ -631,7 +634,8 @@ theorem dim_isMIV_sutva (D : FiniteDesign (U → Bool))
       linEst id dimW μ z = linEst id (stratNaive InNbhd.empty) μ z := fun μ z hz => by
     simp only [linEst, stratNaive_empty (hbal z hz)]
   have hLUE := stratNaive_isLUE vertexTransitive_empty D (fun σ _ z => hsym σ.symm z) hbal
-  have hY : constY αc βc = fun s => saniaOut (InNbhd.empty : InNbhd U) (fun _ => αc s) (fun _ => βc s)
+  have hY : constY αc βc = fun s => saniaOut (InNbhd.empty : InNbhd U) (fun _ => αc s)
+    (fun _ => βc s)
       (fun _ => (fun _ _ => (0 : ℝ)) s) := by
     funext s i z; simp [constY, saniaOut]
   have hiv : ivar D id q (constY αc βc) dirEffect dimW

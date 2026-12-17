@@ -63,7 +63,8 @@ theorem postMean_null_mixture (hv : v ≠ 0) (a b : ℝ≥0) (hab : 0 < (a : ℝ
     postMean (a • Measure.dirac 0 + b • P₁) v Δ
       = postWeight a b (Measure.dirac 0) P₁ v Δ * postMean P₁ v Δ := by
   unfold postMean
-  rw [postE_mix a b hab (marg_pos hv Δ) (marg_pos hv Δ) (integrable_id_mul_like hv Δ) (integrable_id_mul_like hv Δ),
+  rw [postE_mix a b hab (marg_pos hv Δ) (marg_pos hv Δ) (integrable_id_mul_like hv Δ)
+    (integrable_id_mul_like hv Δ),
     postE_dirac hv]
   ring
 
@@ -197,7 +198,8 @@ theorem printedVarBound_counterexample :
     postVar (wNull • Measure.dirac 0 + wAlt • altPrior) 1 4 = 21 / 8 ∧
     printedVarBound (1 / 2) 1 4 = 3 / 2 ∧
     printedVarBound (1 / 2) 1 4 < postVar (wNull • Measure.dirac 0 + wAlt • altPrior) 1 4 ∧
-    postVar (wNull • Measure.dirac 0 + wAlt • altPrior) 1 4 ≤ 1 / 2 * 1 + 1 / 2 * (1 - 1 / 2) * 4 ^ 2 := by
+    postVar (wNull • Measure.dirac 0 + wAlt • altPrior) 1 4 ≤ 1 / 2 * 1 + 1 / 2 * (1 - 1 / 2) * 4
+      ^ 2 := by
   have hab : 0 < (wNull : ℝ) + wAlt := by rw [wNull_add_wAlt]; norm_num
   have hV : postVar (wNull • Measure.dirac 0 + wAlt • altPrior) 1 4 = 21 / 8 := by
     rw [postVar_null_mixture one_ne_zero _ _ hab, postWeight_half, postVar_alt, postMean_alt]

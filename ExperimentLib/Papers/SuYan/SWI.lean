@@ -136,19 +136,19 @@ theorem trimmed_sub_popATE (g : P → σ) (δ : P → ℝ) (K : Finset σ)
   have : ∑ s ∈ univ \ K, popWeight g s = 1 - ∑ s ∈ K, popWeight g s := by linarith
   rw [this]; ring
 
-/-- **Trimming caveat** (the paper adjusts weights but does not discuss the estimand). Two egos in two strata with effects 0 and 1; [trimming
-stratum 1 gives 0 while the population ATE is 1/2](goal). -/
-theorem trimming_counterexample :
+/-- **Trimming caveat** (the paper adjusts weights but does not discuss the estimand). Two egos in
+two strata with effects 0 and 1; [trimming stratum 1 gives 0 while the population ATE is 1/2](goal).
+-/ theorem trimming_counterexample :
     trimmedSWI (fun i : Fin 2 => i) {0} (popCATE (fun i : Fin 2 => i) (fun i => (i : ℝ))) = 0 ∧
     popATE (fun i : Fin 2 => (i : ℝ)) = 1 / 2 := by
   constructor
   · simp [trimmedSWI, popCATE, popCount, popWeight, Finset.filter_eq']
   · simp [popATE, Fin.sum_univ_two]
 
-/-- **Uncorrected CATEs attenuate SWI** (ego-level units throughout). If [each stratum estimate is the zero-baseline naive
-contrast `τ · D_s`](hyp:hest) and [unit effects are the §6.2 full-treatment effects
-`τ nᵢ`](hyp:hδ), then [`SWI − τ_pop = τ ∑_s w_s (D_s − n̄_s^pop)`](goal), with `n̄_s^pop` the
-population mean network size in stratum `s`. -/
+/-- **Uncorrected CATEs attenuate SWI** (ego-level units throughout). If [each stratum estimate is
+the zero-baseline naive contrast `τ · D_s`](hyp:hest) and [unit effects are the §6.2 full-treatment
+effects `τ nᵢ`](hyp:hδ), then [`SWI − τ_pop = τ ∑_s w_s (D_s − n̄_s^pop)`](goal), with `n̄_s^pop`
+the population mean network size in stratum `s`. -/
 theorem swi_naive_attenuation (g : P → σ) (n : P → ℝ) (τ : ℝ) (D est : σ → ℝ) (δ : P → ℝ)
     (hest : ∀ s, est s = τ * D s) (hδ : ∀ i, δ i = τ * n i) :
     swi g est - popATE δ = τ * ∑ s, popWeight g s * (D s - popCATE g n s) := by

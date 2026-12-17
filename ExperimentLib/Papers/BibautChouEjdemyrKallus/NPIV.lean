@@ -83,7 +83,8 @@ term uses centred moments; the paper's uncentred `(∑ π²)⁻¹ ∑ π² g` is
 theorem abs_theta1_sub_centred_lead_le {K : ℕ} (hK : K ≠ 0) (π g r τY : Fin K → ℝ) (ε M c : ℝ)
     (hτ : ∀ t, τY t = π t * g t + r t) (hM : 0 ≤ M) (hr : ∀ t, |r t| ≤ M * π t ^ 2 / 2)
     (hπ : ∀ t, |π t| ≤ ε) (hε : 0 < ε) (hc : 0 < c) (hvar : c * ε ^ 2 ≤ covK π π) :
-    |theta1 (fun t (_ : Fin 1) => π t) τY 0 - covK π (fun t => π t * g t) / covK π π| ≤ M * ε / c := by
+    |theta1 (fun t (_ : Fin 1) => π t) τY 0 - covK π (fun t => π t * g t) / covK π π| ≤ M * ε
+    / c := by
   have hvpos : 0 < covK π π := lt_of_lt_of_le (by positivity) hvar
   have hrb : ∀ t, |r t| ≤ M * ε ^ 2 / 2 := by
     intro t

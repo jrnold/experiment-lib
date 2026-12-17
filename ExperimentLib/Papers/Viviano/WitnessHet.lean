@@ -14,8 +14,8 @@ Witnesses for `Heterogeneous.lean` (Theorem `thm:worst_case_heterogeneous`): the
 with genuinely heterogeneous ranges and weights, and the bounds are informative.
 
 The model is `WitnessEdges.edgeGraph n`: `n + 1` disjoint edges `(k, false) — (k, true)`, each unit
-its own cluster. Unit `(k, true)` has range `[−1, 2]` and weight `α = 1`; unit `(k, false)` has range
-`[0, 1]` and weight `α = 1/2`. Both satisfy `|ψ_L| ≤ |ψ_R|`, `Ψ = 2`, `ψ̄ = 4` and `2`, so
+its own cluster. Unit `(k, true)` has range `[−1, 2]` and weight `α = 1`; unit `(k, false)` has
+range `[0, 1]` and weight `α = 1/2`. Both satisfy `|ψ_L| ≤ |ψ_R|`, `Ψ = 2`, `ψ̄ = 4` and `2`, so
 `L = 5/(n + 1)`, `b_{n,α} = 3/4` and the average `ψ̄ᵢ` is `3`.
 
 * `het_witness`: at `n = 0` and `φ̄ = 1/100`, every outcome has `|bias| ≤ 3/400` and
@@ -53,7 +53,8 @@ lemma sum_bool {n : ℕ} (f : Bool → ℝ) : ∑ i : EU n, f i.2 = ((n : ℝ) +
   simp only [Fintype.sum_bool, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   push_cast; ring
 
-lemma clusterTotal_id {n : ℕ} (s : EU n → ℝ) (c : EU n) : clusterTotal (id : EU n → EU n) s c = s c := by
+lemma clusterTotal_id {n : ℕ} (s : EU n → ℝ) (c : EU n) : clusterTotal (id : EU n → EU n) s c
+    = s c := by
   simp [clusterTotal, Finset.filter_eq']
 
 /-- [`L = 5/(n + 1)`](goal). -/

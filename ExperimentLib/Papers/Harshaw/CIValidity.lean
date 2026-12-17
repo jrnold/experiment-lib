@@ -212,10 +212,10 @@ theorem ci_valid_of_forall (S : BipSeq O D C)
 /-- **Cor 5.3 (asymptotic validity of the Wald interval), corrected hypotheses.** Under
 [Assumptions 1–3](hyp:hq,hpq,hM0,hM,hκ,hc,hfloor), [the growth condition of Thm 4.3,
 `d_div⁴ d_out¹⁰ = o(n)`](hyp:hgrowth) (the printed `d_out⁴ d_div¹⁰` is transposed),
-[non-degenerate exposures with determinants at least `Δₙ > 0` on correlated pairs](hyp:hΔ,hΔdiag,hΔoff)
-and [`d_div³ d_out³/(Δ² n) → 0`](hyp:hΔgrowth) (in place of `Δ = ω(n^{-1/2})`), with
-[`z ≥ 0`, `Φ(z) = 1 − α/2`](hyp:hz0,hz), [the coverage of `τ̂ ± z √V̂` tends to `1 − α`](goal). -/
-theorem ci_valid (S : BipSeq O D C)
+[non-degenerate exposures with determinants at least `Δₙ > 0` on correlated
+pairs](hyp:hΔ,hΔdiag,hΔoff) and [`d_div³ d_out³/(Δ² n) → 0`](hyp:hΔgrowth) (in place of
+`Δ = ω(n^{-1/2})`), with [`z ≥ 0`, `Φ(z) = 1 − α/2`](hyp:hz0,hz), [the coverage of `τ̂ ± z √V̂`
+tends to `1 − α`](goal). -/ theorem ci_valid (S : BipSeq O D C)
     (q : ℝ) (hq : 0 < q) (hpq : ∀ n, q ≤ S.p n * (1 - S.p n))
     (M : ℝ) (hM0 : 0 ≤ M) (hM : ∀ n k z, |S.Y n k z| ≤ M)
     (κ : ℕ) (hκ : ∀ n c, (univ.filter fun j => S.clus n j = c).card ≤ κ)

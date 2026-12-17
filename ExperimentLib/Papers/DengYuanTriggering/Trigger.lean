@@ -98,8 +98,8 @@ theorem cuped_unbiased (h₀ : D.E t₀ = 0) (θ : ℝ) :
     D.E (fun z => t z - θ * t₀ z) = D.E t := by
   rw [cuped_E, h₀, mul_zero, sub_zero]
 
-/-- **Eq. (5).** At `θ = cov(τ̂, τ̂₀)/var τ̂₀`, `var(τ̂ − θτ̂₀) = var τ̂ − cov(τ̂, τ̂₀)²/var τ̂₀`. -/
-theorem trg_var (h₀ : 0 < D.Var t₀) :
+/-- **Eq. (5).** At `θ = cov(τ̂, τ̂₀)/var τ̂₀`, `var(τ̂ − θτ̂₀) = var τ̂ − cov(τ̂, τ̂₀)²/var τ̂₀`.
+-/ theorem trg_var (h₀ : 0 < D.Var t₀) :
     D.Var (fun z => t z - thetaStar D t t₀ * t₀ z) = D.Var t - D.Cov t t₀ ^ 2 / D.Var t₀ :=
   Var_thetaStar D t t₀ h₀
 

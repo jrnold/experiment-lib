@@ -65,7 +65,8 @@ theorem leung_nointer (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (y1 y0 : U → ℝ) 
     biasR p hp0 hp1 id (fun k : U => ({k} : Finset U)) (noInterf y1 y0) (Fintype.card U)
       = 1 / (Fintype.card U : ℝ) * ∑ i, ((y1 i - y0 i)
           - 1 / (Fintype.card U : ℝ) * ∑ j, (y1 j - y0 j)) ^ 2 := by
-  have hhat : (design (C := U) p hp0.le hp1.le).E (expHat p id (fun k : U => ({k} : Finset U)) (noInterf y1 y0))
+  have hhat : (design (C := U) p hp0.le hp1.le).E
+    (expHat p id (fun k : U => ({k} : Finset U)) (noInterf y1 y0))
       = 1 / (Fintype.card U : ℝ) * ∑ j, (y1 j - y0 j) := by
     have : ∀ z, expHat p id (fun k : U => ({k} : Finset U)) (noInterf y1 y0) z
         = 1 / (Fintype.card U : ℝ) *

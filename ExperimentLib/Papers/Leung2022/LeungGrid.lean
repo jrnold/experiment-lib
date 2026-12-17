@@ -66,7 +66,8 @@ omit [DecidableEq U] in
 /-- **Remark 3 on the grid.** Each unit watches at most four clusters. -/
 theorem card_gridΓ_le (r : ℝ) (hr : 0 < r) (pos : U → ℝ × ℝ) (i : U) :
     (gridΓ r pos i).card ≤ 4 := by
-  have h : ((gridΓ r pos i).image Subtype.val) = ((ballU pos i (r / 2)).image pos).image (cell r) := by
+  have h : ((gridΓ r pos i).image Subtype.val)
+    = ((ballU pos i (r / 2)).image pos).image (cell r) := by
     simp only [gridΓ, ballC, Finset.image_image]
     rfl
   rw [← Finset.card_image_of_injective _ Subtype.val_injective, h]
@@ -131,7 +132,8 @@ theorem far_sum_le {ρ₀ : ℝ} (hρ : 0 < ρ₀) (r : ℝ) (pos : U → ℝ ×
     intro s
     set F := Finset.univ.filter fun j => ring j = s
     rw [← card_image_pos pos (injective_of_sep hρ pos hsep) F]
-    refine ExperimentLib.Deps.card_annulus_le (x := pos i) hρ (Nat.cast_nonneg s) (sep_image pos hsep F) ?_
+    refine ExperimentLib.Deps.card_annulus_le (x := pos i) hρ (Nat.cast_nonneg s)
+      (sep_image pos hsep F) ?_
     intro y hy
     obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hy
     have hs := (Finset.mem_filter.mp hj).2

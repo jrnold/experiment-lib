@@ -176,7 +176,8 @@ theorem tendsto_cdf_std_htW {K U : ℕ → Type*} [∀ n, Fintype (K n)] [∀ n,
     (hrate : Tendsto (fun n => (M n : ℝ) ^ 4 / (Fintype.card (U n) : ℝ)) atTop (𝓝 0))
     (σ : ℝ) (hσ : 0 < σ)
     (hσv : ∀ n, σ ^ 2 / (Fintype.card (U n) : ℝ)
-      ≤ (prodDesign (Dk n)).Var (fun ω => ∑ e, w e * htW (prodDesign (Dk n)) (d n) (γ n) (y n) e ω)) :
+      ≤ (prodDesign (Dk n)).Var (fun ω => ∑ e, w e * htW (prodDesign (Dk n)) (d n) (γ n) (y n) e ω))
+      :
     ∀ x : ℝ, Tendsto (fun n =>
       (prodDesign (Dk n)).Pr (fun ω =>
         (∑ e, w e * htW (prodDesign (Dk n)) (d n) (γ n) (y n) e ω

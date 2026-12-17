@@ -45,7 +45,8 @@ open ExperimentLib.ResultsIndex
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Design-Based Confidence Sequences: A General Approach to Risk Mitigation in Panel Experiments"
+  title :=
+    "Design-Based Confidence Sequences: A General Approach to Risk Mitigation in Panel Experiments"
   authors := ["Dae Woong Ham", "Michael Lindon", "Martin Tingley", "Iavor Bojinov"]
   arxiv := "2210.08639"
   arxivVersion := 4

@@ -117,7 +117,8 @@ theorem isPsiDependent_smul {Y : ι → Ω → ℝ} {d : ι → ι → ℕ} {θ 
     have hxy := hL (fun i ↦ c i * x i) (fun i ↦ c i * y i)
     rcases D.eq_empty_or_nonempty with hD | hD
     · simpa [hD] using hxy
-    refine hxy.trans (mul_le_mul_of_nonneg_left (sum_le_sum fun a _ ↦ ?_) (LipOn.nonneg_of_nonempty hL hD))
+    refine hxy.trans (mul_le_mul_of_nonneg_left (sum_le_sum fun a _ ↦ ?_)
+      (LipOn.nonneg_of_nonempty hL hD))
     rw [← mul_sub, abs_mul]
     exact mul_le_of_le_one_left (abs_nonneg _) (hc a)
   exact hψ A B s hs hAB (fun x ↦ f (fun i ↦ c i * x i)) (fun x ↦ g (fun i ↦ c i * x i)) Mf Lf Mg Lg
@@ -216,8 +217,8 @@ lemma sumQuad_iso (n : ℕ) :
   simp; ring
 
 /-- **Non-vacuity of the CLT.** The i.i.d. Rademacher array on `n + 1` nodes pairwise at
-distance 2 (`θ ≡ 0`, `C = 0`, `M = 1`, `p = 5`, `m = 1`) satisfies every hypothesis of `clt_of_raw`, which yields
-`sup_t |P(Sₙ/√(n+1) ≤ t) − Φ(t)| → 0`. -/
+distance 2 (`θ ≡ 0`, `C = 0`, `M = 1`, `p = 5`, `m = 1`) satisfies every hypothesis of `clt_of_raw`,
+which yields `sup_t |P(Sₙ/√(n+1) ≤ t) − Φ(t)| → 0`. -/
 theorem rademacher_clt :
     ∀ ε > 0, ∀ᶠ n in atTop, ∀ t : ℝ,
       |(coins n).real {ω | (∑ i, rad n i ω) / sqrt ((n + 1 : ℕ) : ℝ) ≤ t} -

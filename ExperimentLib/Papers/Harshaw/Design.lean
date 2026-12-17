@@ -254,7 +254,8 @@ variable {O D C : Type*} [Fintype O] [DecidableEq O] [Fintype D] [DecidableEq D]
 
 /-- The [`±1` exposure](goal) `∑ⱼ wᵢⱼ (2zⱼ − 1)` that Exposure-Spread uses (App. C: "`z ∈
 {±1}ᵐ`"). -/
-noncomputable def _root_.Bipartite.BGraph.xpm (G : BGraph O D) (clus : D → C) (i : O) (zc : C → Bool) : ℝ :=
+noncomputable def _root_.Bipartite.BGraph.xpm (G : BGraph O D) (clus : D → C) (i : O)
+    (zc : C → Bool) : ℝ :=
   ∑ j, G.w i j * (2 * ind (zc (clus j)) - 1)
 
 omit [DecidableEq O] [DecidableEq D] [Fintype C] [DecidableEq C] in

@@ -359,7 +359,8 @@ theorem varHalf_het_le {ψL ψR : U → ℝ} {φ Ψ : ℝ} {α : U → ℝ} {μ 
   have h2 := depCount_div_le G clus hU
   have h3 := mainVar_le_hetLead G clus hμ
   have he : 0 ≤ 2 * Ψ * φ + φ ^ 2 := by positivity
-  have hm0 : 0 ≤ min (Fintype.card U : ℝ) ((nMax G : ℝ) ^ 2) := le_min (by positivity) (by positivity)
+  have hm0 : 0 ≤ min (Fintype.card U : ℝ) ((nMax G : ℝ) ^ 2) :=
+    le_min (by positivity) (by positivity)
   have hS := sizeShare_nonneg clus
   have h4 : 4 * (2 * Ψ * φ + φ ^ 2) * depCount G clus / (Fintype.card U : ℝ) ^ 2
       ≤ 64 * Ψ * locRate G φ * sizeShare clus := by
@@ -372,8 +373,8 @@ theorem varHalf_het_le {ψL ψR : U → ℝ} {φ Ψ : ℝ} {α : U → ℝ} {μ 
   linarith
 
 /-- **Variance, attainment.** For the paper's construction with [`|ψ_{Li}| ≤ ψ_{Ri}`](hyp:hsign),
-[`0 ≤ φ̄ ≤ ψ_{Ri} − ψ_{Li}`](hyp:hφ0,hφ), [`0 ≤ αᵢ ≤ 1`](hyp:hα) and [ranges inside `[−Ψ, Ψ]`](hyp:hΨ)
-on [a nonempty population](hyp:hU), [`Var τ̂ ≥ L − 68Ψ·locRate·S`](goal). -/
+[`0 ≤ φ̄ ≤ ψ_{Ri} − ψ_{Li}`](hyp:hφ0,hφ), [`0 ≤ αᵢ ≤ 1`](hyp:hα) and [ranges inside
+`[−Ψ, Ψ]`](hyp:hΨ) on [a nonempty population](hyp:hU), [`Var τ̂ ≥ L − 68Ψ·locRate·S`](goal). -/
 theorem varHalf_hetOutcome_ge {ψL ψR : U → ℝ} {φ Ψ : ℝ} {α : U → ℝ}
     (hsign : ∀ i, |ψL i| ≤ ψR i) (hφ0 : 0 ≤ φ) (hφ : ∀ i, φ ≤ ψR i - ψL i)
     (hα : ∀ i, 0 ≤ α i ∧ α i ≤ 1) (hΨ : ∀ i, -Ψ ≤ ψL i ∧ ψR i ≤ Ψ) (hU : 0 < Fintype.card U) :

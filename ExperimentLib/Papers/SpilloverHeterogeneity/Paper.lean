@@ -36,7 +36,8 @@ open ExperimentLib.ResultsIndex
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Can we validate counterfactual estimations in the presence of general network interference?"
+  title :=
+    "Can we validate counterfactual estimations in the presence of general network interference?"
   authors := ["Sadegh Shirani", "Yuwei Luo", "William Overman", "Ruoxuan Xiong", "Mohsen Bayati"]
   arxiv := "2502.01106"
   arxivVersion := 2

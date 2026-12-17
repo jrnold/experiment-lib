@@ -288,7 +288,8 @@ the assignment and the observed outcomes, is unbiased for the expected ATE over 
 under arbitrary interference](goal) (Causalean `htEst_unbiased`). -/
 theorem unbiasedOn_htEst_EATE (p : U → ℝ) (hp0 : ∀ i, 0 ≤ p i) (hp1 : ∀ i, p i ≤ 1)
     (hp0' : ∀ i, p i ≠ 0) (hp1' : ∀ i, (1 : ℝ) - p i ≠ 0) :
-    UnbiasedOn (Causalean.Experimentation.DesignBased.bernoulliDesign p hp0 hp1) (fun z => z) Set.univ
+    UnbiasedOn (Causalean.Experimentation.DesignBased.bernoulliDesign p hp0 hp1) (fun z => z)
+      Set.univ
       (EATE (Causalean.Experimentation.DesignBased.bernoulliDesign p hp0 hp1))
       (fun z y => (∑ i, ((if z i then (1 : ℝ) else 0) * y i / p i
         - (if z i then (0 : ℝ) else 1) * y i / (1 - p i))) / (Fintype.card U : ℝ)) :=

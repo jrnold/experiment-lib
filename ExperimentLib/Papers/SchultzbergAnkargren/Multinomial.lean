@@ -67,7 +67,8 @@ lemma counts_sum {n N : ℕ} (f : Fin n → Fin N) : cum (counts f) N = n := by
 lemma card_filter_cons {n N : ℕ} (P : (Fin (n + 1) → Fin N) → Prop) [DecidablePred P] :
     #{f | P f} = ∑ x : Fin N, #{g : Fin n → Fin N | P (Fin.cons x g)} := by
   simp only [card_filter]
-  rw [← Fintype.sum_prod_type' (f := fun x (g : Fin n → Fin N) => if P (Fin.cons x g) then 1 else 0)]
+  rw [← Fintype.sum_prod_type' (f := fun x (g : Fin n → Fin N) =>
+    if P (Fin.cons x g) then 1 else 0)]
   exact (Fintype.sum_equiv (Fin.consEquiv fun _ => Fin N) _ _ (fun _ => rfl)).symm
 
 lemma sum_ite_lt {N a b : ℕ} (hab : a + b = N) (A B : ℕ) :
@@ -102,7 +103,8 @@ theorem card_count_lt (a b : ℕ) {N : ℕ} (hab : a + b = N) :
     simp_rw [hc]
     have hs : ∀ x : Fin N, #{g : Fin n → Fin N | (if (x : ℕ) < a then 1 else 0) +
         #{t | (g t : ℕ) < a} = m} =
-        if (x : ℕ) < a then (if m = 0 then 0 else n.choose (m - 1) * a ^ (m - 1) * b ^ (n - (m - 1)))
+        if (x : ℕ) < a then (if m = 0 then 0 else n.choose (m - 1) * a ^ (m - 1) * b
+          ^ (n - (m - 1)))
         else n.choose m * a ^ m * b ^ (n - m) := by
       intro x
       split_ifs with hx hm

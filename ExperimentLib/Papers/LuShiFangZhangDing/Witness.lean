@@ -136,7 +136,8 @@ the variance floor `n v_n ≥ c(1 + S D)` holds with `c = 16/189`](goal). -/
 theorem witness_clt_hyps :
     0 < vN wS (1 / 2) wy 0
     ∧ (∀ i, |center wy i| ≤ 1) ∧ (∀ i, |center (0 : Fin 3 → ℝ) i| ≤ 1)
-    ∧ (16 / 189 : ℝ) * ((1 + 3 * 2 : ℕ) : ℝ) ≤ nn (Fin 3) * vQ wS (1 / 2) (center wy) (center 0) := by
+    ∧ (16 / 189 : ℝ) * ((1 + 3 * 2 : ℕ) : ℝ) ≤ nn (Fin 3)
+    * vQ wS (1 / 2) (center wy) (center 0) := by
   have hv := vN_witness
   refine ⟨by rw [hv]; norm_num, fun i => ?_, fun i => by simp [center_zero3], ?_⟩
   · rw [center_wy]; fin_cases i <;> norm_num [abs_le]

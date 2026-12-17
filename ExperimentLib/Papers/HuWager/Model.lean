@@ -242,7 +242,8 @@ lemma fate_sub_gate (τ : ℕ → ℝ) {k l b : ℕ} (hk : 0 < k) (hbl : b < l) 
   have hcard : ((Ico b l).card : ℝ) = (l : ℝ) - b := by
     rw [Nat.card_Ico, Nat.cast_sub hbl.le]
   have hinner : ∀ i, ∑ s ∈ range b, ∑ s' ∈ Ico b l, (τ (i * l + s') - τ (i * l + s))
-      = (b : ℝ) * ∑ s' ∈ Ico b l, τ (i * l + s') - ((l : ℝ) - b) * ∑ s ∈ range b, τ (i * l + s) := by
+      = (b : ℝ) * ∑ s' ∈ Ico b l, τ (i * l + s') - ((l : ℝ) - b) * ∑ s ∈ range b,
+      τ (i * l + s) := by
     intro i
     simp_rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, hcard, card_range,
       Finset.mul_sum]
@@ -252,8 +253,8 @@ lemma fate_sub_gate (τ : ℕ → ℝ) {k l b : ℕ} (hk : 0 < k) (hbl : b < l) 
   field_simp
   ring
 
-/-- **Theorem 1 / Lemma 11, burn-in bias.** If [`τ` varies by at most `Ψ` over the horizon](hyp:hΨ) then
-[`|τ_FATE^{(l,b)} − τ_GATE| ≤ Ψ b / l`](goal), for [`0 < k`, `b < l`](hyp:hk,hbl). -/
+/-- **Theorem 1 / Lemma 11, burn-in bias.** If [`τ` varies by at most `Ψ` over the horizon](hyp:hΨ)
+then [`|τ_FATE^{(l,b)} − τ_GATE| ≤ Ψ b / l`](goal), for [`0 < k`, `b < l`](hyp:hk,hbl). -/
 theorem abs_fate_sub_gate_le (τ : ℕ → ℝ) {k l b : ℕ} (hk : 0 < k) (hbl : b < l) {Ψ : ℝ}
     (hΨ : ∀ t t', t < k * l → t' < k * l → |τ t - τ t'| ≤ Ψ) :
     |fate τ k l b - gate τ k l| ≤ Ψ * b / l := by

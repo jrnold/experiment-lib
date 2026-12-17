@@ -584,9 +584,9 @@ theorem var_htExp_le (μ : U → (U → Bool) → ℝ) (hspec : ExposureSpec σ1
 
 /-- **Generic variance lower bound** (the argument of Proposition 4.3). Suppose [the conditions
 are properly specified](hyp:hspec), [a unit is never exposed to both conditions](hyp:hdisj),
-[exposure probabilities are positive](hyp:p1,p0), [outcomes are at least `Y_m ≥ 0`](hyp:hYm,hy1,hy0),
-and [exposures are positively associated within a condition and negatively across
-conditions](hyp:h11,h00,h10,h01) for distinct units. Then
+[exposure probabilities are positive](hyp:p1,p0), [outcomes are at least
+`Y_m ≥ 0`](hyp:hYm,hy1,hy0), and [exposures are positively associated within a condition and
+negatively across conditions](hyp:h11,h00,h10,h01) for distinct units. Then
 [`Var τ̂ ≥ (Y_m²/n²) ∑ᵢ (1/π¹ᵢ + 1/π⁰ᵢ)`](goal). -/
 theorem var_htExp_ge (μ : U → (U → Bool) → ℝ) (hspec : ExposureSpec σ1 σ0 μ)
     (hdisj : ∀ i z, ¬ (σ1 i z ∧ σ0 i z))

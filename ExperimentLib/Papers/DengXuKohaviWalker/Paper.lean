@@ -30,11 +30,14 @@ open ExperimentLib.Statistics.DesignBased ExperimentLib.Statistics.Regression
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Improving the sensitivity of online controlled experiments by utilizing pre-experiment data"
+  title :=
+    "Improving the sensitivity of online controlled experiments by utilizing pre-experiment data"
   authors := ["Alex Deng", "Ya Xu", "Ron Kohavi", "Toby Walker"]
   arxiv := ""
   arxivVersion := 0
-  venue := some "Proceedings of the Sixth ACM International Conference on Web Search and Data Mining (WSDM '13), 123–132 (2013)"
+  venue :=
+    some
+      "Proceedings of the Sixth ACM International Conference on Web Search and Data Mining (WSDM '13), 123–132 (2013)"
   doi := some "10.1145/2433396.2433413"
   license := "ACM copyright (no open licence)"
   formalPapers := .ineligible

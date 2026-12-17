@@ -14,7 +14,8 @@ Viviano et al., Theorem 5.1 (coverage of the bias-aware CI `[τ̂ ± χ(b̄ₙ, 
 Lemma `thm:CBA_CLT` (lines 2094–2184).
 
 Finite-sample pieces, for any finite design:
-* `miss_le_chebyshev`: `P(|X − τ| > χ(b̄, σ̄)) ≤ Var X/(q_{1−α}σ̄)²` (the paper's eq. `eq:small_nu`).
+* `miss_le_chebyshev`: `P(|X − τ| > χ(b̄, σ̄)) ≤ Var X/(q_{1−α}σ̄)²` (the paper's eq.
+  `eq:small_nu`).
 * `miss_le_normal`: if the standardized statistic is within `R` of `N(0, 1)` in Kolmogorov
   distance, `P(|X − τ| > χ(b̄, σ̄)) ≤ α + 2R` (eq. `eq:large_nu`).
 
@@ -332,10 +333,10 @@ section FiniteMiss
 variable {U C : Type*} [Fintype U] [DecidableEq U] [Fintype C] [DecidableEq C]
 
 /-- **The two branches combined** (finite `n`). For [outcomes in the class](hyp:hμ), [a
-dependency bound `k`](hyp:hk), [a bias bound](hyp:hb), [`σ̄ ≥ sd(τ̂)`](hyp:hσ) with [`σ̄ > 0`](hyp:hσ0),
-[a threshold `a > 0`](hyp:ha) and [`0 < α < 1/2`](hyp:hα0,hα), [the miss probability is at most
-`max((a/q_{1−α})², α + 2·rinottErr(k, n, 4Ψ/(n a σ̄)))`](goal): Chebyshev if `sd < aσ̄`, Rinott
-otherwise. -/
+dependency bound `k`](hyp:hk), [a bias bound](hyp:hb), [`σ̄ ≥ sd(τ̂)`](hyp:hσ) with
+[`σ̄ > 0`](hyp:hσ0), [a threshold `a > 0`](hyp:ha) and [`0 < α < 1/2`](hyp:hα0,hα), [the miss
+probability is at most `max((a/q_{1−α})², α + 2·rinottErr(k, n, 4Ψ/(n a σ̄)))`](goal): Chebyshev if
+`sd < aσ̄`, Rinott otherwise. -/
 theorem miss_le_max (G : Graph U) (clus : U → C) {ψL ψR φ : ℝ} {μ : U → (U → Bool) → ℝ}
     (hμ : InClass G ψL ψR φ μ) {k : ℕ}
     (hk : ∀ i, (univ.filter fun j => DepPair G clus i j).card ≤ k) {α b σ a : ℝ}

@@ -35,7 +35,8 @@ open ExperimentLib.ResultsIndex
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Estimating average causal effects under general interference, with application to a social network experiment"
+  title :=
+    "Estimating average causal effects under general interference, with application to a social network experiment"
   authors := ["Peter M. Aronow", "Cyrus Samii"]
   arxiv := "1305.6156"
   arxivVersion := 4
@@ -53,7 +54,8 @@ open ExperimentLib.ResultsIndex
 
 /-- §3: the pair probabilities of two distinct units with different exposures. -/
 @[paper_result "§3 framework" (verdict := asStated)]
-alias sec_3_propPairCross_self_of_ne := Causalean.Experimentation.DesignBased.propPairCross_self_of_ne
+alias sec_3_propPairCross_self_of_ne :=
+    Causalean.Experimentation.DesignBased.propPairCross_self_of_ne
 /-- Proposition 3.1: the smoothed simulated pair probabilities converge almost surely. -/
 @[paper_result "Proposition 3.1" (verdict := asStated) (severity := nit)]
 alias prop_3_1 := ae_tendsto_simSame_and_simCross

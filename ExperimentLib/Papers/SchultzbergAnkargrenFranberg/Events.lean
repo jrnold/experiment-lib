@@ -103,7 +103,8 @@ lemma real_allRej_ge {ι : Type*} (s : Finset ι) (R : ι → Set Ω)
     (hR : ∀ i ∈ s, MeasurableSet (R i)) :
     1 - ∑ i ∈ s, (1 - μ.real (R i)) ≤ μ.real (allRej s R) := by
   have h := (le_max_right _ _).trans
-    (PaperLib.ProbabilityTheory.measureReal_iInter_ge_max μ (A := fun i : s => R i) fun i => hR i i.2)
+    (PaperLib.ProbabilityTheory.measureReal_iInter_ge_max μ (A := fun i : s => R i) fun i =>
+    hR i i.2)
   have hset : (⋂ i : s, R i) = allRej s R := by
     ext x; simp [allRej]
   rwa [Finset.sum_coe_sort s (fun i => 1 - μ.real (R i)), hset] at h

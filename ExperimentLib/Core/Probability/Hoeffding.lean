@@ -137,7 +137,8 @@ lemma intOut_const_mul (A : Finset ι) (c : ℝ) (f : (∀ i, α i) → ℝ) :
   funext w; unfold intOut; rw [FiniteDesign.E_const_mul]
 
 lemma intOut_sum {κ : Type*} (s : Finset κ) (f : κ → (∀ i, α i) → ℝ) :
-    ∀ (A : Finset ι), intOut D A (fun w => ∑ k ∈ s, f k w) = fun w => ∑ k ∈ s, intOut D A (f k) w := by
+    ∀ (A : Finset ι), intOut D A (fun w => ∑ k ∈ s, f k w) = fun w => ∑ k ∈ s,
+      intOut D A (f k) w := by
   intro A; funext w; unfold intOut; rw [FiniteDesign.E_sum]
 
 lemma intOut_empty (f : (∀ i, α i) → ℝ) : intOut D ∅ f = f := by
@@ -250,7 +251,8 @@ theorem sum_hoeffding (f : (∀ i, α i) → ℝ) (w : ∀ i, α i) :
         exact Finset.sdiff_union_of_subset hB
       · intro T hT
         rw [Finset.mem_powerset] at hT
-        exact Finset.union_sdiff_cancel_right (Finset.disjoint_of_subset_left hT disjoint_compl_left)
+        exact Finset.union_sdiff_cancel_right
+          (Finset.disjoint_of_subset_left hT disjoint_compl_left)
       · intro B hB
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hB
         have hcard : B.card = (B \ C).card + C.card := by
@@ -349,7 +351,8 @@ theorem E_hoeffding_mul (f g : (∀ i, α i) → ℝ) (B B' : Finset ι) (hBB : 
 /-- [`E[f | W_{−A}]` keeps the components that miss `A`](goal). -/
 theorem intOut_eq_sum_hoeffding (f : (∀ i, α i) → ℝ) (A : Finset ι) (w : ∀ i, α i) :
     intOut D A f w = ∑ B ∈ Finset.univ.filter (Disjoint A ·), hoeffding D f B w := by
-  have hf : f = fun w => ∑ B : Finset ι, hoeffding D f B w := funext fun w => (sum_hoeffding D f w).symm
+  have hf : f = fun w => ∑ B : Finset ι, hoeffding D f B w := funext fun w =>
+    (sum_hoeffding D f w).symm
   conv_lhs => rw [hf]
   rw [intOut_sum]
   simp only [intOut_hoeffding, Finset.sum_filter]
@@ -358,7 +361,8 @@ theorem intOut_eq_sum_hoeffding (f : (∀ i, α i) → ℝ) (A : Finset ι) (w :
 
 /-- [The residual `f − E[f | W_{−A}]` is the sum of the components that meet `A`](goal). -/
 theorem sub_intOut_eq_sum_hoeffding (f : (∀ i, α i) → ℝ) (A : Finset ι) (w : ∀ i, α i) :
-    f w - intOut D A f w = ∑ B ∈ Finset.univ.filter (fun B => ¬ Disjoint A B), hoeffding D f B w := by
+    f w - intOut D A f w = ∑ B ∈ Finset.univ.filter (fun B => ¬ Disjoint A B),
+      hoeffding D f B w := by
   rw [intOut_eq_sum_hoeffding, ← sum_hoeffding D f w, Finset.sum_filter, Finset.sum_filter,
     ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun B _ => ?_

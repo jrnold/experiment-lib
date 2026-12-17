@@ -427,8 +427,8 @@ lemma sum_fin_two_fun {X : Type*} [Fintype X] (f : (Fin 2 → X) → ℝ) :
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
   congr 1
 
-/-- **Confounder-spillover example** (two units, two periods). Unit `0` flips a fair coin in each period.
-Unit `1` flips a fair coin in period 1; in period 2 its confounder is unit `0`'s period-1
+/-- **Confounder-spillover example** (two units, two periods). Unit `0` flips a fair coin in each
+period. Unit `1` flips a fair coin in period 1; in period 2 its confounder is unit `0`'s period-1
 treatment (`L_1^{(2)} = A_0^{(1)}`, as the structural equations of Appendix A.1 allow) and it is
 treated with probability `3/4` if `A_0^{(1)} = 1`, else `1/4`. Every propensity is positive. -/
 noncomputable def diffDesign : SeqDesign (Fin 2) 2 where

@@ -222,9 +222,9 @@ lemma cov_bit_coins5 (j k : Fin 5) :
 
 /-- **The friends-of-friends neighbourhoods are too small for stochastic interventions.**
 With [i.i.d. covariates (A5)](hyp:coins5) on [the path](hyp:path5), [unit `4` is outside the
-friends-of-friends neighbourhood `D₀ = B₂(0)` of unit `0`, yet `Cov(f_C,0, f_C,4) = 1/36 ≠ 0`](goal):
-both components depend on `C₂`. The covariate components have dependency radius `4`. -/
-theorem radius_counterexample :
+friends-of-friends neighbourhood `D₀ = B₂(0)` of unit `0`, yet
+`Cov(f_C,0, f_C,4) = 1/36 ≠ 0`](goal): both components depend on `C₂`. The covariate components have
+dependency radius `4`. -/ theorem radius_counterexample :
     (4 : Fin 5) ∉ path5.ball 2 0 ∧ coins5.Cov (fCstoch 0) (fCstoch 4) = 1 / 36 := by
   refine ⟨by decide, ?_⟩
   have h0 : fCstoch 0 = fun w => ∑ j, ![2 / 3, 2 / 3, 1 / 3, 0, 0] j * bit (w j) := by

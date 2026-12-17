@@ -143,9 +143,9 @@ lemma above_precomp_swap (θ : Ranking T) {S : Finset T} {a b : T} (ha : a ∈ S
   · intro s _; simp
   · intro s _; simp
 
-/-- **Uniform ranks.** Under [the uniform ranking](goal), for [`t ∈ S`](hyp:ht) and [`k < |S|`](hyp:hk),
-[`Pr(above θ S t = k) = 1/|S|`](goal): `t` is equally likely to hold each rank within `S`. -/
-theorem Pr_above (S : Finset T) {t : T} (ht : t ∈ S) {k : ℕ} (hk : k < S.card) :
+/-- **Uniform ranks.** Under [the uniform ranking](goal), for [`t ∈ S`](hyp:ht) and
+[`k < |S|`](hyp:hk), [`Pr(above θ S t = k) = 1/|S|`](goal): `t` is equally likely to hold each rank
+within `S`. -/ theorem Pr_above (S : Finset T) {t : T} (ht : t ∈ S) {k : ℕ} (hk : k < S.card) :
     (rankDesign T).Pr (fun θ => above θ S t = k) = 1 / (S.card : ℝ) := by
   have hsym : ∀ t' ∈ S, (rankDesign T).Pr (fun θ => above θ S t' = k)
       = (rankDesign T).Pr (fun θ => above θ S t = k) := by

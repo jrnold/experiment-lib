@@ -47,7 +47,8 @@ omit [Fintype U] [DecidableEq U] in
 lemma half_lt_one : ∀ _ : U, (1 / 2 : ℝ) < 1 := fun _ => by norm_num
 
 /-- The [fair-coin design](goal) on the locations. -/
-noncomputable abbrev fairD : FiniteDesign (U → Bool) := bern (fun _ : U => (1 / 2 : ℝ)) half_nonneg half_lt_one
+noncomputable abbrev fairD : FiniteDesign (U → Bool) :=
+    bern (fun _ : U => (1 / 2 : ℝ)) half_nonneg half_lt_one
 
 lemma candOdds_fair (s : U) : candOdds (fairD (U := U)) s = 1 := by
   simp only [candOdds, candProb_bernoulli]; norm_num

@@ -148,7 +148,8 @@ theorem witness_joint :
 /-- **Prop 16 on the same model**, with the zero imputations `μ̂ = 0` (so `|ψ̂ᵢₖ| = |ψᵢ| ≤ 2`):
 [`0 ≤ PE − H_{P,μ̂} ≤ (4 h_⋆/n²) ∑ᵢ (νᵢ − 1)`](goal). -/
 theorem proxyErr_sub_hetero_bounds_ipw2 :
-    0 ≤ ipw2.proxyErr id (fun _ _ => 0) (fun _ _ => 0) - ipw2.hetero id (fun _ _ => 0) (fun _ _ => 0)
+    0 ≤ ipw2.proxyErr id (fun _ _ => 0) (fun _ _ => 0)
+      - ipw2.hetero id (fun _ _ => 0) (fun _ _ => 0)
     ∧ ipw2.proxyErr id (fun _ _ => 0) (fun _ _ => 0) - ipw2.hetero id (fun _ _ => 0) (fun _ _ => 0)
       ≤ 2 ^ 2 * hStar ipw2.N / (Fintype.card (Fin 2) : ℝ) ^ 2 * ∑ i, ((nu ipw2.N id i : ℝ) - 1) :=
   ipw2.proxy_error_prop id _ _ 2 fun k i w => by

@@ -79,12 +79,12 @@ theorem stein_cdf_clt_of_depGraph_growing
     gcongr
 
 /-- **Leung's scaling satisfies the growing-degree rate conditions.** Take real sequences with
-[nonnegative degree bounds `m n` and summand bounds `B n`](hyp:hm0,hB0), where [`m n ≤ c·n/M n`](hyp:hm)
-and [`B n ≤ c'·√(M n)/n`](hyp:hBle) for [a nonnegative constant `c`](hyp:hc) and a constant `c'` and [a
-sequence `M n` tending to infinity](hyp:hM). Then, with `N_n = n`, [both `(m n)³·n·(B n)⁴` and
-`(m n)²·n·(B n)³` tend to zero](goal): they are bounded by `c³c'⁴/M n` and `c²c'³/√(M n)`
-respectively. (In Leung's setting `M n` is the number of clusters, `m n ≍ n/M n` the
-dependency-graph degree, and `B n ≍ √(M n)/n` the standardized summand bound.) -/
+[nonnegative degree bounds `m n` and summand bounds `B n`](hyp:hm0,hB0), where
+[`m n ≤ c·n/M n`](hyp:hm) and [`B n ≤ c'·√(M n)/n`](hyp:hBle) for [a nonnegative constant
+`c`](hyp:hc) and a constant `c'` and [a sequence `M n` tending to infinity](hyp:hM). Then, with
+`N_n = n`, [both `(m n)³·n·(B n)⁴` and `(m n)²·n·(B n)³` tend to zero](goal): they are bounded by
+`c³c'⁴/M n` and `c²c'³/√(M n)` respectively. (In Leung's setting `M n` is the number of clusters,
+`m n ≍ n/M n` the dependency-graph degree, and `B n ≍ √(M n)/n` the standardized summand bound.) -/
 theorem leung_rates_tendsto_zero (m B M : ℕ → ℝ) {c c' : ℝ} (hc : 0 ≤ c)
     (hm0 : ∀ n, 0 ≤ m n) (hB0 : ∀ n, 0 ≤ B n)
     (hm : ∀ n, m n ≤ c * n / M n) (hBle : ∀ n, B n ≤ c' * Real.sqrt (M n) / n)

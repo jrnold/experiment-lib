@@ -77,7 +77,8 @@ theorem variance_bound_repair (hn : 0 < n) {A : Fin n → Ω → Bool} {Y r : Fi
     refine (variance_le_expectation_sq (hmeas i).aestronglyMeasurable).trans ?_
     have hmono : ∫ ω, (ipwTerm A Y r i ^ 2) ω ∂μ ≤
         ∫ ω, M ^ 2 / δ ^ 2 * treatedIndicator (A i) ω ∂μ := by
-      refine integral_mono_ae ((hL2 i).integrable_sq) ((treatedIndicator_integrable (hA i)).const_mul _) ?_
+      refine integral_mono_ae ((hL2 i).integrable_sq)
+        ((treatedIndicator_integrable (hA i)).const_mul _) ?_
       filter_upwards [hY i, hr i] with ω h1 h2
       exact sq_ipwTerm_le hδ h1 h2
     refine hmono.trans (le_of_eq ?_)

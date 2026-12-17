@@ -115,8 +115,9 @@ shipping, so `α/S` across success metrics still bounds the type I error by `α`
 @[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
 alias prop_4_1_I := measure_ship2_le
 /-- Proposition 4.1, power, counterexample: the printed `β* = (β − α₋)/((1 − α₋)(G + 1))` with
-four quality tests inside the success region gives power `59/100 < 1 − β = 3/5` (with `α = α₋ = 1/5`, so the printed `α` and the derived `α₋` agree). The proof bounds
-conditional rejection probabilities by marginal levels. -/
+four quality tests inside the success region gives power `59/100 < 1 − β = 3/5` (with
+`α = α₋ = 1/5`, so the printed `α` and the derived `α₋` agree). The proof bounds conditional
+rejection probabilities by marginal levels. -/
 @[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
 alias prop_4_1_II_counterexample := printed_power_counterexample
 /-- Proposition 4.1, power, corrected: `β* = (β − α₋)/(G + 1)` gives power `1 − β` under any
@@ -186,7 +187,8 @@ alias table_7_both := pow_mul_one_sub_le_pow_succ
 /-- Table 8, guardrails only, independent: `(1 − β/G)^G ≥ 1 − β`. -/
 @[paper_result "Table 8" (verdict := asStated) (severity := nit)]
 alias table_8_guardrail := one_sub_le_one_sub_div_pow
-/-- Table 8, guardrails only, independent: joint power at least `1 − β` with the `β/G` correction. -/
+/-- Table 8, guardrails only, independent: joint power at least `1 − β` with the `β/G` correction.
+-/
 @[paper_result "Table 8" (verdict := asStated) (severity := nit)]
 alias table_8_guardrail_power := le_measure_allRej_of_iIndep
 /-- Table 8, both, independent, corrected: `(1 − x)^G (1 − x^S) > 1 − β`, `x = β/(G + 1)`. The

@@ -200,7 +200,8 @@ theorem var_expHat_le_count (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → 
       ψ ((dist (pos i) (pos j) - D) / 2) ≤ T) :
     let W := 1 / p ^ 4 + 1 / (1 - p) ^ 4
     (design (C := C) p hp0.le hp1.le).Var (expHat p clus Γ μ)
-      ≤ (1 / (Fintype.card U : ℝ)) * (2 * (W * Ymax) ^ 2 * N + 2 * W ^ 2 * (2 * Ymax + Ψ₀) * T) := by
+      ≤ (1 / (Fintype.card U : ℝ)) * (2 * (W * Ymax) ^ 2 * N + 2 * W ^ 2 * (2 * Ymax + Ψ₀)
+      * T) := by
   intro W
   have hΨ : 0 ≤ Ψ₀ := (hψ0 0).trans (hψmax 0)
   have hK : 0 ≤ 2 * W ^ 2 * (2 * Ymax + Ψ₀) :=

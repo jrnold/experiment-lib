@@ -156,7 +156,8 @@ theorem abs_cov_mono_disjoint_le {β : ℕ} (hβn : β ≤ Fintype.card U) {S S'
     linarith
   -- `ab/(n − b + 1) ≤ β²/(n − β + 1)` for `a, b ≤ β`
   have key : ∀ a b : ℕ, a ≤ β → b ≤ β →
-      (a * b : ℝ) / ((Fintype.card U : ℝ) - b + 1) ≤ (β ^ 2 : ℝ) / ((Fintype.card U : ℝ) - β + 1) := by
+      (a * b : ℝ) / ((Fintype.card U : ℝ) - b + 1) ≤ (β ^ 2 : ℝ)
+      / ((Fintype.card U : ℝ) - β + 1) := by
     intro a b ha hb
     have ha' : (a : ℝ) ≤ β := by exact_mod_cast ha
     have hb' : (b : ℝ) ≤ β := by exact_mod_cast hb

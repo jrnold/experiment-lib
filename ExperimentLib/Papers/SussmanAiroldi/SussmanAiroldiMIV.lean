@@ -238,7 +238,8 @@ theorem ht_isMIV_sutva {S : Type*} [Fintype S] (h1 : ∀ i, 0 < D.Pr (fun ω => 
     (q : S → ℝ) (hq : ∀ s, 0 ≤ q s) (Y : S → U → (U → Bool) → ℝ) (hY : ∀ s, SUTVA (Y s))
     (hunc : ∀ z i j, i ≠ j → ∑ s, q s * Y s i z * Y s j z = 0) :
     IsLUE D a SUTVA dirEffect (sutvaHtW D a) ∧
-      ∀ w, IsLUE D a SUTVA dirEffect w → ivar D a q Y dirEffect (sutvaHtW D a) ≤ ivar D a q Y dirEffect w := by
+      ∀ w, IsLUE D a SUTVA dirEffect w →
+        ivar D a q Y dirEffect (sutvaHtW D a) ≤ ivar D a q Y dirEffect w := by
   have hp1 : ∀ i, 0 < expoPr D a ownExpo (fun i => unitAlloc i true) i := fun i => by
     rw [show expoPr D a ownExpo (fun i => unitAlloc i true) i = D.Pr (fun ω => a ω i = true) from
       D.Pr_congr _ _ fun ω => by simp [ownExpo, unitAlloc]]
@@ -316,7 +317,8 @@ lemma expoHT_clusterExpo (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → C) 
     have hE : (design (C := C) p hp0.le hp1.le).Pr (fun Z => Z (clus i) = true) = p :=
       E_unitTreatInd_design clus p hp0 hp1 i
     cases b
-    · rw [if_neg (by decide), Pr_false_eq (design (C := C) p hp0.le hp1.le) (fun Z : C → Bool => Z (clus i)), hE]
+    · rw [if_neg (by decide), Pr_false_eq (design (C := C) p hp0.le hp1.le)
+      (fun Z : C → Bool => Z (clus i)), hE]
     · rw [if_pos rfl, hE]
   simp only [expoHT, expoHTfun, hPr, if_true, Bool.false_eq_true, if_false, tauW,
     clusterExpo_lift_iff]

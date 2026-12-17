@@ -217,7 +217,8 @@ lemma tendsto_PQ (k : ℕ) (hk : 2 ≤ k) :
 lemma tendsto_var_indep_formula (k : ℕ) (hk : 3 ≤ k) (a b τ : ℝ) :
     Tendsto (fun M : ℕ => ((M : ℝ) ^ 2 * (2 * a + τ) ^ 2
         + 2 * b ^ 2 * (Pc (k * M) M ^ 2 + Qc (k * M) M ^ 2) + τ ^ 2) / (k * ((M : ℝ) - 1) ^ 2))
-      atTop (𝓝 ((2 * a + τ) ^ 2 / k + b ^ 2 * k * (1 - Real.cos (2 * Real.pi / k)) / Real.pi ^ 2)) := by
+      atTop
+        (𝓝 ((2 * a + τ) ^ 2 / k + b ^ 2 * k * (1 - Real.cos (2 * Real.pi / k)) / Real.pi ^ 2)) := by
   have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
   have hinv : Tendsto (fun M : ℕ => 1 / (M : ℝ)) atTop (𝓝 0) :=
     tendsto_const_div_atTop_nhds_zero_nat 1
@@ -329,7 +330,8 @@ lemma nBal_pos (hk : Even k) : 0 < nBal k := by
   obtain ⟨l, hl⟩ := hk
   obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (univ : Finset (Fin k))) (n := l)
     (by rw [Finset.card_univ, Fintype.card_fin]; omega)
-  refine Finset.card_pos.mpr ⟨fun c => decide (c ∈ t), Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
+  refine Finset.card_pos.mpr ⟨fun c => decide (c ∈ t),
+    Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
   have : nTreat (fun c => decide (c ∈ t)) = l := by
     unfold nTreat
     simp only [decide_eq_true_eq]
@@ -633,7 +635,8 @@ lemma quad_E_Dc (hk : Even k) (hk2 : 2 ≤ k) (C : Fin k → ℝ) :
     exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => by ring
   rw [FiniteDesign.E_congr _ hpt]
   simp only [FiniteDesign.E_sum, FiniteDesign.E_const_mul, E_wv_mul_Dc hk hk2]
-  have e : ∀ c d : Fin k, C c * C d * (((k : ℝ) * (if c = d then 1 else 0) - 1) / (4 * ((k : ℝ) - 1)))
+  have e : ∀ c d : Fin k,
+    C c * C d * (((k : ℝ) * (if c = d then 1 else 0) - 1) / (4 * ((k : ℝ) - 1)))
       = (k / (4 * ((k : ℝ) - 1))) * (if c = d then C c * C d else 0)
         - (1 / (4 * ((k : ℝ) - 1))) * (C c * C d) := by
     intro c d; split_ifs <;> ring

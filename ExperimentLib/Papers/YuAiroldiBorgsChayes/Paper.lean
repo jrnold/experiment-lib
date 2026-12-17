@@ -33,7 +33,8 @@ open ExperimentLib.ResultsIndex
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Estimating Total Treatment Effect in Randomized Experiments with Unknown Network Structure"
+  title :=
+    "Estimating Total Treatment Effect in Randomized Experiments with Unknown Network Structure"
   authors := ["Christina Lee Yu", "Edoardo M. Airoldi", "Christian Borgs", "Jennifer T. Chayes"]
   arxiv := "2205.12803"
   arxivVersion := 2

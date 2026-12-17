@@ -156,7 +156,8 @@ theorem dep_dist_counterexample :
   refine ⟨?_, ?_, ⟨?_, ?_⟩, ?_⟩
   · norm_num [abs_of_neg, abs_of_nonneg]
   · norm_num [abs_of_neg, abs_of_nonneg]
-  · rw [show (0.1 : ℝ) / (2 * 4) = 1 / 80 by norm_num, show (7.9 : ℝ) / (2 * 4) = 79 / 80 by norm_num]
+  · rw [show (0.1 : ℝ) / (2 * 4) = 1 / 80 by norm_num, show (7.9 : ℝ) / (2 * 4) = 79 / 80 by
+    norm_num]
     rw [Int.floor_eq_zero_iff.mpr (by norm_num), Int.floor_eq_zero_iff.mpr (by norm_num)]
   · trivial
   · norm_num [abs_of_neg, abs_of_nonneg]

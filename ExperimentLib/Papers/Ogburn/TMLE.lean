@@ -49,7 +49,8 @@ lemma sigmoid_eq_exp_div (x : ℝ) : Real.sigmoid x = Real.exp x / (1 + Real.exp
   ring
 
 /-- [The log-likelihood has derivative the score](goal): `L'(ε) = S(ε)`. -/
-lemma hasDerivAt_tmleLogLikelihood (ε : ℝ) : HasDerivAt (tmleLogLikelihood H Y l) (tmleScore H Y l ε) ε := by
+lemma hasDerivAt_tmleLogLikelihood (ε : ℝ) : HasDerivAt (tmleLogLikelihood H Y l)
+    (tmleScore H Y l ε) ε := by
   unfold tmleLogLikelihood tmleScore
   apply HasDerivAt.fun_sum
   intro i _

@@ -213,7 +213,8 @@ lemma var_standardized_diff_le (A B : Ω → ℝ) (k : ℝ)
   rw [v1, v2]
   -- (σ' − σ)² ≤ e by the sd triangle inequality, both ways
   have hsq : Real.sqrt e ^ 2 = e := Real.sq_sqrt he
-  have hσA : D.Var (fun z => k * A z) = σ' ^ 2 := (Real.sq_sqrt (D.E_nonneg fun _ => sq_nonneg _)).symm
+  have hσA : D.Var (fun z => k * A z) = σ' ^ 2 :=
+    (Real.sq_sqrt (D.E_nonneg fun _ => sq_nonneg _)).symm
   have t1 : σ ≤ σ' + Real.sqrt e := by
     have := sqrt_var_add_le D (fun z => k * A z) (fun z => k * B z)
     have hAB : (fun z => k * A z + k * B z) = fun z => k * (A z + B z) := by funext z; ring

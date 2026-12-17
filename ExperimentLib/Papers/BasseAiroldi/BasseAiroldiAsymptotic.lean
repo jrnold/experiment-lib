@@ -519,8 +519,8 @@ theorem var_dim_noInt_le_printed {n K : ℕ} (hK : 0 < K) (hKn : K < n) (Y1 Y0 :
     _ = 4 * M ^ 2 / (n - 1) := by ring
 
 /-- **B&A §2.2 under balance, sharpened.** Under complete randomization with
-[`N_A = N_B`](hyp:hK,hbal), [no interference](hyp:Y1,Y0) and [outcomes in `(0, M)`](hyp:h1,h0), [`Var ≤ M²/(N − 1)`](goal), a
-quarter of the printed bound. -/
+[`N_A = N_B`](hyp:hK,hbal), [no interference](hyp:Y1,Y0) and [outcomes in `(0, M)`](hyp:h1,h0),
+[`Var ≤ M²/(N − 1)`](goal), a quarter of the printed bound. -/
 theorem var_dim_noInt_le_of_half {n K : ℕ} (hK : 0 < K) (hbal : 2 * K = n) (Y1 Y0 : Fin n → ℝ)
     {M : ℝ}
     (h1 : ∀ i, Y1 i ∈ Set.Ioo 0 M) (h0 : ∀ i, Y0 i ∈ Set.Ioo 0 M) :

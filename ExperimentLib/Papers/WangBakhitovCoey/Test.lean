@@ -87,7 +87,8 @@ known](goal), and rejecting when the randomization p-value of `|μ̃|` is at mos
 theorem pval_test_valid (D : FiniteDesign (R → Bool)) (E : A → R → (R → Bool) → Bool)
     (w u c : A → R → ℝ) (α : A → ℝ) {α' : ℝ} (hα : 0 ≤ α') :
     (∀ z, muTilde D E w u c (yLin E w α (fun _ => 0)) z = muTilde D E w u c (fun a _ => α a) z)
-      ∧ (by classical exact D.Pr (fun z => pval D (fun z' => |muTilde D E w u c (fun a _ => α a) z'|)
+      ∧
+      (by classical exact D.Pr (fun z => pval D (fun z' => |muTilde D E w u c (fun a _ => α a) z'|)
           z ≤ α')) ≤ α' := by
   refine ⟨fun z => ?_, pval_valid D _ hα⟩
   simp [muTilde, betaHat, yLin]
@@ -190,7 +191,8 @@ probability `1`](goal). Every hypothesis of Theorems 1 and 2 holds. -/
 theorem upperQuantile_rule_not_level {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) :
     let D := bern (R := Unit) (1 / 2 : ℝ) (by norm_num) (by norm_num)
     let S := fun z => |muTilde D E w w (cAnchor G) (fun _ _ => (1 : ℝ)) z|
-    upperQuantile D S α = 2 ∧ (by classical exact D.Pr (fun z => upperQuantile D S α ≤ S z)) = (1 : ℝ) := by
+    upperQuantile D S α = 2 ∧ (by classical exact D.Pr (fun z => upperQuantile D S α ≤ S z))
+      = (1 : ℝ) := by
   classical
   intro D S
   have hS : ∀ z, S z = 2 := abs_muTilde

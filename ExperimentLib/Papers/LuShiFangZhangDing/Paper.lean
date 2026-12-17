@@ -98,7 +98,8 @@ alias thm_3_2_substitute_rate := ht_kolmogorov_rate
 /-- Theorem 3.2, replaced: asymptotic normality of the HT linearization, uniformly in `s`. -/
 @[paper_result "Theorem 3.2" (verdict := notFormalized)]
 alias thm_3_2_substitute_limit := ht_clt
-/-- Example 4 (Bernoulli over units), corrected: `v_n = n⁻² p(1 − p) ∑ᵢ (Ỹᵢ(1)/p + Ỹᵢ(0)/(1 − p))²`. -/
+/-- Example 4 (Bernoulli over units), corrected: `v_n = n⁻² p(1 − p) ∑ᵢ (Ỹᵢ(1)/p + Ỹᵢ(0)/(1 − p))²`.
+-/
 @[paper_result "Example 4" (verdict := corrected) (severity := moderate)]
 alias example_4 := LuShiFangZhangDing.vQ_unit_eq
 /-- Example 4, the printed formula (minus sign) is wrong: counterexample. -/
@@ -200,7 +201,8 @@ alias witness := witness_interference
 /-- Theorem 3.1's finite bound applied on the witness. -/
 @[paper_witness "Theorem 3.1"]
 alias witness_thm_3_1 := LuShiFangZhangDing.witness_pr_tauHat_le_bound
-/-- The hypotheses of the Theorem 3.2 substitute hold on the witness (`v_n = 16/81 > 0`, the floor). -/
+/-- The hypotheses of the Theorem 3.2 substitute hold on the witness (`v_n = 16/81 > 0`, the floor).
+-/
 @[paper_witness "Theorem 3.2"]
 alias witness_clt_hyps := LuShiFangZhangDing.witness_clt_hyps
 /-- The Theorem 3.2 substitute applied on the witness. -/
@@ -218,7 +220,8 @@ paper_not_formalized "Example 2"
 /-- Motivating prose (Amazon market). -/
 paper_not_formalized "Example 3"
 
-/-- Bipartite interference: only `Y(𝟏)` and `Y(𝟎)` enter every result here, so the potential outcomes are the two vectors `y1`, `y0`; Assumptions 3–5 appear as hypotheses. -/
+/-- Bipartite interference: only `Y(𝟏)` and `Y(𝟎)` enter every result here, so the potential
+outcomes are the two vectors `y1`, `y0`; Assumptions 3–5 appear as hypotheses. -/
 paper_not_formalized "Assumption 1"
 
 /-- Super-population interpretation and almost-sure limits of a random `n v_n`. -/
@@ -248,8 +251,8 @@ paper_not_formalized "Theorem A.1"
 /-- Martingale CLT cited from Hall & Heyde; not in Mathlib. -/
 paper_not_formalized "Proposition A.1"
 
-/-- The cluster analogue of Example 4 (continued), with the same degenerate case on cluster totals; not separately formalized. -/
-paper_not_formalized "Example 5 (continued)"
+/-- The cluster analogue of Example 4 (continued), with the same degenerate case on cluster totals;
+not separately formalized. -/ paper_not_formalized "Example 5 (continued)"
 
 end Paper
 end LuShiFangZhangDing

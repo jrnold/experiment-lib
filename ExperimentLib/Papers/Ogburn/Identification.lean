@@ -3,9 +3,9 @@ Ogburn et al., §3.1–§3.2: identification by the g-formula.
 
 `BlockIndep` says the joint law of the pre-outcome errors `(ε_C, ε_X)` and the outcome errors
 `ε_Y` is a product; it is implied by (A1), which makes all three error vectors independent, and
-it is all identification uses. Under it the counterfactual mean of unit `i` under an intervention `V*` is
-`∑_{v,w} h*ᵢ(v, w) mᵢ(v, w)` whenever positivity holds (`gFormula_unit`), and the average over units
-is eq. (3) with a unit-specific regression (`gFormula`).
+it is all identification uses. Under it the counterfactual mean of unit `i` under an intervention
+`V*` is `∑_{v,w} h*ᵢ(v, w) mᵢ(v, w)` whenever positivity holds (`gFormula_unit`), and the average
+over units is eq. (3) with a unit-specific regression (`gFormula`).
 
 The paper writes eqs. (2), (3) and the §4.1 display with one regression `m` for every unit. The
 pooled versions `hBar`, `qBar`, `mPool` and `psiPool` formalize that reading: `mPool` is what a

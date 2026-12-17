@@ -197,7 +197,8 @@ theorem E_coinSum_mul (a b : C → ℝ) (T : Finset C) :
   | empty => simp [coinSum]
   | insert c T hc ih =>
     have e : (fun z => coinSum p a (insert c T) z * coinSum p b (insert c T) z) = fun z =>
-        coinSum p a T z * coinSum p b T z + (b c * coinSum p a T z + a c * coinSum p b T z) * cen p c z
+        coinSum p a T z * coinSum p b T z + (b c * coinSum p a T z + a c * coinSum p b T z)
+          * cen p c z
         + (fun _ => a c * b c) z * cen p c z ^ 2 + (fun _ => (0 : ℝ)) z * cen p c z ^ 3
         + (fun _ => (0 : ℝ)) z * cen p c z ^ 4 := by
       funext z; rw [coinSum_insert p a T c hc, coinSum_insert p b T c hc]; ring
@@ -241,7 +242,8 @@ theorem E_coinSum_mul_cube (a b : C → ℝ) (T : Finset C) :
   | insert c T hc ih =>
     have e : (fun z => coinSum p a (insert c T) z * coinSum p b (insert c T) z ^ 3) = fun z =>
         coinSum p a T z * coinSum p b T z ^ 3
-        + (3 * b c * (coinSum p a T z * coinSum p b T z ^ 2) + a c * coinSum p b T z ^ 3) * cen p c z
+        + (3 * b c * (coinSum p a T z * coinSum p b T z ^ 2) + a c * coinSum p b T z ^ 3)
+        * cen p c z
         + (3 * b c ^ 2 * (coinSum p a T z * coinSum p b T z)
             + 3 * a c * b c * (coinSum p b T z * coinSum p b T z)) * cen p c z ^ 2
         + (b c ^ 3 * coinSum p a T z + 3 * a c * b c ^ 2 * coinSum p b T z) * cen p c z ^ 3
@@ -320,7 +322,8 @@ theorem E_coinSum_pow_four_le (b : C → ℝ) (hb : ∀ c, 0 ≤ b c) :
       ≤ p * (1 - p) * ∑ c, b c ^ 4 + 3 * (p * (1 - p)) ^ 2 * (∑ c, b c ^ 2) ^ 2 := by
   have h := abs_E_coinSum_mul_cube_le p hp0 hp1 b b 1 (fun c => by
     rw [abs_of_nonneg (hb c), one_mul]) hb
-  have e : (fun z => coinSum p b univ z ^ 4) = fun z => coinSum p b univ z * coinSum p b univ z ^ 3 := by
+  have e : (fun z => coinSum p b univ z ^ 4) = fun z =>
+    coinSum p b univ z * coinSum p b univ z ^ 3 := by
     funext z; ring
   rw [e]
   refine (le_abs_self _).trans (h.trans (le_of_eq ?_))
@@ -359,7 +362,8 @@ lemma sum_mul_unitTreatInd_sub (a : U → ℝ) (z : C → Bool) :
   exact Finset.sum_congr rfl fun c _ => by ring
 
 omit [DecidableEq U] [Fintype C] in
-lemma clusterTotal_const_one (c : C) : clusterTotal clus (fun _ => (1 : ℝ)) c = clusterSize clus c := by
+lemma clusterTotal_const_one (c : C) : clusterTotal clus (fun _ => (1 : ℝ)) c
+    = clusterSize clus c := by
   simp [clusterTotal, clusterSize]
 
 omit [DecidableEq U] [Fintype C] in
@@ -408,7 +412,8 @@ omit [DecidableEq U] in
 lemma armTot1_sub (hU : 0 < Fintype.card U) (z : C → Bool) :
     armTot1 clus (noInterference y1 y0) z
         - (1 / (Fintype.card U : ℝ)) * (∑ i, y1 i) * armCnt1 clus z
-      = coinSum p (clusterTotal clus fun i => y1 i - (1 / (Fintype.card U : ℝ)) * ∑ j, y1 j) univ z := by
+      = coinSum p (clusterTotal clus fun i => y1 i - (1 / (Fintype.card U : ℝ)) * ∑ j, y1 j) univ
+      z := by
   have hn : (Fintype.card U : ℝ) ≠ 0 := by exact_mod_cast hU.ne'
   rw [← sum_mul_unitTreatInd_sub, armTot1_noInterference]
   have h0 : ∑ i, (y1 i - (1 / (Fintype.card U : ℝ)) * ∑ j, y1 j) = 0 := by

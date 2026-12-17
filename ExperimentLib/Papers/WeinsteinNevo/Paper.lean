@@ -15,8 +15,8 @@ Index of Weinstein & Nevo, "Causal inference with misspecified network interfere
 pointing to the Lean results that formalize it in this directory, among them counterexamples and
 repairs where the printed statement is wrong. Theorems 3 to 5 have two kinds of counterexample:
 the first built with own-treatment exposure, then re-embedded in networks of the paper's form (the
-`*_conforming` theorems). Where the printed statement is wrong, `docs/notes/weinstein-nevo-proof-check.md`
-gives the verdicts and the severities.
+`*_conforming` theorems). Where the printed statement is wrong,
+`docs/notes/weinstein-nevo-proof-check.md` gives the verdicts and the severities.
 
 Each alias carries a `paper_result` or `paper_witness` tag for the results index
 (`lake exe results_index`, `docs/notes/results-index.md`).
@@ -62,11 +62,13 @@ open ExperimentLib.ResultsIndex
 @[paper_result "Definition 1" (verdict := asStated)]
 alias def_1 := NetPositive
 
-/-- A network correctly specifies the outcomes: positivity plus proper specification (Definition 2). -/
+/-- A network correctly specifies the outcomes: positivity plus proper specification (Definition 2).
+-/
 @[paper_result "Definition 2" (verdict := asStated)]
 alias def_2 := CorrectlySpecifies
 
-/-- Consistency: the observed outcome is the potential outcome at the realized exposure (Assumption 1). -/
+/-- Consistency: the observed outcome is the potential outcome at the realized exposure (Assumption
+1). -/
 @[paper_result "Assumption 1" (verdict := asStated)]
 alias ass_1 := consistency
 
@@ -86,7 +88,8 @@ alias thm_1_paper := abs_E_htMeanObs_sub_muTrue_le_of_correct
 @[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
 alias thm_1_sharp := E_htMeanObs_sharpOutcome_sub_muTrue
 
-/-- For every design, mapping and pair of networks with `A^sp` positive, an outcome attains the bound. -/
+/-- For every design, mapping and pair of networks with `A^sp` positive, an outcome attains the
+bound. -/
 @[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
 alias thm_1_sharp_exists := exists_htMeanObs_bias_eq_bound
 
@@ -98,7 +101,8 @@ alias thm_1_not_sharp := abs_E_htMeanObs_sub_muTrue_lt
 @[paper_result "Web Appendix A effect bound" (verdict := asStated)]
 alias webapp_A_effect_bound := abs_E_htEffectObs_sub_tauTrue_le
 
-/-- The exact expectation of the misspecified mean estimator as a weighted sum of potential outcomes. -/
+/-- The exact expectation of the misspecified mean estimator as a weighted sum of potential
+outcomes. -/
 @[paper_result "Web Appendix A exact bias" (verdict := asStated)]
 alias webapp_A_exact_bias_mean := E_htMeanObs_misspec
 
@@ -125,7 +129,8 @@ alias cor_1_cond_self := condProp_self
 
 /-! ### Theorem 2: unbiasedness of the NMR estimator -/
 
-/-- Per-network positivity does not give unbiasedness: with `Ỹ ≡ 1` both networks are correct and the estimator is still biased. -/
+/-- Per-network positivity does not give unbiasedness: with `Ỹ ≡ 1` both networks are correct and
+the estimator is still biased. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_counterexample := nmr_joint_pos_counterexample
 
@@ -153,18 +158,21 @@ alias thm_2_repaired := E_nmrMean_eq_muTrue_of_correct
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_effect_repaired := E_nmrEffect_eq_tauTrue_of_correct
 
-/-- Joint positivity is necessary: the NMR mean is unbiased for every outcome table exactly when it holds. -/
+/-- Joint positivity is necessary: the NMR mean is unbiased for every outcome table exactly when it
+holds. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_iff := nmr_unbiased_iff
 
-/-- Without joint positivity the NMR mean averages `Ỹᵢ(c)` over the units with positive joint probability. -/
+/-- Without joint positivity the NMR mean averages `Ỹᵢ(c)` over the units with positive joint
+probability. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_expectation := E_nmrMean
 
 
 /-! ### Web Appendices B, C and A: Hájek bound, variance, uniqueness -/
 
-/-- The printed Hájek bound is false: two matched units, exposure `some neighbour treated`; the bound is `0`, the bias `1/8`. -/
+/-- The printed Hájek bound is false: two matched units, exposure `some neighbour treated`; the
+bound is `0`, the bias `1/8`. -/
 @[paper_result "Web Appendix B Hájek bound" (verdict := corrected) (severity := moderate)]
 alias webapp_B_hajek_counterexample_conforming := wn_hajek_bound_counterexample_conforming
 
@@ -196,7 +204,8 @@ alias webapp_C_var_paper := Var_nmrTotal_paper
 @[paper_result "Web Appendix C variance" (verdict := asStated)]
 alias webapp_C_cov_paper := Cov_nmrTotal_paper
 
-/-- The Young-inequality variance estimator is conservative (the printed estimator has a typo in its second term). -/
+/-- The Young-inequality variance estimator is conservative (the printed estimator has a typo in its
+second term). -/
 @[paper_result "Proposition C.1" (verdict := asStated) (severity := nit)]
 alias prop_C_1 := var_nmrEffect_le_E_varEst
 
@@ -235,19 +244,23 @@ alias prop_A_2_unique := wn_threshold_unique
 
 /-! ### Web Appendix D: consistency, CLT and confidence intervals -/
 
-/-- The covariance sum of the exposure indicators; as printed it is a signed sum, too weak for Theorem 3. -/
+/-- The covariance sum of the exposure indicators; as printed it is a signed sum, too weak for
+Theorem 3. -/
 @[paper_result "Assumption 5" (verdict := corrected) (severity := moderate)]
 alias ass5 := nmrCov
 
-/-- Consistency fails with a signed Assumption 5 (own-treatment exposure): `|τ̂ − τ| = 1` at every assignment. -/
+/-- Consistency fails with a signed Assumption 5 (own-treatment exposure): `|τ̂ − τ| = 1` at every
+assignment. -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
 alias thm_3_counterexample_signed := nmr_signed_cov_counterexample
 
-/-- The signed-sum counterexample in a paper-conforming network (matching, exposure `some neighbour treated`). -/
+/-- The signed-sum counterexample in a paper-conforming network (matching, exposure
+`some neighbour treated`). -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
 alias thm_3_counterexample_signed_conforming := nmr_signed_cov_counterexample_conforming
 
-/-- Consistency fails without uniform overlap even with absolute covariances (own-treatment exposure). -/
+/-- Consistency fails without uniform overlap even with absolute covariances (own-treatment
+exposure). -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
 alias thm_3_counterexample_positivity := nmr_positivity_counterexample
 
@@ -255,7 +268,8 @@ alias thm_3_counterexample_positivity := nmr_positivity_counterexample
 @[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
 alias thm_3_counterexample_positivity_conforming := nmr_positivity_counterexample_conforming
 
-/-- A finite-sample variance bound for the NMR total under joint positivity and absolute covariances. -/
+/-- A finite-sample variance bound for the NMR total under joint positivity and absolute
+covariances. -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
 alias thm_3_var_le := Var_nmrTotal_le
 
@@ -263,7 +277,8 @@ alias thm_3_var_le := Var_nmrTotal_le
 @[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
 alias thm_3_tail_le := nmrMean_tail_le
 
-/-- Consistency of the NMR mean under uniform joint positivity and `Σ|Cov| = o(n²)`; a sufficient condition. -/
+/-- Consistency of the NMR mean under uniform joint positivity and `Σ|Cov| = o(n²)`; a sufficient
+condition. -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
 alias thm_3_repaired := tendstoInProb_nmrMean
 
@@ -271,7 +286,8 @@ alias thm_3_repaired := tendstoInProb_nmrMean
 @[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
 alias thm_3_effect_repaired := tendstoInProb_nmrEffect
 
-/-- The CLT fails without a variance floor (own-treatment exposure): the standardized estimator is `±1` with probability `1/2`. -/
+/-- The CLT fails without a variance floor (own-treatment exposure): the standardized estimator is
+`±1` with probability `1/2`. -/
 @[paper_result "Theorem 4" (verdict := corrected) (severity := moderate)]
 alias thm_4_counterexample_degenerate := nmr_clt_counterexample
 
@@ -279,11 +295,13 @@ alias thm_4_counterexample_degenerate := nmr_clt_counterexample
 @[paper_result "Theorem 4" (verdict := corrected) (severity := moderate)]
 alias thm_4_counterexample_degenerate_conforming := nmr_clt_counterexample_conforming
 
-/-- The CLT under uniform joint positivity, a bounded-degree dependency graph and a variance floor; a sufficient condition. -/
+/-- The CLT under uniform joint positivity, a bounded-degree dependency graph and a variance floor;
+a sufficient condition. -/
 @[paper_result "Theorem 4" (verdict := corrected) (severity := moderate)]
 alias thm_4_repaired := tendsto_cdf_std_nmrEffect
 
-/-- The Wald interval is `{0}` and misses `τ` whenever unit 0's partner is untreated, so coverage is at most `1/2`. -/
+/-- The Wald interval is `{0}` and misses `τ` whenever unit 0's partner is untreated, so coverage is
+at most `1/2`. -/
 @[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := moderate)]
 alias thm_5_counterexample_conforming := nmr_ci_counterexample_conforming
 
@@ -291,7 +309,8 @@ alias thm_5_counterexample_conforming := nmr_ci_counterexample_conforming
 @[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := moderate)]
 alias thm_5_counterexample_conforming_liminf := nmr_ci_liminf_counterexample_conforming
 
-/-- Liminf coverage at least `1 − α`, conditional on the open claim that `Var̂` does not undershoot `Var τ̂`; not an unconditional repair. The repair only reduces the claim to an open one. -/
+/-- Liminf coverage at least `1 − α`, conditional on the open claim that `Var̂` does not undershoot
+`Var τ̂`; not an unconditional repair. The repair only reduces the claim to an open one. -/
 @[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := moderate)]
 alias thm_5_repaired := le_liminf_nmr_ci_coverage
 
@@ -302,7 +321,8 @@ alias thm_5_repaired := le_liminf_nmr_ci_coverage
 @[paper_result "Web Appendix E.1" (verdict := asStated)]
 alias webappE1Outcome := eeeOutcome
 
-/-- The NMR mean is unbiased for the expected-exposure mean, with no specification or positivity assumption. -/
+/-- The NMR mean is unbiased for the expected-exposure mean, with no specification or positivity
+assumption. -/
 @[paper_result "Web Appendix E.1" (verdict := asStated)]
 alias webapp_E1_mean := E_nmrMean_eee
 
@@ -329,7 +349,8 @@ alias thm_2M_emr_eq_nmr := emrMean_eq_nmrMean
 
 /-! ### Witnesses -/
 
-/-- Theorems 1 and 2 apply to a non-trivial instance: two networks, one misspecified, with joint positivity. -/
+/-- Theorems 1 and 2 apply to a non-trivial instance: two networks, one misspecified, with joint
+positivity. -/
 @[paper_witness "Theorem 1" "Theorem 2"]
 alias wit_thm_1_2 := witness_nmr_unbiased
 
@@ -341,7 +362,8 @@ alias wit_thm_3 := witness_tendstoInProb_nmrEffect
 @[paper_witness "Theorem 4"]
 alias wit_thm_4 := witness_tendsto_cdf_std_nmrEffect
 
-/-- The hypotheses of the repaired Theorem 5 are consistent; the instance takes the oracle variance as `Var̂`, so it does not test the open concentration claim. -/
+/-- The hypotheses of the repaired Theorem 5 are consistent; the instance takes the oracle variance
+as `Var̂`, so it does not test the open concentration claim. -/
 @[paper_witness "Theorem 5"]
 alias wit_thm_5 := witness_le_liminf_nmr_ci_coverage
 

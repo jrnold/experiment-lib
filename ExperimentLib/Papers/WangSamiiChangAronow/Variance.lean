@@ -138,8 +138,8 @@ theorem E_sq_htSummand (y : U → (U → Bool) → ℝ) (i : U) :
 
 /-- **Lemma A.2.** Under [Bernoulli(`p`)](hyp:hp0,hp1), [`Var[τ̂_HT] ≤ (1/N²)[∑ᵢ (E[μᵢ(1)²]/p +
 E[μᵢ(0)²]/(1 − p)) + ∑ᵢ ∑_{j ≠ i, s_ij = 1} Cov]`](goal) for [any circle averages](hyp:y). By
-Lemma A.1 each covariance is the paper's `∑_{a,b} (−1)^{a+b}(E[μᵢ^{ab} μⱼ^{ab}] − E[μᵢ^a] E[μⱼ^b])`. -/
-theorem var_htEst_le (y : U → (U → Bool) → ℝ) :
+Lemma A.1 each covariance is the paper's `∑_{a,b} (−1)^{a+b}(E[μᵢ^{ab} μⱼ^{ab}] − E[μᵢ^a] E[μⱼ^b])`.
+-/ theorem var_htEst_le (y : U → (U → Bool) → ℝ) :
     (bd p hp0 hp1).Var (htEst (fun _ => p) y)
       ≤ (1 / (Fintype.card U : ℝ)) ^ 2 * (∑ i, ((bd p hp0 hp1).E
             (fun z => (y i (Function.update z i true)) ^ 2) / p
@@ -193,7 +193,8 @@ theorem var_htEst_shiftY_le (y : U → (U → Bool) → ℝ) (B : U → Finset U
 [Bernoulli(`p`)](hyp:hp0,hp1) is the sum of the coin variances, for [any functions](hyp:g). -/
 theorem var_sum_coord (g : U → Bool → ℝ) :
     (bd p hp0 hp1).Var (fun z => ∑ i, g i (z i))
-      = ∑ i, (p * g i true ^ 2 + (1 - p) * g i false ^ 2 - (p * g i true + (1 - p) * g i false) ^ 2) := by
+      = ∑ i,
+      (p * g i true ^ 2 + (1 - p) * g i false ^ 2 - (p * g i true + (1 - p) * g i false) ^ 2) := by
   rw [Statistics.DesignBased.Var_sum_eq_sum_Cov]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_eq_single i]

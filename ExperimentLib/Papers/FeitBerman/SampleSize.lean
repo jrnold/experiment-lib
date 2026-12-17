@@ -403,7 +403,8 @@ theorem regret_gt (μ : ℝ) {σ s N n nbar : ℝ} (hσ : 0 < σ) (hs : 0 < s) (
     have : (σ * (2 * (n * σ ^ 2 + s ^ 2))) ^ 2 * n =
         ((2 * n * σ ^ 2 + s ^ 2) * r) ^ 2 * n - s ^ 4 * (n * σ ^ 2 + s ^ 2) := by
       have : ((2 * n * σ ^ 2 + s ^ 2) * r) ^ 2 * n =
-          (2 * n * σ ^ 2 + s ^ 2) ^ 2 * (n * σ ^ 2 + s ^ 2) := by rw [mul_pow, mul_assoc, ← hnr]; ring
+          (2 * n * σ ^ 2 + s ^ 2) ^ 2 * (n * σ ^ 2 + s ^ 2) := by
+          rw [mul_pow, mul_assoc, ← hnr]; ring
       rw [this]; ring
     have hs4 : 0 < s ^ 4 * (n * σ ^ 2 + s ^ 2) := by positivity
     nlinarith
@@ -572,7 +573,8 @@ theorem incumbent_core {N s c σ₁ : ℝ} (hc : 0 < c) (hσ : 0 < σ₁) (hN : 
     simp only [P₁, P₂, hD]
     linear_combination (-2 * c ^ 2 * s ^ 2 * σ₁ ^ 2 * (c ^ 2 + 1)) * hR
   rw [h₁, h₂, ← sub_eq_zero]
-  have e : s ^ 2 * (N - P₁ / D - P₂ / D) - 2 * (P₁ / D * σ₁ ^ 2 + s ^ 2) * (c ^ 2 * (P₂ / D) + P₁ / D)
+  have e : s ^ 2 * (N - P₁ / D - P₂ / D) - 2 * (P₁ / D * σ₁ ^ 2 + s ^ 2)
+    * (c ^ 2 * (P₂ / D) + P₁ / D)
       = (s ^ 2 * (N * D ^ 2 - (P₁ + P₂) * D) -
       2 * (P₁ * σ₁ ^ 2 + s ^ 2 * D) * (c ^ 2 * P₂ + P₁)) / D ^ 2 := by
     field_simp; ring

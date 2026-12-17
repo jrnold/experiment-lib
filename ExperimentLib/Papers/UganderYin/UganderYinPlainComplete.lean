@@ -706,8 +706,9 @@ complete randomization at `p = 1/2`, and [`n > 4A²` with `A = d_max + 1`](hyp:h
 `γ = (n/(n − 4A²))^{2A} − 1`](goal), for [either arm](hyp:x). The `γȲ²` term (the paper's
 bound has none) comes from the multiplicative far-pair proof. Exact checks find `π_ij ≤ πᵢπⱼ` for
 this design on every graph tried, which would give the paper's bound as printed, but that is not
-proved, and whether the term can be dropped is open. `γ ≤ exp(8A³/(n − 4A²)) − 1` (`rho_pow_le_exp`). -/
-theorem var_hatY_pcr_le (G : Graph U) {w : U → ℕ} (hw : ∀ i, 0 < w i) (dmax : ℕ)
+proved, and whether the term can be dropped is open. `γ ≤ exp(8A³/(n − 4A²)) − 1`
+(`rho_pow_le_exp`). -/ theorem var_hatY_pcr_le (G : Graph U) {w : U → ℕ} (hw : ∀ i, 0 < w i) (dmax :
+ℕ)
     (hdeg : ∀ v, G.deg v ≤ dmax) (hn : 4 * ((dmax : ℝ) + 1) ^ 2 < Fintype.card U) (x : Bool)
     (y : U → ℝ) (Ybar : ℝ) (hy : ∀ i, 0 ≤ y i ∧ y i ≤ Ybar) :
     (pcrDesign G w).Var (hatY (pcrDesign G w) (rgcrAssign G w) (fullExp G x) y)

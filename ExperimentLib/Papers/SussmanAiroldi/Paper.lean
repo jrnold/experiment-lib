@@ -31,7 +31,8 @@ open ExperimentLib.ResultsIndex
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Elements of estimation theory for causal effects in the presence of network interference"
+  title :=
+    "Elements of estimation theory for causal effects in the presence of network interference"
   authors := ["Daniel L. Sussman", "Edoardo M. Airoldi"]
   arxiv := "1702.03578"
   arxivVersion := 1

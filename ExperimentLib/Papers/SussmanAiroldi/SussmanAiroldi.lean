@@ -4,10 +4,10 @@ network interference" (arXiv:1702.03578), §§3–5. See `../docs/notes/sussman-
 
 The paper's numbering (from the LaTeX source): Definition 3.1 is NIA and Definitions 3.3–3.6 are
 the four structural assumptions (Remark 3.2 sits between them; the paper numbers definitions,
-remarks, propositions, theorems and examples with one counter per section); Proposition 4.1 (`prop:paramSANASIA`) parametrizes SANASIA;
-Propositions 5.1, 5.2 and 5.4 (`prop:constraintNIA`, `prop:existNIA`, `prop:existSANIA`) characterize
-unbiased linear estimators; §5.1.3 gives the SANASIA constraints and leaves a necessary and
-sufficient existence condition open.
+remarks, propositions, theorems and examples with one counter per section); Proposition 4.1
+(`prop:paramSANASIA`) parametrizes SANASIA; Propositions 5.1, 5.2 and 5.4 (`prop:constraintNIA`,
+`prop:existNIA`, `prop:existSANIA`) characterize unbiased linear estimators; §5.1.3 gives the
+SANASIA constraints and leaves a necessary and sufficient existence condition open.
 
 * §3: `nia_and_symRecv_iff` (Definition 3.5 "equivalently" depends only on `dᵢᶻ`).
 * §4: parametrizations `sania_iff` (eq. (4.2)), `anaia_iff` (Appendix A, ANAIA),

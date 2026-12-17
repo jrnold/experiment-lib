@@ -2,8 +2,8 @@
 Order statistics and the outer confidence interval for quantiles, Deng, Knoblich & Lu
 (arXiv:1803.06336v4), Section 4.
 
-`orderStat x r` is the `r`th order statistic `x₍ᵣ₎` of `n` observations (ties allowed, `1 ≤ r ≤ n`), defined as
-the least observation `v` with `#{i : xᵢ ≤ v} ≥ r`. The exact duality
+`orderStat x r` is the `r`th order statistic `x₍ᵣ₎` of `n` observations (ties allowed, `1 ≤ r ≤ n`),
+defined as the least observation `v` with `#{i : xᵢ ≤ v} ≥ r`. The exact duality
 
   `x₍ᵣ₎ ≤ q  ↔  r ≤ #{i : xᵢ ≤ q}`   (`orderStat_le_iff`)
 

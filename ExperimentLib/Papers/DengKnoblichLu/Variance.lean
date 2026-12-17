@@ -38,8 +38,8 @@ lemma ratioW_eq_lin (a b x y : ℝ) (ha : a ≠ 0) :
 
 /-- The covariance of two linearized ratios `W = W_{a,b}(I, X)` and `W' = W_{a',b'}(I', X')`:
 `(Cov(X,X') − (b'/a') Cov(X,I') − (b/a) Cov(I,X') + (b/a)(b'/a') Cov(I,I'))/(a a')`.
-Section 5 computes `Cov(X̄ₜ, X̄ₜ')` this way from the covariance matrix of `(Īₜ, X̄ₜ, Īₜ', X̄ₜ')`. -/
-theorem cov_ratioW {I X I' X' : Ω → ℝ} (hI : MemLp I 2 P) (hX : MemLp X 2 P)
+Section 5 computes `Cov(X̄ₜ, X̄ₜ')` this way from the covariance matrix of `(Īₜ, X̄ₜ, Īₜ', X̄ₜ')`.
+-/ theorem cov_ratioW {I X I' X' : Ω → ℝ} (hI : MemLp I 2 P) (hX : MemLp X 2 P)
     (hI' : MemLp I' 2 P) (hX' : MemLp X' 2 P) (a b a' b' : ℝ) (ha : a ≠ 0) (ha' : a' ≠ 0) :
     cov[fun ω => ratioW a b (I ω) (X ω), fun ω => ratioW a' b' (I' ω) (X' ω); P] =
       (cov[X, X'; P] - b' / a' * cov[X, I'; P] - b / a * cov[I, X'; P]
@@ -177,7 +177,8 @@ theorem variance_mean_ratioW (μx μy : ℝ) (hμ : μx ≠ 0) (n : ℕ) :
       fun k => (hWm k).aestronglyMeasurable.aemeasurable
     exact (Finset.aemeasurable_fun_sum _ fun k _ => this k).div_const _
   rw [← covariance_self hmeas, cov_mean_mean_iid hWm hWm hindW hidW n,
-    covariance_self (hWm 0).aestronglyMeasurable.aemeasurable, variance_ratioW (hX 0) (hY 0) μx μy hμ]
+    covariance_self (hWm 0).aestronglyMeasurable.aemeasurable,
+      variance_ratioW (hX 0) (hY 0) μx μy hμ]
   rcases Nat.eq_zero_or_pos n with h0 | hn
   · simp [h0]
   · have : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
@@ -237,7 +238,8 @@ theorem E_second_order_term (n : ℕ) (hμ : ∫ ω, X 0 ω ∂P ≠ 0) :
   -- the covariance of the two sample means
   have hcov := cov_mean_mean_iid hWm hX
     (hindep.comp (fun _ p => (ratioW μx μy p.1 p.2, p.1))
-      (fun _ => (by unfold ratioW; fun_prop : Measurable fun p : ℝ × ℝ => ratioW μx μy p.1 p.2).prodMk
+      (fun _ => (by unfold ratioW; fun_prop : Measurable fun p : ℝ × ℝ =>
+      ratioW μx μy p.1 p.2).prodMk
         measurable_fst))
     (fun k => (hident k).comp
       ((by unfold ratioW; fun_prop : Measurable fun p : ℝ × ℝ => ratioW μx μy p.1 p.2).prodMk

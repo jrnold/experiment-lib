@@ -182,7 +182,8 @@ lemma sEffIndep_pushLaw [Nonempty ι] (B : ι → Finset ι) :
   apply le_antisymm
   · obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty c
     rw [hj]
-    calc (Fintype.card ι : ℝ) * Finset.univ.inf' Finset.univ_nonempty (fun j => c j / Fintype.card ι)
+    calc (Fintype.card ι : ℝ) * Finset.univ.inf' Finset.univ_nonempty
+           (fun j => c j / Fintype.card ι)
         ≤ Fintype.card ι * (c j / Fintype.card ι) :=
           mul_le_mul_of_nonneg_left (Finset.inf'_le _ (Finset.mem_univ j)) hn.le
       _ = c j := by field_simp

@@ -230,7 +230,8 @@ lemma jointDesign_E_snd (F : (∀ i, α i) → ℝ) : (jointDesign R).E (fun x =
   · rw [R.sum_one w h, mul_one]
 
 omit [∀ i, DecidableEq (α i)] in
-lemma jointDesign_Var_snd (F : (∀ i, α i) → ℝ) : (jointDesign R).Var (fun x => F x.2) = D.Var F := by
+lemma jointDesign_Var_snd (F : (∀ i, α i) → ℝ) : (jointDesign R).Var (fun x => F x.2)
+    = D.Var F := by
   unfold FiniteDesign.Var
   rw [jointDesign_E_snd R F]
   exact jointDesign_E_snd R (fun w => (F w - D.E F) ^ 2)

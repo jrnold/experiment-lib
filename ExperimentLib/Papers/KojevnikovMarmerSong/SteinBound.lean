@@ -117,7 +117,8 @@ lemma wassersteinEDist_one_map_gaussianReal_le_of_forall_lipschitzWith' {Ω : Ty
 lemma integrable_sum_apply' {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (s : Finset ι) {f : ι → Ω → ℝ} (hf : ∀ j ∈ s, Integrable (f j) P) :
     Integrable (fun ω ↦ ∑ j ∈ s, f j ω) P :=
-  memLp_one_iff_integrable.mp <| memLp_sum_apply' s fun j hj ↦ memLp_one_iff_integrable.mpr (hf j hj)
+  memLp_one_iff_integrable.mp <| memLp_sum_apply' s fun j hj ↦ memLp_one_iff_integrable.mpr
+    (hf j hj)
 
 lemma integrable_abs_mul_sq_of_memLp_three' {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {u v : Ω → ℝ} (hu : MemLp u 3 P) (hv : MemLp v 3 P) :

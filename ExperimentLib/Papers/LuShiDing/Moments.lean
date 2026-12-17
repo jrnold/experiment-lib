@@ -67,8 +67,8 @@ lemma lam_same_diag (D : FiniteDesign Ω) (d : U → Ω → Expo) (e : Expo) (i 
 
 omit [Fintype U] [DecidableEq U] in
 /-- [`Λᵢⱼ(e; e') = (πᵢⱼ(e; e') − πᵢ(e)πⱼ(e'))/(πᵢ(e)πⱼ(e'))`](goal), the off-diagonal entries of
-both matrices of §4.2 (for `i ≠ j` this is the paper's formula; the formula holds for all `i, j`). -/
-lemma lam_cross_off (D : FiniteDesign Ω) (d : U → Ω → Expo) (e e' : Expo) (i j : U) :
+both matrices of §4.2 (for `i ≠ j` this is the paper's formula; the formula holds for all `i, j`).
+-/ lemma lam_cross_off (D : FiniteDesign Ω) (d : U → Ω → Expo) (e e' : Expo) (i j : U) :
     lam D d e e' i j
       = (pi2 D d i j e e' - pi D d i e * pi D d j e') / (pi D d i e * pi D d j e') := by
   unfold lam

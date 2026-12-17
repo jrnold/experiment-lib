@@ -4,7 +4,8 @@ Ogburn et al., eq. (1) and §4: the network structural equation model.
 `NetSEM` is the paper's model `C = f_C(ε_C)`, `X = f_X(W, ε_X)`, `Y = f_Y(V, W, ε_Y)` with summaries
 `Wᵢ = s_W(C, A)ᵢ` and `Vᵢ = s_X(X, A)ᵢ` of fixed dimension (A6). An `Intervention` replaces the
 treatment equation: static, dynamic (a function of `C`), stochastic (eq. 6, through the
-intervention's own randomization `ζ`) and interventions on ties (§4.3, a new adjacency matrix, fixed or random).
+intervention's own randomization `ζ`) and interventions on ties (§4.3, a new adjacency matrix, fixed
+or random).
 
 `ogburn_identification` is the g-formula for any intervention under (A1) and positivity (A7);
 `homogeneous_of_identical` gives the common regression when the outcome errors are identically
