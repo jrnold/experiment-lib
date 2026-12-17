@@ -165,7 +165,8 @@ theorem measure_pSeq_le_model :
 /-- **Eq. (21), the recursion, applied** along the constant path. -/
 theorem runMin_succ_model :
     runMin G G eps₀ path₁ (0 + 1) () =
-      min (runMin G G eps₀ path₁ 0 ()) (pSeq G G eps₀ (path₁ (0 + 1) ()).1 (path₁ (0 + 1) ()).2 ()) :=
+      min (runMin G G eps₀ path₁ 0 ())
+        (pSeq G G eps₀ (path₁ (0 + 1) ()).1 (path₁ (0 + 1) ()).2 ()) :=
   runMin_succ G G eps₀ path₁ 0 ()
 
 /-- **Eq. (21), validity, applied** along the constant path at `s = 1/2`. -/

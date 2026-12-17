@@ -22,6 +22,7 @@ text after `\end{document}` (dead draft text on `𝒫`-indexed effects and inter
 module
 
 public import ExperimentLib.Papers.ZiglerPapadogeorgou.Witness
+public import ExperimentLib.Papers.ZiglerPapadogeorgou.WitnessApplied
 public import ExperimentLib.Papers.ZiglerPapadogeorgou.WitnessAsym
 public import ExperimentLib.Papers.ZiglerPapadogeorgou.WitnessEstimated
 public import ExperimentLib.Meta.ResultsIndex
@@ -308,6 +309,9 @@ alias witness_not_implementable := Clustered.not_implementable
 /-- Figure 1(c): the 2025 estimator is unbiased for eq. (8). -/
 @[paper_witness "Equation (8)" "Figure 1"]
 alias witness_general_DEstar := General.unbiased_DEstar
+/-- Figure 1 evaluated on its three mappings. -/
+@[paper_witness "Figure 1"]
+alias witness_fig_1_applied := WitnessApplied.fig_1_model
 /-- Figure 1(c): the 2025 estimator is unbiased for `D̄E_ℳ`. -/
 @[paper_witness "§4.2 Outcome-indexed effects"]
 alias witness_general_DEbarM := General.unbiased_DEbarM

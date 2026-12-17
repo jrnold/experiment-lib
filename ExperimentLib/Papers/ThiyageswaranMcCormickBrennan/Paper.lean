@@ -28,6 +28,7 @@ module
 public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.CycleUnit
 public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.Cluster
 public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.Selection
+public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -120,6 +121,11 @@ alias assumption_2 := BoundedVariationPsi
 /-- Assumption 3: the closed neighborhoods have uniformly bounded size. -/
 @[paper_result "Assumption 3" (verdict := asStated)]
 alias assumption_3 := BoundedFirstOrder
+
+/-- Assumption 3 holds for the empty graphs on `Fin (n + 1)`: every closed neighborhood has
+size `1`. -/
+@[paper_witness "Assumption 3"]
+alias witness_boundedFirstOrder_applied := WitnessApplied.boundedFirstOrder_model
 
 /-- Theorem 1, first inequality, with `≥ Δ/2`; the printed `> Δ/2` fails at ties. -/
 @[paper_result "Theorem 1" (verdict := partialProof) (severity := moderate)]

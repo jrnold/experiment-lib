@@ -29,6 +29,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
+- `CortezEichhornYu.Paper.witness_gen_var_bound_applied` (Lemma gen_var_bound): The hypotheses of `var_est_le_cov` are satisfiable.
+- `CortezEichhornYu.Paper.witness_bern_interp_bound_applied` (Lemma bern_interp_bound): The hypotheses of `abs_wt_le` are satisfiable.
 - `CortezEichhornYu.Paper.witness_witness_unbiased` (Theorem 1): Non-vacuity: the hypotheses of the cited results hold in `Witness.unbiased`.
 - `CortezEichhornYu.Paper.witness_witness_variance` (Theorem 1): Non-vacuity: the hypotheses of the cited results hold in `Witness.variance`.
 - `CortezEichhornYu.Paper.witness_witness_unbiased_obs` (Theorem 1): Non-vacuity: the hypotheses of the cited results hold in `Witness.unbiased_obs`.

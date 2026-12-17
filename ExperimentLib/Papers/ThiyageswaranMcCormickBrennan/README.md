@@ -34,6 +34,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Theorem 1 | Partial | moderate | `TMB.Paper.thm_1_union_bound`, `TMB.Paper.thm_1_union_bound_strict`, `TMB.Paper.thm_1_step_3`, `TMB.Paper.thm_1_step_4_fails` |
 | Corollary 1 | Partial | moderate | `TMB.Paper.cor_1_union_bound`, `TMB.Paper.cor_1_bias`, `TMB.Paper.cor_1_sq_bias`, `TMB.Paper.cor_1_triangle` |
 
+### Non-vacuity witnesses
+
+- `TMB.Paper.witness_boundedFirstOrder_applied` (Assumption 3): Assumption 3 holds for the empty graphs on `Fin (n + 1)`: every closed neighborhood has size `1`.
+
 ### Not formalized
 
 - **Proposition 5** (remark): Proposition 5 is not formalized: its function classes and "double prediction" are not defined, the proof is a Donsker sketch for dependent data, and with a finite `H` the supremum is over an empty set once `δ` is below the spacing of `H`.

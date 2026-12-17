@@ -33,6 +33,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
+- `BrightDelarueLobel.Paper.witness_lemma_5_applied` (Lemma 5): The hypotheses of `integral_natCast_mul_poissonMeasure` are satisfiable.
 - `BrightDelarueLobel.Paper.witness_thm_2_thm_4` (Theorem 2, Theorem 4): A one-type market with contention satisfies every hypothesis of Theorems 2 and 4.
 - `BrightDelarueLobel.Paper.witness_thm_8` (Theorem 8, Proposition 6): A dual path with one breakpoint satisfies the hypotheses of Theorem 8.
 - `BrightDelarueLobel.Paper.witness_thm_9` (Theorem 9): Theorem 9 applies at `ρ = 3/4`, outside the paper's range.

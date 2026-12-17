@@ -42,6 +42,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `ChawlaSyrgkanis.Paper.witness_below` (Theorem 1): At `a = 1`, `αL = 1/2` (below `a*(1/2)`), a branch exists and `\|Bias_DD\| < \|Bias_TSRN\|`.
 - `ChawlaSyrgkanis.Paper.witness_above` (Theorem 1): At `a = 4`, `αL = 1/2` (above `a*(1/2)`), a branch exists and `\|Bias_DD\| > \|Bias_TSRN\|`.
 - `ChawlaSyrgkanis.Paper.witness_psi` (Theorem 4): The App. A.9 value `Ψ(1, 1/2) = (12√5 − 25)/30 > 0`.
+- `ChawlaSyrgkanis.Paper.witness_thm_4` (Theorem 4): Theorem 4 applies at `α = 1/2`: `a*(1/2)` is the unique positive zero of `Ψ(·, 1/2)`.
+- `ChawlaSyrgkanis.Paper.witness_thm_4_pos` (Theorem 4): Theorem 4's sign statement applies at `a = 1`, `α = 1/2`.
 
 ### Not formalized
 

@@ -30,6 +30,11 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Equation (4) | As stated |  | `DengHagarStevens.Paper.eq_4`, `DengHagarStevens.Paper.eq_4_mse`, `DengHagarStevens.Paper.eq_4_cuped` |
 | Equation (5) | Corrected | minor | `DengHagarStevens.Paper.eq_5_counterexample`, `DengHagarStevens.Paper.eq_5` |
 
+### Non-vacuity witnesses
+
+- `DengHagarStevens.Paper.witness_insight_3_exact_applied` (Section 2.1, third insight): The hypotheses of `E_deltaPre` are satisfiable.
+- `DengHagarStevens.Paper.witness_insight_3_equal_applied` (Section 2.1, third insight): The hypotheses of `E_deltaPre_equal` are satisfiable.
+
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.DengHagarStevens.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.

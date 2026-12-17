@@ -18,6 +18,7 @@ Not formalized:
 module
 
 public import ExperimentLib.Papers.OBrienFleming1979.Basic
+public import ExperimentLib.Papers.OBrienFleming1979.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -60,6 +61,9 @@ standard normals is the canonical statistic at equally spaced times. The reducti
 readings and ledger. -/
 @[paper_result "Section 3, normal approximation" (verdict := asStated)]
 alias sec_3_normal := Statistics.Sequential.GroupSequential.zStat_equalTimes
+/-- The hypotheses of `zStat_equalTimes` are satisfiable. -/
+@[paper_witness "Section 3, normal approximation"]
+alias witness_sec_3_normal := ExperimentLib.OBrienFleming1979.witness_sec_3_normal
 
 /-- Section 3: `max T_n` has the law of `max W(n / N)²`. In the model `T_n` is `B(n / N)²`
 exactly, and the rejection rule is the flat boundary `√P` for `|B(n / N)|`. The verdict rests on
@@ -70,6 +74,9 @@ alias sec_3_T := T_eq
 /-- Section 3: the rule on `Z_n` is the flat rule on `|B(n / N)|`. -/
 @[paper_result "Section 3, Brownian motion" (verdict := asStated)]
 alias sec_3_partialSum := obf_rule_iff_partialSum
+/-- The hypotheses of `T_eq` and `obf_rule_iff_partialSum` are satisfiable. -/
+@[paper_witness "Section 3, Brownian motion"]
+alias witness_sec_3_brownian := ExperimentLib.OBrienFleming1979.witness_sec_3_brownian
 
 /-- Section 3: `P(N, α)`, the `1 - α` percentile of `max T_n`, exists and is unique. -/
 @[paper_result "Section 3, P(N, α)" (verdict := asStated)]

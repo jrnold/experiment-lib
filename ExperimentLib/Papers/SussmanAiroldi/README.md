@@ -43,6 +43,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
+- `SussmanAiroldi.Paper.witness_prop_6_5_exact` (Proposition 6.5): The hypotheses of `stratNaive_exact` are satisfiable.
 - `SussmanAiroldi.Paper.witness_thm_6_2` (Theorem 6.2): A model satisfying the hypotheses of Theorem 6.2.
 
 ### Not formalized

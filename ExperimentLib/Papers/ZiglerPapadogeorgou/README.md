@@ -54,6 +54,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `ZP.Paper.witness_structure` (§3.2 Partial interference): The same clusters: the structure (real interference, different keys).
 - `ZP.Paper.witness_not_implementable` (§5.1 Cluster average gloss): The same clusters: the key-associated laws are not implementable.
 - `ZP.Paper.witness_general_DEstar` (Equation (8), Figure 1): Figure 1(c): the 2025 estimator is unbiased for eq. (8).
+- `ZP.Paper.witness_fig_1_applied` (Figure 1): Figure 1 evaluated on its three mappings.
 - `ZP.Paper.witness_general_DEbarM` (§4.2 Outcome-indexed effects): Figure 1(c): the 2025 estimator is unbiased for `D̄E_ℳ`.
 - `ZP.Paper.witness_obs_assumptions` (Assumption 1, Assumption 2): An observational cluster with a covariate-dependent propensity: Assumptions 1–2 hold.
 - `ZP.Paper.witness_obs` (§5.2 Unbiasedness): The same cluster: eq. (15) identifies `E[Ȳ^k]`.

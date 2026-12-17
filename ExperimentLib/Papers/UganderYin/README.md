@@ -41,6 +41,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
+- `UganderYin.Paper.witness_thm_5_1_indep` (Theorem 5.1): Theorem 5.1 under independent randomization applies with `k = 3` and `a = b = τ = 1`.
+- `UganderYin.Paper.witness_thm_5_1_complete` (Theorem 5.1): Theorem 5.1 under complete randomization applies with `k = 4` and `a = b = τ = 1`.
 - `UganderYin.Paper.wit_thm_4_3_treat` (Theorem 4.3): The side condition of the treatment half has a model (the path `0 — 1 — 2`).
 - `UganderYin.Paper.wit_thm_4_3_control` (Theorem 4.3): The side condition of the corrected control half has a model.
 - `UganderYin.Paper.wit_thm_4_7` (Theorem 4.7): The graph hypotheses of Theorem 4.7 have a model (single edge, `d_max = 1`, `κ = 1`).

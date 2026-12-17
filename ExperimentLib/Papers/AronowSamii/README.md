@@ -44,6 +44,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
+- `AronowSamii.Paper.witness_prop_3_1_applied` (Proposition 3.1): The hypotheses of `ae_tendsto_simSame_and_simCross` are satisfiable.
 - `AronowSamii.Paper.witness_prop_6_1` (Proposition 6.1): Proposition 6.1 along the coin experiments.
 - `AronowSamii.Paper.witness_prop_5_4` (Proposition 5.4): The sharpened Proposition 5.4 for `n` coin units.
 - `AronowSamii.Paper.witness_hajek_consistent` (§7.2 Hájek: consistency): Hájek consistency along the coin experiments.

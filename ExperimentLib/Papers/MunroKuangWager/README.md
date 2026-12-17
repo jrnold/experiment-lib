@@ -30,6 +30,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `MunroKuangWager.Paper.witness_pstar` (Theorem 2): On a linear market every hypothesis of the implicit-function step holds at `π = 1/2`.
 - `MunroKuangWager.Paper.witness_thm_2` (Theorem 2): On the linear market `V'(1/2) = τ_ADE + τ_AIE = 3/2 + 3/2`, with `τ_AIE ≠ 0`.
 - `MunroKuangWager.Paper.witness_eq_5` (Equation (5), Proposition 9): With two units whose outcome is the number treated, `τ_ADE = τ_AIE = 1`.
+- `MunroKuangWager.Paper.witness_prop_9_applied` (Proposition 9): Proposition 9 applied to two units whose outcome is the number treated: derivative `1`.
 - `MunroKuangWager.Paper.witness_prop_6` (Proposition 6): A one-point law with `σ_D² − σ̄_D² = 1`.
 - `MunroKuangWager.Paper.witness_thm_13` (Theorem 13, Proposition 12): On two covariate cells a stable threshold rule is optimal among stable policies.
 

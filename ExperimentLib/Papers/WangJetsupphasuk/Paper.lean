@@ -19,6 +19,7 @@ recorded with `paper_not_formalized`.
 module
 
 public import ExperimentLib.Papers.WangJetsupphasuk.Witness
+public import ExperimentLib.Papers.WangJetsupphasuk.WitnessApplied
 public import ExperimentLib.Papers.WangJetsupphasuk.Estimation
 public import ExperimentLib.Meta.ResultsIndex
 
@@ -221,6 +222,9 @@ alias witness_eq_8 := WangJetsupphasukWitness.witness_wls
 /-- The two-period MSM with `β = (0, 0, 0, 1)` fits a pure interaction. -/
 @[paper_witness "Table 1"]
 alias witness_table_1 := WangJetsupphasukWitness.witness_msm2_interaction
+/-- Table 1 evaluated at `β = (0, 0, 0, 1)`: AMRs `0, 0, 0, 1`. -/
+@[paper_witness "Table 1"]
+alias witness_table_1_applied := WitnessApplied.msm2_values_model
 
 /-! ### Not formalized -/
 

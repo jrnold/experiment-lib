@@ -36,6 +36,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 6.2 | Corrected | moderate | `BergerHsu.Paper.sec_6_2_counterexample`, `BergerHsu.Paper.sec_6_2_level` |
 | Equation (26) | As stated |  | `BergerHsu.Paper.eq_26` |
 
+### Non-vacuity witnesses
+
+- `BergerHsu.Paper.witness_theorem_2_applied` (Theorem 2): The hypotheses of `isSize_iut_of_tendsto` are satisfiable.
+
 ### Not formalized
 
 - **Section 4.2, F(b)**: The closed forms of `F(b)` for odd and even `r`, and the density of `B`: checked numerically in `tests/test_exact_berger_hsu.py` and by hand (polar coordinates of `(Z, χ_r)`).

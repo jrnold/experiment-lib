@@ -24,6 +24,7 @@ public import ExperimentLib.Papers.LiWager.Witness
 public import ExperimentLib.Papers.LiWager.Estimands
 public import ExperimentLib.Papers.LiWager.UnbiasedRate
 public import ExperimentLib.Papers.LiWager.VarianceAlgebra
+public import ExperimentLib.Papers.LiWager.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -154,6 +155,9 @@ alias prop_5_complete_limit := lw_unbiased_rate_complete_tendsto
 /-- Proposition 5: `c²/(π(1 − π)) ≠ c²` for `c ≠ 0`. -/
 @[paper_result "Proposition 5" (verdict := corrected) (severity := moderate)]
 alias prop_5_limit_ne := lw_unbiased_rate_ne
+/-- The hypotheses of `lw_unbiased_rate_complete_tendsto` are satisfiable. -/
+@[paper_witness "Proposition 5"]
+alias witness_prop_5 := ExperimentLib.LiWagerWitness.witness_prop_5_complete_limit
 
 /-! ### §5: variance inflation -/
 

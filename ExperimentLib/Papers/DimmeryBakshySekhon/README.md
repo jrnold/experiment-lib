@@ -31,6 +31,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Equation (9) | As stated | remark | `DimmeryBakshySekhon.Paper.eq_9` |
 | Appendix B, mixture view | As stated |  | `DimmeryBakshySekhon.Paper.app_B_mixture_mean`, `DimmeryBakshySekhon.Paper.app_B_mixture_var` |
 
+### Non-vacuity witnesses
+
+- `DimmeryBakshySekhon.Paper.witness_sec_2_consistency` (Section 2, consistency): The hypotheses of `tendstoInMeasure_js` are satisfiable.
+
 ### Not formalized
 
 - **Equation (2)**: Eq. (2): the Normal–Normal posterior variance with known hyperparameters (standard).
