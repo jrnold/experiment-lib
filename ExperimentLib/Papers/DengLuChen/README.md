@@ -38,6 +38,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `DengLuChen.Paper.witness_calib` (Theorem 1): On two flips with a `3/4`-coin under `H₁`, stopping at the first heads is a stopping time and `P(BF_τ = 3/2 \| H₁) = 3/4 = (3/2) · 1/2`.
+- `DengLuChen.Paper.witness_postOdds_applied` (Equation (1)): Eq. (1) on the coin model: prior `ρ = 1/2` and heads first give posterior odds `3/2`.
+- `DengLuChen.Paper.witness_calib_applied` (Theorem 1, Section 4, Important Remark): The hypotheses of `calib` are satisfiable.
+- `DengLuChen.Paper.witness_post_atom_applied` (Equation (2)): The hypotheses of `post_atom` are satisfiable.
+- `DengLuChen.Paper.witness_fdr_bound_applied` (Section 3.2, FDR bound): The hypotheses of `fdr_bound` are satisfiable.
+- `DengLuChen.Paper.witness_calib_atom_applied` (Equation (5)): The hypotheses of `calib_atom` are satisfiable.
+- `DengLuChen.Paper.witness_calib_fixed_applied` (Equation (6)): The hypotheses of `calib_fixed` are satisfiable.
+- `DengLuChen.Paper.witness_calib_time_applied` (Equation (7), Equation (8)): The hypotheses of `calib_time` are satisfiable.
+- `DengLuChen.Paper.witness_hitTime_isStoppingTime_applied` (Example 1): The hypotheses of `hitTime_isStoppingTime` are satisfiable.
 
 ### Not formalized
 
