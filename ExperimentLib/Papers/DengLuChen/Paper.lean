@@ -16,6 +16,7 @@ module
 
 public import ExperimentLib.Papers.DengLuChen.Examples
 public import ExperimentLib.Papers.DengLuChen.Normal
+public import ExperimentLib.Papers.DengLuChen.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -151,6 +152,30 @@ alias eq_11_counterexample := z_formula_counterexample
 `P(BF_τ = 3/2 | H₁) = 3/4 = (3/2) · 1/2`. -/
 @[paper_witness "Theorem 1"]
 alias witness_calib := Coin.witness_calib
+/-- Eq. (1) on the coin model: prior `ρ = 1/2` and heads first give posterior odds `3/2`. -/
+@[paper_witness "Equation (1)"]
+alias witness_postOdds_applied := WitnessApplied.postOdds_model
+/-- The hypotheses of `calib` are satisfiable. -/
+@[paper_witness "Theorem 1" "Section 4, Important Remark"]
+alias witness_calib_applied := WitnessApplied.calib_model
+/-- The hypotheses of `post_atom` are satisfiable. -/
+@[paper_witness "Equation (2)"]
+alias witness_post_atom_applied := WitnessApplied.post_atom_model
+/-- The hypotheses of `fdr_bound` are satisfiable. -/
+@[paper_witness "Section 3.2, FDR bound"]
+alias witness_fdr_bound_applied := WitnessApplied.fdr_bound_model
+/-- The hypotheses of `calib_atom` are satisfiable. -/
+@[paper_witness "Equation (5)"]
+alias witness_calib_atom_applied := WitnessApplied.calib_atom_model
+/-- The hypotheses of `calib_fixed` are satisfiable. -/
+@[paper_witness "Equation (6)"]
+alias witness_calib_fixed_applied := WitnessApplied.calib_fixed_model
+/-- The hypotheses of `calib_time` are satisfiable. -/
+@[paper_witness "Equation (7)" "Equation (8)"]
+alias witness_calib_time_applied := WitnessApplied.calib_time_model
+/-- The hypotheses of `hitTime_isStoppingTime` are satisfiable. -/
+@[paper_witness "Example 1"]
+alias witness_hitTime_isStoppingTime_applied := WitnessApplied.hitTime_isStoppingTime_model
 
 /-! ### Not formalized -/
 
