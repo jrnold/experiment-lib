@@ -952,7 +952,433 @@ Runs of `scripts/find-upstream.py` by the re-derivation reviewer (2026-12-16); l
   - Cliff–Ord theory (`Cliff.?Ord|spatial autoregress` matches only Clifford-algebra files);
     Proposition 1 is proved directly.
 
-@@GRADES@@
+## Statement grades
+
+Back-translations by the step-9 grades reviewer (2026-12-16), who read only the Lean. After the
+review fixes, the entries for `prop_1`, `thm_3`, `thm_3_step1_tendsto` and `thm_4` (new
+targets) were written by the prover, and `prop_1_bound`, `thm_3_general`, `thm_4_general` are
+the reviewer's entries for the old targets, regraded as side results.
+
+```yaml
+- alias: prop_1
+  label: "Proposition 1"
+  grade: matched
+  back_translation: |
+    For a finite unit set U, a real matrix V, reals alpha, beta, a vector eps, nonnegative
+    "distances" rho(i,j) ≥ 0, gamma > 2, a constant K with sum_j |V_ij| rho(i,j)^gamma ≤ K for
+    every i, and Ymax ≥ 0 with |Y_i(d)| ≤ Ymax for all i, d, where
+    Y_i(d) = sum_j V_ij (alpha + beta d_j + eps_j): put c = max(2 Ymax, |beta| K) + 1 and
+    psi(s) = c max(s, 1)^(-gamma) (= c min{s^-gamma, 1} for s > 0, = c for s ≤ 1). Then c > 0,
+    psi is nonincreasing on R, psi(0) = c, sum_{s in N} s psi(s) < infinity, and for every real s,
+    unit i and d, d' agreeing on {j : rho(i,j) ≤ s}, |Y_i(d) - Y_i(d')| ≤ psi(s). This is the
+    paper's Proposition 1 (Assumption 3 with psi = c min{s^-gamma, 1}, c depending only on the
+    uniform constants Ymax, beta, K, so uniform in n). The bounded-outcome hypothesis is
+    Assumption 1, a standing assumption that the paper's proof uses for the s < 1 branch
+    (c_1 = 2 sup|Y|); a general nonnegative rho in place of the sup metric is more general.
+    Written by the prover (2026-12-16), not by an independent reviewer.
+- alias: prop_1_bound
+  label: "Proposition 1"
+  grade: side result
+  back_translation: |
+    For a finite unit set U, a real matrix V, reals alpha, beta, a vector eps, nonnegative
+    "distances" rho(i,j) ≥ 0, gamma ≥ 0, radius s > 0 and unit i, with
+    Y_i(d) = sum_j V_ij (alpha + beta d_j + eps_j): if d, d' in {0,1}^U agree on every j with
+    rho(i,j) ≤ s, then |Y_i(d) - Y_i(d')| ≤ s^(-gamma) |beta| sum_j |V_ij| rho(i,j)^gamma.
+    This is the key inequality in the paper's proof for s ≥ 1 (for a general rho and any s > 0).
+    The key estimate of the proof; prop_1 packages the proposition from it.
+- alias: prop_1_summable
+  label: "Proposition 1"
+  grade: side result
+  back_translation: |
+    For gamma > 2, the series sum_{s in N} s * s^(-gamma) converges. This is the summability
+    sum s psi(s) < infinity for the power-law psi, a step of the paper's proof (the paper's psi is
+    c min{s^-gamma, 1}, which differs in finitely many terms).
+- alias: remark_3_cells
+  label: "Remark 3"
+  grade: matched
+  back_translation: |
+    For a cell side 2r with r > 0, a radius kappa < r, a point x, and a finite set P of points all
+    within sup-distance kappa of x, the image of P under the grid-cell map (x1, x2) -> (floor(x1/2r),
+    floor(x2/2r)) has at most 4 elements. With kappa_n = r_n/2 this is the paper's claim that a
+    unit's kappa_n-neighborhood meets at most 4 clusters (the paper's k in [1, 4]; the lower
+    bound k ≥ 1 is trivial for a nonempty neighborhood). The anchored grid coincides with the
+    paper's dyadic squares up to translation.
+- alias: remark_3_E_T1
+  label: "Remark 3"
+  grade: matched
+  back_translation: |
+    Under independent Bernoulli(p) cluster assignments z in {0,1}^C (any p in [0,1]), for every finite
+    set S of clusters, E[prod_{c in S} 1{z_c = 1}] = p^|S|. With S the clusters meeting unit i's
+    kappa_n-neighborhood this is p_1i = p^k.
+- alias: remark_3_E_T0
+  label: "Remark 3"
+  grade: matched
+  back_translation: |
+    Same design: E[prod_{c in S} 1{z_c = 0}] = (1 - p)^|S|, the paper's p_0i = (1 - p)^k.
+- alias: thm_1_bias
+  label: "Theorem 1"
+  grade: matched
+  back_translation: |
+    Finite U, finite C, p in (0,1), clustering clus : U -> C, watched sets Gamma_i of clusters, sets
+    S_i of units with clus j in Gamma_i for every j in S_i, potential outcomes mu_i(d) on {0,1}^U and
+    numbers psi_i with |mu_i(d) - mu_i(d')| ≤ psi_i whenever d, d' agree on S_i. Then under
+    cluster Bernoulli(p) assignment, |E[theta_hat] - GATE| ≤ (1/n) sum_i 2 psi_i, where theta_hat =
+    (1/n) sum_i (T1_i/p^|Gamma_i| - T0_i/(1-p)^|Gamma_i|) Y_i(lift z) and GATE = (1/n) sum_i (mu_i(1) - mu_i(0)).
+    With S_i = N(i, kappa_n) and psi_i = psi(kappa_n) this is the paper's bias bound 2 psi(kappa_n),
+    the paper's proof step by step. More general (abstract S_i).
+- alias: thm_1_var
+  label: "Theorem 1"
+  grade: side result
+  back_translation: |
+    In a pseudometric space of positions with clusters of diameter < D, watched sets contained in
+    the clusters of the units within kappa, at most 4 watched clusters, outcomes bounded by Ymax,
+    an interference bound psi(s) (with psi bounded by Psi0, nonnegative), the variance of theta_hat
+    is at most (1/n)^2 sum_{i,j} [ 2 (W Ymax)^2 if dist(i,j) < 2 kappa + D, else
+    2 W^2 (2 Ymax + Psi0) psi((dist(i,j) - D)/2) ], W = 1/p^4 + 1/(1-p)^4. A geometry-free
+    intermediate bound toward Theorem 1's variance claim.
+- alias: thm_1
+  label: "Theorem 1"
+  grade: matched
+  back_translation: |
+    For units at positions pos in R^2 (sup metric) that are rho0-separated, any r > 0, p in (0,1),
+    potential outcomes bounded by Ymax, an antitone nonnegative psi ≤ Psi0 with
+    |mu_i(d) - mu_i(d')| ≤ psi(s) whenever d, d' agree on the units within s of i, and
+    sum_{s<N} (s+1) psi(s/6) ≤ S_psi for all N: for the grid design (cells of side 2r, units watching
+    clusters within r/2, cluster Bernoulli(p)) the exposure estimator satisfies
+    |E[theta_hat] - GATE| ≤ 2 psi(r/2) and
+    Var(theta_hat) ≤ (1/n)(2 (W Ymax)^2 (6r/rho0 + 1)^2 + 2 W^2 (2 Ymax + Psi0) 4 (1/rho0 + 1)(2/rho0 + 1) S_psi).
+    With r = r_n the paper's bias bound psi(r_n/2); the variance bound is O(1/m_n) via thm_1_rate
+    when r_n^2 ≤ c n/m_n. The hypotheses on psi are the paper's Assumption 3 (extended to s < 0 by a
+    constant, see observation 1) plus the quantitative summability constant S_psi.
+- alias: thm_1_rate
+  label: "Theorem 1"
+  grade: side result
+  back_translation: |
+    For reals rho0 > 0, 0 < m ≤ n, A, B ≥ 0 and r^2 ≤ c n/m:
+    (1/n)(A (2 (3r)/rho0 + 1)^2 + B) ≤ (72 A c/rho0^2 + 2A + B)/m. Real arithmetic turning the
+    explicit variance bound into the 1/m_n rate.
+- alias: sec_3_2_worstCase_lower
+  label: "Section 3.2"
+  grade: matched
+  back_translation: |
+    For all n, m > 0: (m/n)^2 + 1/m ≥ 3 (4 n^2)^(-1/3). The bias^2 + variance proxy
+    (n/m)^-2 + m^-1 of the paper's worst-case decay example has minimum at least 3 (4n^2)^(-1/3),
+    of order n^(-2/3), i.e. RMSE order n^(-1/3).
+- alias: sec_3_2_worstCase_attained
+  label: "Section 3.2"
+  grade: matched
+  back_translation: |
+    For n > 0 and m = (n^2/2)^(1/3): (m/n)^2 + 1/m = 3 (4 n^2)^(-1/3). The minimum is attained at
+    m of order n^(2/3), the paper's m_n = n^(2/3) choice (exact constant instead of a rate).
+- alias: sec_3_2_untrimmed_lower
+  label: "Section 3.2"
+  grade: side result
+  back_translation: |
+    For n, m, a, b > 0: a m/n + b/m ≥ 2 sqrt(a b/n). The MSE proxy of the untrimmed estimator
+    (bias^2 of order m/n). Not in Leung's Section 3.2; it supports the note's comparison with
+    Viviano et al.
+- alias: sec_3_2_untrimmed_attained
+  label: "Section 3.2"
+  grade: side result
+  back_translation: |
+    For n, a, b > 0 and m = sqrt(b n/a): a m/n + b/m = 2 sqrt(a b/n). The minimum of the untrimmed
+    proxy is attained at m = sqrt(bn/a), RMSE order n^(-1/4). Not in the paper.
+- alias: lemma_B_1
+  label: "Lemma B.1"
+  grade: matched
+  back_translation: |
+    Under the grid hypotheses of thm_1 (rho0-separated units, bounded outcomes, antitone psi with
+    constant S_psi), and numbers m > 0 with m ≤ n, c0, r ≥ 1, r^2 ≤ c0 n/m and at most m occupied
+    cells: |[B]| ≤ (2 (2 K c (2 Psi0 + S_psi)) (6/rho0 + 1)^2 c0 sqrt(c0) + K c S_psi)/sqrt(n m),
+    with K = 2 W^2 (2 Ymax + Psi0), c = 4(1/rho0 + 1)(2/rho0 + 1), where [B] = (1/n^2) sum_i
+    sum_{j: Gamma_i, Gamma_j disjoint} Cov(Z_i, Z_j). This is the paper's [B] <~ (n m_n)^(-1/2)
+    with explicit constant, under the paper's setting (r_n > 1, m_n ≤ n, r_n^2 <~ n/m_n).
+- alias: lemma_B_1_grid
+  label: "Lemma B.1"
+  grade: side result
+  back_translation: |
+    Grid hypotheses as above, no growth conditions: |[B]| ≤ (1/n)^2 (2 K (6r/rho0 + 1)^2
+    (#cells * c (r+1)(2 Psi0 + S_psi)) + n K c S_psi). The finite-sample bound from which
+    abs_termB_le_sqrt follows by the growth conditions.
+- alias: lemma_B_1_step1
+  label: "Lemma B.1"
+  grade: side result
+  back_translation: |
+    If every unit within kappa ≥ 0 of i lies in a cluster i watches, every unit within tau_i of i
+    lies in i's own cluster, and Gamma_i, Gamma_j are disjoint, then |Cov(Z_i, Z_j)| ≤
+    2 W^2 (2 Ymax + Psi0)(psi(max(kappa, tau_i)) + psi(max(kappa, tau_j))). This is Step 1 of
+    the proof with both depths (the paper prints only that of unit i).
+- alias: thm_2_construction_fails
+  label: "Theorem 2"
+  grade: counterexample
+  back_translation: |
+    If Y(d) = (prod_{j in G} d_j) L(d) for a finite gate G, a gate unit j0 outside the agreement set
+    S, and Y changes by at most b whenever d, d' agree on S, then |L(1)| ≤ b. With the
+    supplement's gate Q(i, r_n/2) and L(1) = sum_t |psi'(t)| (independent of n), Assumption 3 at
+    radius s below r_n/2 would need psi(s) ≥ L(1), a positive constant. The instantiation to the supplement's
+    L is not in Lean (see observation 4).
+- alias: thm_2_not_summable
+  label: "Theorem 2"
+  grade: side result
+  back_translation: |
+    If psi(s) ≥ c > 0 for every natural s, then sum_s s psi(s) diverges. Together with the
+    previous fact, no summable psi can bound the gate construction's interference.
+- alias: thm_2_linB
+  label: "Theorem 2"
+  grade: side result
+  back_translation: |
+    For the linear outcome Y_i(d) = a_i + sum_j B_ij d_j and any set S of units, if d, d' agree on S
+    then |Y_i(d) - Y_i(d')| ≤ sum_{j not in S} |B_ij|. With ring weights whose mass beyond radius s
+    telescopes to ≤ psi(s), this gives Assumption 3 with psi for the repaired construction.
+- alias: thm_2
+  label: "Theorem 2"
+  grade: repair
+  back_translation: |
+    For integers r, k > 0, p in (0,1), an antitone nonnegative psi with sum_{s<N}(s+1) psi(s/6) ≤
+    S_psi: on the lattice {0,...,2rk-1}^2 (n = (2rk)^2, grid cells of side 2r so m = k^2), with the
+    linear ring-weight outcome mu_i(d) = 1 + eps sum_j B_ij d_j, B_ij = (psi(t) - psi(t+1)) /
+    #{units at ring t} for t = ceil(dist), and eps = min(1, V/(64(K+1))) depending only on p, psi(0),
+    S_psi: 0 < eps ≤ 1; |mu| ≤ 1 + psi(0); mu satisfies the interference bound with psi for all
+    s and all unit; |E[theta_hat] - GATE| ≥ (eps/4)(psi(2r - floor(r/2)) - psi(rk + 1)); and
+    Var(theta_hat) ≥ (1/p + 1/(1-p))/(64 k^2). This is Theorem 2's lower bounds (bias ~ psi(1.5 r_n),
+    variance ~ 1/m_n) with the supplement's non-Assumption-3 construction replaced by a
+    linear one; lattice sizes n = 4 r^2 k^2 only (observation 5).
+- alias: thm_2_powerLaw
+  label: "Theorem 2"
+  grade: repair
+  back_translation: |
+    For gamma > 2, p in (0,1), integers r ≥ 4, k ≥ 2, psi(s) = min{max(s,1)^-gamma, 1/2} (= the
+    paper's min{s^-gamma, 0.5}): the ring-weight lattice outcome satisfies |mu| ≤ 3/2, Assumption 3
+    with psi, and |E[theta_hat] - GATE| ≥ (eps/4)((7/4)^-gamma - 2^-gamma)(3/2)^gamma psi(3r/2) and
+    Var(theta_hat) ≥ (1/p + 1/(1-p))/(64 k^2), with eps a constant depending only on p, gamma.
+    This is Theorem 2 for the paper's psi on the subfamily n = 4 r^2 k^2.
+- alias: thm_3
+  label: "Theorem 3"
+  grade: matched
+  back_translation: |
+    For a sequence of finite unit sets U_n with n units at positions pos_n in R^2 (sup metric),
+    rho0-separated (rho0 > 0, the same for all n), p in (0,1), outcomes mu_n bounded by Y ≥ 0, a
+    function psi with psi(s) ≥ 0 and psi nonincreasing on [0, infinity), sum_{s in N} s psi(s) <
+    infinity, and |mu_n,i(d) - mu_n,i(d')| ≤ psi(s) whenever s ≥ 0 and d, d' agree on the units
+    within s of i; radii r_n > 0 and scalings M_n > 0 with M_n -> infinity, M_n/n -> 0 and, for
+    all large n, c1 n/M_n ≤ r_n^2 ≤ c n/M_n (c1 > 0); clusters the occupied grid cells
+    (floor(x1/2r_n), floor(x2/2r_n)), each unit watching the clusters of the units within r_n/2,
+    clusters treated independently with probability p; and sd(sqrt(M_n) theta_hat) ≥ sigma_min >
+    0 for all large n. Then for every x, P(sqrt(M_n)(theta_hat - E theta_hat)/sd(sqrt(M_n)
+    theta_hat) ≤ x) -> Phi(x). This is Theorem 3 under Assumptions 1 to 5 with m_n -> infinity,
+    m_n = o(n): the paper's r_n = R_n/sqrt(m_n) with R_n/sqrt(n) -> c gives the two-sided bound with
+    M_n = m_n, and the standardized statistic does not depend on the scale of M_n. Step 1, the
+    degree bound and non-degeneracy of the conditional-expectation part are proved, not assumed.
+    Written by the prover (2026-12-16), not by an independent reviewer.
+- alias: thm_3_general
+  label: "Theorem 3"
+  grade: side result
+  back_translation: |
+    For sequences of finite unit sets U_n (n units) and cluster sets C_n, p in (0,1), watched sets
+    Gamma_n(i) that contain i's own cluster and have at most 4 clusters, outcomes bounded by Y,
+    M_n -> infinity with M_n > 0, at most c n/M_n units j whose watched set meets i's, and
+    eventually sd(sqrt(M_n)/n sum_i X_i) ≥ sigma_min > 0 (X_i = E[Z_i | clusters in Gamma_i]), and,
+    as a hypothesis, Var((sqrt(M_n)/n) sum_i R_i) -> 0 (R_i = Z_i - X_i): then for every x,
+    P(sqrt(M_n)(theta_hat - E theta_hat)/sd(sqrt(M_n) theta_hat) ≤ x) -> Phi(x). The paper's
+    Theorem 3 is for the grid design under Assumptions 1-5 with m_n -> infinity, m_n = o(n). The
+    abstract-Gamma statement assumes the paper's own Step 1 (negligible remainder) and the
+    dependency-degree bound; thm_3 (expHat_clt_grid) derives them on the grid, so this is the
+    supporting general form.
+- alias: thm_3_step1_tendsto
+  label: "Theorem 3"
+  grade: side result
+  back_translation: |
+    Under the grid hypotheses of thm_3 (without non-degeneracy), Var((sqrt(M_n)/n) sum_i R_i) -> 0,
+    where R_i = Z_i - E[Z_i | the clusters i watches]. Step 1 of the paper's proof of Theorem 3,
+    as a limit.
+- alias: thm_3_step1_grid
+  label: "Theorem 3"
+  grade: side result
+  back_translation: |
+    Under the grid hypotheses (rho0-separated, bounded-oscillation psi antitone, constant S_psi), for
+    any constant k: Var(k sum_i R_i) ≤ k^2 n (2 (W psi(r/2))^2 (6r/rho0 + 1)^2 + 6 W^2 Psi0 *
+    4(1/rho0 + 1)(2/rho0 + 1) S_psi). Step 1's variance bound on the grid, before taking limits.
+- alias: thm_3_step1
+  label: "Theorem 3"
+  grade: side result
+  back_translation: |
+    For reals with rho0 > 0, 0 < M ≤ n and r^2 ≤ c n/M: (sqrt(M)/n)^2 n (2 (W psi_r)^2
+    (6r/rho0 + 1)^2 + 6 W^2 Psi0 c' S_psi) ≤ 2 W^2 (72 c/rho0^2 + 2) psi_r^2 + (M/n) 6 W^2 Psi0 c' S_psi.
+    Pure arithmetic: converts the Step-1 variance bound into psi(r/2)^2 + M/n, which tends to 0 when
+    psi(r_n/2) -> 0 and M_n/n -> 0.
+- alias: thm_4
+  label: "Theorem 4"
+  grade: matched
+  back_translation: |
+    Under the hypotheses of thm_3 (grid design, Assumptions 1 to 5, M_n -> infinity, M_n = o(n),
+    c1 n/M_n ≤ r_n^2 ≤ c n/M_n), for every eta > 0,
+    P(|(sigma_hat^2 - R_n)/Var(sqrt(M_n) theta_hat) - 1| ≥ eta) -> 0, where
+    sigma_hat^2 = (M_n/n^2) sum_{i,j} A_ij (Z_i - Zbar)(Z_j - Zbar), A_ij = 1[the clusters i and j
+    watch intersect], and R_n = (M_n/n^2) sum A_ij (E Z_i - E Zbar)(E Z_j - E Zbar). This is
+    Theorem 4; the remainder bound, the covariance-sum bound, Step 1 and the degree bound are
+    proved on the grid. Written by the prover (2026-12-16), not by an independent reviewer.
+- alias: thm_4_general
+  label: "Theorem 4"
+  grade: side result
+  back_translation: |
+    Same abstract setting as thm_3 (including the hypotheses sd(...) ≥ sigma_min and
+    Var((sqrt(M_n)/n) sum R_i) -> 0), with the dependency-count bound sum_j A_ij ≤ c n/M_n,
+    a uniform remainder bound |R_i(z)| ≤ eps_n with eps_n -> 0, and sum_{i,j} |Cov(Z_i, Z_j)| ≤
+    V n^2/M_n: for every eta > 0, P(|(sigma_hat^2 - R_n)/Var(sqrt(M_n) theta_hat) - 1| ≥ eta) -> 0,
+    where sigma_hat^2 = (M/n^2) sum_{i,j} A_ij (Z_i - Zbar)(Z_j - Zbar), R_n =
+    (M/n^2) sum A_ij (E Z_i - E Zbar)(E Z_j - E Zbar). The remainder-variance step, the
+    remainder bound and the covariance-sum bound are hypotheses here; thm_4
+    (sigmaHat_consistent_grid) derives them on the grid, so this is the supporting general form.
+- alias: thm_4_sigmaHat
+  label: "Theorem 4"
+  grade: side result
+  back_translation: |
+    A deterministic decomposition bound: |sigma_hat^2 - R_n - (M/n^2) sum A_ij Cov(X_i, X_j)| ≤
+    |(M/n^2) sum A_ij (centered X_i X_j - Cov)| + 2|(M/n^2) sum_i (Z_i - EZ_i) sum_j A_ij (EZ_j - E Zbar)|
+    + 10 W Y c |theta_hat - E theta_hat| + (c eps^2 + 4 W Y c eps), for remainder bound eps.
+    Steps 1-3 of the supplement's proof of Theorem 4.
+- alias: thm_4_var_G
+  label: "Theorem 4"
+  grade: side result
+  back_translation: |
+    If x_i(z) depends on z only through the clusters in Gamma_i, |x_i| ≤ b, and every row of A sums
+    to at most Delta, then Var(sum_{i,j} A_ij x_i x_j) ≤ 8 b^4 n Delta^3. The variance bound for the
+    term (S.4) of the supplement's Step 3.
+- alias: eq_A_1_counterexample
+  label: "Eq. (A.1)"
+  grade: counterexample
+  back_translation: |
+    With cell side 8 (r = 4), kappa = 2 = r/2, points i = (-1.5, 4), j = (9.5, 4), y = (0.1, 4),
+    y' = (7.9, 4): dist(i, y) ≤ kappa, dist(j, y') ≤ kappa, y and y' lie in the same cell, yet
+    dist(i, j) = 11 > 2r + kappa = 10. So units whose kappa-neighborhoods meet a common cluster
+    can be farther apart than the printed upper bandwidth 2r_n + kappa_n.
+- alias: eq_A_1_repair
+  label: "Eq. (A.1)"
+  grade: repair
+  back_translation: |
+    For r > 0, points i, j, y, y' with dist(i, y) ≤ kappa, dist(j, y') ≤ kappa and y, y' in the same
+    cell of side 2r: dist(i, j) < 2 kappa + 2r. With kappa = r/2 this is dist < 3r, the bandwidth the
+    paper itself uses in the proof of Theorem 3 ("if j in Lambda_i then rho(i,j) ≤ 3 r_n").
+- alias: thm_SA_mixing
+  label: "Theorem SA"
+  grade: matched
+  back_translation: |
+    Sequence of finite unit sets (n units, positions rho0-separated), p in (0,1), at most 4 watched
+    clusters, random potential outcomes mu_n(omega) measurable and bounded by Y > 0, M_n > 0 with
+    M_n/n -> 0, at most c n/M_n dependent units per unit, E Z~_i = nu_n for all i (Z~_i = E[Z_i |
+    potential outcomes]), and pair mixing: for sigma(Z~_i, Z~_j) and sigma(Z~_k, Z~_l) events S, T,
+    |P(S and T) - P(S)P(T)| ≤ alpha(min of the four cross distances), alpha nonincreasing
+    nonnegative with sum_s (s+1) alpha(s) ≤ S_alpha. Then for every eta > 0,
+    P(|R_n| ≥ eta) -> 0, R_n = (M_n/n^2) sum A_ij (Z~_i - Zbar~)(Z~_j - Zbar~) (sample-centred, as in
+    Theorem 4). The paper's SA.1 implies the pair-mixing hypothesis; SA.2(b) and m_n -> infinity
+    are not needed; m_n = o(n) is the paper's Theorem 4 setting. Matches the paper's conclusion
+    R_n = o_p(1).
+- alias: thm_SA_mixing_fixed
+  label: "Theorem SA"
+  grade: side result
+  back_translation: |
+    Finite-sample form: for fixed n with the same boundedness, degree and common-mean hypotheses and
+    pair-mixing coefficients bounded by a_{ijkl} ≤ g_ik + g_il + g_jk + g_jl with row sums of g
+    at most Lambda: E[R_n^2] ≤ (2 W Y)^4 (256 c^2 Lambda/n + 256 ((M + 3c) Lambda/n)^2).
+- alias: thm_SA
+  label: "Theorem SA"
+  grade: side result
+  back_translation: |
+    As thm_SA_mixing, but the mixing hypothesis is replaced by independence of the pairs
+    (Z~_i, Z~_j) and (Z~_k, Z~_l) whenever all four cross distances exceed a fixed h: then
+    R_n -> 0 in probability. A finite-range-dependence special case of the mixing statement, not
+    stated in the paper.
+- alias: thm_SA_depGraph
+  label: "Theorem SA"
+  grade: side result
+  back_translation: |
+    As thm_SA, with an abstract relation near_n having at most Delta neighbours per unit and
+    independence of the pairs whenever no cross pair is near: R_n -> 0 in probability. A dependency-
+    graph special case, not in the paper.
+- alias: thm_SA_fixed
+  label: "Theorem SA"
+  grade: side result
+  back_translation: |
+    Finite-sample form of thm_SA: E[R_n^2] ≤ (2 W Y)^4 (128 c^2 Delta/n + ((M + 3c) Delta/n)^2).
+- alias: thm_SA_a_counterexample
+  label: "Theorem SA(a)"
+  grade: counterexample
+  back_translation: |
+    A sequence of lattice populations with side 16 * 2^q (n = (16 * 2^q)^2, units at the half-integer
+    points, rho0 = 1, in a square with R_n/sqrt(n) = 1/2), grid radius r = 2 fixed (cells of side 4,
+    so kappa = 1 and m_q = (4 * 2^q)^2 -> infinity), random outcomes Y_i(d) = d_i * w_{rep(i)} with
+    one fair coin per pair of units 8 apart: |mu| ≤ 1; the Z~_i are independent for index sets more
+    than 8 apart (so SA.1 holds with alpha-hat = 0 beyond 8, for sets of any size); E Z~_i = 1/2
+    (SA.2(a)); Var(n^(-1/2) sum Z~_i) = 1/2 for all q (SA.2(b), sigma~^2 = 1/2); but
+    E sigma_hat~^2 = 1/4 for all q, so E sigma_hat~^2 does not converge to sigma~^2 = 1/2. The
+    printed hypotheses of Theorem SA(a) hold and the conclusion fails.
+- alias: thm_SA_a_mixing
+  label: "Theorem SA(a)"
+  grade: repair
+  back_translation: |
+    Sequence of finite populations, p in (0,1), at most 4 watched clusters, bounded random outcomes,
+    E Z~_i = nu_n, rho0-separated positions, single-unit mixing |P(Z~_i in S, Z~_k in T) - P(Z~_i in S)
+    P(Z~_k in T)| ≤ alpha(dist(i,k)) with alpha antitone nonnegative and sum (s+1) alpha(s) < infinity,
+    kappa_n -> infinity with A_ij = 1 whenever dist(i,j) ≤ kappa_n, and (1/n) E[(sum_i (Z~_i - nu_n))^2]
+    -> sigma2: then E[(1/n) sum_{i,j} A_ij (Z~_i - nu_n)(Z~_j - nu_n)] -> sigma2. This is the paper's
+    SA(a) with m_n -> infinity replaced by kappa_n -> infinity (= m_n = o(n) on the grid), mixing
+    for single units only (implied by SA.1), and the nu-centred statistic.
+- alias: thm_SA_a_finite
+  label: "Theorem SA(a)"
+  grade: side result
+  back_translation: |
+    Fixed n: for bounded centred variables Z_i - nu, rho0-separated positions, single-unit mixing
+    with antitone alpha, 0 ≤ A_ij ≤ 1 with A_ij = 1 when dist(i,j) ≤ kappa and tail sum
+    sum_{s ≥ floor(kappa)} (s+1) alpha(s) ≤ T: |E[(1/n) sum A_ij (Z_i - nu)(Z_j - nu)] -
+    E[(1/n)(sum_i (Z_i - nu))^2]| ≤ 4 B^2 (4(1/rho0 + 1)(2/rho0 + 1)) T. The finite-sample bound
+    behind the repaired limit.
+- alias: thm_SA_a
+  label: "Theorem SA(a)"
+  grade: weaker
+  back_translation: |
+    Fixed n, common mean E Z~_i = nu, bounded outcomes, a relation near such that pairs (Z~_i, Z~_j)
+    and (Z~_k, Z~_l) are independent unless some cross pair is near, and A_ij = 1 whenever near(i,j):
+    E[(1/n) sum A_ij (Z~_i - nu)(Z~_j - nu)] = E[(1/n)(sum_i (Z~_i - nu))^2] exactly. Exact
+    unbiasedness of the nu-centred statistic under finite-range dependence, not the limit statement
+    E sigma_hat~^2 -> sigma~^2 under mixing; a special case.
+- alias: thm_SA_b
+  label: "Theorem SA(b)"
+  grade: weaker
+  back_translation: |
+    Fixed n, bounded random outcomes, common mean nu, row sums of A at most c n/M, at most Delta near
+    neighbours per unit, pairs independent unless some cross pair is near: Var(S) ≤
+    8 (2 W Y)^4 c^2 Delta n/M^2 for S = (1/n) sum A_ij (Z~_i - nu)(Z~_j - nu), i.e. Var(sigma_hat~^2)
+    = O(n/m^2) under finite-range dependence (O(n^2/m^3) since Delta <~ n/m). The paper prints
+    var(sigma_hat~) for var(sigma_hat~^2) and claims it under mixing; Lean has the squared version
+    under finite-range dependence only.
+- alias: eq_nointer
+  label: "Eq. (nointer)"
+  grade: matched
+  back_translation: |
+    With every unit its own cluster (clus = id, Gamma_i = {i}, so A_ij = 1{i = j}), M = n, p in (0,1)
+    and no-interference outcomes Y_i(d) = y1_i if d_i else y0_i: R_n = (1/n) sum_i (tau_i - taubar)^2
+    with tau_i = y1_i - y0_i, taubar = (1/n) sum_j tau_j.
+- alias: remark_necessity_sphere
+  label: "Remark: Necessity of rate condition"
+  grade: matched
+  back_translation: |
+    For every natural s ≥ 1 the lattice points of Z^2 at sup-distance exactly s from the origin number
+    exactly 8 s. This is the paper's "|{j : rho(i,j) = s}| ≤ 8s, with equality achieved for i not near
+    the boundary". The conclusion about finite variance requiring f(s) to decay faster than s^-2
+    is informal in the paper and not formalized.
+- alias: remark_necessity_box
+  label: "Remark: Necessity of rate condition"
+  grade: side result
+  back_translation: |
+    The box [-s, s]^2 of Z^2 has (2s + 1)^2 points. A counting fact used to derive the sphere count.
+- alias: remark_necessity_sphere_inter
+  label: "Remark: Necessity of rate condition"
+  grade: matched
+  back_translation: |
+    For any finite set N of lattice points, any point i and s ≥ 1, the number of j in N at
+    sup-distance exactly s from i is at most 8 s. This is the paper's "|{j : rho(i,j) = s}| ≤ 8s".
+```
+
 ## Proof sketches
 
 Written from the Lean proofs (2026-12-16 re-derivation review).
