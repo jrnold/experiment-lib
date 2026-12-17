@@ -228,11 +228,9 @@ own language server.
    rebuilds what. In a new worktree, run `scripts/seed-lake.sh <existing experiment-lib dir>`
    before the first build.
    Pass: no `sorry`; every alias uses only `propext`, `Classical.choice`, `Quot.sound`; no
-   alias is flagged vacuous; every sequence label has a witness (`axcheck.sh` fails on a paper
-   not yet in `docs/papers.json` and warns on an indexed one; `--require-witness` fails on both);
-   `typos`
-   is clean (it flags some short identifiers; rename them); the test passes. If a crashed agent
-   left the lock behind, check no `lake` is running, then `rmdir .lake/agent-lake.lock`.
+   alias is flagged vacuous; every sequence label has a witness; `typos` is clean (it flags
+   some short identifiers; rename them); the test passes. If a crashed agent left the lock
+   behind, check no `lake` is running, then `rmdir .lake/agent-lake.lock`.
 9. **Review.** Work done by an agent gets an independent review (a Sonnet reviewer re-derives the
    main findings from the source and checks the Lean statements against the paper) before commit;
    once its fixes are in, set `review := .rederivation` in `@[paper_metadata]`.

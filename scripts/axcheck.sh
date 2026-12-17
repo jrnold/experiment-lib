@@ -1,23 +1,23 @@
 #!/bin/zsh
 # Check every alias in one or more papers' Paper.lean: its axioms, whether its hypotheses are
 # visibly contradictory, and whether a sequence statement's label has a satisfiability witness.
-# Usage: scripts/axcheck.sh [--require-witness] <Folder> [<Folder> ...]
-#        scripts/axcheck.sh [--require-witness] --all      (every paper folder)
+# Usage: scripts/axcheck.sh <Folder> [<Folder> ...]
+#        scripts/axcheck.sh --all                     (every paper folder)
 # Pass:
 # - every alias depends only on propext, Classical.choice, Quot.sound; no sorryAx;
 # - no alias is vacuous by scripts/vacuity-probe.lean (its hypotheses at n = 0 or n = 1 let
 #   linarith, simp_all or norm_num prove False);
 # - every label tagged asStated, conditional, corrected or partialProof that has an alias about
 #   a sequence (a binder `ℕ → _`, a hypothesis `∀ n : ℕ, _`, or `atTop` on ℕ) has a
-#   `paper_witness`. This fails for folders not yet in docs/papers.json, and for every folder
-#   with --require-witness; otherwise a missing witness is printed as a warning.
+#   `paper_witness`. Every paper has one since the 2026-12-17 backfill (JRN-753), so a missing
+#   witness always fails. --require-witness is accepted for old command lines and does nothing.
 # All folders are checked in one `lean` run, so the shared imports load once: checking every
 # paper takes a few minutes instead of half an hour with one run per folder.
 # Takes the lake lock itself (via lake-locked.sh); don't wrap it in the lock.
 set -u
 P=${0:A:h:h}
-reqwit=0
-if [[ ${1:-} == --require-witness ]]; then reqwit=1; shift; fi
+reqwit=1
+if [[ ${1:-} == --require-witness ]]; then shift; fi
 if [[ ${1:-} == --all ]]; then
   folders=(${(f)"$(cd $P/ExperimentLib/Papers && for d in *(/); do
     [[ -f $d/Paper.lean ]] && echo $d; done)"})
