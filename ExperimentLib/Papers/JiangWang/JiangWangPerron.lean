@@ -103,8 +103,8 @@ lemma reflTransGen_meet_of_walk (v : U → U → ℝ) (V : P → Finset U)
   | @cons a x b hadj w ih =>
     intro g h hg hh
     have hk : ∃ k, a ∈ V k ∧ x ∈ V k := by
-      rcases ((SimpleGraph.fromRel_adj _ _ _).1 hadj).2 with hax | hxa
-      · exact hpart a x hax
+      rcases ((SimpleGraph.fromRel_adj _ _ _).1 hadj).2 with hxa1 | hxa
+      · exact hpart a x hxa1
       · obtain ⟨k, hx, ha⟩ := hpart x a hxa
         exact ⟨k, ha, hx⟩
     obtain ⟨k, hak, hxk⟩ := hk

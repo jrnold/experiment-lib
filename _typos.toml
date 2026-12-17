@@ -18,6 +18,9 @@ extend-ignore-re = [
   "\\b[0-9a-f]{7,40}\\b",
   # A line ending in a `spellchecker:disable-line` comment
   "(?Rm)^.*(#|//|--)\\s*spellchecker:disable-line$",
+  # Misspellings inside verbatim quotes of Jiang & Wang (arXiv:2309.00141) in its note's outline
+  "weights are unknow,",
+  "greedy algorihtm upper bound",
 ]
 
 [default.extend-words]
