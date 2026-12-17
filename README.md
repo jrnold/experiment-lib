@@ -1,5 +1,11 @@
 # ExperimentLib
 
+[![lint](https://github.com/jrnold/experiment-lib/actions/workflows/lint.yml/badge.svg)](https://github.com/jrnold/experiment-lib/actions/workflows/lint.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![docs](https://img.shields.io/badge/docs-jrnold.github.io-blue.svg)](https://jrnold.github.io/experiment-lib/)
+
+**Status: active.** Maintained and changing; see [Status](#status-work-in-progress) for what is not yet checked.
+
 A Lean 4 library of machine-checked theorems about experiments: A/B tests, design-based
 inference, interference and network experiments, sequential testing and variance reduction. It is
 built by formalizing papers. Each paper's numbered results are stated in Lean, proved or refuted,
