@@ -166,8 +166,8 @@ lemma abs_Yobs_div_le (i : ι) (d : Δ) (z : Ω) :
   exact mul_le_mul (hy i _) (hπ i d) (abs_nonneg _) hc1
 
 omit [Fintype ι] [DecidableEq ι] in
-lemma abs_weight_le {s a b : ℝ} (hs : 0 ≤ s ∧ s ≤ 1) (ha : 0 ≤ a ∧ a ≤ 1) (hb : 0 ≤ b ∧ b ≤ 1)
-    (h3 : |1 / s| ≤ c3) : |(s - a * b) / s| ≤ c3 := by
+lemma abs_propPair_weight_le {s a b : ℝ} (hs : 0 ≤ s ∧ s ≤ 1) (ha : 0 ≤ a ∧ a ≤ 1)
+    (hb : 0 ≤ b ∧ b ≤ 1) (h3 : |1 / s| ≤ c3) : |(s - a * b) / s| ≤ c3 := by
   rw [div_eq_mul_one_div, abs_mul]
   have h1 : |s - a * b| ≤ 1 :=
     abs_le.mpr ⟨by nlinarith [mul_nonneg ha.1 hb.1], by nlinarith [mul_nonneg ha.1 hb.1]⟩
@@ -214,7 +214,7 @@ lemma abs_cross_le (i j : ι) (d d' : Δ) (z : Ω) (h3 : |1 / propPairCross D f 
       ≤ pairBound c1 c2 c3 := by
   unfold pairBound
   rw [abs_mul, abs_mul, abs_mul, abs_mul]
-  have hw := abs_weight_le (propPairCross_mem (D := D) (f := f) (θ := θ) i j d d')
+  have hw := abs_propPair_weight_le (propPairCross_mem (D := D) (f := f) (θ := θ) i j d d')
     (prop_mem (D := D) (f := f) (θ := θ) i d) (prop_mem (D := D) (f := f) (θ := θ) j d') h3
   have hI := mul_le_mul (abs_expoInd_le (f := f) (θ := θ) i d z)
     (abs_expoInd_le (f := f) (θ := θ) j d' z) (abs_nonneg _) zero_le_one

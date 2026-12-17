@@ -456,4 +456,11 @@ unsafe def main : IO UInt32 := do
   writePapers papers
   IO.println s!"results_index: {papers.size} papers -> {papersPath} \
     ({(← System.FilePath.metadata papersPath).byteSize} bytes)"
+  -- More than one environment means two modules declare the same name (see
+  -- `importEnvironments`). The index is still written, but nothing can import both modules,
+  -- so `scripts/axcheck.sh --all` fails: rename one of the declarations.
+  if envs.size > 1 then
+    IO.eprintln s!"results_index: error: {envs.size} environments; two modules declare the same \
+      name (see the 'environment already contains' message above). Rename one of them."
+    return 1
   return 0
