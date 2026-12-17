@@ -28,7 +28,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Theorem 6 | Corrected | moderate | `JiangWang.Paper.thm_6_counterexample`, `JiangWang.Paper.thm_6`, `JiangWang.Paper.thm_6_pair_clustering` |
 | Theorem 1 | Corrected | major | `JiangWang.Paper.thm_1_counterexample`, `JiangWang.Paper.thm_1_star`, `JiangWang.Paper.thm_1_corrected`, `JiangWang.Paper.thm_1_algorithm_1`, `JiangWang.Paper.thm_1_algorithm_1_signed`, `JiangWang.Paper.thm_1_signed_needs_factor` |
 | Theorem 2 | Corrected | major | `JiangWang.Paper.thm_2_counterexample`, `JiangWang.Paper.thm_2_clique_clustering`, `JiangWang.Paper.thm_2_corrected`, `JiangWang.Paper.thm_2_corrected_variance` |
-| Remark after Theorem 2 | Corrected | moderate | `JiangWang.Paper.remark_thm_2_randomized_fails`, `JiangWang.Paper.remark_thm_2_randomized`, `JiangWang.Paper.remark_thm_2_alg2` |
+| Remark after Theorem 2 | Corrected | moderate | `JiangWang.Paper.remark_thm_2_randomized_fails`, `JiangWang.Paper.remark_thm_2_randomized`, `JiangWang.Paper.remark_thm_2_alg2`, `JiangWang.Paper.remark_thm_2_alg2_real` |
 | Remark before Lemma 6 | As stated |  | `JiangWang.Paper.remark_lemma_6` |
 | Equation (9) | As stated |  | `JiangWang.Paper.eq_9` |
 | Lemma 6 | As stated |  | `JiangWang.Paper.lemma_6` |
@@ -45,6 +45,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - `JiangWang.Paper.witness_lemma_2` (Lemma 2): Lemma 2 on the non-vacuity witness.
 - `JiangWang.Paper.witness_remark_thm_2` (Remark after Theorem 2): Remark after Theorem 2: the witness, a triangle under Algorithm 2.
+- `JiangWang.Paper.witness_remark_thm_2_real` (Remark after Theorem 2): Remark after Theorem 2: the real-clock bound on the path `0–1–2–3` with rates `(1, √2, 1)` and `ρ = 1 + √2`, where no integer clock rates exist.
 - `JiangWang.Paper.witness_thm_3` (Theorem 3): Theorem 3 on the triangle witness.
 - `JiangWang.Paper.witness_thm_3_real` (Theorem 3): Theorem 3 on a witness with irrational rates and no integer eigenvector.
 - `JiangWang.Paper.witness_thm_4` (Theorem 4): Theorem 4 on the triangle witness.
@@ -84,6 +85,7 @@ formalization proves. The full argument is in
   formalization proves `Var τ̂_m ≥ δ/(nqp(1−p))` when `W = n`. The remark that the bound covers
   randomized clusterings fails already for a point-mass clustering; for weight-invariant
   randomizations the weaker bound `Var τ̂_m ≥ δW²/(n³qp(1−p))` holds whenever `ρE[W_in] = W`.
+  This covers Algorithm 2 with the paper's real exponential clocks, for any positive eigenvector.
 - **Theorem 4** needs `d` to bound in-degrees as well. On the directed star with `d = 1`, every
   part contains the hub, `ρ = λ* = n − 1`, and `Var τ̂_m ≥ (n−1)²/(nqp(1−p))`. With `Δ`, parts of
   at most `s` units, and integer clock rates, the bound is
