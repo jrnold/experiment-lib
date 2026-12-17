@@ -190,7 +190,11 @@ own language server.
    `public import` and `@[expose] public section`; import only the modules you use (never
    `import Mathlib`). Prefix top-level names with the paper's namespace. A cited result that
    nothing upstream provides may enter as a hypothesis stated no stronger than the source, with a
-   witness that it is satisfiable; say so in the note.
+   witness that it is satisfiable; say so in the note. Every label whose statement is about a
+   sequence (indexed by `n : ℕ`, or with a limit along `atTop`) gets a `@[paper_witness]`
+   theorem showing its hypotheses can all hold. A theorem whose hypotheses contradict each other
+   at `n = 0` (say `0 < M n` and `M n ≤ n` for all `n`) is proved vacuously and passes every
+   other check; this happened three times before the rule.
    Work as `docs/proving-guide.md` describes: draft every statement as a `sorry` skeleton and
    check it against the paper before proving any; then transcribe each proof's steps and fill
    them. Record every hypothesis the paper doesn't state in the note's "Assumption ledger". A
@@ -215,12 +219,15 @@ own language server.
    `PATH`, unsets `GIT_DIR`, and releases the lock on exit:
    ```sh
    scripts/lake-locked.sh build ExperimentLib.Papers.<Folder>.Paper
-   scripts/axcheck.sh <Folder>   # axioms of every alias; takes the lock itself
+   scripts/axcheck.sh <Folder>   # axioms, vacuity probe, witnesses; takes the lock itself
    ```
    Build only the target while you work; `README.md` ("Fast builds and checks") says what
    rebuilds what. In a new worktree, run `scripts/seed-lake.sh <existing experiment-lib dir>`
    before the first build.
-   Pass: no `sorry`; every alias uses only `propext`, `Classical.choice`, `Quot.sound`; `typos`
+   Pass: no `sorry`; every alias uses only `propext`, `Classical.choice`, `Quot.sound`; no
+   alias is flagged vacuous; every sequence label has a witness (`axcheck.sh` fails on a paper
+   not yet in `docs/papers.json` and warns on an indexed one; `--require-witness` fails on both);
+   `typos`
    is clean (it flags some short identifiers; rename them); the test passes. If a crashed agent
    left the lock behind, check no `lake` is running, then `rmdir .lake/agent-lake.lock`.
 9. **Review.** Work done by an agent gets an independent review (a Sonnet reviewer re-derives the
