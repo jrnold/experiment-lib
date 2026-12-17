@@ -36,6 +36,7 @@ public import ExperimentLib.Papers.JiangWang.JiangWangCycle
 public import ExperimentLib.Papers.JiangWang.JiangWangExtrapolation
 public import ExperimentLib.Papers.JiangWang.JiangWangMixture
 public import ExperimentLib.Papers.JiangWang.JiangWangClocks
+public import ExperimentLib.Papers.JiangWang.JiangWangClocksVariance
 public import ExperimentLib.Papers.JiangWang.JiangWangPerron
 public import ExperimentLib.Papers.JiangWang.JiangWangStarMatching
 public import ExperimentLib.Papers.JiangWang.JiangWangWeightInvariant
@@ -204,9 +205,19 @@ alias remark_thm_2_randomized := var_tauM_mix_ge
 @[paper_result "Remark after Theorem 2" (verdict := corrected) (severity := moderate)]
 alias remark_thm_2_alg2 := var_tauM_partCluster_ge
 
+/-- Remark after Theorem 2: the same bound for Algorithm 2 with real exponential clocks, for any
+positive eigenvector, rational or not. -/
+@[paper_result "Remark after Theorem 2" (verdict := corrected) (severity := moderate)]
+alias remark_thm_2_alg2_real := var_tauM_partClusterR_ge
+
 /-- Remark after Theorem 2: the witness, a triangle under Algorithm 2. -/
 @[paper_witness "Remark after Theorem 2"]
 alias witness_remark_thm_2 := ExperimentLib.Witness.JiangWang.var_tauM_partCluster_ge_triangle
+
+/-- Remark after Theorem 2: the real-clock bound on the path `0–1–2–3` with rates `(1, √2, 1)` and
+`ρ = 1 + √2`, where no integer clock rates exist. -/
+@[paper_witness "Remark after Theorem 2"]
+alias witness_remark_thm_2_real := ExperimentLib.JiangWang.ClockWitness.var_tauM_partClusterR_path4
 
 /-! ### §5: randomized clusterings and Algorithm 2 -/
 
