@@ -102,13 +102,10 @@ lemma ballC_mono (clus : U → C) (pos : U → X) (i : U) {a b : ℝ} (h : a ≤
     ((Finset.mem_filter.mp hu).2).trans h⟩, rfl⟩
 
 omit [DecidableEq U] in
-/-- **Theorem 1 (variance), finite-sample form.** Suppose [Leung's estimator watches at most four
-clusters per unit, all within `κ`](hyp:hΓ,hΓ4), [clusters have diameter `< D`](hyp:hD),
-[outcomes are bounded by `Ymax`](hyp:hY), and [Assumption 3 holds with a nonnegative
-nonincreasing `ψ ≤ Ψ₀`](hyp:hψ,hψ0,hψmax). Then
-`Var(θ̂) ≤ (1/n²) ∑ᵢ ∑ⱼ bᵢⱼ`, where `bᵢⱼ = 2(W₄Y)²` for `ρᵢⱼ < 2κ + D` and
-`bᵢⱼ = 2W₄²(2Y + Ψ₀) ψ((ρᵢⱼ − D)/2)` otherwise, with `W₄ = 1/p⁴ + 1/(1−p)⁴`. -/
-theorem var_expHat_le (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → C) (pos : U → X)
+/-- **Pairwise covariance bounds.** Under the hypotheses of `var_expHat_le`,
+`∑ᵢ ∑ⱼ |Cov(Zᵢ, Zⱼ)| ≤ ∑ᵢ ∑ⱼ bᵢⱼ`, where `bᵢⱼ = 2(W₄Y)²` for `ρᵢⱼ < 2κ + D` and
+`bᵢⱼ = 2W₄²(2Y + Ψ₀) ψ((ρᵢⱼ − D)/2)` otherwise. -/
+theorem sum_abs_Cov_expZ_le (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → C) (pos : U → X)
     (κ D : ℝ) (Γ : U → Finset C) (hΓ : ∀ i, Γ i ⊆ ballC clus pos i κ)
     (hΓ4 : ∀ i, (Γ i).card ≤ 4)
     (hD : ∀ j k, clus j = clus k → dist (pos j) (pos k) < D)
@@ -117,8 +114,8 @@ theorem var_expHat_le (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → C) (po
     (hψ : ∀ i (s : ℝ) (d d' : U → Bool), (∀ j ∈ ballU pos i s, d j = d' j) →
       |μ i d - μ i d'| ≤ ψ s) :
     let W := 1 / p ^ 4 + 1 / (1 - p) ^ 4
-    (design (C := C) p hp0.le hp1.le).Var (expHat p clus Γ μ)
-      ≤ (1 / (Fintype.card U : ℝ)) ^ 2 * ∑ i, ∑ j,
+    ∑ i, ∑ j, |(design (C := C) p hp0.le hp1.le).Cov (expZ p clus Γ μ i) (expZ p clus Γ μ j)|
+      ≤ ∑ i, ∑ j,
           (if dist (pos i) (pos j) < 2 * κ + D then 2 * (W * Ymax) ^ 2
            else 2 * W ^ 2 * (2 * Ymax + Ψ₀) * ψ ((dist (pos i) (pos j) - D) / 2)) := by
   intro W
@@ -133,9 +130,7 @@ theorem var_expHat_le (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → C) (po
     unfold expZ
     rw [abs_mul]
     exact mul_le_mul ((abs_weight_le p hp0 hp1 _ z).trans (hWle i)) (hY i _) (abs_nonneg _) hW0
-  refine (var_expHat_le_sum_abs_cov p hp0 hp1 clus Γ μ).trans ?_
-  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_)
-    (by positivity)
+  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
   split_ifs with hnear
   · have := abs_Cov_le_of_bound (C := C) p hp0.le hp1.le _ _ _ _ (hZ i) (hZ j)
     linarith [show 2 * (W * Ymax) * (W * Ymax) = 2 * (W * Ymax) ^ 2 by ring]
@@ -161,6 +156,31 @@ theorem var_expHat_le (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → C) (po
         ≤ 2 * (W * Ymax * (W * ψ a) + W * ψ a * (W * Ymax) + W * ψ a * (W * Ψ₀)) := by
           gcongr
       _ = 2 * W ^ 2 * (2 * Ymax + Ψ₀) * ψ a := by ring
+
+
+omit [DecidableEq U] in
+/-- **Theorem 1 (variance), finite-sample form.** Suppose [Leung's estimator watches at most four
+clusters per unit, all within `κ`](hyp:hΓ,hΓ4), [clusters have diameter `< D`](hyp:hD),
+[outcomes are bounded by `Ymax`](hyp:hY), and [Assumption 3 holds with a nonnegative
+nonincreasing `ψ ≤ Ψ₀`](hyp:hψ,hψ0,hψmax). Then
+`Var(θ̂) ≤ (1/n²) ∑ᵢ ∑ⱼ bᵢⱼ`, where `bᵢⱼ = 2(W₄Y)²` for `ρᵢⱼ < 2κ + D` and
+`bᵢⱼ = 2W₄²(2Y + Ψ₀) ψ((ρᵢⱼ − D)/2)` otherwise, with `W₄ = 1/p⁴ + 1/(1−p)⁴`. -/
+theorem var_expHat_le (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (clus : U → C) (pos : U → X)
+    (κ D : ℝ) (Γ : U → Finset C) (hΓ : ∀ i, Γ i ⊆ ballC clus pos i κ)
+    (hΓ4 : ∀ i, (Γ i).card ≤ 4)
+    (hD : ∀ j k, clus j = clus k → dist (pos j) (pos k) < D)
+    (μ : U → (U → Bool) → ℝ) (Ymax : ℝ) (hY0 : 0 ≤ Ymax) (hY : ∀ k d, |μ k d| ≤ Ymax)
+    (ψ : ℝ → ℝ) (Ψ₀ : ℝ) (hψ0 : ∀ s, 0 ≤ ψ s) (hψmax : ∀ s, ψ s ≤ Ψ₀)
+    (hψ : ∀ i (s : ℝ) (d d' : U → Bool), (∀ j ∈ ballU pos i s, d j = d' j) →
+      |μ i d - μ i d'| ≤ ψ s) :
+    let W := 1 / p ^ 4 + 1 / (1 - p) ^ 4
+    (design (C := C) p hp0.le hp1.le).Var (expHat p clus Γ μ)
+      ≤ (1 / (Fintype.card U : ℝ)) ^ 2 * ∑ i, ∑ j,
+          (if dist (pos i) (pos j) < 2 * κ + D then 2 * (W * Ymax) ^ 2
+           else 2 * W ^ 2 * (2 * Ymax + Ψ₀) * ψ ((dist (pos i) (pos j) - D) / 2)) :=
+  (var_expHat_le_sum_abs_cov p hp0 hp1 clus Γ μ).trans (mul_le_mul_of_nonneg_left
+    (sum_abs_Cov_expZ_le p hp0 hp1 clus pos κ D Γ hΓ hΓ4 hD μ Ymax hY0 hY ψ Ψ₀ hψ0 hψmax hψ)
+    (by positivity))
 
 omit [DecidableEq U] in
 /-- **Theorem 1 (variance) with neighbor counts.** If every unit has [at most `N` units within
