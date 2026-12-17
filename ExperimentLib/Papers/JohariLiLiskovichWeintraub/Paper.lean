@@ -15,6 +15,7 @@ Appendix Lemmas 1 to 3.
 module
 
 public import ExperimentLib.Papers.JohariLiLiskovichWeintraub.Witness
+public import ExperimentLib.Papers.JohariLiLiskovichWeintraub.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -132,6 +133,12 @@ alias witness_thm_3 := Witness.witness_lr_biased_demand
 /-- Theorem 4 applies, with CR bias `2/3`. -/
 @[paper_witness "Theorem 4"]
 alias witness_thm_4 := Witness.witness_cr_biased_supply
+/-- Theorem 3 applied to the homogeneous market in the demand limit: CR unbiased, LR biased. -/
+@[paper_witness "Theorem 3"]
+alias witness_thm_3_applied := WitnessApplied.thm_3_model
+/-- Theorem 4 applied to the homogeneous market in the supply limit: LR unbiased, CR biased. -/
+@[paper_witness "Theorem 4"]
+alias witness_thm_4_applied := WitnessApplied.thm_4_model
 
 /-- Proposition 4 applies: the LR bias is positive. -/
 @[paper_witness "Proposition 4"]
