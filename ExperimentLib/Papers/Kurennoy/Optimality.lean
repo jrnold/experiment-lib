@@ -239,6 +239,16 @@ lemma exclWouldBe_Fsh (D : A → Finset R) (a : A) : ExclWouldBe (D a) (Fsh D a)
 lemma assumption2_Fsh (D : A → Finset R) : Assumption2 D (Fsh D) :=
   fun a => ⟨Fsh_isLocal D a, exclWouldBe_Fsh D a⟩
 
+/-- **A3\* implies A2**, as the paper says after A3\*: `G_a` and `F_a` read only the cells of
+`D(a)`, `G_a` does not read `z`, and `F_a` reads `z_r` only where `s_r = 1`. -/
+theorem Assumption3Star.assumption2 {D : A → Finset R} {e : A → Cfg R → ℝ}
+    (h : Assumption3Star D e) : Assumption2 D e := fun a => by
+  obtain ⟨B, hB⟩ := h a
+  refine ⟨fun c c' hcc => ?_, fun c c' h1 h2 => ?_⟩
+  · rw [hB, hB, Gsh_isLocal D a c c' hcc, Fsh_isLocal D a c c' hcc]
+  · have hG : Gsh D a c = Gsh D a c' := by simp only [Gsh, h1]
+    rw [hB, hB, hG, exclWouldBe_Fsh D a c c' h1 h2]
+
 lemma memLp_comp_cfg (h : Assumption1 q p P S Z) (g : Cfg R → ℝ) :
     MemLp (fun ω => g (cfg S Z ω)) 2 P :=
   MemLp.of_bound ((measurable_of_finite g).comp h.measurable_cfg).aestronglyMeasurable

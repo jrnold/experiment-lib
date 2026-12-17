@@ -17,7 +17,8 @@ and `u` the coordinate vector of the last monomial. The paper takes `c = Σ⁻¹
 allow any solution of `Σ c = u` (`IsCalibrated`), which `Σ⁻¹ u` is whenever `Σ` is invertible
 (`isCalibrated_inv_mulVec`).
 
-We prove the first claim of Theorem 3.5: `E[V̂] = Var(τ̂_EARL)` for every `N` (`integral_vHat`).
+We prove the first claim of Theorem 3.5: `E[V̂] = Var(τ̂_EARL)` for every `N` (`integral_vHat`),
+and its form with the paper's `c = Σ⁻¹ u` (`integral_vHat_inv`).
 
 ## Main definitions
 
@@ -28,6 +29,7 @@ We prove the first claim of Theorem 3.5: `E[V̂] = Var(τ̂_EARL)` for every `N`
 ## Main results
 
 * `integral_vHat` (**Theorem 3.5**, first claim): `E[V̂] = Var(τ̂_EARL)`.
+* `integral_vHat_inv`: the same with the paper's `c = Σ⁻¹ u`, for invertible `Σ`.
 
 ## References
 
@@ -118,6 +120,16 @@ noncomputable def rW (d : FiniteDesign (Cfg R)) (q p : ℝ) (D : A → Finset R)
   if Disjoint (D a₁) (D a₂) then 0
   else if a₁ = a₂ then phi q p D a₁ c * phi q p D a₁ c - corr d (mDiag D a₁) (cDiag a₁) c
   else phi q p D a₁ c * phi q p D a₂ c - corr d (mOff D a₁ a₂) (cOff a₁ a₂) c
+
+/-- The paper's off-diagonal correction `c = Σ⁻¹ u`, with `Σ` the design covariance matrix of
+`mOff` (Lean's `⁻¹` is `0` when `Σ` is singular). -/
+noncomputable def cOffInv (d : FiniteDesign (Cfg R)) (D : A → Finset R) (a₁ a₂ : A) :
+    Fin 8 → ℝ :=
+  (Matrix.of fun i j => d.Cov (mOff D a₁ a₂ i) (mOff D a₁ a₂ j))⁻¹.mulVec (uLast 7)
+
+/-- The paper's diagonal correction `c = Σ⁻¹ u` for `mDiag`. -/
+noncomputable def cDiagInv (d : FiniteDesign (Cfg R)) (D : A → Finset R) (a : A) : Fin 5 → ℝ :=
+  (Matrix.of fun i j => d.Cov (mDiag D a i) (mDiag D a j))⁻¹.mulVec (uLast 4)
 
 /-- Products of A3* means expand in the off-diagonal monomials. -/
 lemma mul_eq_off (D : A → Finset R) (a₁ a₂ : A) (B B' : Fin 3 → ℝ) (c : Cfg R) :
@@ -345,6 +357,23 @@ theorem integral_vHat (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A �
         rw [E_corr_mul_expand d (hOff a₁ a₂ hpair hdis)]
         simp [uLast, Fin.last]
       rw [d.E_congr fun c => sub_mul _ _ (κ c), FiniteDesign.E_sub, hcorr]
+
+/-- **Theorem 3.5, first claim, with the paper's `c = Σ⁻¹ u`.** Under A1, A3* and A4*, with
+measurable square-integrable outcomes, if every monomial covariance matrix `Σ` of an
+overlapping pair is invertible (a consequence of A6), then `E[V̂] = Var(τ̂_EARL)` for the
+estimator with `c = Σ⁻¹ u`. -/
+theorem integral_vHat_inv (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A → Ω → ℝ}
+    (hYm : ∀ a, Measurable (Y a)) (hL2 : ∀ a, MemLp (Y a) 2 P)
+    (h3 : Assumption3Star D (eOf P S Z Y)) (h4 : Assumption4Star P S Z Y)
+    (hOff : ∀ a₁ a₂, a₁ ≠ a₂ → ¬ Disjoint (D a₁) (D a₂) →
+      IsUnit (Matrix.of fun i j => h.design.Cov (mOff D a₁ a₂ i) (mOff D a₁ a₂ j)).det)
+    (hDiag : ∀ a, (D a).Nonempty →
+      IsUnit (Matrix.of fun i j => h.design.Cov (mDiag D a i) (mDiag D a j)).det) :
+    ∫ ω, vHat h.design q p D (cOffInv h.design D) (cDiagInv h.design D) S Z Y ω ∂P =
+      variance (earlRV q p D S Z Y) P :=
+  integral_vHat h D hYm hL2 h3 h4
+    (fun a₁ a₂ hne hdis => isCalibrated_inv_mulVec _ _ _ (hOff a₁ a₂ hne hdis))
+    (fun a ha => isCalibrated_inv_mulVec _ _ _ (hDiag a ha))
 
 /-! ### Randomisation inference under the strong null (Theorem 3.6, Step 1) -/
 

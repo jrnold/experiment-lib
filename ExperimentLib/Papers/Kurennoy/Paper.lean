@@ -8,7 +8,8 @@ Not formalized:
 * Assumption A6 (only its consequence, an invertible `Σ`, enters, through
   `isCalibrated_inv_mulVec`).
 * The consistency and studentized-CLT claims of Theorem 3.5 (Steps 2 and 3).
-* Theorem 3.6 beyond Step 1 (the re-randomisation Monte Carlo layer, Steps 2 to 4).
+* Theorem 3.6: only Step 1 of its proof, `variance_earlRV_strongNull`, is proved; neither of the
+  theorem's conclusions is.
 * Section 4 (simulations).
 -/
 module
@@ -59,6 +60,9 @@ alias assumption_A3 := Assumption3
 graph with no randomisation units when `B₀ ≠ 0`; nothing in the paper depends on that case. -/
 @[paper_result "Assumption A3*" (verdict := asStated) (severity := remark)]
 alias assumption_A3_star := Assumption3Star
+/-- A3* implies A2, as the paper remarks after A3*. -/
+@[paper_result "Assumption A3*" (verdict := asStated) (severity := remark)]
+alias assumption_A3_star_imp_A2 := Assumption3Star.assumption2
 /-- A4: square-integrable outcomes with conditionally uncorrelated errors. -/
 @[paper_result "Assumption A4" (verdict := asStated)]
 alias assumption_A4 := Assumption4
@@ -145,14 +149,19 @@ alias thm_3_4_w1 := earl_w1_le
 correction (`Σ c = u`); consistency and the studentized CLT are not formalized. -/
 @[paper_result "Theorem 3.5" (verdict := partialProof) (severity := remark)]
 alias thm_3_5_unbiased := integral_vHat
+/-- Theorem 3.5: `E[V̂] = Var(τ̂_EARL)` with the paper's `c = Σ⁻¹ u`, for invertible `Σ`. -/
+@[paper_result "Theorem 3.5" (verdict := partialProof) (severity := remark)]
+alias thm_3_5_unbiased_inv := integral_vHat_inv
 /-- Theorem 3.5: the paper's `c = Σ⁻¹ u` is calibrated whenever `Σ` is invertible. -/
 @[paper_result "Theorem 3.5" (verdict := partialProof) (severity := remark)]
 alias thm_3_5_inv := isCalibrated_inv_mulVec
 
-/-- Theorem 3.6: only Step 1, `Var(τ̂_EARL) = N⁻² ∑ E[φ_{a₁} φ_{a₂}] E[Y_{a₁} Y_{a₂}]` under the
-strong null, is proved; the Monte Carlo layer and the test's size are not formalized. -/
-@[paper_result "Theorem 3.6" (verdict := partialProof)]
-alias thm_3_6_step_1 := variance_earlRV_strongNull
+/-- Theorem 3.6 (`V̂_RI / Var(τ̂_EARL) → 1` and the asymptotic size of the randomisation test
+under the strong null) is not formalized: both conclusions need the re-randomisation layer, a
+product space for the `J` Monte Carlo draws with conditional variances given the data, and a
+Slutsky step. Only Step 1 of its proof is proved, as `variance_earlRV_strongNull`:
+`Var(τ̂_EARL) = N⁻² ∑ E[φ_{a₁} φ_{a₂}] E[Y_{a₁} Y_{a₂}]` under the strong null. -/
+paper_not_formalized "Theorem 3.6"
 
 /-! ### Appendix A -/
 
@@ -168,9 +177,9 @@ alias lemma_A_2 := abs_phi_le
 /-- Lemma A.3: `E|γ̂_a - γ_a|^k ≤ (2K_w)^k E|Y_a|^k`. -/
 @[paper_result "Lemma A.3" (verdict := asStated)]
 alias lemma_A_3_alias := lemma_A_3
-/-- Lemma A.4, in the Chebyshev form its proof gives; the degenerate case `|Q| κ B = 0`, where
-the sum is almost surely constant, is excluded. -/
-@[paper_result "Lemma A.4" (verdict := asStated) (severity := remark)]
+/-- Lemma A.4, in the Chebyshev form its proof gives, with a strict inequality in the event so
+that the degenerate case `|Q| κ B = 0` is included. -/
+@[paper_result "Lemma A.4" (verdict := asStated)]
 alias lemma_A_4_alias := lemma_A_4
 
 end Paper
