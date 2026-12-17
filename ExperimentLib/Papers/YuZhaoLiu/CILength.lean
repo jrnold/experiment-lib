@@ -119,7 +119,7 @@ theorem ci_optimal_dir [Nonempty U] (y : U → (U → Bool) → ℝ) (X : Matrix
     congr 2
     funext z
     simp only [w]
-    split_ifs <;> field_simp <;> ring
+    split_ifs <;> field_simp
   have key := quad_min (fun β => D.E (vDenDirLR r y X β)) ((r * (1 - r))⁻¹ • (Xᵀ * X)) b'
     _ _ hc (by rw [transpose_smul, transpose_mul, transpose_transpose]) hMdet
     (fun v hv => gram_pos X hX hk hv) hf
