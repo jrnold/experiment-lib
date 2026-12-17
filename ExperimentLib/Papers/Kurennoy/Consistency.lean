@@ -5,7 +5,8 @@ public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.Analysis.Convex.Mul
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Probability.Moments.Variance
-public import ExperimentLib.ForMathlib.Probability.Moments.CovarianceBound
+
+import PaperLib.Statistics.Dependence.Correlation
 
 /-!
 # Moment bounds and consistency: Lemma A.3, Theorem 3.3 and Lemma A.4
@@ -317,34 +318,33 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 /-- **Lemma A.4**, in the form its proof gives (Chebyshev). Let `η_π`, `π ∈ Q`, be square
 integrable with `E[η_π²] ≤ B`, and let each `η_π` have a nonzero covariance with at most `κ` of
 the `η_ρ`. Then for every `n > 0` and `t > 0`,
-`P(|n⁻² ∑_π (η_π - E η_π)| ≥ t √(|Q| κ B)/n²) ≤ 1/t²`, which is the statement
-`n⁻² ∑_π (η_π - E η_π) = O_p(√(|Q| κ B)/n²)`. We assume `|Q| κ B > 0`: if it is `0`, the
-threshold is `0` and the bound can fail at `t > 1`. -/
+`P(|n⁻² ∑_π (η_π - E η_π)| > t √(|Q| κ B)/n²) ≤ 1/t²`, which is the statement
+`n⁻² ∑_π (η_π - E η_π) = O_p(√(|Q| κ B)/n²)`. The strict inequality covers the degenerate case
+`|Q| κ B = 0`, where the sum is almost surely `0`. -/
 theorem lemma_A_4 {Q : Type*} [Fintype Q] {η : Q → Ω → ℝ} (hη : ∀ π, MemLp (η π) 2 P)
     {B : ℝ} (hB : ∀ π, ∫ ω, η π ω ^ 2 ∂P ≤ B) {κ : ℕ}
     (hκ : ∀ π, (univ.filter fun ρ => cov[η π, η ρ; P] ≠ 0).card ≤ κ) {n : ℝ} (hn : 0 < n)
-    (hpos : 0 < (Fintype.card Q : ℝ) * κ * B) {t : ℝ} (ht : 0 < t) :
-    P {ω | t * √((Fintype.card Q : ℝ) * κ * B) / n ^ 2 ≤
+    {t : ℝ} (ht : 0 < t) :
+    P {ω | t * √((Fintype.card Q : ℝ) * κ * B) / n ^ 2 <
         |1 / n ^ 2 * ∑ π, (η π ω - ∫ ω', η π ω' ∂P)|} ≤ ENNReal.ofReal (1 / t ^ 2) := by
   set V := (Fintype.card Q : ℝ) * κ * B
   set X : Ω → ℝ := fun ω => 1 / n ^ 2 * ∑ π, η π ω
   have hX : MemLp X 2 P := (memLp_finsetSum _ fun π _ => hη π).const_mul _
   have hEX : ∫ ω, X ω ∂P = 1 / n ^ 2 * ∑ π, ∫ ω, η π ω ∂P := by
     rw [integral_const_mul, integral_finsetSum _ fun π _ => (hη π).integrable one_le_two]
-  have hset : {ω | t * √V / n ^ 2 ≤ |1 / n ^ 2 * ∑ π, (η π ω - ∫ ω', η π ω' ∂P)|} =
-      {ω | t * √V / n ^ 2 ≤ |X ω - ∫ ω, X ω ∂P|} := by
+  have hset : {ω | t * √V / n ^ 2 < |1 / n ^ 2 * ∑ π, (η π ω - ∫ ω', η π ω' ∂P)|} =
+      {ω | t * √V / n ^ 2 < |X ω - ∫ ω, X ω ∂P|} := by
     ext ω
     simp only [Set.mem_setOf_eq, hEX, X, Finset.sum_sub_distrib, mul_sub]
   have hVar : ∀ π, Var[η π; P] ≤ B := fun π =>
     (variance_le_expectation_sq (hη π).aestronglyMeasurable).trans (by simpa using hB π)
-  have hcov : ∀ π ρ, |cov[η π, η ρ; P]| ≤ B := fun π ρ =>
-    (abs_covariance_le_half_add (hη π) (hη ρ)).trans (by linarith [hVar π, hVar ρ])
-  have hB0 : 0 ≤ B := by
-    by_contra hneg
-    push_neg at hneg
-    have : V ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) hneg.le
-    linarith
+  have hcov : ∀ π ρ, |cov[η π, η ρ; P]| ≤ B := fun π ρ => by
+    have h1 := abs_covariance_le_sqrt_variance_mul (hη π) (hη ρ)
+    nlinarith [sq_nonneg (√Var[η π; P] - √Var[η ρ; P]),
+      Real.sq_sqrt (variance_nonneg (η π) P), Real.sq_sqrt (variance_nonneg (η ρ) P),
+      hVar π, hVar ρ]
   have hrow : ∀ π, ∑ ρ, cov[η π, η ρ; P] ≤ κ * B := fun π => by
+    have hB0 : 0 ≤ B := (integral_nonneg fun _ => sq_nonneg _).trans (hB π)
     rw [← Finset.sum_filter_add_sum_filter_not univ fun ρ => cov[η π, η ρ; P] ≠ 0]
     have h0 : ∑ ρ ∈ univ.filter (fun ρ => ¬ cov[η π, η ρ; P] ≠ 0), cov[η π, η ρ; P] = 0 :=
       Finset.sum_eq_zero fun ρ hρ => by simpa using hρ
@@ -362,14 +362,34 @@ theorem lemma_A_4 {Q : Type*} [Fintype Q] {η : Q → Ω → ℝ} (hη : ∀ π,
         ≤ (1 / n ^ 2) ^ 2 * ∑ _π : Q, (κ * B) := by gcongr with π; exact hrow π
       _ = V / n ^ 4 := by
           rw [sum_const, card_univ, nsmul_eq_mul]; simp only [V]; field_simp
-  have hc : 0 < t * √V / n ^ 2 := by positivity
   rw [hset]
-  refine (meas_ge_le_variance_div_sq hX hc).trans (ENNReal.ofReal_le_ofReal ?_)
-  rw [div_le_iff₀ (by positivity)]
-  calc Var[X; P] ≤ V / n ^ 4 := hVX
-    _ = 1 / t ^ 2 * (t * √V / n ^ 2) ^ 2 := by
-        rw [div_pow, mul_pow, Real.sq_sqrt hpos.le]
-        field_simp
+  rcases lt_or_ge 0 V with hpos | hV0
+  · have hc : 0 < t * √V / n ^ 2 := by positivity
+    have hsub : {ω | t * √V / n ^ 2 < |X ω - ∫ ω, X ω ∂P|} ⊆
+        {ω | t * √V / n ^ 2 ≤ |X ω - ∫ ω, X ω ∂P|} := fun _ hω => by
+      simp only [Set.mem_ofPred_eq] at hω ⊢
+      exact hω.le
+    refine (measure_mono hsub).trans
+      ((meas_ge_le_variance_div_sq hX hc).trans (ENNReal.ofReal_le_ofReal ?_))
+    rw [div_le_iff₀ (by positivity)]
+    calc Var[X; P] ≤ V / n ^ 4 := hVX
+      _ = 1 / t ^ 2 * (t * √V / n ^ 2) ^ 2 := by
+          rw [div_pow, mul_pow, Real.sq_sqrt hpos.le]
+          field_simp
+  · have hvar0 : Var[X; P] = 0 := le_antisymm
+      (hVX.trans (div_nonpos_of_nonpos_of_nonneg hV0 (by positivity))) (variance_nonneg _ _)
+    have hev : evariance X P = 0 := by
+      rw [← hX.ofReal_variance_eq, hvar0, ENNReal.ofReal_zero]
+    have hae := (evariance_eq_zero_iff hX.aemeasurable).1 hev
+    have hnull : P {ω | t * √V / n ^ 2 < |X ω - ∫ ω, X ω ∂P|} = 0 := by
+      rw [Real.sqrt_eq_zero'.2 hV0, mul_zero, zero_div]
+      refine measure_mono_null (fun ω hω => ?_) (ae_iff.1 hae)
+      simp only [Set.mem_ofPred_eq] at hω ⊢
+      intro h
+      rw [h, sub_self, abs_zero] at hω
+      exact lt_irrefl _ hω
+    rw [hnull]
+    exact bot_le
 
 end Sparse
 
