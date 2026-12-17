@@ -256,4 +256,29 @@ lemma gammaA_Fsh (D : A → Finset R) (a : A) :
     · simp [Finset.not_nonempty_iff_eq_empty.mp h]
   · intro r _ hr; simp [betaF, hr]
 
+/-! ### The moment identities (25) -/
+
+include hq0 hq1 hp0 hp1 in
+/-- `E[φ_a] = 0`. -/
+lemma E_phi (D : A → Finset R) (a : A) : (dA1 hq0 hq1 hp0 hp1).E (phi q p D a) = 0 := by
+  have : phi q p D a = fun c => ∑ r ∈ D a, wEarl q (c r).1 * zt p (c r).2 := rfl
+  rw [this, FiniteDesign.E_sum]
+  exact Finset.sum_eq_zero fun r _ => by
+    rw [des_E_single (g := fun v => wEarl q v.1 * zt p v.2)]
+    exact cell_sum_wEarl_zt hq0 hp0 hp1
+
+include hq0 hq1 hp0 hp1 in
+/-- `E[φ_a G_a] = 0`. -/
+lemma E_phi_mul_Gsh (D : A → Finset R) (a : A) :
+    (dA1 hq0 hq1 hp0 hp1).E (fun c => phi q p D a c * Gsh D a c) = 0 := by
+  rw [E_phi_mul_eq_gammaA hq0 hq1 hp0 hp1 D a (Gsh_isLocal D a) (Gsh_additive D a),
+    gammaA_Gsh]
+
+include hq0 hq1 hp0 hp1 in
+/-- `E[φ_a F_a] = 1` for a non-isolated unit. -/
+lemma E_phi_mul_Fsh (D : A → Finset R) {a : A} (ha : (D a).Nonempty) :
+    (dA1 hq0 hq1 hp0 hp1).E (fun c => phi q p D a c * Fsh D a c) = 1 := by
+  rw [E_phi_mul_eq_gammaA hq0 hq1 hp0 hp1 D a (Fsh_isLocal D a) (Fsh_additive D a),
+    gammaA_Fsh, if_pos ha]
+
 end ExperimentLib.Kurennoy

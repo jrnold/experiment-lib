@@ -4,8 +4,8 @@ from PaperLib (https://github.com/jrnold/formal-papers),
 `PaperLib/Probability/CentralLimitTheorem/NormalStein/DependencyGraphCLT.lean`, sections 1 and 2,
 at commit 73c76b4ba5589d4214cc55baeacc7d3984d29c86 (Apache License 2.0). They are copied because
 that module does not build on this repository's Lean: several of its transitive imports
-(`PaperLib.Combinatorics.SimpleGraph.LabeledConnected`, `PaperLib.Probability.Concentration.SubGamma`,
-and others) fail with "Numeric projections are disallowed". Remove this file in favour of the
+(`PaperLib.Combinatorics.SimpleGraph.LabeledConnected`,
+`PaperLib.Probability.Concentration.SubGamma`, and others) fail with "Numeric projections are disallowed". Remove this file in favour of the
 upstream module once it builds.
 -/
 module

@@ -159,7 +159,7 @@ theorem earl_w1_le (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A → �
 times `x / √N`, where `x` dominates `D^{3/2} d_A²` and `D² d_A³`. -/
 lemma rate_aux {c D a κ N δ σ L S3 S4 x : ℝ} (hc : 0 ≤ c) (hD : 0 ≤ D) (ha : 0 ≤ a)
     (hκ : 0 ≤ κ) (hN : 0 < N) (hδ : 0 < δ) (hσ : 0 < σ) (hσ2 : N * δ ≤ σ ^ 2) (hL : 0 ≤ L)
-    (hS4 : 0 ≤ S4) (hS4L : S4 ≤ N * L) (hS3L : S3 ≤ N * (1 + L))
+    (hS4L : S4 ≤ N * L) (hS3L : S3 ≤ N * (1 + L))
     (hx1 : D ^ ((3 : ℝ) / 2) * a ^ 2 ≤ x) (hx2 : D ^ 2 * a ^ 3 ≤ x) :
     c * D ^ ((3 : ℝ) / 2) * √((2 * (κ * a)) ^ 4 * S4) / σ ^ 2 +
         D ^ 2 * ((2 * (κ * a)) ^ 3 * S3) / σ ^ 3 ≤
@@ -278,7 +278,7 @@ theorem earl_w1_le_rate (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A 
   have hN0 : 0 ≤ N := Nat.cast_nonneg _
   have hV : 0 < V := by
     by_contra hle
-    push_neg at hle
+    replace hle := not_lt.mp hle
     have : N * V ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hN0 hle
     linarith
   have hN : 0 < N := by
@@ -319,7 +319,7 @@ theorem earl_w1_le_rate (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A 
     (κ := 1 / (q * (p * (1 - p)))) (S3 := ∑ a, ∫ ω, |Y a ω| ^ 3 ∂P)
     (x := (degBound D : ℝ) ^ 2 * (dA D : ℝ) ^ 3) (by positivity) (by positivity)
     (by positivity) (by positivity) hN hδ (mul_pos hN (Real.sqrt_pos.mpr hV)) hσ2 hL0
-    (Finset.sum_nonneg fun a _ => integral_nonneg fun ω => by positivity) hS4 hS3
+    hS4 hS3
     (rpow_mul_le_degBound D) le_rfl
   refine hrate.trans ?_
   rw [cltConst]
