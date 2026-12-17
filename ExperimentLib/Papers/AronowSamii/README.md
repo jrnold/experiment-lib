@@ -33,6 +33,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Proposition 5.6 | As stated | remark | `AronowSamii.Paper.prop_5_6`, `AronowSamii.Paper.prop_5_6_exact`, `AronowSamii.Paper.prop_5_6_conservative`, `AronowSamii.Paper.prop_5_6_chebyshev` |
 | Proposition 6.1 | As stated |  | `AronowSamii.Paper.prop_6_1`, `AronowSamii.Paper.prop_6_1_mean` |
 | Condition 5 | False (counterexample) | moderate | `AronowSamii.Paper.condition_5_vacuous` |
+| Proposition 6.2 | Corrected | major | `AronowSamii.Paper.prop_6_2_repaired`, `AronowSamii.Paper.prop_6_2_var_bound`, `AronowSamii.Paper.prop_6_2_step_counterexample` |
 | §7.1 difference estimator | Corrected | minor | `AronowSamii.Paper.sec_7_1_diff_eq_resid`, `AronowSamii.Paper.sec_7_1_diff_E`, `AronowSamii.Paper.sec_7_1_diff_var`, `AronowSamii.Paper.sec_7_1_resid_varEst`, `AronowSamii.Paper.sec_7_1_resid_effectVarEst`, `AronowSamii.Paper.sec_7_1_diff_shift` |
 | §7.1 regression estimator | Conditional | remark | `AronowSamii.Paper.sec_7_1_reg_gap`, `AronowSamii.Paper.sec_7_1_reg_asymp_equiv`, `AronowSamii.Paper.sec_7_1_reg_consistent` |
 | §7.2 Hájek: finite sample | As stated |  | `AronowSamii.Paper.sec_7_2_E_weight`, `AronowSamii.Paper.sec_7_2_bias`, `AronowSamii.Paper.sec_7_2_bias_le`, `AronowSamii.Paper.sec_7_2_effect_bias`, `AronowSamii.Paper.sec_7_2_wls`, `AronowSamii.Paper.sec_7_2_hajek_shift`, `AronowSamii.Paper.sec_7_2_ht_shift` |
@@ -45,6 +46,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `AronowSamii.Paper.witness_prop_3_1_applied` (Proposition 3.1): The hypotheses of `ae_tendsto_simSame_and_simCross` are satisfiable.
+- `AronowSamii.Paper.witness_prop_6_2` (Proposition 6.2): The repaired Proposition 6.2 along the coin experiments.
 - `AronowSamii.Paper.witness_prop_6_1` (Proposition 6.1): Proposition 6.1 along the coin experiments.
 - `AronowSamii.Paper.witness_prop_5_4` (Proposition 5.4): The sharpened Proposition 5.4 for `n` coin units.
 - `AronowSamii.Paper.witness_hajek_consistent` (§7.2 Hájek: consistency): Hájek consistency along the coin experiments.
@@ -54,14 +56,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Not formalized
 
-- **Proposition 6.2** (moderate): Causalean's `conservative_wald_liminf_of_feasible_studentized_cdf` covers Wald intervals given the concentration of `V̂`, which nothing upstream proves. The printed Condition 5 is vacuous (coverage 0.457 at `N = 400` under that reading, Python). Even with Condition 5 repaired the claim fails without `1/πᵢⱼ` bounded on positive pairs: `πᵢⱼ ~ N⁻²` gives coverage about 0.91 (Python, finding 9).
 - **§7 remaining asymptotics**: The linearized estimator of the contrast's variance (`Ĉov_A` pairs residuals from two exposures with different estimated shifts), the regression estimator with several covariates or a nonlinear `g`, and convergence of the WLS `ξ̂` beyond the intercept model.
 - **§9–10 simulation and field experiment**: The simulation and the field experiment.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.AronowSamii.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.Variance.Conservative`, `Causalean.Experimentation.ExposureMappingInterference.Asymptotics.Consistency`, `Causalean.Experimentation.ExposureMappingInterference.Variance.Conservative`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.Product`, `ExperimentLib.Core.Exposure.ExposureHajek`, `ExperimentLib.Core.Exposure.ExposureMapping`, `ExperimentLib.Core.Probability.Witness`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.DependencyCLT`, `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Experimentation.DesignBased.Variance.Conservative`, `Causalean.Experimentation.DesignBased.WaldCoverage`, `Causalean.Experimentation.ExposureMappingInterference.Asymptotics.Consistency`, `Causalean.Experimentation.ExposureMappingInterference.Variance.Conservative`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.Product`, `ExperimentLib.Core.Exposure.ExposureHajek`, `ExperimentLib.Core.Exposure.ExposureMapping`, `ExperimentLib.Core.Probability.Witness`, `ExperimentLib.Statistics.DesignBased.BlockIndependence`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_aronow_samii.py`.
 <!-- END GENERATED -->
 
@@ -86,9 +87,11 @@ formalization proves. The full argument is in
   Read as the usual dependency graph (blocks with no `h`-edge between them are independent),
   Condition 5 implies Condition 4, as the paper says.
 - **Proposition 6.2's proof** also needs `πᵢⱼ(d_k, d_l)` bounded away from 0 on the pairs where it
-  is positive, because `aᵢⱼ` contains `(πᵢⱼ − πᵢπⱼ)/πᵢⱼ`; Condition 3 bounds only `1/πᵢ`. Causalean
-  states the proposition under explicit alternative conditions, which sidesteps both points, and
-  the paper's version is not formalized.
+  is positive, because `aᵢⱼ` contains `(πᵢⱼ − πᵢπⱼ)/πᵢⱼ`; Condition 3 bounds only `1/πᵢ`. Without
+  it the proposition fails: with `πᵢⱼ = N⁻²` on dependent pairs, nominal 95% intervals cover about
+  91% of the time (verified in Python). The formalization proves the repair: with Condition 5 read
+  as a bounded-degree dependency graph and `1/πᵢⱼ` bounded on positive pairs, the Wald intervals
+  have asymptotic coverage at least `1 − α` (`htEffect_wald_coverage`).
 - **The §7 linearized variance estimators** are asymptotically conservative rather than
   consistent. Plugging estimated residuals into the Young-corrected estimator changes it by
   `o_p(1/N)` for a mean, so it behaves like the fixed-residual estimator, whose expectation
