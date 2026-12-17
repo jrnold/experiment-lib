@@ -21,10 +21,8 @@ Each alias carries a `paper_result` tag (label, verdict, severity of the finding
 index (`lake exe results_index`, `docs/notes/results-index.md`).
 
 Not formalized:
-* The remark before Lemma 6 that eq. (9) is "the only way" to be weight-invariant.
 * Algorithm 1's merge loop as a procedure (covered through its surrogate `S`), and the §7
   simulations.
-* Lemma 9 (Ross 2011, Theorem 3.6), cited.
 -/
 module
 
@@ -38,6 +36,9 @@ public import ExperimentLib.Papers.JiangWang.JiangWangCycle
 public import ExperimentLib.Papers.JiangWang.JiangWangExtrapolation
 public import ExperimentLib.Papers.JiangWang.JiangWangMixture
 public import ExperimentLib.Papers.JiangWang.JiangWangClocks
+public import ExperimentLib.Papers.JiangWang.JiangWangPerron
+public import ExperimentLib.Papers.JiangWang.JiangWangStarMatching
+public import ExperimentLib.Papers.JiangWang.JiangWangWeightInvariant
 public import ExperimentLib.Papers.JiangWang.JiangWangRandomCLT
 public import ExperimentLib.Papers.JiangWang.JiangWangSigned
 public import ExperimentLib.Papers.JiangWang.JiangWangRegression
@@ -45,6 +46,7 @@ public import ExperimentLib.Papers.JiangWang.JiangWangWitness
 public import ExperimentLib.Papers.JiangWang.Witness
 public import ExperimentLib.Papers.JiangWang.WitnessRandomized
 public import ExperimentLib.Meta.ResultsIndex
+public import ExperimentLib.Probability.CentralLimitTheorem.DependencyGraphW1
 
 @[expose] public section
 
@@ -62,9 +64,11 @@ open ExperimentLib.ResultsIndex
   arxivVersion := 2
   license := "CC BY 4.0"
   formalPapers := .eligible
-  linear := []
+  linear := ["JRN-747"]
   note := "docs/notes/jiang-wang-proof-check.md"
   folders := ["ExperimentLib/Papers/JiangWang"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §3: the cluster design and the mixed design -/
 
@@ -107,9 +111,14 @@ alias cor_1_single_cluster := var_tauB_single_cluster
 @[paper_result "Corollary 1" (verdict := corrected) (severity := moderate)]
 alias cor_1_corrected := var_tauB_le
 
-/-- Eq. (6): `Var τ̂_m ≤ 2ρ² Var τ̂_c + 2(1−ρ)² Var τ̂_b`. -/
+/-- Eq. (6), second inequality: `Var τ̂_m ≤ 2ρ² Var τ̂_c + 2(1−ρ)² Var τ̂_b`. -/
 @[paper_result "Equation (6)" (verdict := asStated)]
 alias eq_6 := var_tauM_le_two
+
+/-- Eq. (6), first inequality (Cauchy-Schwarz), for any two statistics and weights `a = ρ`,
+`b = 1 − ρ`: `Var(aX + bY) ≤ (|a|√Var X + |b|√Var Y)²`. -/
+@[paper_result "Equation (6)" (verdict := asStated)]
+alias eq_6_cauchy_schwarz := ExperimentLib.Statistics.DesignBased.Var_linear_le_sq
 
 /-- Lemma 4: `δ ≤ max_k |C_k|/n`; A.2's third line has a wrong index. -/
 @[paper_result "Lemma 4" (verdict := asStated) (severity := nit)]
@@ -123,13 +132,18 @@ alias lemma_4_bernoulli := deltaB_le
 @[paper_result "Lemma 4" (verdict := asStated) (severity := nit)]
 alias lemma_4_eta := eta_le
 
-/-- Theorem 6 (A.8): a matching carries `≥ W/(2d)`, true if `d` bounds the number of units
-interacting in either direction. -/
-@[paper_result "Theorem 6" (verdict := conditional) (severity := moderate)]
+/-- Theorem 6 is false with the paper's `d = maxᵢ |𝒩ᵢ|` (out-degree): on the directed star
+`d = 1` but no clustering into pairs keeps `W/(2d)`. -/
+@[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
+alias thm_6_counterexample := totW_starW_gt_two_mul_inW
+
+/-- Theorem 6 (A.8), corrected: a matching carries `≥ W/(2Δ)` when `Δ` bounds the number of
+units interacting in either direction. -/
+@[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
 alias thm_6 := exists_matching
 
-/-- Theorem 6: the pair clustering built from the matching. -/
-@[paper_result "Theorem 6" (verdict := conditional) (severity := moderate)]
+/-- Theorem 6, corrected: the pair clustering built from the matching. -/
+@[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
 alias thm_6_pair_clustering := exists_pair_clustering
 
 /-- Theorem 1 is false with the paper's out-degree `d`: on a directed star every clustering has
@@ -196,6 +210,12 @@ alias witness_remark_thm_2 := ExperimentLib.Witness.JiangWang.var_tauM_partClust
 
 /-! ### §5: randomized clusterings and Algorithm 2 -/
 
+/-- Remark before Lemma 6: if one `ρ` makes `τ̂_m` unbiased for every admissible weight matrix
+on the edge set, then `ρ ≥ 1` and every edge's endpoints share a cluster with probability
+`1/ρ`. -/
+@[paper_result "Remark before Lemma 6" (verdict := asStated)]
+alias remark_lemma_6 := rho_pr_same_of_weightInvariant
+
 /-- Eq. (9): the bias under a randomized clustering is `φ̄(ρ ∑ vᵢⱼ P(c(i) = c(j)) − W)/n`. -/
 @[paper_result "Equation (9)" (verdict := asStated)]
 alias eq_9 := bias_randomized
@@ -205,13 +225,30 @@ unbiased. -/
 @[paper_result "Lemma 6" (verdict := asStated)]
 alias lemma_6 := E_tauM_eq_gate_of_pr_same
 
-/-- Theorem 3 with integer clock rates: Algorithm 2 with `ρ = λ*` is unbiased, given a positive
-eigenvector (a connected network). -/
-@[paper_result "Theorem 3" (verdict := conditional) (severity := minor)]
+/-- Theorem 3 for a connected network (the paper's standing assumption): Algorithm 2 with the
+Perron vector as clock rates and `ρ = λ*` is unbiased. A.5's "without loss of generality" is not:
+components with different Perron roots admit no single `ρ`. -/
+@[paper_result "Theorem 3" (verdict := asStated) (severity := minor)]
+alias thm_3_connected := E_tauM_partClusterR_eq_gate_of_connected
+
+/-- Theorem 3: a connected network gives an irreducible incidence matrix `M`. -/
+@[paper_result "Theorem 3" (verdict := asStated) (severity := minor)]
+alias thm_3_irreducible := isIrreducible_incM
+
+/-- Theorem 3: the incidence matrix of a connected network has a positive Perron vector. -/
+@[paper_result "Theorem 3" (verdict := asStated) (severity := minor)]
+alias thm_3_perron := exists_perron_incM
+
+/-- Theorem 3: the eigenvalue of a positive eigenvector is the largest, `λ*`. -/
+@[paper_result "Theorem 3" (verdict := asStated) (severity := minor)]
+alias thm_3_lambda_max := norm_le_of_incM_eigen
+
+/-- Theorem 3 with integer clock rates (the token-ranking model). -/
+@[paper_result "Theorem 3" (verdict := asStated) (severity := minor)]
 alias thm_3 := E_tauM_partCluster_eq_gate
 
-/-- Theorem 3 with real exponential clocks and any positive eigenvector. -/
-@[paper_result "Theorem 3" (verdict := conditional) (severity := minor)]
+/-- Theorem 3 with real exponential clocks and any positive eigenvector, connected or not. -/
+@[paper_result "Theorem 3" (verdict := asStated) (severity := minor)]
 alias thm_3_real := E_tauM_partClusterR_eq_gate
 
 /-- Theorem 3 on the triangle witness. -/
@@ -222,8 +259,9 @@ alias witness_thm_3 := ExperimentLib.JiangWang.Witness.E_tauM_partCluster_triang
 @[paper_witness "Theorem 3"]
 alias witness_thm_3_real := ExperimentLib.JiangWang.ClockWitness.E_tauM_partClusterR_path4
 
-/-- Theorem 4 is false with the paper's `d`: on the directed star `ρ = n − 1` and
-`Var τ̂_m ≥ (n−1)²/(nqp(1−p))` under every clustering. -/
+/-- Theorem 4 is false with the paper's `d`: on the directed star with `ρ = n − 1` (which is
+Algorithm 2's `λ*` there, computed by hand, not in Lean), `Var τ̂_m ≥ (n−1)²/(nqp(1−p))` under
+every clustering. -/
 @[paper_result "Theorem 4" (verdict := corrected) (severity := major)]
 alias thm_4_counterexample := not_var_tauM_le_outdeg_cube
 
@@ -242,28 +280,30 @@ alias witness_thm_4 := ExperimentLib.JiangWang.Witness.var_tauM_partCluster_tria
 /-! ### §6: the CLT and plug-in variance bounds -/
 
 /-- Eq. (10) holds only at `q = 1/2`: the coefficient there is `2(2ρw̃ − ρ − w̃ + 1)`. -/
-@[paper_result "Equation (10)" (verdict := conditional) (severity := minor)]
+@[paper_result "Equation (10)" (verdict := corrected) (severity := minor)]
 alias eq_10_half := coefM_half
 
-/-- Eq. (10) for general `q`: the coefficient is `ρw̃/q + (1−ρ)(1−w̃)/(1−q)`. -/
-@[paper_result "Equation (10)" (verdict := conditional) (severity := minor)]
+/-- Eq. (10), corrected for general `q`: the coefficient is `ρw̃/q + (1−ρ)(1−w̃)/(1−q)`. -/
+@[paper_result "Equation (10)" (verdict := corrected) (severity := minor)]
 alias eq_10_general := tauM_eq_sum
 
-/-- Theorem 5, fixed clustering, corrected with `Δ`: the CLT under `(Δₙ+1)⁸/n → 0`. -/
-@[paper_result "Theorem 5" (verdict := conditional) (severity := moderate)]
+/-- Theorem 5, condition (1) for a fixed clustering, with `Δ`: the CLT under
+`(Δₙ+1)⁸/n → 0`. Condition (2) is proved only conditionally on the clustering (below). -/
+@[paper_result "Theorem 5" (verdict := partialProof) (severity := moderate)]
 alias thm_5_corrected := tendsto_cdf_tauM_std
 
 /-- Theorem 5, random clustering: a Kolmogorov bound for the statistic standardized by the
-conditional mean and sd. -/
-@[paper_result "Theorem 5" (verdict := conditional) (severity := moderate)]
+conditional mean and sd given the clustering, not the paper's unconditional ones. -/
+@[paper_result "Theorem 5" (verdict := partialProof) (severity := moderate)]
 alias thm_5_random_kolmogorov := kolmogorov_tauM_randomized
 
-/-- Theorem 5, random clustering: the conditional CLT. -/
-@[paper_result "Theorem 5" (verdict := conditional) (severity := moderate)]
+/-- Theorem 5, random clustering: the CLT conditional on the clustering, centred at
+`E[τ̂_m | clustering]`; the paper's unconditional statement is not proved. -/
+@[paper_result "Theorem 5" (verdict := partialProof) (severity := moderate)]
 alias thm_5_random_clt := clt_randomClustering
 
-/-- Theorem 5, Algorithm 2 with integer rates: the conditional CLT. -/
-@[paper_result "Theorem 5" (verdict := conditional) (severity := moderate)]
+/-- Theorem 5, Algorithm 2 with integer rates: the CLT conditional on the clustering only. -/
+@[paper_result "Theorem 5" (verdict := partialProof) (severity := moderate)]
 alias thm_5_alg2 := tendsto_cdf_tauM_partCluster
 
 /-- Theorem 5 on a no-interference witness (consistency check only). -/
@@ -278,13 +318,14 @@ alias witness_thm_5_random := ExperimentLib.Witness.JiangWang.kolmogorov_tauM_ra
 @[paper_witness "Theorem 5"]
 alias witness_thm_5_alg2 := ExperimentLib.Witness.JiangWang.tendsto_cdf_tauM_partCluster_path
 
-/-- Lemma 7 as printed is not established (it uses Corollary 1); corrected:
-`Var τ̂_m ≤ (|ρ|√V̂_c + |1−ρ|√V̂_b)²`. -/
+/-- Lemma 7 as printed is not established (it uses the false Corollary 1, takes a doubled
+square root and drops `γ²` on `δ`); a failure for a general clustering is shown by hand only.
+Corrected: `Var τ̂_m ≤ (|ρ|√V̂_c + |1−ρ|√V̂_b)²`. -/
 @[paper_result "Lemma 7" (verdict := corrected) (severity := moderate)]
 alias lemma_7_corrected := var_tauM_le_arm_bounds
 
-/-- Lemma 8 as printed is not established; corrected for Algorithm 2 with an added
-`γ² λ s³ Δ²/n` term. -/
+/-- Lemma 8 as printed is not established (Lemma 7's defects, and `(Y_M − Y_L)` where the
+proof gives `γ`); corrected for Algorithm 2 with an added `γ² λ s³ Δ²/n` term. -/
 @[paper_result "Lemma 8" (verdict := corrected) (severity := moderate)]
 alias lemma_8_corrected := var_tauM_partCluster_le_arms
 
@@ -311,20 +352,23 @@ alias witness_lemma_5 := E_tauRg_eq_fixed3
 @[paper_witness "Lemma 5"]
 alias witness_lemma_5_random := E_tauRg_eq_random3
 
-/-! ### Not formalized -/
+/-! ### §6: Lemma 9 (cited) -/
 
-/-- The remark before Lemma 6 that eq. (9) is the "only way" to be weight-invariant is not
-formalized. -/
-paper_not_formalized "Remark before Lemma 6"
+/-- Lemma 9 (Ross 2011, Theorem 3.5 of arXiv v1), for a dependency graph (independence across
+non-adjacent sets) and `Var(∑ Xᵢ) = 1`, with `√8` in place of the paper's `√28`. With `D`
+counting pairwise dependence, as printed, the lemma is false (a parity family, by hand and in
+the Python test); in A.7 the stronger hypothesis holds. -/
+@[paper_result "Lemma 9" (verdict := conditional) (severity := minor)]
+alias lemma_9 :=
+  ExperimentLib.Probability.DependencyGraph.w1_stdNormal_of_dependencyGraph_fourthMoment
+
+/-! ### Not formalized -/
 
 /-- Algorithm 1's merge loop is not formalized as a procedure; Theorem 1 covers any clustering
 whose surrogate `S` is at most the matching's. Whether actual outputs need the signed-weight
 factor is open in Lean. -/
 paper_not_formalized "Algorithm 1"
 
-/-- Lemma 9 is Ross (2011, Theorem 3.6), cited; the paper's "pairwise dependent" phrasing is
-weaker than Ross's hypothesis, which does hold here. -/
-paper_not_formalized "Lemma 9" (severity := nit)
 
 /-- The simulations of §7 are not formalized. -/
 paper_not_formalized "Section 7"
