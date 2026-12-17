@@ -202,6 +202,24 @@ theorem FiniteDesign_E_eq_of_ne_zero {Ω : Type*} [Fintype Ω] (Q : FiniteDesign
   · simp [hs]
   · rw [h s hs]
 
+/-- **The bias of a cross-fitted estimator.** Under [Assumption 1](hyp:hNIA) and
+[positivity](hyp:hpos), for [a fixed split](hyp:s),
+[`E(τ̂*^adj | s) = τ* − n⁻¹ ∑ᵢ E{ω_{*,i} f̂_{*,[s i]}(Xᵢ)}`](goal). -/
+theorem E_adjEst {K : ℕ} {X : Type*} (fhat : (U → Fin K) → Fin K → (U → Bool) → X → ℝ)
+    (y : U → (U → Bool) → ℝ) (x : U → X) (est : Estimand) (hNIA : NIA g y)
+    (hpos : Positivity g D est) (s : U → Fin K) :
+    D.E (adjEst g D y x fhat est s) = tau g D y est
+      - (Fintype.card U : ℝ)⁻¹ * ∑ i, D.E (fun z => omega g D est i z * fhat s (s i) z (x i)) := by
+  have hsum : ∀ z, adjEst g D y x fhat est s z = (Fintype.card U : ℝ)⁻¹ *
+      ∑ i, (omega g D est i z * y i z - omega g D est i z * fhat s (s i) z (x i)) := by
+    intro z
+    unfold adjEst
+    rw [sum_fold s (fun k i => omega g D est i z * (y i z - fhat s k z (x i)))]
+    simp only [mul_sub]
+  rw [FiniteDesign.E_congr _ hsum, FiniteDesign.E_const_mul, FiniteDesign.E_sum]
+  simp only [FiniteDesign.E_sub]
+  rw [sum_sub_distrib, mul_sub, ht_unbiased g D y hNIA est hpos]
+
 /-- **Theorem 1.** Under [Assumption 1](hyp:hNIA) and [Assumption 2](hyp:hA2), for every
 [split law](hyp:Q) independent of `Z` and every [fitting rule that uses only the training
 data](hyp:hfit), [the cross-fitted estimator is unbiased: `E(τ̂*^adj) = τ*`](goal), for each
@@ -212,15 +230,7 @@ theorem adjEst_unbiased {K : ℕ} {X : Type*} (Q : FiniteDesign (U → Fin K))
     (hA2 : Assumption2 g D Q T est) (hfit : UsesTrainingData g y T fhat) :
     jointE Q D (adjEst g D y x fhat est) = tau g D y est := by
   refine FiniteDesign_E_eq_of_ne_zero Q fun s hs => ?_
-  have hsum : ∀ z, adjEst g D y x fhat est s z = (Fintype.card U : ℝ)⁻¹ *
-      ∑ i, (omega g D est i z * y i z - omega g D est i z * fhat s (s i) z (x i)) := by
-    intro z
-    unfold adjEst
-    rw [sum_fold s (fun k i => omega g D est i z * (y i z - fhat s k z (x i)))]
-    simp only [mul_sub]
-  rw [FiniteDesign.E_congr _ hsum, FiniteDesign.E_const_mul, FiniteDesign.E_sum]
-  simp only [FiniteDesign.E_sub]
-  rw [sum_sub_distrib, mul_sub, ht_unbiased g D y hNIA est hA2.2]
+  rw [E_adjEst g D fhat y x est hNIA hA2.2 s]
   have hzero : ∀ i, D.E (fun z => omega g D est i z * fhat s (s i) z (x i)) = 0 := by
     intro i
     have hF : DependsOnBlock (foldSet g est s (s i)) (omega g D est i) := by
