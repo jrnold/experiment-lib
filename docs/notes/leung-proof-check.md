@@ -9,39 +9,414 @@
 - Project Euclid's PDF isn't reachable by automated fetch; the arXiv v4 text matches
   the published theorem numbering.
 
+Read from: LaTeX source (main text and Appendices A and B, `manuscript.tex`). The supplement (proofs of Theorems 2 and 4) exists only as a PDF and was read from text extraction; page 1 (the Theorem 2 construction) was checked against the page image.
+
 **Method.**
 
 - **Read by hand:** every proof.
 - **Numerical checks:** in the scratchpad and in `tests/test_exact_leung.py` (exact
   enumeration).
-- **Lean (M13):** `ExperimentLib/Papers/Leung2022/*.lean` and
-  `ExperimentLib/Deps/*`. The
-  dependency theorems were missing from Mathlib and Causalean, so they are
-  formalized here:
-  - a growing-degree Stein CLT;
-  - the Harris inequality for Bernoulli(p) coins;
-  - separated-point counting in ℝ² (Jenish–Prucha Lemma A.1);
-  - Ibragimov's covariance inequality for α-mixing (Theorem SA).
+- **Lean (M13):** `ExperimentLib/Papers/Leung2022/*.lean`, with supporting results in
+  `ExperimentLib/Core/Probability/` (`GrowingDegreeCLT.lean`, `Harris.lean`, `Packing.lean`).
+  The growing-degree CLT is a corollary of Rinott's Kolmogorov bound, the Harris inequality
+  duplicates one in PaperLib, and Ibragimov's inequality comes from PaperLib; "Upstream
+  search" below gives the evidence for each.
 
 ## Summary
 
   | Result                                               | Verdict                                                                                            | Lean                                                                                                                                      |
   | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-  | Proposition 1 (Cliff–Ord ⇒ Assumption 3)             | Correct                                                                                            | `interference_cliffOrd`, `summable_rate`                                                                                                  |
+  | Proposition 1 (Cliff–Ord ⇒ Assumption 3)             | Correct (the `s < 1` branch uses Assumption 1, which the proposition does not list)                | `cliffOrd_assumption3` (packaged: `ψ = c·min{s^{−γ},1}` satisfies Assumption 3); key bound `interference_cliffOrd`, `summable_rate` |
   | Remark 3 (at most 4 clusters, overlap)               | Correct                                                                                            | `card_cells_near_le_four`, `E_T1`, `E_T0`                                                                                                 |
   | Theorem 1, bias `≲ ψ(rₙ/2)`                          | Correct (constant 2)                                                                               | `abs_bias_expHat_le`; grid: `expHat_bias_var_le`                                                                                              |
   | Theorem 1, variance `≲ 1/mₙ`                         | Correct                                                                                            | `var_expHat_le`, `expHat_bias_var_le`, `rate_of_bound`                                                                                        |
   | Lemma B.1 (`[B] ≲ (n mₙ)^{-1/2}`)                    | Correct, with a minor slip in step 1 (finding 3)                                                   | `abs_termB_le_sqrt` (rate, explicit constant), `abs_termB_le_grid`; step 1 corrected: `abs_Cov_expZ_le_disjoint`; witness: `abs_termB_le_sqrt_witness` |
-  | Section 3.2 (design examples)                        | Correct                                                                                            | `worstCase_mse_*`, `untrimmed_mse_*`                                                                                                      |
+  | Section 3.2 (design examples)                        | Correct (Lean: the minimization of the MSE proxy only)                                             | `worstCase_mse_*`; side results for the Viviano comparison, not in the paper: `untrimmed_mse_*`                                           |
   | Theorem 2 (lower bound)                              | **The proof's construction violates Assumption 3**; the theorem holds with a repaired construction | `gate_interference_lower`; repaired: `ringOut_bias_var_ge`, `ringOut_bias_var_ge_powerLaw`                                                          |
-  | Theorem 3 (CLT)                                      | Correct                                                                                            | `expHat_clt`, `var_sum_remZ_grid_le`, `var_sum_remZ_bound_le`; satisfiable: `expHat_clt_witness` (statement repaired 2026-10-01, see finding 6) |
+  | Theorem 3 (CLT)                                      | Correct                                                                                            | grid, under the paper's assumptions: `expHat_clt_grid`; abstract form `expHat_clt`; Step 1: `tendsto_var_remZ_grid`; satisfiable: `expHat_clt_witness` |
   | Ross (2011) Thm 3.6 as quoted                        | Typo: `W = ∑Xᵢ/σ²` should be `/σ`                                                                  | growing-degree version: `Core/Probability/GrowingDegreeCLT.lean`                                                                                      |
   | Section 7, eq. (A.1) kernel bounds                   | **Upper bandwidth `2rₙ + κₙ` is wrong**; it should be `3rₙ`                                        | `dep_dist_counterexample`, `dist_lt_of_dep`                                                                                               |
-  | Theorem 4 (variance estimator)                       | Correct                                                                                            | `sigmaHat_consistent`, `sigmaHat_bound`, `var_G_le`; satisfiable: `sigmaHat_consistent_witness` (statement repaired 2026-10-01, see finding 6)      |
+  | Theorem 4 (variance estimator)                       | Correct                                                                                            | grid, under the paper's assumptions: `sigmaHat_consistent_grid`; abstract form `sigmaHat_consistent`, `sigmaHat_bound`, `var_G_le`; satisfiable: `sigmaHat_consistent_witness` |
   | Theorem SA (Section 7, `Rₙ = o_p(1)` under α-mixing) | Correct conclusion, under weaker conditions; a harmless centering slip and two typos               | `tendsto_prob_biasR_of_mixing`, `tendsto_prob_biasR_of_separated`, `integral_hac_eq_of_cover`, `var_hac_le`; Ibragimov: PaperLib, via `abs_cov_comp_le_of_mixing`                 |
   | Theorem SA(a) (`E σ̃̂² → σ̃²`)                          | **Omitted hypothesis; false as printed**: needs `κₙ → ∞` (`mₙ = o(n)`), not just `mₙ → ∞` (finding 7)                    | counterexample: `hac_unbiased_fails_of_fixed_kappa`; repaired, under α-mixing: `tendsto_integral_hac_of_mixing`; witness: `tendsto_integral_hac_of_mixing_witness` |
   | Eq. (nointer) (`Rₙ = (1/n)∑(τᵢ − τ̄)²` without interference) | Correct                                                                                     | `leung_nointer`                                                                                                                           |
   | Remark "Necessity of rate condition" (`8s` lattice points) | Correct                                                                                       | `card_sphere`, `card_box`, `card_sphere_inter_le`                                                                                         |
+
+## Paper outline
+
+Written from the paper alone (2026-12-16 re-derivation review). Labels follow `Paper.lean`; `SA` stands for Appendix A of the arXiv v4 numbering (Theorem A.1, Assumptions A.1 and A.2).
+
+```yaml
+estimand: "theta_n = (1/n) sum_{i in N_n} (Y_i(1_n) - Y_i(0_n)), the global average treatment effect (all units treated against none)"
+settings:
+  finite-population:
+    random: "the treatment vector D only, through a cluster-randomized design (clusters assigned independently, Bernoulli(p), all units of a cluster get the cluster's treatment)"
+    fixed: "the unit locations N_n in R^2 (sup metric rho), the clusters (squares of side 2 r_n), and the potential outcomes Y_i(.), which are non-random functions of d in {0,1}^n"
+    law: "Assumption 4: D is realized by the cluster-randomized design with m_n clusters, m_n in {4^s}, m_n at most n, r_n = R_n / sqrt(m_n) greater than 1, no unit on a cluster boundary, p in (0,1) fixed"
+    results: ["Proposition 1", "Remark 3", "Theorem 1", "Section 3.2", "Section 3.2, design discussion", "Lemma B.1", "Theorem 2", "Theorem 3", "Theorem 4", "Eq. (nointer)", "Remark: Confidence interval"]
+  superpopulation:
+    random: "the potential outcomes {Y_i(d)} (a weakly dependent spatial process, independent of D) and D"
+    fixed: "locations, clusters and the design as in finite-population"
+    law: "Appendix A: Z~_i = E[Z_i | potential outcomes] is alpha-mixing (Assumption SA.1) with a common mean (Assumption SA.2(a)); E in the HAC statistic is over the potential outcomes"
+    results: ["Eq. (A.1)", "Theorem SA", "Theorem SA(a)", "Theorem SA(b)", "Theorem SA(b) under mixing", "Theorem SA under near-epoch dependence"]
+  lattice-process:
+    random: "a spatial process {Z_i} on the integer lattice Z^2 with cov(Z_i, Z_j) = f(rho(i, j))"
+    fixed: "the lattice positions of the units"
+    law: "second-order stationary in the sense that the covariance depends on the sup distance only"
+    results: ["Remark: Necessity of rate condition", "Remark: variance identity in Necessity of rate condition"]
+results:
+  - label: "Assumption 1"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      \sup_{n\in\mathbb{N}} \max_{i\in\N_n} \max_{\bm{d}\in\{0,1\}^n} \abs{Y_i(\bm{d})} < \infty.
+    inherits: []
+    depends_on: []
+    readings: []
+  - label: "Assumption 2"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      There exists $\rho_0>0$ such that, for any $n\in\mathbb{N}$ and $i,j\in\N_n$, $\rho(i,j) \geq \rho_0$.
+    inherits: []
+    depends_on: []
+    readings:
+      - choice: "the pair i = j"
+        reading: "the separation is required for i different from j"
+        evidence: "rho(i,i) = 0, so the printed statement would be false for every set; the text says units are 'minimally separated by some distance rho_0'"
+  - label: "Assumption 3"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      There exists a non-increasing function $\psi\colon \R_+ \rightarrow \R_+$ such that $\psi(0) \in (0,\infty)$, $\sum_{s=1}^\infty s\, \psi(s) < \infty$, and, for all $s\in\mathbb{R}_+$,
+      \begin{equation*}
+        \sup_{n\in\mathbb{N}} \max_{i\in\N_n} \max\big\{\abs{Y_i(\bm{d}) - Y_i(\bm{d}')}\colon \bm{d},\bm{d}'\in\{0,1\}^n, d_j=d_j' \,\,\forall j\in\N(i,s)\big\} \leq \psi(s).
+      \end{equation*}
+    inherits: ["Assumption 2"]
+    depends_on: []
+    readings:
+      - choice: "N(i, s) for s below the unit spacing"
+        reading: "N(i, s) = Q(i, s) intersected with N_n, a closed ball, so it contains i for every s at least 0"
+        evidence: "the definition N(i, K) = Q(i, K) intersect N_n with Q a closed ball (rho at most r)"
+  - label: "Assumption 4"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      For any $n$, $\bm{D}$ is realized according to a cluster-randomized design with $m_n$ clusters constructed as above.
+    inherits: []
+    depends_on: ["Definition: design and clusters"]
+    readings: []
+  - label: "Assumption 5"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      $\liminf_{n\rightarrow\infty} \sigma_n^2 > 0$, where $\sigma_n^2 = \var(\sqrt{m_n}\hat\theta)$.
+    inherits: []
+    depends_on: ["Definition: exposure indicator and estimator"]
+    readings: []
+  - label: "Definition: design and clusters"
+    kind: "definition"
+    source: "own"
+    statement: |
+      We assign units to mutually exclusive clusters by partitioning the population region $Q(\bm{0},R_n)$ into $m_n \leq n$ equally sized squares, assuming for simplicity that $m_n \in \{4^s\colon s\in\mathbb{N}\}$. ... Label the $m_n$ squares $Q_1, \dots, Q_{m_n}$, and call $C_k = Q_k \medcap \N_n$ cluster $k$. Then the number of units in each cluster is uniformly $O(n/m_n)$ under Assumption 2, and the radius of each cluster is $r_n \equiv R_n/\sqrt{m_n} = \sqrt{n/m_n} + o(1)$, which we assume is greater than 1. We also assume there are no units on the common boundaries of different squares, so the squares partition $\N_n$. A cluster-randomized design first independently assigns each cluster to treatment and control with some probability $p \in (0,1)$ that is fixed with respect to $n$. Then within a treated (control) cluster $C_k$, all $i\in C_k$ are assigned $D_i=1$ ($D_i=0$).
+    inherits: ["Assumption 2"]
+    depends_on: []
+    readings:
+      - choice: "the constant in r_n"
+        reading: "r_n = R_n / sqrt(m_n) with R_n n^{-1/2} tending to the constant c of the population region; a cluster is a square of side 2 r_n"
+        evidence: "the displayed definition r_n = R_n / sqrt(m_n); the population-region display gives R_n n^{-1/2} tending to c in (0, infinity), so 'sqrt(n/m_n) + o(1)' holds only for c = 1; the supplement's proof of Theorem 2 takes R_n = 0.5 sqrt(n)"
+  - label: "Definition: exposure indicator and estimator"
+    kind: "definition"
+    source: "own"
+    statement: |
+      $T_{ti} = \prod_{j\in \N(i,\kappa_n)} \bm{1}\{D_j=t\}$ for $t \in \{0,1\}$, $\kappa_n = r_n/2$. Let $p_{ti} = \E[T_{ti}]$. $\hat\theta = \frac{1}{n} \sum_{i\in\N_n} Z_i$ for $Z_i = \left( \frac{T_{1i}}{p_{1i}} - \frac{T_{0i}}{p_{0i}} \right) Y_i$, $Y_i = Y_i(\bm{D})$.
+    inherits: []
+    depends_on: ["Definition: design and clusters"]
+    readings: []
+  - label: "Definition: Lambda and the decomposition (AB)"
+    kind: "definition"
+    source: "own"
+    statement: |
+      \Lambda_i = \{j\in\N_n\colon \exists \,k \,\text{ s.t. }\, C_k \cap \N(i,\kappa_n) \neq \emptyset,\, C_k \cap \N(j,\kappa_n) \neq \emptyset\}.
+      \var\left( \frac{1}{n} \sum_{i\in\N_n} Z_i \right) = \frac{1}{n^2} \sum_{i\in\N_n} \sum_{j \in \Lambda_i} \cov(Z_i,Z_j) + \frac{1}{n^2} \sum_{i\in\N_n} \sum_{j \not\in \Lambda_i} \cov(Z_i,Z_j) \equiv [A] + [B].
+    inherits: []
+    depends_on: ["Definition: exposure indicator and estimator"]
+    readings: []
+  - label: "Definition: variance estimator"
+    kind: "definition"
+    source: "own"
+    statement: |
+      Define $A_{ij} = \bm{1}\{j \in \Lambda_i\}$, where $\Lambda_i$ is defined in (Lambdai), and note that $A_{ii}=1$ and $A_{ij}=A_{ji}$. Let $\bar{Z} = n^{-1}\sum_{i\in\N_n} Z_i$, which is equivalent to $\hat\theta$. Our proposed variance estimator is
+      \hat\sigma^2 = \frac{m_n}{n^2} \sum_{i\in\N_n} \sum_{j\in\N_n} (Z_i - \bar{Z}) (Z_j - \bar{Z}) A_{ij}.
+    inherits: []
+    depends_on: ["Definition: Lambda and the decomposition (AB)"]
+    readings: []
+  - label: "Proposition 1"
+    kind: "result"
+    source: "own"
+    statement: |
+      Suppose potential outcomes are given by (clifford) and spatial weights satisfy (coani) for some $\gamma > 2$. Then Assumption 3 holds with $\psi(s) = c\,\min\{s^{-\gamma},1\}$ for some $c \in (0,\infty)$ that does not depend on $s$.
+      Here (clifford) is $Y_i(\bm{D}) \equiv Y_i = \sum_{j\in\mathcal{N}_n} V_{ij}(\alpha + D_j\beta + \varepsilon_j)$ with $\bm{V} = (\bm{I} - \lambda \bm{W})^{-1}$, $\varepsilon_i$ uniformly bounded, and (coani) is $\sup_{n\in\mathbb{N}} \max_{i\in\N_n} \sum_{j\in\N_n} \abs{V_{ij}} \rho(i,j)^\gamma < \infty$.
+    inherits: ["Assumption 1", "Assumption 2"]
+    depends_on: ["Assumption 3"]
+    readings:
+      - choice: "which standing assumptions the proposition uses"
+        reading: "Assumption 1 (bounded outcomes) and Assumption 2 (separation) are inherited"
+        evidence: "the proof defines c_1 = 2 sup_n max_i max_d |Y_i(d)| for s below 1, and the text says epsilon is bounded 'to satisfy Assumption 1'; (coani) weights j = i by rho(i,i)^gamma = 0, so it does not bound V_ii and cannot give boundedness by itself"
+      - choice: "what 'Assumption 3 holds with psi' includes"
+        reading: "psi(s) = c min{s^-gamma, 1} is non-increasing on R_+, psi(0) = c is in (0, infinity), the sum of s psi(s) over s at least 1 is finite, and the interference inequality holds for every s at least 0"
+        evidence: "Assumption 3 lists exactly these four requirements, and the proof checks the inequality separately for s below 1 and s at least 1"
+  - label: "Remark 3"
+    kind: "result"
+    source: "own"
+    statement: |
+      Overlap. Under Bernoulli randomization, overlap needs to be imposed as a separate assumption for asymptotic inference. By overlap we mean the probability weights $p_{1i}$ and $p_{0i}$ are uniformly bounded away from zero and one, ... In our setup, however, overlap is directly satisfied because $p_{1i} = p^k$ and $p_{0i}=(1-p)^k$, where $k$ is the number of clusters that intersect $i$'s $\kappa_n$-neighborhood. Our choice of $\kappa_n$ implies $k\in [1,4]$ for all $i$, so overlap holds.
+    inherits: ["Assumption 4"]
+    depends_on: ["Definition: exposure indicator and estimator"]
+    readings:
+      - choice: "the remark's number"
+        reading: "Remark 3 is the third remark environment, 'Overlap' (the remark counter is global: Necessity of rate condition, Literature, Overlap)"
+        evidence: "the order of the remark environments in the LaTeX source; the proofs and the supplement cite 'Remark 3' for overlap"
+  - label: "Theorem 1"
+    kind: "result"
+    source: "own"
+    statement: |
+      Under Assumptions 1--4, $\abs{\E[\hat\theta] - \theta_n} \lesssim \psi(r_n/2)$ and $\var(\hat\theta) \lesssim m_n^{-1}$.
+    inherits: ["Assumption 1", "Assumption 2", "Assumption 3", "Assumption 4"]
+    depends_on: ["Lemma B.1", "Definition: Lambda and the decomposition (AB)"]
+    readings:
+      - choice: "what the symbol 'lesssim' hides"
+        reading: "a constant depending on p, rho_0, psi (through psi(0) and the sum of s psi(s)) and the sup of |Y|, not on n or m_n, along m_n at most n with r_n greater than 1"
+        evidence: "the definition 'a_n lesssim b_n means a_n / b_n = O(1)' and the proof's use of universal constants"
+  - label: "Section 3.2"
+    kind: "result"
+    source: "own"
+    statement: |
+      Theorem 1 implies the mean-squared error of $\hat\theta$ is at most of order $\psi(r_n/2)^2 + m_n^{-1}$, and Theorem 2 provides a similar asymptotic lower bound. ... Worst-case decay. In practice, we may have little prior knowledge about $\psi(s)$. Recall that Assumption 3 requires the rate of decay to be no slower than $s^{-2(1+\epsilon)}$ for $\epsilon>0$. ... For this rate, since $R_n$ is order $\sqrt{n}$, the bias is order $(n/m_n)^{-(1+\epsilon)}$. Without knowledge of $\epsilon$, we can settle for a nearly rate-optimal design by setting $\epsilon=0$ and choosing $m_n$ to minimize $(n/m_n)^{-2} + m_n^{-1}$, which yields $m_n = n^{2/3}$ and an $n^{-1/3}$-rate of convergence. Under this design, cluster sizes grow at the rate $r_n^2 = n^{1/3}$.
+    inherits: ["Theorem 1", "Theorem 2"]
+    depends_on: ["Theorem 1", "Theorem 2"]
+    readings:
+      - choice: "what is minimized"
+        reading: "the proxy (n/m)^-2 + m^-1 over m, as a function of the real variable m, with minimizer of order n^{2/3} and minimum of order n^{-2/3}, whose square root is the n^{-1/3} rate"
+        evidence: "the sentence 'choosing m_n to minimize (n/m_n)^{-2} + m_n^{-1}'; the claim that this gives an n^{-1/3} rate then rests on Theorem 1"
+  - label: "Section 3.2, design discussion"
+    kind: "result"
+    source: "own"
+    statement: |
+      Oracle design. Suppose $\psi(s)$ is known to decay with $s$ at some rate $\phi(s)$. Then by definition of $r_n$, a rate-optimal design chooses $m_n$ to minimize $\phi( 0.5R_nm_n^{-1/2} )^2 + m_n^{-1}$. Exposure mappings. If we assume (cspec) holds for some $K$-neighborhood exposure mapping, then $\psi(s) = 0$ for all $s>K$. If $K$ is known, then by choosing $m_n = R_n^2(2K)^{-2}$, we have $\kappa_n = K$ and zero bias. ... Exponential decay. ... we may choose $m_n = n^{1-\epsilon}$ for any small $\epsilon>0$ for a nearly rate-optimal design, which yields a rate of convergence of $n^{-0.5(1-\epsilon)}$.
+    inherits: ["Theorem 1"]
+    depends_on: ["Theorem 1"]
+    readings: []
+  - label: "Lemma B.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      Recall the definition of $[B]$ from (AB). Under the assumptions of Theorem 1, $[B] \lesssim (nm_n)^{-1/2}$.
+    inherits: ["Assumption 1", "Assumption 2", "Assumption 3", "Assumption 4"]
+    depends_on: ["Definition: Lambda and the decomposition (AB)"]
+    readings:
+      - choice: "the number of the lemma"
+        reading: "the first lemma of Appendix B (label Bbound, in the section 'Proofs')"
+        evidence: "the text of Theorem 1's proof cites it as Lemma B.1 'in Appendix B'; the LaTeX counter seclemma is numbered within the section"
+  - label: "Theorem 2"
+    kind: "result"
+    source: "own"
+    statement: |
+      Suppose $\psi(s) = \min\{s^{-\gamma},0.5\}$ for some $\gamma>2$. Under Assumption 4, there exists a sequence of units and potential outcomes $\{\{Y_i(\cdot)\}_{i\in\mathcal{N}_n}\colon n\in\mathbb{N}\}$ satisfying Assumptions 1--3 such that $\abs{\E[\hat\theta] - \theta_n} \gtrsim \psi(1.5r_n)$ and $\var(\hat\theta) \gtrsim m_n^{-1}$.
+    inherits: ["Assumption 4"]
+    depends_on: ["Assumption 1", "Assumption 2", "Assumption 3"]
+    readings:
+      - choice: "quantifiers"
+        reading: "for every design sequence (m_n) allowed by Assumption 4, there exist populations and outcomes for every n such that bias / psi(1.5 r_n) and m_n var are bounded below by positive constants (for all n, or all large n)"
+        evidence: "the supplement builds N_n and the outcomes for each n and bounds the bias and variance below with explicit n-free constants"
+      - choice: "the meaning of 'gtrsim' for the bias"
+        reading: "psi(1.5 r_n) divided by the absolute bias is O(1)"
+        evidence: "the definition of 'a_n gtrsim b_n' as b_n / a_n = O(1)"
+      - choice: "the constant in r_n"
+        reading: "r_n = 0.5 sqrt(n / m_n), from R_n = 0.5 sqrt(n)"
+        evidence: "the first line of the supplement's proof sets R_n = 0.5 sqrt(n) (page 1 of the supplement, checked on the page image)"
+  - label: "Theorem 3"
+    kind: "result"
+    source: "own"
+    statement: |
+      Suppose $m_n\rightarrow\infty$ and $m_n=o(n)$. Under Assumptions 1--5,
+      \sigma_n^{-1} \sqrt{m_n} (\hat\theta - \E[\hat\theta]) \dlimarrow \N(0,1).
+    inherits: ["Assumption 1", "Assumption 2", "Assumption 3", "Assumption 4", "Assumption 5"]
+    depends_on: ["Theorem 1", "Lemma B.1"]
+    readings:
+      - choice: "the non-degeneracy hypothesis"
+        reading: "liminf of sigma_n^2 = Var(sqrt(m_n) theta_hat) is positive (Assumption 5), not the same for the conditional-expectation part"
+        evidence: "Assumption 5 as printed; the proof moves to the conditional-expectation part through (mink), which is the source of the equivalence up to the step-1 remainder"
+      - choice: "cited Lemma B.2 (Ross 2011, Theorem 3.6), used in the proof"
+        reading: "for a dependency graph with maximal degree Psi, mean-zero summands with finite fourth moments and W = sum X_i / sigma, the Wasserstein distance is at most Psi^2 sigma^-3 sum E|X_i|^3 + sqrt(28) Psi^{3/2} (sqrt(pi) sigma^2)^-1 (sum E X_i^4)^{1/2}"
+        evidence: "the printed lemma has W = sum X_i / sigma^2; with that W the variance is not 1, while the bound is the unit-variance bound rescaled by sigma (checked by rescaling against the unit-variance form in ExperimentLib/Probability/CentralLimitTheorem/DependencyGraphW1.lean, not against Ross's text)"
+  - label: "Theorem 4"
+    kind: "result"
+    source: "own"
+    statement: |
+      Suppose $m_n\rightarrow\infty$ and $m_n=o(n)$. Under Assumptions 1--5, $(\hat\sigma^2-\mathcal{R}_n)/\sigma_n^2 \plimarrow 1$, where
+      \mathcal{R}_n = \frac{m_n}{n} \hat{\tilde{\sigma}}^2 \quad\text{and}\quad \hat{\tilde{\sigma}}^2 = \frac{1}{n} \sum_{i\in\N_n} \sum_{j\in\N_n} (\E[Z_i] - \E[\bar{Z}]) (\E[Z_j] - \E[\bar{Z}]) A_{ij}.
+    inherits: ["Assumption 1", "Assumption 2", "Assumption 3", "Assumption 4", "Assumption 5"]
+    depends_on: ["Theorem 1", "Theorem 3", "Definition: variance estimator"]
+    readings:
+      - choice: "E[Z-bar]"
+        reading: "E[Z-bar] = E[theta_hat], the mean of the average of the Z_i, so (E[Z_i] - E[Z-bar]) is the centered expected summand"
+        evidence: "Z-bar = n^-1 sum Z_i is declared equivalent to theta_hat"
+  - label: "Eq. (A.1)"
+    kind: "result"
+    source: "own"
+    statement: |
+      Observe that $m_n/n=o(1)$, and $\hat{\tilde{\sigma}}^2$ is essentially a HAC variance estimator with ``kernel'' $A_{ij}$. More precisely, $A_{ij}$ is sandwiched between two uniform kernels:
+      \bm{1}\{\rho(i,j) \leq \kappa_n\} \leq A_{ij} \leq \bm{1}\{\rho(i,j) \leq 2r_n+\kappa_n\}.
+      This is a consequence of the construction of clusters. The lower bound holds because $\Lambda_i$ must include $i$'s $\kappa_n$-neighborhood. The upper bound is achieved if $i$ is located at a corner shared by four clusters, and each such cluster intersects some $\kappa_n$-neighborhood that is maximally distant from the cluster.
+    inherits: ["Assumption 4"]
+    depends_on: ["Definition: Lambda and the decomposition (AB)", "Definition: variance estimator"]
+    readings:
+      - choice: "the equation number"
+        reading: "the first numbered equation of Appendix A, label Asw"
+        evidence: "numberwithin equation section in Appendix A, and no earlier numbered display in the appendix"
+  - label: "Definition: mixing coefficient"
+    kind: "definition"
+    source: "own"
+    statement: |
+      $\alpha(\mathcal{A},\mathcal{B}) = \sup\{ \abs{\prob(A \cap B) - \prob(A) \prob(B)}; A \in \mathcal{A}, B \in \mathcal{B} \}$. For $U,V \subseteq \N_n$, let $\alpha_n(U,V) = \alpha(\sigma_n(U), \sigma_n(V))$, where $\sigma_n(U)$ is $\sigma$-algebra generated by $\{\tilde{Z}_i\}_{i\in U}$. The $\alpha$-mixing coefficient of $\{\tilde{Z}_i\}_{i\in\N_n}$ is $\bar{\alpha}(u,v,r) = \sup_n \sup_{U,V} \{\alpha_n(U,V); \abs{U}\leq u, \abs{V}\leq v, \rho(U,V) \geq r\}$ for $u,v\in\mathbb{N}$, $r\in\R_+$, and $\rho(U,V) = \min\{\rho(i,j)\colon i \in U, j \in V\}$.
+    inherits: []
+    depends_on: []
+    readings: []
+  - label: "Assumption SA.1"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      The mixing coefficient satisfies $\bar{\alpha}(u,v,r) \leq (u+v)^\varsigma \hat{\alpha}(r)$ for $\varsigma \geq 0$ and $\sum_{r=1}^\infty r^{2(\varsigma+1)-1} \hat\alpha(r) < \infty$.
+    inherits: []
+    depends_on: ["Definition: mixing coefficient"]
+    readings:
+      - choice: "the number"
+        reading: "Assumption A.1 of the arXiv v4 numbering (the first secassump of Appendix A); the library writes it SA.1"
+        evidence: "secassump is numbered within the section, and Appendix A is the section 'Bias of the Variance Estimator'"
+  - label: "Assumption SA.2"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      (a) $\E[\tilde{Z}_i]=\E[\tilde{Z}_j]$ for all $i,j$. (b) $\var(n^{-1/2} \sum_{i=1}^n \tilde{Z}_i) \plimarrow \tilde\sigma^2 < \infty$.
+    inherits: []
+    depends_on: []
+    readings:
+      - choice: "mode of convergence in (b)"
+        reading: "the variance is a number, so the arrow is ordinary convergence of reals"
+        evidence: "the variance of a sum is deterministic; the text says 'the only substance of the assumption is the existence of a limit'"
+  - label: "Theorem SA"
+    kind: "result"
+    source: "own"
+    statement: |
+      Under Assumptions 1, 2, SA.1, and SA.2, if $m_n \rightarrow \infty$, then (a) $\E[\hat{\tilde{\sigma}}^2] \rightarrow \tilde\sigma^2$, and (b) $\var(\hat{\tilde{\sigma}}) = O(n^2 / m_n^3)$. ... In this case, Theorem SA yields
+      \mathcal{R}_n = \underbrace{\frac{m_n}{n}}_{o(1)} \underbrace{\hat{\tilde{\sigma}}^2}_{\plimarrow \tilde\sigma^2 \geq 0} \plimarrow 0.
+      ... we still have $\var(\mathcal{R}_n) = O(m_n^{-1})$, so again $\mathcal{R}_n = o_p(1)$.
+    inherits: ["Assumption 1", "Assumption 2", "Assumption SA.1", "Assumption SA.2"]
+    depends_on: ["Theorem SA(a)", "Theorem SA(b)", "Eq. (A.1)", "Theorem 4"]
+    readings:
+      - choice: "which number the paper gives it"
+        reading: "Theorem A.1 of the arXiv v4 numbering (the only sectheorem of Appendix A); the library labels the theorem 'Theorem SA' and its two parts 'Theorem SA(a)' and 'Theorem SA(b)'. The label 'Theorem SA' here carries the theorem together with the claim R_n = o_p(1) that the text derives from it"
+        evidence: "sectheorem is numbered within the section; the text after the theorem derives R_n = o_p(1) from (a) and (b) and m_n / n = o(1)"
+      - choice: "which statistic R_n is"
+        reading: "R_n as in Theorem 4, with E[Z_i] replaced by Z~_i and E[Z-bar] by the sample mean of the Z~_i; Section 7 writes R_n = (m_n / n) times the HAC statistic centered at E[Z-bar~] instead, which is a different object"
+        evidence: "Theorem 4 defines R_n through E[Z_i] - E[Z-bar] for the fixed potential outcomes; conditioning on the outcomes turns these into Z~_i and the mean of the Z~_i, not E[Z-bar~]"
+      - choice: "m_n = o(n)"
+        reading: "the consequence R_n = o_p(1) uses m_n / n = o(1)"
+        evidence: "the underbrace marks m_n / n as o(1), and Theorem 4 assumes m_n = o(n)"
+  - label: "Theorem SA(a)"
+    kind: "result"
+    source: "own"
+    statement: |
+      Under Assumptions 1, 2, SA.1, and SA.2, if $m_n \rightarrow \infty$, then (a) $\E[\hat{\tilde{\sigma}}^2] \rightarrow \tilde\sigma^2$.
+    inherits: ["Assumption 1", "Assumption 2", "Assumption SA.1", "Assumption SA.2"]
+    depends_on: ["Eq. (A.1)"]
+    readings:
+      - choice: "what sigma-tilde-hat-squared is"
+        reading: "(1/n) sum_i sum_j (Z~_i - E[Z-bar~]) (Z~_j - E[Z-bar~]) A_ij, centered at the population mean, which under SA.2(a) is the common mean nu"
+        evidence: "the displayed definition in Appendix A has the second factor Z~_i where Z~_j is meant (typo); the proof's use of U_in = Z~_i - E[Z~_i] fixes the intended reading"
+  - label: "Theorem SA(b)"
+    kind: "result"
+    source: "own"
+    statement: |
+      Under Assumptions 1, 2, SA.1, and SA.2, if $m_n \rightarrow \infty$, then ... (b) $\var(\hat{\tilde{\sigma}}) = O(n^2 / m_n^3)$.
+    inherits: ["Assumption 1", "Assumption 2", "Assumption SA.1", "Assumption SA.2"]
+    depends_on: ["Eq. (A.1)"]
+    readings:
+      - choice: "var of sigma-tilde-hat or of its square"
+        reading: "the variance of the squared statistic, var(sigma-tilde-hat^2)"
+        evidence: "Section 4 states 'var(sigma-tilde-hat^2) = O(n^2 / m_n^3)' and deduces var(R_n) = O(1/m_n) by multiplying by (m_n / n)^2; sigma-tilde-hat itself is the square-form statistic, so the printed var(sigma-tilde-hat) is a typo"
+  - label: "Theorem SA(b) under mixing"
+    kind: "result"
+    source: "own"
+    statement: |
+      In Appendix A, we show that, if potential outcomes are $\alpha$-mixing, then $\hat{\tilde{\sigma}}^2$ is asymptotically unbiased for $\tilde{\sigma}^2 = \var(n^{-1/2} \sum_{i=1}^n \E[Z_i \mid \{Y_i(\bm{d})\}_{\bm{d}\in\{0,1\}^n}])$, and furthermore, $\var(\hat{\tilde{\sigma}}^2) = O(n^2/m_n^3)$.
+    inherits: ["Assumption SA.1", "Assumption SA.2"]
+    depends_on: ["Theorem SA(b)"]
+    readings: []
+  - label: "Theorem SA under near-epoch dependence"
+    kind: "result"
+    source: "cited: Jenish (2016), Theorem 4"
+    statement: |
+      The results we use in fact apply to the weaker concept of near-epoch dependence, but we focus on mixing since it requires less exposition.
+    inherits: []
+    depends_on: ["Theorem SA"]
+    readings:
+      - choice: "whether the paper states a near-epoch-dependence theorem"
+        reading: "no: the sentence is a remark, and the proof of Theorem SA sets the near-epoch terms H_2n, H_3n, H_4n of Jenish's proof to zero"
+        evidence: "the proof of Theorem SA in Appendix A"
+  - label: "Eq. (nointer)"
+    kind: "result"
+    source: "own"
+    statement: |
+      In this case, $Y_i(\bm{D}) = Y_i(D_i)$, and we replace $T_{1i}$ with $D_i$ and $T_{0i}$ with $1-D_i$ ... we set $A_{ij}=0$ for all $i\neq j$ ... and set $m_n=n$ ... With these changes, $Z_i = (D_i/p - (1-D_i)/(1-p))Y_i$, and
+      \mathcal{R}_n = \frac{1}{n} \sum_{i\in\N_n} (\tau_i - \bar{\tau})^2
+      for $\tau_i = Y_i(1)-Y_i(0)$ and $\bar{\tau} = n^{-1} \sum_{i\in\N_n} \tau_i$.
+    inherits: []
+    depends_on: ["Theorem 4"]
+    readings:
+      - choice: "no-interference setting"
+        reading: "each unit is its own cluster (A_ij = 1 only for i = j), m_n = n, exposure T_1i = D_i and T_0i = 1 - D_i, with the p of the Bernoulli(p) design"
+        evidence: "the replacements listed in the paragraph before the display"
+  - label: "Remark: Necessity of rate condition"
+    kind: "result"
+    source: "own"
+    statement: |
+      Assumption 3(b) of Jenish and Prucha (2009) and Assumption 4(c) of Jenish and Prucha (2012) impose the same minimum rate of decay as Assumption 3 on various measures of spatial dependence ... to establish central limit theorems. If the rate is slower, then the variance can be infinite. ... Note that $\abs{\{j\colon \rho(i,j)=s\}} \leq 8s$, with equality achieved for all $i$ not near the boundary of the population region. Thus, for large $n$, a finite variance requires that $f(s)$ decay with $s$ faster than $s^{-2}$.
+    inherits: ["Assumption 2"]
+    depends_on: ["Remark: variance identity in Necessity of rate condition"]
+    readings:
+      - choice: "the set whose cardinality is counted"
+        reading: "lattice points of Z^2 at sup distance exactly s from i, in the lattice setting of the remark (units on the integer lattice, boundary ignored for the equality)"
+        evidence: "the remark places the units on Z^2, and the count 8s is that of a square shell"
+  - label: "Remark: variance identity in Necessity of rate condition"
+    kind: "result"
+    source: "own"
+    statement: |
+      \var\left( \frac{1}{\sqrt{n}} \sum_{i=1}^n Z_i \right) = \frac{1}{n} \sum_{i=1}^n \sum_{s=0}^\infty \sum_{j: \rho(i,j)=s} \cov(Z_i,Z_j) = \sum_{s=0}^\infty f(s) \frac{1}{n} \sum_{i=1}^n \abs{\{j\colon \rho(i,j)=s\}}.
+    inherits: []
+    depends_on: []
+    readings: []
+  - label: "Remark: Confidence interval"
+    kind: "result"
+    source: "own"
+    statement: |
+      As previously discussed, the bias of $\hat\theta_n$ is $o(m_n^{-1/2})$ for the near-optimal designs discussed at the end of Section 3. Thus, for such designs, the preceding discussion justifies the use of $\hat\theta \pm 1.96 \cdot \hat\sigma m_n^{-1/2}$ as an asymptotic 95-percent CI for $\theta_n$, where $\hat\sigma^2$ is defined in (hatsigma).
+    inherits: ["Theorem 1", "Theorem 3", "Theorem 4"]
+    depends_on: ["Theorem 1", "Theorem 3", "Theorem 4", "Theorem SA"]
+    readings: []
+symbols:
+  - name: "a_n lesssim b_n"
+    meaning: "a_n / b_n = O(1); a_n gtrsim b_n means b_n / a_n = O(1) (defined before Theorem 1)"
+  - name: "Z~_i"
+    meaning: "E[Z_i | {Y_i(d)} for all d], the expectation over D given the potential outcomes, in Appendix A (potential outcomes random); distinct from E[Z_i | F_i], the conditional expectation given the treatments of i's own cluster and kappa_n-neighborhood"
+  - name: "sigma_n^2, sigma-tilde_n^2"
+    meaning: "sigma_n^2 = Var(sqrt(m_n) theta_hat); sigma-tilde_n^2 = Var(sqrt(m_n) n^-1 sum_i E[Z_i | F_i]) in the proof of Theorem 3"
+  - name: "psi(s) and s^-gamma"
+    meaning: "psi takes real arguments; the sums of s psi(s) run over integers s at least 1"
+  - name: "SA"
+    meaning: "the library's label for Appendix A of the arXiv v4 numbering (Theorem A.1, Assumptions A.1 and A.2)"
+```
 
 ## Findings
 
@@ -94,6 +469,18 @@ The Lean proof of the repaired theorem is in `LeungLowerBound.lean`.
 - **`ringOut_bias_var_ge_powerLaw`.** For Leung's `ψ(s) = min(s^{−γ}, 1/2)`, `γ > 2`, `r ≥ 4`,
   `k ≥ 2`, the bias bound becomes a positive constant times `ψ(1.5 r)`, which is exactly
   the paper's `≳ ψ(1.5 rₙ)`.
+- **Scope of the repair.** The repaired lower bounds are proved on the lattice
+  `{0, …, 2rk − 1}²` with integers `r, k`, so `n = 4r²k²`, `mₙ = k²` and `rₙ` an integer. The
+  constants do not depend on `r` or `k`, so this gives a sequence of populations along
+  `n = 4r²k²`. The paper claims the bounds for every `n` and every design sequence
+  `mₙ ∈ {4ˢ}`; other `n` need padding units outside the lattice (as the supplement does) or a
+  boundary-adjusted construction, and that step is not formalized. The supplement takes
+  `Rₙ = 0.5√n`, so `rₙ = 0.5√(n/mₙ)`, matching the Lean; Section 2.2's `rₙ = √(n/mₙ) + o(1)` is
+  right only for the region constant `c = 1`.
+- **A second slip in the supplement's check of Assumption 3.** It verifies the construction with
+  `ψ̃(s) = |ψ'(s)| + ψ(s)` ("`∑ s(|ψ'(s)| + ψ(s)) < ∞`, as desired"), not with the stated
+  `ψ = min{s^{−γ}, 0.5}`. For this `ψ`, `ψ̃ ≤ (1 + γ)ψ`, so rescaling the outcomes by
+  `1/(1 + γ)` would fix it; harmless next to the gate problem, and the Lean repair uses `ψ` itself.
 
 ### 2. Eq. (A.1)'s upper bandwidth
 
@@ -470,9 +857,13 @@ against variance under interference, but they fight bias differently.
 ## Status of the formalization
 
 - **Proved (standard axioms only):**
-  - Proposition 1; Remark 3; Theorem 1, in finite-sample form and as a rate;
-  - the Section 3.2 optima; Lemma B.1 step 1;
-  - Theorem 3, with step 1 discharged on the grid; Theorem 4;
+  - Proposition 1, packaged as the paper states it (`cliffOrd_assumption3`); Remark 3;
+    Theorem 1, in finite-sample form and as a rate;
+  - the Section 3.2 optima of the MSE proxy; Lemma B.1 step 1;
+  - Theorems 3 and 4 on the grid under the paper's Assumptions 1 to 5 with `mₙ → ∞`,
+    `mₙ = o(n)` (`expHat_clt_grid`, `sigmaHat_consistent_grid`, 2026-12-16): Step 1, the
+    degree bound, the remainder bound, the covariance-sum bound and the transfer of
+    non-degeneracy from `Var(√m θ̂)` are all proved, not assumed;
   - the finite-sample identity behind Theorem 4;
   - the counterexamples to eq. (A.1) and to the Theorem 2 construction;
   - dependency theorems: Stein CLT with growing degree, Harris inequality, packing
@@ -496,6 +887,120 @@ against variance under interference, but they fight bias differently.
   condition" (a regrouping of a double sum), Remark "Confidence interval" (an informal
   consequence of Theorems 1, 3 and 4), and the design discussion of Section 3.2 beyond the
   `worstCase_mse_*` optima.
+
+## Assumption ledger
+
+Hypotheses the Lean carries that the paper does not state. The tagged statements for
+Theorems 3 and 4 (`expHat_clt_grid`, `sigmaHat_consistent_grid`) carry none of the earlier
+`hstep1`, `hdeg`, `hΓ4`, `hself`, `hR`, `hV`; those remain hypotheses only of the supporting
+abstract theorems `expHat_clt` and `sigmaHat_consistent` (aliases `thm_3_general`,
+`thm_4_general`), and the grid corollaries prove them.
+
+| Result | Hypothesis | Why it is needed | Status |
+|---|---|---|---|
+| Proposition 1 | `hY : ∀ i d, \|Yᵢ(d)\| ≤ Ymax` | The paper's `s < 1` branch bounds the change by `c₁ = 2 sup \|Y\|`; eq. (coani) weights `j = i` by `ρ(i,i)^γ = 0`, so it gives no bound on `Vᵢᵢ` and no boundedness | stated elsewhere in the paper (Assumption 1, a standing assumption); the proposition omits it |
+| Proposition 1 | `ρ` any nonnegative function, not the sup metric | none; more general | implied by the setting |
+| Theorems 3, 4 (grid) | `c₁ n/Mₙ ≤ rₙ² ≤ c n/Mₙ` for all large `n` | ties the cell radius to the number of clusters | implied by the setting: `rₙ = Rₙ/√mₙ` with `Rₙ/√n → c ∈ (0, ∞)` |
+| Theorems 3, 4 (grid) | clusters are the occupied cells `⌊x/(2r)⌋` anchored at the origin, and `Mₙ` is a scaling sequence rather than the number of occupied cells | the statistic `√Mₙ(θ̂ − Eθ̂)/sd(√Mₙ θ̂)` and `(σ̂² − Rₙ)/σₙ²` do not depend on the scale of `Mₙ`; the paper's dyadic squares of `Q(0, Rₙ)` are the same partition up to translation, and empty squares do not enter | implied by the setting |
+| Theorems 3, 4 (grid) | Assumption 5 as `σmin ≤ sd(√Mₙ θ̂)` for all large `n`, some `σmin > 0` | the CLT's standardization | equivalent to `liminf σₙ² > 0` (the paper's Assumption 5) |
+| Theorems 1, 3, 4, Lemma B.1 (grid) | `ψ` on all of `ℝ`, antitone, `ψ ≤ Ψ₀`, with the interference bound at negative radii | Lean's `ψ : ℝ → ℝ`; for `s < 0` the ball is empty, so the bound forces `ψ(s) ≥ 2 Ymax` there | regularity: the paper's `ψ : ℝ₊ → ℝ₊` extends by the constant `max(ψ(0), 2Ymax)` (`extPsi`); the grid corollaries of Theorems 3 and 4 take `ψ` on `[0, ∞)` only and build the extension |
+| Theorems 1, 3, 4, Lemma B.1 (finite forms) | `hS : ∑_{s<N} (s+1) ψ(s/6) ≤ Sψ` | a quantitative form of the summability | implied: equivalent to `∑ s ψ(s) < ∞` for nonincreasing `ψ` (`partial_sum_le_of_summable`) |
+| Lemma B.1 | `hr1`, `hr2`, `hcells` (`rₙ ≥ 1`, `rₙ² ≤ c n/mₙ`, at most `mₙ` cells) | the rate step | implied by the setting (`rₙ > 1` is assumed in Section 2.2) |
+| Theorem SA (all aliases) | `mₙ/n → 0`, row sums of `A` at most `c n/Mₙ`, `\|Γᵢ\| ≤ 4` | Chebyshev on `E[Rₙ²]` | stated elsewhere: Theorem 4's standing assumption `mₙ = o(n)` and the grid design; the paper's Theorem A.1 assumes only `mₙ → ∞` |
+| Theorem SA | `Y > 0` (`hY0`) in `tendsto_prob_biasR_of_mixing` | positivity of the bound | regularity |
+| Theorem SA(a) repair | `κₙ → ∞` and the cover `1{ρ ≤ κₙ} ≤ Aᵢⱼ` | the omitted hypothesis (finding 7) | omitted by the paper (a finding); on the grid `mₙ = o(n)` gives it |
+| Theorem 3 (abstract `expHat_clt`) | `hstep1`, `hdeg`, `hΓ4`, `hself`, non-degeneracy of `sd(kₙ ∑ Xᵢ)` | the abstract statement has no geometry | proved on the grid by `tendsto_var_remZ_grid`, `exists_card_dep_le`, `card_gridΓ_le` and `eventually_sd_condZ_ge`; the tagged `thm_3` does not assume them |
+| Theorem 4 (abstract `sigmaHat_consistent`) | the above plus `hR` (`\|Rᵢ\| ≤ εₙ → 0`) and `hV` (`∑∑ \|Cov(Zᵢ, Zⱼ)\| ≤ V n²/Mₙ`) | as above | proved on the grid by `abs_remZ_grid_le` and `sum_abs_Cov_grid_le` with `exists_const_bound`; the tagged `thm_4` does not assume them |
+
+## Upstream search
+
+Runs of `scripts/find-upstream.py` by the re-derivation reviewer (2026-12-16); logs
+`~/data/experiment-lib/logs/upstream-search/2026-12-16-leung2022-review.txt` and
+`...-leung2022-review2.txt`.
+
+- **Present:**
+  - Ibragimov's covariance inequality: PaperLib `Statistics/TimeSeries/MixingCovariance.lean`
+    (`abs_covariance_le_four_mul_alphaMixing`), used via `abs_cov_comp_le_of_mixing`.
+  - Rinott's Kolmogorov bound for dependency graphs: PaperLib
+    `Probability/SteinMethod/DependencyGraph/Rinott.lean`; `Core/Probability/GrowingDegreeCLT.lean`
+    derives the growing-degree CLT used for Theorem 3 from it.
+  - The Wasserstein dependency-graph bound (Ross Theorem 3.5 form): PaperLib
+    `Probability/CentralLimitTheorem/NormalStein/DependencyGraphCLT.lean`, copied to
+    `ExperimentLib/Probability/CentralLimitTheorem/DependencyGraphW1.lean`.
+  - The Harris inequality for product Bernoulli measures: PaperLib
+    `Probability/Percolation/CorrelationInequality.lean`
+    (`integral_mul_ge_bernoulliProdMeasure_of_monotone`). The repo's
+    `Core/Probability/Harris.lean` duplicates it on `FiniteDesign`; recorded in
+    `docs/notes/upstream-map.md` (section 1g) for a later deduplication of shared code.
+- **Partial:**
+  - Growing-degree dependency-graph CLT: Causalean `Mathlib/Probability/SteinMethod/DepGraphCLT.lean`
+    fixes the degree, which grows as `n/mₙ` here; the growing version is the repo's corollary
+    of Rinott.
+  - Spatial α-mixing: PaperLib `Probability/Moments/SpatialMixing.lean` has continuum radial
+    decay conditions, not sums over separated lattice points.
+  - Near-epoch dependence: PaperLib `Statistics/TimeSeries/MApproximability.lean` covers
+    time-series `m`-approximability only.
+- **Absent:**
+  - Near-epoch dependence for spatial fields (terms `near.?epoch`, `near.?epoch dependen`,
+    `NED`, `approximab`, `Jenish`).
+  - Packing counts for `ρ₀`-separated points in a sup-metric ball or annulus (terms
+    `separated (set|points?)`, `lattice points?`, `packing`); PaperLib's
+    `Topology/MetricSpace/SeparatedSet.lean` has no counting bound, so
+    `Core/Probability/Packing.lean` is the repo's own.
+  - Spatial HAC theory (terms `spatial (HAC|dependence)`, `Newey.?West`,
+    `kernel (variance|estimator)`).
+  - Cliff–Ord theory (`Cliff.?Ord|spatial autoregress` matches only Clifford-algebra files);
+    Proposition 1 is proved directly.
+
+@@GRADES@@
+## Proof sketches
+
+Written from the Lean proofs (2026-12-16 re-derivation review).
+
+```yaml
+- label: "Proposition 1"
+  sketch: |
+    The Cliff-Ord reduced form is a linear outcome (`cliffOrd_eq_linB`), and `interference_linB` bounds the change of a linear outcome, when two assignments agree on a set `S`, by the weights outside `S`. In `interference_cliffOrd` `S` is the ball of radius `s`; each unit `j` outside it has `rho(i, j) > s`, so `1 <= s^{-gamma} rho(i, j)^gamma`, and the omitted weights sum to at most `s^{-gamma} |beta| sum_j |V_ij| rho(i, j)^gamma <= s^{-gamma} |beta| K`. `cliffOrd_assumption3` packages the proposition with `psi = powerRate c gamma`, `psi(s) = c max(s, 1)^{-gamma}` (equal to `c min{s^{-gamma}, 1}` for `s > 0`, `powerRate_eq_min`) and `c = max(2 Ymax, |beta| K) + 1`: for `s >= 1` the key bound gives `c s^{-gamma}`; for `s < 1` the change is at most `2 Ymax <= c` by bounded outcomes (Assumption 1, as in the paper's proof); `psi` is antitone because `max(s, 1)^{-gamma}` is (`powerRate_antitone`), `psi(0) = c > 0`, and `sum s psi(s) < infinity` follows from `summable_rate` (`Real.summable_nat_rpow`, `gamma > 2`).
+- label: "Remark 3"
+  sketch: |
+    `card_cells_near_le_four` puts every point within `kappa < r` of `x` in a cell of side `2r`, and floor division by `2r` takes at most two values in each coordinate (`floor_mem_pair`), so at most `2 * 2 = 4` cells. `E_T1` and `E_T0` (`Core/Exposure/ClusterIndicators.lean`) give `E[T1] = p^|S|` and `E[T0] = (1-p)^|S|` for a set `S` of clusters by independence of the cluster coordinates of the design (`E_prod_coords`). Together, with `S = Gamma_i`, the exposure probabilities are `p^k` and `(1-p)^k` with `k <= 4`.
+- label: "Theorem 1"
+  sketch: |
+    Bias (`abs_bias_expHat_le`): `E[Y_i T1_i / p1_i] = E[Y_i | T1_i = 1]` (`E_T1`, `abs_E_mul_ind_le`), and on `{T1_i = 1}` every watched cluster is treated, so Assumption 3 at radius `kappa` bounds `|Y_i(D) - Y_i(1)|` by `psi(kappa)`; the control arm is the same, which gives the factor 2. Variance (`var_expHat_le`, `expHat_bias_var_le`): `Var = n^{-2} sum_ij Cov(Z_i, Z_j)`; pairs closer than `2 kappa + D` get the crude bound `2 (W4 Y)^2`, and farther pairs use `L^infty` approximations of `Z_i` by its conditional expectation on a ball (`abs_Cov_le_of_approx`), giving `psi((rho - D)/2)`; the packing counts `card_near_le` and `far_sum_le` (separated points in `R^2`) turn the sums into `O(n/m)` per unit, and `rate_of_bound` converts to `1/m`. The route avoids the paper's split into `[A]` and `[B]` with contour sums (Lemma B.1 is proved separately).
+- label: "Section 3.2"
+  sketch: |
+    `worstCase_mse_lower` minimizes the proxy `(m/n)^2 + 1/m` over real `m > 0` by weighted AM-GM on the three terms `(m/n)^2`, `1/(2m)`, `1/(2m)`, whose product is `(4 n^2)^{-1}`; the minimum `3 (4 n^2)^{-1/3}` is attained at `m* = (n^2/2)^{1/3}` (`worstCase_mse_attained`). So this is the calculus behind 'm_n = n^{2/3}'; the step from Theorem 1 to the proxy (bias `psi(r/2)` with `psi(s) = s^{-2}`) is not formalized. `untrimmed_mse_lower` and `untrimmed_mse_attained` do the same for `a m/n + b/m` by Cauchy-Schwarz; they belong to the comparison with Viviano et al., not to this paper's Section 3.2.
+- label: "Lemma B.1"
+  sketch: |
+    `var_expHat_eq_termA_add_termB` splits the variance as in (AB). For `j` outside `Lambda_i` (disjoint watched clusters), `abs_Cov_expZ_le_disjoint` gives `|Cov(Z_i, Z_j)| <= K (psi(max(kappa, t_i)) + psi(max(kappa, t_j)))` by approximating `Z_i` by its conditional expectation on the watched clusters, whose covariance with `Z_j`'s approximation is zero by independence of disjoint clusters; this is the paper's step 1 with both depths (the paper writes only `t_i`), and `abs_Cov_expZ_le_far` gives `K psi((rho - D)/2)` for far pairs. `sum_psi_depth_le` sums `psi(depth)` over a cell by annulus counts of separated points, and `abs_termB_le_grid` combines these with `card_near_le`; `abs_termB_le_sqrt` then uses `r^2 <= c0 n/m`, `m <= n`, and at most `m` cells to reach `C / sqrt(n m)`.
+- label: "Theorem 2"
+  sketch: |
+    The supplement's gated outcome `Y_i = (prod_{j in Q(i, r/2)} d_j) * L(d)` violates Assumption 3 for `s < r/2`: take `d` all ones and `d'` equal to `d` on the ball of radius `s` but with a zero at a gate unit outside it, so `|Y_i(d) - Y_i(d')| = L(1) = sum_t |psi'(t)|`, a constant (`gate_interference_lower`). As `r_n -> infinity` Assumption 3 would need `psi(s) >= L(1) > 0` for every `s`, contradicting `sum s psi(s) < infinity` (`not_summable_of_const_le`). The repair drops the gate: the linear outcome `Y_i = 1 + eps sum_j B_ij d_j` with ring weights `psi(t) - psi(t+1)` has Assumption 3 with `psi` itself because the tail mass telescopes (`interference_linB`, `interference_ringB`). Bias (`abs_bias_ringOut_ge`) is `-(1/n) sum_i sum_{j: cluster not watched} B_ij`, bounded below from interior units on the `2rk` lattice; variance (`var_ringOut_ge`) is the Harris lower bound for the constant part (`harris_design`, `var_const_ge`) minus `eps^2 Var(linear part)` (`var_add_ge`, `var_linear_le`). `ringOut_bias_var_ge_powerLaw` specializes to `min(s^{-gamma}, 1/2)` using `psiPow_gap`.
+- label: "Theorem 3"
+  sketch: |
+    Write `Z_i = X_i + R_i` with `X_i = E[Z_i | watched clusters]` (`condZ`, `remZ`). The abstract theorem `expHat_clt` takes Step 1, the degree bound and non-degeneracy of `sum X_i` as hypotheses; `expHat_clt_grid` discharges them on the grid. Step 1 (`tendsto_var_remZ_grid`): `var_sum_remZ_grid_le` and `var_sum_remZ_bound_le` bound `Var((sqrt m/n) sum R_i)` by `const * psi(r/2)^2 + (m/n) * const` for large `n` (`m <= n` eventually from `m = o(n)`), and `psi(r_n/2) -> 0` because `r_n -> infinity` (`tendsto_r_atTop`, from `r^2 >= c1 n/m` and `n/m -> infinity`) and a nonincreasing `psi` with `sum s psi(s) < infinity` tends to 0 (`tendsto_zero_of_summable_mul`); `psi` is extended to negative radii by `max(psi(0), 2Y)` (`extPsi`). Degree (`exists_card_dep_le`): units sharing a watched cluster are within `3r` (`dist_lt_of_dep`), so at most `(6r/rho0 + 1)^2 <= (72c/rho0^2 + 2) n/m` of them (`card_near_le`), and `exists_const_bound` absorbs the finitely many early `n`. Non-degeneracy (`eventually_sd_condZ_ge`): Minkowski (`sqrt_var_add_le`) gives `sd(k sum X) >= sd(sqrt m theta_hat) - sd(k sum R) >= sigma_min/2` eventually. The CLT for `sum X_i` uses the dependency graph `A` in `stein_cdf_clt_of_depGraph_leung` (`Core/Probability/GrowingDegreeCLT.lean`), a corollary of Rinott's Kolmogorov bound rather than the Ross Wasserstein bound the paper cites (stated there with the typo `sum X_i / sigma^2`), and `cdf_tendsto_of_decomp` (Slutsky) removes the remainder.
+- label: "Theorem 4"
+  sketch: |
+    `sigmaHat_bound` proves a pathwise inequality: `|sigma_hat^2 - R_n - sigma_tilde^2|` is at most `|G| + 2|H| + 10 W4 Y c |theta_hat - E theta_hat| + (c eps^2 + 4 W4 Y c eps)`, where `sigma_tilde^2 = (m/n^2) sum A_ij Cov(X_i, X_j)`, `G` is the centered quadratic form in the `X_i`, `H` the cross term with the expected summands, and `eps` bounds the remainders `R_i`; this reproduces the supplement's steps 1 to 3 as one bound. `var_G_le` bounds `Var(G)` by `8 b^4 n Delta^3` (the supplement's (S.4)-(S.5)) because quadruples with no shared watched cluster have zero covariance (`abs_cov_prod_le`, `var_sum_dep`). `sigmaHat_consistent` combines these with Chebyshev (`pr_tendsto_zero_of_le`, `pr_tendsto_zero_of_var`); `sigmaHat_consistent_grid` supplies its hypotheses on the grid: Step 1, the degree bound and non-degeneracy as for Theorem 3, the remainder bound `|R_i| <= W4 psi(r/2) -> 0` (`abs_remZ_grid_le`), and the covariance sum `sum |Cov(Z_i, Z_j)| <= V n^2/m` from the pairwise bounds of Theorem 1 (`sum_abs_Cov_expZ_le`, `sum_abs_Cov_grid_le`, `rate_of_bound`) with `exists_const_bound` for early `n`.
+- label: "Eq. (A.1)"
+  sketch: |
+    The lower sandwich holds because `Gamma_i` contains every cluster meeting the `kappa`-ball of `i` (`depA_gridΓ_of_dist_le`). For the upper bound, if `i` and `j` are each within `kappa` of a point of a common cell of side `2r`, then `rho(i, j) < 2 kappa + 2 r = 3r` (`dist_lt_of_dep`), and the printed `2r + kappa` is too small: with `r = 4`, `kappa = 2`, `i = (-1.5, 4)` and `j = (9.5, 4)` are within `kappa` of `(0.1, 4)` and `(7.9, 4)` in the cell `[0, 8)^2`, so `A_ij = 1` at distance `11 > 10` (`dep_dist_counterexample`). The printed bandwidth omits the second `kappa`: `i` and `j` can each lie `kappa` outside the cluster, on opposite sides.
+- label: "Theorem SA"
+  sketch: |
+    Lean bounds `E[R_n^2]` directly, not through HAC theory. `sum_centered_eq` writes `R_n` (centered at the sample mean of `Z~_i`) as the quadratic form `(m/n^2) sum w_ij X_i X_j` with `X_i = Z~_i - nu` and centered weights `w_ij` with `|w_ij| <= A_ij + 3 Delta_A/n`. `integral_quadForm_sq_le` bounds `E[(sum w X X)^2]` by covariances of products plus a squared mean term; under finite-range dependence the covariances vanish off near quadruples (`abs_cov4_le_of_indep`, `sum_quad_le`), and under alpha-mixing they are at most `4 alpha B^4` by Ibragimov's inequality in PaperLib (`abs_covariance_le_four_mul_alphaMixing`, via `abs_cov_comp_le_of_mixing`), summed by `sum_quad_decay_le` and `decay_sum_le`. This gives `integral_biasR_sq_le_of_mixing` and `integral_biasR_sq_le_of_indep`; Chebyshev gives `R_n -> 0` in probability when `m/n -> 0` (`tendsto_prob_biasR_of_mixing`, `_of_separated`, `_of_depGraph`). The route avoids the paper's use of Jenish's Theorem 4 and its centering identity.
+- label: "Theorem SA(a)"
+  sketch: |
+    As printed, `E sigma_tilde_hat^2 -> sigma_tilde^2` needs the kernel reach `kappa_n` to diverge: Jenish's `a_{r,n}` is zero for large `n` only if `1{rho <= kappa_n} <= A_ij` covers distance `r + 1` eventually. `hac_unbiased_fails_of_fixed_kappa` gives the counterexample: on the grid with `r = 2` (`kappa = 1`, `m -> infinity`), outcomes `Y_i(d) = d_i * 1[omega(rep i)]` with one fair coin per unit pair at distance 8; every hypothesis of the theorem holds, `A` never links partners (`3r = 6 < 8`), so `E sigma_tilde_hat^2 = 1/4` while `sigma_tilde^2 = 1/2`. The repair `tendsto_integral_hac_of_mixing` assumes `kappa_n -> infinity`; `abs_sigmaTilde_sub_le` bounds `|E sigma_tilde_hat^2 - Var(n^{-1/2} sum Z~)|` by `4 B^2 c T_n`, with each far covariance from Ibragimov's inequality and `T_n` the tail of `sum (s+1) alpha(s)` (`decay_tail_sum_le`), which tends to 0. `integral_hac_eq_of_cover` is the exact finite-range case.
+- label: "Theorem SA(b)"
+  sketch: |
+    `var_hac_le` writes the `nu`-centered HAC statistic as the quadratic form `quadForm u X` with `u_ij = A_ij/n`. `var_quadForm_le` bounds its variance by the sum of `|u_ij u_kl Cov(X_i X_j, X_k X_l)|`; under finite-range dependence the covariance is zero unless a cross pair is near (`abs_cov4_le_of_indep`) and at most `2 B^4` otherwise. `sum_quad_le` counts the surviving quadruples using row sums at most `c/M` and at most `Delta` near units, which gives `Var <= 8 (2 W4 Y)^4 c^2 Delta n/m^2`. This is `O(n/m^2)`, sharper than the paper's `O(n^2/m^3)` since `m <= n`, and the paper's `var(sigma_tilde_hat)` is a typo for `var(sigma_tilde_hat^2)`; the mixing case is not proved.
+- label: "Eq. (nointer)"
+  sketch: |
+    Take every unit as its own cluster (`id`, `Gamma_i = {i}`, so `A_ij = 1{i = j}` by `depA_singleton`), `M = n`, and the no-interference outcome `y1_i` if `d_i` and `y0_i` otherwise (`noInterf`). `E_expZ_noInterf` gives `E[Z_i] = y1_i - y0_i = tau_i` from `E_T1` and `E_T0`, so `E[Z_bar] = tau_bar`. In `biasR` only the diagonal terms survive, giving `(n/n^2) sum_i (tau_i - tau_bar)^2 = (1/n) sum_i (tau_i - tau_bar)^2` (`leung_nointer`).
+- label: "Remark: Necessity of rate condition"
+  sketch: |
+    The shell `{(a, b) in Z^2 : max(|a|, |b|) = s}` is the box of side `2s + 1` minus the box of side `2s - 1`, so it has `(2s+1)^2 - (2s-1)^2 = 8s` points (`card_box`, `card_sphere`). `card_sphere_inter_le` shows that any finite set of lattice units has at most `8s` members at sup distance exactly `s` from a given unit, by translating the shell to the unit. The informal consequence that a finite variance needs `f(s)` to decay faster than `s^{-2}` is not formalized.
+```
 
 ## Review 2026-10-04
 
