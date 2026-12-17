@@ -24,6 +24,7 @@ public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.FCR
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.Efficiency
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.PowerOne
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.Witness
+public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -476,6 +477,137 @@ alias witness_exp_fam := exists_isIIDExpFam
 /-- The normal exponential family is normalized at every `θ`, so `Θ = ℝ` is allowed. -/
 @[paper_witness "Equation (7)" "Equation (8)"]
 alias witness_exp_fam_norm := expFam_normal_norm
+
+/-! #### Satisfiability: each theorem applied to a concrete model (`WitnessApplied.lean`) -/
+
+/-- The hypotheses of Definition 1 and Section 5.4 (`def_1`, `normal_pvalue`) are satisfiable. -/
+@[paper_witness "Definition 1" "Section 5.4, normal mixture mSPRT"]
+alias witness_normal_pvalue_applied := WitnessApplied.normalPValue_model
+
+/-- The hypotheses of Definition 1 (`def_1_iff`) are satisfiable. -/
+@[paper_witness "Definition 1"]
+alias witness_def_1_iff_applied := WitnessApplied.isAlwaysValidPValue_iff_model
+
+/-- The hypotheses of Definition 1 (`def_1_random_time`) are satisfiable. -/
+@[paper_witness "Definition 1"]
+alias witness_def_1_random_time_applied := WitnessApplied.at_randomTime_model
+
+/-- The hypotheses of Definition 1 (`def_1_limit`) are satisfiable. -/
+@[paper_witness "Definition 1"]
+alias witness_def_1_limit_applied := WitnessApplied.iInf_le_model
+
+/-- The hypotheses of Theorem 1(1) are satisfiable. -/
+@[paper_witness "Theorem 1(1)"]
+alias witness_thm_1_1_applied := WitnessApplied.seqPValue_isAlwaysValid_model
+
+/-- The hypotheses of Theorem 1(2) are satisfiable. -/
+@[paper_witness "Theorem 1(2)"]
+alias witness_thm_1_2_applied := WitnessApplied.pTest_isSequentialTest_model
+
+/-- The hypotheses of Remark after Theorem 1 (`remark_thm_1_minimal`) are satisfiable. -/
+@[paper_witness "Remark after Theorem 1"]
+alias witness_remark_thm_1_minimal_applied := WitnessApplied.seqPValue_pTest_le_model
+
+/-- The hypotheses of Remark after Theorem 1 (`remark_thm_1_correspondence`) are satisfiable. -/
+@[paper_witness "Remark after Theorem 1"]
+alias witness_remark_thm_1_correspondence_applied := WitnessApplied.seqPValue_pTest_model
+
+/-- The hypotheses of Definition 2 are satisfiable. -/
+@[paper_witness "Definition 2"]
+alias witness_def_2_applied := WitnessApplied.confSeq_isAlwaysValidCI_model
+
+/-- The hypotheses of Section 5.2, martingale inequality (`sec_5_2_ville`) are satisfiable. -/
+@[paper_witness "Section 5.2, martingale inequality"]
+alias witness_sec_5_2_ville_applied := WitnessApplied.ville_model
+
+/-- The hypotheses of Section 5.2, martingale inequality (`sec_5_2_ville_finite`) are
+satisfiable. -/
+@[paper_witness "Section 5.2, martingale inequality"]
+alias witness_sec_5_2_ville_finite_applied := WitnessApplied.ville_finite_model
+
+/-- The hypotheses of Section 5.2, martingale inequality (`sec_5_2_ville_prob`) are satisfiable. -/
+@[paper_witness "Section 5.2, martingale inequality"]
+alias witness_sec_5_2_ville_prob_applied := WitnessApplied.ville_prob_model
+
+/-- The hypotheses of Equation (7) are satisfiable. -/
+@[paper_witness "Equation (7)"]
+alias witness_eq_7_martingale_applied := WitnessApplied.expFam_mixture_martingale_model
+
+/-- The hypotheses of Equation (8) (`eq_8_size`) are satisfiable. -/
+@[paper_witness "Equation (8)"]
+alias witness_eq_8_size_applied := WitnessApplied.expFam_msprt_typeI_model
+
+/-- The hypotheses of Equation (8) (`eq_8_pvalue_valid`) are satisfiable. -/
+@[paper_witness "Equation (8)"]
+alias witness_eq_8_pvalue_valid_applied := WitnessApplied.expFam_pValue_isAlwaysValid_model
+
+/-- The hypotheses of Equations (8) and (9) (`eq_8_test`, `eq_9`) are satisfiable. -/
+@[paper_witness "Equation (8)" "Equation (9)"]
+alias witness_eq_8_test_applied := WitnessApplied.threshold_isSequentialTest_model
+
+/-- The hypotheses of Section 5.2, power one are satisfiable. -/
+@[paper_witness "Section 5.2, power one"]
+alias witness_sec_5_2_power_one_applied := WitnessApplied.normalMixLR_power_one_model
+
+/-- The hypotheses of Section 5.4, normal mixture mSPRT (`normal_size`) are satisfiable. -/
+@[paper_witness "Section 5.4, normal mixture mSPRT"]
+alias witness_normal_size_applied := WitnessApplied.normalMixLR_typeI_model
+
+/-- The hypotheses of Section 6.1, two-stream normal p-values are satisfiable. -/
+@[paper_witness "Section 6.1, two-stream normal p-values"]
+alias witness_sec_6_1_size_applied := WitnessApplied.twoStream_typeI_model
+
+/-- The hypotheses of Equation (22) are satisfiable. -/
+@[paper_witness "Equation (22)"]
+alias witness_eq_22_applied := WitnessApplied.twoSample_lr_prod_model
+
+/-- The hypotheses of Proposition 2 are satisfiable. -/
+@[paper_witness "Proposition 2"]
+alias witness_prop_2_applied := WitnessApplied.tendsto_runLength_power_model
+
+/-- The hypotheses of Section 7.2, BH procedures are satisfiable. -/
+@[paper_witness "Section 7.2, BH procedures"]
+alias witness_sec_7_2_card_applied := WitnessApplied.stepUp_card_model
+
+/-- The hypotheses of Proposition 8 and Section 7.1, FDR are satisfiable. -/
+@[paper_witness "Proposition 8" "Section 7.1, FDR"]
+alias witness_prop_8_applied := WitnessApplied.bhg_fdr_model
+
+/-- The hypotheses of Proposition 8 (`prop_8_per_hypothesis`) are satisfiable. -/
+@[paper_witness "Proposition 8"]
+alias witness_prop_8_per_hypothesis_applied := WitnessApplied.hitBucket_sum_le_model
+
+/-- The hypotheses of Theorem 4 (`thm_4_deterministic`, `thm_4_fcp`) are satisfiable. -/
+@[paper_witness "Theorem 4"]
+alias witness_thm_4_deterministic_applied := WitnessApplied.fcp_le_model
+
+/-- The hypotheses of Theorem 4 (`thm_4_leave_out_zero`) are satisfiable. -/
+@[paper_witness "Theorem 4"]
+alias witness_thm_4_leave_out_zero_applied := WitnessApplied.stepUpRej_update_zero_model
+
+/-- The hypotheses of Theorem 4 (`thm_4_leave_out_one`) are satisfiable. -/
+@[paper_witness "Theorem 4"]
+alias witness_thm_4_leave_out_one_applied := WitnessApplied.stepUpRej_update_one_model
+
+/-- The hypotheses of Theorem 5 (`thm_5_leave_one_out`) are satisfiable. -/
+@[paper_witness "Theorem 5"]
+alias witness_thm_5_leave_one_out_applied := WitnessApplied.stepUpR_update_zero_iff_model
+
+/-- The hypotheses of Definition 4 are satisfiable. -/
+@[paper_witness "Definition 4"]
+alias witness_def_4_applied := WitnessApplied.measurableSet_hitCountZero_model
+
+/-- The hypotheses of Definition 5 are satisfiable. -/
+@[paper_witness "Definition 5"]
+alias witness_def_5_applied := WitnessApplied.measurableSet_selCountEvent_model
+
+/-- The hypotheses of Lemma 4 (`lemma_4`) are satisfiable. -/
+@[paper_witness "Lemma 4"]
+alias witness_lemma_4_applied := WitnessApplied.sum_sub_div_le_harmonic_model
+
+/-- The hypotheses of Lemma 4 (`lemma_4_abel`) are satisfiable. -/
+@[paper_witness "Lemma 4"]
+alias witness_lemma_4_abel_applied := WitnessApplied.sum_sub_div_eq_abel_model
 
 /-! ### Not formalized -/
 

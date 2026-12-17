@@ -59,6 +59,38 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `JohariKoomenPekelisWalsh.Paper.witness_two_stream` (Section 6.1, two-stream normal p-values): Two independent normal streams exist.
 - `JohariKoomenPekelisWalsh.Paper.witness_exp_fam` (Equation (7), Equation (8)): The hypotheses of the exponential-family mSPRT hold for unit-variance normal data.
 - `JohariKoomenPekelisWalsh.Paper.witness_exp_fam_norm` (Equation (7), Equation (8)): The normal exponential family is normalized at every `θ`, so `Θ = ℝ` is allowed.
+- `JohariKoomenPekelisWalsh.Paper.witness_normal_pvalue_applied` (Definition 1, Section 5.4, normal mixture mSPRT): The hypotheses of Definition 1 and Section 5.4 (`def_1`, `normal_pvalue`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_def_1_iff_applied` (Definition 1): The hypotheses of Definition 1 (`def_1_iff`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_def_1_random_time_applied` (Definition 1): The hypotheses of Definition 1 (`def_1_random_time`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_def_1_limit_applied` (Definition 1): The hypotheses of Definition 1 (`def_1_limit`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_thm_1_1_applied` (Theorem 1(1)): The hypotheses of Theorem 1(1) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_thm_1_2_applied` (Theorem 1(2)): The hypotheses of Theorem 1(2) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_remark_thm_1_minimal_applied` (Remark after Theorem 1): The hypotheses of Remark after Theorem 1 (`remark_thm_1_minimal`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_remark_thm_1_correspondence_applied` (Remark after Theorem 1): The hypotheses of Remark after Theorem 1 (`remark_thm_1_correspondence`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_def_2_applied` (Definition 2): The hypotheses of Definition 2 are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_sec_5_2_ville_applied` (Section 5.2, martingale inequality): The hypotheses of Section 5.2, martingale inequality (`sec_5_2_ville`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_sec_5_2_ville_finite_applied` (Section 5.2, martingale inequality): The hypotheses of Section 5.2, martingale inequality (`sec_5_2_ville_finite`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_sec_5_2_ville_prob_applied` (Section 5.2, martingale inequality): The hypotheses of Section 5.2, martingale inequality (`sec_5_2_ville_prob`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_eq_7_martingale_applied` (Equation (7)): The hypotheses of Equation (7) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_eq_8_size_applied` (Equation (8)): The hypotheses of Equation (8) (`eq_8_size`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_eq_8_pvalue_valid_applied` (Equation (8)): The hypotheses of Equation (8) (`eq_8_pvalue_valid`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_eq_8_test_applied` (Equation (8), Equation (9)): The hypotheses of Equations (8) and (9) (`eq_8_test`, `eq_9`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_sec_5_2_power_one_applied` (Section 5.2, power one): The hypotheses of Section 5.2, power one are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_normal_size_applied` (Section 5.4, normal mixture mSPRT): The hypotheses of Section 5.4, normal mixture mSPRT (`normal_size`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_sec_6_1_size_applied` (Section 6.1, two-stream normal p-values): The hypotheses of Section 6.1, two-stream normal p-values are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_eq_22_applied` (Equation (22)): The hypotheses of Equation (22) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_prop_2_applied` (Proposition 2): The hypotheses of Proposition 2 are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_sec_7_2_card_applied` (Section 7.2, BH procedures): The hypotheses of Section 7.2, BH procedures are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_prop_8_applied` (Proposition 8, Section 7.1, FDR): The hypotheses of Proposition 8 and Section 7.1, FDR are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_prop_8_per_hypothesis_applied` (Proposition 8): The hypotheses of Proposition 8 (`prop_8_per_hypothesis`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_thm_4_deterministic_applied` (Theorem 4): The hypotheses of Theorem 4 (`thm_4_deterministic`, `thm_4_fcp`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_thm_4_leave_out_zero_applied` (Theorem 4): The hypotheses of Theorem 4 (`thm_4_leave_out_zero`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_thm_4_leave_out_one_applied` (Theorem 4): The hypotheses of Theorem 4 (`thm_4_leave_out_one`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_thm_5_leave_one_out_applied` (Theorem 5): The hypotheses of Theorem 5 (`thm_5_leave_one_out`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_def_4_applied` (Definition 4): The hypotheses of Definition 4 are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_def_5_applied` (Definition 5): The hypotheses of Definition 5 are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_lemma_4_applied` (Lemma 4): The hypotheses of Lemma 4 (`lemma_4`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_lemma_4_abel_applied` (Lemma 4): The hypotheses of Lemma 4 (`lemma_4_abel`) are satisfiable.
 
 ### Not formalized
 
