@@ -35,7 +35,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
+- `ParkWager.Paper.witness_def_3_edge_density` (Remark after Definition 3): The hypotheses of Remark after Definition 3 are satisfiable.
+- `ParkWager.Paper.witness_lemma_4` (Lemma 4): The hypotheses of Lemma 4 are satisfiable.
 - `ParkWager.Paper.thm_1_witness` (Theorem 1 (HT)): Non-vacuity: Theorem 1 (HT) on `Kₙ`, `π = 1/2`, limit `N(0, 1)`.
+- `ParkWager.Paper.witness_lemma_10_a` (Lemma 10): The hypotheses of Lemma 10 are satisfiable.
 
 ### Not formalized
 

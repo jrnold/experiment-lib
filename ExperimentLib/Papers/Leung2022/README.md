@@ -34,6 +34,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
+- `Leung.Paper.witness_thm_1` (Theorem 1): The hypotheses of Theorem 1 are satisfiable.
+- `Leung.Paper.witness_thm_2_not_summable` (Theorem 2): The hypotheses of Theorem 2 are satisfiable (`thm_2_not_summable`).
+- `Leung.Paper.witness_thm_2` (Theorem 2): The hypotheses of Theorem 2 are satisfiable (`thm_2`).
+- `Leung.Paper.witness_thm_SA_mixing` (Theorem SA): The hypotheses of Theorem SA are satisfiable (`thm_SA_mixing`).
+- `Leung.Paper.witness_thm_SA` (Theorem SA): The hypotheses of Theorem SA are satisfiable (`thm_SA`).
+- `Leung.Paper.witness_thm_SA_depGraph` (Theorem SA): The hypotheses of Theorem SA are satisfiable (`thm_SA_depGraph`).
 - `Leung.Paper.witness_lemma_B_1` (Lemma B.1): The hypotheses of Lemma B.1 are satisfiable.
 - `Leung.Paper.witness_thm_3` (Theorem 3): The hypotheses of Theorem 3 are satisfiable.
 - `Leung.Paper.witness_thm_4` (Theorem 4): The hypotheses of Theorem 4 are satisfiable.

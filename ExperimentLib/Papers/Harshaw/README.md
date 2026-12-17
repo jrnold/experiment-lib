@@ -50,6 +50,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | §6 Bernoulli-design remark | False (counterexample) | minor | `Harshaw.Paper.sec_6_bernoulli_false` |
 | §6 all-or-nothing exposure variance | Corrected | minor | `Harshaw.Paper.sec_6_all_or_nothing` |
 
+### Non-vacuity witnesses
+
+- `Harshaw.Paper.witness_thm_4_2_asymptotic` (Theorem 4.2): The hypotheses of Theorem 4.2 are satisfiable (`thm_4_2_asymptotic`).
+- `Harshaw.Paper.witness_thm_4_2_asymptotic_sharp` (Theorem 4.2): The hypotheses of Theorem 4.2 are satisfiable (`thm_4_2_asymptotic_sharp`).
+- `Harshaw.Paper.witness_thm_4_3` (Theorem 4.3): The hypotheses of Theorem 4.3 are satisfiable (`thm_4_3`).
+- `Harshaw.Paper.witness_thm_4_3_limit` (Theorem 4.3): The hypotheses of Theorem 4.3 are satisfiable (`thm_4_3_limit`).
+- `Harshaw.Paper.witness_remark_4_3` (Remark after Theorem 4.3): The hypotheses of Remark after Theorem 4.3 are satisfiable.
+- `Harshaw.Paper.witness_thm_5_3` (Theorem 5.3): The hypotheses of Theorem 5.3 are satisfiable.
+- `Harshaw.Paper.witness_cor_5_4` (Corollary 5.4): The hypotheses of Corollary 5.4 are satisfiable.
+- `Harshaw.Paper.witness_lemma_B_5` (Lemma B.5): The hypotheses of Lemma B.5 are satisfiable.
+
 ### Not formalized
 
 - **Theorem 5.3 rate counterexample** (major): The family of graphs on which Thm 5.3's printed rate fails needs closed forms for Walsh sums over growing graphs; it is checked in Python (`docs/notes/harshaw-thm53-rate.md`). The corrected consistency theorem is `thm_5_3`.
