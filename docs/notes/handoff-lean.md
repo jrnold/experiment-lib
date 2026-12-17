@@ -6,8 +6,9 @@
 > limit as a `Tendsto` statement (M27), the regression variance and cluster-robust SEs (M26),
 > the partial-enrollment variance (M25), and the Hájek remainder for unbounded weights or
 > non-Bernoulli designs (M23b); a closed-form `q*` with interference (M27, may not exist); and
-> Ugander & Yin's Lemma B.6 under plain complete randomization. The Tier 2 papers are tracked
-> in Linear (JRN-652, JRN-653) and `formalization-triage-2026-12.md`.
+> Ugander & Yin's Lemma B.6 under plain complete randomization. Of the library plan, Leung's
+> approximate neighborhood interference paper is queued as JRN-652; Chin, Gao & Ding, and the
+> randomization-test papers (Athey, Eckles & Imbens; Basse, Feller & Toulis) are not queued.
 
 **Start here when resuming Lean work.** This note gives the overall state; the per-milestone
 detail is in `handoff-m13.md`, `handoff-m17.md` and the `*-proof-check.md` notes. The open-work
