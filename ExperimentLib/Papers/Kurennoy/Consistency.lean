@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.Analysis.Convex.Mul
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Probability.Moments.Variance
+public import ExperimentLib.ForMathlib.Probability.Moments.CovarianceBound
 
 /-!
 # Moment bounds and consistency: Lemma A.3, Theorem 3.3 and Lemma A.4
@@ -312,20 +313,6 @@ end Sequence
 section Sparse
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-
-/-- `|cov(X, Y)| ≤ (Var X + Var Y)/2`. -/
-lemma abs_covariance_le_half_add {X Y : Ω → ℝ} (hX : MemLp X 2 P) (hY : MemLp Y 2 P) :
-    |cov[X, Y; P]| ≤ (Var[X; P] + Var[Y; P]) / 2 := by
-  have hX' : MemLp (fun ω => X ω - ∫ x, X x ∂P) 2 P := hX.sub (memLp_const _)
-  have hY' : MemLp (fun ω => Y ω - ∫ x, Y x ∂P) 2 P := hY.sub (memLp_const _)
-  rw [covariance, variance_eq_integral hX.aemeasurable, variance_eq_integral hY.aemeasurable]
-  refine (abs_integral_le_integral_abs).trans ?_
-  rw [← integral_add hX'.integrable_sq hY'.integrable_sq, ← integral_div]
-  refine integral_mono (hX'.integrable_mul hY').abs
-    ((hX'.integrable_sq.add hY'.integrable_sq).div_const _) fun ω => ?_
-  rw [abs_mul]
-  nlinarith [sq_nonneg (|X ω - ∫ x, X x ∂P| - |Y ω - ∫ x, Y x ∂P|),
-    sq_abs (X ω - ∫ x, X x ∂P), sq_abs (Y ω - ∫ x, Y x ∂P)]
 
 /-- **Lemma A.4**, in the form its proof gives (Chebyshev). Let `η_π`, `π ∈ Q`, be square
 integrable with `E[η_π²] ≤ B`, and let each `η_π` have a nonzero covariance with at most `κ` of
