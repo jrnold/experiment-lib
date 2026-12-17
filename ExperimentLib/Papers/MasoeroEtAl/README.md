@@ -55,6 +55,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `MasoeroEtAl.Paper.witness_unbalanced` (Lemma A.8): A `5 × 5` SMRD with `I_T = 2` is interior and unbalanced, so the `(is, cc)` counterexample applies.
 - `MasoeroEtAl.Paper.witness_card_ne` (Lemma A.14): Two buyers and three sellers make Lemma A.14's counterexample apply.
 - `MasoeroEtAl.Paper.witness_example_2_5` (Example 2.5): A concrete instance of Example 2.5's outcome model.
+- `MasoeroEtAl.Paper.witness_E_ybarHat_four_applied` (Lemma 4.1): The hypotheses of `E_ybarHat` are satisfiable.
+- `MasoeroEtAl.Paper.witness_E_tauHat_four_applied` (Theorem 4.2): The hypotheses of `E_tauHat` are satisfiable.
+- `MasoeroEtAl.Paper.witness_Cov_ybarHat_four_applied` (Theorem A.9): The hypotheses of `Cov_ybarHat` are satisfiable.
+- `MasoeroEtAl.Paper.witness_Var_ybarHat_four_applied` (Lemma A.7): The hypotheses of `Var_ybarHat` are satisfiable.
+- `MasoeroEtAl.Paper.witness_E_sigmaHat_four_applied` (Theorem 4.4): The hypotheses of `E_sigmaHat` are satisfiable.
+- `MasoeroEtAl.Paper.witness_thm_4_5_four_applied` (Theorem 4.5): The hypotheses of `thm_4_5` are satisfiable.
+- `MasoeroEtAl.Paper.witness_E_l1Hat_ge_four_applied` (Lemma A.18): The hypotheses of `E_l1Hat_ge` are satisfiable.
+- `MasoeroEtAl.Paper.witness_lemma_A_10_unbiased_four_applied` (Lemma A.10): The hypotheses of `lemma_A_10_unbiased` are satisfiable.
+- `MasoeroEtAl.Paper.witness_Cov_ybarHat_five_applied` (Lemma A.8): The hypotheses of `Cov_ybarHat` are satisfiable.
+- `MasoeroEtAl.Paper.witness_lemma_A_8_is_cc_printed_false_five_applied` (Lemma A.8): The hypotheses of `lemma_A_8_is_cc_printed_false` are satisfiable.
+- `MasoeroEtAl.Paper.witness_lemma_A_14_two_three_applied` (Lemma A.14): The hypotheses of `lemma_A_14` are satisfiable.
 
 ### Not formalized
 
