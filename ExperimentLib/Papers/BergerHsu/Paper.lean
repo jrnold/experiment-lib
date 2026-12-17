@@ -24,6 +24,7 @@ module
 public import ExperimentLib.Papers.BergerHsu.TOST
 public import ExperimentLib.Papers.BergerHsu.Intervals
 public import ExperimentLib.Papers.BergerHsu.AlphaStar
+public import ExperimentLib.Papers.BergerHsu.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -70,6 +71,9 @@ alias theorem_2_max := Statistics.Testing.iut_isSize_max
 /-- Theorem 2: "`Rᵢ` is size `α`" follows from "`Rᵢ` is level `α`" and the limit along `Θᵢ`. -/
 @[paper_result "Theorem 2" (verdict := asStated) (severity := remark)]
 alias theorem_2_redundant := Statistics.Testing.IsLevel.isSize_of_tendsto
+/-- The hypotheses of `isSize_iut_of_tendsto` are satisfiable. -/
+@[paper_witness "Theorem 2"]
+alias witness_theorem_2_applied := ExperimentLib.BergerHsu.WitnessApplied.theorem_2_model
 
 /-! ### §2 and §4.1: the TOST -/
 
