@@ -290,6 +290,61 @@ def test_superpop_parts_a_b():
     assert abs(P @ S0 - P @ X.sum(1) ** 2 / n) > 1e-3
 
 
+def pair_alpha(P, Z, i, j, k, l):
+    """The alpha-mixing coefficient of the sigma-algebras of (Z_i, Z_j) and (Z_k, Z_l):
+    the largest |P(S and T) - P(S) P(T)| over events of the two pairs, by enumeration."""
+    _, a = np.unique(Z[:, [i, j]], axis=0, return_inverse=True)
+    _, b = np.unique(Z[:, [k, l]], axis=0, return_inverse=True)
+    a, b = a.ravel(), b.ravel()
+    joint = np.zeros((a.max() + 1, b.max() + 1))
+    np.add.at(joint, (a, b), P)
+    best = 0.0
+    for S in itertools.product([0, 1], repeat=joint.shape[0]):
+        for T in itertools.product([0, 1], repeat=joint.shape[1]):
+            s, t = np.array(S, bool), np.array(T, bool)
+            best = max(best, abs(joint[np.ix_(s, t)].sum() - joint[s].sum() * joint[:, t].sum()))
+    return best
+
+
+def test_superpop_part_b_mixing():
+    """Mirrors `var_hac_le_of_mixing` and `var_hac_le_of_separated_mixing`: for a stationary
+    Markov chain of signs on a line (alpha-mixing, not finite-range), with the pair mixing
+    coefficients computed exactly, Var sigma~^2 <= 4 B^4 sum u u a <= 16 B^4 n (c/M)^2 Lambda,
+    and Lambda <= 4 (1/rho0 + 1)(2/rho0 + 1) sum_s (s+1) alpha(s)."""
+    n, M, q = 5, 2.0, 0.8  # stay with probability q
+    configs = np.array(list(itertools.product([-1.0, 1.0], repeat=n)))
+    stay = (configs[:, 1:] == configs[:, :-1]).sum(1)
+    P = 0.5 * q**stay * (1 - q) ** (n - 1 - stay)
+    assert P.sum() == pytest.approx(1.0)
+    X = configs  # common mean 0 by symmetry (Assumption SA.2(a))
+    assert np.allclose(P @ X, 0)
+    B = 1.0
+    idx = np.arange(n)
+    D = np.abs(np.subtract.outer(idx, idx))
+    a = np.zeros((n,) * 4)
+    for i, j, k, l in itertools.product(range(n), repeat=4):
+        a[i, j, k, l] = pair_alpha(P, X, i, j, k, l)
+    # alpha~(r): the largest coefficient at minimum cross distance >= r (nonincreasing)
+    mind = np.minimum(np.minimum(D[:, None, :, None], D[:, None, None, :]),
+                      np.minimum(D[None, :, :, None], D[None, :, None, :]))
+    alpha = np.array([a[mind >= r].max() for r in range(n)])
+    assert np.all(np.diff(alpha) <= 1e-15) and alpha[-1] > 0  # genuinely not finite-range
+    g = alpha[D]
+    assert np.all(a <= g[:, None, :, None] + g[:, None, None, :] + g[None, :, :, None]
+                  + g[None, :, None, :] + 1e-12)
+    A = (D <= 1).astype(float)
+    u = A / n
+    S = np.einsum("ij,ki,kj->k", u, X, X)
+    var = P @ (S - P @ S) ** 2
+    assert var <= 4 * B**4 * np.einsum("ij,kl,ijkl->", u, u, a) + 1e-12
+    Lam = g.sum(1).max()
+    c = A.sum(1).max() * M / n  # rows of A at most c n/M
+    assert var <= 16 * B**4 * c**2 * Lam * n / M**2
+    rho0 = 1.0
+    S_alpha = sum((s + 1) * alpha[s] for s in range(n))
+    assert Lam <= 4 * (1 / rho0 + 1) * (2 / rho0 + 1) * S_alpha
+
+
 def test_ibragimov_covariance_inequality():
     """Mirrors `abs_cov_le_four_alpha`: |Cov(f, g)| <= 4 alpha, alpha the largest
     level-set dependence; equality for f = g = a fair sign."""

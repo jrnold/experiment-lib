@@ -39,6 +39,7 @@ Read from: LaTeX source (main text and Appendices A and B, `manuscript.tex`). Th
   | Theorem 4 (variance estimator)                       | Correct                                                                                            | grid, under the paper's assumptions: `sigmaHat_consistent_grid`; abstract form `sigmaHat_consistent`, `sigmaHat_bound`, `var_G_le`; satisfiable: `sigmaHat_consistent_witness` |
   | Theorem SA (Section 7, `Rₙ = o_p(1)` under α-mixing) | Correct conclusion, under weaker conditions; a harmless centering slip and two typos               | `tendsto_prob_biasR_of_mixing`, `tendsto_prob_biasR_of_separated`, `integral_hac_eq_of_cover`, `var_hac_le`; Ibragimov: PaperLib, via `abs_cov_comp_le_of_mixing`                 |
   | Theorem SA(a) (`E σ̃̂² → σ̃²`)                          | **Omitted hypothesis; false as printed**: needs `κₙ → ∞` (`mₙ = o(n)`), not just `mₙ → ∞` (finding 7)                    | counterexample: `hac_unbiased_fails_of_fixed_kappa`; repaired, under α-mixing: `tendsto_integral_hac_of_mixing`; witness: `tendsto_integral_hac_of_mixing_witness` |
+  | Theorem SA(b) (`Var σ̃̂² = O(n²/m³)`)                 | Correct, at the sharper rate `O(n/m²)`; typo `var(σ̃̂)` for `var(σ̃̂²)`                               | under α-mixing of pairs: `isBigO_var_hac_paperRate_of_mixing`, `isBigO_var_hac_of_mixing`, `var_hac_le_of_separated_mixing`; finite-range: `var_hac_le` |
   | Eq. (nointer) (`Rₙ = (1/n)∑(τᵢ − τ̄)²` without interference) | Correct                                                                                     | `leung_nointer`                                                                                                                           |
   | Remark "Necessity of rate condition" (`8s` lattice points) | Correct                                                                                       | `card_sphere`, `card_box`, `card_sphere_inter_le`                                                                                         |
 
@@ -58,7 +59,7 @@ settings:
     random: "the potential outcomes {Y_i(d)} (a weakly dependent spatial process, independent of D) and D"
     fixed: "locations, clusters and the design as in finite-population"
     law: "Appendix A: Z~_i = E[Z_i | potential outcomes] is alpha-mixing (Assumption SA.1) with a common mean (Assumption SA.2(a)); E in the HAC statistic is over the potential outcomes"
-    results: ["Eq. (A.1)", "Theorem SA", "Theorem SA(a)", "Theorem SA(b)", "Theorem SA(b) under mixing", "Theorem SA under near-epoch dependence"]
+    results: ["Eq. (A.1)", "Theorem SA", "Theorem SA(a)", "Theorem SA(b)", "Theorem SA under near-epoch dependence"]
   lattice-process:
     random: "a spatial process {Z_i} on the integer lattice Z^2 with cov(Z_i, Z_j) = f(rho(i, j))"
     fixed: "the lattice positions of the units"
@@ -346,14 +347,6 @@ results:
       - choice: "var of sigma-tilde-hat or of its square"
         reading: "the variance of the squared statistic, var(sigma-tilde-hat^2)"
         evidence: "Section 4 states 'var(sigma-tilde-hat^2) = O(n^2 / m_n^3)' and deduces var(R_n) = O(1/m_n) by multiplying by (m_n / n)^2; sigma-tilde-hat itself is the square-form statistic, so the printed var(sigma-tilde-hat) is a typo"
-  - label: "Theorem SA(b) under mixing"
-    kind: "result"
-    source: "own"
-    statement: |
-      In Appendix A, we show that, if potential outcomes are $\alpha$-mixing, then $\hat{\tilde{\sigma}}^2$ is asymptotically unbiased for $\tilde{\sigma}^2 = \var(n^{-1/2} \sum_{i=1}^n \E[Z_i \mid \{Y_i(\bm{d})\}_{\bm{d}\in\{0,1\}^n}])$, and furthermore, $\var(\hat{\tilde{\sigma}}^2) = O(n^2/m_n^3)$.
-    inherits: ["Assumption SA.1", "Assumption SA.2"]
-    depends_on: ["Theorem SA(b)"]
-    readings: []
   - label: "Theorem SA under near-epoch dependence"
     kind: "result"
     source: "cited: Jenish (2016), Theorem 4"
@@ -655,8 +648,9 @@ The proof applies Jenish's (2016) spatial-HAC Theorem 4 wholesale.
   | Assumptions 1–2, Remark 3                                 | Bounded outcomes `\|μ\| ≤ Y`, `ρ₀`-separated units, `\|Γᵢ\| ≤ 4`, and rows of `A` summing to at most `c n/m`, as in `sigmaHat_consistent`.                                                 |
   | Near-epoch dependence (mentioned)                         | Not covered.                                                                                                                                                                          |
 
-**Parts (a) and (b), for the `ν`-centered statistic.** These are proved under
-finite-range dependence.
+**Parts (a) and (b), for the `ν`-centered statistic.** Part (a) is proved exactly under
+finite-range dependence, and as a limit under mixing in finding 7. Part (b) is proved under
+both.
 
 - **(a) (`integral_hac_eq_of_cover`).** Once `A` covers every dependent pair, `E σ̃̂²` equals
   `Var(n^{-1/2} ∑ Z̃ᵢ)` exactly, not just in the limit. That holds once `κₙ ≥ h`, by the
@@ -664,8 +658,21 @@ finite-range dependence.
 - **(b) (`var_hac_le`).** `Var σ̃̂² ≤ 8 (2W₄Y)⁴ c² Δ n/m²`, which is `O(n/m²)`. This
   is sharper than the paper's `O(n²/m³)` because `m ≤ n`. The paper's bound comes from
   Jenish's generic `β^{3d}/n` and is conservative, not wrong.
-- **Under mixing,** the same calculation gives `Var σ̃̂² ≤ 16 B⁴ c² Λ n/m² = O(n/m²)`.
-  That bound is not formalized separately.
+- **(b) under α-mixing (`var_hac_le_of_mixing`, `var_hac_le_of_separated_mixing`,
+  `isBigO_var_hac_of_mixing`, 2026-12-16).** The same calculation, with Ibragimov's
+  inequality in place of independence, gives `Var σ̃̂² ≤ 16 B⁴ c² Λ n/m²`, where `B = 2W₄Y`
+  and `Λ ≤ 4(1/ρ₀ + 1)(2/ρ₀ + 1) ∑ₛ (s+1) α̃(s)`. The constant does not depend on `n`, so
+  `Var σ̃̂² = O(n/m²)`; with `mₙ ≤ n` (Assumption 4) this gives the paper's `O(n²/m³)`
+  (`isBigO_var_hac_paperRate_of_mixing`).
+  - **Is pair mixing enough?** Yes. `Var σ̃̂²` is a sum of `uᵢⱼ uₖₗ Cov(XᵢXⱼ, XₖXₗ)`, and
+    `XᵢXⱼ` is a bounded function of the pair `(Z̃ᵢ, Z̃ⱼ)`. So Ibragimov's inequality needs only
+    the α-mixing coefficient between the σ-algebras of two pairs, `ᾱ(2, 2, r)` with `r` the
+    minimum cross distance, which is the hypothesis `tendsto_prob_biasR_of_mixing` already
+    carries. SA.1 implies it with `α̃(r) = ᾱ(2, 2, r) ≤ 4^ς α̂(r)`. `ᾱ(2, 2, ·)` is
+    nonincreasing by definition, and `∑ₛ (s+1) α̃(s) ≤ α̃(0) + 2 · 4^ς ∑_{s≥1} s^{2ς+1} α̂(s)`
+    is finite. Overlapping or coincident pairs have cross distance 0 and are bounded by `α̃(0)`,
+    which is at most `1/4`.
+  - **Not needed:** `mₙ → ∞` and SA.2(b). The bound holds at every `n`.
 
 **Findings in Section 7.**
 
@@ -694,6 +701,8 @@ finite-range dependence.
   process on a line: the covariances vanish off near quadruples, and the
   `E[Rₙ²]` bound holds with Lean's constants;
 - `test_superpop_parts_a_b`;
+- `test_superpop_part_b_mixing`: for a Markov chain of signs on a line, with the pair
+  α-mixing coefficients enumerated exactly, the bound of `var_hac_le_of_mixing` holds;
 - `test_ibragimov_covariance_inequality`, on random laws, including the equality case;
 - `test_superpop_conditional_mean_is_local_effect`, which checks `Z̃ᵢ = τᵢ` by enumerating
   all 2¹⁶ assignments;
@@ -778,7 +787,7 @@ index").
 | Theorem SA(a) | corrected | moderate | False as printed (omitted `κₙ → ∞`, finding 7); the extension is secondary and the repair is one hypothesis the paper already assumes in Theorem 4. |
 | Lemma B.1 | asStated | minor | Step 1 carries the depth of the wrong unit in one covariance term; harmless by symmetry (finding 3). |
 | Eq. (A.1) | corrected | minor | The upper bandwidth `2rₙ + κₙ` should be `3rₙ`; only a constant changes (finding 2). |
-| Theorem SA(b) | partialProof | nit | Typo `var(σ̃̂)` for `var(σ̃̂²)`; proved only under finite-range dependence, with a sharper rate. |
+| Theorem SA(b) | asStated | nit | Typo `var(σ̃̂)` for `var(σ̃̂²)`; proved under α-mixing of pairs (implied by SA.1) at the sharper rate `O(n/m²)`, which gives the printed `O(n²/m³)` since `mₙ ≤ n`. |
 | Theorem SA | asStated | nit | Centering slip, a typo in the `σ̃̂²` display and the bandwidth carried over from (A.1); the conclusion `Rₙ = o_p(1)` stands (finding 5). |
 | Theorem 3 | asStated | nit | Quotes Ross (2011) Theorem 3.6 with `∑Xᵢ/σ²` for `∑Xᵢ/σ`. |
 
@@ -875,6 +884,9 @@ against variance under interference, but they fight bias differently.
   - The same under finite-range dependence: `tendsto_prob_biasR_of_separated`.
   - Parts (a) and (b) for the `ν`-centered statistic: `integral_hac_eq_of_cover`,
     `var_hac_le`, proved under finite-range dependence.
+  - Part (b) under α-mixing of pairs, at the paper's rate and the sharper `O(n/m²)`:
+    `isBigO_var_hac_paperRate_of_mixing`, `isBigO_var_hac_of_mixing`, with the finite-sample
+    bound `var_hac_le_of_separated_mixing` (`LeungSuperpopMixing.lean`, 2026-12-16).
   - Part (a) as a limit under α-mixing of single units, with `κₙ → ∞`:
     `tendsto_integral_hac_of_mixing` (`LeungSuperpopMixing.lean`). The paper's version, with
     only `mₙ → ∞`, is false (an omitted hypothesis): `hac_unbiased_fails_of_fixed_kappa`
@@ -909,6 +921,9 @@ abstract theorems `expHat_clt` and `sigmaHat_consistent` (aliases `thm_3_general
 | Theorem SA (all aliases) | `mₙ/n → 0`, row sums of `A` at most `c n/Mₙ`, `\|Γᵢ\| ≤ 4` | Chebyshev on `E[Rₙ²]` | stated elsewhere: Theorem 4's standing assumption `mₙ = o(n)` and the grid design; the paper's Theorem A.1 assumes only `mₙ → ∞` |
 | Theorem SA | `Y > 0` (`hY0`) in `tendsto_prob_biasR_of_mixing` | positivity of the bound | regularity |
 | Theorem SA(a) repair | `κₙ → ∞` and the cover `1{ρ ≤ κₙ} ≤ Aᵢⱼ` | the omitted hypothesis (finding 7) | omitted by the paper (a finding); on the grid `mₙ = o(n)` gives it |
+| Theorem SA(b) (mixing aliases) | row sums of `A` at most `c n/mₙ`, `\|Γᵢ\| ≤ 4`, `ρ₀`-separated units, `\|μ\| ≤ Y` | counting the quadruples and bounding `σ̃̂²` | stated elsewhere: the grid design (Remark 3, Assumptions 1, 2), as for Theorem SA |
+| Theorem SA(b) (paper rate) | `mₙ ≤ n` (`hmn`) | turns `O(n/m²)` into the printed `O(n²/m³)` | stated elsewhere: Assumption 4 |
+| Theorem SA(b) (mixing aliases) | pair α-mixing `≤ α̃(min cross distance)` for all `i, j, k, l`, `α̃` antitone, `∑ (s+1) α̃(s) ≤ S_α` | Ibragimov's inequality for `Cov(XᵢXⱼ, XₖXₗ)` | implied by SA.1 with `α̃ = ᾱ(2, 2, ·)` (finding 5) |
 | Theorem 3 (abstract `expHat_clt`) | `hstep1`, `hdeg`, `hΓ4`, `hself`, non-degeneracy of `sd(kₙ ∑ Xᵢ)` | the abstract statement has no geometry | proved on the grid by `tendsto_var_remZ_grid`, `exists_card_dep_le`, `card_gridΓ_le` and `eventually_sd_condZ_ge`; the tagged `thm_3` does not assume them |
 | Theorem 4 (abstract `sigmaHat_consistent`) | the above plus `hR` (`\|Rᵢ\| ≤ εₙ → 0`) and `hV` (`∑∑ \|Cov(Zᵢ, Zⱼ)\| ≤ V n²/Mₙ`) | as above | proved on the grid by `abs_remZ_grid_le` and `sum_abs_Cov_grid_le` with `exists_const_bound`; the tagged `thm_4` does not assume them |
 
@@ -1335,16 +1350,42 @@ regraded as side results.
     E[(1/n) sum A_ij (Z~_i - nu)(Z~_j - nu)] = E[(1/n)(sum_i (Z~_i - nu))^2] exactly. Exact
     unbiasedness of the nu-centred statistic under finite-range dependence, not the limit statement
     E sigma_hat~^2 -> sigma~^2 under mixing; a special case.
+- alias: thm_SA_b_mixing
+  label: "Theorem SA(b)"
+  grade: matched
+  back_translation: |
+    PROVISIONAL, to be replaced by an independent grader. Sequence of finite populations with n
+    units, p in (0,1), at most 4 watched clusters, bounded random outcomes |mu| <= Y, 0 < m_n <= n,
+    rows of A summing to at most c n/m_n, common mean E Z~_i = nu_n, rho0-separated positions, and
+    pair mixing |P(S x T) - P(S)P(T)| <= alpha(min cross distance of {i,j},{k,l}) for events of
+    (Z~_i, Z~_j) and (Z~_k, Z~_l), alpha antitone nonnegative with sum (s+1) alpha(s) bounded:
+    Var((1/n) sum A_ij (Z~_i - nu_n)(Z~_j - nu_n)) = O(n^2/m_n^3). The paper's SA(b), with
+    var(sigma_hat~^2) for the printed var(sigma_hat~); m_n -> infinity and SA.2(b) are not used.
+- alias: thm_SA_b_mixing_sharp
+  label: "Theorem SA(b)"
+  grade: side result
+  back_translation: |
+    PROVISIONAL, to be replaced by an independent grader. The same hypotheses without m_n <= n:
+    Var((1/n) sum A_ij (Z~_i - nu_n)(Z~_j - nu_n)) = O(n/m_n^2), a sharper rate than the paper's.
+- alias: thm_SA_b_mixing_fixed
+  label: "Theorem SA(b)"
+  grade: side result
+  back_translation: |
+    PROVISIONAL, to be replaced by an independent grader. Fixed n, the hypotheses above at one n:
+    Var(S) <= 16 (2 W Y)^4 c^2 (4 (1/rho0 + 1)(2/rho0 + 1) S_alpha) n/M^2 for
+    S = (1/n) sum A_ij (Z~_i - nu)(Z~_j - nu), W = 1/p^4 + 1/(1-p)^4. The finite-sample bound
+    behind the rate.
 - alias: thm_SA_b
   label: "Theorem SA(b)"
-  grade: weaker
+  grade: side result
   back_translation: |
     Fixed n, bounded random outcomes, common mean nu, row sums of A at most c n/M, at most Delta near
     neighbours per unit, pairs independent unless some cross pair is near: Var(S) ≤
     8 (2 W Y)^4 c^2 Delta n/M^2 for S = (1/n) sum A_ij (Z~_i - nu)(Z~_j - nu), i.e. Var(sigma_hat~^2)
     = O(n/m^2) under finite-range dependence (O(n^2/m^3) since Delta <~ n/m). The paper prints
     var(sigma_hat~) for var(sigma_hat~^2) and claims it under mixing; Lean has the squared version
-    under finite-range dependence only.
+    under finite-range dependence only. PROVISIONAL regrade from "weaker" to "side result" now
+    that the mixing case is tagged (thm_SA_b_mixing).
 - alias: eq_nointer
   label: "Eq. (nointer)"
   grade: matched
@@ -1413,7 +1454,7 @@ Written from the Lean proofs (2026-12-16 re-derivation review).
     As printed, `E sigma_tilde_hat^2 -> sigma_tilde^2` needs the kernel reach `kappa_n` to diverge: Jenish's `a_{r,n}` is zero for large `n` only if `1{rho <= kappa_n} <= A_ij` covers distance `r + 1` eventually. `hac_unbiased_fails_of_fixed_kappa` gives the counterexample: on the grid with `r = 2` (`kappa = 1`, `m -> infinity`), outcomes `Y_i(d) = d_i * 1[omega(rep i)]` with one fair coin per unit pair at distance 8; every hypothesis of the theorem holds, `A` never links partners (`3r = 6 < 8`), so `E sigma_tilde_hat^2 = 1/4` while `sigma_tilde^2 = 1/2`. The repair `tendsto_integral_hac_of_mixing` assumes `kappa_n -> infinity`; `abs_sigmaTilde_sub_le` bounds `|E sigma_tilde_hat^2 - Var(n^{-1/2} sum Z~)|` by `4 B^2 c T_n`, with each far covariance from Ibragimov's inequality and `T_n` the tail of `sum (s+1) alpha(s)` (`decay_tail_sum_le`), which tends to 0. `integral_hac_eq_of_cover` is the exact finite-range case.
 - label: "Theorem SA(b)"
   sketch: |
-    `var_hac_le` writes the `nu`-centered HAC statistic as the quadratic form `quadForm u X` with `u_ij = A_ij/n`. `var_quadForm_le` bounds its variance by the sum of `|u_ij u_kl Cov(X_i X_j, X_k X_l)|`; under finite-range dependence the covariance is zero unless a cross pair is near (`abs_cov4_le_of_indep`) and at most `2 B^4` otherwise. `sum_quad_le` counts the surviving quadruples using row sums at most `c/M` and at most `Delta` near units, which gives `Var <= 8 (2 W4 Y)^4 c^2 Delta n/m^2`. This is `O(n/m^2)`, sharper than the paper's `O(n^2/m^3)` since `m <= n`, and the paper's `var(sigma_tilde_hat)` is a typo for `var(sigma_tilde_hat^2)`; the mixing case is not proved.
+    `var_hac_le_of_mixing` writes the `nu`-centered HAC statistic as the quadratic form `quadForm u X` with `u_ij = A_ij/n` and `X_i = Z~_i - nu`. `var_quadForm_le` bounds its variance by `sum |u_ij| |u_kl| |Cov(X_i X_j, X_k X_l)|`. Each `X_i X_j` is a function of the pair `(Z~_i, Z~_j)` bounded by `B^2`, so Ibragimov's inequality (PaperLib's `abs_covariance_le_four_mul_alphaMixing`, via `abs_cov_comp_le_of_mixing`) gives `|Cov| <= 4 a_ijkl B^4`, with `a_ijkl` the alpha-mixing coefficient of the two pairs. With `a_ijkl <= g_ik + g_il + g_jk + g_jl` (`min4_le_sum`, `g_ik = alpha(rho(i, k))`), `sum_quad_decay_le` counts with row sums `c/M` and `Lambda = sup_x sum_k g_xk`, giving `Var <= 16 B^4 c^2 Lambda n/M^2`; `decay_sum_le` bounds `Lambda <= 4 (1/rho0 + 1)(2/rho0 + 1) S_alpha` on a separated set (`var_hac_le_of_separated_mixing`). The constant does not depend on `n`, so `isBigO_var_hac_of_mixing` gives `O(n/m^2)`, and `n/m^2 <= n^2/m^3` when `m <= n` gives the paper's rate (`isBigO_var_hac_paperRate_of_mixing`). `var_hac_le` is the finite-range case, where the covariance vanishes unless a cross pair is near (`abs_cov4_le_of_indep`, `sum_quad_le`), giving `8 (2 W4 Y)^4 c^2 Delta n/m^2`. The paper's `var(sigma_tilde_hat)` is a typo for `var(sigma_tilde_hat^2)`.
 - label: "Eq. (nointer)"
   sketch: |
     Take every unit as its own cluster (`id`, `Gamma_i = {i}`, so `A_ij = 1{i = j}` by `depA_singleton`), `M = n`, and the no-interference outcome `y1_i` if `d_i` and `y0_i` otherwise (`noInterf`). `E_expZ_noInterf` gives `E[Z_i] = y1_i - y0_i = tau_i` from `E_T1` and `E_T0`, so `E[Z_bar] = tau_bar`. In `biasR` only the diagonal terms survive, giving `(n/n^2) sum_i (tau_i - tau_bar)^2 = (1/n) sum_i (tau_i - tau_bar)^2` (`leung_nointer`).
