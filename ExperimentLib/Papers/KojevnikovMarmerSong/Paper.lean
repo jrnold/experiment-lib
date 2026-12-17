@@ -19,6 +19,7 @@ proved), and the supplement's Lemmas B.1–B.2.
 module
 
 public import ExperimentLib.Papers.KojevnikovMarmerSong.Witness
+public import ExperimentLib.Papers.KojevnikovMarmerSong.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -130,6 +131,30 @@ alias witness_indep := Witness.isPsiDependent_of_iIndepFun
 `clt_of_raw` jointly. It does not exercise the `cₙ` form `clt` or any positive `θ`. -/
 @[paper_witness "Theorem 3.2"]
 alias witness_clt := Witness.rademacher_clt
+/-- The Rademacher array is ψ-dependent with `θ ≡ 0` and `C = 0`: Assumption 2.1(a) holds. -/
+@[paper_witness "Assumption 2.1"]
+alias witness_rad_psi_applied := WitnessApplied.rad_psi
+/-- The hypotheses of `isPsiDependent_smul` are satisfiable. -/
+@[paper_witness "Lemma 2.1"]
+alias witness_isPsiDependent_smul_model_applied := WitnessApplied.isPsiDependent_smul_model
+/-- The hypotheses of `lln` are satisfiable. -/
+@[paper_witness "Theorem 3.1"]
+alias witness_lln_model_applied := WitnessApplied.lln_model
+/-- The hypotheses of `lln_lipschitz` are satisfiable. -/
+@[paper_witness "Proposition 3.1"]
+alias witness_lln_lipschitz_model_applied := WitnessApplied.lln_lipschitz_model
+/-- The hypotheses of `abs_pcov_pair_le` are satisfiable. -/
+@[paper_witness "Corollary A.1"]
+alias witness_abs_pcov_pair_le_model_applied := WitnessApplied.abs_pcov_pair_le_model
+/-- The hypotheses of `abs_pcov_triple_le` are satisfiable. -/
+@[paper_witness "Corollary A.2"]
+alias witness_abs_pcov_triple_le_model_applied := WitnessApplied.abs_pcov_triple_le_model
+/-- The hypotheses of `wasserstein_le` are satisfiable. -/
+@[paper_witness "Lemma A.2"]
+alias witness_wasserstein_le_model_applied := WitnessApplied.wasserstein_le_model
+/-- The hypotheses of `kolmogorov_le` are satisfiable. -/
+@[paper_witness "Lemma A.3"]
+alias witness_kolmogorov_le_model_applied := WitnessApplied.kolmogorov_le_model
 
 /-! ### Not formalized -/
 
