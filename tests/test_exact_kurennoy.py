@@ -12,9 +12,16 @@ and Bernoulli(p) assignments) on a small bipartite graph, with ``fractions.Fract
 * the Example of Section 3.2 (``example_gate``, ``example_earl_unbiased``,
   ``example_drop_biased``);
 * EARL at ``q = 1`` equals ERL (``earl_one_eq_erl``);
+* Proposition 3.1: the decomposition of the variance of the class-(11) estimators and the
+  optimality of EARL, and the "only if" of part (a) (``variance_estCRV``,
+  ``variance_earlRV_le``, ``prop_3_1_a``);
+* Theorem 3.2(a), the bias bound by the mixed third derivatives of ``mu``, for a model that
+  satisfies A2 but not A3, and the identity ``E[EARL] = q^{-1} d mu/dy (q, p)``
+  (``earl_bias_le``, ``integral_earlRV_eq_pdY``);
 * Theorem 3.2(b) under A3 (``earl_unbiased``);
 * Theorem 3.5, first claim: ``E[V-hat] = Var(EARL)`` under A3* and A4*, with discrete independent
-  errors and ``c = Sigma^{-1} u`` (``integral_vHat``);
+  errors and ``c = Sigma^{-1} u`` (``integral_vHat``, ``integral_vHat_inv``), and a negative
+  control: a correction with ``Sigma c != u`` is biased;
 * Theorem 3.6, Step 1: the variance under the strong null (``variance_earlRV_strongNull``);
 * the closed-neighbourhood bound ``max(1, d_A d_R)`` (``card_insert_neighborFinset_le``).
 """
@@ -157,21 +164,27 @@ def monomials(a1, a2):
             lambda c: f_sh(c, a1) * g_sh(c, a2), lambda c: f_sh(c, a1) * f_sh(c, a2)]
 
 
-def correction(a1, a2):
-    """The function c -> c^T (m(c) - E m) with Sigma c = u (u selects the last monomial)."""
+def correction(a1, a2, shift=F(0)):
+    """The function c -> c^T (m(c) - E m) with Sigma c = u (u selects the last monomial).
+
+    A nonzero ``shift`` is added to the first coordinate of ``c``, so that ``Sigma c != u``.
+    """
     ms = monomials(a1, a2)
     means = [expect(m) for m in ms]
     cov = [[expect(lambda c, i=i, j=j: (ms[i](c) - means[i]) * (ms[j](c) - means[j]))
             for j in range(len(ms))] for i in range(len(ms))]
     u = [F(0)] * (len(ms) - 1) + [F(1)]
     coef = solve(cov, u)
+    coef[0] += shift
     return lambda c: sum(k * (m(c) - mu) for k, m, mu in zip(coef, ms, means))
 
 
-def test_theorem_3_5_unbiased():
+def vhat_bias(shift):
+    """``E[V-hat] - Var(EARL)`` under A3* and A4*; ``shift`` mis-calibrates one correction."""
     b = {0: (F(1), F(2), F(3)), 1: (F(-1), F(1, 2), F(5)), 2: (F(2), F(0), F(-3, 2))}
     eps_vals = {0: (F(-1), F(1)), 1: (F(-2), F(2)), 2: (F(-1, 2), F(1, 2))}
-    corr = {(a1, a2): correction(a1, a2) for a1 in UNITS for a2 in UNITS if D[a1] & D[a2]}
+    corr = {(a1, a2): correction(a1, a2, shift if (a1, a2) == (0, 1) else F(0))
+            for a1 in UNITS for a2 in UNITS if D[a1] & D[a2]}
 
     def r_w(c, a1, a2):
         if not D[a1] & D[a2]:
@@ -191,8 +204,17 @@ def test_theorem_3_5_unbiased():
     var = sum(w * (t - mean) ** 2 for w, t in tau)
     e_vhat = sum(w * sum(y[a1] * y[a2] * r_w(c, a1, a2) for a1 in UNITS for a2 in UNITS) / N ** 2
                  for c, w, y in states)
-    assert e_vhat == var
     assert var > 0
+    return e_vhat - var
+
+
+def test_theorem_3_5_unbiased():
+    assert vhat_bias(F(0)) == 0
+
+
+def test_theorem_3_5_uncalibrated_is_biased():
+    """Negative control: with Sigma c != u for one overlapping pair, E[V-hat] != Var(EARL)."""
+    assert vhat_bias(F(1, 5)) != 0
 
 
 def test_theorem_3_6_step_1():
@@ -237,3 +259,121 @@ def test_closed_neighbourhood_bound():
         assert len(nbhd) <= max(1, d_a * d_r)
     # an isolated unit has a closed neighbourhood of size 1 while d_A d_R can be 0
     assert max(1, 0 * 0) == 1
+
+
+def est_class(c, y, cw, p=P):
+    """The class-(11) estimator ``N^{-1} sum_a sum_{r in D(a)} w(S_r) Z~_r Y_a``."""
+    return sum(sum(cw[c[r][0]] * (c[r][1] - p) / (p * (1 - p)) for r in D[a]) * y[a]
+               for a in UNITS) / N
+
+
+def mean_var(states, stat):
+    vals = [(w, stat(c, y)) for c, w, y in states]
+    mean = sum(w * v for w, v in vals)
+    return mean, sum(w * (v - mean) ** 2 for w, v in vals)
+
+
+def a4_star_states(mean_fn, eps_vals):
+    """Outcomes ``Y_a = mean_fn(c, a) + eps_a`` with independent two-point errors (A4*)."""
+    out = []
+    for c, w in configs():
+        for signs in itertools.product((0, 1), repeat=N):
+            out.append((c, w / 2 ** N,
+                        {a: mean_fn(c, a) + eps_vals[a][signs[a]] for a in UNITS}))
+    return out
+
+
+@pytest.mark.parametrize("c0", [F(0), F(2), F(-3, 2)])
+def test_proposition_3_1_b(c0):
+    eps_vals = {0: (F(-1), F(1)), 1: (F(-2), F(2)), 2: (F(-1, 2), F(1, 2))}
+    states = a4_star_states(lambda c, a: 1 + 2 * g_sh(c, a) + 3 * f_sh(c, a), eps_vals)
+    earl_w = {0: F(0), 1: 1 / Q}
+    cw = {0: c0, 1: 1 / Q}  # q c(1) = 1
+    unalloc_w = {0: F(1), 1: F(0)}  # c(s) = 1 - s
+    # decomposition (39), pointwise
+    for c, _, y in states[:64]:
+        assert est_class(c, y, cw) == (Q * cw[1] * est_class(c, y, earl_w)
+                                       + c0 * est_class(c, y, unalloc_w))
+    m_c, v_c = mean_var(states, lambda c, y: est_class(c, y, cw))
+    m_e, v_e = mean_var(states, lambda c, y: est_class(c, y, earl_w))
+    m_u, v_u = mean_var(states, lambda c, y: est_class(c, y, unalloc_w))
+    assert m_u == 0 and m_c == m_e
+    assert v_c == v_e + c0 ** 2 * v_u
+    assert v_e <= v_c and (v_e == v_c) == (c0 == 0)
+    assert v_u > 0
+
+
+def test_proposition_3_1_a_only_if():
+    """With ``Y_a = F_a``, a weight with ``q c(1) != 1`` changes the mean."""
+    states = [(c, w, {a: f_sh(c, a) for a in UNITS}) for c, w in configs()]
+    m_e, _ = mean_var(states, lambda c, y: est_class(c, y, {0: F(0), 1: 1 / Q}))
+    m_c, _ = mean_var(states, lambda c, y: est_class(c, y, {0: F(5), 1: F(2)}))
+    assert m_e > 0
+    assert m_c == Q * 2 * m_e != m_e
+
+
+# Polynomials in (x, y) as dicts {(i, j): coefficient}.
+
+def p_mul(f, g):
+    out = {}
+    for (i, j), a in f.items():
+        for (k, l), b in g.items():
+            out[(i + k, j + l)] = out.get((i + k, j + l), F(0)) + a * b
+    return out
+
+
+def p_add(f, g, scale=F(1)):
+    out = dict(f)
+    for k, v in g.items():
+        out[k] = out.get(k, F(0)) + scale * v
+    return out
+
+
+def p_dx(f):
+    return {(i - 1, j): i * a for (i, j), a in f.items() if i > 0}
+
+
+def p_dy(f):
+    return {(i, j - 1): j * a for (i, j), a in f.items() if j > 0}
+
+
+def p_eval(f, x, y):
+    return sum(a * x ** i * y ** j for (i, j), a in f.items())
+
+
+def mu_poly(e):
+    """``mu(x, y) = sum_c wt(x, y, c) e(c)`` as a polynomial."""
+    total = {}
+    for cells in itertools.product([(s, z) for s in (0, 1) for z in (0, 1)], repeat=M):
+        w = {(0, 0): F(1)}
+        for s, z in cells:
+            w = p_mul(w, {(1, 0): F(1)} if s else {(0, 0): F(1), (1, 0): F(-1)})
+            w = p_mul(w, {(0, 1): F(1)} if z else {(0, 0): F(1), (0, 1): F(-1)})
+        total = p_add(total, w, e(cells))
+    return total
+
+
+def test_theorem_3_2_a_bias_bound():
+    """A2 holds (local, would-be assignments excluded) but A3 does not, so EARL is biased."""
+    def e(c, a):
+        prod = F(1)
+        for r in D[a]:
+            prod *= c[r][0] * c[r][1]
+        return 4 * prod + 3 * g_sh(c, a) ** 2 - 2 * f_sh(c, a) * g_sh(c, a)
+
+    mu = {}
+    for a in UNITS:
+        mu = p_add(mu, mu_poly(lambda c, a=a: e(c, a)), F(1, N))
+    gate = p_eval(mu, 1, 1) - p_eval(mu, 1, 0)
+    earl = expect(lambda c: sum(phi(c, a) * e(c, a) for a in UNITS) / N)
+    assert earl == p_eval(p_dy(mu), Q, P) / Q  # integral_earlRV_eq_pdY
+    bias = abs(earl - gate)
+    assert bias > 0
+    mxxy, mxyy = p_dx(p_dx(p_dy(mu))), p_dx(p_dy(p_dy(mu)))
+    # on (0, 1)^2 a polynomial is bounded by the sum of its absolute coefficients
+    k_bound = sum(abs(v) for v in mxxy.values()) + sum(abs(v) for v in mxyy.values())
+    assert bias <= k_bound
+    # and the supremum itself, estimated on a grid, still bounds the bias
+    grid = [F(i, 40) for i in range(1, 40)]
+    k_grid = max(abs(p_eval(mxxy, x, y)) + abs(p_eval(mxyy, x, y)) for x in grid for y in grid)
+    assert bias <= k_grid

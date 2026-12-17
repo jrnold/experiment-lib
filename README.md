@@ -282,4 +282,6 @@ refer to that monorepo, which is not public.
 
 The code is under the [MIT licence](LICENSE). Each paper folder's `README.md` and `.lean` headers
 give the source paper's licence and attribution; no paper text is included. The vendored
-Causalean modules are Apache-2.0.
+Causalean modules are Apache-2.0, and so is
+`ExperimentLib/Probability/CentralLimitTheorem/DependencyGraphW1.lean`, copied from PaperLib
+(see its header for the source commit and changes).
