@@ -20,6 +20,7 @@ Not formalized:
 module
 
 public import ExperimentLib.Papers.LanDeMets1983.Basic
+public import ExperimentLib.Papers.LanDeMets1983.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -142,6 +143,23 @@ paper_not_formalized "Section 3, capped boundary"
 and, for the functions of Table 1, below `α` by less than `10⁻⁵`; checked numerically. An exact
 two-sided version (spending on `|Z_i|`) is `measureReal_crossBy_ldBoundaryTwoSided`. -/
 paper_not_formalized "Section 1, two-sided tests" (severity := remark)
+
+/-! ### Witnesses -/
+
+/-- The hypotheses of `measureReal_crossBy_ldBoundary` are satisfiable. -/
+@[paper_witness "Section 2, construction"]
+alias witness_measureReal_crossBy_ldBoundary_applied :=
+  WitnessApplied.measureReal_crossBy_ldBoundary_model
+/-- The hypotheses of `obf_first_boundary` are satisfiable. -/
+@[paper_witness "Section 2, first boundary"]
+alias witness_obf_first_boundary_applied := WitnessApplied.obf_first_boundary_model
+/-- The hypotheses of `ldBoundary_congr` are satisfiable. -/
+@[paper_witness "Section 2, dependence on past times"]
+alias witness_ldBoundary_congr_applied := WitnessApplied.ldBoundary_congr_model
+/-- The hypotheses of `measureReal_crossBy_spendingBoundary` are satisfiable. -/
+@[paper_witness "Section 2, general processes"]
+alias witness_measureReal_crossBy_spendingBoundary_applied :=
+  WitnessApplied.measureReal_crossBy_spendingBoundary_model
 
 end Paper
 end LanDeMets1983
