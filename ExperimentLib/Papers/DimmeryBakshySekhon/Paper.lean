@@ -12,6 +12,7 @@ module
 public import ExperimentLib.Papers.DimmeryBakshySekhon.GrandMean
 public import ExperimentLib.Papers.DimmeryBakshySekhon.Heteroscedastic
 public import ExperimentLib.Papers.DimmeryBakshySekhon.Variance
+public import ExperimentLib.Papers.DimmeryBakshySekhon.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -85,6 +86,9 @@ alias sec_2_consistency_bound := abs_js_sub_le
 means: `ξₖ` does not depend on `σ` there. -/
 @[paper_result "Section 2, consistency" (verdict := asStated) (severity := minor)]
 alias sec_2_consistency_gap := xi_scale_free
+/-- The hypotheses of `tendstoInMeasure_js` are satisfiable. -/
+@[paper_witness "Section 2, consistency"]
+alias witness_sec_2_consistency := ExperimentLib.DimmeryBakshySekhon.witness_tendstoInMeasure_js
 
 /-! ### §2: variance estimators -/
 
