@@ -29,6 +29,7 @@ module
 public import ExperimentLib.Papers.LindonSandenShirikian.IID
 public import ExperimentLib.Papers.LindonSandenShirikian.Quantile
 public import ExperimentLib.Papers.LindonSandenShirikian.Witness
+public import ExperimentLib.Papers.LindonSandenShirikian.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -368,6 +369,112 @@ alias witness_cor33 := normLow_const_covers
 /-- With the corrected rule, point-mass data are never rejected. -/
 @[paper_witness "Table 1"]
 alias witness_table1 := const_not_rejected
+
+/-! #### Satisfiability: each theorem applied to a concrete model (`WitnessApplied.lean`) -/
+
+/-- The hypotheses of Equation (2) and Corollary 3.5 are satisfiable. -/
+@[paper_witness "Equation (2)" "Corollary 3.5"]
+alias witness_eq_2_cor_3_5_applied := WitnessApplied.measure_diffU_neg_le_model
+
+/-- The hypotheses of Equation (3) and Section 3.2.6, test of A = B are satisfiable. -/
+@[paper_witness "Equation (3)" "Section 3.2.6, test of A = B"]
+alias witness_eq_3_sec_3_2_6_applied := WitnessApplied.twoSided_typeI_model
+
+/-- The hypotheses of Equation (4) are satisfiable. -/
+@[paper_witness "Equation (4)"]
+alias witness_eq_4_applied := WitnessApplied.dkw_iid_model
+
+/-- The hypotheses of Equation (5) (`eq_5`) are satisfiable. -/
+@[paper_witness "Equation (5)"]
+alias witness_eq_5_applied := WitnessApplied.band_fail_le_model
+
+/-- The hypotheses of Equation (5) (`eq_5_iid`) are satisfiable. -/
+@[paper_witness "Equation (5)"]
+alias witness_eq_5_iid_applied := WitnessApplied.band_fail_le_iid_model
+
+/-- The hypotheses of Equation (7) are satisfiable. -/
+@[paper_witness "Equation (7)"]
+alias witness_eq_7_prob_applied := WitnessApplied.measure_quantile_band_fail_le_model
+
+/-- The hypotheses of Equation (8) are satisfiable. -/
+@[paper_witness "Equation (8)"]
+alias witness_eq_8_applied := WitnessApplied.two_band_fail_le_model
+
+/-- The hypotheses of Proposition 3.1 and Equation (9) are satisfiable. -/
+@[paper_witness "Proposition 3.1" "Equation (9)"]
+alias witness_prop_3_1_eq_9_applied := WitnessApplied.measure_diff_band_fail_le_model
+
+/-- The hypotheses of Corollary 3.2 are satisfiable. -/
+@[paper_witness "Corollary 3.2"]
+alias witness_cor_3_2_applied := WitnessApplied.measure_sup_inf_band_fail_le_model
+
+/-- The hypotheses of Corollary 3.3 are satisfiable. -/
+@[paper_witness "Corollary 3.3"]
+alias witness_cor_3_3_applied := WitnessApplied.measure_supNorm_band_fail_le_model
+
+/-- The hypotheses of Theorem 3.4 (`thm_3_4`) are satisfiable. -/
+@[paper_witness "Theorem 3.4"]
+alias witness_thm_3_4_applied := WitnessApplied.measure_diffL_pos_le_model
+
+/-- The hypotheses of Theorem 3.4 (`thm_3_4_iid`) are satisfiable. -/
+@[paper_witness "Theorem 3.4"]
+alias witness_thm_3_4_iid_applied := WitnessApplied.measure_diffL_pos_le_of_iid_model
+
+/-- The hypotheses of Equation (16) (`eq_16`) are satisfiable. -/
+@[paper_witness "Equation (16)"]
+alias witness_eq_16_applied := WitnessApplied.timeUniform_model
+
+/-- The hypotheses of Equation (16) (`eq_16_two`) are satisfiable. -/
+@[paper_witness "Equation (16)"]
+alias witness_eq_16_two_applied := WitnessApplied.allWithin_fail_le_model
+
+/-- The hypotheses of Equation (18) (`eq_18_valid`) are satisfiable. -/
+@[paper_witness "Equation (18)"]
+alias witness_eq_18_valid_applied := WitnessApplied.szorenyi_timeUniform_model
+
+/-- The hypotheses of Equation (18) (`eq_18_valid_iid`) are satisfiable. -/
+@[paper_witness "Equation (18)"]
+alias witness_eq_18_valid_iid_applied := WitnessApplied.szorenyi_timeUniform_iid_model
+
+/-- The hypotheses of Equation (20) are satisfiable. -/
+@[paper_witness "Equation (20)"]
+alias witness_eq_20_applied := WitnessApplied.measure_pSeq_le_model
+
+/-- The hypotheses of Equation (21) (`eq_21`) are satisfiable. -/
+@[paper_witness "Equation (21)"]
+alias witness_eq_21_applied := WitnessApplied.runMin_succ_model
+
+/-- The hypotheses of Equation (21) (`eq_21_valid`) are satisfiable. -/
+@[paper_witness "Equation (21)"]
+alias witness_eq_21_valid_applied := WitnessApplied.measure_runMin_le_model
+
+/-- The hypotheses of Equation (21) (`eq_21_anytime`) are satisfiable. -/
+@[paper_witness "Equation (21)"]
+alias witness_eq_21_anytime_applied := WitnessApplied.runMin_anytimeValid_model
+
+/-- The hypotheses of Equation (21) (`eq_21_stopping`) are satisfiable. -/
+@[paper_witness "Equation (21)"]
+alias witness_eq_21_stopping_applied := WitnessApplied.runMin_at_randomTime_model
+
+/-- The hypotheses of Table 1 (`table_1_le`) are satisfiable. -/
+@[paper_witness "Table 1"]
+alias witness_table_1_le_applied := WitnessApplied.measure_seqError_LE_le_model
+
+/-- The hypotheses of Table 1 (`table_1_ge`) are satisfiable. -/
+@[paper_witness "Table 1"]
+alias witness_table_1_ge_applied := WitnessApplied.measure_seqError_GE_le_model
+
+/-- The hypotheses of Table 1 (`table_1_eq`) are satisfiable. -/
+@[paper_witness "Table 1"]
+alias witness_table_1_eq_applied := WitnessApplied.measure_seqError_EQ_le_model
+
+/-- The hypotheses of Equation (23) are satisfiable. -/
+@[paper_witness "Equation (23)"]
+alias witness_eq_23_applied := WitnessApplied.measure_abs_band_fail_le_model
+
+/-- The hypotheses of Equations (26), (27) and (28) are satisfiable. -/
+@[paper_witness "Equation (26)" "Equation (27)" "Equation (28)"]
+alias witness_eq_26_28_applied := WitnessApplied.runningIntersection_cs_model
 
 /-! ### Not formalized -/
 
