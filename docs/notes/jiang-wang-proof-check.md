@@ -1,6 +1,6 @@
 # Proof check: Jiang & Wang, mixed randomization under network interference
 
-**Date:** 2026-09-30 (updated 2026-10-01: Lemma 3's lower half, Algorithm 1, Theorems 3–5; 2026-12-09: randomized clusterings, real clocks, signed factor, Lemma 5)
+**Date:** 2026-09-30 (updated 2026-10-01: Lemma 3's lower half, Algorithm 1, Theorems 3–5; 2026-12-09: randomized clusterings, real clocks, signed factor, Lemma 5; 2026-12-17: the remark after Theorem 2 with real clocks)
 **Source:** Jiang & Wang, "Causal inference under network interference using a mixture of
 randomized experiments", arXiv:2309.00141 v2, LaTeX `template.tex`:
 
@@ -76,7 +76,7 @@ Read from: LaTeX source (`template.tex`; the 2026-12-09 follow-up and this revie
   | **Theorem 6** (A.8: a matching carries `≥ W/(2d)`) | combinatorial | **False with the paper's `d = maxᵢ\|𝒩ᵢ\|`** (out-degree): on the directed star `d = 1`, `W = n`, and every clustering into pairs has `W_in ≤ 2` (`totW_starW_gt_two_mul_inW`; `test_theorem6_star_counterexample`). **Corrected** with `Δ` counting interacting units in either direction, by a greedy argument (`exists_matching`, `exists_pair_clustering`; `test_jw_theorem1_corrected`). Same defect as Theorem 1, now treated the same way |
   | **Theorem 1** (`Var τ̂_m = O(d²/(np(1−p)))`, `d = maxᵢ\|𝒩ᵢ\|`)                                     | upper bound     | **False with the paper's `d`** (out-degree): on a directed star every clustering has `Var τ̂_m ≥ 1/(qp(1−p))` with `d = 1` (`star_var_ge`, `not_var_tauM_le_outdeg_sq`; `test_star_*`). **Corrected** with `Δ` = interacting units in either direction, for the pair clustering: `Var τ̂_m ≤ Δ²(16M²/(q(1−q)) + 6γ²)/(np(1−p))` (`exists_matching_var_tauM_le`; `test_jw_theorem1_corrected`)                                                                                                                                                                                                                                                                                                                                                 |
   | Theorem 2, step 1 (`Var τ̂_m ≥ ρ²Var τ̂_c` for the constant instance)                               | exact formula   | **True**, exactly `ρ²η/(qp(1−p)) + (1−ρ)²/(n(1−q)p(1−p))` (`var_tauM_const`, `var_tauM_const_ge`; `test_var_tauM_const`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-  | **Theorem 2** (`Ω(min{κd, d²/κ}/(np(1−p)))` under any clustering; `Ω(d^1.5)` at `κ = √d`)         | lower bound     | **False.** Clique clusters on the `(d, κ)`-cycle give `O(d/(np(1−p)))` (`var_cliqueClus_le`, `exists_cycle_var_tauM_lt`; `test_theorem2_counterexample`, `test_theorem2_ratio_goes_to_zero`). Step (2-a) of the proof is wrong. Corrected lower bound `ρ²η ≥ δW²/n³` (`rho_sq_eta_ge`; `test_corrected_lower_bound`), so `Var τ̂_m ≥ δ/(nqp(1−p))` when `W = n` (`var_tauM_const_ge_delta_n`; `test_corrected_lower_bound_variance`). The remark that it covers randomized clusterings fails already for deterministic clusterings (point mass, `exists_cycle_var_tauM_mix_lt`); it is not refuted for weight-invariant randomizations (Lemma 6's class), where only the weaker corrected bound is proved: `Var τ̂_m ≥ δW²/(n³qp(1−p))` whenever `ρE[W_in] = W` (`var_tauM_mix_ge`; Algorithm 2 with integer rates only, `var_tauM_partCluster_ge`; §8)                                                                                                                                                                                                                                                                                                  |
+  | **Theorem 2** (`Ω(min{κd, d²/κ}/(np(1−p)))` under any clustering; `Ω(d^1.5)` at `κ = √d`)         | lower bound     | **False.** Clique clusters on the `(d, κ)`-cycle give `O(d/(np(1−p)))` (`var_cliqueClus_le`, `exists_cycle_var_tauM_lt`; `test_theorem2_counterexample`, `test_theorem2_ratio_goes_to_zero`). Step (2-a) of the proof is wrong. Corrected lower bound `ρ²η ≥ δW²/n³` (`rho_sq_eta_ge`; `test_corrected_lower_bound`), so `Var τ̂_m ≥ δ/(nqp(1−p))` when `W = n` (`var_tauM_const_ge_delta_n`; `test_corrected_lower_bound_variance`). The remark that it covers randomized clusterings fails already for deterministic clusterings (point mass, `exists_cycle_var_tauM_mix_lt`); it is not refuted for weight-invariant randomizations (Lemma 6's class), where only the weaker corrected bound is proved: `Var τ̂_m ≥ δW²/(n³qp(1−p))` whenever `ρE[W_in] = W` (`var_tauM_mix_ge`; for Algorithm 2 with integer rates, `var_tauM_partCluster_ge`, and with the paper's real exponential clocks for any positive eigenvector, `var_tauM_partClusterR_ge`; §8)                                                                                                                                                                                                                                                                                                  |
   | Eq. (9), the remark before Lemma 6, and Lemma 6 (randomized clusterings; `P(c(i) = c(j)) = 1/ρ` ⇔ unbiased for all weights) | exact formula | **True** (`bias_randomized`, `E_tauM_eq_gate_of_pr_same`; `test_jw_lemma6_randomized_clusterings`). The "only way" remark: if one `ρ` is unbiased for every weight matrix Assumption 1 admits on `E` and some `γ ≠ 0`, then `ρ ≥ 1` and `P = 1/ρ` on every edge (`rho_pr_same_of_weightInvariant`, one-edge weights; `test_remark_before_lemma6_single_edge`) |
   | Theorem 1 for Algorithm 1's output (maximum weight matching, then merges lowering `S`)            | upper bound     | **True with `Δ` and nonnegative weights.** A maximum weight matching has `ρ ≤ 2Δ` (`maxMatching_totW_le`); with the corrected arm bounds and `ρ ≥ 1/2`, `Var τ̂_m ≤ (2M²/(1−q) + 4γ²)S/(p(1−p))` (`var_tauM_le_jwS`); so every clustering with `S` at most the matching's has `Var τ̂_m ≤ (2M²/(1−q) + 4γ²)Δ²(8/q + 2 + 4/(1−q))/(np(1−p))` (`var_tauM_le_of_matching`; `test_jw_theorem1_algorithm1`). Signed weights: `\|ρ\| ≥ W/n`, so `Var τ̂_m ≤ (2M²(1 + (1+n/W)²q/(1−q)) + 4γ²)Δ²(8/q+2+4/(1−q))/(np(1−p))` (`var_tauM_le_jwS_signed`, `var_tauM_le_of_matching_signed`; `test_jw_theorem1_algorithm1_signed`, instances with `ρ = 1/3` and `−4/5`): `O(Δ²)` when `W = Θ(n)`. **The factor is needed for the theorem as stated** (every clustering with `S ≤ S(matching)`): with `W = 1/8`, `Δ = 2`, `M = 2`, `γ = 0`, `q = p = 1/2`, `Var τ̂_m ≥ 3/16` for every `n` (`var_tauM_signed_unbounded`). That clustering is not an output of the merge loop; for actual outputs the question is open in Lean, with exact numerical evidence that the factor is needed (`n·Var` grows on a signed cycle; §8) |
   | Theorem 3 (Algorithm 2 with `ρ = λ*` is unbiased) | exact | **True** for connected networks, the paper's standing assumption (§3.1): `M` is irreducible (`isIrreducible_incM`), so by Perron-Frobenius (TauCeti) every nonzero nonnegative eigenvector is positive and its eigenvalue is the largest (`pos_of_incM_eigen`, `norm_le_of_incM_eigen`), and `E_tauM_partClusterR_eq_gate_of_connected` gives unbiasedness with real exponential clocks (`race_prob`, `Pr_sameCluster_real`). Also for integer rates (`E_tauM_partCluster_eq_gate`) and for any positive eigenvector of a possibly reducible `M` (`E_tauM_partClusterR_eq_gate`; witness with `λ = 1 + √2`, `E_tauM_partClusterR_path4`). **Finding (minor):** §3.1's "without loss of generality, we assume the graph is connected" is not WLOG for a single `ρ`: components with different Perron roots admit no common `ρ` and no positive eigenvector (§5) |
@@ -983,9 +983,10 @@ because the conditional mean is `0` for every clustering. A fixed clustering has
 `ρE[W_in] = W`, which is the unbiasing weight of eq. (9), then Jensen gives `ρ²E[η] ≥ δW²/n³`
 (`rho_sq_E_eta_ge`), so `Var τ̂_m ≥ δW²/(n³qp(1−p))` (`var_tauM_mix_ge`; `W = n` case
 `var_tauM_mix_ge_inv_n`). Lemma 6's condition implies `ρE[W_in] = W`
-(`rho_E_inW_of_pr_same`), so the bound covers Algorithm 2 with `ρ = λ` (`var_tauM_partCluster_ge`), but
-only with integer clock rates (the token-ranking model), not the real clocks of
-`JiangWangClocks.lean`. Witnesses in `WitnessRandomized.lean`: the triangle with a uniformly
+(`rho_E_inW_of_pr_same`), so the bound covers Algorithm 2 with `ρ = λ`: with integer clock
+rates in the token-ranking model (`var_tauM_partCluster_ge`), and, since 2026-12-17, with the
+paper's real exponential clocks for any positive eigenvector (`var_tauM_partClusterR_ge`, below).
+Witnesses in `WitnessRandomized.lean`: the triangle with a uniformly
 random edge clustering (`ρ = 3`, `E[η] = 5/9`), where the exact variance is
 `5/(qp(1−p)) + 4/(3(1−q)p(1−p))` (`var_tri_random_const`) against the bound `2/(3qp(1−p))`, and
 the same triangle under Algorithm 2 (`var_tauM_partCluster_ge_triangle`).
@@ -1007,6 +1008,26 @@ eigenvector exists there (`path_no_integer_rates`; bounded search in
 `test_path_no_integer_eigenvector_bounded_search`), so `E_tauM_partCluster_eq_gate` does not cover it, and
 `E_tauM_partClusterR_path4` discharges every hypothesis. Theorem 4 and Lemma 8 still need integer
 rates: their proofs go through `cov_sel` on the token ranking.
+
+**The remark after Theorem 2 with real clocks** (`JiangWangClocksVariance.lean`, 2026-12-17,
+JRN-750). The real-clock gap in the remark's corrected bound is closed. Algorithm 2's clustering
+`partClusterR V x` takes values in the finite set `U → P ⊕ U`, and each fiber
+`{x | partClusterR V x = c}` is measurable (`measurableSet_partClusterR_eq`: coordinatewise, the
+event `c(x)(u) = inl g` is `selR V x g ∧ u ∈ V g`, and `c(x)(u) = inr u` is the complement of the
+union of those). So the clustering's law under `clockMeasure ω` is a finite design
+(`clusterLaw`), and every clock integral of a function of the clustering is its expectation
+under that design (`integral_comp_partClusterR`, `E_clusterLaw`). Under `clusterLaw` an
+interacting pair shares a cluster exactly when its part wins, which has probability
+`ω_k/∑_{h meets k} ω_h = 1/λ` (`race_prob`, `heig`), so Lemma 6's condition holds,
+`rho_E_inW_of_pr_same` gives `λE[W_in] = W`, and `var_tauM_mix_ge` applies to the mixture of
+`clusterLaw` and the mixed design. The theorem states the variance directly over the clocks and
+the design: `∫ E_D[τ̂_m²] dμ − (∫ E_D[τ̂_m] dμ)² ≥ δW²/(n³qp(1−p))`
+(`var_tauM_partClusterR_ge`). Its hypotheses are those of the token version with positive real
+rates `ω` in place of positive integers `w`; nothing is added. Witness: the path `0–1–2–3` of
+Theorem 3's real-clock witness, rates `(1, √2, 1)`, `ρ = 1 + √2`, `δ = 2`, `W = 3`, `n = 4`, so the
+bound is `9/(32qp(1−p))` (`var_tauM_partClusterR_path4`, which applies the theorem). Exactly,
+`E[η] = (3√2 − 1)/8` and `ρ²E[η] = (9 + 7√2)/8 ≈ 2.36 ≥ 9/32`
+(`test_path_witness_real_clock_variance_bound`, exact arithmetic in `Q(√2)`).
 
 **Theorem 5, condition (2): a conditional version** (`JiangWangRandomCLT.lean`). Conditioning on
 the clustering reduces the random case to the fixed one. For a fixed clustering, PaperLib's
@@ -1167,9 +1188,10 @@ The Lean paths below replace the old `lean/ClusterSel/...` names used elsewhere 
   `JiangWangWitness.lean`, `Witness.lean`; added 2026-12-09: `JiangWangMixture.lean`,
   `JiangWangRandomCLT.lean`, `JiangWangClocks.lean`, `JiangWangSigned.lean`,
   `JiangWangRegression.lean`, `WitnessRandomized.lean`; added 2026-12-16:
-  `JiangWangPerron.lean`, `JiangWangStarMatching.lean`, `JiangWangWeightInvariant.lean`.
-- `tests/test_exact_jiang_wang.py`: 21 tests, 17 for the 2026-12-09 modules and 4 for the
-  2026-12-16 additions. The 108 tests
+  `JiangWangPerron.lean`, `JiangWangStarMatching.lean`, `JiangWangWeightInvariant.lean`; added
+  2026-12-17: `JiangWangClocksVariance.lean`.
+- `tests/test_exact_jiang_wang.py`: 22 tests, 17 for the 2026-12-09 modules, 4 for the
+  2026-12-16 additions and 1 for the 2026-12-17 real-clock bound. The 108 tests
   cited in the 2026-10-04 review are in `cluster-randomization/tests/test_exact_jiang_wang.py` on branch `cluster-randomization` (sibling project, not on
   main).
 
@@ -1187,7 +1209,8 @@ Hypotheses the Lean carries that the paper does not state, by result.
 | Theorem 3 | the interaction network is connected | irreducibility of `M`, so the Perron vector is positive | stated elsewhere in the paper (§3.1); its "WLOG" is the finding |
 | Theorem 3 | the edge set is the support of `v`, and connectivity is of that support | `thm_3_connected` builds `M` from the nonzero weights | regularity; if the paper's `E` has zero-weight pairs and is connected while the support is not, the result still follows from `thm_3_real` with `ω` from `v = 1_E`, but no single theorem states it |
 | Theorem 3 (`thm_3_real`) | a positive eigenvector, any network | the clock rates must be positive | cited result (Perron-Frobenius) taken as a hypothesis, witness `E_tauM_partClusterR_path4`; discharged for connected networks by `thm_3_connected` |
-| Theorems 3–4, Lemma 8 (integer-rate versions) | integer clock rates | the token-ranking model of exponential clocks | Lean modelling choice; real rates covered for Theorem 3 only |
+| Theorems 3–4, Lemma 8, remark after Theorem 2 (integer-rate versions) | integer clock rates | the token-ranking model of exponential clocks | Lean modelling choice; real rates covered for Theorem 3 and the remark after Theorem 2 |
+| Remark after Theorem 2 (`remark_thm_2_alg2_real`) | a positive eigenvector `Mω = λω` with `λ > 0`; nonempty parts; a nonempty population | the race probability `1/λ`; `n > 0` for the variance formula | the eigenvector as for `thm_3_real` (cited Perron-Frobenius, discharged for connected networks by `thm_3_connected`); the rest regularity; witness `var_tauM_partClusterR_path4` |
 | Theorem 4, Lemma 8 (corrected) | parts of at most `s` units spanned by their edges (`hspan`) | the covariance count | the paper's `\|V(E_i)\| = O(1)`; `hspan` is implied by `V(E_i)` |
 | Theorem 5 | `ρₙ ≥ 1`, an sd floor for every `n` (not `liminf`), clusters of at most `s` | the Rinott bound's scaling | `ρ ≥ 1` omitted by the paper (A.7 uses it); the floor is regularity |
 | Theorem 5, condition (2) | conditional sd floor for every clustering; statistic standardized given the clustering | the conditional reduction | a weaker statement (`partialProof`) |
@@ -1456,6 +1479,18 @@ regrades (`~/data/experiment-lib/reviews/jiang-wang/grades-2.md`).
     partitioning in the sense that each edge with v ≠ 0 lies in exactly one part, eigen relation
     Σ_{h meets g} w_h = λ w_g, weights 0 ≤ v_ij, v_ii = 0, rows ≤ 1, v_ij ≤ 1/δ, constant outcomes, ρ = λ:
     total Var τ̂_m ≥ δ W²/(n³ q p(1−p)). The same corrected bound for the weight-invariant design, integer rates only.
+- alias: remark_thm_2_alg2_real
+  label: "Remark after Theorem 2"
+  grade: repair
+  back_translation: |
+    PROVISIONAL, to be replaced by an independent grader. Algorithm 2 with independent real clocks
+    X_g ~ Exp(ω_g), ω_g > 0 (any positive real vector), nonempty vertex sets V_g, each edge with
+    v ≠ 0 in exactly one part, eigen relation Σ_{h meets g} ω_h = λ ω_g with λ > 0, weights
+    0 ≤ v_ij, v_ii = 0, rows ≤ 1, v_ij ≤ 1/δ for δ > 0, n > 0, constant outcomes (α = 1, β = 0,
+    γ = 0), ρ = λ: with the mixed design run on the clustering, ∫ E[τ̂_m² | X] dP − (∫ E[τ̂_m | X] dP)²
+    ≥ δ W²/(n³ q p(1−p)), the joint variance over clocks and design. The same corrected bound as
+    remark_thm_2_alg2, for the paper's real clocks and irrational Perron vectors; still weaker than
+    the printed Ω(min{κd, d²/κ}).
 - alias: remark_lemma_6
   label: "Remark before Lemma 6"
   grade: regularity
@@ -1716,7 +1751,7 @@ regrades (`~/data/experiment-lib/reviews/jiang-wang/grades-2.md`).
     Step 1 of A.4 is right: for the constant instance the arms are uncorrelated and Var tau_m = rho^2 eta/(qp(1-p)) + (1-rho)^2/(n(1-q)p(1-p)) exactly (`var_tauM_const`). Step 2 is false: the count of within-cluster type-2 edges (2-a) holds only for runs of consecutive units, but {b, b+kappa, ..., b+d kappa} is a clique of d+1 units with d(d+1) edges. Clustering the cycle into these cliques (`cliqueClus`) gives eta = (d+1)/n and rho at most D/d with D = 2(kappa-1+d), hence n p(1-p) Var at most (D/d)^2 ((d+1)/q + 1/(1-q)) (`var_cliqueClus_le`), which is O(d) while the claimed rate is min{kappa d, d^2/kappa}; at kappa = s, d = s^2 the ratio falls like 1/s (`exists_cycle_var_tauM_lt`). The repair is rho^2 eta at least delta W^2/n^3 for every clustering, by Cauchy-Schwarz over units (`inW_sq_le`, `rho_sq_eta_ge`), so Var is at least delta/(nqp(1-p)) when W = n (`var_tauM_const_ge_delta_n`).
 - label: "Remark after Theorem 2"
   sketch: |
-    A fixed clustering is a point-mass randomized clustering, so the remark fails already there because Theorem 2 does (`exists_cycle_var_tauM_mix_lt`, which reuses the clique counterexample under the mixture design). For weight-invariant clusterings the remark is not refuted: for any finite design over clusterings and any rho the constant instance has Var = rho^2 E[eta]/(qp(1-p)) + (1-rho)^2/(n(1-q)p(1-p)) (`var_tauM_const_mix`), and if rho E[W_in] = W, Jensen with the pointwise bound W_in^2 at most n^3 eta/delta (`inW_sq_le`) gives rho^2 E[eta] at least delta W^2/n^3 (`rho_sq_E_eta_ge`). So Var is at least delta W^2/(n^3 qp(1-p)) (`var_tauM_mix_ge`), which covers Algorithm 2 with integer clock rates, since Lemma 6's condition implies rho E[W_in] = W (`rho_E_inW_of_pr_same`, `var_tauM_partCluster_ge`); this is weaker than the printed Omega(min{kappa d, d^2/kappa}).
+    A fixed clustering is a point-mass randomized clustering, so the remark fails already there because Theorem 2 does (`exists_cycle_var_tauM_mix_lt`, which reuses the clique counterexample under the mixture design). For weight-invariant clusterings the remark is not refuted: for any finite design over clusterings and any rho the constant instance has Var = rho^2 E[eta]/(qp(1-p)) + (1-rho)^2/(n(1-q)p(1-p)) (`var_tauM_const_mix`), and if rho E[W_in] = W, Jensen with the pointwise bound W_in^2 at most n^3 eta/delta (`inW_sq_le`) gives rho^2 E[eta] at least delta W^2/n^3 (`rho_sq_E_eta_ge`). So Var is at least delta W^2/(n^3 qp(1-p)) (`var_tauM_mix_ge`), which covers Algorithm 2 with integer clock rates, since Lemma 6's condition implies rho E[W_in] = W (`rho_E_inW_of_pr_same`, `var_tauM_partCluster_ge`). With the paper's real exponential clocks the clustering takes finitely many values and each fiber is measurable, so its law is a finite design (`clusterLaw`) and clock integrals of functions of the clustering are expectations under it (`integral_comp_partClusterR`); the race probability 1/lambda (`race_prob`) gives Lemma 6's condition for that design, and `var_tauM_mix_ge` gives the same bound over the clocks and the design for any positive eigenvector (`var_tauM_partClusterR_ge`). This is weaker than the printed Omega(min{kappa d, d^2/kappa}).
 - label: "Remark before Lemma 6"
   sketch: |
     Fix the clustering law, rho and gamma != 0, and suppose the estimator is unbiased for every weight matrix supported on the edge set E with absolute row sums at most 1 and nonnegative total. For an edge (a,b) put weight 1 on it and 0 elsewhere (`edgeW`); this is admissible because E has no loops. Eq. (9) (`bias_randomized`) gives bias gamma (rho P(c(a) = c(b)) - 1)/n, so rho P = 1; since P is at most 1 and positive, rho is at least 1 and P = 1/rho (`rho_pr_same_of_weightInvariant`).

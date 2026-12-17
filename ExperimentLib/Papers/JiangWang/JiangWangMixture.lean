@@ -29,8 +29,8 @@ clusterings:
 * `var_tauM_mix_ge`: hence `Var τ̂_m ≥ δ W²/(n³ q p(1 − p))`, and `≥ δ/(n q p(1 − p))`
   when `W = n` (`var_tauM_mix_ge_inv_n`). Lemma 6's condition implies the hypothesis
   (`rho_E_inW_of_pr_same`), so this covers Algorithm 2 with `ρ = λ*` (`var_tauM_partCluster_ge`),
-  for integer clock rates only (the token-ranking model); the real clocks of `JiangWangClocks` are
-  not covered.
+  for integer clock rates (the token-ranking model). The real clocks of `JiangWangClocks` are
+  covered in `JiangWangClocksVariance` (`var_tauM_partClusterR_ge`).
 -/
 module
 

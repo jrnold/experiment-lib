@@ -357,6 +357,56 @@ def test_path_witness_same_cluster_prob_and_unbiased():
     assert QSqrt2(2) * e_inw != QSqrt2(W)
 
 
+
+def _nonneg(x):
+    """Exact sign test for a + b*sqrt2 >= 0."""
+    a, b = x.a, x.b
+    if a >= 0 and b >= 0:
+        return True
+    if a <= 0 and b <= 0:
+        return a == 0 and b == 0
+    return a * a >= 2 * b * b if a > 0 else 2 * b * b >= a * a
+
+
+def test_path_witness_real_clock_variance_bound():
+    """var_tauM_partClusterR_path4: on the path witness, Algorithm 2 with clocks
+    Exp(1), Exp(sqrt2), Exp(1) and rho = 1 + sqrt2 has, for the constant instance,
+    Var = rho^2 E[eta]/(qp(1-p)) + (1-rho)^2/(n(1-q)p(1-p)) (var_tauM_const_mix) >= 9/(32 qp(1-p))."""
+    units = [0, 1, 2, 3]
+    m = meets(PATH_V)
+    law = {}  # clustering (as a tuple of cluster labels) -> probability
+    for order, prob in plackett_luce(PATH_W).items():
+        pos = {h: k for k, h in enumerate(order)}
+        winners = [g for g in range(3) if all(pos[g] < pos[h] for h in m[g] if h != g)]
+        clus = {i: ("u", i) for i in units}
+        for g in winners:
+            for i in PATH_V[g]:
+                clus[i] = ("p", g)
+        key = tuple(clus[i] for i in units)
+        law[key] = law.get(key, QSqrt2(0)) + prob
+    assert sum((pr for pr in law.values()), QSqrt2(0)) == QSqrt2(1)  # clusterLaw.p_sum
+    e_eta = QSqrt2(0)
+    for key, pr in law.items():
+        e_eta = e_eta + pr * eta(units, dict(zip(units, key)))
+    # rho E[W_in] = W (the hypothesis of var_tauM_mix_ge, from Lemma 6's condition)
+    edges = [(0, 1), (1, 0), (1, 2), (2, 1), (2, 3), (3, 2)]
+    e_inw = QSqrt2(0)
+    for key, pr in law.items():
+        win = sum(F(1, 2) for i, j in edges if key[i] == key[j])
+        e_inw = e_inw + pr * win
+    assert PATH_LAM * e_inw == QSqrt2(3)
+    rho = PATH_LAM
+    n, delta, W = 4, 2, 3
+    assert F(delta * W**2, n**3) == F(9, 32)
+    # rho_sq_E_eta_ge: rho^2 E[eta] >= delta W^2/n^3
+    assert _nonneg(rho * rho * e_eta - F(9, 32))
+    for q, p in QP:
+        pp = p * (1 - p)
+        one_m_rho = QSqrt2(1) - rho
+        var = rho * rho * e_eta / (q * pp) + one_m_rho * one_m_rho / (n * (1 - q) * pp)
+        assert _nonneg(var - F(9, 32) / (q * pp))
+
+
 # --- Item 4: Algorithm 1's signed-weight bound needs its (1 + n/W)^2 factor (JiangWangSigned.lean)
 
 
