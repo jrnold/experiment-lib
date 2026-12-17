@@ -35,6 +35,7 @@ public import ExperimentLib.Papers.UganderYin.UganderYinBeta
 public import ExperimentLib.Papers.UganderYin.UganderYinAsymptotic
 public import ExperimentLib.Papers.UganderYin.UganderYinRing
 public import ExperimentLib.Papers.UganderYin.Witness
+public import ExperimentLib.Papers.UganderYin.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -422,6 +423,14 @@ alias thm_5_1_complete := UYCycle.tendsto_var_htExp_ocDesign
 /-- Every unit's exposure probability under complete randomization is `1/2 − k/(2(k − 1)m)`. -/
 @[paper_result "Theorem 5.1" (verdict := partialProof) (severity := moderate)]
 alias thm_5_1_complete_expProb := UYCycle.ocDesign_expProb
+
+/-- Theorem 5.1 under independent randomization applies with `k = 3` and `a = b = τ = 1`. -/
+@[paper_witness "Theorem 5.1"]
+alias witness_thm_5_1_indep := WitnessApplied.tendsto_indep_model
+
+/-- Theorem 5.1 under complete randomization applies with `k = 4` and `a = b = τ = 1`. -/
+@[paper_witness "Theorem 5.1"]
+alias witness_thm_5_1_complete := WitnessApplied.tendsto_complete_model
 
 
 /-! ### Witnesses -/
