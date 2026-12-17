@@ -12,6 +12,7 @@ Proposition 18, Lemmas 14 to 22) and Proposition 23 are not.
 module
 
 public import ExperimentLib.Papers.MunroKuangWager.Witness
+public import ExperimentLib.Papers.MunroKuangWager.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -105,6 +106,9 @@ alias witness_thm_2 := Witness.witness_decomposition
 /-- With two units whose outcome is the number treated, `τ_ADE = τ_AIE = 1`. -/
 @[paper_witness "Equation (5)" "Proposition 9"]
 alias witness_eq_5 := Witness.witness_sample
+/-- Proposition 9 applied to two units whose outcome is the number treated: derivative `1`. -/
+@[paper_witness "Proposition 9"]
+alias witness_prop_9_applied := WitnessApplied.hasDerivAt_expect_update_model
 
 /-- A one-point law with `σ_D² − σ̄_D² = 1`. -/
 @[paper_witness "Proposition 6"]
