@@ -42,7 +42,8 @@ open ExperimentLib.ResultsIndex
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
   title :=
-    "Data-adaptive exposure thresholds for the Horvitz-Thompson estimator of the Average Treatment Effect in experiments with network interference"
+    "Data-adaptive exposure thresholds for the Horvitz-Thompson estimator of the Average \
+      Treatment Effect in experiments with network interference"
   authors := ["Vydhourie Thiyageswaran", "Tyler McCormick", "Jennifer Brennan"]
   arxiv := "2405.15887"
   arxivVersion := 2

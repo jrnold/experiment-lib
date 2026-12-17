@@ -37,7 +37,8 @@ open ExperimentLib.Statistics.DesignBased ExperimentLib.Statistics.Regression
   arxivVersion := 0
   venue :=
     some
-      "Proceedings of the Sixth ACM International Conference on Web Search and Data Mining (WSDM '13), 123–132 (2013)"
+      "Proceedings of the Sixth ACM International Conference on Web Search and Data Mining (WSDM \
+        '13), 123–132 (2013)"
   doi := some "10.1145/2433396.2433413"
   license := "ACM copyright (no open licence)"
   formalPapers := .ineligible

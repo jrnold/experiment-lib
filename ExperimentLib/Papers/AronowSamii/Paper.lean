@@ -36,7 +36,8 @@ open ExperimentLib.ResultsIndex
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
   title :=
-    "Estimating average causal effects under general interference, with application to a social network experiment"
+    "Estimating average causal effects under general interference, with application to a social \
+      network experiment"
   authors := ["Peter M. Aronow", "Cyrus Samii"]
   arxiv := "1305.6156"
   arxivVersion := 4

@@ -49,7 +49,8 @@ open ExperimentLib.ResultsIndex
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
   title :=
-    "Estimating within-cluster and between-cluster spillover effects in randomized saturation designs"
+    "Estimating within-cluster and between-cluster spillover effects in randomized saturation \
+      designs"
   authors := ["Sizhu Lu", "Lei Shi", "Peng Ding"]
   arxiv := "2603.19573"
   arxivVersion := 2

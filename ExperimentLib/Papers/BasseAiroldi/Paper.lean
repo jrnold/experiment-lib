@@ -32,7 +32,8 @@ open ExperimentLib.ResultsIndex
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
   title :=
-    "Limitations of design-based causal inference and A/B testing under arbitrary and network interference"
+    "Limitations of design-based causal inference and A/B testing under arbitrary and network \
+      interference"
   authors := ["Guillaume Basse", "Edoardo Airoldi"]
   arxiv := "1705.05752"
   arxivVersion := 1

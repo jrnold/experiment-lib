@@ -44,13 +44,15 @@ open ExperimentLib.ResultsIndex
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
   title :=
-    "Zero to Hero: Exploiting Null Effects to Achieve Variance Reduction in Experiments with One-sided Triggering"
+    "Zero to Hero: Exploiting Null Effects to Achieve Variance Reduction in Experiments with \
+      One-sided Triggering"
   authors := ["Alex Deng", "Lo-Hua Yuan", "Naoya Kanai", "Alexandre Salama-Manteau"]
   arxiv := "2112.13299"
   arxivVersion := 3
   venue :=
     some
-      "Proceedings of the Sixteenth ACM International Conference on Web Search and Data Mining (WSDM '23), 823–831 (2023)"
+      "Proceedings of the Sixteenth ACM International Conference on Web Search and Data Mining \
+        (WSDM '23), 823–831 (2023)"
   doi := some "10.1145/3539597.3570413"
   license := "CC BY 4.0"
   formalPapers := .eligible

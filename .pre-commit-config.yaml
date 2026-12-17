@@ -57,6 +57,12 @@ repos:
         language: fail
         files: (^|/)\.env(\.[^/]*)?$
         exclude: \.(example|sample|template)$
+      # Lean lines are at most 100 characters (AGENTS.md, "Lean conventions").
+      - id: check-line-length
+        name: Lean line length
+        entry: scripts/check-line-length.py
+        language: python
+        files: ^ExperimentLib/.*\.lean$
       # New proof-check notes need the template's "Paper outline" block and "Read from:" line;
       # any note with an outline must keep it valid (docs/templates/proof-check.md).
       - id: check-note-outline

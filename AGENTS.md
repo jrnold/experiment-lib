@@ -128,7 +128,8 @@ The library follows Mathlib and PaperLib conventions.
   has a docstring. Cite with keys from `docs/references.bib` (for example `[ville1939]`).
 - **Proving.** `docs/proving-guide.md` covers the per-goal loop, when you are stuck, handoffs
   with evidence, and measure-theory pitfalls.
-- **Style.** Lines of at most 100 characters; files under 1500 lines; `theorem` for
+- **Style.** Lines of at most 100 characters (the `check-line-length` hook; split a long string
+  with a string gap, `\` at the end of the line); files under 1500 lines; `theorem` for
   statements; no `sorry`, no new `axiom`; no `autoImplicit`. Mathlib's standard linter set is
   the target, enabled folder by folder as code is cleaned up.
 - **Renames and moves.** Leave `@[deprecated (since := "YYYY-MM-DD")] alias` at the old name
