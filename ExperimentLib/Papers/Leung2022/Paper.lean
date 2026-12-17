@@ -22,6 +22,8 @@ public import ExperimentLib.Papers.Leung2022.LeungSuperpopReach
 public import ExperimentLib.Papers.Leung2022.LeungLemmaB1
 public import ExperimentLib.Papers.Leung2022.WitnessSuperpopMixing
 public import ExperimentLib.Papers.Leung2022.WitnessSuperpop
+public import ExperimentLib.Papers.Leung2022.WitnessGrid
+public import ExperimentLib.Papers.Leung2022.WitnessLowerBound
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -80,6 +82,9 @@ alias thm_1_var := var_expHat_le
 /-- Theorem 1, explicit on the grid. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
 alias thm_1 := expHat_bias_var_le
+/-- The hypotheses of Theorem 1 are satisfiable. -/
+@[paper_witness "Theorem 1"]
+alias witness_thm_1 := ExperimentLib.Witness.LeungGrid.expHat_bias_var_le_witness
 /-- Theorem 1 as a rate. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
 alias thm_1_rate := rate_of_bound
@@ -119,12 +124,19 @@ alias thm_2_construction_fails := gate_interference_lower
 /-- Theorem 2: no summable `ψ` can bound the gate construction's interference. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2_not_summable := not_summable_of_const_le
+/-- The hypotheses of Theorem 2 are satisfiable (`thm_2_not_summable`). -/
+@[paper_witness "Theorem 2"]
+alias witness_thm_2_not_summable :=
+  ExperimentLib.Witness.LeungLowerBound.not_summable_of_const_le_witness
 /-- Theorem 2, repaired: the linear outcome with weights `ψ(t) − ψ(t+1)` satisfies Assumption 3. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2_linB := interference_linB
 /-- Theorem 2, repaired construction: bias and variance lower bounds. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2 := ringOut_bias_var_ge
+/-- The hypotheses of Theorem 2 are satisfiable (`thm_2`). -/
+@[paper_witness "Theorem 2"]
+alias witness_thm_2 := ExperimentLib.Witness.LeungLowerBound.ringOut_bias_var_ge_witness
 /-- Theorem 2, repaired, for the power-law `ψ`. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2_powerLaw := ringOut_bias_var_ge_powerLaw
@@ -177,15 +189,27 @@ alias eq_A_1_repair := dist_lt_of_dep
 harmless. -/
 @[paper_result "Theorem SA" (verdict := asStated) (severity := nit)]
 alias thm_SA_mixing := tendsto_prob_biasR_of_mixing
+/-- The hypotheses of Theorem SA are satisfiable (`thm_SA_mixing`). -/
+@[paper_witness "Theorem SA"]
+alias witness_thm_SA_mixing :=
+  ExperimentLib.Witness.LeungSuperpop.tendsto_prob_biasR_of_mixing_witness
 /-- Theorem SA, the finite-sample bound under mixing. -/
 @[paper_result "Theorem SA" (verdict := asStated) (severity := nit)]
 alias thm_SA_mixing_fixed := integral_biasR_sq_le_of_mixing
 /-- Theorem SA under finite-range dependence. -/
 @[paper_result "Theorem SA" (verdict := asStated) (severity := nit)]
 alias thm_SA := tendsto_prob_biasR_of_separated
+/-- The hypotheses of Theorem SA are satisfiable (`thm_SA`). -/
+@[paper_witness "Theorem SA"]
+alias witness_thm_SA :=
+  ExperimentLib.Witness.LeungSuperpop.tendsto_prob_biasR_of_separated_witness
 /-- Theorem SA under a dependency graph. -/
 @[paper_result "Theorem SA" (verdict := asStated) (severity := nit)]
 alias thm_SA_depGraph := tendsto_prob_biasR_of_depGraph
+/-- The hypotheses of Theorem SA are satisfiable (`thm_SA_depGraph`). -/
+@[paper_witness "Theorem SA"]
+alias witness_thm_SA_depGraph :=
+  ExperimentLib.Witness.LeungSuperpop.tendsto_prob_biasR_of_depGraph_witness
 /-- Theorem SA, the finite-sample bound under finite-range dependence. -/
 @[paper_result "Theorem SA" (verdict := asStated) (severity := nit)]
 alias thm_SA_fixed := integral_biasR_sq_le_of_indep

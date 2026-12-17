@@ -194,7 +194,10 @@ own language server.
    sequence (indexed by `n : ℕ`, or with a limit along `atTop`) gets a `@[paper_witness]`
    theorem showing its hypotheses can all hold. A theorem whose hypotheses contradict each other
    at `n = 0` (say `0 < M n` and `M n ≤ n` for all `n`) is proved vacuously and passes every
-   other check; this happened three times before the rule.
+   other check; this happened three times before the rule. A witness should apply the
+   theorem itself to a concrete instance, so it breaks when the hypotheses change;
+   `scripts/check-witness-deps.py --only <Folder>` (after `results_index`, step 10) fails on a
+   label none of whose witnesses depends on one of its aliases.
    Work as `docs/proving-guide.md` describes: draft every statement as a `sorry` skeleton and
    check it against the paper before proving any; then transcribe each proof's steps and fill
    them. Record every hypothesis the paper doesn't state in the note's "Assumption ledger". A

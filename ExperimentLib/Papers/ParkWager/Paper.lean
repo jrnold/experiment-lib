@@ -62,6 +62,9 @@ alias def_2_fractional := abs_bilinear_le_cutNorm
 /-- The remark after Definition 3: cut-norm convergence gives convergence of edge densities. -/
 @[paper_result "Remark after Definition 3" (verdict := partialProof)]
 alias def_3_edge_density := edgeDensity_tendsto
+/-- The hypotheses of Remark after Definition 3 are satisfiable. -/
+@[paper_witness "Remark after Definition 3"]
+alias witness_def_3_edge_density := Witness.edgeDensity_tendsto_gap
 /-- Lemma 2's construction copies the graphon's diagonal: self-loops when `L(u, u) ≠ 0`. -/
 @[paper_result "Lemma 2" (verdict := partialProof) (severity := nit)]
 alias lemma_2_diag := graphonMatrix_diag
@@ -83,6 +86,9 @@ alias lemma_4 := perturb_tendsto
 /-- Finding: Lemma 4 keeps cut-norm convergence but can break Condition 3(b). -/
 @[paper_result "Lemma 4" (verdict := asStated) (severity := remark)]
 alias lemma_4_breaks_cond_3b := gap_sequence
+/-- The hypotheses of Lemma 4 are satisfiable. -/
+@[paper_witness "Lemma 4"]
+alias witness_lemma_4 := gap_sequence
 
 /-! ### §4: Conditions and Theorem 1 -/
 
@@ -134,6 +140,9 @@ alias sec_4_2_ht_can_win := vHT_lt_vHaj_witness
 /-- Lemma 10(a) (`interpret`): `log ρₙ / log n > α` eventually gives `ρₙ ≥ n^α`. -/
 @[paper_result "Lemma 10" (verdict := asStated)]
 alias lemma_10_a := interpret_a
+/-- The hypotheses of Lemma 10 are satisfiable. -/
+@[paper_witness "Lemma 10"]
+alias witness_lemma_10_a := Witness.interpret_a_const_two
 /-- Lemma 10 (c) ⇒ (d). -/
 @[paper_result "Lemma 10" (verdict := asStated)]
 alias lemma_10_d := interpret_d

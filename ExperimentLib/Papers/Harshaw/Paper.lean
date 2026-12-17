@@ -37,6 +37,7 @@ public import ExperimentLib.Papers.Harshaw.ZeroCovRule
 public import ExperimentLib.Papers.Harshaw.Remarks
 public import ExperimentLib.Papers.Harshaw.CIValidity
 public import ExperimentLib.Papers.Harshaw.ClosedForms
+public import ExperimentLib.Papers.Harshaw.Witness
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -79,21 +80,36 @@ alias thm_4_2_sharp := Bipartite.mse_le
 /-- Thm 4.2, asymptotic form as printed (`d_div d_out³ = o(n)`). -/
 @[paper_result "Theorem 4.2" (verdict := asStated) (severity := remark)]
 alias thm_4_2_asymptotic := erl_consistent_paper
+/-- The hypotheses of Theorem 4.2 are satisfiable (`thm_4_2_asymptotic`). -/
+@[paper_witness "Theorem 4.2"]
+alias witness_thm_4_2_asymptotic := Witness.witness_consistent_paper
 /-- Thm 4.2, asymptotic form under the weaker `d_div d_out² = o(n)`. -/
 @[paper_result "Theorem 4.2" (verdict := asStated) (severity := remark)]
 alias thm_4_2_asymptotic_sharp := erl_consistent
+/-- The hypotheses of Theorem 4.2 are satisfiable (`thm_4_2_asymptotic_sharp`). -/
+@[paper_witness "Theorem 4.2"]
+alias witness_thm_4_2_asymptotic_sharp := Witness.witness_consistent
 /-- Thm 4.3, finite-sample Kolmogorov bound with the paper's quantities. -/
 @[paper_result "Theorem 4.3" (verdict := asStated) (severity := remark)]
 alias thm_4_3_finite := erl_kolmogorov
 /-- Thm 4.3 as printed, with an explicit uniform rate. -/
 @[paper_result "Theorem 4.3" (verdict := asStated) (severity := remark)]
 alias thm_4_3 := erl_clt_rate
+/-- The hypotheses of Theorem 4.3 are satisfiable (`thm_4_3`). -/
+@[paper_witness "Theorem 4.3"]
+alias witness_thm_4_3 := Witness.witness_rate
 /-- Thm 4.3, the pointwise limit. -/
 @[paper_result "Theorem 4.3" (verdict := asStated) (severity := remark)]
 alias thm_4_3_limit := Bipartite.erl_clt
+/-- The hypotheses of Theorem 4.3 are satisfiable (`thm_4_3_limit`). -/
+@[paper_witness "Theorem 4.3"]
+alias witness_thm_4_3_limit := Bipartite.NonVacuity.witness_clt
 /-- The remark after Thm 4.3: a variance floor relaxes the condition to `d_div⁴ d_out⁴ = o(n)`. -/
 @[paper_result "Remark after Theorem 4.3" (verdict := asStated)]
 alias remark_4_3 := erl_clt_var_floor
+/-- The hypotheses of Remark after Theorem 4.3 are satisfiable. -/
+@[paper_witness "Remark after Theorem 4.3"]
+alias witness_remark_4_3 := Witness.witness_var_floor
 
 /-! ### §5: variance estimation -/
 
@@ -126,9 +142,15 @@ alias prop_5_2_conservative := Bipartite.fallback_conservative_cluster
 /-- Thm 5.3, with the corrected growth condition `d_div³ d_out³/(Δ² n) → 0`. -/
 @[paper_result "Theorem 5.3" (verdict := corrected) (severity := major)]
 alias thm_5_3 := Bipartite.varHat_consistent
+/-- The hypotheses of Theorem 5.3 are satisfiable. -/
+@[paper_witness "Theorem 5.3"]
+alias witness_thm_5_3 := Bipartite.NonVacuity.witness_consistent
 /-- Cor 5.4: the Wald interval has asymptotic coverage `1 − α`. -/
 @[paper_result "Corollary 5.4" (verdict := corrected) (severity := minor)]
 alias cor_5_4 := Bipartite.ci_valid
+/-- The hypotheses of Corollary 5.4 are satisfiable. -/
+@[paper_witness "Corollary 5.4"]
+alias witness_cor_5_4 := Bipartite.NonVacuity.witness_ci_valid_95
 
 /-! ### §6–§7: arbitrary responses and design -/
 
@@ -192,6 +214,9 @@ alias lemma_B_4 := Var_covHat_le_paper
 probability. The paper states `Var τ̂/V̂ → 1`; its Chebyshev step bounds `|V̂ − Var τ̂|/Var τ̂`. -/
 @[paper_result "Lemma B.5" (verdict := conditional) (severity := minor)]
 alias lemma_B_5 := Bipartite.vhat_ratio
+/-- The hypotheses of Lemma B.5 are satisfiable. -/
+@[paper_witness "Lemma B.5"]
+alias witness_lemma_B_5 := Witness.witness_vhat_ratio
 /-- Lemma A.4 is not formalized; Thm 4.3 uses Rinott's Kolmogorov bound for dependency graphs. -/
 @[paper_result "Lemma A.4" (verdict := notFormalized)]
 alias lemma_A_4_replacement := Causalean.Mathlib.Probability.SteinMethod.DepGraph.abs_map_depSum_Iic_sub_le

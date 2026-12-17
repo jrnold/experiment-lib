@@ -13,6 +13,7 @@ trivially zero.
 * `psiPow_bias_window_pos`: the bias window is positive there.
 * `ringOut_bias_var_ge_powerLaw_witness`: `ringOut_bias_var_ge_powerLaw` at `γ = 3`, `p = 1/2`,
   `r = 4`, `k = 2` (its hypotheses are numeric).
+* `not_summable_of_const_le_witness`: `not_summable_of_const_le` at `ψ ≡ 1`, `c = 1`.
 -/
 module
 
@@ -53,6 +54,12 @@ theorem psiPow_bias_window_pos :
 theorem ringOut_bias_var_ge_powerLaw_witness : 0 < perturbSize (1 / 2) (psiPow 3 0) Sψ3 :=
   (ringOut_bias_var_ge_powerLaw (γ := 3) (by norm_num) (1 / 2) (by norm_num) (by norm_num) 4 2
     le_rfl le_rfl).1
+
+/-- **`not_summable_of_const_le` is not vacuous**: with [`ψ ≡ 1` and `c = 1`](hyp:hc,h),
+[`∑ s ψ(s)` diverges](goal). -/
+theorem not_summable_of_const_le_witness :
+    ¬ Summable (fun s : ℕ => (s : ℝ) * (fun _ : ℕ => (1 : ℝ)) s) :=
+  not_summable_of_const_le (fun _ => 1) 1 one_pos (fun _ => le_rfl)
 
 end ExperimentLib.Witness.LeungLowerBound
 
