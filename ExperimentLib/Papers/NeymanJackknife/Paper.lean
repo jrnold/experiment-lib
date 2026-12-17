@@ -23,6 +23,7 @@ public import ExperimentLib.Papers.NeymanJackknife.BiasVariance
 public import ExperimentLib.Papers.NeymanJackknife.Covariates
 public import ExperimentLib.Papers.NeymanJackknife.Robust
 public import ExperimentLib.Papers.NeymanJackknife.Witness
+public import ExperimentLib.Papers.NeymanJackknife.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -257,6 +258,18 @@ alias witness_prop10 := Witness.njVar_eq_nwFactor_mul_vNW_cycle
 /-- Prop S4 on the edgeless graph on two vertices. -/
 @[paper_witness "Proposition S4"]
 alias witness_propS4 := Witness.njVar_eq_halo_edgeless
+/-- The hypotheses of `var_le_E_njVar_bool` are satisfiable. -/
+@[paper_witness "Theorem 1"]
+alias witness_var_le_E_njVar_bool_applied := WitnessApplied.var_le_E_njVar_bool_model
+/-- The hypotheses of `nj_conservative_indep_min` are satisfiable. -/
+@[paper_witness "Theorem 11"]
+alias witness_nj_conservative_indep_min_applied := WitnessApplied.nj_conservative_indep_min_model
+/-- The hypotheses of `nj_conservative_parts` are satisfiable. -/
+@[paper_witness "Equation (two_stage_NJ)"]
+alias witness_nj_conservative_parts_applied := WitnessApplied.nj_conservative_parts_model
+/-- The hypotheses of `robust_asymptotic` are satisfiable. -/
+@[paper_witness "Lemma S5"]
+alias witness_robust_asymptotic_applied := WitnessApplied.robust_asymptotic_model
 
 /-! ### Not formalized -/
 
