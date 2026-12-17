@@ -20,6 +20,7 @@ module
 public import ExperimentLib.Papers.Wald1945.Model
 public import ExperimentLib.Papers.Wald1945.Counterexamples
 public import ExperimentLib.Papers.Wald1945.Examples
+public import ExperimentLib.Papers.Wald1945.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 public import PaperLib.Statistics.Sequential.LikelihoodRatioTest
 public import PaperLib.Statistics.Sequential.InformationBound
@@ -447,6 +448,98 @@ both laws and `E₀ N < ∞`. -/
 @[paper_witness "Equations (3.14)–(3.21)" "Equation (3.12)" "Equation (3.13)" "Theorem"
   "Equations (4.1)–(4.5)"]
 alias witness_bernoulli := bernoulli_sprt_witness
+
+/-! #### Satisfiability: each theorem applied to the Bernoulli SPRT (`WitnessApplied.lean`) -/
+
+/-- The hypotheses of Equations (3.1)–(3.10) (`eq_3_1_10_iid`) are satisfiable. -/
+@[paper_witness "Equations (3.1)–(3.10)"]
+alias witness_eq_3_1_10_iid_applied := WitnessApplied.isLogLRProcess_model
+
+/-- The hypotheses of Equation (3.11) (under `H₀`) are satisfiable. -/
+@[paper_witness "Equation (3.11)"]
+alias witness_eq_3_11_applied := WitnessApplied.measure_exit_eq_top_model
+
+/-- The hypotheses of Equation (3.11) (under `H₁`) are satisfiable. -/
+@[paper_witness "Equation (3.11)"]
+alias witness_eq_3_11_h1_applied := WitnessApplied.measure_exit_eq_top_model₁
+
+/-- The hypotheses of Equation (3.12) are satisfiable. -/
+@[paper_witness "Equation (3.12)"]
+alias witness_eq_3_12_applied := WitnessApplied.sprt_accept_one_le_model
+
+/-- The hypotheses of Equation (3.13) are satisfiable. -/
+@[paper_witness "Equation (3.13)"]
+alias witness_eq_3_13_applied := WitnessApplied.sprt_accept_zero_le_model
+
+/-- The hypotheses of Equations (3.14)–(3.21), (6.1)–(6.5) and (3.1)–(3.10) (`sprt`) are
+satisfiable. -/
+@[paper_witness "Equations (3.14)–(3.21)" "Equations (6.1)–(6.5)" "Equations (3.1)–(3.10)"]
+alias witness_eq_3_14_21_applied := WitnessApplied.sprt_error_bounds_model
+
+/-- The hypotheses of Equations (3.26)–(3.30) (`eq_3_26_30_mono`) are satisfiable. -/
+@[paper_witness "Equations (3.26)–(3.30)"]
+alias witness_eq_3_26_30_mono_applied := WitnessApplied.exitRule_stopTime_mono_model
+
+/-- The hypotheses of Section 3.2, dependent observations, and Equations (4.71)–(4.74) are
+satisfiable. -/
+@[paper_witness "Section 3.2, dependent observations" "Equations (4.71)–(4.74)"]
+alias witness_sec_3_2_dependent_applied := WitnessApplied.measure_stoppedEvent_model
+
+/-- The hypotheses of Equations (3.31)–(3.34) and (3.36)–(3.37) are satisfiable. -/
+@[paper_witness "Equations (3.31)–(3.34)" "Equations (3.36)–(3.37)"]
+alias witness_eq_3_31_34_applied := WitnessApplied.oc_identity_model
+
+/-- The hypotheses of Equations (3.31)–(3.34) (`eq_3_32`) and Equation (4.35) are satisfiable. -/
+@[paper_witness "Equations (3.31)–(3.34)" "Equation (4.35)"]
+alias witness_eq_3_32_applied := WitnessApplied.lintegral_exp_walk_stopped_model
+
+/-- The hypotheses of Equations (4.1)–(4.5) and Lemma 2 are satisfiable. -/
+@[paper_witness "Equations (4.1)–(4.5)" "Lemma 2"]
+alias witness_eq_4_4_applied := WitnessApplied.integral_stoppedSum_model
+
+/-- The hypotheses of Equations (4.6)–(4.7) are satisfiable. -/
+@[paper_witness "Equations (4.6)–(4.7)"]
+alias witness_eq_4_6_7_applied := WitnessApplied.asn_identity_model
+
+/-- The hypotheses of Equations (4.9)–(4.14) (`eq_4_9_14`) are satisfiable. -/
+@[paper_witness "Equations (4.9)–(4.14)"]
+alias witness_eq_4_9_14_applied := WitnessApplied.asn_bounds_model
+
+/-- The hypotheses of Equations (4.9)–(4.14) (`eq_4_11`) are satisfiable. -/
+@[paper_witness "Equations (4.9)–(4.14)"]
+alias witness_eq_4_11_applied := WitnessApplied.walk_stopIndex_lt_add_model
+
+/-- The hypotheses of Equations (4.53)–(4.55) (`eq_4_55`) are satisfiable. -/
+@[paper_witness "Equations (4.53)–(4.55)"]
+alias witness_eq_4_55_applied := WitnessApplied.measure_walk_not_mem_le_model
+
+/-- The hypotheses of Equations (4.53)–(4.55) (`eq_4_55_pointwise`) are satisfiable. -/
+@[paper_witness "Equations (4.53)–(4.55)"]
+alias witness_eq_4_55_pointwise_applied := WitnessApplied.stopTime_le_of_walk_not_mem_model
+
+/-- The hypotheses of Equations (4.63)–(4.66) (`eq_4_63`) are satisfiable. -/
+@[paper_witness "Equations (4.63)–(4.66)"]
+alias witness_eq_4_63_applied := WitnessApplied.truncatedRejectOne_subset_model
+
+/-- The hypotheses of Equations (4.63)–(4.66) (`eq_4_64`) are satisfiable. -/
+@[paper_witness "Equations (4.63)–(4.66)"]
+alias witness_eq_4_64_applied := WitnessApplied.measure_truncatedRejectOne_le_model
+
+/-- The hypotheses of Equations (4.63)–(4.66) (`eq_4_65`) are satisfiable. -/
+@[paper_witness "Equations (4.63)–(4.66)"]
+alias witness_eq_4_65_applied := WitnessApplied.truncatedAcceptZero_subset_model
+
+/-- The hypotheses of Equations (4.63)–(4.66) (`eq_4_66`) are satisfiable. -/
+@[paper_witness "Equations (4.63)–(4.66)"]
+alias witness_eq_4_66_applied := WitnessApplied.measure_truncatedAcceptZero_le_model
+
+/-- The hypotheses of the Theorem of §4.7 (`theorem_4_80`) are satisfiable. -/
+@[paper_witness "Theorem"]
+alias witness_theorem_4_80_applied := WitnessApplied.div_le_expected_stopTime_model
+
+/-- The hypotheses of the Theorem of §4.7 (`theorem_4_82`) are satisfiable. -/
+@[paper_witness "Theorem"]
+alias witness_theorem_4_82_applied := WitnessApplied.integral_stoppedWalk_le_model
 
 end Paper
 end Wald1945
