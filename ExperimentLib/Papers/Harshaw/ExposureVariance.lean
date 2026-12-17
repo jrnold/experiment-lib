@@ -99,7 +99,8 @@ theorem Var_x_ge_of_cov_nonneg (P : FiniteDesign (D → Bool)) (G : BGraph O D) 
   have hsq := one_div_outdeg_le_sum_sq G i
   calc v / G.outdeg i = v * (1 / G.outdeg i) := by ring
     _ ≤ v * ∑ j, G.w i j ^ 2 := mul_le_mul_of_nonneg_left hsq hv0
-    _ = ∑ j, G.w i j ^ 2 * v := by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by ring
+    _ = ∑ j, G.w i j ^ 2 * v := by
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by ring
     _ ≤ _ := hdiag
 
 /-- **Lemma A.2 as printed.** If [every treatment indicator has variance `p(1−p)`](hyp:hv) (it is

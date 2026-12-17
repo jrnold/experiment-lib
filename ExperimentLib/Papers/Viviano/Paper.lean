@@ -73,7 +73,8 @@ open ExperimentLib.ResultsIndex
 
 /-! ### Lemma 3.1: worst-case bias -/
 
-/-- The bias of the difference-in-means estimator is at most `φ̄ b_n` for every outcome in the class. -/
+/-- The bias of the difference-in-means estimator is at most `φ̄ b_n` for every outcome in the
+class. -/
 @[paper_result "Lemma 3.1" (verdict := asStated)]
 alias lemma_3_1 := abs_bias_le
 
@@ -88,7 +89,8 @@ alias lemma_3_1_witness := _root_.ExperimentLib.Witness.Viviano.abs_bias_le_witn
 
 /-! ### Lemmas B.1, B.2 and 3.2, Theorem 3.3: covariance structure, worst-case variance and MSE -/
 
-/-- Summands of non-neighboring clusters are independent: the whole-set dependency-graph condition of line 2162, which the paper leaves implicit. -/
+/-- Summands of non-neighboring clusters are independent: the whole-set dependency-graph condition
+of line 2162, which the paper leaves implicit. -/
 @[paper_result "Lemma B.1" (verdict := asStated) (severity := nit)]
 alias lemma_B_1_indep := indepFun_summand
 
@@ -108,11 +110,13 @@ alias lemma_B_2 := abs_cov_summand_sub_le
 @[paper_witness "Lemma B.2"]
 alias lemma_B_2_witness := _root_.ExperimentLib.Witness.Viviano.abs_cov_summand_sub_le_witness
 
-/-- Worst-case variance, finite-sample form with the explicit relative error `17 φ̄ min(n, N_max²)/Ψ`. -/
+/-- Worst-case variance, finite-sample form with the explicit relative error
+`17 φ̄ min(n, N_max²)/Ψ`. -/
 @[paper_result "Lemma 3.2" (verdict := asStated) (severity := minor)]
 alias lemma_3_2_finite := worstVar_bounds
 
-/-- Worst-case variance in the paper's asymptotic form, with the remainder `O(ε + o(1))` because Assumption 3 is a limsup. -/
+/-- Worst-case variance in the paper's asymptotic form, with the remainder `O(ε + o(1))` because
+Assumption 3 is a limsup. -/
 @[paper_result "Lemma 3.2" (verdict := asStated) (severity := minor)]
 alias lemma_3_2 := worstVar_asymptotic
 
@@ -126,7 +130,8 @@ alias lemma_3_2_witness := _root_.ExperimentLib.Witness.Viviano.worstVar_bounds_
 
 /-- The asymptotic Lemma 3.2 has a model. -/
 @[paper_witness "Lemma 3.2"]
-alias lemma_3_2_asymptotic_witness := _root_.ExperimentLib.Witness.ViviAsymptotic.worstVar_asymptotic_witness
+alias lemma_3_2_asymptotic_witness :=
+    _root_.ExperimentLib.Witness.ViviAsymptotic.worstVar_asymptotic_witness
 
 /-- Worst-case MSE, finite-sample form with the explicit relative error. -/
 @[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
@@ -136,7 +141,8 @@ alias thm_3_3_finite := worstMSE_bounds
 @[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
 alias thm_3_3 := worstMSE_asymptotic
 
-/-- One outcome attains both the variance and the bias bound (the mirror `−μ*` of the paper's first branch). -/
+/-- One outcome attains both the variance and the bias bound (the mirror `−μ*` of the paper's first
+branch). -/
 @[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
 alias thm_3_3_attainer := exists_attainer
 
@@ -150,12 +156,14 @@ alias thm_3_3_witness := _root_.ExperimentLib.Witness.Viviano.worstMSE_bounds_wi
 
 /-- The asymptotic Theorem 3.3 has a model. -/
 @[paper_witness "Theorem 3.3"]
-alias thm_3_3_asymptotic_witness := _root_.ExperimentLib.Witness.ViviAsymptotic.worstMSE_asymptotic_witness
+alias thm_3_3_asymptotic_witness :=
+    _root_.ExperimentLib.Witness.ViviAsymptotic.worstMSE_asymptotic_witness
 
 
 /-! ### Theorem 3.4: the rule of thumb -/
 
-/-- The exact comparison behind the rule of thumb, keeping the `−ψ̄/n` term; the printed rule is sufficient, not necessary. -/
+/-- The exact comparison behind the rule of thumb, keeping the `−ψ̄/n` term; the printed rule is
+sufficient, not necessary. -/
 @[paper_result "Theorem 3.4" (verdict := asStated) (severity := remark)]
 alias thm_3_4_iff := rule_of_thumb_iff
 
@@ -178,7 +186,8 @@ alias thm_3_4_band_witness := _root_.ExperimentLib.Witness.Viviano.rule_of_thumb
 
 /-! ### Theorem 4.1 and the SDP -/
 
-/-- Trace reformulation: the quadratic form of the member Gram matrix is the squared cluster sizes. -/
+/-- Trace reformulation: the quadratic form of the member Gram matrix is the squared cluster sizes.
+-/
 @[paper_result "Theorem 4.1" (verdict := asStated) (severity := minor)]
 alias thm_4_1_trace_ones := trace_ones_member
 
@@ -194,7 +203,8 @@ alias thm_4_1_program_value := sdp_program_value
 @[paper_result "SDP relaxation" (verdict := asStated)]
 alias sdp_relaxation := memberGram_feasible
 
-/-- The SDP certificate for any single constraint set; it is relative to the surrogate `B*`, not the true worst-case MSE. -/
+/-- The SDP certificate for any single constraint set; it is relative to the surrogate `B*`, not the
+true worst-case MSE. -/
 @[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
 alias sdp_certificate := sdp_certificate
 
@@ -202,7 +212,8 @@ alias sdp_certificate := sdp_certificate
 @[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
 alias sdp_certificate_worstMSE := sdp_certificate_worstMSE
 
-/-- Under Assumption 4 every member Gram meets `n²/K ≤ Tr ≤ γ̄n²/K`; the paper's minimum over `K` is not stated. -/
+/-- Under Assumption 4 every member Gram meets `n²/K ≤ Tr ≤ γ̄n²/K`; the paper's minimum over `K` is
+not stated. -/
 @[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
 alias sdp_trace_bounds := memberGram_trace_bounds
 
@@ -212,20 +223,24 @@ alias sdp_certificate_witness := _root_.ExperimentLib.Witness.Viviano.sdp_certif
 
 /-- The worst-MSE certificate has a model. -/
 @[paper_witness "Approximation certificate"]
-alias sdp_certificate_worstMSE_witness := _root_.ExperimentLib.Witness.Viviano.sdp_certificate_worstMSE_witness
+alias sdp_certificate_worstMSE_witness :=
+    _root_.ExperimentLib.Witness.Viviano.sdp_certificate_worstMSE_witness
 
 /-- The trace bounds have a model with `n + 1` disjoint edges. -/
 @[paper_witness "Approximation certificate"]
-alias sdp_trace_bounds_witness := _root_.ExperimentLib.Viviano.WitnessEdges.memberGram_trace_bounds_witness
+alias sdp_trace_bounds_witness :=
+    _root_.ExperimentLib.Viviano.WitnessEdges.memberGram_trace_bounds_witness
 
 
 /-! ### Theorems 5.1 to 5.3: inference and regret -/
 
-/-- Kolmogorov bound for the standardized estimator via Rinott's bound on the cluster dependency graph. -/
+/-- Kolmogorov bound for the standardized estimator via Rinott's bound on the cluster dependency
+graph. -/
 @[paper_result "Theorem 5.1" (verdict := asStated) (severity := minor)]
 alias thm_5_1_kolmogorov := kolmogorov_tauHat
 
-/-- The miss probability of the bias-aware interval is at most the larger of the Chebyshev and normal branches. -/
+/-- The miss probability of the bias-aware interval is at most the larger of the Chebyshev and
+normal branches. -/
 @[paper_result "Theorem 5.1" (verdict := asStated) (severity := minor)]
 alias thm_5_1_miss := miss_le_max
 
@@ -243,11 +258,13 @@ alias thm_5_1_coverage_witness := _root_.ExperimentLib.Viviano.WitnessCI.coverag
 
 /-- The Kolmogorov bound has a model with spillovers that matter. -/
 @[paper_witness "Theorem 5.1"]
-alias thm_5_1_kolmogorov_edges_witness := _root_.ExperimentLib.Viviano.WitnessEdges.kolmogorov_tauHat_witness
+alias thm_5_1_kolmogorov_edges_witness :=
+    _root_.ExperimentLib.Viviano.WitnessEdges.kolmogorov_tauHat_witness
 
 /-- The coverage statement has a model with spillovers that matter. -/
 @[paper_witness "Theorem 5.1"]
-alias thm_5_1_coverage_edges_witness := _root_.ExperimentLib.Viviano.WitnessEdges.coverage_liminf_witness
+alias thm_5_1_coverage_edges_witness :=
+    _root_.ExperimentLib.Viviano.WitnessEdges.coverage_liminf_witness
 
 /-- Positive homogeneity `χ(cb, cν) = c·χ(b, ν)`, which repairs the additive step. -/
 @[paper_result "Theorem 5.2" (verdict := asStated) (severity := moderate)]
@@ -261,7 +278,8 @@ alias thm_5_2_bounds := ciLength_bounds
 @[paper_result "Theorem 5.2" (verdict := asStated) (severity := moderate)]
 alias thm_5_2_tauHat := ciLength_tauHat
 
-/-- Worst-case CI length, asymptotic form; it needs `17(ε + η)/Ψ < 1`, which the paper does not impose. -/
+/-- Worst-case CI length, asymptotic form; it needs `17(ε + η)/Ψ < 1`, which the paper does not
+impose. -/
 @[paper_result "Theorem 5.2" (verdict := asStated) (severity := moderate)]
 alias thm_5_2 := ciLength_tauHat_asymptotic
 
@@ -279,15 +297,18 @@ alias thm_5_2_tauHat_witness := _root_.ExperimentLib.Viviano.WitnessCI.ciLength_
 
 /-- The asymptotic CI length has a model. -/
 @[paper_witness "Theorem 5.2"]
-alias thm_5_2_tauHat_asymptotic_witness := _root_.ExperimentLib.Viviano.WitnessCI.ciLength_tauHat_asymptotic_witness
+alias thm_5_2_tauHat_asymptotic_witness :=
+    _root_.ExperimentLib.Viviano.WitnessCI.ciLength_tauHat_asymptotic_witness
 
 /-- The CI length of `τ̂` has a model with spillovers that matter. -/
 @[paper_witness "Theorem 5.2"]
-alias thm_5_2_tauHat_edges_witness := _root_.ExperimentLib.Viviano.WitnessEdges.ciLength_tauHat_witness
+alias thm_5_2_tauHat_edges_witness :=
+    _root_.ExperimentLib.Viviano.WitnessEdges.ciLength_tauHat_witness
 
 /-- The asymptotic CI length has a model with spillovers that matter. -/
 @[paper_witness "Theorem 5.2"]
-alias thm_5_2_asymptotic_edges_witness := _root_.ExperimentLib.Viviano.WitnessEdges.ciLength_tauHat_asymptotic_witness
+alias thm_5_2_asymptotic_edges_witness :=
+    _root_.ExperimentLib.Viviano.WitnessEdges.ciLength_tauHat_asymptotic_witness
 
 /-- The regret ratio on an interval of `ξ` is at most its larger endpoint value. -/
 @[paper_result "Theorem 5.3" (verdict := asStated) (severity := minor)]
@@ -331,11 +352,13 @@ alias thm_5_3_argmin_witness := _root_.ExperimentLib.Witness.Viviano.regret_argm
 
 /-- The literal-`ξ` bound has a model. -/
 @[paper_witness "Theorem 5.3"]
-alias thm_5_3_literal_witness := _root_.ExperimentLib.Witness.Viviano.regretRatio_le_max_literal_witness
+alias thm_5_3_literal_witness :=
+    _root_.ExperimentLib.Witness.Viviano.regretRatio_le_max_literal_witness
 
 /-- The regret ratio has the stated limit on a model. -/
 @[paper_witness "Theorem 5.3"]
-alias thm_5_3_tendsto_witness := _root_.ExperimentLib.Witness.Viviano.regretRatio_tendsto_atTop_witness
+alias thm_5_3_tendsto_witness :=
+    _root_.ExperimentLib.Witness.Viviano.regretRatio_tendsto_atTop_witness
 
 /-- The `ξ̄ = ∞` case has a model. -/
 @[paper_witness "Theorem 5.3"]
@@ -352,7 +375,8 @@ alias thm_5_3_witness := _root_.ExperimentLib.Witness.Viviano.sdpR_regret_argmin
 @[paper_result "Theorem B.1" (verdict := conditional) (severity := minor)]
 alias thm_B_1_bias := bias_tauRand
 
-/-- Random outcomes: variance bounds, for finite-support outcome laws and with `g` used only as `max g = g(ψ_R)` plus a local Lipschitz bound. -/
+/-- Random outcomes: variance bounds, for finite-support outcome laws and with `g` used only as
+`max g = g(ψ_R)` plus a local Lipschitz bound. -/
 @[paper_result "Theorem B.1" (verdict := conditional) (severity := minor)]
 alias thm_B_1_var := randVar_bounds
 
@@ -370,7 +394,8 @@ alias thm_B_1_witness := _root_.ExperimentLib.Viviano.WitnessRandom.random_witne
 
 /-- The asymptotic Theorem B.1 has a model. -/
 @[paper_witness "Theorem B.1"]
-alias thm_B_1_asymptotic_witness := _root_.ExperimentLib.Viviano.WitnessRandom.random_asymptotic_witness
+alias thm_B_1_asymptotic_witness :=
+    _root_.ExperimentLib.Viviano.WitnessRandom.random_asymptotic_witness
 
 /-- Heterogeneous ranges: the per-unit bias bound. -/
 @[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
@@ -396,7 +421,8 @@ alias thm_het_mse_rel := hetMSE_rel
 @[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
 alias thm_het_mse_asymptotic := hetMSE_asymptotic
 
-/-- Without the sign hypothesis the leading term is not attained: two units with ranges `[0, 1]` and `[−1, 0]`. -/
+/-- Without the sign hypothesis the leading term is not attained: two units with ranges `[0, 1]` and
+`[−1, 0]`. -/
 @[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
 alias thm_het_mixed_sign := mixed_sign_counterexample
 

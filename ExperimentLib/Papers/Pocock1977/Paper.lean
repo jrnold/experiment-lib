@@ -90,9 +90,9 @@ alias sec_2_delta := delta_eq
 
 /-- Table 1, the constant `z` and nominal level `α'` for `N = 2, …, 20` and `α = 0.05, 0.01`:
 recomputed by recursive numerical integration. 25 of 26 deviates and 25 of 26 levels agree within
-half a unit in the last digit plus `0.0002` (`N = 20`, `α = 0.01` is `3.2247`, printed `3.224`). `N = 12`, `α = 0.05`:
-`z = 2.588`, not `2.585` (the printed `α' = 0.0097` fits either value). `N = 7`, `α = 0.05`:
-`α' = 0.01294`, printed `0.0130`. Both are last-digit slips. -/
+half a unit in the last digit plus `0.0002` (`N = 20`, `α = 0.01` is `3.2247`, printed `3.224`).
+`N = 12`, `α = 0.05`: `z = 2.588`, not `2.585` (the printed `α' = 0.0097` fits either value).
+`N = 7`, `α = 0.05`: `α' = 0.01294`, printed `0.0130`. Both are last-digit slips. -/
 paper_not_formalized "Table 1" (severity := nit)
 
 /-- Section 2: "for `α = 0.05` and `N = 11` the nominal significance level `α' = 0.01`": the
@@ -101,8 +101,8 @@ paper_not_formalized "Section 2, N = 11"
 
 /-- Table 2, `Δ` for power `0.5`–`0.99`: recomputed; the printed entries are mostly within
 `0.001`. Two are wrong: `N = 1`, `α = 0.01`, power `0.99` is `z_{0.005} + z_{0.01} = 4.902`, not
-`4.920` (so `n` is 0.73% too large); `N = 12`, `α = 0.01`, power `0.99` is `1.545`, not `1.502` (at `1.502` the power is
-below `0.99`). The rest agree to within `0.0012`. -/
+`4.920` (so `n` is 0.73% too large); `N = 12`, `α = 0.01`, power `0.99` is `1.545`, not `1.502` (at
+`1.502` the power is below `0.99`). The rest agree to within `0.0012`. -/
 paper_not_formalized "Table 2" (severity := minor)
 
 /-- Table 3, the expected number of groups under the alternative: recomputed at the printed and

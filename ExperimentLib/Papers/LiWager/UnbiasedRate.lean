@@ -4,8 +4,8 @@ indirect-effect estimator `τ̂ᵁ_IND`.
 
 The proposition says `Var(τ̂ᵁ_IND)/(nρₙ²) → ν` with `ν` built from `bᵢNᵢ`, `bᵢ = πfᵢ(1, π) +
 (1 − π)fᵢ(0, π)`. The rate `nρₙ²` is right, but the proof relabels `∑ᵢ bᵢ(Mᵢ − πNᵢ)` as
-`∑ᵢ bᵢNᵢ(Wᵢ − π)` where the weight on `Wᵢ − π` is `Aᵢ = ∑_{j ∈ Nᵢ} bⱼ` (`lw_sum_mul_nbrDev`), and the
-display drops a factor `1/(π(1 − π))`. The exact variance of the linear term is
+`∑ᵢ bᵢNᵢ(Wᵢ − π)` where the weight on `Wᵢ − π` is `Aᵢ = ∑_{j ∈ Nᵢ} bⱼ` (`lw_sum_mul_nbrDev`), and
+the display drops a factor `1/(π(1 − π))`. The exact variance of the linear term is
 `∑ᵢ Aᵢ²/(n²π(1 − π))` (`lw_var_linear_term`).
 
 Counterexamples: on the path `0 – 1 – 2` the three candidate values differ
@@ -81,7 +81,8 @@ theorem lw_uInd_decomp (G : Graph U) (π : ℝ) (hπ0 : π ≠ 0) (hπ1 : 1 - π
       + 1 / ((Fintype.card U : ℝ) * (π * (1 - π))) * ∑ i,
           (treatInd i z - π) * (f i true π - f i false π) * (numTreatedNbrs G z i - π * degR G i)
       + 1 / ((Fintype.card U : ℝ) * (π * (1 - π))) * ∑ i,
-          (f i (z i) (fracTreated G z i) - f i (z i) π) * (numTreatedNbrs G z i - π * degR G i) := by
+          (f i (z i) (fracTreated G z i) - f i (z i) π) *
+            (numTreatedNbrs G z i - π * degR G i) := by
   rw [uIndEst_eq_dev G π hπ0 hπ1, ← lw_sum_mul_nbrDev, ← mul_add, ← mul_add,
     ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   congr 1

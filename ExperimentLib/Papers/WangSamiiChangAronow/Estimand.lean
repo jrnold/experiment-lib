@@ -41,8 +41,8 @@ namespace WangSamiiChangAronow
 
 variable {U : Type*} [Fintype U] [DecidableEq U]
 
-/-- The [Bernoulli(`p`) design](goal) on [the intervention nodes](hyp:U) for [`p ∈ (0, 1)`](hyp:hp0,hp1)
-(condition C1). -/
+/-- The [Bernoulli(`p`) design](goal) on [the intervention nodes](hyp:U) for
+[`p ∈ (0, 1)`](hyp:hp0,hp1) (condition C1). -/
 noncomputable abbrev bd (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : FiniteDesign (U → Bool) :=
   Statistics.DesignBased.bernUniform U p hp0.le hp1.le
 
@@ -89,9 +89,9 @@ section LemmaA1
 variable {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
 include hp0 hp1
 
-/-- **Lemma A.1, C1.1.** Under [Bernoulli(`p`)](hyp:hp0,hp1), [`E[Z_i f(Z)] = p E[f(1, Z_{-i})]`](goal)
-for [every node](hyp:i) and [every function of the assignment](hyp:f). -/
-theorem E_ite_mul_eq_update_true (i : U) (f : (U → Bool) → ℝ) :
+/-- **Lemma A.1, C1.1.** Under [Bernoulli(`p`)](hyp:hp0,hp1),
+[`E[Z_i f(Z)] = p E[f(1, Z_{-i})]`](goal) for [every node](hyp:i) and [every function of the
+assignment](hyp:f). -/ theorem E_ite_mul_eq_update_true (i : U) (f : (U → Bool) → ℝ) :
     (bd p hp0 hp1).E (fun z => (if z i then (1 : ℝ) else 0) * f z)
       = p * (bd p hp0 hp1).E (fun z => f (Function.update z i true)) := by
   have h := E_ind_mul_prod (fun _ : U => coinDesign p hp0.le hp1.le) i true f
@@ -151,7 +151,8 @@ theorem obsHT_counterexample :
       cases z 0 <;> norm_num
     rw [FiniteDesign.E_congr _ hpt]
     erw [Causalean.Experimentation.DesignBased.bernoulliDesign_E_eval (fun _ : Fin 1 => (1 / 4 : ℝ))
-      (fun _ => by norm_num) (fun _ => by norm_num) 0 (fun b => if b then (4 : ℝ) else -4), coinDesign_E]
+      (fun _ => by norm_num) (fun _ => by norm_num) 0 (fun b => if b then (4 : ℝ) else -4),
+      coinDesign_E]
     norm_num
   · unfold EATE ACATE tau; simp
 
@@ -161,8 +162,10 @@ one](hyp:hq0,hq1), and [it is unbiased for the AME](goal) of [any circle average
 independent assignment (C6). -/
 theorem obsHT_corrected (q : U → ℝ) (hq0 : ∀ i, 0 < q i) (hq1 : ∀ i, q i < 1)
     (y : U → (U → Bool) → ℝ) :
-    (Causalean.Experimentation.DesignBased.bernoulliDesign q (fun i => (hq0 i).le) (fun i => (hq1 i).le)).E (htEst q y)
-      = EATE (Causalean.Experimentation.DesignBased.bernoulliDesign q (fun i => (hq0 i).le) (fun i => (hq1 i).le)) y :=
+    (Causalean.Experimentation.DesignBased.bernoulliDesign q (fun i => (hq0 i).le)
+    (fun i => (hq1 i).le)).E (htEst q y)
+      = EATE (Causalean.Experimentation.DesignBased.bernoulliDesign q (fun i => (hq0 i).le)
+      (fun i => (hq1 i).le)) y :=
   htEst_unbiased q _ _ (fun i => (hq0 i).ne') (fun i => (sub_pos.mpr (hq1 i)).ne') y
 
 end WangSamiiChangAronow

@@ -111,7 +111,8 @@ theorem abs_ade_sub_le_of_minDeg (G : Graph U) (π : ℝ) (hπ0 : 0 < π) (hπ1 
 `π`](hyp:d) and [constant `B`](hyp:B): for `x, x' ∈ [0, 1]`,
 `|fᵢ(w, x) − fᵢ(w, x') − dᵢ(w)(x − x')| ≤ B|x − x'|(|x − π| + |x' − π|)`. It follows from
 Assumption 5's `|∂ₓ²fᵢ| ≤ B` with `dᵢ(w) = ∂ₓfᵢ(w, π)` (integrate `∂ₓfᵢ(w, t) − ∂ₓfᵢ(w, π)` from
-`x'` to `x`); with `x' = π` it is the Taylor bound `|fᵢ(w, x) − fᵢ(w, π) − dᵢ(w)(x − π)| ≤ B(x − π)²`. -/
+`x'` to `x`); with `x' = π` it is the Taylor bound
+`|fᵢ(w, x) − fᵢ(w, π) − dᵢ(w)(x − π)| ≤ B(x − π)²`. -/
 def RemLip (f : U → Bool → ℝ → ℝ) (d : U → Bool → ℝ) (π B : ℝ) : Prop :=
   ∀ i w x x', 0 ≤ x → x ≤ 1 → 0 ≤ x' → x' ≤ 1 →
     |f i w x - f i w x' - d i w * (x - x')| ≤ B * |x - x'| * (|x - π| + |x' - π|)
@@ -227,7 +228,8 @@ theorem abs_aie_sub_le (G : Graph U) (hN : ∀ i, (G.N i).Nonempty)
     calc |∑ i ∈ G.N j, D.E (fun z => pairEffect y i j z - d j (z j) / degR G j)|
         ≤ ∑ i ∈ G.N j, |D.E (fun z => pairEffect y i j z - d j (z j) / degR G j)| :=
           Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _i ∈ G.N j, D.E (fun z => B / degR G j * (2 * |fracTreated G z j - π| + 2 / degR G j)) :=
+      _ ≤ ∑ _i ∈ G.N j,
+            D.E (fun z => B / degR G j * (2 * |fracTreated G z j - π| + 2 / degR G j)) :=
           Finset.sum_le_sum fun i hi => Statistics.DesignBased.abs_E_le_E D fun z =>
             lw_pairEffect_approx G f d π B hL hi z
       _ = degR G j * (B / degR G j * (2 * D.E (fun z => |fracTreated G z j - π|)

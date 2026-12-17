@@ -425,7 +425,8 @@ theorem cov_hD_exceeds_block_bound :
       = S.gHT 0 () t A * M.m () t (S.treat A) := fun t A => by rw [MF_m]
   have hc : c0 ≠ c1 := by decide
   rw [FiniteDesign.E_congr _ h1,
-    S.E_pair hc (fun a b : Bool => if a && b then (1 : ℝ) / 256 else 0), FiniteDesign.Cov_congr _ (h2 t0) (h2 t8), cov_gm]
+    S.E_pair hc (fun a b : Bool => if a && b then (1 : ℝ) / 256 else 0),
+      FiniteDesign.Cov_congr _ (h2 t0) (h2 t8), cov_gm]
   simp [S]; norm_num
 
 end Ex74
@@ -591,7 +592,8 @@ theorem var_hD (r : ℕ) (i : U) :
     intro A
     rw [gHT_eq, cc_self, treat_eq]
     cases A (i, t0 U) <;> norm_num
-  rw [FiniteDesign.E_congr _ h1, (S U).E_cell (i, t0 U) (fun b : Bool => if b then (3 : ℝ) / 4 else 0),
+  rw [FiniteDesign.E_congr _ h1, (S U).E_cell (i, t0 U)
+    (fun b : Bool => if b then (3 : ℝ) / 4 else 0),
     FiniteDesign.Cov_congr _ (gm_eq U r i) (gm_eq U r i),
     FiniteDesign.Cov_eq]
   have h2 := (S U).E_cell (i, t0 U)

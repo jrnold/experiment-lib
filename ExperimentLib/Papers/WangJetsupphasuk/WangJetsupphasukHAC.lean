@@ -100,8 +100,8 @@ def wjPath : Graph (Fin 3) where
 /-- **The covariance lemma fails at `d_ij = 2d`.** On the path `0 — 1 — 2` with `d = 1`, the
 proximity sets `Ω_k = N(k)` (distance exactly one, inside `B₁(k)`), Bernoulli(1/2) assignment
 and the IPW weights for `a = 1`: [units `0` and `2` are exactly `2d = 2` hops apart, yet
-`Cov[Q₀, Q₂] = 1/36`](goal) (`(1 − π)/(4πN²)` in general), since both outcomes enter through unit `1`'s proximity set. -/
-theorem wj_covQ_counterexample :
+`Cov[Q₀, Q₂] = 1/36`](goal) (`(1 − π)/(4πN²)` in general), since both outcomes enter through unit
+`1`'s proximity set. -/ theorem wj_covQ_counterexample :
     (∀ k, wjPath.N k ⊆ wjPath.ball 1 k) ∧ (2 : Fin 3) ∉ wjPath.ball 1 0
       ∧ (2 : Fin 3) ∈ wjPath.ball 2 0
       ∧ (bernoulliDesign (fun _ : Fin 3 => (1 / 2 : ℝ)) (fun _ => by norm_num)

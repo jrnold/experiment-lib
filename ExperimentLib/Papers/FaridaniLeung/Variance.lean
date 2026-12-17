@@ -173,7 +173,8 @@ lemma half_sum_sq_eq (τ : ι → ℝ) :
       = ∑ i, (nCount X r i : ℝ) * τ i ^ 2
           - ∑ i, ∑ j, (if dist (X i) (X j) ≤ r then τ i * τ j else 0) := by
   have hsplit : ∀ i j, (if dist (X i) (X j) ≤ r then (τ i - τ j) ^ 2 else 0)
-      = (if dist (X i) (X j) ≤ r then τ i ^ 2 else 0) + (if dist (X j) (X i) ≤ r then τ j ^ 2 else 0)
+      = (if dist (X i) (X j) ≤ r then τ i ^ 2 else 0)
+      + (if dist (X j) (X i) ≤ r then τ j ^ 2 else 0)
         - 2 * (if dist (X i) (X j) ≤ r then τ i * τ j else 0) := by
     intro i j
     rw [dist_comm (X j) (X i)]

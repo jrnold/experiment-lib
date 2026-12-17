@@ -93,7 +93,8 @@ theorem pbar_eq : pbar ztr law = 1 / 3 := by
 
 /-- **The model is correctly specified at `β₀`**: [the true propensity is `e_{β₀}`](goal). -/
 theorem spec (o : Ob) :
-    knownProp (fun _ => id) P o.1 o.2.1 o.2.2 = eModel (C := fun _ : Bool => Bool) (β₀ ztr law) o.1 o.2.1 o.2.2 := by
+    knownProp (fun _ => id) P o.1 o.2.1 o.2.2
+      = eModel (C := fun _ : Bool => Bool) (β₀ ztr law) o.1 o.2.1 o.2.2 := by
   have hs : sig (β₀ ztr law) = 1 / 3 := by
     unfold β₀; rw [sig_logit (by rw [pbar_eq]; norm_num) (by rw [pbar_eq]; norm_num), pbar_eq]
   unfold knownProp
@@ -130,7 +131,8 @@ theorem consistent :
 
 lemma gAt1 (α : ℝ) (s : Bool) (j : Asym.U s)
     (v : PSIM.Loc (Sfull (N := N1) (M := Asym.U) s) j) :
-    gAt (bernAlloc α) true j ⟨0, Finset.mem_univ _⟩ v = if v ⟨0, Finset.mem_univ _⟩ then 1 else 0 := by
+    gAt (bernAlloc α) true j ⟨0, Finset.mem_univ _⟩ v
+      = if v ⟨0, Finset.mem_univ _⟩ then 1 else 0 := by
   unfold gAt bernAlloc
   have : ∀ t : Oth (Sfull (N := N1) (M := Asym.U) s) j ⟨0, Finset.mem_univ _⟩ → Bool,
       ∏ k, PSIM.cb α (t k) = 1 := fun t => by

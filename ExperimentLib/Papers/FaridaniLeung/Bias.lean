@@ -179,9 +179,9 @@ lemma abs_summand_sub_le (hc : 0 ≤ c) (hY : Spillover ξ X Y c γ) (hΔ : ∀ 
 
 /-- **Bias bound, pointwise** (eq. `Zbias`, corrected). Under [Assumption 1](hyp:hY) with
 [`c ≥ 0`](hyp:hc), [an annulus within radius `δ`](hyp:hΔ) [smaller than `r`](hyp:hδr), [nonnegative
-unit masses](hyp:hη) and [`0 < p < 1`](hyp:hp0,hp1), [for every draw `|θ̂ − θ̂*| ≤ c (r − δ)^{−γ}·W`](goal),
-where `θ̂*` uses `μ¹ᵢ = μ(Xᵢ, {Xᵢ})`, `μ⁰ᵢ = μ(Xᵢ, ∅)`. The paper has `r^{−γ}`; see
-`FaridaniLeungWitness.zbias_counterexample`. -/
+unit masses](hyp:hη) and [`0 < p < 1`](hyp:hp0,hp1), [for every draw
+`|θ̂ − θ̂*| ≤ c (r − δ)^{−γ}·W`](goal), where `θ̂*` uses `μ¹ᵢ = μ(Xᵢ, {Xᵢ})`, `μ⁰ᵢ = μ(Xᵢ, ∅)`. The
+paper has `r^{−γ}`; see `FaridaniLeungWitness.zbias_counterexample`. -/
 theorem abs_thetaHat_sub_le (hc : 0 ≤ c) (hY : Spillover ξ X Y c γ) (hΔ : ∀ t ∈ Δ, t ≤ δ)
     (hδr : δ < r) (hη : ∀ u, 0 ≤ η u) (hp0 : 0 < p) (hp1 : p < 1)
     (ω : Ranking ι × (ι → Bool)) :
@@ -207,9 +207,9 @@ lemma E_wBound_summand (hr : 0 ≤ r) (hp0 : 0 < p) (hp1 : p < 1) (i : ι) :
   field_simp
   ring
 
-/-- **`E W = 2`.** For [nonempty](hyp:ι) proto-sites, [`r ≥ 0`](hyp:hr) and [`0 < p < 1`](hyp:hp0,hp1),
-[the bias weight has mean exactly 2](goal): `1` from `Mᵢ/ρᵢ` times `2` from the coins. -/
-theorem E_wBound [Nonempty ι] (hr : 0 ≤ r) (hp0 : 0 < p) (hp1 : p < 1) :
+/-- **`E W = 2`.** For [nonempty](hyp:ι) proto-sites, [`r ≥ 0`](hyp:hr) and
+[`0 < p < 1`](hyp:hp0,hp1), [the bias weight has mean exactly 2](goal): `1` from `Mᵢ/ρᵢ` times `2`
+from the coins. -/ theorem E_wBound [Nonempty ι] (hr : 0 ≤ r) (hp0 : 0 < p) (hp1 : p < 1) :
     (flDesign ι p hp0.le hp1.le).E (wBound X r p) = 2 := by
   unfold wBound
   rw [FiniteDesign.E_const_mul, FiniteDesign.E_sum]
@@ -219,8 +219,8 @@ theorem E_wBound [Nonempty ι] (hr : 0 ≤ r) (hp0 : 0 < p) (hp1 : p < 1) :
 
 /-- **Bias bound** (Theorem 1, first claim, corrected). Under [Assumption 1](hyp:hY) with
 [`c ≥ 0`](hyp:hc), [an annulus within radius `δ`](hyp:hΔ) [smaller than `r`](hyp:hδr), [nonnegative
-unit masses](hyp:hη), [`r ≥ 0`](hyp:hr) and [`0 < p < 1`](hyp:hp0,hp1), [`E|θ̂ − θ̂*| ≤ 2c(r − δ)^{−γ}`
-and hence `|E[θ̂ | 𝒳ₙ] − n⁻¹∑τ(Xᵢ)| ≤ 2c(r − δ)^{−γ}`](goal). -/
+unit masses](hyp:hη), [`r ≥ 0`](hyp:hr) and [`0 < p < 1`](hyp:hp0,hp1),
+[`E|θ̂ − θ̂*| ≤ 2c(r − δ)^{−γ}` and hence `|E[θ̂ | 𝒳ₙ] − n⁻¹∑τ(Xᵢ)| ≤ 2c(r − δ)^{−γ}`](goal). -/
 theorem abs_bias_thetaHat_le [Nonempty ι] (hr : 0 ≤ r) (hc : 0 ≤ c) (hY : Spillover ξ X Y c γ)
     (hΔ : ∀ t ∈ Δ, t ≤ δ) (hδr : δ < r) (hη : ∀ u, 0 ≤ η u) (hp0 : 0 < p) (hp1 : p < 1) :
     (flDesign ι p hp0.le hp1.le).E (fun ω => |thetaHat X r p ξ η Δ Y ω

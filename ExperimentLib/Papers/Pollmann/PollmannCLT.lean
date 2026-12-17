@@ -215,7 +215,8 @@ lemma abs_muC_le (hB : 0 ≤ B) : |muC D w Y| ≤ B :=
 W_c/W̄|)`](goal). -/
 theorem abs_tauHat_sub_tauTilde_le (hB : 0 ≤ B) (hW : attDen D w ≠ 0) (z : C → Bool) :
     |tauHat D w Y z - tauTilde D w Y z|
-      ≤ 2 * B * (|1 - treatedWeight w z / attDen D w| + |1 - controlWeight D w z / attDen D w|) := by
+      ≤ 2 * B * (|1 - treatedWeight w z / attDen D w| + |1 - controlWeight D w z
+      / attDen D w|) := by
   have hT : treatedWeight w z = 0 → treatedSum w Y z = 0 := fun h0 => by
     have := abs_treatedSum_le hw hY z
     rw [h0, mul_zero] at this
@@ -511,7 +512,8 @@ lemma abs_zTerm_le (hw : ∀ i s, 0 ≤ w i s) {B : ℝ} (hB : 0 ≤ B) (hY : �
     intro s
     rw [abs_mul, abs_of_nonneg (div_nonneg (hw i s) hnb.le)]
     have hin : |(if z s = true then Y i z - muT D w Y else 0)
-        - (if z s = true then 0 else candOdds D s * (Y i z - muC D w Y))| ≤ 2 * B * (1 + 1 / c) := by
+        - (if z s = true then 0 else candOdds D s * (Y i z - muC D w Y))| ≤ 2 * B
+        * (1 + 1 / c) := by
       have hY1 := hY i z
       have h0 := candOdds_nonneg D s
       split_ifs
@@ -575,14 +577,15 @@ open MeasureTheory ProbabilityTheory in
 assignment (Assumption 1, [`π_s ∈ (0, 1 − c]`](hyp:hp0,hp1)), [nonnegative weights](hyp:hw) with
 [`∑_s wᵢ(s) ≤ W` per individual](hyp:hWi), [outcomes bounded by `B`](hyp:hY), [no effect beyond
 `d₀`](hyp:h3a) (Assumption 3(a)), [`n̄ ≥ n_min > 0`](hyp:hnmin,hn), and suppose [each individual's
-read set meets those of at most `mₙ` individuals](hyp:hdeg) (itself included), [`|𝕀| ≤ ρ|𝕊|`](hyp:hI),
-[`mₙ⁴/|𝕊| → 0`](hyp:hrate) and [`√|𝕊| σ ≥ σ_min > 0`](hyp:hσmin,hσ) (the paper's
-`1/σ = O(√|𝕊|)`). Then [`(τ̃(d) − τ_marg(d))/σ ⇒ N(0, 1)`](goal): its CDF converges pointwise to
-`Φ`. Here `σ² = Var τ̃(d)`. The proof is the dependency-graph CLT of
+read set meets those of at most `mₙ` individuals](hyp:hdeg) (itself included),
+[`|𝕀| ≤ ρ|𝕊|`](hyp:hI), [`mₙ⁴/|𝕊| → 0`](hyp:hrate) and [`√|𝕊| σ ≥ σ_min > 0`](hyp:hσmin,hσ) (the
+paper's `1/σ = O(√|𝕊|)`). Then [`(τ̃(d) − τ_marg(d))/σ ⇒ N(0, 1)`](goal): its CDF converges
+pointwise to `Φ`. Here `σ² = Var τ̃(d)`. The proof is the dependency-graph CLT of
 `Deps/GrowingDegreeCLT.lean` in place of Jenish and Prucha's mixing CLT. -/
 theorem tauTilde_clt (π : ∀ n, C n → ℝ) {c : ℝ} (hc : 0 < c) (hp0 : ∀ n s, 0 < π n s)
     (hp1 : ∀ n s, π n s ≤ 1 - c) (w : ∀ n, I n → C n → ℝ) (hw : ∀ n i s, 0 ≤ w n i s) (W : ℝ)
-    (hW : 0 ≤ W) (hWi : ∀ n i, ∑ s, w n i s ≤ W) (Y : ∀ n, I n → (C n → Bool) → ℝ) (B : ℝ) (hB : 0 ≤ B)
+    (hW : 0 ≤ W) (hWi : ∀ n i, ∑ s, w n i s ≤ W) (Y : ∀ n, I n → (C n → Bool) → ℝ) (B : ℝ)
+    (hB : 0 ≤ B)
     (hY : ∀ n i z, |Y n i z| ≤ B) (dist : ∀ n, C n → I n → ℝ) (d0 : ℝ)
     (h3a : ∀ n, NoEffectBeyond (dist n) d0 (Y n)) (nmin : ℝ) (hnmin : 0 < nmin)
     (hn : ∀ n, nmin ≤ nBar (bernSeq π hc hp0 hp1 n) (w n)) (m : ℕ → ℕ) (hm1 : ∀ n, 1 ≤ m n)

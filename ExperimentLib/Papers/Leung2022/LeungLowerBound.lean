@@ -5,8 +5,8 @@ cluster-randomized designs for spatial interference", Annals of Statistics 50(5)
 The supplement's construction gates the outcome on the whole `rₙ/2`-ball being treated,
 `Yᵢ(d) = (∏_{j ∈ Q(i, rₙ/2)} dⱼ) · ∑ₛ |ψ'(s)| shareₛ(d)`, so flipping one unit inside the ball
 moves `Yᵢ` by an `O(1)` amount and Assumption 3 fails at every `s < rₙ/2`
-(`gate_interference_lower` in `ExperimentLib/Papers/Leung2022/Leung.lean`). Here the gate is dropped and the
-outcome is linear, `Yᵢ(d) = 1 + ε ∑ⱼ Bᵢⱼ dⱼ`, with the *ring weights*
+(`gate_interference_lower` in `ExperimentLib/Papers/Leung2022/Leung.lean`). Here the gate is dropped
+and the outcome is linear, `Yᵢ(d) = 1 + ε ∑ⱼ Bᵢⱼ dⱼ`, with the *ring weights*
 
   `Bᵢⱼ = (ψ(t) − ψ(t+1)) / #{k : ρ(i,k) = t}`,  `t = ρ(i,j) = ⌈dist(i,j)⌉`.
 
@@ -389,7 +389,8 @@ lemma card_cellSet (r k : ℕ) (hr : 0 < r) (i : Lat (2 * r * k)) :
     (Nat.div_lt_iff_lt_mul (by omega)).mpr (by rw [Nat.mul_comm k (2 * r)]; exact a.isLt)
   have : cellSet r k i =
       (univ.filter fun a : Fin (2 * r * k) => intC r a ∧ (a : ℕ) / (2 * r) = (i.1 : ℕ) / (2 * r)) ×ˢ
-      (univ.filter fun a : Fin (2 * r * k) => intC r a ∧ (a : ℕ) / (2 * r) = (i.2 : ℕ) / (2 * r)) := by
+      (univ.filter fun a : Fin (2 * r * k) =>
+      intC r a ∧ (a : ℕ) / (2 * r) = (i.2 : ℕ) / (2 * r)) := by
     ext u
     simp only [cellSet, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product]
   rw [this, card_product, sq]
@@ -418,7 +419,8 @@ theorem abs_bias_ringOut_ge (r k : ℕ) (hr : 0 < r) (hk : 0 < k) (p : ℝ) (hp0
   have hSI : ∀ i ∈ intSet r k,
       ε * (ψ ((2 * r - r / 2 : ℕ) : ℝ) - ψ ((r * k + 1 : ℕ) : ℝ))
         ≤ ∑ j, (if gridClus (r : ℝ) (latPos (2 * r * k)) j ∈
-          gridΓ (r : ℝ) (latPos (2 * r * k)) i then 0 else ε * ringB ψ (latPos (2 * r * k)) i j) := by
+          gridΓ (r : ℝ) (latPos (2 * r * k)) i then 0 else ε
+            * ringB ψ (latPos (2 * r * k)) i j) := by
     intro i hi
     have hi' : intC r i.1 ∧ intC r i.2 := (Finset.mem_filter.mp hi).2
     have hocc : ∀ t, 2 * r - r / 2 ≤ t → t < r * k + 1 →
@@ -440,9 +442,11 @@ theorem abs_bias_ringOut_ge (r k : ℕ) (hr : 0 < r) (hk : 0 < k) (p : ℝ) (hp0
             split_ifs
             · exact le_rfl
             · exact mul_nonneg hε (ringB_nonneg hanti _ i j)
-  have hsum : ((intSet r k).card : ℝ) * (ε * (ψ ((2 * r - r / 2 : ℕ) : ℝ) - ψ ((r * k + 1 : ℕ) : ℝ)))
+  have hsum : ((intSet r k).card : ℝ) * (ε
+    * (ψ ((2 * r - r / 2 : ℕ) : ℝ) - ψ ((r * k + 1 : ℕ) : ℝ)))
       ≤ ∑ i, ∑ j, (if gridClus (r : ℝ) (latPos (2 * r * k)) j ∈
-          gridΓ (r : ℝ) (latPos (2 * r * k)) i then 0 else ε * ringB ψ (latPos (2 * r * k)) i j) := by
+          gridΓ (r : ℝ) (latPos (2 * r * k)) i then 0 else ε
+            * ringB ψ (latPos (2 * r * k)) i j) := by
     calc _ = ∑ i ∈ intSet r k, ε * (ψ ((2 * r - r / 2 : ℕ) : ℝ) - ψ ((r * k + 1 : ℕ) : ℝ)) := by
           rw [sum_const, nsmul_eq_mul]
       _ ≤ _ := Finset.sum_le_sum hSI
@@ -453,7 +457,8 @@ theorem abs_bias_ringOut_ge (r k : ℕ) (hr : 0 < r) (hk : 0 < k) (p : ℝ) (hp0
   set Δ := ψ ((2 * r - r / 2 : ℕ) : ℝ) - ψ ((r * k + 1 : ℕ) : ℝ)
   by_cases hΔ : Δ ≤ 0
   · have h1 : ε / 4 * Δ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) hΔ
-    have h2 : 0 ≤ 1 / ((2 * r * k : ℕ) : ℝ) ^ 2 * ∑ i, ∑ j, (if gridClus (r : ℝ) (latPos (2 * r * k)) j ∈
+    have h2 : 0 ≤ 1 / ((2 * r * k : ℕ) : ℝ) ^ 2 * ∑ i, ∑ j,
+      (if gridClus (r : ℝ) (latPos (2 * r * k)) j ∈
           gridΓ (r : ℝ) (latPos (2 * r * k)) i then 0 else ε * ringB ψ (latPos (2 * r * k)) i j) :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ => hS0 i)
     exact h1.trans h2
@@ -570,9 +575,11 @@ theorem var_const_ge (r k : ℕ) (hr : 0 < r) (hk : 0 < k) (p : ℝ) (hp0 : 0 < 
     obtain ⟨⟨hj1, hq1⟩, ⟨hj2, hq2⟩⟩ := (Finset.mem_filter.mp hj).2
     have hcl : gridClus (r : ℝ) (latPos (2 * r * k)) j = gridClus (r : ℝ) (latPos (2 * r * k)) i :=
       (gridClus_lat_eq _ r hr j i).mpr ⟨hq1, hq2⟩
-    have hΓj : gridΓ (r : ℝ) (latPos (2 * r * k)) j = {gridClus (r : ℝ) (latPos (2 * r * k)) i} := by
+    have hΓj : gridΓ (r : ℝ) (latPos (2 * r * k)) j
+      = {gridClus (r : ℝ) (latPos (2 * r * k)) i} := by
       rw [gridΓ_interior r k hr j ⟨hj1, hj2⟩, hcl]
-    rw [hZ i _ (gridΓ_interior r k hr i hi'), hZ j _ hΓj, FiniteDesign.Cov_self, var_singleton p hp0 hp1]
+    rw [hZ i _ (gridΓ_interior r k hr i hi'), hZ j _ hΓj, FiniteDesign.Cov_self,
+      var_singleton p hp0 hp1]
   set V := 1 / p + 1 / (1 - p) with hV
   have hV0 : 0 < V := by
     have : 0 < 1 - p := by linarith
@@ -864,7 +871,8 @@ lemma psiPow_gap {γ : ℝ} (hγ : 1 ≤ γ) (r k : ℕ) (hr : 4 ≤ r) (hk : 2 
   set T1 := r * k + 1 with hT1
   have hT0lo : (2 : ℝ) ≤ T0 := by exact_mod_cast (show 2 ≤ T0 by omega)
   have hT0hi : (T0 : ℝ) ≤ 7 / 4 * r := by
-    have : ((4 * T0 : ℕ) : ℝ) ≤ ((7 * r : ℕ) : ℝ) := by exact_mod_cast (show 4 * T0 ≤ 7 * r by omega)
+    have : ((4 * T0 : ℕ) : ℝ) ≤ ((7 * r : ℕ) : ℝ) := by
+      exact_mod_cast (show 4 * T0 ≤ 7 * r by omega)
     push_cast at this; linarith
   have hT1lo : 2 * (r : ℝ) ≤ T1 := by
     have := Nat.mul_le_mul_left r hk

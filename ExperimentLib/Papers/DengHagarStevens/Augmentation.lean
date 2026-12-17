@@ -219,7 +219,8 @@ lemma E_mix (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (DT DC : FiniteDesign Ω) 
   congr 1 <;> exact Finset.sum_congr rfl fun u _ => by ring
 
 /-- **The pooled covariance (ANCOVA1).** For outcome and covariate functions `Y_b, X_b` of the
-arm `b`, `cov_pooled(Y, X) = p cov_T + (1 − p) cov_C + p(1 − p)(μ_{Y,T} − μ_{Y,C})(μ_{X,T} − μ_{X,C})`. -/
+arm `b`,
+`cov_pooled(Y, X) = p cov_T + (1 − p) cov_C + p(1 − p)(μ_{Y,T} − μ_{Y,C})(μ_{X,T} − μ_{X,C})`. -/
 theorem Cov_mix (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (DT DC : FiniteDesign Ω)
     (YT YC XT XC : Ω → ℝ) :
     (mixDesign p hp0 hp1 DT DC).Cov (fun z => if z.1 then YT z.2 else YC z.2)

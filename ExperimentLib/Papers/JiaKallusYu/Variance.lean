@@ -199,7 +199,8 @@ end Setup
 
 /-- The [pairwise covariance bound `β(a, b)`](goal): zero off the dependence graph, `M₂ √(v_a v_b)`
 within distance `r + ℓ`, `4ρ^{|t−t'|} + 8ρ^{|t−t'|−ℓ}` beyond. -/
-noncomputable def _root_.JiaKallusYu.Setup.beta (S : Setup U K) (r : ℕ) (M2 ρ : ℝ) (i : U) (t : Fin S.T) (i' : U) (t' : Fin S.T) : ℝ :=
+noncomputable def _root_.JiaKallusYu.Setup.beta (S : Setup U K) (r : ℕ) (M2 ρ : ℝ) (i : U)
+    (t : Fin S.T) (i' : U) (t' : Fin S.T) : ℝ :=
   if S.Dep i i' then
     (if Model.gap t t' ≤ r + S.ℓ then M2 * Real.sqrt (S.vt r i t * S.vt r i' t')
       else 4 * ρ ^ Model.gap t t' + 8 * ρ ^ (Model.gap t t' - S.ℓ))

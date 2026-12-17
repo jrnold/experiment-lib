@@ -51,7 +51,8 @@ lemma remZ_w (n : ℕ) (i : Fin n) (z : Fin n → Bool) :
   unfold remZ; rw [condZ_w]; ring
 
 lemma E_coord (n : ℕ) (i : Fin n) (v : Bool → ℝ) :
-    (design (C := Fin n) p hp0.le hp1.le).E (fun z => v (z i)) = p * v true + (1 - p) * v false := by
+    (design (C := Fin n) p hp0.le hp1.le).E (fun z => v (z i)) = p * v true + (1 - p)
+    * v false := by
   have h := E_prod_coords (C := Fin n) p hp0.le hp1.le (fun c b => if c = i then v b else 1)
   have e : (fun z : Fin n → Bool => ∏ c, (fun c b => if c = i then v b else 1) c (z c))
       = fun z => v (z i) := by
@@ -77,8 +78,10 @@ lemma var_Z_w (n : ℕ) (i : Fin n) :
   field_simp
   ring
 
-lemma dep_w (n : ℕ) (i : Fin n) (z z' : Fin n → Bool) (h : ∀ c ∈ ({i} : Finset (Fin n)), z c = z' c) :
-    expZ p (fun j => j) (fun j => {j}) (wμ n) i z = expZ p (fun j => j) (fun j => {j}) (wμ n) i z' := by
+lemma dep_w (n : ℕ) (i : Fin n) (z z' : Fin n → Bool) (h : ∀ c ∈ ({i} : Finset (Fin n)), z c = z' c)
+    :
+    expZ p (fun j => j) (fun j => {j}) (wμ n) i z
+      = expZ p (fun j => j) (fun j => {j}) (wμ n) i z' := by
   rw [expZ_w, expZ_w, h i (Finset.mem_singleton_self i)]
 
 lemma cov_Z_w (n : ℕ) (i j : Fin n) :

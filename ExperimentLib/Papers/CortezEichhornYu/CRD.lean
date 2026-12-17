@@ -236,9 +236,9 @@ theorem E_mono [Nonempty U] (S : Finset U) {t : ℕ} (ht : t ≤ T) :
 end Counts
 
 /-- **Theorem `thm:ga_cr_var`, unbiasedness.** Under [the staggered CRD with counts
-`k`](hyp:κ) and [`k_T ≤ n`](hyp:hκ), [distinct fractions `k_t/n`](hyp:hx) and [a model of degree at most `β`](hyp:hβ)
-with [`β ≤ T`](hyp:hβT), [`E[TTÊ_PI(k/n)] = TTE`](goal), without knowledge of the network. -/
-theorem unbiased_crd {U : Type*} [Fintype U] [DecidableEq U] [Nonempty U] {T : ℕ}
+`k`](hyp:κ) and [`k_T ≤ n`](hyp:hκ), [distinct fractions `k_t/n`](hyp:hx) and [a model of degree at
+most `β`](hyp:hβ) with [`β ≤ T`](hyp:hβT), [`E[TTÊ_PI(k/n)] = TTE`](goal), without knowledge of the
+network. -/ theorem unbiased_crd {U : Type*} [Fintype U] [DecidableEq U] [Nonempty U] {T : ℕ}
     (κ : Counts T) (hκ : κ.k T ≤ Fintype.card U)
     (hx : Distinct (fun t => (κ.k t : ℝ) / Fintype.card U) T)
     (M : Model U) {β : ℕ} (hβ : M.HasDegree β) (hβT : β ≤ T) :

@@ -215,7 +215,8 @@ theorem E_mono_pair_nested {D : FiniteDesign (U → X)} (hD : PermInvariant D) (
     (hSS' : Disjoint S S') :
     ((Fintype.card U).choose S.card : ℝ) * ((Fintype.card U - S.card).choose S'.card : ℝ) *
         D.E (fun s => mono S (fun j => decide (P (s j))) * mono S' (fun j => decide (Q (s j))))
-      = D.E (fun s => ((count P s).choose S.card : ℝ) * ((count Q s - S.card).choose S'.card : ℝ)) := by
+      = D.E (fun s => ((count P s).choose S.card : ℝ)
+      * ((count Q s - S.card).choose S'.card : ℝ)) := by
   rw [E_mono_pair_inv hD P Q hSS']
   exact D.E_congr fun s => sum_pair_mono P Q hPQ S.card S'.card s
 

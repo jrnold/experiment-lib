@@ -79,8 +79,8 @@ lemma hS_nbr (N : ℕ) : ∑ s ∈ Finset.range N, ((s : ℝ) + 1) * αS (s / 6)
     _ = 21 := by simp [Finset.sum_range_succ]; norm_num
 
 /-- **`expHat_bias_var_le` is not vacuous**, with interference: `n` units on the integer line,
-cells of side `2`, `Yᵢ(d) = 1[d_{σ(i)}]`, `ψ(s) = 1[s < 1]`, for every [`p ∈ (0, 1)`](hyp:hp0,hp1). -/
-theorem expHat_bias_var_le_witness (n : ℕ) (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) :
+cells of side `2`, `Yᵢ(d) = 1[d_{σ(i)}]`, `ψ(s) = 1[s < 1]`, for every [`p ∈ (0, 1)`](hyp:hp0,hp1).
+-/ theorem expHat_bias_var_le_witness (n : ℕ) (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) :
     let W := 1 / p ^ 4 + 1 / (1 - p) ^ 4
     let D := design (C := cells 1 (posS n)) p hp0.le hp1.le
     |D.E (expHat p (gridClus 1 (posS n)) (gridΓ 1 (posS n)) (nbrμ n)) - gate (nbrμ n)|

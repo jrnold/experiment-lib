@@ -68,7 +68,8 @@ alias witness_sec_3_normal := ExperimentLib.OBrienFleming1979.witness_sec_3_norm
 /-- Section 3: `max T_n` has the law of `max W(n / N)²`. In the model `T_n` is `B(n / N)²`
 exactly, and the rejection rule is the flat boundary `√P` for `|B(n / N)|`. The verdict rests on
 the model: the scaled partial sum `√(n / N) Z_n` has independent Gaussian increments with variance
-`1 / N` by construction, so it is `B(n / N)` at the looks; no separate covariance lemma is stated. -/
+`1 / N` by construction, so it is `B(n / N)` at the looks; no separate covariance lemma is stated.
+-/
 @[paper_result "Section 3, Brownian motion" (verdict := asStated)]
 alias sec_3_T := T_eq
 /-- Section 3: the rule on `Z_n` is the flat rule on `|B(n / N)|`. -/

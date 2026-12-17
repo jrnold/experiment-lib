@@ -44,8 +44,8 @@ open ExperimentLib.ResultsIndex
 
 /-! ### §2: ψ-dependence -/
 
-/-- Definition 2.2 (conditional ψ-dependence) with Assumption 2.1(a), unconditional and scalar: `|Cov(f(Y_A), g(Y_B))| ≤
-C |A| |B| (‖f‖∞ + Lip f)(‖g‖∞ + Lip g) θ_s` for sets at distance `≥ s`. -/
+/-- Definition 2.2 (conditional ψ-dependence) with Assumption 2.1(a), unconditional and scalar:
+`|Cov(f(Y_A), g(Y_B))| ≤ C |A| |B| (‖f‖∞ + Lip f)(‖g‖∞ + Lip g) θ_s` for sets at distance `≥ s`. -/
 @[paper_result "Definition 2.2" (verdict := partialProof) (severity := remark)]
 alias def_2_2 := IsPsiDependent
 /-- Assumption 2.1(a): the form of `ψ_{a,b}` built into `IsPsiDependent`. -/

@@ -160,7 +160,8 @@ lemma biasDiag_nonneg (g Y : (m : M) → Loc S m → ℝ) (m : M) : 0 ≤ biasDi
 
 omit [Fintype M] [DecidableEq M] in
 lemma E_pA (g Y : (m : M) → Loc S m → ℝ) (m : M) :
-    D.E (pA D S g Y m) = ∑ v, pi1 D S m v * (1 - pi1 D S m v) * (Y m v * g m v / pi1 D S m v) ^ 2 := by
+    D.E (pA D S g Y m) = ∑ v, pi1 D S m v * (1 - pi1 D S m v) * (Y m v * g m v / pi1 D S m v)
+      ^ 2 := by
   unfold pA
   rw [E_res D S m (fun v => (1 - pi1 D S m v) * (Y m v * g m v / pi1 D S m v) ^ 2)]
   exact Finset.sum_congr rfl fun v _ => by ring

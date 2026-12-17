@@ -45,7 +45,8 @@ open ExperimentLib.ResultsIndex
 
 /-! ### The estimator and its first-order expansion -/
 
-/-- The DN estimator written with the `p`-probability weights equals the neighbor-assignment view. -/
+/-- The DN estimator written with the `p`-probability weights equals the neighbor-assignment view.
+-/
 @[paper_result "Eq. DN-assignment-view" (verdict := asStated)]
 alias eq_dn_assignment_view := dn_eq_dnNbr
 /-- At `p = 1/2`, DN is the HT direct estimator plus Hu, Li & Wager's HT AIE. -/

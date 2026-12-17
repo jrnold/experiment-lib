@@ -26,7 +26,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
 /-- §2.2: if `ε_B` is independent of `Δ_A` with mean zero, `E(μ + ε_B | Δ_A) = E(μ | Δ_A)`. -/
 theorem split_mean {μ ΔA ε : Ω → ℝ} (hμ : Integrable μ P) (hε : Integrable ε P)
     (hεm : Measurable ε) (hAm : Measurable ΔA)
-    (hind : Indep (MeasurableSpace.comap ε inferInstance) (MeasurableSpace.comap ΔA inferInstance) P)
+    (hind : Indep (MeasurableSpace.comap ε inferInstance) (MeasurableSpace.comap ΔA inferInstance)
+    P)
     (h0 : ∫ ω, ε ω ∂P = 0) :
     P[fun ω ↦ μ ω + ε ω | MeasurableSpace.comap ΔA inferInstance]
       =ᵐ[P] P[μ | MeasurableSpace.comap ΔA inferInstance] := by

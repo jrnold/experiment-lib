@@ -603,7 +603,8 @@ omit [Fintype U] in
 lemma sdiff_tight (G : Graph U) (ε : ℝ) (i : U) (b : Bool) {j k : U} (hj : j ∈ G.N i)
     (hk : k ∈ G.N i) (hjk : j ≠ k) (z : U → Bool) :
     sdiff (condOut (tightOutcome G ε) i b) j k z = if b then ε else -ε := by
-  have hfun : condOut (tightOutcome G ε) i b = fun w => (if b then ε else -ε) * pairCount G i w := by
+  have hfun : condOut (tightOutcome G ε) i b = fun w =>
+    (if b then ε else -ε) * pairCount G i w := by
     funext w
     have hc : cnt (G.N i) (Function.update w i b) = cnt (G.N i) w :=
       Finset.sum_congr rfl fun l hl => by
@@ -779,7 +780,8 @@ lemma blockDiff_insert (h : (V → Bool) → ℝ) {a : V} {A B : Finset V} (ha :
     blockDiff h (insert a A) B z
       = blockDiff h {a} B (setOn A true z) + blockDiff h A B (setOn {a} false z) := by
   have hd : ∀ u, u ∈ A → u ∉ B := fun u hu => Finset.disjoint_left.mp hAB hu
-  have e1 : ∀ y, setOn (insert a A) true (setOn B y z) = setOn {a} true (setOn B y (setOn A true z)) := by
+  have e1 : ∀ y, setOn (insert a A) true (setOn B y z)
+    = setOn {a} true (setOn B y (setOn A true z)) := by
     intro y; funext u
     by_cases hu : u = a
     · subst hu; simp [setOn]

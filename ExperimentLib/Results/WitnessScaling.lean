@@ -1,6 +1,6 @@
 /-
-Vacuity check (the cluster-count planning formula, `Scaling.lean`): every hypothesis of the main theorems
-holds in a concrete model. See `docs/notes/vacuity-sweep.md`.
+Vacuity check (the cluster-count planning formula, `Scaling.lean`): every hypothesis of the main
+theorems holds in a concrete model. See `docs/notes/vacuity-sweep.md`.
 
 * `mseApprox_optimal_witness`: `φ = c = σ² = n = 1`, `a = ρ = p = 1/2`.
 * `optK_double_witness`: `A = β = a = n = 1`.

@@ -60,7 +60,8 @@ def net (_ : Pair) : Unit := ()
 theorem measurable_net : Measurable net := measurable_const
 
 theorem integral_law (f : Pair → ℝ) :
-    ∫ ω, f ω ∂law = (f (true, true) + f (true, false) + f (false, true) + f (false, false)) / 4 := by
+    ∫ ω, f ω ∂law = (f (true, true) + f (true, false) + f (false, true) + f (false, false))
+      / 4 := by
   unfold law
   rw [integral_prod _ Integrable.of_finite]
   simp only [integral_fairCoin]

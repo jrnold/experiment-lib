@@ -69,7 +69,8 @@ alias eq_2_printed_shift := printed_center_sub
 /-- Eq. (2) as printed is off whenever `g ≠ 0`. -/
 @[paper_result "Equation (2)" (verdict := corrected) (severity := minor)]
 alias eq_2_printed_ne := printed_center_ne
-/-- Eq. (2): the printed `g = n s_x² t²/x̄²` is `n²` times Fieller's `g`, so it does not tend to 0. -/
+/-- Eq. (2): the printed `g = n s_x² t²/x̄²` is `n²` times Fieller's `g`, so it does not tend to 0.
+-/
 @[paper_result "Equation (2)" (verdict := corrected) (severity := minor)]
 alias eq_2_printed_g := printed_g_eq
 

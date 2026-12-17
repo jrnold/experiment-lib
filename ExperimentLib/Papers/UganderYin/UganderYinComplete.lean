@@ -544,7 +544,8 @@ lemma J_split {θ : Θ} (h : ¬ jm θ) :
   have hJne : (tok unitW J).Nonempty := tok_nonempty unitW_pos ⟨11, by decide⟩
   obtain ⟨hTJ, htop⟩ := top_spec θ J hJne
   set T := (maxTok θ (tok unitW J) hJne).1
-  have hT11 : T ≠ 11 := fun e => h (by show above θ (tok unitW J) (utok 11) = 0; rw [← e]; exact htop)
+  have hT11 : T ≠ 11 := fun e =>
+    h (by show above θ (tok unitW J) (utok 11) = 0; rw [← e]; exact htop)
   have hcases : ∀ t ∈ J, t ≠ 11 → t ∈ A ∨ t ∈ Cc := by decide
   rcases hcases T hTJ hT11 with hA | hC
   · exact J_split_of cnbhd_A cnbhd_C (y₀ := 17) (by decide) (by decide) (by decide) (by decide)

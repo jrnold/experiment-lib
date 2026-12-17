@@ -114,13 +114,16 @@ alias sec_2_2_better := ExperimentLib.Statistics.Regression.deltaCV_opt
 @[paper_result "Equation (3)" (verdict := asStated)]
 alias eq_3 := bivmean
 /-- §4.1: the strict inequality `1ᵀ(I − S)Λ1 < Aσ²` fails for `Λ = Σ = I` (both are `1`). -/
-@[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected) (severity := minor)]
+@[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected)
+    (severity := minor)]
 alias sec_4_1_counterexample := bayes_strict_fails
 /-- §4.1, repaired: `1ᵀ(I − S)Λ1 ≤ Aσ²`. -/
-@[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected) (severity := minor)]
+@[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected)
+    (severity := minor)]
 alias sec_4_1_le := bayes_le
 /-- §4.1, repaired: the gap is `g²/((λ² + σ²) det(Λ + Σ))`, zero exactly when `Σ1 ∥ Λ1`. -/
-@[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected) (severity := minor)]
+@[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected)
+    (severity := minor)]
 alias sec_4_1_gap := bayes_gap
 
 /-! ### §4.2: the Theorem -/

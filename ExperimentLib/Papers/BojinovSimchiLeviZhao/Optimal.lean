@@ -654,11 +654,11 @@ theorem phi_fStar (hn : 4 ≤ n) (hm : 1 ≤ m) :
   rw [hcm, ← h2]
   ring
 
-/-- **Theorem 2 (optimal design), `T = nm`, `n ≥ 4`.** For [`n ≥ 4` blocks of length `m ≥ 1`](hyp:hn,hm),
-[every regular switchback design](hyp:S) with [any coins](hyp:Q) has worst-case risk at least that of
-`𝕋* = {1, 2m+1, …, (n−2)m+1}` with fair coins, and the worst case of `𝕋*` over [`|Y| ≤ B`](hyp:hB)
-is attained at `Y⁺` ([any outcomes with `m`-carryover](hyp:hY)): [`r(𝕋*, ½, Y) ≤ r(𝕋*, ½, Y⁺) ≤
-r(S, Q, Y⁺)`](goal). -/
+/-- **Theorem 2 (optimal design), `T = nm`, `n ≥ 4`.** For [`n ≥ 4` blocks of length
+`m ≥ 1`](hyp:hn,hm), [every regular switchback design](hyp:S) with [any coins](hyp:Q) has worst-case
+risk at least that of `𝕋* = {1, 2m+1, …, (n−2)m+1}` with fair coins, and the worst case of `𝕋*` over
+[`|Y| ≤ B`](hyp:hB) is attained at `Y⁺` ([any outcomes with `m`-carryover](hyp:hY)):
+[`r(𝕋*, ½, Y) ≤ r(𝕋*, ½, Y⁺) ≤ r(S, Q, Y⁺)`](goal). -/
 theorem fStar_minimax_risk (hn : 4 ≤ n) (hm : 1 ≤ m) (S : Switchback (n * m)) (Q : Coins (n * m))
     (B : ℝ)
     {Y : Fin (n * m) → (Fin (n * m) → Bool) → ℝ} (hY : Carry m Y) (hB : ∀ t w, |Y t w| ≤ B) :

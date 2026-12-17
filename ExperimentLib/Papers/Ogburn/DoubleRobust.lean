@@ -147,9 +147,9 @@ def pcW : Unit → Bool → Unit := fun _ _ => ()
 /-- `Y = V`. -/
 noncomputable def pcY : Unit → Bool → ℝ := fun _ a => if a then 1 else 0
 
-/-- **The literal reading of the step-1 weight is not doubly robust.** With [the correct `h`](hyp:coin) and [the
-misspecified working regression `m' ≡ 1`](hyp:pcY), [the estimating function with the clever
-covariate of eq. (5) has mean `0`, but with the weight printed in step 1 it has mean
+/-- **The literal reading of the step-1 weight is not doubly robust.** With [the correct
+`h`](hyp:coin) and [the misspecified working regression `m' ≡ 1`](hyp:pcY), [the estimating function
+with the clever covariate of eq. (5) has mean `0`, but with the weight printed in step 1 it has mean
 `−1`](goal); `ψ_pool = 1`. -/
 theorem printedClever_counterexample :
     psiPool coin pcY pcV pcVs pcW = 1 ∧

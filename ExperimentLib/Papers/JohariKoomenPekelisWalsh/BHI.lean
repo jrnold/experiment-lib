@@ -174,7 +174,8 @@ lemma measurableSet_stepUpR_eq (c : ℕ → ℝ) (r : ℕ) :
     exact stepUpR_eq_iff c q r
   rw [h]
   exact (MeasurableSet.const _).inter ((measurableSet_le measurable_const (measurable_cnt _)).inter
-    (Finset.measurableSet_biInter _ fun k _ => measurableSet_lt (measurable_cnt _) measurable_const))
+    (Finset.measurableSet_biInter _ fun k _ =>
+    measurableSet_lt (measurable_cnt _) measurable_const))
 
 /-! ### Theorem 5 -/
 

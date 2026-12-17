@@ -123,7 +123,8 @@ lemma continuous_chiCover (b ν : ℝ) : Continuous (chiCover b ν) := by
 lemma tendsto_chiCover (b : ℝ) {ν : ℝ} (hν : 0 < ν) :
     Tendsto (chiCover b ν) atTop (𝓝 1) := by
   have h1 : Tendsto (fun t => (t - b) / ν) atTop atTop :=
-    (tendsto_atTop_add_const_right _ (-b) tendsto_id |>.congr fun t => by simp only [id]; ring).atTop_div_const hν
+    (tendsto_atTop_add_const_right _ (-b) tendsto_id |>.congr fun t => by
+    simp only [id]; ring).atTop_div_const hν
   have h2 : Tendsto (fun t => (-t - b) / ν) atTop atBot :=
     (tendsto_atBot_add_const_right _ (-b) tendsto_neg_atTop_atBot |>.congr fun t => by
       ring).atBot_div_const hν

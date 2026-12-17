@@ -64,7 +64,8 @@ lemma filter_nbrAdj [Fintype U] (G : Graph U) (i : U) :
 
 omit [Fintype U] [DecidableEq U] in
 lemma htPair_const (π : ℝ) (y : U → (U → Bool) → ℝ) (i j : U) (z : U → Bool) :
-    htPair (fun _ : U => π) y i j z = y j z * (treatInd i z / π - (1 - treatInd i z) / (1 - π)) := by
+    htPair (fun _ : U => π) y i j z =
+      y j z * (treatInd i z / π - (1 - treatInd i z) / (1 - π)) := by
   unfold htPair treatInd
   by_cases h : z i <;> simp [h] <;> ring
 

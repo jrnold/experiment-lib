@@ -581,8 +581,10 @@ def depSet (G : Graph U) (clus : U → C) (i : U) : Finset U :=
 /-- **Variance bound under graph cluster randomization.** For [threshold exposures with
 thresholds at most the degree](hyp:ht1,ht0), [cluster sets of size at most `m`](hyp:hm),
 [at most `Dn` other units sharing a cluster with each unit's cluster set](hyp:hDn),
-[properly specified](hyp:hspec) [outcomes in `[0, Y_M]`](hyp:hy1,hy0) and [`p ∈ (0,1)`](hyp:hp0,hp1),
-[`Var τ̂ ≤ (Y_M²/n)[(p^{-m} − 1) + ((1−p)^{-m} − 1) + 2 + Dn((p^{-m} − 1) + ((1−p)^{-m} − 1) + 2)]`](goal). -/
+[properly specified](hyp:hspec) [outcomes in `[0, Y_M]`](hyp:hy1,hy0) and
+[`p ∈ (0,1)`](hyp:hp0,hp1),
+[`Var τ̂ ≤ (Y_M²/n)[(p^{-m} − 1) + ((1−p)^{-m} − 1) + 2 +
+Dn((p^{-m} − 1) + ((1−p)^{-m} − 1) + 2)]`](goal). -/
 theorem var_htExp_cluster_le (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (G : Graph U) (clus : U → C)
     (t1 t0 : U → ℝ) (ht1 : ∀ i, t1 i ≤ G.deg i) (ht0 : ∀ i, t0 i ≤ G.deg i)
     (μ : U → (U → Bool) → ℝ) (hspec : ExposureSpec (threshExp G t1 true) (threshExp G t0 false) μ)

@@ -10,9 +10,9 @@ where `tᵢ` is the distance from `i` to the boundary of its own cluster (eq. (e
 
 * `abs_Cov_expZ_le_disjoint` (step 1, near pairs): `|Cov(Zᵢ, Zⱼ)| ≤ K (ψ(max(κ, τᵢ)) +
   ψ(max(κ, τⱼ)))` with `K = 2W₄²(2Y + Ψ₀)`, for any radius `τᵢ` within which every unit lies in
-  `i`'s cluster. **This keeps the correction to the paper's slip** (`docs/notes/leung-proof-check.md`,
-  finding 3): the paper writes `c ψ(max{t, κₙ})` with `t = tᵢ` only, but `Cov(X_i, R_j)` is
-  controlled by `tⱼ`; both terms appear.
+  `i`'s cluster. **This keeps the correction to the paper's slip**
+  (`docs/notes/leung-proof-check.md`, finding 3): the paper writes `c ψ(max{t, κₙ})` with `t = tᵢ`
+  only, but `Cov(X_i, R_j)` is controlled by `tⱼ`; both terms appear.
 * `abs_Cov_expZ_le_far` (step 1, far pairs): `|Cov(Zᵢ, Zⱼ)| ≤ K ψ((ρᵢⱼ − D)/2)` once
   `ρᵢⱼ ≥ 2κ + D`, with `D` the cluster diameter (the paper's `ψ(s/2 − rₙ)`).
 * `abs_termB_le_count` (step 2, abstract): with at most `N` units within `2κ + D` of any unit,
@@ -76,7 +76,8 @@ omit [Fintype U] [DecidableEq U] [Fintype C] [DecidableEq C] in
 `2(WᵢY·Wⱼeⱼ + Wᵢeᵢ·WⱼY + Wᵢeᵢ·Wⱼeⱼ) ≤ K (eᵢ + eⱼ)` for `0 ≤ eᵢ, eⱼ ≤ Ψ₀`,
 `K = 2W₄²(2Y + Ψ₀)`. -/
 lemma weight_cov_le (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (Γ : U → Finset C)
-    (hΓ4 : ∀ i, (Γ i).card ≤ 4) (Ymax Ψ₀ : ℝ) (hY0 : 0 ≤ Ymax) (i j : U) (ei ej : ℝ) (hei : 0 ≤ ei) (hej : 0 ≤ ej) (hei' : ei ≤ Ψ₀)
+    (hΓ4 : ∀ i, (Γ i).card ≤ 4) (Ymax Ψ₀ : ℝ) (hY0 : 0 ≤ Ymax) (i j : U) (ei ej : ℝ) (hei : 0 ≤ ei)
+    (hej : 0 ≤ ej) (hei' : ei ≤ Ψ₀)
     (hej' : ej ≤ Ψ₀) :
     2 * ((1 / p ^ (Γ i).card + 1 / (1 - p) ^ (Γ i).card) * Ymax *
           ((1 / p ^ (Γ j).card + 1 / (1 - p) ^ (Γ j).card) * ej) +

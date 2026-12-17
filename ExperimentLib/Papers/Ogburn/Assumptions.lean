@@ -18,9 +18,9 @@ wrong with it.
   `farPairIndep_counterexample`: on `n = 2ᵏ − 1` units with no ties, the errors
   `ε_S = ∏_{i ∈ S} ξᵢ` (`S` a nonempty subset of `k` fair signs) are pairwise independent,
   identically distributed, mean zero and bounded, so (A2a) and the corrected pairwise (A2b)
-  hold on a graph with no ties (`K = 0`). Their sum is `∏(1 + ξᵢ) − 1`, which is `−1` except with probability
-  `2⁻ᵏ`, so the standardized sum does not converge to `N(0, 1)` (`pairwise_not_clt`). With
-  `Yᵢ = ε_{Y_i}` (no treatment effect) the first-order term of the TMLE is this sum.
+  hold on a graph with no ties (`K = 0`). Their sum is `∏(1 + ξᵢ) − 1`, which is `−1` except with
+  probability `2⁻ᵏ`, so the standardized sum does not converge to `N(0, 1)` (`pairwise_not_clt`).
+  With `Yᵢ = ε_{Y_i}` (no treatment effect) the first-order term of the TMLE is this sum.
 
 The repair is to state (A2b) and (A3b) as joint independence of sets of errors more than two
 ties apart. The latent law of `latent_indep_of_far` satisfies that form, and `ballDepGraph` turns it
@@ -304,10 +304,10 @@ lemma Pr_subSum_le (k : ℕ) (hk : 3 ≤ k) :
   rw [(signs k).E_congr (Y := fun _ => (0 : ℝ)) fun w => by simp [FiniteDesign.ind]]
   exact FiniteDesign.E_const _ _
 
-/-- **Pairwise (A2b) on a graph with no ties (`K = 0`), and every other hypothesis of Lemma 1.** On [the graph
-with no ties on the `2ᵏ − 1` units `S`](hyp:k), [the intended pairwise (A2b) holds, each error is
-a fair sign (A2a, mean zero, bounded by `1`), and the sum has mean `0` and variance `2ᵏ − 1`, one
-per unit](goal). -/
+/-- **Pairwise (A2b) on a graph with no ties (`K = 0`), and every other hypothesis of Lemma 1.** On
+[the graph with no ties on the `2ᵏ − 1` units `S`](hyp:k), [the intended pairwise (A2b) holds, each
+error is a fair sign (A2a, mean zero, bounded by `1`), and the sum has mean `0` and variance
+`2ᵏ − 1`, one per unit](goal). -/
 theorem farPairIndep_counterexample (k : ℕ) :
     FarPairIndep (emptyGraph (SubUnit k)) (signs k) (subErr k) ∧
       (∀ S (g : ℝ → ℝ), (signs k).E (fun w => g (subErr k S w)) = (g 1 + g (-1)) / 2) ∧

@@ -149,7 +149,8 @@ paper_not_formalized "Equation (8)"
 /-- Eq. (10): `E[(1 − σ²τ⁻²)σ²] = (1 − ξ)σ²`; exact under the untruncated Gamma posterior. -/
 @[paper_result "Equation (10)" (verdict := asStated) (severity := remark)]
 alias eq_10 := posterior_first_term
-/-- Eq. (11): `σ⁴(E τ⁻²/K + d² Var τ⁻²) = σ²ξ/K + 2ξ²d²/(K − 3)`; exact under the Gamma posterior. -/
+/-- Eq. (11): `σ⁴(E τ⁻²/K + d² Var τ⁻²) = σ²ξ/K + 2ξ²d²/(K − 3)`; exact under the Gamma posterior.
+-/
 @[paper_result "Equation (11)" (verdict := asStated) (severity := remark)]
 alias eq_11 := posterior_second_term
 /-- Eq. (9): the sum of Eqs. (10) and (11). -/

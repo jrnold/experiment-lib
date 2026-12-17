@@ -10,8 +10,8 @@ Asymptotics (JRN-670): `LiMiaoRate.lean` (Theorems 2(ii) and 3 for `τ̂_HT` und
 assignment, with explicit constants), `LiMiaoCLT.lean` (Theorem 4 for `τ̂_HT`), and
 `LiMiaoVarianceLimits.lean` (Theorems 5 and 6 reduced by Chebyshev to the variance of the variance
 estimator). Witnesses: `WitnessAsymptotic.lean` (Theorems 2(ii) to 4) and `WitnessMatching.lean`
-(the limits of Theorems 5 and 6 at the corrected scale). The printed scale of Theorem 5 and the printed
-limit of Theorem 6 are wrong; the counterexamples are checked in
+(the limits of Theorems 5 and 6 at the corrected scale). The printed scale of Theorem 5 and the
+printed limit of Theorem 6 are wrong; the counterexamples are checked in
 `tests/test_exact_li_miao_asymptotic.py`.
 
 Not formalized:

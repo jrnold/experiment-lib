@@ -110,8 +110,9 @@ alias thm_1_conditional := multinomial_index_cdf
 @[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
 alias thm_1_poisson := poisson_factor
 
-/-- Corollary 1 prints `i_U = min{i : P(ψ ≥ i) ≥ 1 - α/2}`, which is `1` for any proper index law (weights summing to 1); its conclusion
-"coverage ≤ 1 - α" does not follow from the proof (which shows only containment). -/
+/-- Corollary 1 prints `i_U = min{i : P(ψ ≥ i) ≥ 1 - α/2}`, which is `1` for any proper index law
+(weights summing to 1); its conclusion "coverage ≤ 1 - α" does not follow from the proof (which
+shows only containment). -/
 @[paper_result "Corollary 1" (verdict := corrected) (severity := moderate)]
 alias cor_1_counterexample := isLeast_printed_iU
 /-- Corollary 1, corrected: `i_L ≤ Q ≤ i_L + 1` for the bootstrap lower percentile index `Q`. -/
@@ -127,14 +128,17 @@ alias conj_1_not_exact := poisson_N1_ne
 
 /-- §4.2 says the binomial-index interval "coincides exactly" with the AOS-CI: for `N = 10`,
 `q = 1/2`, `α = 1/10` they are `(Y_(2), Y_(8))` and `(Y_(2), Y_(9))`. -/
-@[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample) (severity := minor)]
+@[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample)
+    (severity := minor)]
 alias sec_4_2_coincide := binom_index_ne_aos
 /-- §4.2: the binomial-index interval's coverage is not bounded by `1 - α` (`N = 20`, `q = 1/2`:
 `0.973`). -/
-@[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample) (severity := minor)]
+@[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample)
+    (severity := minor)]
 alias sec_4_2_cover_above := binom_index_cover_above
 /-- §4.2: nor is it at least `1 - α` (`N = 58`, `q = 1/4`: about `0.9495`). -/
-@[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample) (severity := minor)]
+@[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample)
+    (severity := minor)]
 alias sec_4_2_cover_below := binom_index_cover_below
 
 /-! ### §5: difference in quantiles -/

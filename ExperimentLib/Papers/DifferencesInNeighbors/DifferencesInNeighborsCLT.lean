@@ -239,7 +239,8 @@ theorem var_dn_le (G : Graph U) (y : U → (U → Bool) → ℝ) (hy : NbrInterf
         refine (Finset.sum_subset (Finset.subset_univ _) fun j _ hj => ?_).symm
         exact cov_dnTerm_eq_zero hp0 hp1 G y hy (disjoint_of_not_mem_depSet G hj)
       rw [hsplit]
-      refine (Finset.sum_le_sum fun j _ => (le_abs_self _).trans (abs_Cov_le D (hT i) (hT j))).trans ?_
+      refine (Finset.sum_le_sum fun j _ => (le_abs_self _).trans (abs_Cov_le D (hT i) (hT j))).trans
+        ?_
       rw [Finset.sum_const, nsmul_eq_mul]
       have hc : ((depSet G i).card : ℝ) ≤ ((d : ℝ) + 1) ^ 2 := by
         have := card_depSet_le G d hd i
@@ -307,9 +308,10 @@ open MeasureTheory ProbabilityTheory Filter Topology in
 /-- **Asymptotic normality of DN** (not in the paper). Consider [`n + 1` units](hyp:hcard), [a
 fixed `p ∈ (0, 1)`](hyp:hp0',hp1'), graphs with [degrees at most `dₙ`](hyp:hd) where
 [`(dₙ + 1)¹⁴/(n + 1) → 0`](hyp:hrate), outcomes satisfying [neighborhood
-interference](hyp:hy) and [bounded by `Y`](hyp:hY), and [`sd(√(n + 1) DN) ≥ σ_min > 0`](hyp:hσmin,hσ).
-Then [`(DN − E DN)/sd(DN) ⇒ N(0, 1)`](goal): its CDF converges pointwise to `Φ`. -/
-theorem dn_clt {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)]
+interference](hyp:hy) and [bounded by `Y`](hyp:hY), and
+[`sd(√(n + 1) DN) ≥ σ_min > 0`](hyp:hσmin,hσ). Then [`(DN − E DN)/sd(DN) ⇒ N(0, 1)`](goal): its CDF
+converges pointwise to `Φ`. -/ theorem dn_clt {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq
+(U n)]
     (hcard : ∀ n, Fintype.card (U n) = n + 1) (G : ∀ n, Graph (U n))
     (y : ∀ n, U n → (U n → Bool) → ℝ) (hy : ∀ n, NbrInterference (G n) (y n))
     (Y : ℝ) (hY : ∀ n i z, |y n i z| ≤ Y)

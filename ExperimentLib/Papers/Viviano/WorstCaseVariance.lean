@@ -207,7 +207,8 @@ lemma card_mem_closedClusters_le (c : C) :
         rw [Finset.sum_const, smul_eq_mul, clusterSize]; ring
 
 /-- **The paper's count of dependent pairs** (lines 1743–1762): `D ≤ 4 N_max² ∑ₖ nₖ²`. -/
-theorem depCount_le : depCount G clus ≤ 4 * (nMax G : ℝ) ^ 2 * ∑ c, (clusterSize clus c : ℝ) ^ 2 := by
+theorem depCount_le : depCount G clus ≤ 4 * (nMax G : ℝ) ^ 2 * ∑ c,
+    (clusterSize clus c : ℝ) ^ 2 := by
   set a : C → ℝ := fun c => ∑ i, if c ∈ closedClusters G clus i then (1 : ℝ) else 0
   have hdep : ∀ i j, (if DepPair G clus i j then (1 : ℝ) else 0)
       ≤ ∑ c, (if c ∈ closedClusters G clus i then (1 : ℝ) else 0)
@@ -353,9 +354,9 @@ lemma mainVar_ge_of_le {μ : U → (U → Bool) → ℝ} {a : ℝ} (ha : 0 ≤ a
     _ ≤ _ := mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun c _ => hT c) (by positivity)
 
 omit [Fintype C] [DecidableEq C] [Fintype U] in
-/-- For the paper's attaining outcome (eq. `eq:worst_case`), `μᵢ(1) + μᵢ(0) = 2ψ_R − φ̄|Nᵢ|/max(1,|Nᵢ|)`:
-`2ψ_R − φ̄` for units with neighbors and `2ψ_R` for units without. -/
-lemma worstOutcome_sum (ψR φ : ℝ) (i : U) :
+/-- For the paper's attaining outcome (eq. `eq:worst_case`),
+`μᵢ(1) + μᵢ(0) = 2ψ_R − φ̄|Nᵢ|/max(1,|Nᵢ|)`: `2ψ_R − φ̄` for units with neighbors and `2ψ_R` for
+units without. -/ lemma worstOutcome_sum (ψR φ : ℝ) (i : U) :
     worstOutcome G ψR φ i (fun _ => true) + worstOutcome G ψR φ i (fun _ => false)
       = 2 * ψR - φ * (G.N i).card / G.degC i := by
   rw [worstOutcome_apply, worstOutcome_apply]

@@ -406,7 +406,8 @@ lemma ncL_lb (b : Bool) : ncL S1 () (lb b) = if b then 0 else 1 := by
   rw [Finset.filter_singleton]
   cases b <;> simp
 
-lemma crd31_supp (z : Fin 3 → Bool) (hz : crd31.p z ≠ 0) : ∃ i : Fin 3, z = fun n => decide (n = i) := by
+lemma crd31_supp (z : Fin 3 → Bool) (hz : crd31.p z ≠ 0) : ∃ i : Fin 3, z = fun n =>
+    decide (n = i) := by
   by_contra h
   push Not at h
   apply hz

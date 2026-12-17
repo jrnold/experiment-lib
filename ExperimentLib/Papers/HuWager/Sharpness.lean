@@ -38,7 +38,8 @@ noncomputable def copyChain {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ1 : ρ ≤ 1) : Chai
 variable {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
 
 lemma copyChain_push (f : Bool → ℝ) (n : ℕ) (w y : Bool) :
-    push f ((copyChain hρ hρ1).P n w) y = ρ * f y + (1 - ρ) * (if y = w then 1 else 0) * ∑ x, f x := by
+    push f ((copyChain hρ hρ1).P n w) y = ρ * f y + (1 - ρ) * (if y = w then 1 else 0) * ∑ x,
+      f x := by
   cases y <;> cases w <;> simp [push, copyChain] <;> ring
 
 /-- [The copy chain satisfies Assumption 2 with rate `ρ`](goal). -/

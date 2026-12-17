@@ -3,7 +3,8 @@ Vacuity sweep (M13, Theorem SA): the hypotheses of `tendsto_prob_biasR_of_depGra
 `tendsto_prob_biasR_of_separated` and `tendsto_prob_biasR_of_mixing` have a model in the regime
 `mₙ = o(n)` with clusters of growing size, and so do those of the fixed-`n` parts
 `integral_hac_eq_of_cover` and `var_hac_le`, and those of Theorem SA(b) under mixing
-(`isBigO_var_hac_of_mixing`, `isBigO_var_hac_paperRate_of_mixing`). See `docs/notes/vacuity-sweep.md`.
+(`isBigO_var_hac_of_mixing`, `isBigO_var_hac_paperRate_of_mixing`). See
+`docs/notes/vacuity-sweep.md`.
 
 The model at stage `n` has units `Fin n` at the integer points `(i, 0)` of the plane.
 * **Clusters.** Consecutive blocks of `sₙ = ⌊√n⌋ + 1` units form the clusters (`blk`), and each
@@ -239,21 +240,27 @@ lemma hmix_s (n : ℕ) (i j k l : Fin n) (S T : Set (ℝ × ℝ)) (hS : Measurab
   by_cases hm : min (min (dist (posS n i) (posS n k)) (dist (posS n i) (posS n l)))
       (min (dist (posS n j) (posS n k)) (dist (posS n j) (posS n l))) < 1
   · rw [αS, if_pos hm, abs_le]
-    have h1 := measureReal_nonneg (μ := (fair n).toMeasure) (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
+    have h1 := measureReal_nonneg (μ := (fair n).toMeasure)
+      (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
       (sμ n) i ω, condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) j ω)) ⁻¹' S
         ∩ (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) k ω,
           condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) l ω)) ⁻¹' T)
-    have h2 := measureReal_le_one (μ := (fair n).toMeasure) (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
+    have h2 := measureReal_le_one (μ := (fair n).toMeasure)
+      (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
       (sμ n) i ω, condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) j ω)) ⁻¹' S
         ∩ (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) k ω,
           condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) l ω)) ⁻¹' T)
-    have h3 := measureReal_nonneg (μ := (fair n).toMeasure) (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
+    have h3 := measureReal_nonneg (μ := (fair n).toMeasure)
+      (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
       (sμ n) i ω, condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) j ω)) ⁻¹' S)
-    have h4 := measureReal_le_one (μ := (fair n).toMeasure) (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
+    have h4 := measureReal_le_one (μ := (fair n).toMeasure)
+      (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
       (sμ n) i ω, condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) j ω)) ⁻¹' S)
-    have h5 := measureReal_nonneg (μ := (fair n).toMeasure) (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
+    have h5 := measureReal_nonneg (μ := (fair n).toMeasure)
+      (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
       (sμ n) k ω, condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) l ω)) ⁻¹' T)
-    have h6 := measureReal_le_one (μ := (fair n).toMeasure) (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
+    have h6 := measureReal_le_one (μ := (fair n).toMeasure)
+      (s := (fun ω => (condMean p hp0 hp1 (blk n) (wΓ n)
       (sμ n) k ω, condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) l ω)) ⁻¹' T)
     constructor <;> nlinarith
   · rw [αS, if_neg hm]

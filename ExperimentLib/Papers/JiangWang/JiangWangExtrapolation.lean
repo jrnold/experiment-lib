@@ -73,7 +73,8 @@ omit [DecidableEq U] [Fintype C] [DecidableEq C] in
 a two-point extrapolation with `k = ρ − 1`. -/
 lemma tauM_eq_extrapolation (q p ρ : ℝ) (clus : U → C) (μ : U → (U → Bool) → ℝ)
     (ω : Site C U → Bool) :
-    tauM q p ρ clus μ ω = tauC q p clus μ ω + (ρ - 1) * (tauC q p clus μ ω - tauB q p clus μ ω) := by
+    tauM q p ρ clus μ ω = tauC q p clus μ ω + (ρ - 1)
+      * (tauC q p clus μ ω - tauB q p clus μ ω) := by
   unfold tauM; ring
 
 /-- **Jiang & Wang's estimator under the project's model.** With [no isolated

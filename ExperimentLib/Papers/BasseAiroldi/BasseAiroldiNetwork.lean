@@ -132,7 +132,8 @@ theorem jointProb_grp_false_true (S : U → Finset U) (i j : U) :
     jointProb (design (C := U) p hp0 hp1) (fun z => z) (grpExp S false) (grpExp S true) i j
       = if Disjoint (S i) (S j) then (1 - p) ^ (S i).card * p ^ (S j).card else 0 := by
   have : jointProb (design (C := U) p hp0 hp1) (fun z => z) (grpExp S false) (grpExp S true) i j
-      = jointProb (design (C := U) p hp0 hp1) (fun z => z) (grpExp S true) (grpExp S false) j i := by
+      = jointProb (design (C := U) p hp0 hp1) (fun z => z) (grpExp S true) (grpExp S false) j
+      i := by
     unfold jointProb; exact FiniteDesign.Pr_congr _ _ _ fun _ => and_comm
   rw [this, jointProb_grp_true_false]
   by_cases hd : Disjoint (S i) (S j)
@@ -197,8 +198,10 @@ theorem var_htExp_grpExp_eq (S : U → Finset U) (hS : ∀ i, i ∈ S i)
     let a : U → ℝ := fun i => μ i fun _ => true
     let b : U → ℝ := fun i => μ i fun _ => false
     D.Var (htExp D (fun z => z) (grpExp S true) (grpExp S false) μ)
-        = D.Var (hatY D (fun z => z) (grpExp S true) a) + D.Var (hatY D (fun z => z) (grpExp S false) b)
-          - 2 * D.Cov (hatY D (fun z => z) (grpExp S true) a) (hatY D (fun z => z) (grpExp S false) b)
+        = D.Var (hatY D (fun z => z) (grpExp S true) a)
+        + D.Var (hatY D (fun z => z) (grpExp S false) b)
+          - 2 * D.Cov (hatY D (fun z => z) (grpExp S true) a)
+          (hatY D (fun z => z) (grpExp S false) b)
       ∧ D.Var (hatY D (fun z => z) (grpExp S true) a) = (1 / (Fintype.card U : ℝ)) ^ 2 *
           (∑ i, (2 ^ (S i).card - 1) * a i ^ 2
             + ∑ i, ∑ j ∈ univ.erase i, (2 ^ (S i ∩ S j).card - 1) * a i * a j)
@@ -290,9 +293,11 @@ theorem hGrp_le_var_le (S : U → Finset U) (μ : U → (U → Bool) → ℝ) (h
   rw [hform, hform]
   have hN : 0 ≤ (1 / (Fintype.card U : ℝ)) ^ 2 := sq_nonneg _
   have hc : ∀ n : ℕ, 0 ≤ (1 / (1 / 2 : ℝ)) ^ n - 1 := fun n => by
-    rw [show (1 / (1 / 2 : ℝ)) = 2 by norm_num]; linarith [one_le_pow₀ (M₀ := ℝ) (a := 2) (by norm_num) (n := n)]
+    rw [show (1 / (1 / 2 : ℝ)) = 2 by norm_num]; linarith [one_le_pow₀ (M₀ := ℝ) (a := 2)
+      (by norm_num) (n := n)]
   have hc' : ∀ n : ℕ, 0 ≤ (1 / (1 - 1 / 2 : ℝ)) ^ n - 1 := fun n => by
-    rw [show (1 / (1 - 1 / 2 : ℝ)) = 2 by norm_num]; linarith [one_le_pow₀ (M₀ := ℝ) (a := 2) (by norm_num) (n := n)]
+    rw [show (1 / (1 - 1 / 2 : ℝ)) = 2 by
+      norm_num]; linarith [one_le_pow₀ (M₀ := ℝ) (a := 2) (by norm_num) (n := n)]
   have hd : ∀ i j, 0 ≤ (if Disjoint (S i) (S j) then (0 : ℝ) else 1) := fun i j => by
     split_ifs <;> norm_num
   constructor <;> refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ =>
@@ -337,9 +342,9 @@ noncomputable def hER (N : ℕ) (p C : ℝ) : ℝ :=
   2 * C ^ 2 * (2 * (1 + p) ^ (N - 1) / N
     + ((N : ℝ) - 1) / N * ((1 + 3 * p) * (1 + p ^ 2) ^ (N - 2) - (1 - p) * (1 - p ^ 2) ^ (N - 2)))
 
-/-- **Example 3, the expected variance for a constant outcome.** Under `G(N, p)` with [`N ≥ 1`](hyp:U)
-and [`p ∈ [0, 1]`](hyp:hp0,hp1), and outcomes [`≡ C`](hyp:C), [the expected BD variance of the
-1-local HT estimator is `h_N(C, p)`](goal) — the appendix's computation, exactly. -/
+/-- **Example 3, the expected variance for a constant outcome.** Under `G(N, p)` with
+[`N ≥ 1`](hyp:U) and [`p ∈ [0, 1]`](hyp:hp0,hp1), and outcomes [`≡ C`](hyp:C), [the expected BD
+variance of the 1-local HT estimator is `h_N(C, p)`](goal) — the appendix's computation, exactly. -/
 theorem E_er_hGrp [Nonempty U] (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (C : ℝ) :
     (design (C := Edge U) p hp0 hp1).E (fun ω => hGrp (cnb ω) C) = hER (Fintype.card U) p C := by
   unfold hGrp
@@ -373,8 +378,9 @@ theorem E_er_hGrp [Nonempty U] (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (C : �
 
 /-- **Example 3, the appendix sandwich in expectation.** Under `G(N, p)`, for [schedules that
 may depend on the realized graph](hyp:μ), [each respecting 1-local interference on it](hyp:hμ),
-with [`Y(A)`, `Y(B)` in `[K, M]`, `K ≥ 0`](hyp:hK,hA,hB), [`h_N(K, p) ≤ E_G Var θ̂ ≤ h_N(M, p)`](goal). -/
-theorem E_er_var_bounds [Nonempty U] (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+with [`Y(A)`, `Y(B)` in `[K, M]`, `K ≥ 0`](hyp:hK,hA,hB),
+[`h_N(K, p) ≤ E_G Var θ̂ ≤ h_N(M, p)`](goal). -/ theorem E_er_var_bounds [Nonempty U] (p : ℝ) (hp0 :
+0 ≤ p) (hp1 : p ≤ 1)
     (μ : (Edge U → Bool) → U → (U → Bool) → ℝ) (hμ : ∀ ω, RespectsGroups (cnb ω) (μ ω))
     {K M : ℝ} (hK : 0 ≤ K)
     (hA : ∀ ω i, K ≤ μ ω i (fun _ => true) ∧ μ ω i (fun _ => true) ≤ M)
@@ -394,7 +400,8 @@ lemma pair_term_nonneg (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (n : ℕ) :
   have h1 : 1 ≤ (1 + 3 * p) * (1 + p ^ 2) ^ n :=
     one_le_mul_of_one_le_of_one_le (by linarith) (one_le_pow₀ (by nlinarith))
   have h2 : (1 - p) * (1 - p ^ 2) ^ n ≤ 1 :=
-    mul_le_one₀ (by linarith) (pow_nonneg (by nlinarith) n) (pow_le_one₀ (by nlinarith) (by nlinarith))
+    mul_le_one₀ (by linarith) (pow_nonneg (by nlinarith) n)
+      (pow_le_one₀ (by nlinarith) (by nlinarith))
   linarith
 
 /-- `h_N(C, p) ≥ 4C²(1 + p)^{N−1}/N`. -/
@@ -464,7 +471,8 @@ lemma var_htGrp_const_eq_hGrp (S : U → Finset U) (c : ℝ) :
 
 lemma exp_35_div_6_gt : (310.3 : ℝ) < Real.exp (35 / 6) := by
   have h1 := Real.exp_one_gt_d9
-  have h5 : (2.7182818283 : ℝ) ^ 5 < Real.exp 1 ^ 5 := pow_lt_pow_left₀ h1 (by norm_num) (by norm_num)
+  have h5 : (2.7182818283 : ℝ) ^ 5 < Real.exp 1 ^ 5 :=
+    pow_lt_pow_left₀ h1 (by norm_num) (by norm_num)
   have hq := Real.quadratic_le_exp_of_nonneg (x := 5 / 6) (by norm_num)
   have e5 : Real.exp 5 = Real.exp 1 ^ 5 := by rw [← Real.exp_nat_mul]; norm_num
   rw [show (35 / 6 : ℝ) = 5 + 5 / 6 by norm_num, Real.exp_add, e5]
@@ -513,9 +521,9 @@ lemma exp_le_one_add_e_mul {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
   nlinarith [mul_le_mul_of_nonneg_left hle hx0]
 
 /-- **Example 3, sparse case.** Under `G(N, p)` with [`p ≤ 1/N`](hyp:hp), for [schedules
-respecting 1-local interference on each graph](hyp:hμ) with [outcomes in `[K, M]`, `K ≥ 0`](hyp:hK,hA,hB),
-[`E_G Var θ̂ ≤ 41 M²/N`](goal): B&A's `O(1/N)`, with an explicit constant. -/
-theorem E_var_htExp_le_sparse [Nonempty U] (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+respecting 1-local interference on each graph](hyp:hμ) with [outcomes in `[K, M]`,
+`K ≥ 0`](hyp:hK,hA,hB), [`E_G Var θ̂ ≤ 41 M²/N`](goal): B&A's `O(1/N)`, with an explicit constant.
+-/ theorem E_var_htExp_le_sparse [Nonempty U] (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hp : p ≤ 1 / Fintype.card U)
     (μ : (Edge U → Bool) → U → (U → Bool) → ℝ) (hμ : ∀ ω, RespectsGroups (cnb ω) (μ ω))
     {K M : ℝ} (hK : 0 ≤ K)

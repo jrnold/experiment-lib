@@ -202,7 +202,8 @@ noncomputable def matchVal (v : U → U → ℝ) (π : U → U) : ℝ :=
 
 /-- The [number of units interacting with `i` in either direction](goal) under
 [weights](hyp:v). -/
-noncomputable def nbrCount (v : U → U → ℝ) (i : U) : ℕ := (univ.filter (fun j => v i j ≠ 0 ∨ v j i ≠ 0)).card
+noncomputable def nbrCount (v : U → U → ℝ) (i : U) : ℕ :=
+    (univ.filter (fun j => v i j ≠ 0 ∨ v j i ≠ 0)).card
 
 omit [Fintype U] [DecidableEq U] in
 lemma pairW_symm (v : U → U → ℝ) (i j : U) : pairW v i j = pairW v j i := by

@@ -39,7 +39,8 @@ open ExperimentLib.ResultsIndex
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Unbiased estimation for total treatment effect under interference using aggregated dyadic data"
+  title :=
+    "Unbiased estimation for total treatment effect under interference using aggregated dyadic data"
   authors := ["Lu Deng", "Yilin Li", "JingJing Zhang", "Yong Wang", "Chuan Chen"]
   arxiv := "2402.12653"
   arxivVersion := 1

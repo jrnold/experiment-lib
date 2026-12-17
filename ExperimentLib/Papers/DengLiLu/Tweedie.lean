@@ -127,7 +127,8 @@ lemma margD1_eq (hv : v ≠ 0) (x : ℝ) :
 lemma margD2_eq (hv : v ≠ 0) (x : ℝ) :
     margD2 P v x = (∫ μ, (μ - x) ^ 2 * like v μ x ∂P) / v ^ 2 - marg P v x / v := by
   unfold margD2 like2 marg
-  rw [← integral_div, ← integral_div, ← integral_sub ((integrable_sq_sub_mul_like hv x x).div_const _)
+  rw [← integral_div, ← integral_div, ← integral_sub
+    ((integrable_sq_sub_mul_like hv x x).div_const _)
     ((integrable_like v x).div_const _)]
   congr 1; ext μ; ring
 

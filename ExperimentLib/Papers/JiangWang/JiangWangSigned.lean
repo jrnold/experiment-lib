@@ -350,13 +350,13 @@ theorem signed_bound_with_factor (hG : 0 < G) :
     (by rw [totW_sv hG]; norm_num) 2 nbrCount_sv (spi G) spi_invol (fun π' _ => spi_max hG π')
     (sclus G) (inW_sclus_ne hG) (sclus_jwS_le hG) (fun _ => 1) (fun _ => 1) 0 2 wlin_bound
 
-/-- **The surrogate form of Algorithm 1's signed-weight bound needs a factor beyond `Δ²/n`.** For every `K` there is an
-instance satisfying every hypothesis of `var_tauM_le_of_matching_signed` (`q = p = 1/2`, no
-self-weights, absolute row sums at most one, `W = 1/8 > 0`, at most `Δ = 2` interacting units per
-unit, a maximum weight matching `π` that is an involution, a clustering with `W_in ≠ 0` and
-surrogate at most the matching's, `γ = 0`, outcomes bounded by `M = 2`) whose mixed estimator
-has `Var τ̂_m > K Δ²/(n p(1 − p))`. So no bound `K(M, γ, q, p) Δ²/(n p(1 − p))` holds for every
-signed-weight clustering with `S ≤ S(matching)`: the `(1 + n/W)²` factor (here `n/W = 8n`,
+/-- **The surrogate form of Algorithm 1's signed-weight bound needs a factor beyond `Δ²/n`.** For
+every `K` there is an instance satisfying every hypothesis of `var_tauM_le_of_matching_signed`
+(`q = p = 1/2`, no self-weights, absolute row sums at most one, `W = 1/8 > 0`, at most `Δ = 2`
+interacting units per unit, a maximum weight matching `π` that is an involution, a clustering with
+`W_in ≠ 0` and surrogate at most the matching's, `γ = 0`, outcomes bounded by `M = 2`) whose mixed
+estimator has `Var τ̂_m > K Δ²/(n p(1 − p))`. So no bound `K(M, γ, q, p) Δ²/(n p(1 − p))` holds for
+every signed-weight clustering with `S ≤ S(matching)`: the `(1 + n/W)²` factor (here `n/W = 8n`,
 `W = o(n)`) cannot be dropped from `var_tauM_le_of_matching_signed`. The clustering is not an
 output of the merge loop, so this says nothing directly about Algorithm 1's actual outputs. -/
 theorem var_tauM_signed_unbounded (K : ℝ) :

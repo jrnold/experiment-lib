@@ -10,7 +10,8 @@ counts coincide (`estHat`).
 * `E_est_mul_of_marginals`: if `E[∏_S z^t · h] = Q_{|S|}(x_t) E[h]` for every small `S`, then
   `E[TTÊ_PI(x) · h] = TTE · E[h]`. This is `unbiased_of_marginals` under `reweightDesign`.
 * `Schedule.permInvariant`: BRD is permutation invariant. Conditioning BRD on the realized count
-  vector `c` therefore gives the staggered CRD(`c`) moments, by `E_mono_mul_inv` with `h = [k̂ = c]`.
+  vector `c` therefore gives the staggered CRD(`c`) moments, by `E_mono_mul_inv` with
+  `h = [k̂ = c]`.
 * `E_estHat` (**Theorem `thm:ga_varred`, bias, exact**): for a model of degree `β ≤ T` and any
   schedule, `E[TTÊ_PI(k̂/n)] = TTE · P(E₁)`, with `E₁ = {k̂_0 < k̂_1 < ⋯ < k̂_T}`. So the bias is
   `−TTE · P(E₁ᶜ)`.

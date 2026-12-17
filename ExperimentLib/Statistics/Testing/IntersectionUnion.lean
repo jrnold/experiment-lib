@@ -117,9 +117,10 @@ lemma real_iInter_ge {ι : Type*} [Fintype ι] [DecidableEq ι] (μ : Measure Ω
 
 /-- **Size of an intersection–union test** ([bergerhsu1996], Theorem 2, general
 levels): let every `Rⱼ` be level `αⱼ` for `Θⱼ`, and let `i` attain the largest level. If a
-sequence `θₗ ∈ Θᵢ` has `P_{θₗ}(Rᵢ) → αᵢ` and `P_{θₗ}(Rⱼ) → 1` for every `j ≠ i`, the IUT `⋂ⱼ Rⱼ` has size exactly `αᵢ` for `⋃ⱼ Θⱼ`. Finitely many tests, all measurable;
-no assumption on their joint law. -/
-theorem iut_isSize_max {ι : Type*} [Fintype ι] [DecidableEq ι] (H : ι → Set Θ) (R : ι → Set Ω)
+sequence `θₗ ∈ Θᵢ` has `P_{θₗ}(Rᵢ) → αᵢ` and `P_{θₗ}(Rⱼ) → 1` for every `j ≠ i`, the IUT `⋂ⱼ Rⱼ` has
+size exactly `αᵢ` for `⋃ⱼ Θⱼ`. Finitely many tests, all measurable; no assumption on their joint
+law. -/ theorem iut_isSize_max {ι : Type*} [Fintype ι] [DecidableEq ι] (H : ι → Set Θ) (R : ι → Set
+Ω)
     (hR : ∀ j, MeasurableSet (R j)) {α : ι → ℝ} (hlev : ∀ j, IsLevel P (H j) (R j) (α j))
     (i : ι) (hmax : ∀ j, α j ≤ α i) (θs : ℕ → Θ) (hθs : ∀ l, θs l ∈ H i)
     (hi : Tendsto (fun l => (P (θs l)).real (R i)) atTop (𝓝 (α i)))

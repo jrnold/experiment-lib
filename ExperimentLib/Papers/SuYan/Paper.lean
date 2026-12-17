@@ -38,7 +38,8 @@ open ExperimentLib.ResultsIndex
   authors := ["Yi Su", "Zhen Yan"]
   arxiv := "2606.08923"
   arxivVersion := 1
-  venue := some "Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2"
+  venue :=
+    some "Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2"
   doi := some "10.1145/3770855.3828560"
   license := "CC BY 4.0"
   formalPapers := .eligible

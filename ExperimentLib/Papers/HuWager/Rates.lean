@@ -42,8 +42,9 @@ public import Mathlib.Tactic.Ring
 namespace HuWager
 
 /-- [Theorem 1's leading terms at `b = 0`](goal): squared mixing bias `16Λ²/(c² l²)` plus the
-clustered-assignment variance `16Λ² l/T`, for [`c = 1 − ρ`, horizon `T`, block length `l`](hyp:c,T,l). -/
-noncomputable def lead (c Λ T l : ℝ) : ℝ := 16 * Λ ^ 2 / (c ^ 2 * l ^ 2) + 16 * Λ ^ 2 * l / T
+clustered-assignment variance `16Λ² l/T`, for [`c = 1 − ρ`, horizon `T`, block length
+`l`](hyp:c,T,l). -/ noncomputable def lead (c Λ T l : ℝ) : ℝ := 16 * Λ ^ 2 / (c ^ 2 * l ^ 2) + 16 *
+Λ ^ 2 * l / T
 
 lemma amgm3 {a x : ℝ} (ha : 0 ≤ a) (hx : 0 ≤ x) : 27 * a * x ^ 2 ≤ (a + 2 * x) ^ 3 := by
   nlinarith [mul_nonneg (sq_nonneg (a - x)) (by linarith : 0 ≤ a + 8 * x)]
@@ -98,8 +99,8 @@ theorem lead_cube_eq_of_four_thirds {c T l : ℝ} (hc : 0 < c) (hT : 0 < T) (hl 
   linear_combination (21952 * Λ ^ 6 * T ^ 2) * hpap
 
 /-- **Corollary 7's constant is the squared bias alone.** At [Corollary 7's `l`, `c² l³ = (4/3)
-T`](hyp:hpap), [the squared mixing bias `16Λ²/(c² l²)` cubed is `2304 Λ⁶/(c² T²) = (48^{2/3})³ Λ⁶/(c²
-T²)`](goal): the stated constant `48^{2/3} = 12 (4/3)^{1/3}` omits the variance term. -/
+T`](hyp:hpap), [the squared mixing bias `16Λ²/(c² l²)` cubed is `2304 Λ⁶/(c² T²) = (48^{2/3})³
+Λ⁶/(c² T²)`](goal): the stated constant `48^{2/3} = 12 (4/3)^{1/3}` omits the variance term. -/
 theorem bias_cube_eq_of_four_thirds {c T l : ℝ} (hc : 0 < c) (hT : 0 < T) (hl : 0 < l)
     (Λ : ℝ) (hpap : c ^ 2 * l ^ 3 = 4 / 3 * T) :
     (16 * Λ ^ 2 / (c ^ 2 * l ^ 2)) ^ 3 = 2304 * Λ ^ 6 / (c ^ 2 * T ^ 2) := by
@@ -138,8 +139,8 @@ theorem mse_constant_lt_lead {c T l Λ : ℝ} (hc : 0 < c) (hT : 0 < T) (hl : 0 
 
 /-- **Corollary 8, explicit.** With [`ρ < 1`](hyp:hρ1), [`k ≥ 1` blocks](hyp:hk) of length
 `l = b + C` with [focal length `C > 0`](hyp:hC) (in the paper `l` and `b` are integers, so `C` is a
-positive integer; the bound holds for every real `C > 0`), `T = k l` and [`ρ^{2b} T ≤ 1`](hyp:hb) (i.e.
-`b ≥ (t_mix/2) log T`), [Theorem 1's leading terms (squared mixing bias and the three variance
+positive integer; the bound holds for every real `C > 0`), `T = k l` and [`ρ^{2b} T ≤ 1`](hyp:hb)
+(i.e. `b ≥ (t_mix/2) log T`), [Theorem 1's leading terms (squared mixing bias and the three variance
 terms) are at most `(16Λ² + 4σ²/C) l/T + 16Λ²/((1 − ρ)² C² T) + 16Λ² ρ^b l/((1 − ρ) C T)`](goal). -/
 theorem leadTerms_le_of_mixing {ρ C Λ σ : ℝ} (hρ1 : ρ < 1) (hC : 0 < C) {k b : ℕ} (hk : 0 < k)
     (hb : ρ ^ (2 * b) * (k * (b + C)) ≤ 1) :

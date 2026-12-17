@@ -278,8 +278,8 @@ theorem sumHT_unbiased_iff_of_mixed (D : FiniteDesign (U → Bool)) (a b : U →
 /-! ### The received and sent contrasts on their own -/
 
 /-- **The received contrast can be made unbiased only by designs that treat everyone or no one.**
-With [every unit treated with probability strictly between 0 and 1](hyp:hpos), [some weights make the
-received contrast unbiased for every pair outcome iff no pair is ever split between the
+With [every unit treated with probability strictly between 0 and 1](hyp:hpos), [some weights make
+the received contrast unbiased for every pair outcome iff no pair is ever split between the
 arms](goal). -/
 theorem recvHT_exists_weights_iff (D : FiniteDesign (U → Bool))
     (hpos : ∀ i, 0 < marg D i ∧ marg D i < 1) :

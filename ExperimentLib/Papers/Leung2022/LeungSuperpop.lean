@@ -119,7 +119,8 @@ lemma abs_centW_le (A : U → U → ℝ) (hA0 : ∀ i j, 0 ≤ A i j) (Δ : ℝ)
   have hN0 : 0 < N := by simp only [N]; exact_mod_cast hN
   have hr0 : 0 ≤ ∑ k, A i k := sum_nonneg_of_nonneg' fun k => hA0 i k
   have hc0 : 0 ≤ ∑ k, A k j := sum_nonneg_of_nonneg' fun k => hA0 k j
-  have hT0 : 0 ≤ ∑ k, ∑ l, A k l := sum_nonneg_of_nonneg' fun k => sum_nonneg_of_nonneg' fun l => hA0 k l
+  have hT0 : 0 ≤ ∑ k, ∑ l, A k l := sum_nonneg_of_nonneg' fun k => sum_nonneg_of_nonneg' fun l =>
+    hA0 k l
   have hT : ∑ k, ∑ l, A k l ≤ N * Δ := by
     calc ∑ k, ∑ l, A k l ≤ ∑ _k : U, Δ := Finset.sum_le_sum fun k _ => hrow k
       _ = N * Δ := by simp [N]

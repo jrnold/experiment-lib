@@ -140,13 +140,13 @@ lemma var_sum_telescopeU (n : ℕ) :
   simp [FiniteDesign.E, coin, sgn]
 
 /-- **Lemma 1 is false without a variance lower bound.** On [the 2-regular cycle with
-`n + 3` units](hyp:n) (so `K²/n → 0`), the telescoping summands are [bounded](hyp:abs_telescopeU_le),
-[mean zero](hyp:E_telescopeU) and [functions of the signs in closed neighbourhoods](hyp:telescopeU_dep)
-of i.i.d. signs, hence have the lemma's dependency neighbourhoods. Yet [the standardized sum is
-the single sign `ξ₀` for every `n`: its variance is `1` and `P(∑ U/sd ≤ −1/2) = 1/2` for every
-`n`](goal), so it does not converge to `N(0, 1)` (a planned `OgburnCLT.not_tendsto_cdf_telescope`
-would make this formal). The proof's claim `var(∑ Uᵢ) ≍ ∑ R(i, j)` "by bounded fourth moments" is
-the missing hypothesis. -/
+`n + 3` units](hyp:n) (so `K²/n → 0`), the telescoping summands are
+[bounded](hyp:abs_telescopeU_le), [mean zero](hyp:E_telescopeU) and [functions of the signs in
+closed neighbourhoods](hyp:telescopeU_dep) of i.i.d. signs, hence have the lemma's dependency
+neighbourhoods. Yet [the standardized sum is the single sign `ξ₀` for every `n`: its variance is `1`
+and `P(∑ U/sd ≤ −1/2) = 1/2` for every `n`](goal), so it does not converge to `N(0, 1)` (a planned
+`OgburnCLT.not_tendsto_cdf_telescope` would make this formal). The proof's claim
+`var(∑ Uᵢ) ≍ ∑ R(i, j)` "by bounded fourth moments" is the missing hypothesis. -/
 theorem telescope_clt_counterexample (n : ℕ) :
     (∀ w, ∑ k, telescopeU n k w = sgn (w 0)) ∧
       (rademacher n).Var (fun w => ∑ k, telescopeU n k w) = 1 ∧

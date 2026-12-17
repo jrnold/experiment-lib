@@ -148,7 +148,8 @@ lemma hyp : ConsistencyHyp (E n) (G n) (w n) (u n) (fun _ => 0) (fun _ => 1) (1 
     cases z (a, 0) <;> cases z (a, 1) <;> simp <;> norm_num
 
 /-- The common summand `4(T₀ + T₁)(T₀ − 1/2)(1/2 + T₁)`. -/
-noncomputable def g (b₀ b₁ : Bool) : ℝ := 4 * (ind b₀ + ind b₁) * (ind b₀ - 1 / 2) * (1 / 2 + ind b₁)
+noncomputable def g (b₀ b₁ : Bool) : ℝ :=
+    4 * (ind b₀ + ind b₁) * (ind b₀ - 1 / 2) * (1 / 2 + ind b₁)
 
 lemma muA_eq (a : Au n) (z : Ru n → Bool) :
     muA (P n) (1 / 2) (E n) (G n) (w n) (u n) (fun _ => 0)

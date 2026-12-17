@@ -106,7 +106,8 @@ noncomputable def coinD : FiniteDesign Bool := coinDesign (1 / 2) (by norm_num) 
 
 /-- The [exposure of the single unit](goal): `(1,1,1)` if the coin lands heads, `(0,0,1)`
 otherwise. -/
-def coinExpo : Unit → Bool → Expo := fun _ ω => if ω then (true, true, true) else (false, false, true)
+def coinExpo : Unit → Bool → Expo := fun _ ω =>
+    if ω then (true, true, true) else (false, false, true)
 
 lemma coinD_E (g : Bool → ℝ) : coinD.E g = 1 / 2 * g true + 1 / 2 * g false := by
   unfold coinD; rw [coinDesign_E]; norm_num
@@ -131,7 +132,8 @@ lemma coin_htW_001 (y : Unit → Expo → ℝ) (ω : Bool) :
   rw [htW_eq]; simp only [ind_apply, coin_pi_001]; cases ω <;> simp [coinExpo, nn_unit, mul_comm]
 
 lemma coin_seSq_111 (ω : Bool) :
-    seSq coinD coinExpo (fun _ _ => 1) (fun _ _ => 1) (true, true, true) ω = if ω then 2 else 0 := by
+    seSq coinD coinExpo (fun _ _ => 1) (fun _ _ => 1) (true, true, true) ω
+      = if ω then 2 else 0 := by
   unfold seSq htVarEst
   simp only [Finset.univ_unique, Finset.sum_singleton, Finset.erase_singleton,
     Finset.sum_empty, add_zero]

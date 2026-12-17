@@ -66,7 +66,8 @@ variable (G : Graph U) {C : Type*} [Fintype C] [DecidableEq C] (clus : U → C)
 omit [Fintype U] [DecidableEq U] in
 /-- The Gram matrix `MMᵀ` has 0/1 entries (the optional constraint `0 ≤ X_ij ≤ 1`). -/
 lemma memberGram_entries (i j : U) :
-    0 ≤ (memberMat clus * (memberMat clus)ᵀ) i j ∧ (memberMat clus * (memberMat clus)ᵀ) i j ≤ 1 := by
+    0 ≤ (memberMat clus * (memberMat clus)ᵀ) i j ∧ (memberMat clus * (memberMat clus)ᵀ) i j
+      ≤ 1 := by
   rw [memberMat_mul_transpose]
   split_ifs <;> norm_num
 

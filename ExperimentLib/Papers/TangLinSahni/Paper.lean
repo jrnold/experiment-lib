@@ -36,7 +36,8 @@ open ExperimentLib.ResultsIndex
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
-  title := "Business Policy Experiments using Fractional Factorial Designs: Consumer Retention on DoorDash"
+  title :=
+    "Business Policy Experiments using Fractional Factorial Designs: Consumer Retention on DoorDash"
   authors := ["Yixin Tang", "Yicong Lin", "Navdeep S. Sahni"]
   arxiv := "2311.14698"
   arxivVersion := 2

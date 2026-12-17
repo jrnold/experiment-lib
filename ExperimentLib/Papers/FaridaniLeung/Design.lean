@@ -387,9 +387,9 @@ radius](hyp:r) and [a proto-site](hyp:i). -/
 noncomputable def mInd (X : ι → E) (r : ℝ) (i : ι) : Ranking ι → ℝ :=
   FiniteDesign.ind (fun θ => IsPotential X r θ i)
 
-/-- The [summand `Mᵢ/ρᵢ · (μ¹ᵢDᵢ/p − μ⁰ᵢ(1 − Dᵢ)/(1 − p))` of `n θ̂*`](goal), for [positions](hyp:X),
-[the radius](hyp:r), [the treatment probability](hyp:p), [the uncontaminated means
-`μ¹ᵢ = μ(Xᵢ, {Xᵢ})` and `μ⁰ᵢ = μ(Xᵢ, ∅)`](hyp:μ1,μ0) and [a proto-site](hyp:i). -/
+/-- The [summand `Mᵢ/ρᵢ · (μ¹ᵢDᵢ/p − μ⁰ᵢ(1 − Dᵢ)/(1 − p))` of `n θ̂*`](goal), for
+[positions](hyp:X), [the radius](hyp:r), [the treatment probability](hyp:p), [the uncontaminated
+means `μ¹ᵢ = μ(Xᵢ, {Xᵢ})` and `μ⁰ᵢ = μ(Xᵢ, ∅)`](hyp:μ1,μ0) and [a proto-site](hyp:i). -/
 noncomputable def wStar (X : ι → E) (r p : ℝ) (μ1 μ0 : ι → ℝ) (i : ι)
     (ω : Ranking ι × (ι → Bool)) : ℝ :=
   mInd X r i ω.1 * nCount X r i * armW p (μ1 i) (μ0 i) (ω.2 i)

@@ -8,9 +8,9 @@ and the printed estimator uses an arm-specific `σₖ`. The guarantee holds with
 noise with a spread `s²` that the precise arms keep small, so a noisy arm is pulled all the way to
 `m̄` even when its mean is far from the others.
 
-Counterexample (`K = 20`): arm 0 has `σ₀ = 1` and `μ₀ = 2`; arms 1–19 have `σₖ = 10⁻³` (so `σₖ² = 10⁻⁶` in the definitions) and
-`μₖ = 0`. The sample means have compound MSE `1 + 19·10⁻⁶` (`cx_mle_risk`); Eq. (1) has compound
-MSE above `8/5` (`cx_js_risk_gt`, `cx_not_dominate`).
+Counterexample (`K = 20`): arm 0 has `σ₀ = 1` and `μ₀ = 2`; arms 1–19 have `σₖ = 10⁻³` (so
+`σₖ² = 10⁻⁶` in the definitions) and `μₖ = 0`. The sample means have compound MSE `1 + 19·10⁻⁶`
+(`cx_mle_risk`); Eq. (1) has compound MSE above `8/5` (`cx_js_risk_gt`, `cx_not_dominate`).
 
 Proof: on the event `G = {|m₀ − 2| < 3/2, |mₖ| < 1/10 for k ≥ 1}`, `s² ≤ ∑ₖ mₖ² < 17 = σ₀²(K − 3)`,
 so `ξ₀ = 1` and `m₀ᴶˢ = m̄ < 27/100`, an error above `1.73` (`cx_pointwise`). Chebyshev gives
@@ -105,7 +105,8 @@ end Algebra
 /-! ### The counterexample -/
 
 /-- True means: `μ₀ = 2`, `μₖ = 0` for `k ≥ 1`. -/
-noncomputable def cxMu : EuclideanSpace ℝ (Fin 20) := WithLp.toLp 2 (fun k => if k = 0 then 2 else 0)
+noncomputable def cxMu : EuclideanSpace ℝ (Fin 20) :=
+    WithLp.toLp 2 (fun k => if k = 0 then 2 else 0)
 
 /-- Squared standard errors: `σ₀² = 1`, `σₖ² = 10⁻⁶` for `k ≥ 1`. -/
 noncomputable def cxSig : Fin 20 → ℝ := fun k => if k = 0 then 1 else 1 / 1000000
@@ -161,7 +162,8 @@ lemma measurable_js_coord (σ2 : Fin 20 → ℝ) (k : Fin 20) :
   unfold js xi s2 mbar; fun_prop
 
 lemma integrable_js_loss (k : Fin 20) :
-    Integrable (fun y : EuclideanSpace ℝ (Fin 20) => (js cxSig (fun j => y j) k - cxMu k) ^ 2) cxLaw := by
+    Integrable (fun y : EuclideanSpace ℝ (Fin 20) => (js cxSig (fun j => y j) k - cxMu k) ^ 2)
+      cxLaw := by
   refine Integrable.mono' (((integrable_eval_sub_sq cxMu _ k).const_mul 2).add
     (integrable_const (2 * (cxSig k * ((Fintype.card (Fin 20) : ℝ) - 3)))))
     (((measurable_js_coord cxSig k).sub_const _).pow_const 2).aestronglyMeasurable ?_
@@ -187,7 +189,8 @@ theorem cx_mle_risk :
 /-- The good event has probability at least `1 − 4/9 − 19·10⁻⁴`. -/
 lemma cx_good_prob :
     1 - (4 / 9 + 19 / 10000) ≤ cxLaw.real {y | ∀ k, (y k - cxMu k) ^ 2 < cxRad k} := by
-  have hmeas : MeasurableSet {y : EuclideanSpace ℝ (Fin 20) | ∀ k, (y k - cxMu k) ^ 2 < cxRad k} := by
+  have hmeas : MeasurableSet {y : EuclideanSpace ℝ (Fin 20) | ∀ k,
+    (y k - cxMu k) ^ 2 < cxRad k} := by
     simp only [Set.ofPred_forall]
     exact MeasurableSet.iInter fun k => measurableSet_lt (by fun_prop) (by fun_prop)
   have hcompl : {y : EuclideanSpace ℝ (Fin 20) | ∀ k, (y k - cxMu k) ^ 2 < cxRad k}ᶜ =

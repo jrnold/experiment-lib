@@ -90,7 +90,8 @@ hypothesis of `pairHTb_clt_of_cube_rate` holds (`c = 1/2`, `K = 1`, `d_∞ = n +
 theorem witness_pairHTb_clt :
     ∀ x : ℝ, Tendsto (fun n => (bd (fun _ : Fin (n + 2) => (1 / 2 : ℝ)) half_pos'
         half_lt_one').Pr (fun z =>
-        (pairHTb (fun _ => 1 / 2) (allOnes : PairOut (Fin (n + 2))) z - tauP (allOnes : PairOut (Fin (n + 2))))
+        (pairHTb (fun _ => 1 / 2) (allOnes : PairOut (Fin (n + 2))) z
+        - tauP (allOnes : PairOut (Fin (n + 2))))
           / Real.sqrt ((bd (fun _ : Fin (n + 2) => (1 / 2 : ℝ)) half_pos' half_lt_one').Var
               (pairHTb (fun _ => 1 / 2) (allOnes : PairOut (Fin (n + 2))))) ≤ x))
       atTop (𝓝 (ProbabilityTheory.stdNormalCDF x)) := by
@@ -113,7 +114,8 @@ theorem witness_pairHTb_clt :
   have hlim : Tendsto (fun n : ℕ => 1 / (4096 * ((n : ℝ) + 2))) atTop (𝓝 0) := by
     have : Tendsto (fun n : ℕ => (n : ℝ) + 2) atTop atTop :=
       tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop
-    simpa [one_div, mul_inv, mul_comm] using (tendsto_inv_atTop_zero.comp this).const_mul (4096 : ℝ)⁻¹
+    simpa [one_div, mul_inv, mul_comm] using (tendsto_inv_atTop_zero.comp this).const_mul
+      (4096 : ℝ)⁻¹
   refine hlim.congr fun n => ?_
   have hVn := hV n
   have hpos : 0 < 16 * ((n : ℝ) + 1) ^ 2 / ((n : ℝ) + 2) := by positivity

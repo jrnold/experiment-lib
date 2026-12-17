@@ -329,9 +329,9 @@ lemma mainVar_add_noise_le {ψL ψR φ : ℝ} {μ : U → (U → Bool) → ℝ} 
 
 /-- **Theorem `thm:random`, variance, upper bound, finite sample.** For [a model in the
 class](hyp:hY) with [`φ̄ ≥ 0`](hyp:hφ), [`0 ≤ δ`](hyp:hδ), [`g ≤ g(ψ_R)` on `[ψ_L, ψ_R]`](hyp:hgmax)
-and [a nonempty population](hyp:hU), [`Var τ̂ ≤ T + 4(2Ψφ̄ + φ̄²)D/n² + (8Ψφ̄ + 4δ g(ψ_R))/n`](goal),
-with `T = ψ̄ S + (4g(ψ_R) − ψ̄)/n`. -/
-theorem var_tauRand_le {ψL ψR φ δ : ℝ} {g : ℝ → ℝ} {N : FiniteDesign E}
+and [a nonempty population](hyp:hU),
+[`Var τ̂ ≤ T + 4(2Ψφ̄ + φ̄²)D/n² + (8Ψφ̄ + 4δ g(ψ_R))/n`](goal), with `T = ψ̄ S + (4g(ψ_R) − ψ̄)/n`.
+-/ theorem var_tauRand_le {ψL ψR φ δ : ℝ} {g : ℝ → ℝ} {N : FiniteDesign E}
     {Y : U → (U → Bool) → E → ℝ} (hY : RandomClass G ψL ψR φ δ g N Y) (hφ : 0 ≤ φ) (hδ : 0 ≤ δ)
     (hgmax : ∀ x, ψL ≤ x → x ≤ ψR → g x ≤ g ψR) (hU : 0 < Fintype.card U) :
     (jointDesign C N).Var (tauRand clus Y)
@@ -391,9 +391,9 @@ theorem var_tauRand_le {ψL ψR φ δ : ℝ} {g : ℝ → ℝ} {N : FiniteDesign
   linarith
 
 /-- **Theorem `thm:random`, variance, lower bound, finite sample.** For [a model whose means are
-the paper's `μ*`](hyp:hmean) in the class, with [`|ψ_L| ≤ ψ_R`](hyp:hψ), [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ),
-[`0 ≤ δ`](hyp:hδ), [`g ≤ g(ψ_R)` on `[ψ_L, ψ_R]`](hyp:hgmax), [the Lipschitz bound near
-`ψ_R`](hyp:hLip) and [a nonempty population](hyp:hU),
+the paper's `μ*`](hyp:hmean) in the class, with [`|ψ_L| ≤ ψ_R`](hyp:hψ),
+[`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [`0 ≤ δ`](hyp:hδ), [`g ≤ g(ψ_R)` on `[ψ_L, ψ_R]`](hyp:hgmax),
+[the Lipschitz bound near `ψ_R`](hyp:hLip) and [a nonempty population](hyp:hU),
 [`Var τ̂ ≥ T − 4(2Ψφ̄ + φ̄²)D/n² − 4Ψφ̄ S − (4L_gφ̄ + 4δ g(ψ_R))/n`](goal). -/
 theorem var_tauRand_ge {ψL ψR φ δ Lg : ℝ} {g : ℝ → ℝ} {N : FiniteDesign E}
     {Y : U → (U → Bool) → E → ℝ} (hY : RandomClass G ψL ψR φ δ g N Y)
@@ -489,12 +489,12 @@ noncomputable def randKappa (G : Graph U) (ψL ψR φ δ Lg : ℝ) (g : ℝ → 
   ((18 * psiMax ψL ψR + Lg) * locRate G φ + δ * g ψR) / psiMax ψL ψR ^ 2
 
 /-- **Theorem `thm:random`, variance, finite sample, relative form.** For [the outcome range
-`ψ_L < ψ_R` with `|ψ_L| ≤ ψ_R`](hyp:hψ,hsign), [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [`0 ≤ δ`](hyp:hδ),
-[`g ≤ g(ψ_R)` on `[ψ_L, ψ_R]`](hyp:hgmax) with [`g(ψ_R) ≥ ψ_R²`](hyp:hgR) (implicit in the paper at line 2817; it follows from Jensen only
-when some mean equals `ψ_R`), [the Lipschitz bound
-near `ψ_R`](hyp:hLip,hLg), and [a nonempty population](hyp:hU): [every model in the class has
-`Var τ̂ ≤ T(1 + κ)`, and every model in the class whose means are `μ*` has `Var τ̂ ≥ T(1 − κ)`](goal),
-with `T = ψ̄ S + (4g(ψ_R) − ψ̄)/n` and `κ = randKappa`. -/
+`ψ_L < ψ_R` with `|ψ_L| ≤ ψ_R`](hyp:hψ,hsign), [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ),
+[`0 ≤ δ`](hyp:hδ), [`g ≤ g(ψ_R)` on `[ψ_L, ψ_R]`](hyp:hgmax) with [`g(ψ_R) ≥ ψ_R²`](hyp:hgR)
+(implicit in the paper at line 2817; it follows from Jensen only when some mean equals `ψ_R`), [the
+Lipschitz bound near `ψ_R`](hyp:hLip,hLg), and [a nonempty population](hyp:hU): [every model in the
+class has `Var τ̂ ≤ T(1 + κ)`, and every model in the class whose means are `μ*` has
+`Var τ̂ ≥ T(1 − κ)`](goal), with `T = ψ̄ S + (4g(ψ_R) − ψ̄)/n` and `κ = randKappa`. -/
 theorem randVar_bounds {ψL ψR φ δ Lg : ℝ} {g : ℝ → ℝ} (hψ : ψL < ψR) (hsign : |ψL| ≤ ψR)
     (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL) (hδ : 0 ≤ δ)
     (hgmax : ∀ x, ψL ≤ x → x ≤ ψR → g x ≤ g ψR) (hgR : ψR ^ 2 ≤ g ψR)

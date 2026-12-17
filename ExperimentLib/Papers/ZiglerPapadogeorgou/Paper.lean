@@ -346,47 +346,61 @@ alias witness_design_kolmogorov := Asym.Design.kolmogorov
 /-! ### §5.2 (l. 321): estimated parametric propensity -/
 
 /-- General: a linear functional of a smooth stacked Z-estimator is asymptotically linear. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_asymLinear := Estimated.component_asymLinear
 /-- General: `√n(ℓ(θ̂) − ℓ(θ₀)) → N(0, E[ℓ(V⁻¹ψ)²])`. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_asymp_normal_general := Estimated.component_tendsto_normal
 /-- General: the sandwich form `v M vᵀ`, `v = ℓ V⁻¹`, of the limiting variance. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_sandwich := Estimated.sandwich_variance
 /-- General: `IF_τ = (g_{β₀} − τ₀) + Ḡ(IF_θ)` for a stacked score. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_influence := Estimated.component_influence
 /-- Eq. (16) with an estimated saturated logistic propensity (covariate-dependent) is consistent
 for the super-population estimand. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_consistent := Estimated.Sat.sat_estimated_consistent
 /-- Eq. (16) with an estimated saturated logistic propensity is `√K`-asymptotically normal. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_asymp_normal := Estimated.Sat.sat_estimated_asymp_normal
 /-- The saturated model is always correctly specified. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_spec := Estimated.Sat.sat_spec
 /-- The saturated sandwich variance in closed form: `Var g − ∑_c Ḡ_c²/(q_c p_c(1 − p_c))`. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_variance := Estimated.Sat.sat_variance_reduction
 /-- Estimating the saturated propensity does not increase the asymptotic variance. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_variance_le := Estimated.Sat.sat_estimated_variance_le
 /-- The saturated stacked score satisfies the smooth Z-estimator regularity. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_regularity := Estimated.Sat.regS
 /-- Intercept-only model (constant propensity): consistency. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_intercept_consistent := Estimated.estimated_consistent
 /-- Intercept-only model (constant propensity): asymptotic normality. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_intercept_asymp_normal := Estimated.estimated_asymp_normal
 /-- Intercept-only model: the sandwich variance `Var g − Ḡ²/(p̄(1 − p̄))`. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_intercept_variance := Estimated.logit_variance_reduction
 /-- Intercept-only model: the regularity package. -/
-@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional) (severity := remark)]
+@[paper_result "§5.2 Asymptotics, estimated propensity" (verdict := conditional)
+    (severity := remark)]
 alias sec_5_2_estimated_intercept_regularity := Estimated.reg
 /-- Witness, covariate-dependent propensity: the saturated estimator's CLT applies. -/
 @[paper_witness "§5.2 Asymptotics, estimated propensity"]

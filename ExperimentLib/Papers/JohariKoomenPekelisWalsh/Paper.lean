@@ -428,7 +428,8 @@ alias prop_8 := bhg_fdr
 /-- Proposition 8 for any thresholds `βk` with `βm ≤ 1`: `FDR ≤ |N₀| β H_m`. -/
 @[paper_result "Proposition 8" (verdict := asStated) (severity := nit)]
 alias prop_8_step_up := stepUp_fdr
-/-- Proposition 8, the key inequality: a rejected `i` has `1/R ≤ ∑_j 1{p_i ∈ (c_j, c_{j+1}]}/(j+1)`. -/
+/-- Proposition 8, the key inequality: a rejected `i` has `1/R ≤ ∑_j 1{p_i ∈ (c_j, c_{j+1}]}/(j+1)`.
+-/
 @[paper_result "Proposition 8" (verdict := asStated) (severity := nit)]
 alias prop_8_bucket := stepUp_bucket_bound
 /-- Proposition 8, per hypothesis: `∑_j P(T < ∞, p_T ∈ bucket j)/(j+1) ≤ β H_m`. -/

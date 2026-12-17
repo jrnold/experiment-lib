@@ -52,9 +52,11 @@ lemma q_pos {k n b : ℕ} (hbk : b ≤ k) (hkn : k ≤ n) : 0 < q k n b :=
 /-- [`q k n (b + 1) = q k n b · (k − b)/(n − b)`](goal) for [`b < n`](hyp:hb). -/
 lemma q_succ (k : ℕ) {n b : ℕ} (hb : b < n) :
     q k n (b + 1) = q k n b * (((k - b : ℕ) : ℝ) / ((n - b : ℕ) : ℝ)) := by
-  have hk : ((k.choose (b + 1) : ℕ) : ℝ) * ((b : ℝ) + 1) = (k.choose b : ℝ) * ((k - b : ℕ) : ℝ) := by
+  have hk : ((k.choose (b + 1) : ℕ) : ℝ) * ((b : ℝ) + 1) = (k.choose b : ℝ)
+    * ((k - b : ℕ) : ℝ) := by
     exact_mod_cast Nat.choose_succ_right_eq k b
-  have hn : ((n.choose (b + 1) : ℕ) : ℝ) * ((b : ℝ) + 1) = (n.choose b : ℝ) * ((n - b : ℕ) : ℝ) := by
+  have hn : ((n.choose (b + 1) : ℕ) : ℝ) * ((b : ℝ) + 1) = (n.choose b : ℝ)
+    * ((n - b : ℕ) : ℝ) := by
     exact_mod_cast Nat.choose_succ_right_eq n b
   have h1 : (n.choose b : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hb.le).ne'
   have h2 : ((n - b : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (by omega : n - b ≠ 0)

@@ -66,8 +66,8 @@ open MeasureTheory ProbabilityTheory Filter Topology in
 `p ∈ (0, 1)`](hyp:hp0,hp1), [circle averages](hyp:y) [bounded by `Y`](hyp:hY) (C2), [at most `c`
 nodes sharing an interfering node with each node](hyp:hc) (C4a, which replaces the paper's
 geometric C3 and C4), and [`sd(√N τ̂_HT) ≥ σ_min > 0`](hyp:hσmin,hσ) for every `n` (the paper
-asks `N·Var(τ̂_HT)` to be bounded below for all large `N`). Then [`(τ̂_HT − AME)/sd(τ̂_HT) ⇒ N(0, 1)`](goal): its
-CDF converges pointwise to `Φ`. -/
+asks `N·Var(τ̂_HT)` to be bounded below for all large `N`). Then
+[`(τ̂_HT − AME)/sd(τ̂_HT) ⇒ N(0, 1)`](goal): its CDF converges pointwise to `Φ`. -/
 theorem tendsto_cdf_std_htEst {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)]
     (hcard : ∀ n, Fintype.card (U n) = n + 1) {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (y : ∀ n, U n → (U n → Bool) → ℝ) (Y : ℝ) (hY : ∀ n i z, |y n i z| ≤ Y)

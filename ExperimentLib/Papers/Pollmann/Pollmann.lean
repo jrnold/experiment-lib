@@ -118,7 +118,8 @@ noncomputable def tauHat (z : C → Bool) : ℝ :=
   treatedSum w Y z / treatedWeight w z - controlSum D w Y z / controlWeight D w z
 
 /-- The [infeasible estimator](goal) `τ̃(d)` displayed before Theorem 1:
-`τ_marg(d) + (1/|𝕊|) ∑_s ∑ᵢ (wᵢ(s, d)/n̄(d)) (1(s ∈ S)(Yᵢ − μ_t) − 1(s ∉ S) π_s/(1 − π_s) (Yᵢ − μ_c))`,
+`τ_marg(d) + (1/|𝕊|) ∑_s ∑ᵢ (wᵢ(s, d)/n̄(d)) (1(s ∈ S)(Yᵢ − μ_t) − 1(s ∉ S) π_s/(1 − π_s)
+(Yᵢ − μ_c))`,
 for [a design](hyp:D), [weights](hyp:w), [potential outcomes](hyp:Y) and [an
 assignment](hyp:z). -/
 noncomputable def tauTilde (z : C → Bool) : ℝ :=
@@ -370,11 +371,13 @@ theorem tauHat_biased_example :
   have hadd : AdditiveSep exY := by
     intro i z s hz
     cases i <;> cases s <;> simp [exY, singleEffect, singleLoc, noLoc, Function.update, hz]
-  have hatt : tauATT (bern (fun _ : Bool => (1 / 2 : ℝ)) half_nonneg' half_lt_one') exW exY = 2 := by
+  have hatt : tauATT (bern (fun _ : Bool => (1 / 2 : ℝ)) half_nonneg' half_lt_one') exW exY
+    = 2 := by
     simp only [tauATT, attDen, candProb_bernoulli, Fintype.sum_bool, exW, exY, singleEffect,
       singleLoc, noLoc]
     norm_num
-  have hodds : ∀ s, candOdds (bern (fun _ : Bool => (1 / 2 : ℝ)) half_nonneg' half_lt_one') s = 1 := by
+  have hodds : ∀ s, candOdds (bern (fun _ : Bool => (1 / 2 : ℝ)) half_nonneg' half_lt_one') s
+    = 1 := by
     intro s; simp only [candOdds, candProb_bernoulli]; norm_num
   refine ⟨hadd, hatt, ?_, ?_, ?_⟩
   · rw [E_tauTilde_eq_tauATT_of_additiveSep _ _ _ _ _ hadd, hatt]
@@ -513,7 +516,8 @@ theorem Pr_isNearest_pos (hpos : ∀ s, 0 < π s) (i : I) (s : C) :
 omit [Fintype I] in
 /-- Under independent assignment with [`π ∈ (0, 1)`](hyp:hpos,hp1), [`Pr(Nᵢ(0) = 1) > 0`](goal):
 the assignment `S = ∅` is in the event. -/
-theorem Pr_noneNear_pos (hpos : ∀ s, 0 < π s) (i : I) : 0 < (bern π hp0 hp1).Pr (NoneNear dist d0 i) :=
+theorem Pr_noneNear_pos (hpos : ∀ s, 0 < π s) (i : I) : 0
+    < (bern π hp0 hp1).Pr (NoneNear dist d0 i) :=
   bernoulli_Pr_pos_of_mem π hp0 _ hpos hp1 _ noLoc (fun _ _ => rfl)
 
 /-- **Theorem 2.** Under independent assignment (Assumption 1, [`π ∈ (0, 1)`](hyp:hpos,hp1)), [no
@@ -546,7 +550,8 @@ theorem tauATT_eq_of_onlyNearest (hpos : ∀ s, 0 < π s) (w : I → C → ℝ) 
 through the events `S = {s}` and `S = ∅`, for [any weights](hyp:w) and [any potential
 outcomes](hyp:Y): in a finite population Theorem 2's identification claim needs neither
 Assumption 3(a) nor Assumption 4. -/
-theorem tauATT_identified_full_support (hpos : ∀ s, 0 < π s) (w : I → C → ℝ) (Y : I → (C → Bool) → ℝ) :
+theorem tauATT_identified_full_support (hpos : ∀ s, 0 < π s) (w : I → C → ℝ)
+    (Y : I → (C → Bool) → ℝ) :
     tauATT (bern π hp0 hp1) w Y
       = (∑ s, π s * ∑ i, w i s * (condE (bern π hp0 hp1) (fun z => z = singleLoc s) (Y i)
           - condE (bern π hp0 hp1) (fun z => z = noLoc) (Y i)))

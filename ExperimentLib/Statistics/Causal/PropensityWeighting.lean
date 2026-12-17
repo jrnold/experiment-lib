@@ -117,7 +117,8 @@ theorem integral_indicator_mul_div_propensityScore [IsFiniteMeasure μ] (hmG : m
   have hcond : μ[fun ω ↦ treatedIndicator A ω * g ω / e ω | mG] =ᵐ[μ]
       {ω | e ω ≠ 0}.indicator (μ[g | mG]) := by
     rw [hrew]
-    refine (condExp_mul_of_stronglyMeasurable_left hinv_sm (hint.congr (Filter.Eventually.of_forall fun ω ↦ by simp [div_eq_inv_mul]))
+    refine (condExp_mul_of_stronglyMeasurable_left hinv_sm
+      (hint.congr (Filter.Eventually.of_forall fun ω ↦ by simp [div_eq_inv_mul]))
       (integrable_treatedIndicator_mul hA hgi)).trans ?_
     filter_upwards [hfac] with ω hω
     change (e ω)⁻¹ * μ[fun ω ↦ treatedIndicator A ω * g ω | mG] ω = _

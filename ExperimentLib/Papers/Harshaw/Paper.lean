@@ -219,7 +219,8 @@ alias lemma_B_5 := Bipartite.vhat_ratio
 alias witness_lemma_B_5 := Witness.witness_vhat_ratio
 /-- Lemma A.4 is not formalized; Thm 4.3 uses Rinott's Kolmogorov bound for dependency graphs. -/
 @[paper_result "Lemma A.4" (verdict := notFormalized)]
-alias lemma_A_4_replacement := Causalean.Mathlib.Probability.SteinMethod.DepGraph.abs_map_depSum_Iic_sub_le
+alias lemma_A_4_replacement :=
+    Causalean.Mathlib.Probability.SteinMethod.DepGraph.abs_map_depSum_Iic_sub_le
 
 /-! ### Assumption 4 and remarks -/
 

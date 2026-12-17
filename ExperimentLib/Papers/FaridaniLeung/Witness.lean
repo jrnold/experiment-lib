@@ -364,8 +364,8 @@ theorem lNm_ratio_unbounded (m : ℕ) :
 
 /-- **The corrected Theorem 1 bound is not vacuous.** In the configuration of
 `zbias_counterexample` with `p = 1/2`, [Assumption 1 holds with `c = γ = 1`, the annulus lies
-within `δ = 1/2 = r/2`, the masses are nonnegative, and `E|θ̂ − θ̂*| ≤ 2^{γ+1}c·r^{−γ} = 4`](goal). -/
-theorem witness_bias :
+within `δ = 1/2 = r/2`, the masses are nonnegative, and `E|θ̂ − θ̂*| ≤ 2^{γ+1}c·r^{−γ} = 4`](goal).
+-/ theorem witness_bias :
     Spillover zξ zX zY 1 1 ∧ (∀ t ∈ zΔ, t ≤ 1 / 2) ∧ (1 / 2 : ℝ) ≤ 1 / 2 ∧ (∀ u, 0 ≤ zη u) ∧
       (flDesign (Fin 2) (1 / 2) (by norm_num) (by norm_num)).E (fun ω =>
         |thetaHat zX 1 (1 / 2) zξ zη zΔ zY ω

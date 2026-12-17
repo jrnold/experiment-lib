@@ -7,12 +7,12 @@ On a fixed probability space `(Ω₀, μ)` there are pivots `Zⱼ` and `Wⱼ > 0
 depend on the parameter. The parameter is `θ = (δ, σ)` with every `σⱼ > 0`; the data are
 `Dⱼ = δⱼ + σⱼ Zⱼ` (the estimate of `ηT − ηR`) and `SEⱼ = σⱼ Wⱼ` (its standard error). In the
 normal-theory model of the paper `Zⱼ` is standard normal, `r Wⱼ²` is an independent `χ²_r`, and
-`Zⱼ / Wⱼ` is Student's `t` with `r` degrees of freedom; nothing here uses that law, and the joint law
-of the coordinates is arbitrary.
+`Zⱼ / Wⱼ` is Student's `t` with `r` degrees of freedom; nothing here uses that law, and the joint
+law of the coordinates is arbitrary.
 
-For coordinate `j` the lower test rejects `H₀₁ : δⱼ ≤ θLⱼ` when `TLⱼ = (Dⱼ − θLⱼ)/SEⱼ > cLⱼ`, and the
-upper test rejects `H₀₂ : δⱼ ≥ θUⱼ` when `TUⱼ = (Dⱼ − θUⱼ)/SEⱼ < −cUⱼ` (equation (7)). Their levels
-are the pivot tail probabilities `P(Zⱼ/Wⱼ > cLⱼ)` and `P(Zⱼ/Wⱼ < −cUⱼ)` (`tostLevels`).
+For coordinate `j` the lower test rejects `H₀₁ : δⱼ ≤ θLⱼ` when `TLⱼ = (Dⱼ − θLⱼ)/SEⱼ > cLⱼ`, and
+the upper test rejects `H₀₂ : δⱼ ≥ θUⱼ` when `TUⱼ = (Dⱼ − θUⱼ)/SEⱼ < −cUⱼ` (equation (7)). Their
+levels are the pivot tail probabilities `P(Zⱼ/Wⱼ > cLⱼ)` and `P(Zⱼ/Wⱼ < −cUⱼ)` (`tostLevels`).
 
 * `tost_isSize`: the IUT of all `2|ι|` one-sided tests has size exactly the largest of their
   levels, by Theorem 2 along `σ → 0` at a boundary point.

@@ -200,11 +200,11 @@ lemma totNoise_graph (G : Graph U) (v : ℝ) (g : U → (U → Bool) → ℝ) (d
 
 omit [Fintype C] [DecidableEq C] in
 /-- **Sparse order.** On [a graph](hyp:G) with [edge weight variance `v ≥ 0`](hyp:hv), [degrees at
-most `Δ`](hyp:hΔ), [messages at most `Ḡ` in absolute value](hyp:hg), and [both arms nonempty](hyp:hz)
-and [of size at least `a > 0`](hyp:ha,hT,hC), [`(v/N²) ∑ₖ |N(k)| gₖ² ≤ hetVar ≤ v Δ Ḡ² N /
-a²`](goal): with bounded degree and `a ≍ N`, `hetVar = O(1/N)`, and `Θ(1/N)` when a fixed share
-of the degree-weighted squared messages stays positive. -/
-theorem hetVar_graph_bounds (G : Graph U) (v : ℝ) (hv : 0 ≤ v) (Δ : ℕ)
+most `Δ`](hyp:hΔ), [messages at most `Ḡ` in absolute value](hyp:hg), and [both arms
+nonempty](hyp:hz) and [of size at least `a > 0`](hyp:ha,hT,hC),
+[`(v/N²) ∑ₖ |N(k)| gₖ² ≤ hetVar ≤ v Δ Ḡ² N / a²`](goal): with bounded degree and `a ≍ N`,
+`hetVar = O(1/N)`, and `Θ(1/N)` when a fixed share of the degree-weighted squared messages stays
+positive. -/ theorem hetVar_graph_bounds (G : Graph U) (v : ℝ) (hv : 0 ≤ v) (Δ : ℕ)
     (hΔ : ∀ k, (G.N k).card ≤ Δ) (g : U → (U → Bool) → ℝ) (Gbar : ℝ) (z : C → Bool)
     (hg : ∀ k, |g k (lift clus z)| ≤ Gbar) (hz : BothArms clus z) (a : ℝ) (ha : 0 < a)
     (hT : a ≤ nTreated clus z) (hC : a ≤ nControl clus z) :

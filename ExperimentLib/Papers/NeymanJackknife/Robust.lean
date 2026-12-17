@@ -38,11 +38,13 @@ variable {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω)
 
 /-- **Cauchy–Schwarz** on a finite design: [`E[XY] ≤ √E X² √E Y²`](goal). -/
 theorem E_mul_le_sqrt (X Y : Ω → ℝ) :
-    D.E (fun z => X z * Y z) ≤ Real.sqrt (D.E (fun z => X z ^ 2)) * Real.sqrt (D.E (fun z => Y z ^ 2)) := by
+    D.E (fun z => X z * Y z) ≤ Real.sqrt (D.E (fun z => X z ^ 2))
+      * Real.sqrt (D.E (fun z => Y z ^ 2)) := by
   have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
     (fun z => Real.sqrt (D.p z) * X z) (fun z => Real.sqrt (D.p z) * Y z)
   have hp : ∀ z, Real.sqrt (D.p z) ^ 2 = D.p z := fun z => Real.sq_sqrt (D.p_nonneg z)
-  have e1 : ∑ z, Real.sqrt (D.p z) * X z * (Real.sqrt (D.p z) * Y z) = D.E (fun z => X z * Y z) := by
+  have e1 : ∑ z, Real.sqrt (D.p z) * X z * (Real.sqrt (D.p z) * Y z)
+    = D.E (fun z => X z * Y z) := by
     unfold FiniteDesign.E
     exact Finset.sum_congr rfl fun z _ => by linear_combination (X z * Y z) * hp z
   have e2 : ∑ z, (Real.sqrt (D.p z) * X z) ^ 2 = D.E (fun z => X z ^ 2) := by
@@ -402,7 +404,8 @@ theorem robust_parts (pt : ι → κ) (hpt : Function.Surjective pt) (hK : 0 < F
     (prodDesign D).E_nonneg fun _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
   have herr' := Real.sqrt_le_sqrt herr
   have key : Real.sqrt ((1 / K) * (prodDesign D).Var f) - Real.sqrt ((1 / K) * ((1 / 2) * ∑ k, b k))
-      ≤ Real.sqrt ((1 / K) * (prodDesign D).E (fun w => ∑ k, (f w - dropMeanAt (Dset k) ψ w) ^ 2)) := by
+      ≤ Real.sqrt ((1 / K) * (prodDesign D).E
+      (fun w => ∑ k, (f w - dropMeanAt (Dset k) ψ w) ^ 2)) := by
     linarith
   have := mul_le_mul_of_nonneg_left key hsK.le
   rw [mul_sub, hscale _ hVar0, hscale _ (by positivity), hscale _ hEV0] at this

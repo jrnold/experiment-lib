@@ -66,7 +66,8 @@ lemma tendsto_like_atTop (hv : v ≠ 0) (μ : ℝ) : Tendsto (fun x ↦ like v �
 theorem integral_Ioi_sub_mul_like (hv : v ≠ 0) (μ c : ℝ) :
     ∫ x in Ioi c, (x - μ) * like v μ x = v * like v μ c := by
   have hv' : (v : ℝ) ≠ 0 := by exact_mod_cast hv
-  have hderiv : ∀ x ∈ Ici c, HasDerivAt (fun x ↦ -(v : ℝ) * like v μ x) ((x - μ) * like v μ x) x := by
+  have hderiv : ∀ x ∈ Ici c, HasDerivAt (fun x ↦ -(v : ℝ) * like v μ x) ((x - μ) * like v μ x)
+    x := by
     intro x _
     have := (hasDerivAt_like v μ x).const_mul (-(v : ℝ))
     convert this using 1

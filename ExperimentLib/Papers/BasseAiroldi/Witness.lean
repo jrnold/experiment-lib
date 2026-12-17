@@ -33,8 +33,8 @@ open Causalean.Experimentation.DesignBased
 namespace ExperimentLib.Witness.BasseAiroldi
 
 /-- **The original hypotheses of `no_consistent_gate_estimator` were inconsistent.** For [any
-designs on `n + 1` units](hyp:D,a), [`Pr(Z = A) + Pr(Z = B) ≤ 1/2` for every `n`](hyp:hq) is [false](goal):
-at `n = 0` the single unit makes the two events complementary. -/
+designs on `n + 1` units](hyp:D,a), [`Pr(Z = A) + Pr(Z = B) ≤ 1/2` for every `n`](hyp:hq) is
+[false](goal): at `n = 0` the single unit makes the two events complementary. -/
 theorem no_consistent_gate_estimator_hyp_false {Ω : ℕ → Type*} [∀ n, Fintype (Ω n)]
     (D : ∀ n, FiniteDesign (Ω n)) (a : ∀ n, Ω n → Fin (n + 1) → Bool)
     (hq : ∀ n, (D n).Pr (fun ω => a n ω = fun _ => true)

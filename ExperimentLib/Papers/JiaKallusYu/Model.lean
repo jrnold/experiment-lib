@@ -201,7 +201,8 @@ lemma E_joint (F : (K × Fin S.T → Bool) × Ω → ℝ) :
 /-- [`E[Ŷ^r_{ita}] = E[X^r_{ita} m_{it}(W)/p^r_{ita}]`](goal). -/
 lemma E_hY (r : ℕ) (a : Bool) (i : U) (t : Fin S.T) :
     M.joint.E (M.hY r a i t)
-      = S.design.E (fun A => S.X r a i t (S.treat A) / S.expProb r a i t * M.m i t (S.treat A)) := by
+      = S.design.E (fun A => S.X r a i t (S.treat A) / S.expProb r a i t
+      * M.m i t (S.treat A)) := by
   rw [E_joint]
   refine FiniteDesign.E_congr _ fun A => ?_
   unfold hY m

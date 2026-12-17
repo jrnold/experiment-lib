@@ -45,12 +45,12 @@ is discharged.
 * `logit_tau_influence`: the influence function of `τ̂` is `g_{β₀} − τ₀ + Ḡ s_{β₀}/(1 − p̄)`.
 * `logit_asymp_normal`, `logit_tau_consistent`: `τ̂` is consistent and
   `√K(τ̂ − τ₀) → N(0, σ²_est)`.
-* `logit_variance_reduction`: `σ²_est = Var g_{β₀} − Ḡ²/(p̄(1 − p̄)) ≤ Var g_{β₀}`, the known-propensity
-  variance: in this instance, estimating the propensity score does not increase, and for `Ḡ ≠ 0`
-  strictly reduces, the asymptotic variance. This is the effect discussed by Hirano, Imbens and
-  Ridder (2003, Econometrica 71(4), doi:10.1111/1468-0262.00442) and Lunceford and Davidian (2004,
-  Statistics in Medicine 23(19), doi:10.1002/sim.1903); it is proved here only for this instance and
-  the saturated one, not for the general layer.
+* `logit_variance_reduction`: `σ²_est = Var g_{β₀} − Ḡ²/(p̄(1 − p̄)) ≤ Var g_{β₀}`, the
+  known-propensity variance: in this instance, estimating the propensity score does not increase,
+  and for `Ḡ ≠ 0` strictly reduces, the asymptotic variance. This is the effect discussed by Hirano,
+  Imbens and Ridder (2003, Econometrica 71(4), doi:10.1111/1468-0262.00442) and Lunceford and
+  Davidian (2004, Statistics in Medicine 23(19), doi:10.1002/sim.1903); it is proved here only for
+  this instance and the saturated one, not for the general layer.
 * `logit_identification`: if the model is correctly specified at `β₀` on the support, the centre
   `τ₀` is the super-population estimand `E[Ȳ^k(A_{i*} = a, α)]` of the known-score theorems.
 
@@ -178,8 +178,8 @@ theorem component_tendsto_normal (ψ : E → X → E) (θ₀ : E) (P : Measure X
   exact h'
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- **Consistency of a component.** [If `θ̂_n → θ₀` in probability](hyp:hConsistent), then [for every
-linear functional `ℓ`, `ℓ(θ̂_n) → ℓ(θ₀)` in probability](goal). -/
+/-- **Consistency of a component.** [If `θ̂_n → θ₀` in probability](hyp:hConsistent), then [for
+every linear functional `ℓ`, `ℓ(θ̂_n) → ℓ(θ₀)` in probability](goal). -/
 theorem component_consistent [IsFiniteMeasure μ] (θ₀ : E) (θn : ℕ → Ω → E)
     (hConsistent : ∀ ε > 0, Tendsto (fun n => μ {ω | ε < ‖θn n ω - θ₀‖}) atTop (𝓝 0))
     (ℓ : E →L[ℝ] ℝ) :
@@ -405,7 +405,8 @@ lemma D_lipschitz (θ₀ : E2) (o : O) {θ θ' : E2} (hθ : θ ∈ Metric.closed
       nlinarith [abs_nonneg (b - b')]
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
   have hv : (D tr num θ o - D tr num θ' o) v
-      = ((sc' tr b o - sc' tr b' o) * p0 v) • e0 + ((g' tr num b o - g' tr num b' o) * p0 v) • e1 := by
+      = ((sc' tr b o - sc' tr b' o) * p0 v) • e0 + ((g' tr num b o - g' tr num b' o) * p0 v)
+      • e1 := by
     rw [show (D tr num θ o - D tr num θ' o) v = D tr num θ o v - D tr num θ' o v from rfl,
       D_apply, D_apply]
     refine ext2 ?_ ?_ <;> simp [b, b'] <;> ring
@@ -529,7 +530,8 @@ noncomputable def reg : SmoothZEstimatorRegularity (ψ tr num) (θ₀ tr num law
   deriv_at_target_meas := measurable_of_finite _
   deriv_at_target_integrable := Integrable.of_finite
   deriv_lipschitz := ⟨1, one_pos,
-    fun o => (1 + |num o|) * (Real.exp (1 - p0 (θ₀ tr num law)) + Real.exp (p0 (θ₀ tr num law) + 1)),
+    fun o =>
+      (1 + |num o|) * (Real.exp (1 - p0 (θ₀ tr num law)) + Real.exp (p0 (θ₀ tr num law) + 1)),
     measurable_of_finite _, Integrable.of_finite, fun o => by positivity,
     fun θ hθ θ' hθ' o => D_lipschitz tr num _ o hθ hθ'⟩
   jacobianInv := Jinv tr num law
@@ -554,8 +556,8 @@ noncomputable def zbar (n : ℕ) (x : Fin n → O) : ℝ := (∑ i, treated tr (
 variable (tr) in
 /-- **Eq. (16) with the estimated propensity, stacked.** [The root `θ̂ = (β̂, τ̂)`](goal) of the
 empirical stacked equation when [`0 < Ā < 1`](hyp:x): `β̂ = logit Ā` (the logistic MLE) and
-`τ̂ = n⁻¹ ∑ g_β̂(O_i)`, eq. (16) with `e_β̂`. When `Ā ∈ {0, 1}` no root exists and the value is `0`. -/
-noncomputable def est (n : ℕ) (x : Fin n → O) : E2 :=
+`τ̂ = n⁻¹ ∑ g_β̂(O_i)`, eq. (16) with `e_β̂`. When `Ā ∈ {0, 1}` no root exists and the value is `0`.
+-/ noncomputable def est (n : ℕ) (x : Fin n → O) : E2 :=
   if 0 < zbar tr n x ∧ zbar tr n x < 1 then
     logit (zbar tr n x) • e0 + ((∑ i, gβ tr num (logit (zbar tr n x)) (x i)) / n) • e1
   else 0
@@ -752,7 +754,8 @@ propensity known to be `e_{β₀}` (`sampleMean_clt`). The pointwise identities 
 theorem logit_variance_reduction :
     law.E (fun o => (gβ tr num (β₀ tr law) o - τ₀ tr num law
         + Gj tr num law / (1 - pbar tr law) * sc tr (β₀ tr law) o) ^ 2)
-      = law.Var (gβ tr num (β₀ tr law)) - Gj tr num law ^ 2 / (pbar tr law * (1 - pbar tr law)) := by
+      = law.Var (gβ tr num (β₀ tr law)) - Gj tr num law ^ 2
+      / (pbar tr law * (1 - pbar tr law)) := by
   set pb := pbar tr law with hpb
   set k := Gj tr num law / (1 - pb)
   set τ := τ₀ tr num law

@@ -205,7 +205,8 @@ theorem excess_le (M : ℝ) (hM : ∀ k z, |Y k z| ≤ M) (hV : ∀ i, 0 < P.Var
   · subst hij; nlinarith [sq_nonneg (β i)]
   · positivity
   · have hsum : 0 ≤ P.Var (fun z => τ i z + τ j z) := P.E_nonneg fun z => sq_nonneg _
-    have hexp : P.Var (fun z => τ i z + τ j z) = P.Var (τ i) + P.Var (τ j) + 2 * P.Cov (τ i) (τ j) := by
+    have hexp : P.Var (fun z => τ i z + τ j z) = P.Var (τ i) + P.Var (τ j) + 2
+      * P.Cov (τ i) (τ j) := by
       have := P.Var_sub (τ i) (fun z => -τ j z)
       simp only [sub_neg_eq_add] at this
       rw [this]

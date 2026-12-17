@@ -74,7 +74,8 @@ theorem aos_count {N M a : ℕ} (ha : a ≤ M) (r s : ℕ) (hr : 1 ≤ r) :
 `r = 1`, `s = 2` the coverage is `12/27 = 4/9` (12 of the 27 equally likely samples) and the
 printed sum is `2/3`. -/
 theorem aos_printed_wrong :
-    #{f : Fin 3 → Fin 3 | bootIdx (counts f) 3 (1 - 1) < 1 ∧ 1 ≤ bootIdx (counts f) 3 (2 - 1)} = 12 ∧
+    #{f : Fin 3 → Fin 3 | bootIdx (counts f) 3 (1 - 1) < 1 ∧ 1 ≤ bootIdx (counts f) 3 (2 - 1)} = 12
+      ∧
       ((12 : ℚ) / 27 = ∑ i ∈ Ico 1 2, (Nat.choose 3 i : ℚ) * (1 / 3) ^ i * (2 / 3) ^ (3 - i)) ∧
       ((12 : ℚ) / 27 ≠ ∑ i ∈ Ico 1 2, (Nat.choose 3 i : ℚ) * (1 / 3) ^ i * (2 / 3) ^ i) := by
   refine ⟨?_, ?_, ?_⟩

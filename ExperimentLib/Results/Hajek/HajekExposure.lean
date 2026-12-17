@@ -9,10 +9,10 @@ adjacency) with a constant direct effect (`linearOutcome_eq_linearOutcomeW`).
 
 **Closed form** (`lead_linearOutcomeW`, `lead_linearOutcome`). Under Bernoulli(`p`) cluster
 randomization the treated and control totals are polynomials of degree two in the centered
-coins `εₖ = Wₖ − p`: `A₁ = μ_{A₁} + ∑ᵢ lin1ᵢ eᵢ + ∑_{c(i) ≠ c(j)} φ₁ a_{ij} eᵢ eⱼ` with `eᵢ = Dᵢ − p`
-(`armTot1_expo`; `armTot0_expo` for `A₀`). Hence `E A_d` and `Cov(A_d, B₁)` are exactly the
-Python's `mu_a1`, `mu_a0`, `c1`, `c0` (`E_armTot1_expo`, `cov_armTot1_expo`, …), and the leading
-term `L₁ − L₀` of `hajek_dim_bias` is `hajekLeadExpo`, the Python formula. The Python is
+coins `εₖ = Wₖ − p`: `A₁ = μ_{A₁} + ∑ᵢ lin1ᵢ eᵢ + ∑_{c(i) ≠ c(j)} φ₁ a_{ij} eᵢ eⱼ` with
+`eᵢ = Dᵢ − p` (`armTot1_expo`; `armTot0_expo` for `A₀`). Hence `E A_d` and `Cov(A_d, B₁)` are
+exactly the Python's `mu_a1`, `mu_a0`, `c1`, `c0` (`E_armTot1_expo`, `cov_armTot1_expo`, …), and the
+leading term `L₁ − L₀` of `hajek_dim_bias` is `hajekLeadExpo`, the Python formula. The Python is
 confirmed, for general weights.
 
 **Remainder** (`hajek_dim_lead_le_expo`, `hajek_dim_lead_le_div_K_sq_expo`). The third-order
@@ -125,8 +125,8 @@ theorem E_quadSum_mul (Q : C → C → ℝ) (b : C → ℝ) (T : Finset C) :
     simp only [FiniteDesign.E_const_mul, E_coinSum p hp0 hp1, FiniteDesign.E_const]
     ring
 
-/-- [`E[(∑_{k ≠ l} Q_{kl} εₖ εₗ)(∑ bₖ εₖ)²] = 2σ⁴ ∑_{k ≠ l} Q_{kl} bₖ bₗ`](goal), `σ² = p(1 − p)`. -/
-theorem E_quadSum_mul_sq (Q : C → C → ℝ) (b : C → ℝ) (T : Finset C) :
+/-- [`E[(∑_{k ≠ l} Q_{kl} εₖ εₗ)(∑ bₖ εₖ)²] = 2σ⁴ ∑_{k ≠ l} Q_{kl} bₖ bₗ`](goal), `σ² = p(1 − p)`.
+-/ theorem E_quadSum_mul_sq (Q : C → C → ℝ) (b : C → ℝ) (T : Finset C) :
     (design (C := C) p hp0.le hp1.le).E (fun z => quadSum p Q T z * coinSum p b T z ^ 2)
       = 2 * (p * (1 - p)) ^ 2 * offSum (fun k l => Q k l * b k * b l) T := by
   induction T using Finset.induction_on with
@@ -288,7 +288,8 @@ b_{c(j)})`](goal). -/
 theorem E_quadU_mul_cube (q : U → U → ℝ) (b : C → ℝ) :
     (design (C := C) p hp0.le hp1.le).E (fun z => quadU clus p q z * coinSum p b univ z ^ 3)
       = 3 * (p * (1 - p)) ^ 2 * (1 - 2 * p) * ∑ i, ∑ j, q i j
-          * (if clus i = clus j then 0 else b (clus i) * b (clus j) * (b (clus i) + b (clus j))) := by
+          * (if clus i = clus j then 0 else b (clus i) * b (clus j)
+          * (b (clus i) + b (clus j))) := by
   simp only [quadU_eq]
   rw [E_quadSum_mul_cube p hp0 hp1, show (fun k l => pairAgg clus q k l * b k * b l * (b k + b l))
       = fun k l => pairAgg clus q k l * (b k * b l * (b k + b l)) from
@@ -584,7 +585,8 @@ noncomputable def expoC1 : ℝ :=
 /-- `Cov(A₀, B₁) = p(1 − p) ∑ᵢ [−n_{c(i)} αᵢ + φ₀((1 − p) zᵢ − p n_{c(i)} xᵢ)]` (`c0`). -/
 noncomputable def expoC0 : ℝ :=
   p * (1 - p) * ∑ i, (-((clusterSize clus (clus i) : ℝ) * α i)
-    + φ₀ * ((1 - p) * crossSize clus a i - p * ((clusterSize clus (clus i) : ℝ) * crossShare clus a i)))
+    + φ₀ * ((1 - p) * crossSize clus a i - p
+    * ((clusterSize clus (clus i) : ℝ) * crossShare clus a i)))
 
 /-- `_ratio_terms` of `clustersel.hajek`: the [leading term](goal)
 `(μ_{A₁} V/μ₁ − C₁)/μ₁² − (μ_{A₀} V/μ₀ + C₀)/μ₀²` with `V = p(1 − p) S₂`, `μ₁ = pn`,
@@ -727,8 +729,8 @@ theorem armTot1_expo (z : C → Bool) :
   ring
 
 omit [DecidableEq U] [Fintype C] in
-/-- **The control total, decomposed.** `A₀ = E A₀ + ∑ᵢ lin0ᵢ eᵢ − ∑_{c(i) ≠ c(j)} φ₀ a_{ij} eᵢ eⱼ`. -/
-theorem armTot0_expo (z : C → Bool) :
+/-- **The control total, decomposed.** `A₀ = E A₀ + ∑ᵢ lin0ᵢ eᵢ − ∑_{c(i) ≠ c(j)} φ₀ a_{ij} eᵢ eⱼ`.
+-/ theorem armTot0_expo (z : C → Bool) :
     armTot0 clus (linearOutcomeW a α τ φ₁ φ₀) z
       = expoMuA0 clus a α φ₀ p + linU clus p (lin0 clus a α φ₀ p) z
         + quadU clus p (fun i j => -(φ₀ * a i j)) z := by
@@ -877,7 +879,8 @@ population](hyp:hU) under Bernoulli(`p`) cluster randomization and the weighted 
 model (any weights: directed, weighted, self-loops, isolated units), [`L₁ − L₀` is
 `hajek_bias_leading_term_linear_exposure`](goal) (`hajekLeadExpo`). -/
 theorem lead_linearOutcomeW (hU : 0 < Fintype.card U) :
-    hajekLeadGen clus (linearOutcomeW a α τ φ₁ φ₀) p hp0 hp1 = hajekLeadExpo clus a α τ φ₁ φ₀ p := by
+    hajekLeadGen clus (linearOutcomeW a α τ φ₁ φ₀) p hp0 hp1
+      = hajekLeadExpo clus a α τ φ₁ φ₀ p := by
   have hn : (Fintype.card U : ℝ) ≠ 0 := by exact_mod_cast hU.ne'
   unfold hajekLeadGen ratioLead hajekLeadExpo ratioTerms
   rw [E_armTot1_expo clus a α τ φ₁ φ₀ p hp0 hp1, E_armCnt1 clus p hp0 hp1,
@@ -971,7 +974,8 @@ lemma sum_abs_lin1_sub_le (M R : ℝ) (hα : ∀ i, |α i| ≤ M) (hτ : ∀ i, 
     have e2 : |φ₁ * p * crossIn clus a i| ≤ M * |crossIn clus a i| := by
       rw [abs_mul, abs_mul, abs_of_pos hp0]
       have := mul_le_mul hφ₁ (le_of_lt hp1) (le_of_lt hp0) hM
-      exact (mul_le_mul_of_nonneg_right this (abs_nonneg _)).trans (by nlinarith [abs_nonneg (crossIn clus a i)])
+      exact (mul_le_mul_of_nonneg_right this (abs_nonneg _)).trans
+        (by nlinarith [abs_nonneg (crossIn clus a i)])
     unfold lin1
     have t1 := abs_sub (α i + τ i + φ₁ * (sameShare clus a i + p * crossShare clus a i)
       + φ₁ * p * crossIn clus a i) R
@@ -983,7 +987,8 @@ lemma sum_abs_lin1_sub_le (M R : ℝ) (hα : ∀ i, |α i| ≤ M) (hτ : ∀ i, 
   have hrow : ∑ i, ∑ j, |a i j| ≤ Fintype.card U :=
     (Finset.sum_le_sum fun i _ => ha i).trans (by simp)
   have hin := sum_abs_crossIn_le clus a ha
-  calc _ ≤ ∑ i, (5 * M + M * ∑ j, |a i j| + M * |crossIn clus a i|) := Finset.sum_le_sum fun i _ => hpt i
+  calc _ ≤ ∑ i, (5 * M + M * ∑ j, |a i j| + M * |crossIn clus a i|) := Finset.sum_le_sum fun i _ =>
+         hpt i
     _ = 5 * M * Fintype.card U + M * ∑ i, ∑ j, |a i j| + M * ∑ i, |crossIn clus a i| := by
         rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
           nsmul_eq_mul, ← Finset.mul_sum, ← Finset.mul_sum]
@@ -1008,7 +1013,8 @@ lemma sum_abs_lin0_add_le (M R : ℝ) (hα : ∀ i, |α i| ≤ M) (hφ₀ : |φ�
     have e2 : |φ₀ * (1 - p) * crossIn clus a i| ≤ M * |crossIn clus a i| := by
       rw [abs_mul, abs_mul, abs_of_pos (by linarith : (0 : ℝ) < 1 - p)]
       have := mul_le_mul hφ₀ (by linarith : 1 - p ≤ 1) (by linarith : (0 : ℝ) ≤ 1 - p) hM
-      exact (mul_le_mul_of_nonneg_right this (abs_nonneg _)).trans (by nlinarith [abs_nonneg (crossIn clus a i)])
+      exact (mul_le_mul_of_nonneg_right this (abs_nonneg _)).trans
+        (by nlinarith [abs_nonneg (crossIn clus a i)])
     unfold lin0
     have t1 := abs_add_le (-α i - φ₀ * p * crossShare clus a i + φ₀ * (1 - p) * crossIn clus a i) R
     have t2 := abs_add_le (-α i - φ₀ * p * crossShare clus a i) (φ₀ * (1 - p) * crossIn clus a i)
@@ -1019,7 +1025,8 @@ lemma sum_abs_lin0_add_le (M R : ℝ) (hα : ∀ i, |α i| ≤ M) (hφ₀ : |φ�
     (Finset.sum_le_sum fun i _ => ha i).trans (by simp)
   have hin := sum_abs_crossIn_le clus a ha
   have hn : (0 : ℝ) ≤ Fintype.card U := Nat.cast_nonneg _
-  calc _ ≤ ∑ i, (4 * M + M * ∑ j, |a i j| + M * |crossIn clus a i|) := Finset.sum_le_sum fun i _ => hpt i
+  calc _ ≤ ∑ i, (4 * M + M * ∑ j, |a i j| + M * |crossIn clus a i|) := Finset.sum_le_sum fun i _ =>
+         hpt i
     _ = 4 * M * Fintype.card U + M * ∑ i, ∑ j, |a i j| + M * ∑ i, |crossIn clus a i| := by
         rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
           nsmul_eq_mul, ← Finset.mul_sum, ← Finset.mul_sum]
@@ -1432,7 +1439,8 @@ theorem abs_hajekLeadExpo_le (M : ℝ) (hα : ∀ i, |α i| ≤ M) (hτ : ∀ i,
     ring
   have a1 : |ratioLead D (armTot1 clus μ) (armCnt1 clus)|
       ≤ 7 * M * (p * (1 - p)) * s * (1 / p ^ 2) / n := by
-    rw [L1, abs_div, abs_mul, abs_neg, abs_of_pos hσ, abs_of_pos (by positivity : (0 : ℝ) < (p * n) ^ 2)]
+    rw [L1, abs_div, abs_mul, abs_neg, abs_of_pos hσ,
+      abs_of_pos (by positivity : (0 : ℝ) < (p * n) ^ 2)]
     have hsum := abs_sum_mul_le (fun i => lin1 clus a α τ φ₁ p i - R1)
       (fun i => (clusterSize clus (clus i) : ℝ)) s hns
     have : p * (1 - p) * |∑ i, (lin1 clus a α τ φ₁ p i - R1) * (clusterSize clus (clus i) : ℝ)|

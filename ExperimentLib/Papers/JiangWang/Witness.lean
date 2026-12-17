@@ -11,7 +11,8 @@ END ATTRIBUTION -/
 /-
 Vacuity sweep (M17, Jiang & Wang): the hypotheses of the main M17 theorems that could conflict
 have a model. See `docs/notes/vacuity-sweep.md`. Theorems 3, 4 (corrected) and 5 (corrected) are
-already witnessed in `ExperimentLib/Papers/JiangWang/JiangWangWitness.lean`; this file reuses its triangle.
+already witnessed in `ExperimentLib/Papers/JiangWang/JiangWangWitness.lean`; this file reuses its
+triangle.
 
 * **The triangle** (`JiangWang.Witness.triV`): three units, weight `1/2` between distinct units,
   so `W = 3 = n`, `Δ = 2`, row sums one. With the clustering `{0,1}`, `{2}` (`pairClus`),
@@ -66,7 +67,8 @@ public import ExperimentLib.Papers.JiangWang.JiangWangUpper
 open scoped BigOperators
 open Finset Filter Topology
 open Causalean.Experimentation.DesignBased
-open ExperimentLib.Mixed ExperimentLib.MixedSplit ExperimentLib.JiangWang ExperimentLib.JiangWang.Witness
+open ExperimentLib.Mixed ExperimentLib.MixedSplit ExperimentLib.JiangWang
+    ExperimentLib.JiangWang.Witness
 
 namespace ExperimentLib.Witness.JiangWang
 

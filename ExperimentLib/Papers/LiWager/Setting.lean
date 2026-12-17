@@ -3,8 +3,8 @@ Li & Wager (arXiv:2007.13302v6), the setting: Assumptions 1 and 3 and the moment
 treated-neighbor counts. See `docs/notes/li-wager-proof-check.md`.
 
 * Assumption 3 (anonymous interference): `anonOutcome` (`Yᵢ = fᵢ(Wᵢ, Mᵢ/Nᵢ)`, `0/0 = 0`) respects
-  the graph (`lw_respectsGraph`), so HT is unbiased for `τ̄_DIR` (`lw_ht_dir_unbiased`, eq. `HT_unb`,
-  from M22) and `τ̄_DIR` averages `E[fᵢ(1, Mᵢ/Nᵢ) − fᵢ(0, Mᵢ/Nᵢ)]` (`lw_ade_anon`).
+  the graph (`lw_respectsGraph`), so HT is unbiased for `τ̄_DIR` (`lw_ht_dir_unbiased`,
+  eq. `HT_unb`, from M22) and `τ̄_DIR` averages `E[fᵢ(1, Mᵢ/Nᵢ) − fᵢ(0, Mᵢ/Nᵢ)]` (`lw_ade_anon`).
 * Moments under Bernoulli(`π`): `E[(Mᵢ/Nᵢ − π)²] = π(1 − π)/Nᵢ` (`E_fracTreated_sub_sq`), from
   `E[(∑ aᵢ(Wᵢ − π))²] = π(1 − π)∑aᵢ²` (`E_linForm_sq`, with `bernC`, in
   `Statistics/DesignBased/CenteredCoins.lean`).

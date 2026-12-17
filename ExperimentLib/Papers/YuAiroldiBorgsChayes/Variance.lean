@@ -18,7 +18,8 @@ RD).
 §8, variance.
 * `var_simpleEst`: `Var = Σ_{i,j} L_i L_j Cov(z_i, z_j)/(n² E[z_i] E[z_j])`, any design.
 * `cov_crd`: under CRD `Cov(z_i, z_i) = p(1 − p)`, `Cov(z_i, z_j) = −p(1 − p)/(n − 1)`.
-* `var_crd_lin`: under CRD on any finite type, `Var(Σ_j c_j z_j) = p(1−p)/(N−1)(N Σ c_j² − (Σ c_j)²)`.
+* `var_crd_lin`: under CRD on any finite type,
+  `Var(Σ_j c_j z_j) = p(1−p)/(N−1)(N Σ c_j² − (Σ c_j)²)`.
 * `popVar f = (1/N) Σ f² − ((1/N) Σ f)²`, the population variance.
 * `infl_crd`, `var_simpleEst_crd` (§8.0.1): `Var = (1 − p)/(p(n − 1)) · popVar L`.
 * `popVar_le_sq`, `abs_infl_crd_le`, `popVar_infl_crd_le`, `var_simpleEst_crd_le`: with

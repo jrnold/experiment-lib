@@ -353,10 +353,13 @@ most `|B₂(i)|/(Kq)`](goal) with [`K ≥ 1` draws](hyp:hK). -/
 theorem E_mcProb_relErr_sq_le_unit (G : Graph U) (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (x : Bool)
     (i : U) {K : ℕ} (hK : 0 < K) :
     (prodDesign fun _ : Fin K => rankDesign (Tok (unitW : U → ℕ))).E
-        (fun θs => ((mcProb (fun _ : Ranking (Tok (unitW : U → ℕ)) => design (C := U) p hp0.le hp1.le)
+        (fun θs =>
+        ((mcProb (fun _ : Ranking (Tok (unitW : U → ℕ)) => design (C := U) p hp0.le hp1.le)
             (fun ξ => fullExp G x i (rgcrAssign G unitW ξ)) θs
-          - expProb (rgcrDesign (unitW : U → ℕ) p hp0.le hp1.le) (rgcrAssign G unitW) (fullExp G x) i)
-          / expProb (rgcrDesign (unitW : U → ℕ) p hp0.le hp1.le) (rgcrAssign G unitW) (fullExp G x) i) ^ 2)
+          - expProb (rgcrDesign (unitW : U → ℕ) p hp0.le hp1.le) (rgcrAssign G unitW) (fullExp G x)
+          i)
+          / expProb (rgcrDesign (unitW : U → ℕ) p hp0.le hp1.le) (rgcrAssign G unitW) (fullExp G x)
+          i) ^ 2)
       ≤ (G.ball 2 i).card / (K * armProb p x) := by
   refine (E_mcProb_relErr_sq_le G unitW_pos p hp0 hp1 x i hK).trans (le_of_eq ?_)
   rw [sum_unitW]

@@ -369,8 +369,10 @@ theorem dm_bias_le_paper {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1) (hc : C.
       rw [show 4 * Λ * (ρ ^ b * (1 - ρ ^ (l - b)) / (1 - ρ))
           = 4 * Λ * ρ ^ b / (1 - ρ) * (1 - ρ ^ (l - b)) by ring]
       have hA : 0 ≤ 4 * Λ * ρ ^ b / (1 - ρ) := by positivity
-      nlinarith [mul_nonneg hA hq, mul_nonneg (mul_nonneg hA h2) (by linarith : 0 ≤ 1 - ρ ^ (l - b))]
-    calc (1 - (1 / 2 : ℝ) ^ k) * (4 * Λ * (ρ ^ b * (1 - ρ ^ (l - b)) / (1 - ρ))) * ((1 - ρ) * ((l : ℝ) - b))
+      nlinarith [mul_nonneg hA hq, mul_nonneg (mul_nonneg hA h2)
+        (by linarith : 0 ≤ 1 - ρ ^ (l - b))]
+    calc (1 - (1 / 2 : ℝ) ^ k) * (4 * Λ * (ρ ^ b * (1 - ρ ^ (l - b)) / (1 - ρ)))
+           * ((1 - ρ) * ((l : ℝ) - b))
         ≤ 4 * Λ * ρ ^ b / (1 - ρ) * ((1 - ρ) * ((l : ℝ) - b)) :=
           mul_le_mul_of_nonneg_right key (by positivity)
       _ = 4 * Λ * ρ ^ b * ((l : ℝ) - b) := by field_simp

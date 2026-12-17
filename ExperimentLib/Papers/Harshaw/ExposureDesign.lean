@@ -15,8 +15,9 @@ B4: §7 and Appendix C.
 - `exposureDesign_eq_corrClust` (**Prop 7.1**, with the factor `p(1−p)` that the paper's proof
   drops by writing `Cov(z)` entries as `1/2`): the Exposure-Design objective equals
   `p(1−p) ∑_C ∑_{j,j'∈C} ω_{jj'}`, with the ω sums running over the `n` outcome units.
-- `E_spread` (**Prop C.1**, any design): `E[∑ᵢ (xᵢ − x̄)²] = ((n−1)/n)·obj(1/(n−1)) + ∑ᵢ (E xᵢ − Ē)²`;
-  `E_spread_cluster`: under a {0,1} cluster design the constant is 0.
+- `E_spread` (**Prop C.1**, any design):
+  `E[∑ᵢ (xᵢ − x̄)²] = ((n−1)/n)·obj(1/(n−1)) + ∑ᵢ (E xᵢ − Ē)²`; `E_spread_cluster`: under a {0,1}
+  cluster design the constant is 0.
 - `corrClust_cs` (**Prop C.2**, corrected): with `w_in = max{0, ω}` and `w_out = −min{0, ω}`;
   `corrClust_cs_paper_false`: the printed `w_out = min{0, ω}` fails.
 - `mse_aa` (**§7.1**, A/A test): with zero slopes, `MSE = (1/n²) ∑ᵢ ∑ⱼ αᵢαⱼ Cov(xᵢ,xⱼ)/(VᵢVⱼ)`.
