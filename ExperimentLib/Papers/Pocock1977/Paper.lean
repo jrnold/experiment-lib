@@ -17,6 +17,7 @@ Not formalized:
 module
 
 public import ExperimentLib.Papers.Pocock1977.Basic
+public import ExperimentLib.Papers.Pocock1977.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -137,6 +138,18 @@ paper_not_formalized "Tables 5–7"
 /-- Section 4.1: `α' = 0.0158` and `Δ = 0.994`, `1.592` for `N = 5` are read from Tables 1–2;
 reproduced. The simulation estimates are not. -/
 paper_not_formalized "Section 4.1"
+
+/-! ### Witnesses -/
+
+/-- The statistic formula applied to `ω j = j` at `N = 4` looks: `Z_3 = 3`. -/
+@[paper_witness "Section 2, test statistic"]
+alias witness_sec_2_stat := WitnessApplied.zStat_equalTimes_model
+/-- The null reduction applied with scale `s = 2` to `ω j = j` at `N = 4` looks. -/
+@[paper_witness "Section 2, independence of n"]
+alias witness_sec_2_null := WitnessApplied.standardized_null_model
+/-- The alternative reduction applied with `δ = 1`, `s = 2` to `ω j = j`. -/
+@[paper_witness "Section 2, power depends on Δ"]
+alias witness_sec_2_alt := WitnessApplied.standardized_alt_model
 
 end Paper
 end Pocock1977
