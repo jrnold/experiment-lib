@@ -642,3 +642,135 @@ def test_path_no_integer_eigenvector_bounded_search():
     for w in itertools.product(range(1, 41), repeat=3):
         lam = F(w[0] + w[1], w[0])
         assert not (w[0] + w[1] + w[2] == lam * w[1] and w[1] + w[2] == lam * w[2])
+
+
+# --- Step-9 review additions (JiangWangStarMatching, JiangWangWeightInvariant, JiangWangPerron) --
+
+
+def star_w(n):
+    """`starW n`: every unit i >= 1 points at the hub 0, the hub points at unit 1."""
+    return {
+        (i, j): F(1)
+        for i in range(n)
+        for j in range(n)
+        if (i != 0 and j == 0) or (i == 0 and j == 1)
+    }
+
+
+def _pair_clusterings(n):
+    """Every partition of range(n) into blocks of at most two units (all matchings)."""
+    if n == 0:
+        yield []
+        return
+    for rest in _pair_clusterings(n - 1):
+        yield rest + [{n - 1}]
+        for k, blk in enumerate(rest):
+            if len(blk) == 1:
+                yield rest[:k] + [blk | {n - 1}] + rest[k + 1 :]
+
+
+def test_theorem6_star_counterexample():
+    """totW_starW_gt_two_mul_inW: out-degree d = 1, W = n, every pair clustering has
+    2 d W_in < W once n >= 5 (and W_in <= 2 always)."""
+    for n in range(2, 9):
+        v = star_w(n)
+        assert all(sum(1 for (i, _) in v if i == u) == 1 for u in range(n))  # d = 1
+        W = sum(v.values())
+        assert W == n
+        best = max(
+            sum(w for (i, j), w in v.items() if any(i in b and j in b for b in part))
+            for part in _pair_clusterings(n)
+        )
+        assert best <= 2
+        if n >= 5:
+            assert 2 * 1 * best < W
+
+
+def test_remark_before_lemma6_single_edge():
+    """rho_pr_same_of_weightInvariant: with weight 1 on one edge (a, b), eq. (9)'s bias is
+    gamma (rho P_ab - 1)/n, so unbiasedness at gamma != 0 forces rho P_ab = 1. Checked on the
+    triangle's uniform edge clustering, where P = 1/3: rho = 3 is unbiased, rho = 2 is not."""
+    q, p = F(1, 3), F(1, 4)
+    gamma = F(1)
+    for a, b in itertools.permutations(TRI, 2):
+
+        def y(i, z, a=a, b=b):
+            return gamma * (z[b] if i == a else 0)
+
+        tte = gamma / 3
+        for rho, unbiased in ((F(3), True), (F(2), False)):
+            mean = sum(
+                mixed_moments(q, p, rho, TRI, edge_clus(l), y)[0] for l in TRI
+            ) / 3
+            assert (mean == tte) == unbiased
+            assert mean - tte == gamma * (rho * F(1, 3) - 1) / 3
+
+
+def _perron(M, iters=2000):
+    import numpy as np
+
+    x = np.ones(len(M))
+    A = np.array(M, dtype=float)
+    for _ in range(iters):
+        x = A @ x
+        x = x / x.sum()
+    lam = (A @ x)[0] / x[0]
+    return lam, x
+
+
+def test_theorem3_connected_incidence_matrix_perron():
+    """isIrreducible_incM, exists_perron_incM, norm_le_of_incM_eigen on small connected
+    networks (path, star, triangle with a tail): M is irreducible, its Perron vector is
+    positive, and its eigenvalue is the spectral radius."""
+    import numpy as np
+
+    nets = {
+        "path5": [{0, 1}, {1, 2}, {2, 3}, {3, 4}],
+        "star5": [{0, 1}, {0, 2}, {0, 3}, {0, 4}],
+        "tri_tail": [{0, 1, 2}, {2, 3}, {3, 4}],
+    }
+    for V in nets.values():
+        u = len(V)
+        M = [[1 if V[g] & V[h] else 0 for h in range(u)] for g in range(u)]
+        reach = np.linalg.matrix_power(np.eye(u) + np.array(M), u)
+        assert (reach > 0).all()  # irreducible
+        lam, x = _perron(M)
+        assert (x > 0).all()
+        assert np.allclose(np.array(M) @ x, lam * x)
+        assert abs(lam - max(abs(np.linalg.eigvals(np.array(M, dtype=float))))) < 1e-9
+    # disconnected: an isolated edge next to a two-edge path has Perron roots 1 and 2
+    M = [[1, 0, 0], [0, 1, 1], [0, 1, 1]]
+    eig = sorted(np.linalg.eigvals(np.array(M, dtype=float)).real)
+    assert np.allclose(eig, [0, 1, 2])
+
+
+def test_lemma9_pairwise_reading_fails_parity_family():
+    """Lemma 9 with D counting pairwise dependence is false. The 2^k - 1 parities
+    X_S = prod_{i in S} e_i of k Rademacher signs are pairwise independent (D = 1), mean zero,
+    |X_S| = 1 and sigma^2 = n. The bound is (1 + sqrt(28/pi))/sqrt(n), but the sum is
+    prod(1 + e_i) - 1 in {-1, 2^k - 1}, so W1(W, Z) >= E|Z| - E|W| = sqrt(2/pi) - E|W|."""
+    import math
+
+    for k in range(2, 8):
+        n = 2**k - 1
+        subsets = [S for r in range(1, k + 1) for S in itertools.combinations(range(k), r)]
+        assert len(subsets) == n
+        # pairwise independence: X_S X_T = X_{S xor T}, a nonconstant parity for S != T
+        signs = list(itertools.product([-1, 1], repeat=k))
+        for S, T in itertools.combinations(subsets[: min(n, 7)], 2):
+            joint = {}
+            for e in signs:
+                xs = math.prod(e[i] for i in S)
+                xt = math.prod(e[i] for i in T)
+                joint[(xs, xt)] = joint.get((xs, xt), 0) + 1
+            assert all(c == len(signs) // 4 for c in joint.values()) and len(joint) == 4
+        E_abs_sum = F(
+            sum(abs(sum(math.prod(e[i] for i in S) for S in subsets)) for e in signs),
+            len(signs),
+        )
+        assert E_abs_sum == 2 * (1 - F(1, 2**k))
+        e_abs_w = float(E_abs_sum) / math.sqrt(n)
+        bound = (1 + math.sqrt(28 / math.pi)) / math.sqrt(n)
+        lower = math.sqrt(2 / math.pi) - e_abs_w
+        if k >= 6:
+            assert lower > bound

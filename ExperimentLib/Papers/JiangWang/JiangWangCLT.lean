@@ -24,8 +24,8 @@ general `q` and with `Δ` (interactions counted in both directions).
 * **Theorem 5, corrected** (`tendsto_cdf_tauM_std`): if `ρₙ ≥ 1`, outcomes are bounded,
   clusters have at most `s` units, `(Δₙ + 1)⁸/n → 0` and `Var(√n τ̂_m/ρₙ)` stays above
   `σ²_min > 0`, then `(τ̂_m − E τ̂_m)/sd(τ̂_m) ⇒ N(0, 1)`. The proof is the growing-degree
-  dependency-graph CLT of `Deps/GrowingDegreeCLT.lean` (Ross 2011, Thm 3.6, the paper's
-  Lemma 9).
+  dependency-graph CLT of `Deps/GrowingDegreeCLT.lean`, through Rinott's Kolmogorov bound
+  (PaperLib); the paper's Lemma 9 (Ross's Wasserstein bound) is not used.
 -/
 module
 
