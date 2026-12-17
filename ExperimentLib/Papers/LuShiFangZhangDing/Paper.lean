@@ -49,6 +49,7 @@ public import ExperimentLib.Papers.LuShiFangZhangDing.Witness
 public import ExperimentLib.Papers.LuShiFangZhangDing.Examples
 public import ExperimentLib.Papers.LuShiFangZhangDing.CovAdj
 public import ExperimentLib.Papers.LuShiFangZhangDing.CLT
+public import ExperimentLib.Papers.LuShiFangZhangDing.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -147,6 +148,9 @@ alias prop_4_1 := LuShiFangZhangDing.tendstoInProb_tauHatAdj
 /-- Proposition 4.1: `v_n(β₁, β₀)` (eq. (5)) is the variance of the adjusted HT linearization. -/
 @[paper_result "Proposition 4.1" (verdict := partialProof)]
 alias prop_4_1_var := var_adj_lin
+/-- The hypotheses of `tendstoInProb_tauHatAdj` are satisfiable. -/
+@[paper_witness "Proposition 4.1"]
+alias witness_prop_4_1 := ExperimentLib.LuShiFangZhangDing.witness_tendstoInProb_tauHatAdj
 /-- Lemma 4.1: `L(β₁, β₀) = −n⁻² βᵀΩ_{n,xx}β + 2n⁻² cᵀβ`. -/
 @[paper_result "Lemma 4.1" (verdict := asStated) (severity := nit)]
 alias lemma_4_1 := LuShiFangZhangDing.gain_eq_quadratic
