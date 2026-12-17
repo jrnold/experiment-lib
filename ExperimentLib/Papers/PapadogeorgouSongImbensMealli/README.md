@@ -53,6 +53,11 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `PSIM.Paper.witness_kappa` (Corollary 1): The same experiment: `κ = 2`.
 - `PSIM.Paper.witness_thm3` (Theorem 3(a), Theorem 3(b), Proposition 2): The Bernoulli(1/3) intervention: Theorem 3 and Proposition 2 apply.
 - `PSIM.Paper.witness_prop3` (Theorem 3(a), Proposition 3): The contrast of Bernoulli(1/3) and Bernoulli(2/3): Theorem 3(a) and Proposition 3 apply.
+- `PSIM.Paper.witness_var_hatYa_eq_applied` (Theorem 1(b)): The hypotheses of `var_hatYa_eq` are satisfiable.
+- `PSIM.Paper.witness_pi2_cst_false_true_eq_zero_of_mem_applied` (Remark 1): The hypotheses of `pi2_cst_false_true_eq_zero_of_mem` are satisfiable.
+- `PSIM.Paper.witness_hatYa_consistent_applied` (Theorem 2): The hypotheses of `hatYa_consistent` are satisfiable.
+- `PSIM.Paper.witness_var_hatY_eq_applied` (Theorem 3(b)): The hypotheses of `var_hatY_eq` are satisfiable.
+- `PSIM.Paper.witness_hatY_consistent_applied` (Theorem 4): The hypotheses of `hatY_consistent` are satisfiable.
 
 ### Not formalized
 

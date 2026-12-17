@@ -25,6 +25,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 3, case (ii) | As stated |  | `LanDeMets1983.Paper.sec_3_ii` |
 | Section 3, case (iii) | Partial | remark | `LanDeMets1983.Paper.sec_3_iii`, `LanDeMets1983.Paper.sec_3_iii_le` |
 
+### Non-vacuity witnesses
+
+- `LanDeMets1983.Paper.witness_measureReal_crossBy_ldBoundary_applied` (Section 2, construction): The hypotheses of `measureReal_crossBy_ldBoundary` are satisfiable.
+- `LanDeMets1983.Paper.witness_obf_first_boundary_applied` (Section 2, first boundary): The hypotheses of `obf_first_boundary` are satisfiable.
+- `LanDeMets1983.Paper.witness_ldBoundary_congr_applied` (Section 2, dependence on past times): The hypotheses of `ldBoundary_congr` are satisfiable.
+- `LanDeMets1983.Paper.witness_measureReal_crossBy_spendingBoundary_applied` (Section 2, general processes): The hypotheses of `measureReal_crossBy_spendingBoundary` are satisfiable.
+
 ### Not formalized
 
 - **Section 2, Slud and Wei**: Section 2: the Slud–Wei construction (spending fixed amounts `α_i` regardless of the times): a cited procedure, the special case of the construction with targets `α₁ + ⋯ + α_i`.
