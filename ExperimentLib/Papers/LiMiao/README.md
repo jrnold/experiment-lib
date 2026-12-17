@@ -42,6 +42,9 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LiMiao.Paper.witness_sec_4_dHat` (Section 4, plug-in degree): Section 4: every unit has two partners, so `E d̂_∞ ≥ 4`.
 - `LiMiao.Paper.witness_thm_3` (Theorem 3): Theorems 2(ii) and 3: outcome `1` on every pair, `max_b d₂(b) = (n − 1)² > 0`.
 - `LiMiao.Paper.witness_thm_2_ii` (Theorem 2(ii)): Theorem 2(ii): the same population.
+- `LiMiao.Paper.witness_lm_variance_applied` (Equation (6)): The hypotheses of `Dyadic.lm_variance` are satisfiable.
+- `LiMiao.Paper.witness_Pr_pairHTb_dev_ge_le_rateSq_applied` (Theorem 2(ii)): The hypotheses of `Dyadic.Pr_pairHTb_dev_ge_le_rateSq` are satisfiable.
+- `LiMiao.Paper.witness_Pr_pairHTb_dev_ge_le_sqDeg_applied` (Theorem 3): The hypotheses of `Dyadic.Pr_pairHTb_dev_ge_le_sqDeg` are satisfiable.
 - `LiMiao.Paper.witness_thm_4` (Theorem 4): Theorem 4: the complete graph with outcome `1` and `p = 1/2` meets every hypothesis (`d_∞³/(n² σ³) = 1/(64 √n)`), so the CLT holds.
 - `LiMiao.Paper.witness_thm_5_tendsto` (Theorem 5): Theorem 5 at the corrected scale `n/max_b d₂(b)`: on a perfect matching with `p = 1/2`, `N² Var(σ̂²) → 0`, so `tendsto_Pr_varHat_dev_ge` applies.
 - `LiMiao.Paper.witness_thm_6_tendsto` (Theorem 6): Theorem 6 at the corrected scale with `Δ = d_∞ = 1`: on the same matching, `N² Var(σ̂²(1)) → 0`, so `tendsto_Pr_varHatAdj_le_var_sub` applies.

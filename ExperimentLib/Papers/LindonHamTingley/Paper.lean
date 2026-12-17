@@ -23,6 +23,7 @@ public import ExperimentLib.Papers.LindonHamTingley.GaussianMixture
 public import ExperimentLib.Papers.LindonHamTingley.Elementary
 public import ExperimentLib.Papers.LindonHamTingley.PopulationLS
 public import ExperimentLib.Papers.LindonHamTingley.StrongConsistency
+public import ExperimentLib.Papers.LindonHamTingley.WitnessApplied
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import ExperimentLib.Meta.ResultsIndex
 
@@ -65,6 +66,9 @@ alias lemma_3_1_ville := IsLRProcess.ville
 /-- The hypotheses of Lemma 3.1 are satisfiable (the constant process `1`). -/
 @[paper_witness "Lemma 3.1"]
 alias lemma_3_1_witness := isLRProcess_one
+/-- The hypotheses of `martingale_lr_of_invariant` are satisfiable. -/
+@[paper_witness "Lemma 3.1"]
+alias witness_martingale_lr_of_invariant_applied := WitnessApplied.martingale_lr_of_invariant_model
 
 /-- Definition 3.2 (GROW/REGROW e-variables, from Grünwald, de Heide & Koolen 2021) is used only
 through the optimality claim of Theorem 4.1, which is cited from Pérez-Ortiz et al. 2022. -/
@@ -195,6 +199,24 @@ alias prop_5_3_meat := StrongConsistency.ae_tendsto_meatHat
 /-- Proposition 5.3, sandwich: `E Ω̂_n⁻¹ Σ̂_n Ω̂_n⁻¹ E' → Σ_E` almost surely. -/
 @[paper_result "Proposition 5.3" (verdict := asStated) (severity := nit)]
 alias prop_5_3_sandwich := StrongConsistency.ae_tendsto_sandwich
+
+/-! ### Witnesses for Corollary 4.3, Lemma 5.1 and Proposition 5.3 -/
+
+/-- The hypotheses of `IsLRProcess.pValue_typeI` are satisfiable. -/
+@[paper_witness "Corollary 4.3"]
+alias witness_pValue_typeI_applied := WitnessApplied.pValue_typeI_model
+/-- The hypotheses of `martingale_gaussMixE` are satisfiable. -/
+@[paper_witness "Lemma 5.1"]
+alias witness_martingale_gaussMixE_applied := WitnessApplied.martingale_gaussMixE_model
+/-- The hypotheses of `StrongConsistency.ae_tendsto_olsHat` are satisfiable. -/
+@[paper_witness "Proposition 5.3"]
+alias witness_ae_tendsto_olsHat_applied := WitnessApplied.ae_tendsto_olsHat_model
+/-- The hypotheses of `StrongConsistency.ae_tendsto_meatHat` are satisfiable. -/
+@[paper_witness "Proposition 5.3"]
+alias witness_ae_tendsto_meatHat_applied := WitnessApplied.ae_tendsto_meatHat_model
+/-- The hypotheses of `StrongConsistency.ae_tendsto_sandwich` are satisfiable. -/
+@[paper_witness "Proposition 5.3"]
+alias witness_ae_tendsto_sandwich_applied := WitnessApplied.ae_tendsto_sandwich_model
 
 /-- Theorem 5.4 (robust asymptotic e-process): not formalized (strong approximation and the law
 of the iterated logarithm). Nit: `Q_n` omits `- γ` in its first factor. -/

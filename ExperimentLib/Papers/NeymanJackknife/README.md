@@ -55,6 +55,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `NeymanJackknife.Paper.witness_prop16` (Proposition 16): Prop 16 on the same model with zero imputations.
 - `NeymanJackknife.Paper.witness_prop10` (Proposition 10): Prop 10 on the 6-cycle with `s = M = 1`.
 - `NeymanJackknife.Paper.witness_propS4` (Proposition S4): Prop S4 on the edgeless graph on two vertices.
+- `NeymanJackknife.Paper.witness_var_le_E_njVar_bool_applied` (Theorem 1): The hypotheses of `var_le_E_njVar_bool` are satisfiable.
+- `NeymanJackknife.Paper.witness_nj_conservative_indep_min_applied` (Theorem 11): The hypotheses of `nj_conservative_indep_min` are satisfiable.
+- `NeymanJackknife.Paper.witness_nj_conservative_parts_applied` (Equation (two_stage_NJ)): The hypotheses of `nj_conservative_parts` are satisfiable.
+- `NeymanJackknife.Paper.witness_robust_asymptotic_applied` (Lemma S5): The hypotheses of `robust_asymptotic` are satisfiable.
 
 ### Not formalized
 

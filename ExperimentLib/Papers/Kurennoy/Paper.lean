@@ -28,6 +28,7 @@ public import ExperimentLib.Papers.Kurennoy.Bias
 public import ExperimentLib.Papers.Kurennoy.CLT
 public import ExperimentLib.Papers.Kurennoy.Examples
 public import ExperimentLib.Papers.Kurennoy.Variance
+public import ExperimentLib.Papers.Kurennoy.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -192,6 +193,18 @@ alias lemma_A_3_alias := lemma_A_3
 that the degenerate case `|Q| κ B = 0` is included. -/
 @[paper_result "Lemma A.4" (verdict := asStated)]
 alias lemma_A_4_alias := lemma_A_4
+
+/-! ### Witnesses -/
+
+/-- A5 holds on the one-to-one model with `q = p = 1/2` and `Y_a = 1`: `N Var(τ̂_EARL) = 8`. -/
+@[paper_witness "Assumption A5"]
+alias witness_A5 := WitnessApplied.assumption5_model
+/-- Theorem 3.3 applied on a one-unit model with `d_R = d_A = 1` and `N = n + 1`. -/
+@[paper_witness "Theorem 3.3"]
+alias witness_thm_3_3 := WitnessApplied.earl_consistent_model
+/-- Theorem 3.4 applied on the one-to-one model, where A5 holds with `N Var = 8`. -/
+@[paper_witness "Theorem 3.4"]
+alias witness_thm_3_4 := WitnessApplied.earl_asymptotically_normal_model
 
 end Paper
 end Kurennoy

@@ -10,6 +10,7 @@ module
 
 public import ExperimentLib.Papers.HuWager.Sharpness
 public import ExperimentLib.Papers.HuWager.Rates
+public import ExperimentLib.Papers.HuWager.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -197,6 +198,19 @@ alias thm_5_weight_zero := HuWager.wb_zero
 hypotheses of Theorem 1's mixing bias and of the per-period step are satisfiable. -/
 @[paper_witness "Theorem 1, mixing bias" "Proof of Lemma 11, per-period step"]
 alias witness_copy_chain := HuWager.per_period_bound_attained
+/-- `τ_FATE = τ_GATE = 1` for the constant effect `τ ≡ 1` on one block of length 2 with
+burn-in 1. -/
+@[paper_witness "§2 estimands"]
+alias witness_fate_applied := HuWager.WitnessApplied.fate_const
+/-- The hypotheses of `Chain.tv_law_le` are satisfiable. -/
+@[paper_witness "Proofs of Lemmas 11 and 16, mixing step"]
+alias witness_tv_law_le_applied := HuWager.WitnessApplied.tv_law_le_model
+/-- The hypotheses of `abs_fate_sub_gate_le` are satisfiable. -/
+@[paper_witness "Theorem 1, burn-in bias"]
+alias witness_abs_fate_sub_gate_le_applied := HuWager.WitnessApplied.abs_fate_sub_gate_le_model
+/-- The hypotheses of `dm_bias_le` are satisfiable. -/
+@[paper_witness "Theorem 1, mixing bias"]
+alias witness_dm_bias_le_applied := HuWager.WitnessApplied.dm_bias_le_model
 
 /-! ### Not formalized -/
 

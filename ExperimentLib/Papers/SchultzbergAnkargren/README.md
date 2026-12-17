@@ -28,6 +28,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 4.2, coincidence with the AOS-CI | False (counterexample) | minor | `SchultzbergAnkargren.Paper.sec_4_2_coincide`, `SchultzbergAnkargren.Paper.sec_4_2_cover_above`, `SchultzbergAnkargren.Paper.sec_4_2_cover_below` |
 | Algorithm 3 | As stated | nit | `SchultzbergAnkargren.Paper.alg_3` |
 
+### Non-vacuity witnesses
+
+- `SchultzbergAnkargren.Paper.witness_boot_quantile_eq_applied` (Algorithm 1): The hypotheses of `boot_quantile_eq` are satisfiable.
+- `SchultzbergAnkargren.Paper.witness_bootIdx_eq_iff_three_applied` (Theorem 1): The hypotheses of `bootIdx_eq_iff_three` are satisfiable.
+- `SchultzbergAnkargren.Paper.witness_iL_le_Q_and_Q_le_iL_succ_applied` (Corollary 1): The hypotheses of `iL_le_Q_and_Q_le_iL_succ` are satisfiable.
+
 ### Not formalized
 
 - **Algorithm 2** (nit): The resampling Poisson bootstrap for the difference in quantiles; a definition (step 2 has `y_{c,j}` for `y_{t,j}`).

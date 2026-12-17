@@ -23,6 +23,7 @@ module
 public import ExperimentLib.Papers.Ogburn.Witness
 public import ExperimentLib.Papers.Ogburn.NetSEM
 public import ExperimentLib.Papers.Ogburn.IdCounterexamples
+public import ExperimentLib.Papers.Ogburn.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -335,6 +336,16 @@ alias witness_lemma_1 := Witness.tendsto_cdf_depSum_signs
 (`U_k = ξ_k + ξ_{k+1}`, `m = 9`). -/
 @[paper_witness "Lemma 1"]
 alias witness_lemma_1_cycle := Witness.tendsto_cdf_depSum_cycle
+/-- (A2b): pairwise (A2b) holds on two signs, and `pairwise_not_clt` holds for its family. -/
+@[paper_witness "(A2b)"]
+alias witness_a2b_pairwise_applied := WitnessApplied.a2b_pairwise_model
+/-- The hypotheses of `latent_indep_of_far` are satisfiable. -/
+@[paper_witness "(A3b)"]
+alias witness_latent_indep_of_far_applied := WitnessApplied.latent_indep_of_far_model
+/-- Every hypothesis of `tendsto_cdf_depSum_of_var_floor` (Lemma 2, corrected) holds for i.i.d.
+signs. -/
+@[paper_witness "Lemma 2"]
+alias witness_lemma_2 := Witness.tendsto_cdf_depSum_signs
 
 end Paper
 end Ogburn

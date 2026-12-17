@@ -42,6 +42,9 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `Kurennoy.Paper.witness_A1` (Assumption A1): A1 is satisfiable for every `q, p ∈ (0, 1)`: the product space of cells.
+- `Kurennoy.Paper.witness_A5` (Assumption A5): A5 holds on the one-to-one model with `q = p = 1/2` and `Y_a = 1`: `N Var(τ̂_EARL) = 8`.
+- `Kurennoy.Paper.witness_thm_3_3` (Theorem 3.3): Theorem 3.3 applied on a one-unit model with `d_R = d_A = 1` and `N = n + 1`.
+- `Kurennoy.Paper.witness_thm_3_4` (Theorem 3.4): Theorem 3.4 applied on the one-to-one model, where A5 holds with `N Var = 8`.
 
 ### Not formalized
 

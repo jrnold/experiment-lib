@@ -32,6 +32,7 @@ Not formalized:
 module
 
 public import ExperimentLib.Papers.SchultzbergAnkargren.Intervals
+public import ExperimentLib.Papers.SchultzbergAnkargren.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -156,6 +157,18 @@ paper_not_formalized "Section 5.1"
 
 /-- Time and memory benchmarks; empirical. -/
 paper_not_formalized "Section 5.2"
+
+/-! ### Witnesses -/
+
+/-- The hypotheses of `boot_quantile_eq` are satisfiable. -/
+@[paper_witness "Algorithm 1"]
+alias witness_boot_quantile_eq_applied := WitnessApplied.boot_quantile_eq_model
+/-- The hypotheses of `bootIdx_eq_iff_three` are satisfiable. -/
+@[paper_witness "Theorem 1"]
+alias witness_bootIdx_eq_iff_three_applied := WitnessApplied.bootIdx_eq_iff_three_model
+/-- The hypotheses of `iL_le_Q_and_Q_le_iL_succ` are satisfiable. -/
+@[paper_witness "Corollary 1"]
+alias witness_iL_le_Q_and_Q_le_iL_succ_applied := WitnessApplied.iL_le_Q_and_Q_le_iL_succ_model
 
 end Paper
 end SchultzbergAnkargren
