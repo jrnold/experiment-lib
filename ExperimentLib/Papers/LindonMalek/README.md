@@ -46,6 +46,22 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LindonMalek.Paper.witness_iid_cat` (Equation (1), Theorem 2.1, Theorem 2.2, Equation (7), Theorem 2.3, Remark after Theorem 2.3, Theorem 2.4, Corollary 2.5): Independent `Multinomial(1, θ)` observations exist for every `θ` in the closed simplex.
 - `LindonMalek.Paper.witness_iid_softmax` (Theorem 3.1, Corollary 3.2, Section 3, composite hypotheses, Equation (15)): Independent observations with law `σ_ρ(δ)` exist.
 - `LindonMalek.Paper.witness_confSet_nonempty` (Equation (11)): `C_0(u)` is the whole simplex for `u < 1`, so the hypothesis of the Eq. (11) result holds.
+- `LindonMalek.Paper.witness_bfProc_eq_predLR_applied` (Equation (4)): The hypotheses of `bfProc_eq_predLR` are satisfiable.
+- `LindonMalek.Paper.witness_martingale_bfProc_applied` (Theorem 2.1): The hypotheses of `martingale_bfProc` are satisfiable.
+- `LindonMalek.Paper.witness_ville_maximal_applied` (Lemma A.1): The hypotheses of `ville_maximal` are satisfiable.
+- `LindonMalek.Paper.witness_ville_maximal_of_const_applied` (Lemma A.1): The hypotheses of `ville_maximal_of_const` are satisfiable.
+- `LindonMalek.Paper.witness_measure_exists_le_bfProc_le_applied` (Theorem 2.2): The hypotheses of `measure_exists_le_bfProc_le` are satisfiable.
+- `LindonMalek.Paper.witness_isAnytimeValid_seqP_applied` (Equation (7)): The hypotheses of `isAnytimeValid_seqP` are satisfiable.
+- `LindonMalek.Paper.witness_tendsto_log_bfProc_div_applied` (Theorem 2.3): The hypotheses of `tendsto_log_bfProc_div` are satisfiable.
+- `LindonMalek.Paper.witness_ae_exists_le_bfProc_applied` (Remark after Theorem 2.3): The hypotheses of `ae_exists_le_bfProc` are satisfiable.
+- `LindonMalek.Paper.witness_confSet_coverage_of_nonneg_applied` (Theorem 2.4): The hypotheses of `confSet_coverage_of_nonneg` are satisfiable.
+- `LindonMalek.Paper.witness_jInterval_coverage_applied` (Corollary 2.5): The hypotheses of `jInterval_coverage` are satisfiable.
+- `LindonMalek.Paper.witness_sSup_closedConfSet_eq_jUpper_applied` (Equation (11)): The hypotheses of `sSup_closedConfSet_eq_jUpper` are satisfiable.
+- `LindonMalek.Paper.witness_first_success_arm_prob_eq_applied` (Equation (12)): The hypotheses of `first_success_arm_prob_eq` are satisfiable.
+- `LindonMalek.Paper.witness_contrastSet_coverage_applied` (Theorem 3.1): The hypotheses of `contrastSet_coverage` are satisfiable.
+- `LindonMalek.Paper.witness_contrast_interval_coverage_applied` (Corollary 3.2): The hypotheses of `contrast_interval_coverage` are satisfiable.
+- `LindonMalek.Paper.witness_composite_test_applied` (Section 3, composite hypotheses): The hypotheses of `composite_test` are satisfiable.
+- `LindonMalek.Paper.witness_pComp_valid_applied` (Equation (15)): The hypotheses of `pComp_valid` are satisfiable.
 
 ### Not formalized
 
