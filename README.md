@@ -145,7 +145,10 @@ Timings measured on 2026-12-13 on this machine.
   `Probability/` and `Core/` files.
 - **Check axioms in one run.** `scripts/axcheck.sh --all` checks every alias of every paper in
   one `lean` process (about 30 s for 65 folders and 2,646 aliases; one process per folder took
-  about 30 minutes). It also takes several folder names.
+  about 30 minutes). It also takes several folder names. The same run probes every alias for
+  hypotheses that contradict each other at `n = 0` or `n = 1` (`scripts/vacuity-probe.lean`),
+  and checks that each label about a sequence has a `paper_witness`. With the probe, `--all`
+  takes about ten minutes.
 - **Seed a new worktree.** `scripts/seed-lake.sh <existing experiment-lib dir>` clones another
   worktree's `.lake/packages` and `.lake/build` with APFS copy-on-write (about a minute and
   almost no disk for 18 GB), so the first build compiles nothing. Both worktrees must pin the
