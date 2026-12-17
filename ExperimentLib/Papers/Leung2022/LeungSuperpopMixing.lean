@@ -511,7 +511,7 @@ theorem isBigO_var_hac_of_mixing {U C : ℕ → Type*} [∀ n, Fintype (U n)]
   ring
 
 /-- **Theorem SA(b) under α-mixing, at the paper's rate: `Var σ̃̂² = O(n²/mₙ³)`.** As
-`isBigO_var_hac_of_mixing`, with [`mₙ ≤ n`](hyp:hmn) (Assumption 4), under which
+`isBigO_var_hac_of_mixing`, with [`mₙ ≤ n` for `n ≥ 1`](hyp:hmn) (Assumption 4), under which
 `n/mₙ² ≤ n²/mₙ³`. -/
 theorem isBigO_var_hac_paperRate_of_mixing {U C : ℕ → Type*} [∀ n, Fintype (U n)]
     [∀ n, Fintype (C n)] [∀ n, DecidableEq (C n)]
@@ -522,7 +522,7 @@ theorem isBigO_var_hac_paperRate_of_mixing {U C : ℕ → Type*} [∀ n, Fintype
     (μ : ∀ n, Ω n → U n → (U n → Bool) → ℝ) (hμ : ∀ n i d, Measurable fun ω => μ n ω i d)
     (hcard : ∀ n, Fintype.card (U n) = n) (hΓ4 : ∀ n i, (Γ n i).card ≤ 4)
     (Y : ℝ) (hY0 : 0 ≤ Y) (hY : ∀ n ω k d, |μ n ω k d| ≤ Y)
-    (M : ℕ → ℝ) (hMpos : ∀ n, 0 < M n) (hmn : ∀ n, M n ≤ n)
+    (M : ℕ → ℝ) (hMpos : ∀ n, 0 < M n) (hmn : ∀ n, 1 ≤ n → M n ≤ n)
     (c : ℝ) (hc : 0 ≤ c) (hdeg : ∀ n i, ∑ j, depA (Γ n) i j ≤ c * n / M n)
     (ν : ℕ → ℝ) (hν : ∀ n i, ∫ ω, condMean p hp0 hp1 (clus n) (Γ n) (μ n) i ω ∂(P n) = ν n)
     (ρ₀ : ℝ) (hρ : 0 < ρ₀) (pos : ∀ n, U n → ℝ × ℝ)
@@ -549,12 +549,13 @@ theorem isBigO_var_hac_paperRate_of_mixing {U C : ℕ → Type*} [∀ n, Fintype
       =O[atTop] (fun n => (n : ℝ) ^ 2 / M n ^ 3) := by
   refine (isBigO_var_hac_of_mixing P p hp0 hp1 clus Γ μ hμ hcard hΓ4 Y hY0 hY M hMpos c hc hdeg
     ν hν ρ₀ hρ pos hsep α hα0 hanti Sα hS hmix).trans ?_
-  refine Asymptotics.IsBigO.of_bound 1 (Eventually.of_forall fun n => ?_)
+  refine Asymptotics.IsBigO.of_bound 1 ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn1
   have hM := hMpos n
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity),
     abs_of_nonneg (by positivity), one_mul, div_le_div_iff₀ (by positivity) (by positivity)]
-  have := mul_le_mul_of_nonneg_left (hmn n) (by positivity : (0 : ℝ) ≤ n * M n ^ 2)
+  have := mul_le_mul_of_nonneg_left (hmn n hn1) (by positivity : (0 : ℝ) ≤ n * M n ^ 2)
   nlinarith
 
 end VarMixingLimit

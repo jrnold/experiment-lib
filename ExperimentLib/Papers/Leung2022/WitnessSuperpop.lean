@@ -2,7 +2,8 @@
 Vacuity sweep (M13, Theorem SA): the hypotheses of `tendsto_prob_biasR_of_depGraph`,
 `tendsto_prob_biasR_of_separated` and `tendsto_prob_biasR_of_mixing` have a model in the regime
 `mₙ = o(n)` with clusters of growing size, and so do those of the fixed-`n` parts
-`integral_hac_eq_of_cover` and `var_hac_le`. See `docs/notes/vacuity-sweep.md`.
+`integral_hac_eq_of_cover` and `var_hac_le`, and those of Theorem SA(b) under mixing
+(`isBigO_var_hac_of_mixing`, `isBigO_var_hac_paperRate_of_mixing`). See `docs/notes/vacuity-sweep.md`.
 
 The model at stage `n` has units `Fin n` at the integer points `(i, 0)` of the plane.
 * **Clusters.** Consecutive blocks of `sₙ = ⌊√n⌋ + 1` units form the clusters (`blk`), and each
@@ -20,6 +21,7 @@ So `Rₙ` is a nondegenerate random variable here. The 2026-10-04 witnesses of T
 module
 
 public import ExperimentLib.Papers.Leung2022.LeungSuperpop
+public import ExperimentLib.Papers.Leung2022.LeungSuperpopMixing
 public import ExperimentLib.Papers.Leung2022.LeungWitness
 public import ExperimentLib.Core.Probability.Witness
 @[expose] public section
@@ -342,6 +344,49 @@ theorem var_hac_le_witness (n : ℕ) (hn : 0 < n) :
     (fun i => by simpa only [Fintype.card_fin] using hdeg_s n i) (1 / 2)
     (integral_condMean_s p hp0 hp1 n) (fun i j => i = j) 1 zero_le_one (hnear_s n)
     (indep_s p hp0 hp1 n)
+
+/-- The witness's `mₙ = (n + 1)/(⌊√n⌋ + 1)` is at most `n` once `n ≥ 1`. -/
+lemma mS_le (n : ℕ) (hn : 1 ≤ n) : mS n ≤ n := by
+  unfold mS bs
+  have h1 : (1 : ℝ) ≤ (Nat.sqrt n : ℝ) := by exact_mod_cast Nat.sqrt_pos.mpr hn
+  have h2 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  rw [div_le_iff₀ (by positivity)]
+  push_cast
+  nlinarith
+
+/-- **`isBigO_var_hac_of_mixing` is not vacuous**: the block model with `mₙ = (n + 1)/sₙ`,
+`c = 2`, `ρ₀ = 1`, `α(r) = 1[r < 1]` and `S_α = 1`. -/
+theorem isBigO_var_hac_of_mixing_witness :
+    (fun n => ∫ ω, ((1 / (Fintype.card (Fin n) : ℝ) * ∑ i, ∑ j, depA (wΓ n) i j *
+        ((condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) i ω - 1 / 2)
+          * (condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) j ω - 1 / 2)))
+        - ∫ ω', 1 / (Fintype.card (Fin n) : ℝ) * ∑ i, ∑ j, depA (wΓ n) i j *
+        ((condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) i ω' - 1 / 2)
+          * (condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) j ω' - 1 / 2)) ∂(fair n).toMeasure) ^ 2
+          ∂(fair n).toMeasure)
+      =O[atTop] (fun n => (n : ℝ) / mS n ^ 2) :=
+  isBigO_var_hac_of_mixing (fun n => (fair n).toMeasure) p hp0 hp1 blk wΓ sμ
+    (fun n => measurable_sμ n) (fun n => Fintype.card_fin n) (fun n => card_wΓ n) 1 zero_le_one
+    (fun n => abs_sμ_le n) mS mS_pos 2 zero_le_two (fun n => hdeg_s n) (fun _ => 1 / 2)
+    (fun n => integral_condMean_s p hp0 hp1 n) 1 one_pos posS (fun n => hsep_s n) αS
+    αS_nonneg αS_anti 1 αS_sum (fun n => hmix_s p hp0 hp1 n)
+
+/-- **`isBigO_var_hac_paperRate_of_mixing` is not vacuous**: the same model, where also
+`mₙ ≤ n` for `n ≥ 1` (`mS_le`). -/
+theorem isBigO_var_hac_paperRate_of_mixing_witness :
+    (fun n => ∫ ω, ((1 / (Fintype.card (Fin n) : ℝ) * ∑ i, ∑ j, depA (wΓ n) i j *
+        ((condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) i ω - 1 / 2)
+          * (condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) j ω - 1 / 2)))
+        - ∫ ω', 1 / (Fintype.card (Fin n) : ℝ) * ∑ i, ∑ j, depA (wΓ n) i j *
+        ((condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) i ω' - 1 / 2)
+          * (condMean p hp0 hp1 (blk n) (wΓ n) (sμ n) j ω' - 1 / 2)) ∂(fair n).toMeasure) ^ 2
+          ∂(fair n).toMeasure)
+      =O[atTop] (fun n => (n : ℝ) ^ 2 / mS n ^ 3) :=
+  isBigO_var_hac_paperRate_of_mixing (fun n => (fair n).toMeasure) p hp0 hp1 blk wΓ sμ
+    (fun n => measurable_sμ n) (fun n => Fintype.card_fin n) (fun n => card_wΓ n) 1 zero_le_one
+    (fun n => abs_sμ_le n) mS mS_pos mS_le 2 zero_le_two (fun n => hdeg_s n) (fun _ => 1 / 2)
+    (fun n => integral_condMean_s p hp0 hp1 n) 1 one_pos posS (fun n => hsep_s n) αS
+    αS_nonneg αS_anti 1 αS_sum (fun n => hmix_s p hp0 hp1 n)
 
 end Witnesses
 

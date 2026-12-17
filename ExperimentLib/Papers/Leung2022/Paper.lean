@@ -21,6 +21,7 @@ public import ExperimentLib.Papers.Leung2022.LeungSuperpopMixing
 public import ExperimentLib.Papers.Leung2022.LeungSuperpopReach
 public import ExperimentLib.Papers.Leung2022.LeungLemmaB1
 public import ExperimentLib.Papers.Leung2022.WitnessSuperpopMixing
+public import ExperimentLib.Papers.Leung2022.WitnessSuperpop
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -244,6 +245,14 @@ alias witness_thm_4 := ExperimentLib.LeungWitness.sigmaHat_consistent_witness
 /-- The hypotheses of the repaired Theorem SA(a) are satisfiable. -/
 @[paper_witness "Theorem SA(a)"]
 alias witness_thm_SA_a := Reach.tendsto_integral_hac_of_mixing_witness
+/-- The hypotheses of Theorem SA(b) under mixing, at the paper's rate, are satisfiable. -/
+@[paper_witness "Theorem SA(b)"]
+alias witness_thm_SA_b :=
+  Witness.LeungSuperpop.isBigO_var_hac_paperRate_of_mixing_witness
+/-- The hypotheses of Theorem SA(b) under mixing, at the sharper rate, are satisfiable. -/
+@[paper_witness "Theorem SA(b)"]
+alias witness_thm_SA_b_sharp :=
+  Witness.LeungSuperpop.isBigO_var_hac_of_mixing_witness
 
 /-! ### Not formalized -/
 

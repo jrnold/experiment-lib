@@ -887,6 +887,10 @@ against variance under interference, but they fight bias differently.
   - Part (b) under α-mixing of pairs, at the paper's rate and the sharper `O(n/m²)`:
     `isBigO_var_hac_paperRate_of_mixing`, `isBigO_var_hac_of_mixing`, with the finite-sample
     bound `var_hac_le_of_separated_mixing` (`LeungSuperpopMixing.lean`, 2026-12-16).
+    Witnesses on the block model of `WitnessSuperpop.lean`: `isBigO_var_hac_of_mixing_witness`,
+    `isBigO_var_hac_paperRate_of_mixing_witness`. A first version quantified `mₙ ≤ n` over
+    every `n`, which with `mₙ > 0` was vacuous at `n = 0`; the grader caught it and the
+    witnesses now guard against it.
   - Part (a) as a limit under α-mixing of single units, with `κₙ → ∞`:
     `tendsto_integral_hac_of_mixing` (`LeungSuperpopMixing.lean`). The paper's version, with
     only `mₙ → ∞`, is false (an omitted hypothesis): `hac_unbiased_fails_of_fixed_kappa`
@@ -922,7 +926,7 @@ abstract theorems `expHat_clt` and `sigmaHat_consistent` (aliases `thm_3_general
 | Theorem SA | `Y > 0` (`hY0`) in `tendsto_prob_biasR_of_mixing` | positivity of the bound | regularity |
 | Theorem SA(a) repair | `κₙ → ∞` and the cover `1{ρ ≤ κₙ} ≤ Aᵢⱼ` | the omitted hypothesis (finding 7) | omitted by the paper (a finding); on the grid `mₙ = o(n)` gives it |
 | Theorem SA(b) (mixing aliases) | row sums of `A` at most `c n/mₙ`, `\|Γᵢ\| ≤ 4`, `ρ₀`-separated units, `\|μ\| ≤ Y` | counting the quadruples and bounding `σ̃̂²` | stated elsewhere: the grid design (Remark 3, Assumptions 1, 2), as for Theorem SA |
-| Theorem SA(b) (paper rate) | `mₙ ≤ n` (`hmn`) | turns `O(n/m²)` into the printed `O(n²/m³)` | stated elsewhere: Assumption 4 |
+| Theorem SA(b) (paper rate) | `mₙ ≤ n` for `n ≥ 1` (`hmn`) | turns `O(n/m²)` into the printed `O(n²/m³)` | stated elsewhere: Assumption 4 |
 | Theorem SA(b) (mixing aliases) | pair α-mixing `≤ α̃(min cross distance)` for all `i, j, k, l`, `α̃` antitone, `∑ (s+1) α̃(s) ≤ S_α` | Ibragimov's inequality for `Cov(XᵢXⱼ, XₖXₗ)` | implied by SA.1 with `α̃ = ᾱ(2, 2, ·)` (finding 5) |
 | Theorem 3 (abstract `expHat_clt`) | `hstep1`, `hdeg`, `hΓ4`, `hself`, non-degeneracy of `sd(kₙ ∑ Xᵢ)` | the abstract statement has no geometry | proved on the grid by `tendsto_var_remZ_grid`, `exists_card_dep_le`, `card_gridΓ_le` and `eventually_sd_condZ_ge`; the tagged `thm_3` does not assume them |
 | Theorem 4 (abstract `sigmaHat_consistent`) | the above plus `hR` (`\|Rᵢ\| ≤ εₙ → 0`) and `hV` (`∑∑ \|Cov(Zᵢ, Zⱼ)\| ≤ V n²/Mₙ`) | as above | proved on the grid by `abs_remZ_grid_le` and `sum_abs_Cov_grid_le` with `exists_const_bound`; the tagged `thm_4` does not assume them |
@@ -974,6 +978,14 @@ review fixes retargeted `prop_1`, `thm_3` and `thm_4` and added `thm_3_step1_ten
 independent reviewer, reading the new Lean first, wrote those four entries. `prop_1_bound`,
 `thm_3_general` and `thm_4_general` are the first reviewer's entries for the old targets,
 regraded as side results.
+
+The four "Theorem SA(b)" entries (`thm_SA_b_mixing`, `thm_SA_b_mixing_sharp`,
+`thm_SA_b_mixing_fixed`, `thm_SA_b`) were written on 2026-12-16 by an independent grader who
+read the Lean first (`~/data/experiment-lib/reviews/leung2022/sa-b-mixing-grades.md`). The
+grader found `thm_SA_b_mixing` vacuous as first committed (`0 < M 0 ≤ 0` from `hMpos` and a
+`hmn` quantified over every `n`); `hmn` now holds for `n ≥ 1` only, the entry is updated to
+that hypothesis and regraded from drift to matched, and the witnesses
+`witness_thm_SA_b` and `witness_thm_SA_b_sharp` show both rate aliases are satisfiable.
 
 ```yaml
 - alias: prop_1
@@ -1354,38 +1366,47 @@ regraded as side results.
   label: "Theorem SA(b)"
   grade: matched
   back_translation: |
-    PROVISIONAL, to be replaced by an independent grader. Sequence of finite populations with n
-    units, p in (0,1), at most 4 watched clusters, bounded random outcomes |mu| <= Y, 0 < m_n <= n,
-    rows of A summing to at most c n/m_n, common mean E Z~_i = nu_n, rho0-separated positions, and
-    pair mixing |P(S x T) - P(S)P(T)| <= alpha(min cross distance of {i,j},{k,l}) for events of
-    (Z~_i, Z~_j) and (Z~_k, Z~_l), alpha antitone nonnegative with sum (s+1) alpha(s) bounded:
-    Var((1/n) sum A_ij (Z~_i - nu_n)(Z~_j - nu_n)) = O(n^2/m_n^3). The paper's SA(b), with
-    var(sigma_hat~^2) for the printed var(sigma_hat~); m_n -> infinity and SA.2(b) are not used.
+    For each n: a finite set U_n with exactly n units, a probability space (Omega_n, P_n), p in
+    (0,1), a cluster map clus_n and for each unit i a set Gamma_n(i) of at most 4 clusters,
+    potential outcomes mu_n(omega, i, d) measurable in omega and bounded by Y (uniform in n), and
+    Z~_i = E_D[Z_i | mu] = condMean. Positions pos_n(i) in R^2 with sup metric, rho0-separated.
+    A_ij = depA(Gamma_n) is 1 iff Gamma_n(i) and Gamma_n(j) share a cluster, else 0, with row sums
+    at most c n / M_n, where M_n positive for all n and M_n ≤ n for all n ≥ 1. E Z~_i = nu_n for
+    all i. Pair mixing: for all i,j,k,l and Borel S,T in R^2, |P(S' ∩ T') - P(S')P(T')| ≤
+    alpha(min cross distance), where S' = {(Z~_i,Z~_j) in S}, T' = {(Z~_k,Z~_l) in T}; alpha ≥ 0
+    nonincreasing on R with all partial sums sum_{s=0}^{N-1}(s+1)alpha(s) ≤ S_alpha. Conclusion:
+    Var((1/n) sum_ij A_ij (Z~_i - nu_n)(Z~_j - nu_n)) = O(n^2 / M_n^3). Compared with the
+    paper (rate n^2/m_n^3, m_n ≤ n, m_n → infinity, SA.1, SA.2) the content matches. The paper
+    prints var(sigma-hat~) for var(sigma-hat~^2) and (Z~_i - E)(Z~_i - E) for
+    (Z~_i - E)(Z~_j - E); Lean uses the corrected forms.
 - alias: thm_SA_b_mixing_sharp
   label: "Theorem SA(b)"
-  grade: side result
+  grade: matched
   back_translation: |
-    PROVISIONAL, to be replaced by an independent grader. The same hypotheses without m_n <= n:
-    Var((1/n) sum A_ij (Z~_i - nu_n)(Z~_j - nu_n)) = O(n/m_n^2), a sharper rate than the paper's.
+    Same setting and hypotheses as thm_SA_b_mixing but with no mn ≤ n and with M_n positive for all n
+    (satisfiable: M_0 only has to be positive and U_0 is empty). Conclusion: the nu_n-centred HAC
+    statistic has variance O(n / M_n^2). Weaker hypotheses than the paper (no m_n → infinity, no
+    SA.2(b), pair mixing only, abstract design with hGamma4 and hdeg that the paper's grid design
+    satisfies). Under the paper's m_n ≤ n, n/m^2 ≤ n^2/m^3, so this implies the paper's rate;
+    nothing in the paper's setting is excluded. It carries the claim on its own.
 - alias: thm_SA_b_mixing_fixed
   label: "Theorem SA(b)"
   grade: side result
   back_translation: |
-    PROVISIONAL, to be replaced by an independent grader. Fixed n, the hypotheses above at one n:
-    Var(S) <= 16 (2 W Y)^4 c^2 (4 (1/rho0 + 1)(2/rho0 + 1) S_alpha) n/M^2 for
-    S = (1/n) sum A_ij (Z~_i - nu)(Z~_j - nu), W = 1/p^4 + 1/(1-p)^4. The finite-sample bound
-    behind the rate.
+    Fixed n >= 1 (card U > 0), the same hypotheses at a single stage: for rho0-separated units
+    and pair mixing with alpha nonincreasing, sum_{s<N}(s+1)alpha(s) <= S_alpha for all N, the
+    variance of S = (1/n) sum A_ij (Z~_i - nu)(Z~_j - nu) is at most
+    16 (2 W Y)^4 c^2 * 4(1/rho0 + 1)(2/rho0 + 1) S_alpha * n / M^2 with W = 1/p^4 + 1/(1-p)^4.
+    The finite-sample bound behind the rate; the paper states no finite-sample bound.
 - alias: thm_SA_b
   label: "Theorem SA(b)"
   grade: side result
   back_translation: |
-    Fixed n, bounded random outcomes, common mean nu, row sums of A at most c n/M, at most Delta near
-    neighbours per unit, pairs independent unless some cross pair is near: Var(S) ≤
-    8 (2 W Y)^4 c^2 Delta n/M^2 for S = (1/n) sum A_ij (Z~_i - nu)(Z~_j - nu), i.e. Var(sigma_hat~^2)
-    = O(n/m^2) under finite-range dependence (O(n^2/m^3) since Delta <~ n/m). The paper prints
-    var(sigma_hat~) for var(sigma_hat~^2) and claims it under mixing; Lean has the squared version
-    under finite-range dependence only. PROVISIONAL regrade from "weaker" to "side result" now
-    that the mixing case is tagged (thm_SA_b_mixing).
+    Fixed n >= 1, bounded random outcomes, common mean nu, row sums of A at most c n/M, a relation
+    near with at most Delta related units per unit, and pairs (Z~_i,Z~_j), (Z~_k,Z~_l) independent
+    whenever no cross pair is near: Var(S) <= 8 (2 W Y)^4 c^2 Delta n/M^2. A finite-range
+    special case with its own hypothesis (not a consequence of SA.1 and not a weakening of it),
+    so it is a related fact, not a version of the paper's claim.
 - alias: eq_nointer
   label: "Eq. (nointer)"
   grade: matched
