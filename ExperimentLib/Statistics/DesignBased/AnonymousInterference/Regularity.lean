@@ -1,28 +1,40 @@
-/-
-Park & Wager (arXiv:2603.25032v2), eq. (`tech_potential`): the class `ℱ` of potential-outcome
-functions `f : {0, 1} × [0, 1] → ℝ` whose derivatives in the exposure `x` of order `0, …, 3` are
-bounded by `C`.
-
-The CLT proof here uses only orders `0, 1, 2` (`ClassF`); the third-derivative bound is never used.
-From them it extracts the two facts the linearization needs:
-
-* `ClassF.lipschitz`, `ClassF.lipschitz_deriv`: `f` and `f'` are `C`-Lipschitz on `[0, 1]` (the
-  paper's remarks in the proofs of Lemma 1 and eq. (`nice2`));
-* `ClassF.taylor_flip`: the second-order Taylor remainder at `π`,
-  `g(x) = f(x) − f(π) − f'(π)(x − π)`, satisfies `|g(x) − g(y)| ≤ C (|x − π| + |y − π|) |x − y|`,
-  and in particular `|g(x)| ≤ C (x − π)²` (`ClassF.taylor_sq`).
--/
 module
 
 public import Mathlib.Analysis.Calculus.MeanValue
+
+/-!
+# The regularity class `ℱ` of outcome functions
+
+Park and Wager's class `ℱ` ([parkwager2026], eq. (`tech_potential`)): outcome functions
+`f : {0, 1} × [0, 1] → ℝ` whose derivatives in the exposure `x` are bounded by `C`. Only the orders
+`0, 1, 2` are used (`ClassF`); the paper's third-derivative bound never is.
+
+## Main definitions
+
+* `ClassF`: on `[0, 1]`, `h` has derivative `h'`, `h'` has derivative `h''`, and all three are
+  bounded by `C`.
+
+## Main results
+
+* `ClassF.lipschitz`, `ClassF.lipschitz_deriv`: `h` and `h'` are `C`-Lipschitz on `[0, 1]`.
+* `ClassF.taylor_flip`: the second-order Taylor remainder at `p`,
+  `g(x) = h(x) − h(p) − h'(p)(x − p)`, satisfies `|g(x) − g(y)| ≤ C (|x − p| + |y − p|) |x − y|`.
+* `ClassF.taylor_sq`: in particular `|g(x)| ≤ C (x − p)²`.
+
+## Implementation notes
+
+Moved from `Papers/ParkWager/Regularity.lean` (JRN-755).
+
+## References
+
+* [parkwager2026]
+-/
 
 @[expose] public section
 
 open Set
 
-namespace ExperimentLib
-
-namespace ParkWager
+namespace ExperimentLib.Statistics.DesignBased.AnonymousInterference
 
 /-- [The paper's class `ℱ` up to order two](goal): on `[0, 1]`, [`h`](hyp:h) has derivative
 [`h'`](hyp:h'), `h'` has derivative [`h''`](hyp:h''), and all three are bounded by [`C`](hyp:C). -/
@@ -97,6 +109,4 @@ theorem taylor_sq (hF : ClassF C h h' h'') {p x : ℝ} (hp : p ∈ Icc (0 : ℝ)
 
 end ClassF
 
-end ParkWager
-
-end ExperimentLib
+end ExperimentLib.Statistics.DesignBased.AnonymousInterference

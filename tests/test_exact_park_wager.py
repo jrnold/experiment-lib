@@ -2,7 +2,8 @@
 # requires-python = ">=3.11"
 # dependencies = ["pytest"]
 # ///
-"""Exact-arithmetic mirror of `ExperimentLib/Papers/ParkWager/`.
+"""Exact-arithmetic mirror of `ExperimentLib/Papers/ParkWager/` and
+`ExperimentLib/Statistics/DesignBased/AnonymousInterference/`.
 
 Park & Wager, "Treatment effect estimation under convergent network interference"
 (arXiv:2603.25032v2). Every check enumerates the Bernoulli(pi) design on a small graph in exact
@@ -167,7 +168,7 @@ def test_remainder_bound(seed):
 
 
 def test_witness_complete_graph():
-    """`Witness.psi_complete`, `witness_thm1`: on K_n with f(1, x) = x, f(0, x) = 0, pi = 1/2,
+    """`psi_complete_shareOutcome`, `witness_thm1`: on K_n with f(1, x) = x, f(0, x) = 0, pi = 1/2,
     psi_i = 2 and pi(1 - pi)(1/n) sum psi^2 = 1; n E[remainder^2] shrinks with n."""
     pi = F(1, 2)
 

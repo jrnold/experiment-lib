@@ -6,13 +6,14 @@ estimators have the same law after relabeling.
 -/
 module
 
-public import ExperimentLib.Papers.ParkWager.Setting
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.Setting
 
 @[expose] public section
 
 open scoped BigOperators Topology
 open Finset Filter
 open Causalean.Experimentation.DesignBased
+open ExperimentLib.Statistics.DesignBased.AnonymousInterference
 
 namespace ExperimentLib
 

@@ -52,7 +52,8 @@ eigenvector perturbation and a Stein CLT for local dependence, none of which the
   probability are hypotheses.
 - **Smoothness.** Assumption 5 asks for bounded derivatives up to order 3. The CLT and Lemma 2 use
   Park & Wager's class `ℱ`: values and two derivatives bounded by `C` on `[0, 1]`
-  (`ParkWager.ClassF`). The third derivative is never needed.
+  (`ClassF`, `Statistics/DesignBased/AnonymousInterference/Regularity.lean`). The third
+  derivative is never needed.
 - **Targets.** `τ̄_DIR` is the average direct effect `(1/n)∑ᵢ E[fᵢ(1, Mᵢ/Nᵢ) − fᵢ(0, Mᵢ/Nᵢ)]`
   (eq. `HH`; `ade` from M22 with `lw_ade_eq_adePW`). `τ̄_IND` and `τ̄_TOT` are M22's AIE and the
   derivative `d/dπ E_π[Ȳ]`.
@@ -201,12 +202,12 @@ eigenvector perturbation and a Stein CLT for local dependence, none of which the
 | File | Contents |
 |---|---|
 | `Setting.lean` | Assumptions 1 and 3, `fracTreated`, moments of `Mᵢ/Nᵢ` |
-| `Tools.lean` | Efron–Stein flip bound `lw_var_le_sum_flip` (used by `ParkWager/Linearization.lean`), expectation bounds |
+| `Tools.lean` | Efron–Stein flip bound `lw_var_le_sum_flip` (now in `Statistics/DesignBased/FlipBounds.lean`), expectation bounds |
 | `Unbiased.lean` | §4.1 |
 | `UnbiasedRate.lean` | Proposition 5 (relabeling, leading-term variance, counterexamples), Lemma 24 |
 | `Estimands.lean` | Proposition 1 |
 | `LemmaDirect.lean` | Lemma 2 (exact decomposition), Proposition 3, `lwR`, `lwQ`, `lwLin` |
-| `DirectCLT.lean` | the bridge to Park & Wager, Lemma 2 (HT, `L²`), Theorem 4 (HT) |
+| `DirectCLT.lean` | the bridge to Park & Wager's setting in `Statistics/DesignBased/AnonymousInterference/`, Lemma 2 (HT, `L²`), Theorem 4 (HT) |
 | `VarianceAlgebra.lean` | Theorem 4's variance forms, eq. `CS_bound`, Proposition 32's identity |
 | `Examples.lean` | Examples 1 and 2 |
 | `Witness.lean` | witnesses for Theorem 4, Lemma 2 and Example 2 |

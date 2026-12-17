@@ -21,8 +21,7 @@ independent linear term and Slutsky.
 module
 
 public import ExperimentLib.Papers.LiWager.LemmaDirect
-public import ExperimentLib.Papers.ParkWager.Theorem1
-public import ExperimentLib.Papers.ParkWager.Degrees
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.HTCLT
 
 @[expose] public section
 
@@ -30,6 +29,12 @@ open MeasureTheory ProbabilityTheory Filter Finset
 open scoped Topology NNReal BigOperators
 open Causalean.Experimentation.DesignBased
 open Causalean.Experimentation.UnknownInterference (htEst htSummand)
+open ExperimentLib.Statistics.DesignBased (Pr_le_E_sq)
+open ExperimentLib.Statistics.DesignBased.AnonymousInterference (share htPW adePW bern
+  adePW_eq_ade share_ownFree psi rPart qPart linHT centeredLin ClassF E_remHT_sq_le
+  taylorFlip_of_classF abs_aCoef_le remHT gamma sum_gamma_eq degC_eq_card
+  tendstoInDistribution_htPW_of_var)
+open ExperimentLib.Statistics.DesignBased.AnonymousInterference renaming anonOutcome → anonOutcomePW
 
 namespace ExperimentLib
 
@@ -40,50 +45,50 @@ variable {U : Type*} [Fintype U] [DecidableEq U]
 omit [Fintype U] in
 /-- **Li & Wager's `Mᵢ/Nᵢ` (with `0/0 = 0`) is Park & Wager's share** `∑_{j ∼ i} Wⱼ / max 1 Nᵢ`. -/
 theorem fracTreated_eq_share (G : Graph U) (z : U → Bool) (i : U) :
-    fracTreated G z i = ParkWager.share G z i := by
-  unfold fracTreated ParkWager.share numTreatedNbrs degR
+    fracTreated G z i = share G z i := by
+  unfold fracTreated share numTreatedNbrs degR
   by_cases h : (G.N i).Nonempty
-  · rw [ParkWager.degC_eq_card G h]
+  · rw [degC_eq_card G h]
   · rw [Finset.not_nonempty_iff_eq_empty.mp h]
     simp
 
 omit [Fintype U] in
 /-- The anonymous-interference outcomes of the two papers agree. -/
 theorem lw_anonOutcome_eq_pw (G : Graph U) (f : U → Bool → ℝ → ℝ) :
-    anonOutcome G f = ParkWager.anonOutcome (ParkWager.share G) f := by
+    anonOutcome G f = anonOutcomePW (share G) f := by
   funext i z
-  simp [anonOutcome, ParkWager.anonOutcome, fracTreated_eq_share]
+  simp [anonOutcome, anonOutcomePW, fracTreated_eq_share]
 
 omit [DecidableEq U] in
 /-- The HT estimator (eq. `HT`) is Park & Wager's `htPW`. -/
 theorem lw_ht_eq_htPW [DecidableEq U] (G : Graph U) (f : U → Bool → ℝ → ℝ) (π : ℝ)
     (z : U → Bool) :
-    htEst (fun _ : U => π) (anonOutcome G f) z = ParkWager.htPW π (ParkWager.share G) f z := by
+    htEst (fun _ : U => π) (anonOutcome G f) z = htPW π (share G) f z := by
   rw [lw_anonOutcome_eq_pw]
   rfl
 
 /-- The direct effect `τ̄_DIR` (eq. `HH`) under Bernoulli(`π`) is Park & Wager's `τ̄`. -/
 theorem lw_ade_eq_adePW (G : Graph U) (f : U → Bool → ℝ → ℝ) (π : ℝ) (h0 : 0 ≤ π) (h1 : π ≤ 1) :
     ade (bernC π h0 h1) (anonOutcome G f)
-      = ParkWager.adePW (ParkWager.bern U π h0 h1) (ParkWager.share G) f := by
-  rw [lw_anonOutcome_eq_pw, ParkWager.adePW_eq_ade _ _ (ParkWager.share_ownFree G)]
+      = adePW (bern U π h0 h1) (share G) f := by
+  rw [lw_anonOutcome_eq_pw, adePW_eq_ade _ _ (share_ownFree G)]
 
 omit [Fintype U] in
 /-- With every unit having a neighbor, `Rᵢ + Qᵢ` (`lwR`, `lwQ`) is Park & Wager's `ψᵢ`. -/
 theorem lw_psi_eq (G : Graph U) (hN : ∀ i, (G.N i).Nonempty) (f : U → Bool → ℝ → ℝ)
     (d : U → Bool → ℝ) (π : ℝ) (i : U) :
-    lwR f π i + lwQ G d i = ParkWager.psi G f d π i := by
-  unfold lwR lwQ ParkWager.psi ParkWager.rPart ParkWager.qPart degR
+    lwR f π i + lwQ G d i = psi G f d π i := by
+  unfold lwR lwQ psi rPart qPart degR
   congr 1
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [ParkWager.degC_eq_card G (hN j)]
+  rw [degC_eq_card G (hN j)]
 
 /-- With every unit having a neighbor, Lemma 2's linear term `(1/n)∑(Wᵢ − π)(Rᵢ + Qᵢ)` is Park &
 Wager's `linHT`. -/
 theorem lw_lin_eq (G : Graph U) (hN : ∀ i, (G.N i).Nonempty) (f : U → Bool → ℝ → ℝ)
     (d : U → Bool → ℝ) (π : ℝ) (z : U → Bool) :
-    lwLin G f d π z = ParkWager.linHT G f d π z := by
-  unfold lwLin ParkWager.linHT ParkWager.centeredLin
+    lwLin G f d π z = linHT G f d π z := by
+  unfold lwLin linHT centeredLin
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [lw_psi_eq G hN]
@@ -101,14 +106,14 @@ with `W = 1/π + 1/(1 − π)` and `A = CW`,
 -/
 theorem E_htEst_remainder_sq_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : Graph U)
     (f f' f'' : U → Bool → ℝ → ℝ) (C : ℝ) (hC : 0 ≤ C)
-    (hF : ∀ i w, ParkWager.ClassF C (f i w) (f' i w) (f'' i w)) (δ : ℝ) (hδ : 0 < δ)
+    (hF : ∀ i w, ClassF C (f i w) (f' i w) (f'' i w)) (δ : ℝ) (hδ : 0 < δ)
     (hdeg : ∀ i, δ ≤ degR G i) (hn : 0 < Fintype.card U) :
     (bernC π hπ0.le hπ1.le).E (fun z => (htEst (fun _ : U => π) (anonOutcome G f) z
         - ade (bernC π hπ0.le hπ1.le) (anonOutcome G f) - lwLin G f (fun i w => f' i w π) π z) ^ 2)
       ≤ 4 * (((C * (1 / π + 1 / (1 - π))) ^ 2 + 4 * (1 / π + 1 / (1 - π)) ^ 2 * C ^ 2)
             / ((Fintype.card U : ℝ) * δ)
           + ((C * (1 / π + 1 / (1 - π))) ^ 2 + 10 * (1 / π + 1 / (1 - π)) ^ 2 * C ^ 2)
-            * ((∑ i, ∑ j, ParkWager.gamma G i j : ℕ) : ℝ) / ((Fintype.card U : ℝ) ^ 2 * δ ^ 3)) := by
+            * ((∑ i, ∑ j, gamma G i j : ℕ) : ℝ) / ((Fintype.card U : ℝ) ^ 2 * δ ^ 3)) := by
   set W := 1 / π + 1 / (1 - π) with hW
   set A := C * W with hA
   set n : ℝ := (Fintype.card U : ℝ) with hn_def
@@ -116,19 +121,19 @@ theorem E_htEst_remainder_sq_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : 
   have hN : ∀ i, (G.N i).Nonempty := fun i =>
     Finset.card_pos.mp (by have := hδ.trans_le (hdeg i); unfold degR at this; exact_mod_cast this)
   have hI : π ∈ Set.Icc (0 : ℝ) 1 := ⟨hπ0.le, hπ1.le⟩
-  have hrem := ParkWager.E_remHT_sq_le π hπ0 hπ1 G f (fun i w => f' i w π) C A δ hC
-    (ParkWager.taylorFlip_of_classF f f' f'' C π hI hF) hδ hdeg
-    (fun i => ParkWager.abs_aCoef_le π hπ0 hπ1 C f f' f'' hF i)
+  have hrem := E_remHT_sq_le π hπ0 hπ1 G f (fun i w => f' i w π) C A δ hC
+    (taylorFlip_of_classF f f' f'' C π hI hF) hδ hdeg
+    (fun i => abs_aCoef_le π hπ0 hπ1 C f f' f'' hF i)
   have hcongr : ∀ z, (htEst (fun _ : U => π) (anonOutcome G f) z
         - ade (bernC π hπ0.le hπ1.le) (anonOutcome G f) - lwLin G f (fun i w => f' i w π) π z) ^ 2
-      = ParkWager.remHT π hπ0.le hπ1.le G f (fun i w => f' i w π) z ^ 2 := by
+      = remHT π hπ0.le hπ1.le G f (fun i w => f' i w π) z ^ 2 := by
     intro z
     rw [lw_ht_eq_htPW, lw_ade_eq_adePW, lw_lin_eq G hN]
     rfl
   rw [FiniteDesign.E_congr _ hcongr]
   refine hrem.trans ?_
-  have hγ : ((∑ i, ∑ j, ParkWager.gamma G i j : ℕ) : ℝ) = ∑ k, ((G.N k).card : ℝ) ^ 2 := by
-    rw [ParkWager.sum_gamma_eq]; push_cast; rfl
+  have hγ : ((∑ i, ∑ j, gamma G i j : ℕ) : ℝ) = ∑ k, ((G.N k).card : ℝ) ^ 2 := by
+    rw [sum_gamma_eq]; push_cast; rfl
   rw [hγ]
   have hk : ∀ k, A ^ 2 * ((G.N k).card : ℝ) / δ ^ 2 ≤ A ^ 2 * ((G.N k).card : ℝ) ^ 2 / δ ^ 3 := by
     intro k
@@ -161,16 +166,16 @@ for every `t > 0` the probability that the remainder exceeds `t` is at most the 
 `E_htEst_remainder_sq_le` divided by `t²`. -/
 theorem Pr_htEst_remainder_ge_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : Graph U)
     (f f' f'' : U → Bool → ℝ → ℝ) (C : ℝ) (hC : 0 ≤ C)
-    (hF : ∀ i w, ParkWager.ClassF C (f i w) (f' i w) (f'' i w)) (δ : ℝ) (hδ : 0 < δ)
+    (hF : ∀ i w, ClassF C (f i w) (f' i w) (f'' i w)) (δ : ℝ) (hδ : 0 < δ)
     (hdeg : ∀ i, δ ≤ degR G i) (hn : 0 < Fintype.card U) (t : ℝ) (ht : 0 < t) :
     (bernC π hπ0.le hπ1.le).Pr (fun z => t ≤ |htEst (fun _ : U => π) (anonOutcome G f) z
         - ade (bernC π hπ0.le hπ1.le) (anonOutcome G f) - lwLin G f (fun i w => f' i w π) π z|)
       ≤ 4 * (((C * (1 / π + 1 / (1 - π))) ^ 2 + 4 * (1 / π + 1 / (1 - π)) ^ 2 * C ^ 2)
             / ((Fintype.card U : ℝ) * δ)
           + ((C * (1 / π + 1 / (1 - π))) ^ 2 + 10 * (1 / π + 1 / (1 - π)) ^ 2 * C ^ 2)
-            * ((∑ i, ∑ j, ParkWager.gamma G i j : ℕ) : ℝ) / ((Fintype.card U : ℝ) ^ 2 * δ ^ 3))
+            * ((∑ i, ∑ j, gamma G i j : ℕ) : ℝ) / ((Fintype.card U : ℝ) ^ 2 * δ ^ 3))
           / t ^ 2 :=
-  (ParkWager.Pr_le_E_sq _ _ ht).trans (div_le_div_of_nonneg_right
+  (Pr_le_E_sq _ _ ht).trans (div_le_div_of_nonneg_right
     (E_htEst_remainder_sq_le π hπ0 hπ1 G f f' f'' C hC hF δ hδ hdeg hn) (by positivity))
 
 /-! ### Theorem 4 for HT -/
@@ -185,7 +190,7 @@ Bernoulli(`π`) assignment only, `√n(τ̂ᴴᵀ − τ̄_DIR) → N(0, V)` in 
 `V = π(1 − π)E[(Rᵢ + Qᵢ)²]` with the graphon `Qᵢ` is the identification that is not formalized. -/
 theorem htEst_clt_of_tendsto_var (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : ∀ n, Graph (Fin n))
     (f f' f'' : ∀ n, Fin n → Bool → ℝ → ℝ) (C : ℝ) (hC : 0 ≤ C)
-    (hF : ∀ n i w, ParkWager.ClassF C (f n i w) (f' n i w) (f'' n i w))
+    (hF : ∀ n i w, ClassF C (f n i w) (f' n i w) (f'' n i w))
     (ρ : ℕ → ℝ) (hρ : ∀ n, 0 < ρ n) (hnρ : Tendsto (fun n : ℕ => (n : ℝ) * ρ n) atTop atTop)
     (C' c' : ℝ) (hC' : 0 ≤ C') (hc' : 0 < c')
     (h3a : ∀ᶠ n : ℕ in atTop, ∑ i, degR (G n) i ^ 4 ≤ C' * (n : ℝ) ^ 5 * ρ n ^ 4)
@@ -200,7 +205,7 @@ theorem htEst_clt_of_tendsto_var (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G :
           - ade (bernC π hπ0.le hπ1.le) (anonOutcome (G n) (f n))))
       atTop Z (fun n => (bernC (U := Fin n) π hπ0.le hπ1.le).toMeasure) P' := by
   have hvar' : Tendsto (fun n : ℕ => π * (1 - π) * ((1 / (n : ℝ)) *
-      ∑ i, ParkWager.psi (G n) (f n) (fun i w => f' n i w π) π i ^ 2)) atTop (𝓝 (V : ℝ)) := by
+      ∑ i, psi (G n) (f n) (fun i w => f' n i w π) π i ^ 2)) atTop (𝓝 (V : ℝ)) := by
     refine hvar.congr' ?_
     filter_upwards [h3b, eventually_ge_atTop 1] with n hb hn1
     have hN : ∀ i, ((G n).N i).Nonempty := fun i => by
@@ -212,7 +217,7 @@ theorem htEst_clt_of_tendsto_var (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G :
       unfold degR at this
       exact Finset.card_pos.mp (by exact_mod_cast this)
     simp only [lw_psi_eq (G n) hN]
-  have h := ParkWager.tendstoInDistribution_htPW_of_var π hπ0 hπ1 G f f' f'' C hC hF ρ hρ hnρ
+  have h := tendstoInDistribution_htPW_of_var π hπ0 hπ1 G f f' f'' C hC hF ρ hρ hnρ
     C' c' hC' hc' h3a h3b V hvar' hZ
   convert h using 3 with n z
   rw [lw_ht_eq_htPW, lw_ade_eq_adePW]

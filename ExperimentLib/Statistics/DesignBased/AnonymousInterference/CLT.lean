@@ -1,31 +1,40 @@
-/-
-Park & Wager (arXiv:2603.25032v2), Theorem 1 for the Horvitz–Thompson estimator, design-based, on a
-fixed sequence of graphs, under the paper's Conditions 1(a) and 3 and one extra hypothesis: the
-variance of the linear term converges, `π(1 − π) (1/n) ∑ᵢ ψᵢ(Gₙ, vₙ)² → V`.
-
-The paper proves Theorem 1 by transfer: it couples `(Gₙ, vₙ)` with Li & Wager's random graph
-`(Lₙ, ℓₙ)` and borrows their superpopulation CLT. Here the route is direct:
-
-* `tendstoInDistribution_of_linear`: if `n E[(Sₙ − (1/n) ∑ cᵢ (Wᵢ − π))²] → 0`,
-  `π(1 − π)(1/n) ∑ cᵢ² → V` and `(1/n²) ∑ cᵢ⁴ → 0`, then `√n Sₙ → N(0, V)` in distribution
-  (Lyapunov's CLT from PaperLib for the independent summands, then Slutsky).
-* `tendstoInDistribution_htPW_of_var`: under Bernoulli(`π`), outcome functions in `ℱ` (orders 0–2),
-  `nρₙ → ∞`, `∑ᵢ degᵢ⁴ ≤ C′ n⁵ ρₙ⁴` and `minᵢ degᵢ ≥ c′ n ρₙ` eventually, and the variance
-  hypothesis, `√n (τ̂_HT − τ̄) → N(0, V)`.
-
-What is not here is the identification `V = V^HT_{L,ℓ,π}` from cut-norm convergence
-`(Gₙ, vₙ) →^{ρₙ} (L, ℓ)`. That is the graphon part of the paper's proof: Lemma 1, Proposition 5
-(Li & Wager's Theorem 4), Lemma 6 (`coupling_lemma`) and Corollary 8 (`clarify`). Condition 1(b)
-and Condition 2 are not used.
--/
 module
 
-public import ExperimentLib.Papers.ParkWager.Linearization
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.LinearStat
+public import ExperimentLib.Statistics.DesignBased.Variance
 public import ExperimentLib.Statistics.DesignBased.CenteredCoins
+public import ExperimentLib.Statistics.DesignBased.FlipBounds
 public import PaperLib.Probability.CentralLimitTheorem.LindebergFeller
 public import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 public import Causalean.Stat.FiniteDesign.MeasureBridge
 public import Causalean.Stat.FiniteDesign.ProductMeasure
+
+/-!
+# A CLT for statistics close to a linear form in the assignment
+
+Under Bernoulli(`π`) assignment, a statistic within `o_p(n^{-1/2})` of a linear form
+`(1/n) ∑ᵢ cᵢ (Wᵢ − π)` whose variance converges, and whose coefficients obey a Lyapunov bound, is
+asymptotically normal. This is the probabilistic step of Park and Wager's Theorem 1
+([parkwager2026]).
+
+## Main definitions
+
+* `linArray`: the triangular array `Xₙⱼ = cₙⱼ (Wⱼ − π)/√n`.
+
+## Main results
+
+* `tendstoInDistribution_of_linear`: if `n E[(Sₙ − (1/n) ∑ cᵢ (Wᵢ − π))²] → 0`,
+  `π(1 − π)(1/n) ∑ cᵢ² → V` and `(1/n²) ∑ cᵢ⁴ → 0`, then `√n Sₙ → N(0, V)` in distribution
+  (Lyapunov's CLT from PaperLib for the independent summands, then Slutsky).
+
+## Implementation notes
+
+Moved from `Papers/ParkWager/CLT.lean` (JRN-755).
+
+## References
+
+* [parkwager2026]
+-/
 
 @[expose] public section
 
@@ -33,9 +42,7 @@ open MeasureTheory ProbabilityTheory Filter Finset
 open scoped Topology NNReal BigOperators
 open Causalean.Experimentation.DesignBased
 
-namespace ExperimentLib
-
-namespace ParkWager
+namespace ExperimentLib.Statistics.DesignBased.AnonymousInterference
 
 /-! ### A CLT for statistics close to a linear form -/
 
@@ -156,8 +163,8 @@ theorem tendstoInDistribution_of_linear (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 
   -- Lyapunov's CLT for the linear term.
   have hlin := tendstoInDistribution_sum_of_lyapunov (by norm_num : (0 : ℝ) < 2) hmeas hint
     hlyap' hindep hmean hvar' hZ
-  have hlin' : TendstoInDistribution (fun (n : ℕ) z => Real.sqrt (n : ℝ) * centeredLin π (c n) z) atTop Z P
-      P' := by
+  have hlin' : TendstoInDistribution
+      (fun (n : ℕ) z => Real.sqrt (n : ℝ) * centeredLin π (c n) z) atTop Z P P' := by
     convert hlin using 1
     funext n z
     rw [sum_linArray]
@@ -178,6 +185,4 @@ theorem tendstoInDistribution_of_linear (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 
   refine FiniteDesign.E_congr _ fun z => ?_
   rw [← mul_sub, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
 
-end ParkWager
-
-end ExperimentLib
+end ExperimentLib.Statistics.DesignBased.AnonymousInterference

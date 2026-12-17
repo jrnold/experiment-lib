@@ -1,20 +1,35 @@
-/-
-Park & Wager (arXiv:2603.25032v2), Theorem 1 (`Main`) for the Horvitz–Thompson estimator, with the
-limiting variance as a hypothesis.
-
-`tendstoInDistribution_htPW_of_var`: Bernoulli(`π`) assignment, outcome functions in `ℱ` (orders
-0–2), scale factors with `n ρₙ → ∞` (Condition 1(a)), `∑ᵢ degᵢ⁴ ≤ C′ n⁵ ρₙ⁴` (Condition 3(a)) and
-`minᵢ degᵢ ≥ c′ n ρₙ` (Condition 3(b)) eventually. If `π(1 − π)(1/n) ∑ᵢ ψᵢ(Gₙ, vₙ)² → V`, then
-`√n (τ̂_HT − τ̄) → N(0, V)` in distribution under the design alone. The paper's Theorem 1 adds
-that cut-norm convergence `(Gₙ, vₙ) →^{ρₙ} (L, ℓ)` with Condition 2 forces `V = V^HT_{L,ℓ,π}`;
-that identification is not formalized.
-
-The rates are explicit: `n E[remainder²] ≤ 4 M₁/(n ρₙ)` (`n_E_remHT_sq_le`) and
-`(1/n²) ∑ᵢ ψᵢ⁴ ≤ M₂/n` (`sum_psi_four_le`).
--/
 module
 
-public import ExperimentLib.Papers.ParkWager.CLT
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.CLT
+public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.Linearization
+
+/-!
+# Asymptotic normality of the Horvitz–Thompson estimator under anonymous interference
+
+Park and Wager's Theorem 1 for the Horvitz–Thompson estimator ([parkwager2026]), design-based, on
+a fixed sequence of graphs, with the limiting variance as a hypothesis. It is also the route by
+which Li and Wager's Theorem 4 ([liwager2022]) is formalized conditional on the graph.
+
+## Main results
+
+* `n_E_remHT_sq_le`: under Bernoulli(`π`), outcome functions in `ℱ`, `∑ᵢ degᵢ⁴ ≤ C′ n⁵ ρ⁴` and
+  every degree at least `c′ n ρ`, `n E[remainder²] ≤ 4 M₁/(n ρ)`.
+* `sum_psi_four_le`: under the same hypotheses, `(1/n²) ∑ᵢ ψᵢ⁴ ≤ M₂/n`.
+* `tendstoInDistribution_htPW_of_var`: if moreover `n ρₙ → ∞` and
+  `π(1 − π)(1/n) ∑ᵢ ψᵢ² → V`, then `√n (τ̂_HT − τ̄) → N(0, V)` in distribution under the design
+  alone.
+
+## Implementation notes
+
+Moved from `Papers/ParkWager/Theorem1.lean` (JRN-755). Park and Wager's Theorem 1 adds that
+cut-norm convergence with their Condition 2 forces `V = V^HT_{L,ℓ,π}`; that identification is not
+formalized.
+
+## References
+
+* [liwager2022]
+* [parkwager2026]
+-/
 
 @[expose] public section
 
@@ -22,9 +37,7 @@ open MeasureTheory ProbabilityTheory Filter Finset
 open scoped Topology NNReal BigOperators
 open Causalean.Experimentation.DesignBased
 
-namespace ExperimentLib
-
-namespace ParkWager
+namespace ExperimentLib.Statistics.DesignBased.AnonymousInterference
 
 variable {U : Type*} [Fintype U] [DecidableEq U]
 
@@ -152,8 +165,8 @@ theorem n_E_remHT_sq_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : Graph U)
   have hbound := E_remHT_sq_le π hπ0 hπ1 G f (fun i w => f' i w π) C A δ hC
     (taylorFlip_of_classF f f' f'' C π hI hF) hδ h3b (abs_aCoef_le π hπ0 hπ1 C f f' f'' hF)
   set N : U → ℝ := fun k => ((G.N k).card : ℝ) with hN
-  have hS1 := interpret_e N C' ρ hC' hρ.le h3a
-  have hS2 := interpret_d N C' ρ hC' h3a
+  have hS1 := sum_le_of_sum_pow_four_le N C' ρ hC' hρ.le h3a
+  have hS2 := sum_sq_le_of_sum_pow_four_le N C' ρ hC' h3a
   have heq : n * (4 / n ^ 2 * ∑ k, ((A ^ 2 + 4 * W ^ 2 * C ^ 2) / δ + A ^ 2 * N k / δ ^ 2
         + 10 * W ^ 2 * C ^ 2 * N k ^ 2 / δ ^ 3))
       = 4 * ((A ^ 2 + 4 * W ^ 2 * C ^ 2) / δ + A ^ 2 * (∑ k, N k) / (n * δ ^ 2)
@@ -277,14 +290,4 @@ theorem tendstoInDistribution_htPW_of_var (π : ℝ) (hπ0 : 0 < π) (hπ1 : π 
     simp only [Fintype.card_fin] at h
     exact h.trans (le_of_eq (by ring))
 
-end ParkWager
-
-end ExperimentLib
-
-/-! ### Deprecated paper-numbered names -/
-
-namespace ExperimentLib.ParkWager
-
-@[deprecated (since := "2026-12-13")] alias thm1_ht_of_var := tendstoInDistribution_htPW_of_var
-
-end ExperimentLib.ParkWager
+end ExperimentLib.Statistics.DesignBased.AnonymousInterference

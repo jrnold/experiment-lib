@@ -9,6 +9,7 @@ Park & Wager (arXiv:2603.25032v2): what cut-norm convergence does not give.
 module
 
 public import ExperimentLib.Papers.ParkWager.CutNorm
+public import ExperimentLib.Core.GraphExamples
 
 @[expose] public section
 
@@ -24,12 +25,6 @@ variable {U V : Type*} [Fintype U] [DecidableEq U] [Fintype V] [DecidableEq V]
 
 /-! ### Gap witnesses -/
 
-/-- The [complete graph](goal) on [the units](hyp:U). -/
-def complete (U : Type*) [DecidableEq U] [Fintype U] : Graph U where
-  N i := univ.erase i
-  symm i j := by simp [eq_comm]
-  irrefl i := by simp
-
 /-- [The graph with every edge at `v` deleted](goal), from [a graph](hyp:G) and [a unit](hyp:v). -/
 def isolate (G : Graph U) (v : U) : Graph U where
   N i := if i = v then ∅ else (G.N i).erase v
@@ -41,19 +36,16 @@ def isolate (G : Graph U) (v : U) : Graph U where
     · simp [hi, hj, G.symm i j]
   irrefl i := by by_cases hi : i = v <;> simp [hi, G.irrefl]
 
-lemma card_complete (i : U) : ((complete U).N i).card = Fintype.card U - 1 := by
-  simp [complete, Finset.card_erase_of_mem]
-
 /-- The complete graph minus a star differs from the complete graph on exactly `n − 1` pairs. -/
 theorem numDiff_isolate_complete (v : U) :
-    numDiff (complete U) (isolate (complete U) v) = Fintype.card U - 1 := by
-  have hadj : ∀ i j, (diffGraph (complete U) (isolate (complete U) v)).Adj i j
+    numDiff (Graph.complete U) (isolate (Graph.complete U) v) = Fintype.card U - 1 := by
+  have hadj : ∀ i j, (diffGraph (Graph.complete U) (isolate (Graph.complete U) v)).Adj i j
       ↔ i ≠ j ∧ (i = v ∨ j = v) := by
     intro i j
     by_cases hi : i = v <;> by_cases hj : j = v <;> by_cases hij : i = j <;>
-      simp_all [diffGraph, complete, isolate]
+      simp_all [diffGraph, Graph.complete, isolate]
     exact fun h => hi h.symm
-  have hdeg : ∀ i, (diffGraph (complete U) (isolate (complete U) v)).degree i
+  have hdeg : ∀ i, (diffGraph (Graph.complete U) (isolate (Graph.complete U) v)).degree i
       = if i = v then Fintype.card U - 1 else 1 := by
     intro i
     rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
@@ -73,11 +65,12 @@ theorem numDiff_isolate_complete (v : U) :
         · exact absurd h hi
         · exact h
       · rintro rfl; exact ⟨hi, Or.inr rfl⟩
-  have h2 := (diffGraph (complete U) (isolate (complete U) v)).sum_degrees_eq_twice_card_edges
+  have h2 :=
+    (diffGraph (Graph.complete U) (isolate (Graph.complete U) v)).sum_degrees_eq_twice_card_edges
   have hc : (univ.filter (fun i : U => ¬ i = v)).card = Fintype.card U - 1 := by
     have : univ.filter (fun i : U => ¬ i = v) = univ.erase v := by ext; simp
     rw [this, Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ]
-  have hs : ∑ i, (diffGraph (complete U) (isolate (complete U) v)).degree i
+  have hs : ∑ i, (diffGraph (Graph.complete U) (isolate (Graph.complete U) v)).degree i
       = 2 * (Fintype.card U - 1) := by
     simp only [hdeg]
     rw [Finset.sum_ite, Finset.filter_eq', ite_eq_left_of_eq_true _ _ (eq_true (Finset.mem_univ v)),
@@ -91,24 +84,24 @@ theorem numDiff_isolate_complete (v : U) :
 `n − 1` edges at one vertex (`n − 1` differing pairs) leaves that vertex isolated while every
 other vertex keeps degree `n − 2`. -/
 theorem gap_witness (v : U) :
-    numDiff (complete U) (isolate (complete U) v) = Fintype.card U - 1
-      ∧ (∀ i, ((complete U).N i).card = Fintype.card U - 1)
-      ∧ ((isolate (complete U) v).N v).card = 0
-      ∧ ∀ i, i ≠ v → ((isolate (complete U) v).N i).card = Fintype.card U - 2 := by
-  refine ⟨numDiff_isolate_complete v, card_complete, by simp [isolate], fun i hi => ?_⟩
-  simp only [isolate, hi, ite_false, complete]
+    numDiff (Graph.complete U) (isolate (Graph.complete U) v) = Fintype.card U - 1
+      ∧ (∀ i, ((Graph.complete U).N i).card = Fintype.card U - 1)
+      ∧ ((isolate (Graph.complete U) v).N v).card = 0
+      ∧ ∀ i, i ≠ v → ((isolate (Graph.complete U) v).N i).card = Fintype.card U - 2 := by
+  refine ⟨numDiff_isolate_complete v, Graph.card_N_complete, by simp [isolate], fun i hi => ?_⟩
+  simp only [isolate, hi, ite_false, Graph.complete]
   rw [Finset.card_erase_of_mem (by simp [Ne.symm hi]),
     Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ]
   omega
 
 lemma cutNorm_complete_sub_one :
-    cutNorm (fun i j => adj (complete U) i j - 1) ≤ 1 / (Fintype.card U : ℝ) := by
+    cutNorm (fun i j => adj (Graph.complete U) i j - 1) ≤ 1 / (Fintype.card U : ℝ) := by
   refine (cutNorm_le_l1 _).trans (le_of_eq ?_)
-  have hpt : ∀ i j : U, |adj (complete U) i j - 1| = if i = j then 1 else 0 := by
+  have hpt : ∀ i j : U, |adj (Graph.complete U) i j - 1| = if i = j then 1 else 0 := by
     intro i j
     by_cases h : i = j
-    · subst h; simp [adj, complete]
-    · simp [adj, complete, Ne.symm h, h]
+    · subst h; simp [adj, Graph.complete]
+    · simp [adj, Graph.complete, Ne.symm h, h]
   simp only [hpt, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const,
     Finset.card_univ, nsmul_eq_mul, mul_one]
   rcases eq_or_ne (Fintype.card U : ℝ) 0 with h0 | h0
@@ -121,16 +114,17 @@ yet unit `0` has degree `0` and, for every `c > 0`, eventually `d₀ = max 1 deg
 Condition 3(b) of Theorem 1 fails. -/
 theorem gap_sequence :
     Tendsto (fun n : ℕ => cutNorm (fun i j : Fin (n + 1) =>
-        (1 : ℝ)⁻¹ * adj (isolate (complete (Fin (n + 1))) 0) i j - 1)) atTop (𝓝 0)
-      ∧ (∀ n : ℕ, ((isolate (complete (Fin (n + 1))) 0).N 0).card = 0)
+        (1 : ℝ)⁻¹ * adj (isolate (Graph.complete (Fin (n + 1))) 0) i j - 1)) atTop (𝓝 0)
+      ∧ (∀ n : ℕ, ((isolate (Graph.complete (Fin (n + 1))) 0).N 0).card = 0)
       ∧ ∀ c : ℝ, 0 < c →
-          ∀ᶠ n : ℕ in atTop, (isolate (complete (Fin (n + 1))) 0).degC 0 < c * ((n : ℝ) + 1) := by
-  have hiso : ∀ n : ℕ, ((isolate (complete (Fin (n + 1))) 0).N 0).card = 0 := fun n => by
+          ∀ᶠ n : ℕ in atTop,
+            (isolate (Graph.complete (Fin (n + 1))) 0).degC 0 < c * ((n : ℝ) + 1) := by
+  have hiso : ∀ n : ℕ, ((isolate (Graph.complete (Fin (n + 1))) 0).N 0).card = 0 := fun n => by
     simp [isolate]
   refine ⟨?_, hiso, fun c hc => ?_⟩
   · have hlim := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-    refine perturb_tendsto (ι := fun n => Fin (n + 1)) (fun n => complete (Fin (n + 1)))
-      (fun n => isolate (complete (Fin (n + 1))) 0) (fun _ _ _ => 1) (fun _ => 1)
+    refine perturb_tendsto (ι := fun n => Fin (n + 1)) (fun n => Graph.complete (Fin (n + 1)))
+      (fun n => isolate (Graph.complete (Fin (n + 1))) 0) (fun _ _ _ => 1) (fun _ => 1)
       (fun _ => one_pos) ?_ ?_
     · refine squeeze_zero (fun n => cutNorm_nonneg _) (fun n => ?_) hlim
       have h := cutNorm_complete_sub_one (U := Fin (n + 1))
@@ -144,7 +138,7 @@ theorem gap_sequence :
       nlinarith
   · obtain ⟨N, hN⟩ := exists_nat_gt (1 / c)
     refine Filter.eventually_atTop.mpr ⟨N, fun n hn => ?_⟩
-    have hd : (isolate (complete (Fin (n + 1))) 0).degC 0 = 1 := by
+    have hd : (isolate (Graph.complete (Fin (n + 1))) 0).degC 0 = 1 := by
       simp [Graph.degC, hiso n]
     rw [hd]
     have hnN : (N : ℝ) ≤ n := by exact_mod_cast hn
