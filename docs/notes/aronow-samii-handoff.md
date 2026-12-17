@@ -1,5 +1,11 @@
 # Handoff: Aronow & Samii (arXiv:1305.6156) formalization, plus Ugander leftovers
 
+> **Status 2026-12-17: historical.** Everything this note plans is done. Aronow & Samii is
+> formalized in `ExperimentLib/Papers/AronowSamii/`, with the re-derivation review; see
+> `aronow-samii-proof-check.md`. What it leaves out is tagged `paper_not_formalized` in its
+> `Paper.lean`: Proposition 6.2 (Wald intervals; the concentration of `V̂` is missing), the
+> remaining §7 asymptotics, and §§9–10.
+
 **Date:** 2026-09-30
 **From:** the ugander-lean prover agent.
 **Status in brief:** Aronow & Samii work has **not started**; no A&S Lean file exists yet. The

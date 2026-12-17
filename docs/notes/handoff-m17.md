@@ -1,5 +1,13 @@
 # Handoff: Lean M17 (Jiang & Wang, arXiv:2309.00141) after 76632ee
 
+> **Status 2026-12-17: historical.** Items 1, 2, and 4 are done (JRN-627;
+> `jiang-wang-proof-check.md` §8): Theorem 3 with real exponential clocks and any positive
+> eigenvector, the CLT under Algorithm 2's random clustering, and Lemma 5 (ill-posed as
+> printed; corrected). Item 3 is half answered: the surrogate route needs the `(n/W)²` factor
+> (`JiangWangSigned.lean`); whether Algorithm 1's actual outputs do is open. Also open: the
+> Theorem 2 remark for weight-invariant randomizations, and Theorem 2's lower bound under real
+> clocks. The step 9 review is JRN-747.
+
 **Date:** 2026-10-01. **State:** everything listed here builds sorry-free, with only
 `propext`, `Classical.choice` and `Quot.sound` (checked with `#print axioms` on every theorem
 below). `uv run pytest -q tests/test_exact_jiang_wang.py`: 107 passed. Nothing is WIP; nothing

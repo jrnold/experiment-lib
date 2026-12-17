@@ -1,5 +1,14 @@
 # Handoff: Lean library, paused 2026-10-01
 
+> **Status 2026-12-17: historical.** The first steps on resume (review of M13 and M17, the vacuity
+> sweep) and most of the M13 and M17 open items are done; see `handoff-m13.md` and
+> `handoff-m17.md`. Still open from the lists below: in `ExperimentLib/Results/`, the `q → 1`
+> limit as a `Tendsto` statement (M27), the regression variance and cluster-robust SEs (M26),
+> the partial-enrollment variance (M25), and the Hájek remainder for unbounded weights or
+> non-Bernoulli designs (M23b); a closed-form `q*` with interference (M27, may not exist); and
+> Ugander & Yin's Lemma B.6 under plain complete randomization. The Tier 2 papers are tracked
+> in Linear (JRN-652, JRN-653) and `formalization-triage-2026-12.md`.
+
 **Start here when resuming Lean work.** This note gives the overall state; the per-milestone
 detail is in `handoff-m13.md`, `handoff-m17.md` and the `*-proof-check.md` notes. The open-work
 index is `future-analysis.md` §5, and the paper list is
