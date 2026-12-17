@@ -18,10 +18,14 @@ units, each linked with weight `1/2` to two private diversion units, singleton c
 `n Var τ̂ = 19` and `det Σᵢᵢ = 1/512`.
 
 - `witness_consistent`: `erl_consistent` (Thm 4.2 under `d_div d_out² = o(n)`).
+- `witness_consistent_paper`: `erl_consistent_paper` (Thm 4.2 as printed, `d_div d_out³ = o(n)`).
 - `witness_rate`: `erl_clt_rate` (Thm 4.3 with an explicit Kolmogorov rate).
 - `witness_var_floor`: `erl_clt_var_floor` (the remark after Thm 4.3).
 - `witness_rate_finite`: `erl_kolmogorov_floor` for one experiment, with every constant explicit.
 - `Var_covHat_diag_le`: `Var_covHat_le_paper` (Lemma B.4) on a diagonal pair.
+- `witness_vhat_ratio`: `vhat_ratio` (Lemma B.5) on `W.shift 1`, the tail of `W` from one unit
+  on. `vhat_ratio` asks for the floor `n Var τ̂ ≥ c > 0` at every `n`, which fails at the empty
+  experiment `n = 0`, so `W` itself does not satisfy it; its tail does.
 -/
 module
 
@@ -123,6 +127,41 @@ theorem Var_covHat_diag_le (n : ℕ) (i : Fin n) :
     (by rw [W_p]; norm_num) (W.G n) (W.clus n) (W.α n) (W.β n) 2 (hM n) 2 (hO n) i i (1 / 512)
     (by norm_num) (by simp only [ite_true]; exact (detDiag_eq n i).symm.le)
   exact h
+
+lemma hgrowth_cons3 : Tendsto (fun n => (((fun _ => 1 : ℕ → ℕ) n : ℝ) *
+    ((fun _ => 2 : ℕ → ℕ) n : ℝ) ^ 3) / (Fintype.card (Fin n) : ℝ)) atTop (𝓝 0) := by
+  simp only [Fintype.card_fin]
+  exact tendsto_const_div_atTop_nhds_zero_nat _
+
+/-- **Thm 4.2 as printed is non-vacuous.** [On `W`, where `d_div d_out³ / n = 8/n → 0`, the MSE
+of ERL tends to zero and ERL is consistent](goal). -/
+theorem witness_consistent_paper :
+    Tendsto (fun n => (W.P n).E (fun z => (W.est n z - W.tau n) ^ 2)) atTop (𝓝 0) ∧
+    FiniteDesign.TendstoInProb (fun n => W.P n) (fun n => W.est n) (fun n => W.tau n) :=
+  erl_consistent_paper W (1 / 4) (by norm_num) hpq 2 hM 1 hκ (fun _ => 1) (fun _ => 2) hD hO
+    hgrowth_cons3
+
+/-- **Lemma B.5 is non-vacuous.** On `W.shift 1` (experiment `n` has `n + 1` units, so
+`n Var τ̂ = 19` at every `n`), with the variance estimator consistent by Thm 5.3, [for every
+`η > 0` the probabilities of `V̂ < (1 − η) Var τ̂` and of `V̂ > (1 + η) Var τ̂` tend to
+zero](goal). -/
+theorem witness_vhat_ratio (η : ℝ) (hη : 0 < η) :
+    Tendsto (fun n => ((W.shift 1).P n).Pr
+        (fun z => (W.shift 1).vhat n z < (1 - η) * (W.shift 1).V n)) atTop (𝓝 0) ∧
+    Tendsto (fun n => ((W.shift 1).P n).Pr
+        (fun z => (1 + η) * (W.shift 1).V n < (W.shift 1).vhat n z)) atTop (𝓝 0) := by
+  have hfloor1 : ∀ n, (19 : ℝ) ≤ (Fintype.card (Fin (n + 1)) : ℝ) * (W.shift 1).V n := by
+    intro n
+    show (19 : ℝ) ≤ (Fintype.card (Fin (n + 1)) : ℝ) * W.V (n + 1)
+    rw [W_V, Fintype.card_fin]
+    have : ((n + 1 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (by omega : n + 1 ≠ 0)
+    rw [mul_div_cancel₀ _ this]
+  have hcons := (varHat_consistent (W.shift 1) (1 / 4) (by norm_num) (fun n => hpq (n + 1)) 2
+    (fun n => hM (n + 1)) 1 (fun n => hκ (n + 1)) (fun _ => 1) (fun _ => 2)
+    (fun n => hD (n + 1)) (fun n => hO (n + 1)) (fun _ => 1 / 512) (fun _ => by norm_num)
+    (fun n => hΔdiag (n + 1)) (fun n => hΔoff (n + 1))
+    (hgrowth1.comp (tendsto_add_atTop_nat 1)) (hΔgrowth.comp (tendsto_add_atTop_nat 1))).2
+  exact vhat_ratio (W.shift 1) 19 (by norm_num) hfloor1 hcons η hη
 
 end Witness
 end Harshaw
