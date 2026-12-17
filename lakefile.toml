@@ -73,6 +73,7 @@ globs = [
   "ExperimentLib.Papers.JiaKallusYu.+",
   "ExperimentLib.Papers.JiangWang.+",
   "ExperimentLib.Papers.KojevnikovMarmerSong.+",
+  "ExperimentLib.Papers.Kurennoy.+",
   "ExperimentLib.Papers.Leung2022.+",
   "ExperimentLib.Papers.LiMiao.+",
   "ExperimentLib.Papers.LiWager.+",

@@ -341,6 +341,10 @@ end OneExperiment
 
 section Asymptotic
 
+/-- **Assumption A5 (asymptotic non-degeneracy).** Along a sequence of experiments with `N n`
+analysis units and EARL variance `V n`, there is `δ > 0` with `N V > δ` for all large `n`. -/
+def Assumption5 (N V : ℕ → ℝ) : Prop := ∃ δ > 0, ∀ᶠ n in atTop, δ < N n * V n
+
 variable {R A Ω : ℕ → Type*} [∀ n, Fintype (R n)] [∀ n, DecidableEq (R n)]
   [∀ n, Fintype (A n)] [∀ n, DecidableEq (A n)] [∀ n, MeasurableSpace (Ω n)]
 
@@ -357,8 +361,8 @@ theorem earl_asymptotically_normal (P : ∀ n, Measure (Ω n)) [∀ n, IsProbabi
     (h2 : ∀ n, Assumption2 (D n) (eOf (P n) (S n) (Z n) (Y n)))
     (h3 : ∀ n, Assumption3 (eOf (P n) (S n) (Z n) (Y n)))
     (h4 : ∀ n, Assumption4Star (P n) (S n) (Z n) (Y n))
-    (h5 : ∃ δ > 0, ∀ᶠ n in atTop,
-      δ < (Fintype.card (A n) : ℝ) * variance (earlRV q p (D n) (S n) (Z n) (Y n)) (P n))
+    (h5 : Assumption5 (fun n => (Fintype.card (A n) : ℝ))
+      (fun n => variance (earlRV q p (D n) (S n) (Z n) (Y n)) (P n)))
     (hrate : Tendsto (fun n => (dR (D n) : ℝ) ^ 4 * (dA (D n) : ℝ) ^ 10 /
       (Fintype.card (A n) : ℝ)) atTop (𝓝 0)) (f : ℝ →ᵇ ℝ) :
     Tendsto (fun n => ∫ ω, f ((earlRV q p (D n) (S n) (Z n) (Y n) ω -

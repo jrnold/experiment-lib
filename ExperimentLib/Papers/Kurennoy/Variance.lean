@@ -225,7 +225,7 @@ lemma integral_gHat (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A → 
     ∫ ω, gHat q p D S Z Y a ω ∂P = h.design.E fun c => phi q p D a c * eOf P S Z Y a c :=
   integral_comp_cfg_mul_eq h hY _ a
 
-/-- Under A3*, `E[γ̂_a] = B₂` for a non-isolated unit (eq. (26)). -/
+/-- Under A3*, `E[γ̂_a] = B₂` for a non-isolated unit. -/
 lemma integral_gHat_eq (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A → Ω → ℝ}
     (hY : ∀ a, Integrable (Y a) P) {a : A} (ha : (D a).Nonempty) {B : Fin 3 → ℝ}
     (hB : ∀ c, eOf P S Z Y a c = B 0 + B 1 * Gsh D a c + B 2 * Fsh D a c) :
@@ -351,9 +351,10 @@ theorem integral_vHat (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A �
 /-- The strong null `H₀*` (eq. (20)): every `e_a` is constant in `(s, z)`. -/
 def StrongNull (e : A → Cfg R → ℝ) : Prop := ∀ a, ∃ k : ℝ, ∀ c, e a c = k
 
-/-- **Theorem 3.6, Step 1 (eq. (43)).** Under A1 and A4*, with measurable square-integrable
-outcomes and the strong null `H₀*`, `Var(τ̂_EARL) = N⁻² ∑_{a₁,a₂} E[φ_{a₁} φ_{a₂}] E[Y_{a₁} Y_{a₂}]`,
-the variance that re-randomisation reproduces. -/
+/-- **Theorem 3.6, Step 1.** Under A1 and A4*, with measurable square-integrable outcomes and
+the strong null `H₀*`,
+`Var(τ̂_EARL) = N⁻² ∑_{a₁,a₂} E[φ_{a₁} φ_{a₂}] E[Y_{a₁} Y_{a₂}]`, the variance that
+re-randomisation reproduces. -/
 theorem variance_earlRV_strongNull (h : Assumption1 q p P S Z) (D : A → Finset R)
     {Y : A → Ω → ℝ} (hYm : ∀ a, Measurable (Y a)) (hL2 : ∀ a, MemLp (Y a) 2 P)
     (h4 : Assumption4Star P S Z Y) (hnull : StrongNull (eOf P S Z Y)) :
