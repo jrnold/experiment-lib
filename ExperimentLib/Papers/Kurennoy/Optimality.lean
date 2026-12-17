@@ -152,11 +152,11 @@ lemma unallocInv_condMean_mul (h : Assumption1 q p P S Z) (D : A → Finset R) {
     (h2 : ∀ a, ExclWouldBe (D a) (eOf P S Z Y a)) (h4 : Assumption4 P S Z Y)
     (hm : SecondMomentExcl P S Z Y) (a a' : A) :
     UnallocInv (condMean P S Z fun ω => Y a ω * Y a' ω) := by
-  by_cases haa : a = a'
-  · subst haa
+  by_cases hpair : a = a'
+  · subst hpair
     simpa only [sq] using (hm a).unallocInv
   · have : condMean P S Z (fun ω => Y a ω * Y a' ω) = fun c =>
-        eOf P S Z Y a c * eOf P S Z Y a' c := funext (lemma_A_1_a h h4 haa)
+        eOf P S Z Y a c * eOf P S Z Y a' c := funext (lemma_A_1_a h h4 hpair)
     rw [this]
     exact (h2 a).unallocInv.mul (h2 a').unallocInv
 

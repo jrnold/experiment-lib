@@ -59,7 +59,7 @@ lemma integrable_mul_of_memLp {f g : Ω → ℝ} (hf : MemLp f 2 P) (hg : MemLp 
 /-- **Lemma A.1(a).** Under A1 and A4, `E[Y_a Y_{a'} | S, Z] = e_a(S, Z) e_{a'}(S, Z)` for
 `a ≠ a'`, at every configuration. -/
 theorem lemma_A_1_a (h : Assumption1 q p P S Z) {Y : A → Ω → ℝ} (h4 : Assumption4 P S Z Y)
-    {a a' : A} (haa : a ≠ a') (c : Cfg R) :
+    {a a' : A} (hpair : a ≠ a') (c : Cfg R) :
     condMean P S Z (fun ω => Y a ω * Y a' ω) c = eOf P S Z Y a c * eOf P S Z Y a' c := by
   obtain ⟨hL2, hunc⟩ := h4
   have hI : ∀ b, Integrable (Y b) P := fun b => (hL2 b).integrable one_le_two
@@ -72,7 +72,7 @@ theorem lemma_A_1_a (h : Assumption1 q p P S Z) {Y : A → Ω → ℝ} (h4 : Ass
       ((Y a ω * Y a' ω - e a (cfg S Z ω) * Y a' ω) - e a' (cfg S Z ω) * Y a ω) +
         (fun c => e a c * e a' c) (cfg S Z ω) := by
     funext ω; simp only [err, e]; ring
-  have hu := hunc a a' haa c
+  have hu := hunc a a' hpair c
   have hYY := integrable_mul_of_memLp (hL2 a) (hL2 a')
   have i1 : Integrable (fun ω => Y a ω * Y a' ω - e a (cfg S Z ω) * Y a' ω) P :=
     hYY.sub (h.integrable_comp_mul _ (hI a'))
@@ -121,9 +121,9 @@ theorem lemma_A_1_b (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A → 
   have hI : ∀ b, Integrable (Y b) P := fun b => (hL2 b).integrable one_le_two
   set e := eOf P S Z Y
   set γ := fun b => gammaA (e b)
-  by_cases haa : a = a'
+  by_cases hpair : a = a'
   · -- then `D(a) = ∅`, so `φ_a = 0` and `γ_a = 0`
-    subst haa
+    subst hpair
     have hDe : D a = ∅ := by simpa using hD
     have hphi : ∀ c, phi q p D a c = 0 := fun c => by simp [phi, phiC, hDe]
     have hγ : γ a = 0 := gammaA_eq_zero_of_isolated (h2 a).1 hDe
@@ -138,7 +138,7 @@ theorem lemma_A_1_b (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A → 
       funext ω; ring
     rw [hpt]
     refine (integral_comp_mul_mul_eq h hL2 (fun c => phi q p D a c * phi q p D a' c) a a').trans ?_
-    simp_rw [lemma_A_1_a h h4 haa]
+    simp_rw [lemma_A_1_a h h4 hpair]
     rw [FiniteDesign.E_congr _ (fun c => show phi q p D a c * phi q p D a' c * (e a c * e a' c)
       = (phi q p D a c * e a c) * (phi q p D a' c * e a' c) by ring)]
     rw [show h.design = dA1 h.q_pos h.q_lt_one h.p_pos h.p_lt_one from rfl]

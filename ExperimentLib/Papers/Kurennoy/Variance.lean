@@ -296,15 +296,15 @@ theorem integral_vHat (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A �
   by_cases hdis : Disjoint (D a₁) (D a₂)
   · simp only [rW, hdis, ite_true, zero_mul]
     rw [show (d.E fun _ => (0 : ℝ)) = 0 from FiniteDesign.E_const _ 0]
-    by_cases haa : a₁ = a₂
-    · subst haa
+    by_cases hpair : a₁ = a₂
+    · subst hpair
       have hDe : D a₁ = ∅ := by simpa using hdis
       have hphi : ∀ c, phi q p D a₁ c = 0 := fun c => by simp [phi, phiC, hDe]
       have hg : ∫ ω, gHat q p D S Z Y a₁ ω ∂P = 0 := by
         simp [gHat, hphi]
       simp [hphi, hg]
     · -- disjoint supports factor under the product design
-      have hκ : ∀ c, κ c = e a₁ c * e a₂ c := lemma_A_1_a h h4' haa
+      have hκ : ∀ c, κ c = e a₁ c * e a₂ c := lemma_A_1_a h h4' hpair
       have hfac : d.E (fun c => phi q p D a₁ c * phi q p D a₂ c * κ c) =
           d.E (fun c => phi q p D a₁ c * e a₁ c) * d.E (fun c => phi q p D a₂ c * e a₂ c) := by
         rw [d.E_congr fun c => show phi q p D a₁ c * phi q p D a₂ c * κ c =
@@ -319,8 +319,8 @@ theorem integral_vHat (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A �
   · simp only [rW, hdis, ite_false]
     have hne₁ : (D a₁).Nonempty := Finset.nonempty_of_ne_empty fun h0 => hdis (by simp [h0])
     have hne₂ : (D a₂).Nonempty := Finset.nonempty_of_ne_empty fun h0 => hdis (by simp [h0])
-    by_cases haa : a₁ = a₂
-    · subst haa
+    by_cases hpair : a₁ = a₂
+    · subst hpair
       simp only [ite_true]
       rw [integral_gHat_eq h D hY hne₁ hB]
       have hκ : ∀ c, κ c = e a₁ c * e a₁ c + ∫ ω, err P S Z Y a₁ ω * err P S Z Y a₁ ω ∂P :=
@@ -334,15 +334,15 @@ theorem integral_vHat (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A �
         rw [E_corr_mul_expand d (hDiag a₁ hne₁)]
         simp [uLast, Fin.last]
       rw [d.E_congr fun c => sub_mul _ _ (κ c), FiniteDesign.E_sub, hcorr]
-    · simp only [haa, ite_false]
+    · simp only [hpair, ite_false]
       rw [integral_gHat_eq h D hY hne₁ hB, integral_gHat_eq h D hY hne₂ hB']
-      have hκ : ∀ c, κ c = e a₁ c * e a₂ c := lemma_A_1_a h h4' haa
+      have hκ : ∀ c, κ c = e a₁ c * e a₂ c := lemma_A_1_a h h4' hpair
       have hcorr : d.E (fun c => corr d (mOff D a₁ a₂) (cOff a₁ a₂) c * κ c) = B 2 * B' 2 := by
         rw [d.E_congr fun c => show corr d (mOff D a₁ a₂) (cOff a₁ a₂) c * κ c =
             corr d (mOff D a₁ a₂) (cOff a₁ a₂) c * (B 0 * B' 0 + ∑ i, ![B 1 * B' 0, B 2 * B' 0,
               B 0 * B' 1, B 0 * B' 2, B 1 * B' 1, B 1 * B' 2, B 2 * B' 1, B 2 * B' 2] i *
                 mOff D a₁ a₂ i c) by rw [hκ, hB, hB', mul_eq_off]]
-        rw [E_corr_mul_expand d (hOff a₁ a₂ haa hdis)]
+        rw [E_corr_mul_expand d (hOff a₁ a₂ hpair hdis)]
         simp [uLast, Fin.last]
       rw [d.E_congr fun c => sub_mul _ _ (κ c), FiniteDesign.E_sub, hcorr]
 

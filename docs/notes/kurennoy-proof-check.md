@@ -14,7 +14,28 @@ assumptions are printed A1 to A6, with the starred variants A3\* and A4\*.
 
 ## Summary
 
-FINDINGS-PLACEHOLDER
+Every numbered result of the paper is either proved in Lean as stated or, for Theorems 3.5
+and 3.6, proved in part. No claim is false. The findings are remarks: sharper or degenerate-case
+caveats that leave every conclusion intact.
+
+- Proposition 3.1, Theorems 3.2 to 3.4, Remark 1, Lemmas A.1 to A.4, the Example of Section 3.2,
+  and the reduction of EARL to ERL at `q = 1` are formalized as stated (`asStated`).
+- Theorem 3.4 is proved in full, as a convergence in distribution along a sequence of experiments,
+  each on its own probability space. The route is the paper's: a dependency-graph Wasserstein
+  bound, Lemma A.3 for the moments, and the rate `d_R^4 d_A^10 = o(N)`. The Wasserstein bound is
+  the Chen–Shao and Baldi–Rinott form proved in PaperLib, whose constant `2√(2/π)` is smaller than
+  the paper's `√(26/π)` (verified in Lean).
+- Theorem 3.5 is proved in part: the exact unbiasedness `E[V̂] = Var(τ̂_EARL)` for every `N`. It
+  holds for every correction vector that solves `Σ c = u`, not only `Σ⁻¹ u`, and needs only A1,
+  A3\*, A4\* and square-integrable outcomes (verified in Lean and in the mirror test). The
+  consistency and studentized-CLT claims are not formalized.
+- Theorem 3.6 is proved in part: Step 1, the identity
+  `Var(τ̂_EARL) = N⁻² ∑ E[φ_{a₁}φ_{a₂}] E[Y_{a₁}Y_{a₂}]` under the strong null (verified in Lean and
+  in the mirror test). The Monte Carlo layer and the size of the test are not formalized.
+- Remarks (all verified, none changes a conclusion): the closed dependency neighbourhood has size
+  `max(1, d_A d_R)`, not `d_A d_R`; the count `κ ≤ 8 d_A² d_R²` in the proof of Theorem 3.5 needs
+  `d_A d_R ≥ 1`; "A3\* implies A3" fails in the empty graph when `B₀ ≠ 0`; Lemma A.4's Chebyshev
+  form needs `|Q| κ B > 0`.
 
 ## Paper outline
 
@@ -375,17 +396,209 @@ symbols:
 
 ## Findings
 
-FINDINGS-DETAIL-PLACEHOLDER
+### F1. Theorem 3.4: a better constant in the normal approximation (remark)
+
+The proof quotes Ross (2011, Theorem 3.5) as
+`d_W ≤ D²/σ³ ∑ E|X|³ + √(26/π) D^{3/2}/σ² √(∑ E X⁴)`. We use the Chen–Shao and Baldi–Rinott
+bound proved in PaperLib (`DependencyGraphCLT.lean`), whose second constant is `2√(2/π) ≈ 1.60`
+instead of `√(26/π) ≈ 2.88`. Either constant gives Theorem 3.4. Suspected, not checked against
+Ross's text: the printed constant in Ross (2011) is `√(28/π)`; the difference is immaterial.
+Severity remark. Lean: `ExperimentLib.Probability.DependencyGraph.w1_stdNormal_of_dependencyGraph_fourthMoment`,
+`earl_w1_le`.
+
+### F2. Theorem 3.4: the neighbourhood size is `max(1, d_A d_R)` (remark)
+
+The proof sets `D = d_R d_A` for the size of the closed dependency neighbourhood. The closed
+neighbourhood contains the unit itself, so its size is at most `max(1, d_A d_R)`; when
+`d_A d_R = 0` every unit is isolated, `τ̂_EARL = 0`, and A5 fails, so the theorem is unaffected.
+Verified in Lean: `card_insert_neighborFinset_le`, `degBound`, and `degBound_sq_mul_le`, which
+shows that `max(1, d_A d_R)² d_A³ ≤ d_A⁵ d_R²`, so the paper's rate is the one the bound needs.
+Severity remark.
+
+### F3. Theorem 3.5, Step 1 holds for any calibrated correction (remark)
+
+The unbiasedness of `V̂` uses only the moment equations `Σ c = u`; it does not need `Σ` to be
+invertible, A5, A6, fourth moments, or A2 and A3 beyond what A3\* gives. Verified in Lean
+(`integral_vHat`, with `isCalibrated_inv_mulVec` showing that the paper's `Σ⁻¹ u` is a
+solution) and in the mirror test (`test_theorem_3_5_unbiased`, exact enumeration with discrete
+independent errors). Severity remark.
+
+### F4. Theorem 3.5, Step 2: `κ ≤ 8 d_A² d_R²` needs `d_A d_R ≥ 1` (remark)
+
+The proof bounds the number of correlated partners by `2 · 2(Δ + 1)Δ ≤ 8Δ²` with `Δ = d_A d_R`;
+the second inequality is `4Δ² + 4Δ ≤ 8Δ²`, true iff `Δ ≥ 1`, which holds whenever the graph has
+a connection. Verified by hand. Severity remark. (Step 2 is not formalized.)
+
+### F5. "A3\* implies A3" fails in the empty graph (remark)
+
+The text after A3\* says A3\* is the special case of A3 with coefficients constant within
+`D(a)`, hence implies A3. With no randomisation units (`M = 0`) an additive function is `0`, so
+`e_a = B₀ ≠ 0` satisfies A3\* but not A3. Nothing in the paper uses this case; our Theorem 3.5
+works from A3\* directly. Verified by hand. Severity remark.
+
+### F6. Lemma A.4's Chebyshev form needs `|Q| κ B > 0` (remark)
+
+The Chebyshev inequality behind the `O_p` statement compares with a threshold proportional to
+`√(|Q| κ B)`; when that is `0` the sum is almost surely constant and the `O_p(0)` reading still
+holds, but the inequality with `≥` fails at `t > 1`. Lean `lemma_A_4` assumes `|Q| κ B > 0`.
+Verified in Lean (the statement) and by hand (the degenerate case). Severity remark.
+
+### Checked and found correct
+
+By hand: the rates of Theorems 3.4 (`D² K_w³ ∝ d_R² d_A⁵`), 3.5 (`d_A^{7/2} d_R^{3/2}/√N` and
+`(d_A d_R)^{3/2}/(λ_N √N)`) and 3.6 (`d_A² d_R/√N` and `d_A³ d_R/√J`); the diagonal and
+off-diagonal moment systems of Theorem 3.5; the partner count `κ = 4 d_A d_R` of Theorem 3.6;
+and Step 4 of Theorem 3.6, where "A\ref{a:4}" is the printed A3 (additivity), which the strong
+null gives with constant contributions.
 
 ## Assumption ledger
 
 | Result | Hypothesis | Why it is needed | Status |
 |---|---|---|---|
+| Theorem 3.4 | `Measurable (Y a)` | the dependency graph is built from measurable functions of independent sources | regularity the paper's expressions presuppose |
+| Theorem 3.4 | `MemLp (Y a) 4 P` | `E[Y_a⁴] ≤ L` presupposes a finite fourth moment | regularity |
+| Theorem 3.4 | `q, p` fixed along the sequence | the rate constant `κ = 1/(q p (1-p))` | stated elsewhere (Section 2.1, "p and q are held fixed") |
+| Theorem 3.4 | each experiment on its own probability space | none: a generalization of the common-space reading | not a restriction |
+| Theorem 3.5 | `Measurable (Y a)`, `MemLp (Y a) 2 P` | integrability of `Y_{a₁} Y_{a₂} R` | implied by `E[Y_a⁴] ≤ L` and regularity |
+| Theorem 3.5 | `c` solves `Σ c = u` | replaces `c = Σ⁻¹ u`; `isCalibrated_inv_mulVec` shows the paper's choice qualifies | weaker than the paper's (a generalization) |
+| Theorem 3.6 | `Measurable (Y a)`, `MemLp (Y a) 2 P` | integrability in Step 1 | implied by `E[Y_a⁴] ≤ L` and regularity |
+| Assumption A4\* | `Measurable (Y a)`, `MemLp (Y a) 2 P` for "A4\* implies A4" | A4 includes square integrability, which A4\* alone does not give | supplied by the theorems' moment conditions |
+| Lemma A.4 | `0 < |Q| κ B` | the Chebyshev threshold is proportional to `√(|Q| κ B)` | degenerate case excluded (F6) |
+| Theorem 3.3 | one probability space for the sequence | `TendstoInMeasure` needs one measure | stated (Section 2.1) |
 
 ## What is formalized
 
+All in `ExperimentLib/Papers/Kurennoy/` unless noted; aliases are in `Paper.lean`.
+
+| Label | Lean | Verdict | Severity |
+|---|---|---|---|
+| Assumptions A1 to A5, A3\*, A4\* | `Assumption1` (witness `assumption1_witness`), `Assumption2`, `Assumption3`, `Assumption3Star`, `Assumption4`, `Assumption4Star` (and `Assumption4Star.assumption4`), `Assumption5` | asStated | A3\*: remark (F5) |
+| EARL at q = 1 (Section 3.2) | `earl_one_eq_erl`, `earl_one_eq` (`Examples.lean`) | asStated | none |
+| Example (Section 3.2) | `example_gate`, `example_earl_unbiased`, `example_drop_biased` | asStated | none |
+| Proposition 3.1 | `prop_3_1_a`, `prop_3_1_a_gate`, `variance_estCRV`, `variance_earlRV_le` (`Optimality.lean`) | asStated | none |
+| Theorem 3.2 | `earl_bias_le` (`Bias.lean`), `earl_unbiased` (`Unbiased.lean`) | asStated | none |
+| Remark 1 | `remark_1` | asStated | none |
+| Theorem 3.3 | `earl_consistent`, `mse_earlRV_le` (`Consistency.lean`) | asStated | none |
+| Theorem 3.4 | `earl_asymptotically_normal`, `earl_w1_le_rate`, `earl_w1_le` (`CLT.lean`) | asStated | remark (F1, F2) |
+| Theorem 3.5 | `integral_vHat`, `isCalibrated_inv_mulVec` (`Variance.lean`) | partialProof | remark (F3, F4) |
+| Theorem 3.6 | `variance_earlRV_strongNull` (`Variance.lean`) | partialProof | none |
+| Lemma A.1 | `lemma_A_1_a`, `lemma_A_1_b` (`Moments.lean`) | asStated | none |
+| Lemma A.2 | `abs_phi_le` | asStated | none |
+| Lemma A.3 | `lemma_A_3` | asStated | none |
+| Lemma A.4 | `lemma_A_4` | asStated | remark (F6) |
+
+Supporting files: `Independence.lean` (A1 makes the cells independent; under A1 and A4\* the errors
+and cells form one independent family; the unit errors have the overlap graph as a strong
+dependency graph; A4\* implies A4), `Design.lean` (the moment identities (25): `E_phi`,
+`E_phi_mul_Gsh`, `E_phi_mul_Fsh`).
+
+Theorem 3.4 is stated as `E[f(t_N)] → E[f(Z)]` for every bounded continuous `f`, along a sequence
+of experiments indexed by `n`, the `n`-th on its own probability space. Its finite-`N` form
+`earl_w1_le_rate` gives `W₁(t_N, N(0,1)) ≤ C √(d_R⁴ d_A¹⁰ / N)` with an explicit `C`
+(`cltConst`) whenever `δ < N Var(τ̂_EARL)`.
+
+Theorem 3.5's estimator is `vHat`, with weights `rW` built from the paper's monomials `mOff` (8)
+and `mDiag` (5) and a centered correction `corr`. The theorem holds for any family of correction
+vectors that satisfy `Σ c = u` (`IsCalibrated`).
+
+Subject-folder and ForMathlib additions (used here, general):
+- `ExperimentLib/ForMathlib/Probability/Moments/CovarianceBound.lean`:
+  `ProbabilityTheory.abs_covariance_le_half_add`, `|cov[X, Y]| ≤ (Var X + Var Y)/2`.
+- `ExperimentLib/Probability/CentralLimitTheorem/DependencyGraphW1.lean`: a copy (Apache-2.0,
+  with attribution) of sections 1 and 2 of PaperLib's
+  `Probability/CentralLimitTheorem/NormalStein/DependencyGraphCLT.lean` at commit
+  `73c76b4ba5589d4214cc55baeacc7d3984d29c86`, because that module does not build on this
+  repository's Lean (several transitive imports fail with "Numeric projections are disallowed").
+  Main result `w1_stdNormal_of_dependencyGraph_fourthMoment`. Remove in favour of the upstream
+  module once it builds.
+- `ExperimentLib/Probability/CentralLimitTheorem/DependencyGraph.lean`:
+  `tendsto_of_tendsto_wassersteinEDist_one` (`W₁ → 0` implies weak convergence of probability
+  measures on `ℝ`), `tendstoInDistribution_of_tendsto_wassersteinEDist_one`, and
+  `wassersteinEDist_one_div_le` (the bound for a sum standardized by any `s > 0`).
+
 ## What is not formalized, and why
+
+- **Assumption A6** (`paper_not_formalized`): its eigenvalue rate enters only the consistency
+  step of Theorem 3.5, which is not formalized; its consequence that `Σ` is invertible enters
+  the unbiasedness through `isCalibrated_inv_mulVec`.
+- **Theorem 3.5, consistency and studentized CLT** (Steps 2 and 3): Step 2 needs a
+  dependency count over pairs of pairs and Lemma A.4 (formalized); Step 3 needs a Slutsky
+  theorem. Not attempted for lack of time; the verdict is `partialProof`.
+- **Theorem 3.6, Steps 2 to 4**: the re-randomisation layer needs a product space for the `J`
+  Monte Carlo draws and conditional variances given the data, then Slutsky for the size of the
+  test. Not attempted; the verdict is `partialProof`.
+- Section 4 (simulations) has no mathematical claims to formalize.
 
 ## Upstream search
 
+Logs: `~/data/experiment-lib/logs/upstream-search/2026-12-16-kurennoy.txt` (terms `Slutsky`,
+`TendstoInDistribution`, `wassersteinEDist`, `convergence in distribution`) and
+`~/data/experiment-lib/logs/upstream-search/2026-12-16-kurennoy-depgraph.txt` (terms
+`dependency.?graph`, `Ross`, `Baldi`, `local dependence`, `Stein`, `abs_covariance`,
+`Horvitz.?Thompson variance`, `Harshaw`).
+
+- Dependency-graph normal approximation in `W₁` with fourth moments (Ross 2011, Theorem 3.5;
+  Chen and Shao; Baldi and Rinott): **present** in PaperLib,
+  `ProbabilityTheory.NormalStein.w1_stdNormal_of_dependencyGraph_fourthMoment` in
+  `PaperLib/Probability/CentralLimitTheorem/NormalStein/DependencyGraphCLT.lean`, but the module
+  does not build here (build logs `~/data/experiment-lib/logs/kurennoy-paperlib-build.log` and
+  `kurennoy-paperlib-build2.log`), so its sections 1 and 2 are copied to
+  `ExperimentLib/Probability/CentralLimitTheorem/DependencyGraphW1.lean`.
+- Bounded-summand dependency-graph CLTs: **partial**. Causalean's
+  `stein_cdf_clt_of_depGraph` (`vendor/Causalean/Mathlib/Probability/SteinMethod/DepGraphCLT.lean`)
+  and its standardized wrapper need almost surely bounded summands (Rinott's Kolmogorov bound);
+  EARL's unit errors are only fourth-moment bounded.
+- Strong dependency graph from functions of disjoint blocks of an independent family:
+  **present**, `ProbabilityTheory.isStrongDependencyGraph_blockFactor` in
+  `PaperLib/Probability/Independence/DependencyGraph.lean` (builds).
+- `W₁` convergence implies weak convergence: **present** in TauCeti,
+  `TauCeti.levyProkhorovEDist_le_of_wassersteinEDist_lt_mul_self`; the bridge to `Tendsto` of
+  probability measures is ours (`tendsto_of_tendsto_wassersteinEDist_one`).
+- `|cov| ≤ √(Var Var)`: **partial**. The PaperLib copy calls
+  `ProbabilityTheory.abs_covariance_le_sqrt_variance_mul`, which is not in this Mathlib; we use
+  the weaker `|cov| ≤ (Var + Var)/2`, which suffices, in `ForMathlib`.
+- Variance of a sum as a double sum of covariances: **present**, Mathlib
+  `ProbabilityTheory.covariance_fun_sum_fun_sum`.
+- Chebyshev (Lemma A.4): **present**, Mathlib `ProbabilityTheory.meas_ge_le_variance_div_sq`.
+- The ERL estimator of Harshaw et al.: **present**, `Bipartite.erl` in
+  `ExperimentLib/Core/Model/BipartiteERL.lean`.
+- Slutsky for Theorems 3.5 and 3.6: not used (those steps are not formalized). Candidates
+  found: PaperLib `PolyaSlutsky.lean` and `StableSlutsky.lean`, and Causalean
+  `Experimentation/DesignBased/Slutsky.lean`; their buildability was not checked.
+- Calibrated (`Σ c = u`) unbiased variance estimators for bipartite designs: **absent** (terms
+  `Horvitz.?Thompson variance`, `Harshaw` in the second log); proved here.
+
 ## Verification
+
+Run on 2026-12-16 in the worktree `experiment-lib.kurennoy-earl`:
+
+- `scripts/lake-locked.sh build ExperimentLib.Papers.Kurennoy.Paper`: "Build completed
+  successfully (7289 jobs)", no `sorry`.
+- `scripts/axcheck.sh Kurennoy`: "ok Kurennoy: 34/34 aliases" (only `propext`,
+  `Classical.choice`, `Quot.sound`).
+- `typos` on the paper folder, the new subject files, this note and the test: clean.
+- `uv run -q --with pytest --with scipy --with numpy --with mpmath pytest
+  tests/test_exact_kurennoy.py -q`: 11 passed. The test enumerates the A1 design exactly on a
+  graph with four randomisation units and three analysis units, with `Fraction` arithmetic. It
+  checks the moment identities (25) and `E[φ_a φ_b] = |D(a) ∩ D(b)|/(q p(1-p))`, Lemma A.2, the
+  Example for three values of `α`, EARL = ERL at `q = 1`, Theorem 3.2(b) for an additive model,
+  `E[V̂] = Var(τ̂_EARL)` with `c = Σ⁻¹ u` and discrete independent errors (Theorem 3.5), the
+  strong-null variance identity of Theorem 3.6 Step 1 together with a model where it fails
+  without the strong null, and the neighbourhood bound `max(1, d_A d_R)`.
+- `scripts/check-outline-coverage.py --require --folder ExperimentLib/Papers/Kurennoy
+  docs/notes/kurennoy-proof-check.md`: passes.
+- Review (step 9): not yet done. The statement grades and proof sketches are for the reviewers.
+
+## Upstream results used
+
+- PaperLib `ProbabilityTheory.isStrongDependencyGraph_blockFactor`
+  (`Probability/Independence/DependencyGraph.lean`).
+- PaperLib `w1_stdNormal_of_dependencyGraph_fourthMoment`, copied (see "Upstream search").
+- TauCeti `levyProkhorovEDist_le_of_wassersteinEDist_lt_mul_self` and Mathlib
+  `LevyProkhorov.probabilityMeasureHomeomorph`.
+- Mathlib `ProbabilityTheory.covariance_fun_sum_fun_sum`, `covariance_eq_sub`,
+  `meas_ge_le_variance_div_sq`, `iIndepFun_iff_measure_inter_preimage_eq_mul`,
+  `ProbabilityMeasure.tendsto_iff_forall_integral_tendsto`.
+- Causalean `FiniteDesign` (expectations and covariances under the design) and this repo's
+  `E_mul_of_disjoint` (`Statistics/DesignBased/Locality.lean`) and `Bipartite.erl`
+  (`Core/Model/BipartiteERL.lean`).

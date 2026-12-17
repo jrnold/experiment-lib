@@ -2,11 +2,14 @@
 The definitions and theorems in this file are copied, with namespace and porting changes only,
 from PaperLib (https://github.com/jrnold/formal-papers),
 `PaperLib/Probability/CentralLimitTheorem/NormalStein/DependencyGraphCLT.lean`, sections 1 and 2,
-at commit 73c76b4ba5589d4214cc55baeacc7d3984d29c86 (Apache License 2.0). They are copied because
+as last changed at commit 73c76b4ba5589d4214cc55baeacc7d3984d29c86 (checked out at 8542796)
+(Apache License 2.0). One porting change is mathematical: the step that used
+`abs_covariance_le_sqrt_variance_mul`, absent from this Mathlib, uses the weaker
+`abs_covariance_le_half_add`, which suffices. They are copied because
 that module does not build on this repository's Lean: several of its transitive imports
 (`PaperLib.Combinatorics.SimpleGraph.LabeledConnected`,
-`PaperLib.Probability.Concentration.SubGamma`, and others) fail with "Numeric projections are disallowed". Remove this file in favour of the
-upstream module once it builds.
+`PaperLib.Probability.Concentration.SubGamma`, and others) fail with "Numeric projections are
+disallowed". Remove this file in favour of the upstream module once it builds.
 -/
 module
 
