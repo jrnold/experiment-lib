@@ -34,6 +34,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LeeSunSunTaylor.Paper.witness_5_3` (Theorem 5.3): The Gaussian hypotheses of the union pivot can be met.
 - `LeeSunSunTaylor.Paper.witness_4_3` (Theorem 4.3): The lasso hypotheses (invertible Gram matrix, `aᵀSa > 0` on the rows of `A₀`) can be met, and the lasso event is nonempty.
 - `LeeSunSunTaylor.Paper.witness_6_1` (Theorem 6.1): The hypotheses of the lasso coverage theorem can be met.
+- `LeeSunSunTaylor.Paper.witness_lassoSelects_iff_polyhedron_applied` (Theorem 4.3): The hypotheses of `lassoSelects_iff_polyhedron` are satisfiable.
+- `LeeSunSunTaylor.Paper.witness_polyhedral_pivot_uniform_applied` (Theorem 5.2): The hypotheses of `polyhedral_pivot_uniform` are satisfiable.
+- `LeeSunSunTaylor.Paper.witness_union_pivot_uniform_applied` (Theorem 5.3): The hypotheses of `union_pivot_uniform` are satisfiable.
+- `LeeSunSunTaylor.Paper.witness_lasso_model_coverage_applied` (Theorem 6.1): The hypotheses of `lasso_model_coverage` are satisfiable.
 
 ## Build and checks
 

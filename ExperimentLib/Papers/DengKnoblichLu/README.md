@@ -31,6 +31,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 5.2, data augmentation | As stated |  | `DengKnoblichLu.Paper.sec_5_2_augment`, `DengKnoblichLu.Paper.sec_5_2_cov` |
 | Equation (8) | As stated | remark | `DengKnoblichLu.Paper.eq_8_unbiased`, `DengKnoblichLu.Paper.eq_8_cov`, `DengKnoblichLu.Paper.eq_8_crossover`, `DengKnoblichLu.Paper.eq_8_crossover_var`, `DengKnoblichLu.Paper.eq_8_equal_var` |
 
+### Non-vacuity witnesses
+
+- `DengKnoblichLu.Paper.witness_cov_mean_mean_iid_applied` (Section 2.1, variance of the difference): The hypotheses of `cov_mean_mean_iid` are satisfiable.
+- `DengKnoblichLu.Paper.witness_ratioW_mean_applied` (Equation (3)): The hypotheses of `ratioW_mean` are satisfiable.
+- `DengKnoblichLu.Paper.witness_ratio_clt_applied` (Equation (4)): The hypotheses of `ratio_clt` are satisfiable.
+- `DengKnoblichLu.Paper.witness_E_second_order_term_applied` (Algorithm 1): The hypotheses of `E_second_order_term` are satisfiable.
+- `DengKnoblichLu.Paper.witness_clusterMean_eq_ratio_applied` (Section 3.2, ratio representation): The hypotheses of `clusterMean_eq_ratio` are satisfiable.
+- `DengKnoblichLu.Paper.witness_cluster_clt_applied` (Equation (6)): The hypotheses of `cluster_clt` are satisfiable.
+
 ### Not formalized
 
 - **Equation (1)**: Eq. (1), the univariate Delta method, is textbook; the case the paper uses, a ratio of means, is `ratio_clt`.

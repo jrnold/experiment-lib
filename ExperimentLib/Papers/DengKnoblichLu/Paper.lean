@@ -14,6 +14,7 @@ public import ExperimentLib.Papers.DengKnoblichLu.Asymptotic
 public import ExperimentLib.Papers.DengKnoblichLu.Cluster
 public import ExperimentLib.Papers.DengKnoblichLu.Quantile
 public import ExperimentLib.Papers.DengKnoblichLu.MissingData
+public import ExperimentLib.Papers.DengKnoblichLu.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -207,6 +208,27 @@ alias eq_8_equal_var := crossover_equal_var
 
 /-- The simulations of Sections 2.3, 3.3, 4.3 and 5.3 (Tables 1–5) are empirical. -/
 paper_not_formalized "Simulations"
+
+/-! ### Witnesses -/
+
+/-- The hypotheses of `cov_mean_mean_iid` are satisfiable. -/
+@[paper_witness "Section 2.1, variance of the difference"]
+alias witness_cov_mean_mean_iid_applied := WitnessApplied.cov_mean_mean_iid_model
+/-- The hypotheses of `ratioW_mean` are satisfiable. -/
+@[paper_witness "Equation (3)"]
+alias witness_ratioW_mean_applied := WitnessApplied.ratioW_mean_model
+/-- The hypotheses of `ratio_clt` are satisfiable. -/
+@[paper_witness "Equation (4)"]
+alias witness_ratio_clt_applied := WitnessApplied.ratio_clt_model
+/-- The hypotheses of `E_second_order_term` are satisfiable. -/
+@[paper_witness "Algorithm 1"]
+alias witness_E_second_order_term_applied := WitnessApplied.E_second_order_term_model
+/-- The hypotheses of `clusterMean_eq_ratio` are satisfiable. -/
+@[paper_witness "Section 3.2, ratio representation"]
+alias witness_clusterMean_eq_ratio_applied := WitnessApplied.clusterMean_eq_ratio_model
+/-- The hypotheses of `cluster_clt` are satisfiable. -/
+@[paper_witness "Equation (6)"]
+alias witness_cluster_clt_applied := WitnessApplied.cluster_clt_model
 
 end Paper
 end DengKnoblichLu

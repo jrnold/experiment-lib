@@ -32,6 +32,7 @@ public import ExperimentLib.Papers.HamBojinovLindon.Gaussian
 public import ExperimentLib.Papers.HamBojinovLindon.Eta
 public import ExperimentLib.Papers.HamBojinovLindon.Panel
 public import ExperimentLib.Papers.HamBojinovLindon.RelativeConsistency
+public import ExperimentLib.Papers.HamBojinovLindon.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -301,6 +302,29 @@ alias witness_C1 := coinDesign_fanWidth_bound
 applies to the design of the mirror counterexample. -/
 @[paper_witness "Theorem 3.2"]
 alias witness_3_2 := mirrorDesign_bounded
+/-- Assumption 2.1 (lower half) holds for the fair-coin design with `Y(1) ≡ 1`, `Y(0) ≡ 0`. The
+witness applies the alias itself: `SeqDesign.p_ge` is a structure projection, which the results
+index does not record as a dependency. -/
+@[paper_witness "Assumption 2.1"]
+theorem witness_p_ge_applied (n : ℕ) (ω : ℕ → Bool) :
+    WitnessApplied.D₁₀.ε ≤ WitnessApplied.D₁₀.p n ω :=
+  assumption_2_1_lower _ n ω
+/-- The hypotheses of `SeqDesign.condExp_tauHat` are satisfiable. -/
+@[paper_witness "Theorem 2.1"]
+alias witness_condExp_tauHat_applied := WitnessApplied.condExp_tauHat_model
+/-- The hypotheses of `SeqDesign.measure_exists_VFun_ge_or_neg_le` are satisfiable. -/
+@[paper_witness "Theorem 3.2"]
+alias witness_measure_exists_VFun_ge_or_neg_le_applied :=
+  WitnessApplied.measure_exists_VFun_ge_or_neg_le_model
+/-- The hypotheses of `SeqDesign.shift_tauHat` are satisfiable. -/
+@[paper_witness "Equation (9)"]
+alias witness_shift_tauHat_applied := WitnessApplied.shift_tauHat_model
+/-- The hypotheses of `SeqDesign.shift_sigmaHatSq` are satisfiable. -/
+@[paper_witness "Equation (10)"]
+alias witness_shift_sigmaHatSq_applied := WitnessApplied.shift_sigmaHatSq_model
+/-- The hypotheses of `SeqDesign.condVar_proxy_le` are satisfiable. -/
+@[paper_witness "Equation (12)"]
+alias witness_condVar_proxy_le_applied := WitnessApplied.condVar_proxy_le_model
 
 /-! ### Not formalized -/
 

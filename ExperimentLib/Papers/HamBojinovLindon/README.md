@@ -43,6 +43,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `HamBojinovLindon.Paper.witness_coin_design` (Assumption 2.1, Theorem 2.1): The fair-coin design `p ≡ 1/2` with deterministic outcomes is a `SeqDesign`: Assumption 2.1 and the hypotheses of Theorem 2.1 are satisfiable.
 - `HamBojinovLindon.Paper.witness_C1` (Theorem C.1, Assumption 2.2): `Y(1) ≡ 1`, `Y(0) ≡ 0`, `p ≡ 1/2` satisfies `Bounded 2`, and Theorem C.1 holds there.
 - `HamBojinovLindon.Paper.witness_3_2` (Theorem 3.2): `Y(1) ≡ 1`, `Y(0) ≡ −1`, `p ≡ 1/2` satisfies `Bounded 2`, so the corrected Theorem 3.2 applies to the design of the mirror counterexample.
+- `HamBojinovLindon.Paper.witness_p_ge_applied` (Assumption 2.1): Assumption 2.1 (lower half) holds for the fair-coin design with `Y(1) ≡ 1`, `Y(0) ≡ 0`. The witness applies the alias itself: `SeqDesign.p_ge` is a structure projection, which the results index does not record as a dependency.
+- `HamBojinovLindon.Paper.witness_condExp_tauHat_applied` (Theorem 2.1): The hypotheses of `SeqDesign.condExp_tauHat` are satisfiable.
+- `HamBojinovLindon.Paper.witness_measure_exists_VFun_ge_or_neg_le_applied` (Theorem 3.2): The hypotheses of `SeqDesign.measure_exists_VFun_ge_or_neg_le` are satisfiable.
+- `HamBojinovLindon.Paper.witness_shift_tauHat_applied` (Equation (9)): The hypotheses of `SeqDesign.shift_tauHat` are satisfiable.
+- `HamBojinovLindon.Paper.witness_shift_sigmaHatSq_applied` (Equation (10)): The hypotheses of `SeqDesign.shift_sigmaHatSq` are satisfiable.
+- `HamBojinovLindon.Paper.witness_condVar_proxy_le_applied` (Equation (12)): The hypotheses of `SeqDesign.condVar_proxy_le` are satisfiable.
 
 ### Not formalized
 

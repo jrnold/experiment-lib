@@ -25,6 +25,7 @@ non-Gaussian extensions in the discussion) and the simulations are out of scope.
 module
 
 public import ExperimentLib.Papers.LeeSunSunTaylor.Witness
+public import ExperimentLib.Papers.LeeSunSunTaylor.WitnessApplied
 public import ExperimentLib.Statistics.Selective.FCR
 public import ExperimentLib.Meta.ResultsIndex
 public import PaperLib.Statistics.LinearModel.PolyhedralSelection
@@ -204,6 +205,19 @@ alias witness_4_3 := witness_lasso
 /-- The hypotheses of the lasso coverage theorem can be met. -/
 @[paper_witness "Theorem 6.1"]
 alias witness_6_1 := witness_lasso
+/-- The hypotheses of `lassoSelects_iff_polyhedron` are satisfiable. -/
+@[paper_witness "Theorem 4.3"]
+alias witness_lassoSelects_iff_polyhedron_applied :=
+  WitnessApplied.lassoSelects_iff_polyhedron_model
+/-- The hypotheses of `polyhedral_pivot_uniform` are satisfiable. -/
+@[paper_witness "Theorem 5.2"]
+alias witness_polyhedral_pivot_uniform_applied := WitnessApplied.polyhedral_pivot_uniform_model
+/-- The hypotheses of `union_pivot_uniform` are satisfiable. -/
+@[paper_witness "Theorem 5.3"]
+alias witness_union_pivot_uniform_applied := WitnessApplied.union_pivot_uniform_model
+/-- The hypotheses of `lasso_model_coverage` are satisfiable. -/
+@[paper_witness "Theorem 6.1"]
+alias witness_lasso_model_coverage_applied := WitnessApplied.lasso_model_coverage_model
 
 end Paper
 end LeeSunSunTaylor
