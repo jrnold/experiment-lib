@@ -58,9 +58,35 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `LindonSandenShirikian.Paper.witness_dkw` (Theorem 3.4): Point-mass data satisfy the DKW inequality (4).
-- `LindonSandenShirikian.Paper.witness_timeUniform` (Equation (20)): Point-mass data satisfy every time-uniform band (16).
+- `LindonSandenShirikian.Paper.witness_timeUniform` (Equation (16)): Point-mass data satisfy every time-uniform band (16).
 - `LindonSandenShirikian.Paper.witness_cor33` (Corollary 3.3): With the corrected `l`, point-mass data are covered by Corollary 3.3's interval.
 - `LindonSandenShirikian.Paper.witness_table1` (Table 1): With the corrected rule, point-mass data are never rejected.
+- `LindonSandenShirikian.Paper.witness_eq_2_cor_3_5_applied` (Equation (2), Corollary 3.5): The hypotheses of Equation (2) and Corollary 3.5 are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_3_sec_3_2_6_applied` (Equation (3), Section 3.2.6, test of A = B): The hypotheses of Equation (3) and Section 3.2.6, test of A = B are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_4_applied` (Equation (4)): The hypotheses of Equation (4) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_5_applied` (Equation (5)): The hypotheses of Equation (5) (`eq_5`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_5_iid_applied` (Equation (5)): The hypotheses of Equation (5) (`eq_5_iid`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_7_prob_applied` (Equation (7)): The hypotheses of Equation (7) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_8_applied` (Equation (8)): The hypotheses of Equation (8) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_prop_3_1_eq_9_applied` (Proposition 3.1, Equation (9)): The hypotheses of Proposition 3.1 and Equation (9) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_cor_3_2_applied` (Corollary 3.2): The hypotheses of Corollary 3.2 are satisfiable.
+- `LindonSandenShirikian.Paper.witness_cor_3_3_applied` (Corollary 3.3): The hypotheses of Corollary 3.3 are satisfiable.
+- `LindonSandenShirikian.Paper.witness_thm_3_4_applied` (Theorem 3.4): The hypotheses of Theorem 3.4 (`thm_3_4`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_thm_3_4_iid_applied` (Theorem 3.4): The hypotheses of Theorem 3.4 (`thm_3_4_iid`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_16_applied` (Equation (16)): The hypotheses of Equation (16) (`eq_16`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_16_two_applied` (Equation (16)): The hypotheses of Equation (16) (`eq_16_two`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_18_valid_applied` (Equation (18)): The hypotheses of Equation (18) (`eq_18_valid`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_18_valid_iid_applied` (Equation (18)): The hypotheses of Equation (18) (`eq_18_valid_iid`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_20_applied` (Equation (20)): The hypotheses of Equation (20) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_21_applied` (Equation (21)): The hypotheses of Equation (21) (`eq_21`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_21_valid_applied` (Equation (21)): The hypotheses of Equation (21) (`eq_21_valid`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_21_anytime_applied` (Equation (21)): The hypotheses of Equation (21) (`eq_21_anytime`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_21_stopping_applied` (Equation (21)): The hypotheses of Equation (21) (`eq_21_stopping`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_table_1_le_applied` (Table 1): The hypotheses of Table 1 (`table_1_le`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_table_1_ge_applied` (Table 1): The hypotheses of Table 1 (`table_1_ge`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_table_1_eq_applied` (Table 1): The hypotheses of Table 1 (`table_1_eq`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_23_applied` (Equation (23)): The hypotheses of Equation (23) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_26_28_applied` (Equation (26), Equation (27), Equation (28)): The hypotheses of Equations (26), (27) and (28) are satisfiable.
 
 ### Not formalized
 

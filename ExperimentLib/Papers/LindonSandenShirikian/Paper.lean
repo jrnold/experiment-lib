@@ -361,7 +361,7 @@ alias eq_28_counterexample := normLowPrinted_never_covers
 @[paper_witness "Theorem 3.4"]
 alias witness_dkw := dkw_const
 /-- Point-mass data satisfy every time-uniform band (16). -/
-@[paper_witness "Equation (20)"]
+@[paper_witness "Equation (16)"]
 alias witness_timeUniform := timeUniform_const
 /-- With the corrected `l`, point-mass data are covered by Corollary 3.3's interval. -/
 @[paper_witness "Corollary 3.3"]
