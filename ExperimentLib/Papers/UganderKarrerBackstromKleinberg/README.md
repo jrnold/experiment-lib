@@ -36,6 +36,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
+- `UganderKarrerBackstromKleinberg.Paper.witness_cycle_not_bigO` (§4.1 cycle variances): §4.1 with `Ȳ = 1` and blocks of `c = 3`: both non-`O(1/n²)` statements apply.
 - `UganderKarrerBackstromKleinberg.Paper.witness_cycle_power` (§4.1 cycle powers bound): The cycle-power hypotheses have a model with edges for every reach `k ≥ 1`.
 - `UganderKarrerBackstromKleinberg.Paper.witness_prop_4_2` (Proposition 4.2): Proposition 4.2 is not vacuous (single edge, `κ = 1`, `d = 1`).
 - `UganderKarrerBackstromKleinberg.Paper.witness_prop_4_4` (Proposition 4.4): Proposition 4.4 is not vacuous (single edge, `κ = 1`, `d = 1`, `p = 1/2`).

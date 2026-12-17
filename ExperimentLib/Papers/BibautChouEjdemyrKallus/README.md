@@ -32,6 +32,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `BibautChouEjdemyrKallus.Paper.witness_const` (Proposition 2): The constant-outcome model satisfies the hypotheses of Proposition 2 and §4.2.
+- `BibautChouEjdemyrKallus.Paper.witness_prop_2_exact` (Proposition 2): Proposition 2, exact, applies to the constant-outcome model with `K = m = 1`, `c = 1`.
+- `BibautChouEjdemyrKallus.Paper.witness_prop_2_repaired` (Proposition 2): Proposition 2, repaired, applies to the centred constant model (`c = 0`, `B = 0`).
 - `BibautChouEjdemyrKallus.Paper.witness_kernel` (Section 3.1, β = θ₁ = θ₂): The kernel of `Λ_K` is nontrivial, so the TLS statement is not vacuous.
 
 ### Not formalized

@@ -36,6 +36,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - `LiWager.Paper.lemma_2_witness` (Lemma 2): Non-vacuity: Lemma 2 (HT) on `K₃`.
 - `LiWager.Paper.thm_4_witness` (Theorem 4): Non-vacuity: Theorem 4 (HT) on `Kₙ`, `π = 1/2`, limit `N(0, 1)`.
+- `LiWager.Paper.witness_prop_5` (Proposition 5): The hypotheses of `lw_unbiased_rate_complete_tendsto` are satisfiable.
 - `LiWager.Paper.example_2_witness` (Example 2): Non-vacuity: Example 2's repaired bound on two cells.
 
 ### Not formalized

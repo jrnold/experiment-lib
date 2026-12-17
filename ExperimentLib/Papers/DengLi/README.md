@@ -36,6 +36,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `DengLi.Paper.witness_prop_3_1` (Proposition 3.1): The received, sent and summed contrasts on a three-user outcome (means `13/2`, `9/2`, `11`).
+- `DengLi.Paper.witness_prop_3_1_applied` (Proposition 3.1): Proposition 3.1 applied to the three-unit outcome `Y3` under Bernoulli(1/2) assignment.
 - `DengLi.Paper.witness_thm_3_2` (Theorem 3.2): Theorem 3.2 with 20% of users enrolled and half of them treated: bias `−24/5`.
 - `DengLi.Paper.witness_remark_3_2_same_sign` (Remark after Theorem 3.2): The remark after Theorem 3.2, sufficient condition: absolute biases `24/5` and `37/5`.
 - `DengLi.Paper.witness_remark_3_2_large_share` (Remark after Theorem 3.2): The remark after Theorem 3.2, large share: absolute biases `1/5` and `3/5`.

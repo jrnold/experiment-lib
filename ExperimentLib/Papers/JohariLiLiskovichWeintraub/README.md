@@ -32,6 +32,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `JohariLiLiskovichWeintraub.Paper.witness_prop_3` (Proposition 3): Proposition 3 applies along `λ = n + 1`, `τ = 1`.
 - `JohariLiLiskovichWeintraub.Paper.witness_thm_3` (Theorem 3): Theorem 3 applies, with LR bias `7/30`.
 - `JohariLiLiskovichWeintraub.Paper.witness_thm_4` (Theorem 4): Theorem 4 applies, with CR bias `2/3`.
+- `JohariLiLiskovichWeintraub.Paper.witness_thm_3_applied` (Theorem 3): Theorem 3 applied to the homogeneous market in the demand limit: CR unbiased, LR biased.
+- `JohariLiLiskovichWeintraub.Paper.witness_thm_4_applied` (Theorem 4): Theorem 4 applied to the homogeneous market in the supply limit: LR unbiased, CR biased.
 - `JohariLiLiskovichWeintraub.Paper.witness_prop_4` (Proposition 4): Proposition 4 applies: the LR bias is positive.
 - `JohariLiLiskovichWeintraub.Paper.witness_cor_1_demand` (Corollary 1): Corollary 1 applies on the demand side.
 - `JohariLiLiskovichWeintraub.Paper.witness_cor_1_supply` (Corollary 1): Corollary 1 applies on the supply side.

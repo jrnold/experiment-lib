@@ -23,6 +23,11 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 3, P(N, α) | As stated |  | `OBrienFleming1979.Paper.sec_3_size`, `OBrienFleming1979.Paper.sec_3_unique`, `OBrienFleming1979.Paper.sec_3_pos` |
 | Table 1 | Not formalized | remark | `OBrienFleming1979.Paper.table_1_lower_bound` |
 
+### Non-vacuity witnesses
+
+- `OBrienFleming1979.Paper.witness_sec_3_normal` (Section 3, normal approximation): The hypotheses of `zStat_equalTimes` are satisfiable.
+- `OBrienFleming1979.Paper.witness_sec_3_brownian` (Section 3, Brownian motion): The hypotheses of `T_eq` and `obf_rule_iff_partialSum` are satisfiable.
+
 ### Not formalized
 
 - **Section 3, Pearson statistic**: Section 3: `χ²(n) = Z_n²` with the pooled variance estimate (the usual Pearson statistic of a `2 × 2` table). Checked in exact rational arithmetic on random tables and on Table 7.

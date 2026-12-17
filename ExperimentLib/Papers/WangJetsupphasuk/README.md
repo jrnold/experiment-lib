@@ -38,6 +38,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `WangJetsupphasuk.Paper.witness_lemma_B2` (Lemma B.2): On the path `0–1–2–3` with `d = 1`, units `0` and `3` satisfy the hypotheses of the corrected covariance step.
 - `WangJetsupphasuk.Paper.witness_eq_8` (Eq. (8)): A two-unit WLS fit with positive weights and distinct histories.
 - `WangJetsupphasuk.Paper.witness_table_1` (Table 1): The two-period MSM with `β = (0, 0, 0, 1)` fits a pure interaction.
+- `WangJetsupphasuk.Paper.witness_table_1_applied` (Table 1): Table 1 evaluated at `β = (0, 0, 0, 1)`: AMRs `0, 0, 0, 1`.
 
 ### Not formalized
 

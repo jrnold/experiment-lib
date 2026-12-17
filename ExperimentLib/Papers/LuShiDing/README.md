@@ -45,6 +45,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LuShiDing.Paper.witness_clt_sat` (Theorem 4.2): The hypotheses of `tendsto_cdf_std_htW_sat` (`hπ`, `hdeg` over `foot`, `M⁴/n → 0`, `hσv`) hold together on the four-village Design Mechanism example replicated `n + 1` times.
 - `LuShiDing.Paper.witness_joint_pos` (Corollary 5.1): `πᵢⱼ((a,a,a);(a,a,a)) > 0` on the four-village example, so Corollary 5.1's core applies.
 - `LuShiDing.Paper.witness_coin` (Theorem S1): Positivity on the one-unit coin design, used by the Theorem S1 counterexamples.
+- `LuShiDing.Paper.witness_cor_5_1_applied` (Corollary 5.1): Corollary 5.1's core applied to the four-village design at the cell `(a, a, a)`.
+- `LuShiDing.Paper.witness_thm_S1_applied` (Theorem S1): Theorem S1, corrected, applied to the one-unit coin design.
 
 ### Not formalized
 

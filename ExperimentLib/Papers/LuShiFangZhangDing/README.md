@@ -43,6 +43,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
+- `LuShiFangZhangDing.Paper.witness_prop_4_1` (Proposition 4.1): The hypotheses of `tendstoInProb_tauHatAdj` are satisfiable.
 - `LuShiFangZhangDing.Paper.witness` (Theorem 3.1): The witness graph has real interference (overlapping neighbourhoods of size ≥ 2).
 - `LuShiFangZhangDing.Paper.witness_thm_3_1` (Theorem 3.1): Theorem 3.1's finite bound applied on the witness.
 - `LuShiFangZhangDing.Paper.witness_clt_hyps` (Theorem 3.2): The hypotheses of the Theorem 3.2 substitute hold on the witness (`v_n = 16/81 > 0`, the floor).
