@@ -1483,14 +1483,17 @@ regrades (`~/data/experiment-lib/reviews/jiang-wang/grades-2.md`).
   label: "Remark after Theorem 2"
   grade: repair
   back_translation: |
-    PROVISIONAL, to be replaced by an independent grader. Algorithm 2 with independent real clocks
-    X_g ~ Exp(ω_g), ω_g > 0 (any positive real vector), nonempty vertex sets V_g, each edge with
-    v ≠ 0 in exactly one part, eigen relation Σ_{h meets g} ω_h = λ ω_g with λ > 0, weights
-    0 ≤ v_ij, v_ii = 0, rows ≤ 1, v_ij ≤ 1/δ for δ > 0, n > 0, constant outcomes (α = 1, β = 0,
-    γ = 0), ρ = λ: with the mixed design run on the clustering, ∫ E[τ̂_m² | X] dP − (∫ E[τ̂_m | X] dP)²
-    ≥ δ W²/(n³ q p(1−p)), the joint variance over clocks and design. The same corrected bound as
-    remark_thm_2_alg2, for the paper's real clocks and irrational Perron vectors; still weaker than
-    the printed Ω(min{κd, d²/κ}).
+    Algorithm 2 with independent real exponential clocks X_g ~ Exp(ω_g) for rates ω_g > 0 (any
+    positive real vector), nonempty vertex sets V_g, a proper edge partitioning (each pair i, j
+    with v_ij ≠ 0 lies together in exactly one part), v_ii = 0, and the eigen relation
+    Σ_{h meets g} ω_h = λ ω_g with λ > 0 (meets includes g itself). Part g wins when X_g is
+    strictly below X_h for every other part h meeting it; a unit in a winning part joins that
+    part's cluster and every other unit is a singleton. Weights satisfy 0 ≤ v_ij, rows ≤ 1,
+    v_ij ≤ 1/δ for some δ > 0, and n > 0; outcomes are the constant instance (α = 1, β = 0,
+    γ = 0), and ρ = λ. Then, drawing the clocks first and then running the mixed design on the
+    resulting clustering, ∫ E_D[τ̂_m² | X] dP(X) − (∫ E_D[τ̂_m | X] dP(X))² ≥ δ W² / (n³ q p (1 − p)),
+    the joint variance of τ̂_m. This is the same corrected bound as remark_thm_2_alg2 with integer
+    rates replaced by real rates. It is weaker than the printed Ω(min{κd, d²/κ}/(n p (1 − p))).
 - alias: remark_lemma_6
   label: "Remark before Lemma 6"
   grade: regularity
