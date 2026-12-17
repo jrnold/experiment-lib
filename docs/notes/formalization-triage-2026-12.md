@@ -243,3 +243,23 @@ version on 2026-12-16, so nothing new was queued for it.
     before the proof check.
   - **License.** CC BY 4.0, so it is eligible for formal-papers.
 - **Before starting either.** Triage against the latest arXiv version.
+
+## Queue additions 2026-12-17
+
+- **Lin & Crespo, "Variance reduction combining pre-experiment and in-experiment data"**
+  (arXiv 2410.09027v2, stat.ME, posted 2026-03-21; accepted at CLeaR 2026). Linear JRN-742.
+  - **What it is.** CUPAC followed by a second-stage linear adjustment on post-treatment
+    covariates, selected by two-sample tests of mean equality across arms. The setting is
+    i.i.d. sampling with Bernoulli(p) assignment. Results: the exact estimand
+    `τ − γᵀΔ` (so the bias from a mean imbalance `Δ` is `−γᵀΔ`), Proposition 1
+    (`γ̂ − γ = O_P(‖f̂ − f‖₂) + o_P(1)`), a CLT with a variance estimator, exact variance
+    comparisons with difference-in-means and CUPAC under an additive model, and Propositions 2
+    and 3 on screening with consistent tests.
+  - **Reuse.** `Statistics/Regression/ControlVariate.lean` (CUPED on a finite design),
+    `Papers/DengXuKohaviWalker/` and `Papers/DengHagarStevens/`, and PaperLib's
+    control-variate, cross-fitting and i.i.d. CLT modules. Exact identities first; Propositions
+    2 and 3 should need only finite unions of events.
+  - **Source.** `~/data/experiment-lib/papers/2410.09027/src/main.tex`; the proofs are in its
+    appendix.
+  - **License.** CC BY 4.0, so it is eligible for formal-papers.
+  - **Before starting.** Triage against the latest arXiv version.
