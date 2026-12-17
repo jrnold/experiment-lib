@@ -282,7 +282,8 @@ theorem sum_smul_reduce [Fintype U] [DecidableEq U] (X : Matrix U (Fin d) ℝ) (
     · rcases ha j with h0 | h1
       · simp [hj, h0, he j hj h0]
       · simp [hj, h1]
-  rw [sum_congr rfl fun j _ => h j, sum_add_distrib, sum_ite_eq' univ i, ite_eq_left_iff.mpr (fun h => absurd (mem_univ i) h)]
+  rw [sum_congr rfl fun j _ => h j, sum_add_distrib, sum_ite_eq' univ i,
+    ite_eq_left_iff.mpr (fun h => absurd (mem_univ i) h)]
 
 section Bernoulli
 

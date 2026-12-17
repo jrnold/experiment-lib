@@ -143,7 +143,8 @@ theorem mem_necfTrain_ind_iff (s : U → Fin K) (k : Fin K) (j : U) :
 theorem unitSplit_Pr_avoid [NeZero K] (S : Finset U) (k : Fin K) :
     (unitSplit U K).Pr (fun s => ∀ l ∈ S, s l ≠ k) = (1 - 1 / (K : ℝ)) ^ S.card := by
   have hind : ∀ s : U → Fin K, FiniteDesign.ind (fun s : U → Fin K => ∀ l ∈ S, s l ≠ k) s
-      = ∏ l, (fun l (a : Fin K) => if l ∈ S then (if a = k then (0 : ℝ) else 1) else 1) l (s l) := by
+      = ∏ l, (fun l (a : Fin K) => if l ∈ S then (if a = k then (0 : ℝ) else 1) else 1)
+          l (s l) := by
     intro s
     unfold FiniteDesign.ind
     split_ifs with h
