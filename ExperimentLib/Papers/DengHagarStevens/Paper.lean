@@ -27,6 +27,7 @@ module
 
 public import ExperimentLib.Papers.DengHagarStevens.Augmentation
 public import ExperimentLib.Papers.DengHagarStevens.ANA
+public import ExperimentLib.Papers.DengHagarStevens.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -77,6 +78,12 @@ alias insight_3_equal := E_deltaPre_equal
 /-- Third insight, repaired: for a sample mean `Δ_pre` is mean zero for any arm sizes. -/
 @[paper_result "Section 2.1, third insight" (verdict := corrected) (severity := minor)]
 alias insight_3_mean := E_deltaPre_mean
+/-- The hypotheses of `E_deltaPre` are satisfiable. -/
+@[paper_witness "Section 2.1, third insight"]
+alias witness_insight_3_exact_applied := WitnessApplied.insight_3_exact_model
+/-- The hypotheses of `E_deltaPre_equal` are satisfiable. -/
+@[paper_witness "Section 2.1, third insight"]
+alias witness_insight_3_equal_applied := WitnessApplied.insight_3_equal_model
 
 /-! ### §2.2: relation to regression adjustment -/
 
