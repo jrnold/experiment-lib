@@ -245,6 +245,9 @@ Row format: local name (file) | statement | best upstream | fit | action. Paths 
 | `ErdosRenyi` design lemmas (Core/Design/ErdosRenyi.lean) | E over G(n,p) of products over closed neighbourhoods | none | NONE | KEEP |
 | `rankDesign`, `Pr_above`, `Pr_top_owner`, `E_mul_of_orderLocal` (Core/Design/RandomRanking.lean) | uniform random ranking design | none | NONE | KEEP |
 | `stratHT`, `yStrat`, `stratDesign`, post-stratification (SussmanAiroldi, DengXuKohaviWalker/Stratification.lean) | stratified HT / post-stratified mean | only a docstring mention in TwoStageInterference/Variance.lean | NONE | KEEP → Foundations (stratified designs) |
+| `w1_stdNormal_of_dependencyGraph_fourthMoment` (Probability/CentralLimitTheorem/DependencyGraphW1.lean) | dependency-graph `W₁` normal approximation with fourth moments (Chen–Shao, Baldi–Rinott) | PaperLib `NormalStein.w1_stdNormal_of_dependencyGraph_fourthMoment` (Probability/CentralLimitTheorem/NormalStein/DependencyGraphCLT.lean) | SAME (a copy; upstream module does not build here) | DELETE the copy once the PaperLib module builds (Kurennoy, JRN-733) |
+| `tendsto_of_tendsto_wassersteinEDist_one` (Probability/CentralLimitTheorem/DependencyGraph.lean) | `W₁ → 0` implies weak convergence of probability measures on `ℝ` | TauCeti `levyProkhorovEDist_le_of_wassersteinEDist_lt_mul_self` supplies the comparison | PARTIAL (no `Tendsto` form upstream) | KEEP |
+| covariance Cauchy–Schwarz in `DependencyGraphW1.lean` and Kurennoy `lemma_A_4` (Papers/Kurennoy/Consistency.lean) | `abs cov[X, Y] ≤ √Var X √Var Y` | PaperLib `ProbabilityTheory.abs_covariance_le_sqrt_variance_mul` (Statistics/Dependence/Correlation.lean:111; builds) | SAME | USED: a local `abs_covariance_le_half_add` was dropped in its favour (Kurennoy, JRN-733) |
 
 ### 2. Duplicate groups across folders
 
