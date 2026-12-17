@@ -33,6 +33,7 @@ public import ExperimentLib.Papers.LiMiao.LiMiaoVarianceLimits
 public import ExperimentLib.Papers.LiMiao.WitnessAsymptotic
 public import ExperimentLib.Papers.LiMiao.WitnessMatching
 public import ExperimentLib.Papers.LiMiao.WitnessDyadic
+public import ExperimentLib.Papers.LiMiao.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -201,6 +202,17 @@ alias witness_thm_3 := Witness.Dyadic.witness_allOnes_sqDeg
 /-- Theorem 2(ii): the same population. -/
 @[paper_witness "Theorem 2(ii)"]
 alias witness_thm_2_ii := Witness.Dyadic.witness_allOnes_sqDeg
+/-- The hypotheses of `Dyadic.lm_variance` are satisfiable. -/
+@[paper_witness "Equation (6)"]
+alias witness_lm_variance_applied := Witness.Dyadic.Applied.lm_variance_model
+/-- The hypotheses of `Dyadic.Pr_pairHTb_dev_ge_le_rateSq` are satisfiable. -/
+@[paper_witness "Theorem 2(ii)"]
+alias witness_Pr_pairHTb_dev_ge_le_rateSq_applied :=
+  Witness.Dyadic.Applied.Pr_pairHTb_dev_ge_le_rateSq_model
+/-- The hypotheses of `Dyadic.Pr_pairHTb_dev_ge_le_sqDeg` are satisfiable. -/
+@[paper_witness "Theorem 3"]
+alias witness_Pr_pairHTb_dev_ge_le_sqDeg_applied :=
+  Witness.Dyadic.Applied.Pr_pairHTb_dev_ge_le_sqDeg_model
 /-- Theorem 4: the complete graph with outcome `1` and `p = 1/2` meets every hypothesis
 (`d_∞³/(n² σ³) = 1/(64 √n)`), so the CLT holds. -/
 @[paper_witness "Theorem 4"]
