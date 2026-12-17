@@ -245,9 +245,12 @@ own language server.
     attribution headers for CC BY papers. Replace the README's placeholder "Formalization Notes"
     with a short summary of the proof-check note. Add the paper's abstract to
     `docs/abstracts.json` with `uv run --with defusedxml python3 tools/papers/fetch_abstracts.py
-    --only <Folder>`. Republish the results page (README, "The results page").
+    --only <Folder>`. Update the paper, result, and review counts in `README.md` with
+    `uv run --with pyyaml python3 scripts/readme-counts.py` (the `readme-counts` hook, run in CI on
+    every file, fails while they are stale). Republish the results page (README, "The results
+    page").
 11. **Commit, push and open a PR.** Stage only the paper's folder, note, test, its lakefile line,
-    `docs/papers.json`, and `docs/abstracts.json`; run `prek run --files <files>` and
+    `docs/papers.json`, `docs/abstracts.json`, and `README.md`; run `prek run --files <files>` and
     `git status --short` before committing. Push the branch right after and land it through a PR
     ("Branches and worktrees").
 

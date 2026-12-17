@@ -86,6 +86,15 @@ repos:
         language: python
         additional_dependencies: [pyyaml]
         files: ^(docs/notes/.*-proof-check\.md|ExperimentLib/Papers/.*\.lean)$
+      # The paper, result, and review counts in README.md match docs/papers.json and the notes'
+      # grades blocks; the hook rewrites stale numbers and fails once so the fix can be staged.
+      - id: readme-counts
+        name: README counts
+        entry: scripts/readme-counts.py
+        language: python
+        additional_dependencies: [pyyaml]
+        files: ^(README\.md|docs/papers\.json|docs/notes/.*-proof-check\.md)$
+        pass_filenames: false
       # Rebuild the results page locally to verify render_page.py against the built index and notes.
       # Skipped in GitHub Actions (CI does not build .lake/build/results_index.json).
       - id: results-page

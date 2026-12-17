@@ -7,8 +7,8 @@ and tagged with a verdict saying what the formalization established about the pr
 Finding errors in papers is a by-product: the general results each paper needs go into a reusable
 base of theorems that later papers build on.
 
-The library covers 70 papers and 1,676 of their numbered results. 1,100 of these are formalized:
-723 are proved as stated, and 211 are shown false as printed (190 of them with a corrected
+The library covers 79 papers and 1,830 of their numbered results. 1,214 of these are formalized:
+809 are proved as stated, and 231 are shown false as printed (205 of them with a corrected
 statement proved). The rest are proved under extra hypotheses, in part, or as special cases.
 
 **Browse the results:** <https://jrnold.github.io/experiment-lib/>. The page lists every paper
@@ -28,8 +28,8 @@ Read this before relying on anything here.
   has not crept in.
 - **Not every formalization has been double-checked yet.** The process ends with two independent
   reviews: a re-derivation of the main findings from the paper, and a back-translation of every
-  Lean statement into plain mathematics graded against the paper. So far 18 of the 77 papers have
-  the re-derivation review and 12 have the statement-by-statement grades. The results page marks
+  Lean statement into plain mathematics graded against the paper. So far 20 of the 79 papers have
+  the re-derivation review and 14 have the statement-by-statement grades. The results page marks
   the papers without the re-derivation review *Unchecked*.
 - **Findings about papers are provisional.** A verdict such as "corrected" or "false as printed"
   has not been checked by the papers' authors or peer-reviewed. Read the paper's proof-check note
