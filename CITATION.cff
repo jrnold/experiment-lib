@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: "ExperimentLib: machine-checked theorems about experiments"
+type: software
+authors:
+  - family-names: Arnold
+    given-names: Jeffrey B.
+repository-code: https://github.com/jrnold/experiment-lib
+url: https://jrnold.github.io/experiment-lib/
+license: MIT
+keywords:
+  - Lean 4
+  - formal verification
+  - A/B testing
+  - experiments
+  - causal inference
+  - design-based inference
+  - interference
+  - sequential testing
+abstract: >-
+  A Lean 4 library of machine-checked theorems about experiments: A/B tests, design-based
+  inference, interference and network experiments, sequential testing and variance reduction. It is
+  built by formalizing papers. Each paper's numbered results are stated in Lean, proved or refuted,
+  and tagged with a verdict saying what the formalization established about the printed statement.
