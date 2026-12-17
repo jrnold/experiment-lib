@@ -33,6 +33,7 @@ Not formalized:
 module
 
 public import ExperimentLib.Papers.LuShiDing.WitnessSat
+public import ExperimentLib.Papers.LuShiDing.WitnessApplied
 public import ExperimentLib.Papers.LuShiDing.DependencyRange
 public import ExperimentLib.Papers.LuShiDing.Conservative
 public import ExperimentLib.Meta.ResultsIndex
@@ -203,6 +204,12 @@ alias witness_joint_pos := Witness.witness_joint_pos
 /-- Positivity on the one-unit coin design, used by the Theorem S1 counterexamples. -/
 @[paper_witness "Theorem S1"]
 alias witness_coin := coin_positivity
+/-- Corollary 5.1's core applied to the four-village design at the cell `(a, a, a)`. -/
+@[paper_witness "Corollary 5.1"]
+alias witness_cor_5_1_applied := WitnessApplied.E_seSq_model
+/-- Theorem S1, corrected, applied to the one-unit coin design. -/
+@[paper_witness "Theorem S1"]
+alias witness_thm_S1_applied := WitnessApplied.var_sum_htW_le_vbar_coin
 
 /-! ### Not formalized -/
 
