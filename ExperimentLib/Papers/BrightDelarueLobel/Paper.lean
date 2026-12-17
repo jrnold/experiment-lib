@@ -15,6 +15,7 @@ module
 
 public import ExperimentLib.Papers.BrightDelarueLobel.Witness
 public import ExperimentLib.Papers.BrightDelarueLobel.FiniteSample
+public import ExperimentLib.Papers.BrightDelarueLobel.WitnessApplied
 public import ExperimentLib.ForMathlib.Probability.Distributions.Poisson
 public import ExperimentLib.Meta.ResultsIndex
 
@@ -134,6 +135,9 @@ alias thm_10_bound := Market.bias_sp_le_sp_zero_sub_sp_one
 assumption. -/
 @[paper_result "Lemma 5" (verdict := asStated) (severity := remark)]
 alias lemma_5 := ProbabilityTheory.integral_natCast_mul_poissonMeasure
+/-- The hypotheses of `integral_natCast_mul_poissonMeasure` are satisfiable. -/
+@[paper_witness "Lemma 5"]
+alias witness_lemma_5_applied := ExperimentLib.BrightDelarueLobel.WitnessApplied.lemma_5_model
 
 /-! ### Witnesses -/
 
