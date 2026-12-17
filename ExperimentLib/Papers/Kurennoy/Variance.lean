@@ -172,6 +172,19 @@ lemma memLp_gHat (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A → Ω 
       exact mul_le_mul_of_nonneg_right (abs_phi_le h.q_pos h.p_pos h.p_lt_one D a _)
         (abs_nonneg _))
 
+/-- `Var(τ̂_EARL) = N⁻² ∑_{a₁,a₂} Cov(γ̂_{a₁}, γ̂_{a₂})`. -/
+lemma variance_earlRV_eq_sum_cov (h : Assumption1 q p P S Z) (D : A → Finset R)
+    {Y : A → Ω → ℝ} (hL2 : ∀ a, MemLp (Y a) 2 P) :
+    variance (earlRV q p D S Z Y) P = (1 / (Fintype.card A : ℝ)) ^ 2 *
+      ∑ a₁, ∑ a₂, cov[gHat q p D S Z Y a₁, gHat q p D S Z Y a₂; P] := by
+  have hE : earlRV q p D S Z Y =
+      fun ω => (1 / (Fintype.card A : ℝ)) * ∑ a, gHat q p D S Z Y a ω := rfl
+  rw [← covariance_self (by rw [hE]; exact (Finset.aemeasurable_fun_sum _ fun a _ =>
+      (memLp_gHat h D hL2 a).aestronglyMeasurable.aemeasurable).const_mul _), hE,
+    covariance_const_mul_left, covariance_const_mul_right,
+    covariance_fun_sum_fun_sum (memLp_gHat h D hL2) (memLp_gHat h D hL2)]
+  ring
+
 /-- Under A4*, `E[Y_a² | S, Z] = e_a² + E[ε_a²]`. -/
 lemma condMean_sq (h : Assumption1 q p P S Z) {Y : A → Ω → ℝ} (hYm : ∀ a, Measurable (Y a))
     (hL2 : ∀ a, MemLp (Y a) 2 P) (h4 : Assumption4Star P S Z Y) (a : A) (c : Cfg R) :
@@ -249,15 +262,7 @@ theorem integral_vHat (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A �
   set d := h.design
   set e := eOf P S Z Y
   set N : ℝ := (Fintype.card A : ℝ)
-  -- the variance as a double sum of covariances
-  have hvar : variance (earlRV q p D S Z Y) P =
-      (1 / N) ^ 2 * ∑ a₁, ∑ a₂, cov[gHat q p D S Z Y a₁, gHat q p D S Z Y a₂; P] := by
-    have hE : earlRV q p D S Z Y = fun ω => (1 / N) * ∑ a, gHat q p D S Z Y a ω := rfl
-    rw [← covariance_self (by rw [hE]; exact (Finset.aemeasurable_fun_sum _ fun a _ =>
-        (memLp_gHat h D hL2 a).aestronglyMeasurable.aemeasurable).const_mul _), hE,
-      covariance_const_mul_left, covariance_const_mul_right,
-      covariance_fun_sum_fun_sum (memLp_gHat h D hL2) (memLp_gHat h D hL2)]
-    ring
+  have hvar := variance_earlRV_eq_sum_cov h D hL2
   rw [hvar]
   unfold vHat
   rw [integral_const_mul]
@@ -340,5 +345,53 @@ theorem integral_vHat (h : Assumption1 q p P S Z) (D : A → Finset R) {Y : A �
         rw [E_corr_mul_expand d (hOff a₁ a₂ haa hdis)]
         simp [uLast, Fin.last]
       rw [d.E_congr fun c => sub_mul _ _ (κ c), FiniteDesign.E_sub, hcorr]
+
+/-! ### Randomisation inference under the strong null (Theorem 3.6, Step 1) -/
+
+/-- The strong null `H₀*` (eq. (20)): every `e_a` is constant in `(s, z)`. -/
+def StrongNull (e : A → Cfg R → ℝ) : Prop := ∀ a, ∃ k : ℝ, ∀ c, e a c = k
+
+/-- **Theorem 3.6, Step 1 (eq. (43)).** Under A1 and A4*, with measurable square-integrable
+outcomes and the strong null `H₀*`, `Var(τ̂_EARL) = N⁻² ∑_{a₁,a₂} E[φ_{a₁} φ_{a₂}] E[Y_{a₁} Y_{a₂}]`,
+the variance that re-randomisation reproduces. -/
+theorem variance_earlRV_strongNull (h : Assumption1 q p P S Z) (D : A → Finset R)
+    {Y : A → Ω → ℝ} (hYm : ∀ a, Measurable (Y a)) (hL2 : ∀ a, MemLp (Y a) 2 P)
+    (h4 : Assumption4Star P S Z Y) (hnull : StrongNull (eOf P S Z Y)) :
+    variance (earlRV q p D S Z Y) P = (1 / (Fintype.card A : ℝ)) ^ 2 *
+      ∑ a₁, ∑ a₂, h.design.E (fun c => phi q p D a₁ c * phi q p D a₂ c) *
+        ∫ ω, Y a₁ ω * Y a₂ ω ∂P := by
+  have hY : ∀ a, Integrable (Y a) P := fun a => (hL2 a).integrable one_le_two
+  choose k hk using hnull
+  have hYk : ∀ a ω, Y a ω = k a + err P S Z Y a ω := fun a ω => by
+    simp only [err, hk]; ring
+  have hg0 : ∀ a, ∫ ω, gHat q p D S Z Y a ω ∂P = 0 := fun a => by
+    rw [integral_gHat h D hY]
+    rw [h.design.E_congr fun c => show phi q p D a c * eOf P S Z Y a c = k a * phi q p D a c by
+      rw [hk]; ring, FiniteDesign.E_const_mul]
+    have := E_phi h.q_pos h.q_lt_one h.p_pos h.p_lt_one D a
+    simp only [Assumption1.design] at *
+    rw [this, mul_zero]
+  rw [variance_earlRV_eq_sum_cov h D hL2]
+  congr 1
+  refine Finset.sum_congr rfl fun a₁ _ => Finset.sum_congr rfl fun a₂ _ => ?_
+  rw [covariance_eq_sub (memLp_gHat h D hL2 a₁) (memLp_gHat h D hL2 a₂), hg0, hg0, mul_zero,
+    sub_zero]
+  have hind : IndepFun (fun ω => Y a₁ ω * Y a₂ ω) (cfg S Z) P := by
+    have := h4.2.comp (φ := fun x : A → ℝ => (k a₁ + x a₁) * (k a₂ + x a₂)) (ψ := id)
+      (by fun_prop) measurable_id
+    have hfun : (fun ω => Y a₁ ω * Y a₂ ω) = (fun x : A → ℝ => (k a₁ + x a₁) * (k a₂ + x a₂)) ∘
+        (fun ω a => err P S Z Y a ω) := by
+      funext ω; simp only [Function.comp_apply, ← hYk]
+    rw [hfun]
+    exact this
+  have hκ : ∀ c, condMean P S Z (fun ω => Y a₁ ω * Y a₂ ω) c = ∫ ω, Y a₁ ω * Y a₂ ω ∂P :=
+    condMean_of_indepFun h ((hYm a₁).mul (hYm a₂)) hind
+  calc ∫ ω, (gHat q p D S Z Y a₁ * gHat q p D S Z Y a₂) ω ∂P
+      = ∫ ω, (fun c => phi q p D a₁ c * phi q p D a₂ c) (cfg S Z ω) * (Y a₁ ω * Y a₂ ω) ∂P :=
+        integral_congr_ae (ae_of_all _ fun ω => by simp only [Pi.mul_apply, gHat]; ring)
+    _ = h.design.E fun c => (phi q p D a₁ c * phi q p D a₂ c) *
+          condMean P S Z (fun ω => Y a₁ ω * Y a₂ ω) c :=
+        integral_comp_mul_mul_eq h hL2 (fun c => phi q p D a₁ c * phi q p D a₂ c) a₁ a₂
+    _ = _ := by simp_rw [hκ]; rw [FiniteDesign.E_mul_const]
 
 end ExperimentLib.Kurennoy
