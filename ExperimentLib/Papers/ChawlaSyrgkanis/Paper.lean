@@ -23,6 +23,7 @@ statement, the explicit determinant in Lemma 8, and the simulations.
 module
 
 public import ExperimentLib.Papers.ChawlaSyrgkanis.Witness
+public import ExperimentLib.Papers.ChawlaSyrgkanis.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -178,6 +179,14 @@ alias witness_above := Witness.witness_above
 /-- The App. A.9 value `Ψ(1, 1/2) = (12√5 − 25)/30 > 0`. -/
 @[paper_witness "Theorem 4"]
 alias witness_psi := Witness.psi_one_half
+
+/-- Theorem 4 applies at `α = 1/2`: `a*(1/2)` is the unique positive zero of `Ψ(·, 1/2)`. -/
+@[paper_witness "Theorem 4"]
+alias witness_thm_4 := WitnessApplied.psi_eq_zero_iff_model
+
+/-- Theorem 4's sign statement applies at `a = 1`, `α = 1/2`. -/
+@[paper_witness "Theorem 4"]
+alias witness_thm_4_pos := WitnessApplied.psi_pos_iff_model
 
 /-! ### Not formalized -/
 
