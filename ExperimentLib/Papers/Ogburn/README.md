@@ -47,6 +47,9 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Ogburn.Paper.witness_tmle` (§3.3, TMLE steps 3–5): The TMLE fluctuation has a unique root for a non-degenerate sample.
 - `Ogburn.Paper.witness_lemma_1` (Lemma 1): Every hypothesis of the corrected Lemma 1 holds for i.i.d. signs.
 - `Ogburn.Paper.witness_lemma_1_cycle` (Lemma 1): Every hypothesis of the corrected Lemma 1 holds on a cycle with overlapping neighbourhoods (`U_k = ξ_k + ξ_{k+1}`, `m = 9`).
+- `Ogburn.Paper.witness_a2b_pairwise_applied` ((A2b)): (A2b): pairwise (A2b) holds on two signs, and `pairwise_not_clt` holds for its family.
+- `Ogburn.Paper.witness_latent_indep_of_far_applied` ((A3b)): The hypotheses of `latent_indep_of_far` are satisfiable.
+- `Ogburn.Paper.witness_lemma_2` (Lemma 2): Every hypothesis of `tendsto_cdf_depSum_of_var_floor` (Lemma 2, corrected) holds for i.i.d. signs.
 
 ### Not formalized
 

@@ -22,6 +22,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 2, independence of n | Partial |  | `Pocock1977.Paper.sec_2_null` |
 | Section 2, power depends on Δ | Partial |  | `Pocock1977.Paper.sec_2_alt`, `Pocock1977.Paper.sec_2_delta` |
 
+### Non-vacuity witnesses
+
+- `Pocock1977.Paper.witness_sec_2_stat` (Section 2, test statistic): The statistic formula applied to `ω j = j` at `N = 4` looks: `Z_3 = 3`.
+- `Pocock1977.Paper.witness_sec_2_null` (Section 2, independence of n): The null reduction applied with scale `s = 2` to `ω j = j` at `N = 4` looks.
+- `Pocock1977.Paper.witness_sec_2_alt` (Section 2, power depends on Δ): The alternative reduction applied with `δ = 1`, `s = 2` to `ω j = j`.
+
 ### Not formalized
 
 - **Table 1** (nit): Table 1, the constant `z` and nominal level `α'` for `N = 2, …, 20` and `α = 0.05, 0.01`: recomputed by recursive numerical integration. 25 of 26 deviates and 25 of 26 levels agree within half a unit in the last digit plus `0.0002` (`N = 20`, `α = 0.01` is `3.2247`, printed `3.224`). `N = 12`, `α = 0.05`: `z = 2.588`, not `2.585` (the printed `α' = 0.0097` fits either value). `N = 7`, `α = 0.05`: `α' = 0.01294`, printed `0.0130`. Both are last-digit slips.

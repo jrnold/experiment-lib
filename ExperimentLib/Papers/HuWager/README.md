@@ -37,6 +37,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `HuWager.Paper.witness_copy_chain` (Theorem 1, mixing bias, Proof of Lemma 11, per-period step): The copy chain satisfies Assumption 2 and `\|μ\| ≤ 1`, and attains the per-period bound: the hypotheses of Theorem 1's mixing bias and of the per-period step are satisfiable.
+- `HuWager.Paper.witness_fate_applied` (§2 estimands): `τ_FATE = τ_GATE = 1` for the constant effect `τ ≡ 1` on one block of length 2 with burn-in 1.
+- `HuWager.Paper.witness_tv_law_le_applied` (Proofs of Lemmas 11 and 16, mixing step): The hypotheses of `Chain.tv_law_le` are satisfiable.
+- `HuWager.Paper.witness_abs_fate_sub_gate_le_applied` (Theorem 1, burn-in bias): The hypotheses of `abs_fate_sub_gate_le` are satisfiable.
+- `HuWager.Paper.witness_dm_bias_le_applied` (Theorem 1, mixing bias): The hypotheses of `dm_bias_le` are satisfiable.
 
 ### Not formalized
 

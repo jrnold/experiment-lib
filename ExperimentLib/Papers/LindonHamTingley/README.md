@@ -38,6 +38,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `LindonHamTingley.Paper.lemma_3_1_witness` (Lemma 3.1): The hypotheses of Lemma 3.1 are satisfiable (the constant process `1`).
+- `LindonHamTingley.Paper.witness_martingale_lr_of_invariant_applied` (Lemma 3.1): The hypotheses of `martingale_lr_of_invariant` are satisfiable.
+- `LindonHamTingley.Paper.witness_pValue_typeI_applied` (Corollary 4.3): The hypotheses of `IsLRProcess.pValue_typeI` are satisfiable.
+- `LindonHamTingley.Paper.witness_martingale_gaussMixE_applied` (Lemma 5.1): The hypotheses of `martingale_gaussMixE` are satisfiable.
+- `LindonHamTingley.Paper.witness_ae_tendsto_olsHat_applied` (Proposition 5.3): The hypotheses of `StrongConsistency.ae_tendsto_olsHat` are satisfiable.
+- `LindonHamTingley.Paper.witness_ae_tendsto_meatHat_applied` (Proposition 5.3): The hypotheses of `StrongConsistency.ae_tendsto_meatHat` are satisfiable.
+- `LindonHamTingley.Paper.witness_ae_tendsto_sandwich_applied` (Proposition 5.3): The hypotheses of `StrongConsistency.ae_tendsto_sandwich` are satisfiable.
 
 ### Not formalized
 
