@@ -13,6 +13,8 @@ module
 
 public import ExperimentLib.Papers.Leung2022.LeungWitness
 public import ExperimentLib.Papers.Leung2022.LeungGridCLT
+public import ExperimentLib.Papers.Leung2022.LeungGridInference
+public import ExperimentLib.Papers.Leung2022.LeungCliffOrd
 public import ExperimentLib.Papers.Leung2022.LeungRemarks
 public import ExperimentLib.Papers.Leung2022.LeungLowerBound
 public import ExperimentLib.Papers.Leung2022.LeungSuperpopMixing
@@ -39,15 +41,22 @@ open ExperimentLib.ResultsIndex
   doi := some "10.1214/22-AOS2224"
   license := "arXiv-1.0"
   formalPapers := .ineligible
-  linear := []
+  linear := ["JRN-746", "JRN-628"]
   note := "docs/notes/leung-proof-check.md"
   folders := ["ExperimentLib/Papers/Leung2022"]
+  source := .latex
+  review := .rederivation
 
 /-! ### Sections 2 and 3: assumptions, bias and variance -/
 
-/-- Proposition 1: Cliff–Ord interference satisfies Assumption 3. -/
+/-- Proposition 1: under the Cliff–Ord reduced form with eq. (coani) and `γ > 2`, the rate
+`ψ(s) = c · min{s^{−γ}, 1}` satisfies Assumption 3 (nonincreasing, `ψ(0) = c > 0`,
+`∑ s ψ(s) < ∞`, and the bound at every radius). The `s < 1` branch uses Assumption 1. -/
 @[paper_result "Proposition 1" (verdict := asStated)]
-alias prop_1 := interference_cliffOrd
+alias prop_1 := cliffOrd_assumption3
+/-- Proposition 1: the key inequality, `|Yᵢ(d) − Yᵢ(d')| ≤ s^{−γ} |β| ∑ⱼ |Vᵢⱼ| ρᵢⱼ^γ`. -/
+@[paper_result "Proposition 1" (verdict := asStated)]
+alias prop_1_bound := interference_cliffOrd
 /-- Proposition 1: the power-law rate is summable for `γ > 2`. -/
 @[paper_result "Proposition 1" (verdict := asStated)]
 alias prop_1_summable := summable_rate
@@ -74,16 +83,19 @@ alias thm_1 := expHat_bias_var_le
 @[paper_result "Theorem 1" (verdict := asStated)]
 alias thm_1_rate := rate_of_bound
 
-/-- Section 3.2: the worst-case mean squared error lower bound. -/
+/-- Section 3.2: the worst-case mean squared error lower bound, for the proxy
+`(m/n)² + 1/m`. This is the calculus step only; the estimator's `n^{-1/3}` rate also needs
+Theorem 1 with `ψ(s) ≍ s^{-2}`. -/
 @[paper_result "Section 3.2" (verdict := asStated)]
 alias sec_3_2_worstCase_lower := worstCase_mse_lower
 /-- Section 3.2: the worst-case mean squared error is attained. -/
 @[paper_result "Section 3.2" (verdict := asStated)]
 alias sec_3_2_worstCase_attained := worstCase_mse_attained
-/-- Section 3.2: the untrimmed mean squared error lower bound. -/
+/-- Not in Leung's Section 3.2: the MSE proxy `a m/n + b/m` of an untrimmed estimator, for the
+note's comparison with Viviano et al.; a side result under this label. -/
 @[paper_result "Section 3.2" (verdict := asStated)]
 alias sec_3_2_untrimmed_lower := untrimmed_mse_lower
-/-- Section 3.2: the untrimmed mean squared error is attained. -/
+/-- Not in Leung's Section 3.2: the untrimmed proxy's minimum is attained; a side result. -/
 @[paper_result "Section 3.2" (verdict := asStated)]
 alias sec_3_2_untrimmed_attained := untrimmed_mse_attained
 
@@ -118,18 +130,31 @@ alias thm_2_powerLaw := ringOut_bias_var_ge_powerLaw
 
 /-! ### Section 4: the CLT and the variance estimator -/
 
-/-- Theorem 3 (CLT). Quotes Ross (2011) Theorem 3.6 with `∑Xᵢ/σ²` for `∑Xᵢ/σ`. -/
+/-- Theorem 3 (CLT) on the grid under Assumptions 1 to 5, `mₙ → ∞` and `mₙ = o(n)`. Quotes
+Ross (2011) Theorem 3.6 with `∑Xᵢ/σ²` for `∑Xᵢ/σ`. -/
 @[paper_result "Theorem 3" (verdict := asStated) (severity := nit)]
-alias thm_3 := expHat_clt
+alias thm_3 := Leung.expHat_clt_grid
+/-- Theorem 3 for abstract watched sets, with Step 1, the degree bound and non-degeneracy of the
+conditional-expectation part as hypotheses; `thm_3` discharges them on the grid. -/
+@[paper_result "Theorem 3" (verdict := asStated) (severity := nit)]
+alias thm_3_general := expHat_clt
+/-- Theorem 3, Step 1 on the grid: `Var((√mₙ/n) ∑ Rᵢ) → 0`. -/
+@[paper_result "Theorem 3" (verdict := asStated) (severity := nit)]
+alias thm_3_step1_tendsto := Leung.tendsto_var_remZ_grid
 /-- Theorem 3, step 1 on the grid. -/
 @[paper_result "Theorem 3" (verdict := asStated) (severity := nit)]
 alias thm_3_step1_grid := var_sum_remZ_grid_le
 /-- Theorem 3, the step-1 bound. -/
 @[paper_result "Theorem 3" (verdict := asStated) (severity := nit)]
 alias thm_3_step1 := var_sum_remZ_bound_le
-/-- Theorem 4 (variance estimator). -/
+/-- Theorem 4 (variance estimator) on the grid under Assumptions 1 to 5, `mₙ → ∞` and
+`mₙ = o(n)`. -/
 @[paper_result "Theorem 4" (verdict := asStated)]
-alias thm_4 := sigmaHat_consistent
+alias thm_4 := Leung.sigmaHat_consistent_grid
+/-- Theorem 4 for abstract watched sets, with Step 1, the degree, remainder and covariance-sum
+bounds as hypotheses; `thm_4` discharges them on the grid. -/
+@[paper_result "Theorem 4" (verdict := asStated)]
+alias thm_4_general := sigmaHat_consistent
 /-- Theorem 4: the bound on `σ̂`. -/
 @[paper_result "Theorem 4" (verdict := asStated)]
 alias thm_4_sigmaHat := sigmaHat_bound

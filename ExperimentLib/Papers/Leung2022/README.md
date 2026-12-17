@@ -17,14 +17,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Proposition 1 | As stated |  | `Leung.Paper.prop_1`, `Leung.Paper.prop_1_summable` |
+| Proposition 1 | As stated |  | `Leung.Paper.prop_1`, `Leung.Paper.prop_1_bound`, `Leung.Paper.prop_1_summable` |
 | Remark 3 | As stated |  | `Leung.Paper.remark_3_cells`, `Leung.Paper.remark_3_E_T1`, `Leung.Paper.remark_3_E_T0` |
 | Theorem 1 | As stated |  | `Leung.Paper.thm_1_bias`, `Leung.Paper.thm_1_var`, `Leung.Paper.thm_1`, `Leung.Paper.thm_1_rate` |
 | Section 3.2 | As stated |  | `Leung.Paper.sec_3_2_worstCase_lower`, `Leung.Paper.sec_3_2_worstCase_attained`, `Leung.Paper.sec_3_2_untrimmed_lower`, `Leung.Paper.sec_3_2_untrimmed_attained` |
 | Lemma B.1 | As stated | minor | `Leung.Paper.lemma_B_1`, `Leung.Paper.lemma_B_1_grid`, `Leung.Paper.lemma_B_1_step1` |
 | Theorem 2 | Corrected | moderate | `Leung.Paper.thm_2_construction_fails`, `Leung.Paper.thm_2_not_summable`, `Leung.Paper.thm_2_linB`, `Leung.Paper.thm_2`, `Leung.Paper.thm_2_powerLaw` |
-| Theorem 3 | As stated | nit | `Leung.Paper.thm_3`, `Leung.Paper.thm_3_step1_grid`, `Leung.Paper.thm_3_step1` |
-| Theorem 4 | As stated |  | `Leung.Paper.thm_4`, `Leung.Paper.thm_4_sigmaHat`, `Leung.Paper.thm_4_var_G` |
+| Theorem 3 | As stated | nit | `Leung.Paper.thm_3`, `Leung.Paper.thm_3_general`, `Leung.Paper.thm_3_step1_tendsto`, `Leung.Paper.thm_3_step1_grid`, `Leung.Paper.thm_3_step1` |
+| Theorem 4 | As stated |  | `Leung.Paper.thm_4`, `Leung.Paper.thm_4_general`, `Leung.Paper.thm_4_sigmaHat`, `Leung.Paper.thm_4_var_G` |
 | Eq. (A.1) | Corrected | minor | `Leung.Paper.eq_A_1_counterexample`, `Leung.Paper.eq_A_1_repair` |
 | Theorem SA | As stated | nit | `Leung.Paper.thm_SA_mixing`, `Leung.Paper.thm_SA_mixing_fixed`, `Leung.Paper.thm_SA`, `Leung.Paper.thm_SA_depGraph`, `Leung.Paper.thm_SA_fixed` |
 | Theorem SA(a) | Corrected | moderate | `Leung.Paper.thm_SA_a_counterexample`, `Leung.Paper.thm_SA_a_mixing`, `Leung.Paper.thm_SA_a_finite`, `Leung.Paper.thm_SA_a` |

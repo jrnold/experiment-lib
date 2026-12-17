@@ -544,3 +544,46 @@ def test_nointer_bias_term():
     R = Fraction(n, n**2) * sum((e - Ebar) ** 2 for e in EZ)
     tbar = sum(tau) / n
     assert R == sum((t - tbar) ** 2 for t in tau) / n
+
+
+def power_rate(c, gamma, s):
+    """Mirror of `powerRate`: c * max(s, 1)^(-gamma)."""
+    return c * max(s, 1.0) ** (-gamma)
+
+
+@pytest.mark.parametrize("gamma", [2.5, 3.0, 4.0])
+def test_proposition1_packaged(gamma):
+    """Mirror of `cliffOrd_assumption3`: with c = max(2 Ymax, |beta| K) + 1, the
+    Cliff-Ord outcome moves by at most c * min(s^-gamma, 1) at every radius s, and the
+    rate is antitone with psi(0) = c."""
+    rng = np.random.default_rng(7)
+    P = np.array([(x, y) for x in range(4) for y in range(3)], dtype=float)
+    n = len(P)
+    rho = np.max(np.abs(P[:, None, :] - P[None, :, :]), axis=2)
+    V = rng.normal(size=(n, n)) * np.exp(-rho)
+    alpha, beta = 0.3, -1.7
+    eps = rng.uniform(-1, 1, size=n)
+
+    def Y(i, d):
+        return float(np.sum(V[i] * (alpha + beta * d + eps)))
+
+    K = max(float(np.sum(np.abs(V[i]) * rho[i] ** gamma)) for i in range(n))
+    assigns = [np.array(d, dtype=float) for d in itertools.product([0, 1], repeat=n)]
+    Ymax = max(abs(Y(i, d)) for i in range(n) for d in assigns)
+    c = max(2 * Ymax, abs(beta) * K) + 1
+    assert power_rate(c, gamma, 0.0) == c
+    grid_s = [-1.0, 0.0, 0.5, 1.0, 1.5, 2.0, 3.0]
+    vals = [power_rate(c, gamma, s) for s in grid_s]
+    assert all(a >= b for a, b in zip(vals, vals[1:]))
+    for s in [x for x in grid_s if x > 0]:
+        assert power_rate(c, gamma, s) == pytest.approx(c * min(s ** (-gamma), 1.0))
+    for i in range(n):
+        for s in grid_s:
+            ball = rho[i] <= s
+            worst = 0.0
+            # the largest change while d agrees on the ball: flip everything outside it
+            for d in assigns[:: max(1, len(assigns) // 256)]:
+                d2 = d.copy()
+                d2[~ball] = 1 - d2[~ball]
+                worst = max(worst, abs(Y(i, d) - Y(i, d2)))
+            assert worst <= power_rate(c, gamma, s) + 1e-12
