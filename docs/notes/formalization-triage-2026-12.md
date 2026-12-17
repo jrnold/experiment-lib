@@ -1,293 +1,357 @@
-# Formalization triage: six interference papers (2026-12-05)
 
-Which results could go into `lean/ClusterSel`, and gaps found while reading. The LaTeX was read
-through the arXiv MCP; the PNAS paper through its arXiv version. Shirani–Bayati and
-Weinstein–Nevo were read here; the other four by Sonnet reader agents, whose "verified" claims were
-spot-checked only where noted.
 
-## Ranking
+## Queue additions 2026-12-17: CODE@MIT 2026
 
-| Rank | Paper | What to formalize | Size (lines) | Builds on |
-|---|---|---|---|---|
-| 1 | Weinstein & Nevo, misspecified networks (2302.11322) | Thm 1 bias bound 2κ/n Σ(1 − P(correct exposure given specified exposure)), Thm 2 multi-network (NMR) unbiasedness with joint positivity, counterexample without it | ~250 | `ExposureMapping.lean` (`E_htTotalObs`, `sum_misspecWeight`) |
-| 2 | Peng, Ye & Zheng, differences-in-neighbors (2503.02271) | Credit-assignment identity, E[DN] = first-order expansion, d²ε bias bound, cluster block lemma, HT counterexample | 600–900 | `BernoulliPoly.lean`, `HuLiWager.lean`, `DirectIndirect.lean`, `ExposureCluster.lean` |
-| 3 | Park & Wager, Neyman jackknife (2604.24017) | E V̂ ≥ Var f with the spectral gap λ as a Poincaré hypothesis; Neyman (Prop 9 in v2) and Newey–West (Prop 10 in v2) identities | ~400 core, +350 identities | New Poincaré/Efron–Stein layer on `FiniteDesign` |
-| — | Shirani & Bayati, causal message passing (PNAS 2024, 2311.08340) | Skipped by decision (2026-12-05): no causal message passing papers. Gaps below kept for reference | — | — |
-| 5 | Li & Wager, random-graph asymptotics (2007.13302) | Mostly covered by `HuLiWager.lean` / `DirectIndirect.lean`; add packaging for anonymous interference and the asymptotic-variance algebra. Done 2026-12-10 (JRN-654), including Theorem 4 for HT conditional on the graph | 300–500 | Same |
-| 6 | Park & Wager, convergent interference (2603.25032) | Only small pieces: relabeling invariance, variance identity, degree chain | ~300 | `Graph.lean`, Bernoulli designs |
+Every paper in the 2026 Conference on Digital Experimentation at MIT program (119 papers, from the
+vault note and its Zotero collection) was checked for numbered results with proofs. 23 new papers
+qualify and are listed below, best fit first. Each has its own Linear issue. Counts and statements
+come from reading the arXiv HTML, often truncated before the appendices, so every suspected gap is
+unverified, and each paper needs a full triage against its latest version before it is started.
 
-Skipped, nothing to formalize: Ohnishi, Karmakar & Sabbaghi, "Degree of Interference" (JMLR 26(120), 2025; arXiv 2210.17516). It has no theorems, only definitions (A-CATE, A-CASE, E-ATE, E-ASE) and assumptions, and a Bayesian nonparametric Gibbs sampler. Its point-mass special case is the exposure-mapping framework already in `ExposureMapping.lean`.
+Not queued:
+- **Already in the library or the queue:** Park & Wager's Neyman jackknife
+  (`Papers/NeymanJackknife`) and Najmi & Keselman (JRN-752).
+- **Unnumbered proof sketches only:** CAQ (Lu & Oh, arXiv 2610.30019).
+- **Results without proofs:** arXiv 2611.00326 and 2610.10223.
+- **Unread, worth a second look:** Pashley's factorial noncompliance talk (perhaps a new version of
+  Blackwell & Pashley, arXiv 2407.12114); van Loon & Kanopka (SocArXiv, under another title); and
+  Lee, Letham & Bakshy (SSRN 7813342, which refused the download).
+- **About 60 talks:** no public paper was found, and the web-search budget ran out partway, so "not
+  found" is weak evidence. The rest are empirical or methods papers.
 
-Not feasible near term: the AMP state-evolution theorem (Shirani–Bayati main result, ~3,000 lines of
-appendix with Bolthausen conditioning), and every CLT and graphon/cut-norm result (Li–Wager Thm 1–2,
-Park–Wager convergent-interference Thm 1).
+Per-paper results: `~/data/experiment-lib/reviews/code-2026/`.
 
-**Decision 2026-12-05:** formalize Weinstein & Nevo and the three Wager papers (M30–M33), plus the difference-in-means variance inflation from random spillover strengths (M34, `SpilloverHeterogeneity.lean`; the one-step result from 2502.01106, generalized to sparse graphs, no state evolution). Skip all causal message passing papers (2311.08340, 2502.01106, 2411.00945). Differences-in-neighbors (2503.02271) not yet decided.
+### Good fit
 
-## Gaps found
+- **Molitor, "Anytime-valid optimal policy identification"** (arXiv 2606.17515v1; Zotero RXN9BGPN).
+  Linear JRN-762.
+  - **What it is.** Anytime-valid identification of the optimal policy in a finite class from logged
+    contextual-bandit data. Theorem 1: `P(Π* ⊆ S_t for all t) ≥ 1 − α`, given per-policy
+    time-uniform confidence sequences at level `α/m` (Proposition 1, cited from Waudby-Smith et al.
+    2024). Theorem 2: under a unique optimum, the stopping time is finite and `S_τ = {π*}` with
+    probability at least `1 − α`, with rate `O((log m + log log(1/Δ))/Δ²)`. Lemma 1 is a
+    deterministic inequality.
+  - **Fit.** Four results, 15 pages. Theorem 1 is a union bound once the confidence-sequence
+    coverage is a hypothesis (no stronger than the cited source). How the variance condition gives
+    the Theorem 2 rate was not seen.
+  - **Reuse.** `Statistics/Sequential/` (`AlwaysValid.lean`), PaperLib confidence sequences and
+    Ville.
+  - **Source.** https://arxiv.org/abs/2606.17515v1. **License.** CC BY 4.0, so it is eligible for
+    formal-papers.
 
-**Weinstein & Nevo, Thm 2 (verified by hand).** The theorem assumes positivity for each network
-separately, but the proof divides by the joint probability p_i^(𝒜)(c). Counterexample: units i, j,
-k; Z_i ~ Bern(½), exactly one of j, k treated; exposure = "at least one neighbor treated"; A1 =
-{i–j, j–k}, A2 = {i–k, j–k}. Every unit has both exposures with positive probability under each
-network, but for unit i the joint probability is 0 for both exposures, so the estimator is undefined
-even when A1 is correct. The fix is joint positivity. Under independent Bernoulli assignment that
-reduces to: some z gives exposure c under every network.
+- **Soumalias, Mudd & Zaidi, "Incentive alignment in online experimentation"** (arXiv 2610.05922v2;
+  Zotero SJCCR9GA). Linear JRN-763.
+  - **What it is.** Experimenters with Gaussian estimates `N(μᵢ, σᵢ²/bᵢ)` launch by a z-test at
+    level `α` under a budget. Theorem 1: misaligned incentives can drive platform value to at most 0
+    while the optimum is arbitrarily large. Theorem 2: sample splitting equalizes expected rewards.
+    Theorem 3: splitting keeps at least `(1 − γ)` of the optimum when `c_α ≤ 2`. Theorem 4:
+    shrinkage aligns signs. Theorem 5: shrinkage keeps about 0.1772 of the optimum at `α = 0.05`.
+  - **Fit.** Five theorems, all exact and finite-sample, with Gaussian CDF algebra. Theorem 5's
+    constant is numerical, so it needs interval bounds on `Φ`.
+  - **Reuse.** Gaussian CDF bounds in Mathlib and PaperLib; `Statistics/Testing/`.
+  - **Source.** https://arxiv.org/abs/2610.05922v2. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-**Shirani & Bayati, consistency theorem (proof flaw verified; failure of the estimator inferred).**
-Step 1 of the proof says the OLS coefficients are "continuous in the input data". The OLS slope is
-discontinuous where the regressor is constant. So the continuous mapping theorem needs the limiting
-means to vary within *each* stage, but the stated assumption ("two distinct sample means for some
-t′ ≠ t″") is global. Failing case: π₁ = 0 with historical data already at equilibrium, which is the
-use the paper suggests. The stage-1 limiting means are then constant and the stage-1 slope is driven
-by O(1/√N) noise. The equilibrium bias formula (Thm "Estimator at EQ") checks out by hand: from the
-fixed point, (1−ᾱ)(ν₂−ν₁) = β̄(π₂−π₁) + γ̄(π₂ν₂−π₁ν₁). It needs 1−ᾱ ≠ 0.
+- **Douglas, Persson & Provost, "Logging policy design for off-policy evaluation"** (arXiv
+  2605.15108v2; Zotero MQR75C46). Linear JRN-764.
+  - **What it is.** Ten results (Propositions 1–6, Corollaries 1–4) on choosing the logging policy
+    to minimize the MSE of IPW off-policy evaluation in a contextual bandit with Bernoulli rewards.
+    Proposition 5: with known target policy `π_t` and mean rewards `μ`, the optimal logging policy
+    is `π_l*(a | x) ∝ π_t(a | x)·√μ(a, x)`, a Neyman-style allocation.
+  - **Fit.** Finite-sample: the IPW variance plus Cauchy–Schwarz. Suspected gap, not verified: the
+    full-support condition when `μ(a, x) = 0`. The proofs are in an online appendix; check it is in
+    the arXiv source.
+  - **Reuse.** IPW and Horvitz–Thompson variance in `Statistics/DesignBased/`; Neyman allocation.
+  - **Source.** https://arxiv.org/abs/2605.15108v2. **License.** CC BY 4.0, so it is eligible for
+    formal-papers.
 
-**Li & Wager, Prop 3 (agent verified; the relabeling step checked by eye here; it is Proposition 5 in the paper's numbering, and Lean now proves the counterexamples, see `li-wager-proof-check.md`).** The proof swaps
-i and j and then treats Σ_j b_i E_ij as b_i N_i. After the swap the weight is Σ_j b_j E_ij, a sum
-over neighbors' b, so the limit constant ν is wrong; the rate nρ² is unaffected. The proof also
-drops a 1/(π(1−π)) factor. Other items are typos (missing ½ in `taylor2`, SE 0.99 for 0.099).
+- **Yamin, "When and how to pilot: design rules for two-wave experiments"** (arXiv 2607.16982v2;
+  Zotero 8ZCJ7EB9). Linear JRN-765.
+  - **What it is.** About 16 results on using a pilot wave to choose the second wave's allocation:
+    - Proposition 3.1: the minimax risk is 1, attained by balance.
+    - Proposition 3.2: feasible Neyman allocation has infinite worst-case risk for every finite
+      pilot.
+    - Proposition 3.3: the minimax regret is at most 1/4.
+    - Proposition 4.1: a closed-form conditional minimax-regret rule.
+    - Lemma 4.1: a Maurer–Pontil variance rectangle.
+    - Theorem 4.1: a finite-sample regret certificate.
+    - Theorems 4.2 and 4.3: rates.
+  - **Fit.** The exact part, Propositions 3.1–4.1 and Theorem 4.1, is optimization over variance
+    pairs. Lemma 4.1 needs an empirical-Bernstein bound; check PaperLib. The proofs of Propositions
+    5.1–5.2 and Appendix F were not seen.
+  - **Reuse.** Neyman allocation and difference-in-means variance in `Statistics/DesignBased/`.
+  - **Source.** https://arxiv.org/abs/2607.16982v2. **License.** CC BY 4.0, so it is eligible for
+    formal-papers.
 
-**Peng, Ye & Zheng (agent verified).**
-- The HT estimator's product runs over N_i without z_i, so it is not unbiased for the ATE. The
-  product should run over N_i ∪ {i}.
-- The main-text definition of N_i^C includes i's own cluster; the appendix proof excludes it.
-- The multiplicative-model "L = O(δ²)" claim is wrong in the g(x) parameterization; it should be
-  ε = O(δ²/d²).
-- The Θ claims in Tables 1–2 are proved only as upper bounds.
+- **Cytrynbaum & Sävje, "Coupling designs for randomized experiments with complex treatments"**
+  (arXiv 2604.09858v2; Zotero 5JQC4Z4M). Linear JRN-766.
+  - **What it is.** About 28 results on coupled (negatively dependent) treatment assignment.
+    - Exact: Proposition 4.2 (dispersion equals `−(k − 1)` times the pairwise correlation) and
+      Theorem 4.4 (the variance ratio against i.i.d. is `1 − Dispersion × MatchQuality`). Also
+      Theorem 5.3 (the eigenspace form), Corollaries 4.6, 5.4, 5.7 and 5.9, Theorems 6.2–6.7, and
+      the antithetic-variate and stratification special cases.
+    - Asymptotic: Section 7 has a CLT.
+  - **Fit.** The exact part is variance and spectral identities over a finite assignment space. The
+    Gaussian-copula and Hermite results are harder. Some proofs are in a supplement not yet seen.
+  - **Reuse.** `Statistics/DesignBased/` variance identities; finite-population CLT for Section 7.
+  - **Source.** https://arxiv.org/abs/2604.09858v2. **License.** CC BY-NC-ND 4.0, so it is not
+    eligible for formal-papers.
 
-**Park & Wager, Neyman jackknife (agent).**
-- Theorems 1, 5 and 11 (v2 numbering) allow s_eff = 0 while V̂ divides by it (verified); a Lean version needs λ > 0.
-- Lemma S-CRT replaces χ_d with χ_1 without an argument (suspected; the conclusion matched
-  numerically to 1e-15). 2026-12-10: not an error; on the event used, χ_d ≤ χ_1 pointwise (see
-  `park-wager-neyman-jackknife-proof-check.md`).
-- Robustness is proved only for IPW with a one-sided buffer, not the Hájek switchback estimator used
-  in the experiments.
+- **Wang, "Experimental design for matching"** (arXiv 2601.21036v1; Zotero CUS6JIIE). Linear
+  JRN-767.
+  - **What it is.** A design-based comparison of two matching plans on a finite population.
+    - Propositions 4.3 and 4.4: the disagreement set splits uniquely into alternating paths and even
+      cycles.
+    - Lemma 4.6: under the Alternating Path design, each edge is included with probability
+      `p/(p + 1)`.
+    - Proposition 4.7: HT is unbiased.
+    - Theorem 5.2: the path variance `(1/p)ΣYⱼ² + 2Σ_{j<q} p^{q−j−1}YⱼY_q`.
+    - Theorem 5.4: the worst-case variance.
+    - Corollary 5.5: the minimax `p` tends to `√2 − 1`.
+    - Theorem 6.1: a CLT.
+  - **Fit.** About 11 results, mostly exact. Suspected gaps, not verified:
+    - several proofs are only sketched;
+    - Theorem 5.4 is singular at `p = 1` but tabulated there;
+    - Corollary 5.5 has no argument that the minimizers converge.
+  - **Reuse.** `Statistics/DesignBased/` (`Designs.lean`, `Variance.lean`).
+  - **Source.** https://arxiv.org/abs/2601.21036v1. **License.** CC BY 4.0, so it is eligible for
+    formal-papers.
 
-**Park & Wager, convergent interference (agent verified).** The perturbation lemma preserves
-cut-norm convergence but not the minimum-degree condition 3(b) that Thm 1 needs. The half-graph
-example violates 3(b). The Hájek estimator is undefined when ΣW ∈ {0, n}.
+- **Schultzberg, "When can you ship on evals alone? Trial-level surrogacy"** (arXiv 2610.10142v1;
+  Zotero E83VBV7C). Linear JRN-772.
+  - **What it is.** Twelve results on using offline evaluations as trial-level surrogates.
+    - Proposition 1: unit-level (Prentice) and trial-level surrogacy are independent.
+    - Proposition 2: the naive squared correlation is attenuated by two reliability ratios.
+    - Theorem 3: the moment-corrected covariance is unbiased.
+    - Theorem 4: the ship/kill gate keeps the conditional sign risk at most `α`.
+    - Proposition A.4: balanced judge error scales effects by `Se + Sp − 1`.
+    - Theorem A.6: arm-dependent judge error can reverse signs.
+    - Proposition A.7: pooling manufactures surrogacy.
+  - **Fit.** The exact subset is mostly bivariate-normal algebra; the asymptotic parts need Slutsky
+    and the delta method. The proofs (Appendix B) have not been read.
+  - **Reuse.** `Statistics/Regression/` (errors in variables); Gaussian algebra.
+  - **Source.** https://arxiv.org/abs/2610.10142v1. **License.** CC BY 4.0, so it is eligible for
+    formal-papers.
 
-## Wang & Jetsupphasuk, longitudinal unknown interference (2106.15074), triaged 2026-12-05
+- **Persson, Schultzberg & Ankargren, "Statistical foundations of LLM-based A/B testing: a surrogacy
+  framework"** (arXiv 2606.17165v3; Zotero 8SWWHKZH). Linear JRN-774.
+  - **What it is.** Five results with short proofs.
+    - Theorem 3.1: under surrogacy and comparability, the human ATE equals the difference in mean
+      calibrated LLM outcomes.
+    - Proposition 3.2: averaged draws converge to the latent mean.
+    - Proposition 3.3: averaging preserves identification.
+    - Proposition 3.4: OLS calibration with a noisy surrogate attenuates by a reliability ratio.
+    - Proposition 3.5: the gap between arm contrasts is at most twice the outcome bound times the
+      summed total-variation distances.
+  - **Fit.** Theorem 3.1 and Propositions 3.4–3.5 are exact. A witness must show surrogacy and
+    comparability can hold together. The last 20% of the paper was not read.
+  - **Reuse.** Conditional expectation and total-variation bounds in Mathlib; overlaps the
+    Schultzberg trial-level surrogacy paper above.
+  - **Source.** https://arxiv.org/abs/2606.17165v3. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-Not in the library. A Sonnet reader read the full LaTeX. Its claims have not been rechecked here.
+- **Chae, Nwankwo, Qin & Zhou, "Optimal expert annotation for evaluating sequential decision
+  policies from text records"** (arXiv 2609.26707v2; Zotero BWTPDCE6). Linear JRN-777.
+  - **What it is.** About 14 results on choosing which records to annotate for sequential off-policy
+    evaluation.
+    - Proposition 1: the oracle sequential doubly robust estimator is unbiased.
+    - Proposition 2: a variance decomposition with inverse cumulative annotation probabilities.
+    - Theorem 1: the `T = 2` optimum is a square-root (Neyman-like) rule.
+    - Theorem 3: a backward-recursion allocation for general `T`.
+    - Theorems 2 and 4: asymptotic normality.
+  - **Fit.** The finite-sample core (Propositions 1–2, Theorems 1 and 3) is IPW algebra plus a
+    Lagrangian optimization. The cross-fitting CLTs are out of reach without martingale CLT tools.
+    Lemmas 1–3 had no visible proof.
+  - **Reuse.** Horvitz–Thompson and IPW in `Statistics/DesignBased/`; the companion paper below.
+  - **Source.** https://arxiv.org/abs/2609.26707v2. **License.** CC BY 4.0, so it is eligible for
+    formal-papers.
 
-- **Cheap, exact.**
-  - Prop 1 (IPW identity) is exact and finite. With T = 1 it is about 60 lines on `htTotalObs`. The sequential version is about 300 lines, as a change of measure on Bool^{N×T}.
-  - The saturated-MSM reparameterization is about 100 lines.
-  - Lemma 1 is about 200 lines.
-  - The finite core of Thm 2: E[ε′K⁺ε] ≥ Var(Σε) when Cov_ij = 0 off the support of K. This is about 300 lines with Mathlib PSD and Causalean's `IsConservativeVarEst`.
-- **Not feasible.** Thm 1, the asymptotic normality, rests on ψ-dependence and the Kojevnikov et al. CLT.
-- **Gaps (reader).**
-  - Stabilized weights w_j = p_j(a)/e_j make each cell estimate a p-weighted average of μ_j(a;d), not the AMR, unless p_j(a) is constant in j. The proof's limit matrix holds only for unstabilized weights. Verified by the reader's matrix algebra.
-  - The AMR depends on the design (A_{−j} is marginalized). With time-varying confounders the potential outcome needs the nested form Y_i(a, A_{−j}(a)).
-  - "Cov[Q_i, Q_j] = 0 if d_ij ≥ 2d" needs strict inequality. Counterexample: a path i–k–j with d = 1.
-  - The ψ-dependence step has no interference assumption for L or the weights.
-  - In Thm 2 the variance is truncated at the bandwidth, and the propensity-estimation term is omitted.
+- **Nwankwo, Goldkind & Zhou, "Optimal causal annotations: an application to casenotes in social
+  services"** (arXiv 2502.10605v4; Zotero 8E8QHTVQ). Linear JRN-778.
+  - **What it is.** At least five results. Theorem 4.2: the optimal annotation probability is
+    `π*(z, x) ∝ σ_z(x)/e_z(x)`, scaled to the budget and clipped where infeasible. Corollary 5.2 is
+    exact. Theorem 5.1 says the two-batch cross-fitted AIPW estimator is asymptotically normal with
+    the minimum variance.
+  - **Fit.** Theorem 4.2 and Corollary 5.2 are a population-level optimization, a good fit. Theorem
+    5.1 needs a cross-fitting CLT. Suspected gaps, not verified: the clipping case, and the weak
+    cross-batch dependence condition.
+  - **Reuse.** Neyman-style allocation; AIPW in `Statistics/DesignBased/`; the companion paper
+    above.
+  - **Source.** https://arxiv.org/abs/2502.10605v4. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-## Queue update 2026-12-05
+- **Borusyak, Hull & Munro, "Robust signal maximization in spillover experiments"** (arXiv
+  2607.18601v4; Zotero UTKWDXZN). Linear JRN-779.
+  - **What it is.** About 48 numbered results; a plenary talk. Theorem 1: for a fixed design under a
+    linear exposure model, the minimax recentered instrument is `z* ∝ (S†)^{1/(p+1)} x̃`, with
+    worst-case approximate variance `N^{1/p} σ² tr(S^{p/(p+1)})^{(p+1)/p}` over an `ℓp`-ball.
+    Propositions 1–3 and Corollaries 1–2 are exact optimality results. Theorem 2 is a CLT under
+    Gaussian rounding.
+  - **Fit.** Theorem 1 is finite-dimensional convex minimax with pseudoinverses: a good fit, but
+    long. Start with the main-text exact results. Suspected gaps, not verified: whether "approximate
+    variance" is defined or derived, and the `p = ∞` case (Proposition A5).
+  - **Reuse.** Matrix analysis in Mathlib (pseudoinverse, matrix powers); exposure mappings in
+    `Statistics/DesignBased/`.
+  - **Source.** https://arxiv.org/abs/2607.18601v4. **License.** CC BY 4.0, so it is eligible for
+    formal-papers.
 
-User approved M35 (Wang & Jetsupphasuk), M36 (differences-in-neighbors, 2503.02271) and M37 (Pollmann, spatial treatments, arXiv 2011.00373 v3; same theorems as the July 2026 PDF on his site). Faridani & Leung (2609.08335) is waiting on its triage.
+- **Lee, Sundberg, Welle et al., "Learning treatment effects during resource allocation via
+  priority-queue randomization"** (arXiv 2605.25169v1; Zotero R5D3XNEF). Linear JRN-780.
+  - **What it is.** Eleven results. Theorem 1 is identification under exogenous arrivals. Lemma 1 is
+    IV validity. Theorem 2 says `β_IV` is a weighted average of LATEs. These three are exact.
+    Theorems 3–8 are asymptotic, including Theorem 5: the doubly robust estimator attains the i.i.d.
+    efficiency bound.
+  - **Fit.** Do Theorem 1, Lemma 1 and Theorem 2 first. The queue asymptotics need an LLN for the
+    queue plus DML CLTs. Suspected gap, not verified: the exclusion restriction through "stationary
+    outcomes" in Lemma 1.
+  - **Reuse.** IV and LATE results (LeanEconometrics, `Statistics/`); design-based identification.
+  - **Source.** https://arxiv.org/abs/2605.25169v1. **License.** CC BY 4.0, so it is eligible for
+    formal-papers.
 
-Pollmann triage (Sonnet reader):
-- Thm 1(ii)–(iii) are exact unbiasedness results for the *infeasible* recentered estimator τ̃, not the feasible ratio τ̂. Thm 2 is a finite identification result. Both go through the `ExposureMapping.lean` HT layer, indexing (unit, location) pairs. About 250–350 lines.
-- Thm 1(iv) gives an exact variance and a conservative bound. It is the larger job, about 400–700 lines.
-- Gaps:
-  - Assumption 6(iii) requires π̂ ≤ 1 − c, but Theorem 4's type-mean estimator gives π̂ = 1 for a treated singleton type (verified).
-  - Thm 1(i) gives only τ̂ − τ̃ = o_p(1), while normality of τ̂ needs o_p(σ).
-  - Thm 3 assumes, rather than proves, the CLT for the infeasible estimator.
+### Moderate fit
 
-Faridani & Leung (2609.08335) triage (Sonnet reader). Queued as M38.
-- Conditional on the proto-sites, the Matérn II design is a finite product design over (mark ranking × coin flips). It reuses `RandomRanking.lean`.
-- Exact finite results:
-  - ρ_i = 1/N_i.
-  - The pair-probability formula (Se2).
-  - The θ̂* HT estimator is unbiased.
-  - The exact conditional variance (s2e).
-  - A finite bias bound, E|θ̂ − θ̂*| ≤ 2c(r − sup Δ)^{−γ}. The paper's eq. (Zbias) uses r^{−γ}; the radius should be r − sup Δ (verified).
-  - The Rademacher / Paley–Zygmund core of the minimax bound. It is not a Le Cam two-point argument, and `LeungLowerBound.lean` is not a template.
-- Variance estimator: only asymptotic conservativeness is proved, and the finite bias term B_n can be negative.
-- Gaps:
-  - Lemma lprod, cases |S| = 3 and 4: the cited one-neighbour bound doesn't cover several overlapping lenses (suspected; d = 1 configuration).
-  - Lemma ldt(hbc) is too weak for the N_i = O(nβ^d) step unless nβ^d ≳ log n, which only Thm 3 assumes.
-  - The Thm 2 construction satisfies Assumption 1 only if c ≥ 2^γ.
+- **Lin, Ham & Bojinov, "Benefits and costs of adaptive sampling"** (arXiv 2604.24652v2; Zotero
+  GK5GN9MQ). Linear JRN-781.
+  - **What it is.** At least nine results.
+    - Lemma 3.1 splits the post-pilot MSE of a pilot-centered IPW estimator.
+    - Theorem 3.1: the MSE gap against uniform allocation is a variance-gap term minus allocation
+      and interaction costs.
+    - Proposition 1: a Gamma-function inequality under Gaussian rewards.
+    - Corollary 3.1: `3K < N₁ ≤ N` suffices.
+    - Lemma 4.1 and Theorems 4.1–4.3: `N^{−1/3}` rates for three policies.
+  - **Fit.** The first half is exact algebra on a two-stage HT-type estimator. Proposition 1 needs
+    chi-square moments. In Theorems 4.1–4.3, taking the regret-controlled algorithm as a hypothesis
+    risks an assumed crux.
+  - **Reuse.** `Papers/HamBojinovLindon`, `Papers/BojinovSimchiLeviZhao`; IPW variance in
+    `Statistics/`.
+  - **Source.** https://arxiv.org/abs/2604.24652v2. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-M39 queued: Ogburn, Sofrygin, Díaz & van der Laan, "Causal inference for social network data" (1705.08527, JASA 2024). Not triaged in advance. The prover reads it first and formalizes only the exact parts: g-formula identification, intervention identities, and any exact TMLE or dependency-graph variance identity. The TMLE asymptotics are out of scope.
+- **Hu, "Spectral design of random-duration switchbacks"** (arXiv 2609.13698v1; Zotero WXTT5B2H).
+  Linear JRN-782.
+  - **What it is.** Seven results. Theorem 2 is an exact frequency-domain formula for the MSE of the
+    Horvitz–Thompson estimator under i.i.d. random run durations, with the bound
+    `(B² m/T) sup_x max{f_X, f_H}`. Corollary 4: a regular switchback with block length `m` has
+    worst-case MSE at most `16B² m/T`, and this is sharp. Proposition 5 gives the asymptotic
+    worst-case constant.
+  - **Fit.** The exact MSE is a finite variance computation. The spectral form needs Fourier
+    analysis (Plancherel) on renewal processes, and sharpness needs limits. Corollary 4 is a good
+    first target.
+  - **Reuse.** Switchback papers already in the library (Bojinov et al.); `Statistics/DesignBased/`.
+  - **Source.** https://arxiv.org/abs/2609.13698v1. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-Note: Causalean already formalizes Sävje–Aronow–Hudgens (2021) unknown interference (`Causalean/Experimentation/UnknownInterference/`: EATE, HT, Hájek, variance bound). M35 should build on it.
+- **Koch, Chou, Bibaut, Kallus et al., "Policy learning with weak signals"** (arXiv 2610.10167v1;
+  Zotero AAZJBAFI). Linear JRN-783.
+  - **What it is.** At least eight results in a Gaussian sequence model with `K` tasks.
+    - Theorem 1: no rule uniformly recovers the oracle policy; the minimax regret constant is
+      `max_t t·Φ(−t/σ̄)`.
+    - Theorem 2: the value error is of order `(log log K / log K)²`.
+    - Theorem 3: a linear-smoother regret bound giving `K^{−β/(2β+d)}`.
+    - Theorem 4: a matching lower bound via a weighted Assouad lemma (Lemma 1).
+  - **Fit.** Theorems 1 and 3 are tractable. The Assouad bounds are harder. Suspected gaps, not
+    verified: the unspecified constant `C`, and "sufficiently large K".
+  - **Reuse.** Gaussian tail bounds; minimax lower bounds (search upstream for Assouad).
+  - **Source.** https://arxiv.org/abs/2610.10167v1. **License.** CC BY-SA 4.0, so it is not eligible
+    for formal-papers.
 
-Lu, Shi & Ding, randomized saturation designs (2603.19573 v2), triaged by a Sonnet reader. Not queued.
-- **Finite content.**
-  - The saturation design, as a `mixDesign` over per-cluster saturation draws with Bernoulli units inside each cluster. Cross-cluster independence follows. About 100 lines.
-  - HT unbiasedness and the exact variance for each (A, S, H) exposure cell, by applying Causalean directly.
-  - E[n·se²] = Var when all π_ij > 0.
-  - H ⊥ (A, S), which gives BIE(a) = Σ_s P(S=s | A=a)[Ȳ(a,s,1) − Ȳ(a,s,0)]. So BIE(a) is weighted by the policy's within-cluster saturation distribution.
-  - The A&S misspecification identity applied to a wrong between-cluster mapping.
-- **No finite conservativeness for contrasts.** The (se₁ + se₂)² contrast variance has no finite E V̂ ≥ Var (Jensen goes the wrong way); the paper proves only an asymptotic statement.
-- **Gaps.**
-  - The dependency range is understated. Assumption 4 says m = 1 ("units two or more steps apart are independent"). Units i and i′ in different clusters, with neighbours j and j′ in a third cluster k′, are dependent through k′'s saturation draw, at graph distance 3. So the Δ^{2m} constant is not justified; the conclusion probably survives. Checked by reasoning.
-  - Theorem S writes V̄ as a product of variances, which is missing a square root (typo).
-  - The abstract claims robustness to misspecification, but the exposure mapping is assumed correct.
-  - Positivity fails for small clusters: the case π_ij = 0 is handled only in a Remark.
+- **Kuriksha & Hung, "Network experiments with edge treatments and node outcomes"** (arXiv
+  2610.07363v1; Zotero KM6SNPXM). Linear JRN-784.
+  - **What it is.** Nine results. Lemma 1 is exact. Theorem 2: the Wald estimator, with node
+    assignment as the instrument, is consistent for the global average treatment effect even with
+    misspecified edge weights. Theorem 4 gives asymptotic normality by Stein's method, and Corollary
+    1 conservative intervals.
+  - **Fit.** Lemma 1 and the algebra of Theorems 1–2 are feasible. Theorem 4 needs a Stein's-method
+    CLT for dependency graphs; check upstream. Suspected gap, not verified: whether assumptions
+    A1–A11 can hold together for every `n`.
+  - **Reuse.** Exposure mappings and dependency-graph CLTs in `Statistics/DesignBased/`; IV and Wald
+    algebra.
+  - **Source.** https://arxiv.org/abs/2610.07363v1. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-**Decision 2026-12-05 (scope):** include asymptotic results, not only finite ones. The earlier finite-only scope came from my agent prompts and the README's first line ("finite-sample results behind `clustersel`"); the user never asked for it. The library already proves dependency-graph CLTs (`Core/Probability/GrowingDegreeCLT.lean`, after Ross 2011 Thm 3.6; used by `LeungCLT.lean` and `JiangWangCLT.lean`). All provers M30–M40 now put asymptotics in a companion `*CLT.lean` file. Reword the README's first line when the new milestones are added.
+- **Rashid & Yoganarasimhan, "Adaptive ad load design for sponsored search markets"** (arXiv
+  2607.14418v1; Zotero 78EAIBT9). Linear JRN-785.
+  - **What it is.** Six results. Theorem E.1 is a finite-time, high-probability dynamic-regret bound
+    for the e-LAAL algorithm under assumptions E1–E4 (bounded rewards, independent cohorts, bounded
+    mean-zero noise, conditional cohort invariance). Corollary E.2 gives `Õ(T^{3/4}(KV)^{1/4})`.
+  - **Fit.** The target is the abstract lemma chain, not the algorithm. Suspected gaps, not
+    verified: the Azuma and union-bound constants, the variation-budget step, and the `ε*`
+    optimization in Corollary E.2.
+  - **Reuse.** Azuma–Hoeffding in PaperLib; bandit regret.
+  - **Source.** https://arxiv.org/abs/2607.14418v1. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-**M41 backfill (asymptotics skipped by earlier milestones), started 2026-12-05.**
-- **M41a.** Dyadic paper B (2505.20780): rates, the CLT, and the convergence in Thms 5–6. Aronow & Samii §7 asymptotics and Prop 3.1.
-- **M41b.**
-  - Jiang & Wang's CLT under Algorithm 2.
-  - Ugander & Yin Thm 5.1 and the limits of the Thm 4.8 bound.
-  - Ugander et al. §4.1 asymptotics.
-  - Basse & Airoldi Table 2 limits and the O(1/N) rate.
-  - Eku & Holtz: the vanishing gap between E[DIM] and E[τ̂_HT].
+- **Zeng, Adjaho, Bucarey, Qin, Zhang, Hoban, Johari & Wager, "Sequentially rerandomized switchback
+  experiments"** (arXiv 2604.02489v1; Zotero VWUA4842). Linear JRN-786.
+  - **What it is.** Rerandomization in each period to balance prognostic variables, with a blocked
+    variant for first-order carryover. Theorems 1 and 2: the standardized estimators are
+    asymptotically `N(0, 1)` under Lindeberg and stable-variance conditions. The sharp-null
+    randomization test is exact but unnumbered.
+  - **Fit.** Only two numbered theorems, both martingale-CLT type, with proofs in a supplement.
+    Suspected gap, not verified: draws depend on past outcomes, so the stable-variance condition may
+    be hard to witness.
+  - **Reuse.** PaperLib martingale CLT; the switchback papers in the library.
+  - **Source.** https://arxiv.org/abs/2604.02489v1. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-Wang, Samii, Chang & Aronow (2010.13599, the cross-sectional predecessor of M35) is folded into M35.
+- **Johari & Murthy, "One-sided randomization in two-sided platform experiments: which side should
+  be randomized?"** (arXiv 2611.16406v2; Zotero FM9MKMS9). Linear JRN-787.
+  - **What it is.** About ten results in a first-come-first-served booking market with logit
+    preferences. The headline: randomizing the short side has bias `o(s_n)`, against `Θ(s_n)` for
+    the long side, with variance no worse in order. Lemma A.1 is exact; Propositions 3.2 and 3.4 are
+    non-asymptotic bounds.
+  - **Fit.** The finite lemmas are feasible. The asymptotics need a model of the booking process
+    plus concentration, and the variance result is the hardest.
+  - **Reuse.** Two-sided marketplace papers in the library; concentration in PaperLib.
+  - **Source.** https://arxiv.org/abs/2611.16406v2. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-## Queue additions 2026-12-09
+### Poor fit
 
-- **Lu, Shi, Fang, Zhang & Ding, "Design-based causal inference in bipartite experiments"**
-  (arXiv 2501.09844, stat.ME, first posted 2025-01-16; arXiv shows an update dated 2026-12-10).
-  Added at the user's request. **Formalized 2026-12-10 (JRN-631)** against v2, the latest version:
-  `Papers/LuShiFangZhangDing/`, note `docs/notes/lu-proof-check.md`.
-  - **What it is.** A design-based framework for bipartite experiments under a homogeneous
-    Bernoulli design, using the sparsity of the treatment-outcome graph. It gives a consistent
-    estimator of the total treatment effect, a CLT, and conservative variance estimation.
-  - **Reuse.** Same setting as Harshaw et al. (2103.06392, JRN-630). Build on `Core/Model/Bipartite.lean` and PaperLib's
-    dependency-graph CLT.
-  - **Related work, separate.** CausalSmith's `EXP_BipartiteMinimaxDesign_Research` extends this
-    paper's homogeneous analysis to heterogeneous Bernoulli designs. It does not formalize this paper.
-  - **License.** CC BY-NC-SA 4.0. Not eligible for formal-papers, which needs CC BY or CC0.
-  - **Before starting.** Triage it against the latest version, and start after Harshaw et al.
-    lands so the two can share definitions.
+- **Whitehouse, Brunskill, Syrgkanis et al., "Inference on the value of policy improvement in
+  adaptive experiments"** (arXiv 2610.15789v1; Zotero UQ6IHBGA). Linear JRN-788.
+  - **What it is.** At least five results in 97 pages. Theorem 4.1: the studentized sequential
+    estimator of the value of policy improvement is asymptotically normal under adaptively collected
+    data, with propensities decaying like `t^{−α}` with `α < 1`, and finite disagreement VC
+    dimension. Theorem 5.1 bounds the regret.
+  - **Fit.** Needs a martingale CLT, VC chaining and Borel–Cantelli. Corollary 4.3's proof is
+    "exactly analogous" and not written.
+  - **Reuse.** PaperLib martingale CLT; empirical processes (check upstream).
+  - **Source.** https://arxiv.org/abs/2610.15789v1. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-## Status when the provers were stopped (2026-12-05, by request)
+- **Lan, Kallus & Chou, "Treatment effect modification by latent classes"** (arXiv 2610.10851v1;
+  Zotero J6XTXMME). Linear JRN-789.
+  - **What it is.** Theorem 4.1: with an externally fitted HMM, the fitting error adds no
+    first-order term, and the corrected estimator is asymptotically normal with a sandwich variance.
+    Proposition A.1: hard and soft posterior-weighted contrasts converge to convex mixtures of state
+    effects.
+  - **Fit.** All asymptotic, with HMM regularity and `O_p` remainders. Proposition A.1 is the most
+    formalizable. Only the first 60% was read.
+  - **Reuse.** Double ML and Neyman orthogonality (check upstream).
+  - **Source.** https://arxiv.org/abs/2610.10851v1. **License.** CC BY 4.0, so it is eligible for
+    formal-papers.
 
-All twelve provers (M30, M32–M41b) were stopped; the user had stopped M31 earlier. The work is saved as WIP. It has **not been reviewed** against the papers, and `#print axioms` was not checked. None of the new modules is imported by `ClusterSel.lean`, so the default `lake build` is unaffected. No proof-check notes were written, M41a and M41b had started sub-agents. One finished (Aronow & Samii asymptotics, complete); four were stopped later, leaving the Basse & Airoldi, Eku & Holtz, Ugander and Ugander & Yin files below, which build. Their proof-check notes (aronow-samii, basse-airoldi, eku-holtz, ugander) were updated by those agents. Not started: M41a dyadic paper B, and M41b Jiang & Wang Algorithm 2 CLT. (Both done later: the Jiang & Wang CLT under Algorithm 2, conditional on the clustering, in `JiangWangAlgorithm2.lean`; dyadic paper B's rates and CLT on 2026-12-11, JRN-670, see `dyadic-proof-check.md` §8.)
+- **Wen, Chen, Sun & Zhang, "Policy-aware design of large-scale factorial experiments"** (arXiv
+  2604.08804v1; Zotero IVRAJIVS). Linear JRN-790.
+  - **What it is.** Two-stage tensor completion plus sequential halving for factorial experiments.
+    Lemma 3.1: eliminating factor levels does not raise the multilinear rank. Theorem 4.2 is a
+    gap-independent simple-regret bound, and Theorem 4.3 a gap-dependent tail bound.
+  - **Fit.** Theorem 4.2 rests on a cited tensor-completion guarantee (Proposition 6.1), which would
+    enter as a hypothesis. Tensor and Riemannian machinery is probably absent upstream. Lemmas 3.1,
+    7.4 and 7.7 are elementary.
+  - **Reuse.** Sequential halving (bandits); little else upstream.
+  - **Source.** https://arxiv.org/abs/2604.08804v1. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
 
-| Module | Lines | Builds | Milestone |
-|---|---|---|---|
-| WeinsteinNevo | 1033 | yes | M30 (finite; asymptotics not started); 2026-12-09: reviewed against the paper (JRN-624), split into eight files (2,903 lines) with asymptotics, counterexamples to Thms 2–5 and witnesses; `#print axioms` standard; see `weinstein-nevo-proof-check.md` |
-| Hoeffding | 450 | yes | M31: Hoeffding decomposition, Efron–Stein (paper-independent) |
-| NeymanJackknife | 5792 | yes | M31 setup only until 2026-12-10, when it was proof-checked against v2 (JRN-649), split into 14 files with `Paper.lean`; see `park-wager-neyman-jackknife-proof-check.md` |
-| FibreExpectation | 433 | yes | shared helper (conditional expectation over fibres); author not traced |
-| LiWager, LiWagerCLT | 838, 538 | yes | M32; 2026-12-10: reviewed against v6 (JRN-654), split into eleven files in `Papers/LiWager/` with Theorem 4 for HT (variance limit as a hypothesis, via Park & Wager), Lemma 2 (HT), Proposition 5 corrected with counterexamples, Example 2 corrected, witnesses and `Paper.lean`; `#print axioms` standard; see `li-wager-proof-check.md` |
-| ParkWager, ParkWagerCLT | 1053, 404 | yes | M33; 2026-12-10: reviewed against the paper (JRN-650), split into fifteen files in `Papers/ParkWager/` (3,077 lines) with Theorem 1 for HT (variance limit as a hypothesis), a witness and `Paper.lean`; `#print axioms` standard; see `park-wager-convergent-interference-proof-check.md` |
-| SpilloverHeterogeneity, SpilloverHeterogeneityCLT | 1062, 617 | yes | M34 |
-| WangJetsupphasuk, WangJetsupphasukSeq, WangJetsupphasukHAC | 832, 399, 295 | yes | M35; 2026-12-11: reviewed against the paper (JRN-668), with `Estimation.lean`, witnesses and `Paper.lean`; Wang, Samii, Chang & Aronow (2010.13599) added in `Papers/WangSamiiChangAronow/`; `#print axioms` standard; see `wang-jetsupphasuk-proof-check.md` and `wang-samii-chang-aronow-proof-check.md` |
-| (none) | — | — | M36 differences-in-neighbors: only `tests/test_exact_differences_in_neighbors.py` |
-| SpatialTreatment, Pollmann, PollmannVariance | 236, 760, 211 | yes | M37 |
-| FaridaniLeung, FaridaniLeungVariance | 665, 310 | yes | M38; 2026-12-11: reviewed against the paper (JRN-666), split into seven files with `Paper.lean`, Lemma B.3 reproved for every `|S|`, Zbias counterexample and corrected bound, witnesses; `#print axioms` standard; see `faridani-leung-proof-check.md` |
-| FaridaniLeungWitness | 249 | yes | M38; 2026-12-09: fixed for v4.36 (`noncomputable def zΔ`, dropped a `simp` that `ring_nf` made redundant); 2026-12-11: reviewed, now `Witness.lean` (JRN-666) |
-| Ogburn | 1236 | yes | M39; 2026-12-09: fixed for v4.36 (port drift only: `Fin (n + 3)`'s ring instance is now scoped, `open Fin.CommRing`; simp and `rw` patterns changed); 2026-12-11: reviewed against v6 (JRN-667), split into eleven files with `Paper.lean`, Lemma 1 counterexample and corrected CLT, witnesses; `#print axioms` standard; see `ogburn-proof-check.md` |
-| SaturationDesign | 571 | yes | M40; 2026-12-11: reviewed (matches the paper's Design Mechanism); the paper's results are in `Papers/LuShiDing/` (JRN-669), with the dependency range corrected from 2m to 2m + 1 and a saturation-design CLT witness; see `lu-shi-ding-proof-check.md` |
-| AronowSamiiAsymptotic | 1393 | yes | M41a, Aronow & Samii: Prop 3.1 (SLLN), §7.1–7.2 asymptotics, linearized variance; finished, proof-check finding 7 |
-| HajekGap | 575 | yes | M41b, Eku & Holtz: the gap between E[DIM] and E[τ̂_HT] |
-| BasseAiroldiAsymptotic | 698 | yes | M41b, Basse & Airoldi limits |
-| UganderAsymptotic | 1105 | yes | M41b, Ugander et al. §4.1 cycle asymptotics |
-| UganderYinAsymptotic | 1141 | yes | M41b, Ugander & Yin Thm 5.1 and Thm 4.8 limits |
-
-None of these files contains `sorry`. Python mirrors: `tests/test_exact_{differences_in_neighbors,neyman_jackknife,spillover_heterogeneity,weinstein_nevo}.py` (570 passed, 18 skipped); backfill tests `tests/test_exact_{aronow_samii_asymptotic,hajek_gap}.py` plus updated `test_exact_{basse_airoldi,ugander}.py` (170 passed).
-
-Next (the two failing proofs were fixed 2026-12-09): review each module against its paper (and run `#print axioms`), write the proof-check notes, finish the unstarted parts, then add the modules to `ClusterSel.lean` and the README.
-
-## Group 1 finished 2026-12-11
-
-Every WIP module from the 2026-12-05 provers is now reviewed against its paper, with a `Paper.lean`, a proof-check note and exact Python checks. Each paper had an Opus prover and a separate Sonnet review pass, and each review's fixes were applied before the commit.
-
-| Paper | Linear | Folder | Main finding |
-|---|---|---|---|
-| Faridani & Leung (2609.08335) | JRN-666 | `Papers/FaridaniLeung/` | Lemma B.3's proof fails for \|S\| = 3, 4 (lemma reproved); Lemma B.2 and eq. Norder fail in cases the theorems allow |
-| Ogburn et al. (1705.08527) | JRN-667 | `Papers/Ogburn/` | Lemma 1 (the CLT) is false as stated; corrected with a variance floor; the radius-2 dependency claim fails under (A3b) |
-| Wang & Jetsupphasuk (2106.15074) | JRN-668 | `Papers/WangJetsupphasuk/` | Prop 1 identifies the nested g-formula under cross-unit confounder feedback; Theorem 1's CLT awaits JRN-602 |
-| Wang, Samii, Chang & Aronow (2010.13599) | JRN-668 | `Papers/WangSamiiChangAronow/` | Prop 2's CLT proved; only copy slips |
-| Lu, Shi & Ding (2603.19573) | JRN-669 | `Papers/LuShiDing/` | Dependency range is 2m + 1, not 2m; conclusions survive with (Δ + 1)³ |
-| Li & Miao, dyadic paper B (2505.20780) | JRN-670 | `Papers/LiMiao/` | Theorem 5 fails at the printed scale; Theorem 6's coverage claim is false (limit 0.386) |
-| Wang, Bakhitov & Coey (2410.09267) | JRN-671 | `Papers/WangBakhitovCoey/` | Theorem 1 needs Σ w u ≠ 0 (only for signed weights); the product estimator is unbiased without sample splitting |
-
-## Queue additions 2026-12-16
-
-Added at the user's request, with Lu, Shi, Fang, Zhang & Ding (2501.09844). That paper is
-already formalized (JRN-631, `Papers/LuShiFangZhangDing/`) against v2, still the latest
-version on 2026-12-16, so nothing new was queued for it.
-
-- **Kurennoy, "EARL: Exposure- and Allocation-Reweighted Linear Estimator for Bipartite
-  Experiments with Partial Assignment"** (arXiv 2609.31022v1, stat.ME, posted 2026-09-25).
-  Linear JRN-733.
-  - **What it is.** The ERL estimator of Harshaw et al. extended to bipartite designs in which
-    only some randomization units are assigned. Each outcome is weighted by its centred
-    exposure among participating connections and by its number of participating connections,
-    each inverse-weighted by its participation propensity. Results: unbiasedness, consistency,
-    a CLT, two variance estimators, and minimal variance among linear estimators (5 theorems,
-    1 proposition, 4 lemmas). Unbiasedness holds whatever the unassigned units receive, as
-    long as their contribution to expected outcomes is additive.
-  - **Reuse.** `Core/Model/Bipartite.lean`, `BipartiteERL.lean`, `BipartiteCAERL.lean` and
-    `Papers/Harshaw/` (JRN-630). At full participation EARL should reduce to ERL.
-  - **Source.** `~/data/experiment-lib/papers/2609.31022/src/main-arxiv.tex`; the proofs are in
-    its appendix.
-  - **License.** CC BY 4.0, so it is eligible for formal-papers.
-- **Yu, Zhao & Liu, "Unbiased Treatment Effect Estimation under Network Interference via
-  Neighborhood-Excluded Cross-Fitting"** (arXiv 2609.23284v1, stat.ME, posted 2026-09-20).
-  Linear JRN-734.
-  - **What it is.** Under interference, cross-fitting alone no longer keeps an HT-weighted
-    adjusted estimator unbiased, because evaluation-fold assignments also move training-sample
-    outcomes. Training samples that exclude each estimand's neighborhood restore the
-    conditional independence needed for finite-sample unbiasedness. Then Wald inference for
-    direct and indirect effects under Bernoulli designs and for the GATE under Bernoulli
-    cluster randomization, and variance-optimal linear adjustment with a diverging covariate
-    dimension (7 theorems, 1 corollary, 8 assumptions in the main text).
-  - **Reuse.** `Core/Model/DirectIndirectBernoulli.lean` and `NeighborhoodInterference.lean`.
-    PaperLib's `Statistics/Asymptotic/CrossFitSample.lean` covers i.i.d. cross-fitting only;
-    check whether its fold machinery fits a design-based setting. Exact unbiasedness first.
-  - **Source.** `~/data/experiment-lib/papers/2609.23284/src/main.tex`. The proofs are in a
-    Supplementary Material that the arXiv source does not include (only `SM.aux`); get it
-    before the proof check.
-  - **License.** CC BY 4.0, so it is eligible for formal-papers.
-- **Before starting either.** Triage against the latest arXiv version.
-
-## Queue additions 2026-12-17
-
-- **Lin & Crespo, "Variance reduction combining pre-experiment and in-experiment data"**
-  (arXiv 2410.09027v2, stat.ME, posted 2026-03-21; accepted at CLeaR 2026). Linear JRN-742.
-  - **What it is.** CUPAC followed by a second-stage linear adjustment on post-treatment
-    covariates, selected by two-sample tests of mean equality across arms. The setting is
-    i.i.d. sampling with Bernoulli(p) assignment. Results: the exact estimand
-    `τ − γᵀΔ` (so the bias from a mean imbalance `Δ` is `−γᵀΔ`), Proposition 1
-    (`γ̂ − γ = O_P(‖f̂ − f‖₂) + o_P(1)`), a CLT with a variance estimator, exact variance
-    comparisons with difference-in-means and CUPAC under an additive model, and Propositions 2
-    and 3 on screening with consistent tests.
-  - **Reuse.** `Statistics/Regression/ControlVariate.lean` (CUPED on a finite design),
-    `Papers/DengXuKohaviWalker/` and `Papers/DengHagarStevens/`, and PaperLib's
-    control-variate, cross-fitting and i.i.d. CLT modules. Exact identities first; Propositions
-    2 and 3 should need only finite unions of events.
-  - **Source.** `~/data/experiment-lib/papers/2410.09027/src/main.tex`; the proofs are in its
-    appendix.
-  - **License.** CC BY 4.0, so it is eligible for formal-papers.
-  - **Before starting.** Triage against the latest arXiv version.
-
-- **Ting & Hung, "On the limits of regression adjustment"** (arXiv 2311.17858v1, 2023).
-  Linear JRN-751.
-  - **What it is.** A five-page note with one theorem. If `X` is the best covariate for
-    regression adjustment and `corr(X, Y_post) ≤ corr(X, Y_pre)`, then
-    `(1 − τ²)/(1 − ρ²) ≥ 1/(1 + ρ)`. So feature engineering can cut variance by at most a further
-    50% beyond basic CUPED.
-  - **Suspected gaps, not yet verified.** The step `τ² ≤ στ` needs `τ ≥ 0`, the Lagrange
-    condition needs `|σ| < 1`, and the bound needs `ρ < 1`. Reading "best covariate" as
-    maximizing the correlation over the span of `X` and `Y_pre` gives `ρ = στ` directly.
-  - **Reuse.** `Statistics/Regression/ControlVariate.lean`. The theorem is a finite
-    statement about a 3×3 correlation matrix, so it should formalize fully.
-  - **Source.** `~/data/experiment-lib/papers/2311.17858/src/code-5pp.tex`.
-  - **License.** CC BY 4.0, so it is eligible for formal-papers.
-
-- **Najmi & Keselman, "Optimal variance reduction in randomized experiments"** (arXiv
-  2608.23615v1, August 2026; Zotero 28MZCUG2). Linear JRN-752.
-  - **What it is.** Covariate adjustment with arbitrary ML models, in the style of double ML.
-    Lemma 1 is the optimal adjustment `f* = (1 − η)E[Y₁ | X] + ηE[Y₀ | X]`, minimizing
-    `Var(Y₁ − f)/w₁ + Var(Y₀ − f)/w₀`. Theorems 2 and 4, Lemma 3, and Corollary 1 are calculus
-    rules for the paper's delta-method variance `VarDM`. Theorem 5 gives the adjusted estimator
-    for a differentiable metric `f(μ₁, μ₀)`, and Theorem 6 shows its optimum is invariant
-    under a reparameterization `t`.
-  - **Reuse.** Lemma 1 is an exact L² projection (`condExp`, PaperLib's control-variate
-    modules). Theorems 2–6 hinge on how `VarDM` is defined in Section 4.1. Settle that first,
-    including whether the condition `h′(θ) ≠ 0` is needed.
-  - **Source.** `~/data/experiment-lib/papers/2608.23615/src/main.tex`.
-  - **License.** arXiv non-exclusive licence, so it is not eligible for formal-papers.
+- **Zhang & van der Laan, "Longitudinal adaptive experimental design for learning multiple target
+  estimands with semiparametric efficient inference"** (arXiv 2607.29421v1; Zotero J327XE42). Linear
+  JRN-791.
+  - **What it is.** Oracle design by backward recursion, and an adaptive-design-likelihood
+    longitudinal TMLE. Theorem 3 is an exact decomposition. Theorems 1, 2, 4 and 5 are asymptotic
+    and partly cited (Theorem 2's proof is in another paper, and Lemma 1 is cited).
+  - **Fit.** Realistic targets are the Theorem 3 identity, and Theorem 4 given a martingale CLT.
+    Deprioritize.
+  - **Reuse.** PaperLib martingale CLT.
+  - **Source.** https://arxiv.org/abs/2607.29421v1. **License.** arXiv non-exclusive licence, so it
+    is not eligible for formal-papers.
