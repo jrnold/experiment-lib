@@ -52,6 +52,28 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `Wald1945.Paper.witness_bernoulli` (Equations (3.14)–(3.21), Equation (3.12), Equation (3.13), Theorem, Equations (4.1)–(4.5)): The Bernoulli model with `p₀ = 1/4`, `p₁ = 3/4` satisfies the hypotheses of the error bounds, Wald's identity and the lower bound: a log-likelihood-ratio process, termination under both laws and `E₀ N < ∞`.
+- `Wald1945.Paper.witness_eq_3_1_10_iid_applied` (Equations (3.1)–(3.10)): The hypotheses of Equations (3.1)–(3.10) (`eq_3_1_10_iid`) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_11_applied` (Equation (3.11)): The hypotheses of Equation (3.11) (under `H₀`) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_11_h1_applied` (Equation (3.11)): The hypotheses of Equation (3.11) (under `H₁`) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_12_applied` (Equation (3.12)): The hypotheses of Equation (3.12) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_13_applied` (Equation (3.13)): The hypotheses of Equation (3.13) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_14_21_applied` (Equations (3.14)–(3.21), Equations (6.1)–(6.5), Equations (3.1)–(3.10)): The hypotheses of Equations (3.14)–(3.21), (6.1)–(6.5) and (3.1)–(3.10) (`sprt`) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_26_30_mono_applied` (Equations (3.26)–(3.30)): The hypotheses of Equations (3.26)–(3.30) (`eq_3_26_30_mono`) are satisfiable.
+- `Wald1945.Paper.witness_sec_3_2_dependent_applied` (Section 3.2, dependent observations, Equations (4.71)–(4.74)): The hypotheses of Section 3.2, dependent observations, and Equations (4.71)–(4.74) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_31_34_applied` (Equations (3.31)–(3.34), Equations (3.36)–(3.37)): The hypotheses of Equations (3.31)–(3.34) and (3.36)–(3.37) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_32_applied` (Equations (3.31)–(3.34), Equation (4.35)): The hypotheses of Equations (3.31)–(3.34) (`eq_3_32`) and Equation (4.35) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_4_applied` (Equations (4.1)–(4.5), Lemma 2): The hypotheses of Equations (4.1)–(4.5) and Lemma 2 are satisfiable.
+- `Wald1945.Paper.witness_eq_4_6_7_applied` (Equations (4.6)–(4.7)): The hypotheses of Equations (4.6)–(4.7) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_9_14_applied` (Equations (4.9)–(4.14)): The hypotheses of Equations (4.9)–(4.14) (`eq_4_9_14`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_11_applied` (Equations (4.9)–(4.14)): The hypotheses of Equations (4.9)–(4.14) (`eq_4_11`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_55_applied` (Equations (4.53)–(4.55)): The hypotheses of Equations (4.53)–(4.55) (`eq_4_55`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_55_pointwise_applied` (Equations (4.53)–(4.55)): The hypotheses of Equations (4.53)–(4.55) (`eq_4_55_pointwise`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_63_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_63`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_64_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_64`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_65_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_65`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_66_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_66`) are satisfiable.
+- `Wald1945.Paper.witness_theorem_4_80_applied` (Theorem): The hypotheses of the Theorem of §4.7 (`theorem_4_80`) are satisfiable.
+- `Wald1945.Paper.witness_theorem_4_82_applied` (Theorem): The hypotheses of the Theorem of §4.7 (`theorem_4_82`) are satisfiable.
 
 ### Not formalized
 

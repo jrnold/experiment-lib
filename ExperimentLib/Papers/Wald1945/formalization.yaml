@@ -28,7 +28,7 @@ related_formalizations:
   - id: "https://github.com/google-deepmind/formal-papers"
     name: "PaperLib"
     relationship: "builds-on"
-    note: "Paper.lean imports PaperLib.Statistics.Sequential (LikelihoodRatioTest, InformationBound) and aliases its SPRT, Wald identity and Wald-Hoeffding theorems alongside this library's; the library's Stein, Wald identity and SPRT error-bound theorems are derived from PaperLib's through StoppingRule/Bridge.lean."
+    note: "Paper.lean imports PaperLib.Statistics.Sequential (LikelihoodRatioTest, InformationBound) and aliases its SPRT, Wald identity and Wald-Hoeffding theorems alongside this library's proofs."
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
 
