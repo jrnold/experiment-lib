@@ -783,3 +783,147 @@ def test_literal_condition_5_counterexample_coverage():
     limit = Phi(z * math.sqrt(2) - 1) - Phi(-z * math.sqrt(2) - 1)
     assert abs(limit - 0.4563) < 1e-3
     assert abs(coverage - limit) < 0.02
+
+
+# ---------------------------------------------------------------------------------------------
+# Proposition 6.2, repaired (``WaldInterval.lean``, ``WitnessWald.lean``; JRN-749)
+
+
+def vhat_pair(S, dk, dl):
+    """Lean's ``vhatPair``: the terms of N² V̂ that involve units i and j."""
+    pi, Pk, Pl, Pc = S.pi, S.J(dk, dk), S.J(dl, dl), S.J(dk, dl)
+
+    def u(i, d, z):
+        return div(S.Y(i, z), pi[i][d])
+
+    def diag(d, i, z):
+        return S.ind(i, d, z) * (1 - pi[i][d]) * u(i, d, z) ** 2
+
+    def pair(P, d, i, j, z):
+        c = div(P[i][j] - pi[i][d] * pi[j][d], P[i][j])
+        return S.ind(i, d, z) * S.ind(j, d, z) * c * u(i, d, z) * u(j, d, z)
+
+    def a2(P, d, i, j, z):
+        if P[i][j] != 0:
+            return F(0)
+        return div(S.ind(i, d, z) * S.Y(i, z) ** 2, 2 * pi[i][d]) + div(
+            S.ind(j, d, z) * S.Y(j, z) ** 2, 2 * pi[j][d]
+        )
+
+    def cross(i, j, z):
+        c = div(Pc[i][j] - pi[i][dk] * pi[j][dl], Pc[i][j])
+        return S.ind(i, dk, z) * S.ind(j, dl, z) * c * u(i, dk, z) * u(j, dl, z)
+
+    def young(i, j, z):
+        if Pc[i][j] != 0:
+            return F(0)
+        return div(S.ind(i, dk, z) * S.Y(i, z) ** 2, 2 * pi[i][dk]) + div(
+            S.ind(j, dl, z) * S.Y(j, z) ** 2, 2 * pi[j][dl]
+        )
+
+    def a(i, j, z):
+        if i == j:
+            base = diag(dk, i, z) + diag(dl, i, z)
+        else:
+            base = (
+                pair(Pk, dk, i, j, z)
+                + a2(Pk, dk, i, j, z)
+                + pair(Pl, dl, i, j, z)
+                + a2(Pl, dl, i, j, z)
+                - 2 * cross(i, j, z)
+            )
+        return base + 2 * young(i, j, z)
+
+    return a
+
+
+def pair_bound(S, dk, dl):
+    """``8 * pairBound c1 c2 c3`` with the smallest admissible constants."""
+    c1 = max(abs(S.y[i][d]) for i in range(S.n) for d in EXPOSURES)
+    c2 = max(abs(div(1, S.pi[i][d])) for i in range(S.n) for d in EXPOSURES)
+    c3 = max(
+        abs(div(1, P[i][j]))
+        for P in (S.J(dk, dk), S.J(dl, dl), S.J(dk, dl))
+        for i in range(S.n)
+        for j in range(S.n)
+    )
+    return 8 * (c3 * (c1 * c2) ** 2 + (c1 * c2) ** 2 + c1**2 * c2)
+
+
+def dep_graph(nbrs):
+    """Exposures under ``as_mapping`` depend on closed neighbourhoods; under independent unit
+    or cluster coins, units whose closed neighbourhoods are disjoint have independent exposures."""
+    n = len(nbrs)
+    closed = [set(nbrs[i]) | {i} for i in range(n)]
+    return [[i != j and bool(closed[i] & closed[j]) for j in range(n)] for i in range(n)]
+
+
+@pytest.mark.parametrize("k", [0, 1])
+@pytest.mark.parametrize("dk,dl", PAIRS)
+def test_prop_6_2_pair_decomposition_and_bound(k, dk, dl):
+    """``sum_vhatPair`` and ``abs_vhatPair_le``: ∑ᵢ∑ⱼ aᵢⱼ = N² V̂, |aᵢⱼ| ≤ 8 T₀."""
+    S = setups()[k]
+    if not positive(S, dk, dl):
+        pytest.skip("a zero marginal probability")
+    a, V, T = vhat_pair(S, dk, dl), S.effect_var_est_A(dk, dl), pair_bound(S, dk, dl)
+    for _, z in S.design:
+        assert sum(a(i, j, z) for i in range(S.n) for j in range(S.n)) == S.n**2 * V(z)
+        assert all(abs(a(i, j, z)) <= T for i in range(S.n) for j in range(S.n))
+
+
+@pytest.mark.parametrize("dk,dl", PAIRS)
+def test_prop_6_2_var_bound_and_locality(dk, dl):
+    """``vhatPair_eq_zero`` and ``Var_sum_vhatPair_le`` under Bernoulli(1/2) on G6."""
+    S = setups()[0]
+    h = dep_graph(G6)
+    m = max(sum(row) for row in h)
+    a = vhat_pair(S, dk, dl)
+    for i in range(S.n):
+        for j in range(S.n):
+            if i != j and not h[i][j]:
+                assert all(a(i, j, z) == 0 for _, z in S.design)
+    T = pair_bound(S, dk, dl)
+    lhs = var(S.design, lambda z: sum(a(i, j, z) for i in range(S.n) for j in range(S.n)))
+    assert lhs <= 8 * T**2 * (m + 1) ** 3 * S.n
+
+
+@pytest.mark.parametrize("dk,dl", PAIRS)
+def test_prop_6_2_undershoot_bound(dk, dl):
+    """``Pr_undershoot_le`` at η = 1/2: Pr(N V̂ < (1 − η) N Var) ≤ 8T²(m+1)³/(N (η N Var)²)."""
+    S = setups()[0]
+    h = dep_graph(G6)
+    m = max(sum(row) for row in h)
+    T, eta = pair_bound(S, dk, dl), F(1, 2)
+    V, tau = S.effect_var_est_A(dk, dl), S.effect(dk, dl)
+    nvar = S.n * var(S.design, tau)
+    pr = sum(w for w, z in S.design if S.n * V(z) < (1 - eta) * nvar)
+    assert pr <= 8 * T**2 * (m + 1) ** 3 / (S.n * (eta * nvar) ** 2)
+
+
+@pytest.mark.parametrize("eps", [F(1, 10), F(1, 100), F(1, 1000)])
+def test_prop_6_2_pair_term_unbounded(eps):
+    """``varPairTerm_unbounded``: π₁ = π₂ = 1/2, π₁₂(1) = ε, y = (1, −1): the pair term is
+    1/ε − 4 at (1, 1), which has probability ε > 0."""
+    design = [(eps, (1, 1)), (eps, (0, 0)), (F(1, 2) - eps, (1, 0)), (F(1, 2) - eps, (0, 1))]
+    y = [{"d1": F(1), "d0": F(1)}, {"d1": F(-1), "d0": F(-1)}]
+
+    def f(i, z):
+        return "d1" if z[i] else "d0"
+
+    pi = [{d: sum(w for w, z in design if f(i, z) == d) for d in ("d1", "d0")} for i in (0, 1)]
+    assert all(p == F(1, 2) for row in pi for p in row.values())
+    p12 = sum(w for w, z in design if z == (1, 1))
+    weight = (p12 - pi[0]["d1"] * pi[1]["d1"]) / p12
+    term = weight * (y[0]["d1"] / F(1, 2)) * (y[1]["d1"] / F(1, 2))
+    assert term == 1 / eps - 4
+
+
+@pytest.mark.parametrize("n", range(1, 7))
+def test_prop_6_2_witness_variance(n):
+    """``card_mul_Var_htEffect_coin``: fair coins, yᵢ(d) = 1[d], no interference: N Var τ̂ = 1."""
+    design = bernoulli_design(n, F(1, 2))
+
+    def tau_hat(z):  # yᵢ(false) = 0, so only the treated total contributes
+        return sum(F(b) / F(1, 2) for b in z) / n
+
+    assert n * var(design, tau_hat) == 1
