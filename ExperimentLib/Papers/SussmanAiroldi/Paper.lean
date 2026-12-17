@@ -18,6 +18,7 @@ module
 public import ExperimentLib.Papers.SussmanAiroldi.Witness
 public import ExperimentLib.Papers.SussmanAiroldi.SussmanAiroldiSANASIA
 public import ExperimentLib.Papers.SussmanAiroldi.SussmanAiroldiSnipe
+public import ExperimentLib.Papers.SussmanAiroldi.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -154,6 +155,9 @@ alias prop_6_5_exact := stratNaive_exact
 /-- Proposition 6.5: the stratified naive estimator is an MIV LUE. -/
 @[paper_result "Proposition 6.5" (verdict := asStated) (severity := remark)]
 alias prop_6_5_miv := stratNaive_isMIV
+/-- The hypotheses of `stratNaive_exact` are satisfiable. -/
+@[paper_witness "Proposition 6.5"]
+alias witness_prop_6_5_exact := ExperimentLib.Witness.SussmanAiroldi.witness_stratNaive_exact
 /-- Theorem 6.6: under NIA, HT on the cells `dᵢᶻ = 0` is the MIV LUE. The §6.3 text has a
 notational slip in the NIA outcome (`Γᵢ`, `Δᵢ` take `z_{Nᵢ}`, not `dᵢᶻ`). -/
 @[paper_result "Theorem 6.6" (verdict := asStated) (severity := nit)]
