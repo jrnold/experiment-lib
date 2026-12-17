@@ -19,6 +19,7 @@ public import ExperimentLib.Papers.LindonMalek.Asymptotic
 public import ExperimentLib.Papers.LindonMalek.Programs
 public import ExperimentLib.Papers.LindonMalek.Poisson
 public import ExperimentLib.Papers.LindonMalek.Witness
+public import ExperimentLib.Papers.LindonMalek.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -266,6 +267,56 @@ alias witness_iid_softmax := exists_isIIDCat_softmax
 /-- `C_0(u)` is the whole simplex for `u < 1`, so the hypothesis of the Eq. (11) result holds. -/
 @[paper_witness "Equation (11)"]
 alias witness_confSet_nonempty := mem_confSet_zero
+/-- The hypotheses of `bfProc_eq_predLR` are satisfiable. -/
+@[paper_witness "Equation (4)"]
+alias witness_bfProc_eq_predLR_applied := WitnessApplied.bfProc_eq_predLR_model
+/-- The hypotheses of `martingale_bfProc` are satisfiable. -/
+@[paper_witness "Theorem 2.1"]
+alias witness_martingale_bfProc_applied := WitnessApplied.martingale_bfProc_model
+/-- The hypotheses of `ville_maximal` are satisfiable. -/
+@[paper_witness "Lemma A.1"]
+alias witness_ville_maximal_applied := WitnessApplied.ville_maximal_model
+/-- The hypotheses of `ville_maximal_of_const` are satisfiable. -/
+@[paper_witness "Lemma A.1"]
+alias witness_ville_maximal_of_const_applied := WitnessApplied.ville_maximal_of_const_model
+/-- The hypotheses of `measure_exists_le_bfProc_le` are satisfiable. -/
+@[paper_witness "Theorem 2.2"]
+alias witness_measure_exists_le_bfProc_le_applied :=
+  WitnessApplied.measure_exists_le_bfProc_le_model
+/-- The hypotheses of `isAnytimeValid_seqP` are satisfiable. -/
+@[paper_witness "Equation (7)"]
+alias witness_isAnytimeValid_seqP_applied := WitnessApplied.isAnytimeValid_seqP_model
+/-- The hypotheses of `tendsto_log_bfProc_div` are satisfiable. -/
+@[paper_witness "Theorem 2.3"]
+alias witness_tendsto_log_bfProc_div_applied := WitnessApplied.tendsto_log_bfProc_div_model
+/-- The hypotheses of `ae_exists_le_bfProc` are satisfiable. -/
+@[paper_witness "Remark after Theorem 2.3"]
+alias witness_ae_exists_le_bfProc_applied := WitnessApplied.ae_exists_le_bfProc_model
+/-- The hypotheses of `confSet_coverage_of_nonneg` are satisfiable. -/
+@[paper_witness "Theorem 2.4"]
+alias witness_confSet_coverage_of_nonneg_applied := WitnessApplied.confSet_coverage_of_nonneg_model
+/-- The hypotheses of `jInterval_coverage` are satisfiable. -/
+@[paper_witness "Corollary 2.5"]
+alias witness_jInterval_coverage_applied := WitnessApplied.jInterval_coverage_model
+/-- The hypotheses of `sSup_closedConfSet_eq_jUpper` are satisfiable. -/
+@[paper_witness "Equation (11)"]
+alias witness_sSup_closedConfSet_eq_jUpper_applied :=
+  WitnessApplied.sSup_closedConfSet_eq_jUpper_model
+/-- The hypotheses of `first_success_arm_prob_eq` are satisfiable. -/
+@[paper_witness "Equation (12)"]
+alias witness_first_success_arm_prob_eq_applied := WitnessApplied.first_success_arm_prob_eq_model
+/-- The hypotheses of `contrastSet_coverage` are satisfiable. -/
+@[paper_witness "Theorem 3.1"]
+alias witness_contrastSet_coverage_applied := WitnessApplied.contrastSet_coverage_model
+/-- The hypotheses of `contrast_interval_coverage` are satisfiable. -/
+@[paper_witness "Corollary 3.2"]
+alias witness_contrast_interval_coverage_applied := WitnessApplied.contrast_interval_coverage_model
+/-- The hypotheses of `composite_test` are satisfiable. -/
+@[paper_witness "Section 3, composite hypotheses"]
+alias witness_composite_test_applied := WitnessApplied.composite_test_model
+/-- The hypotheses of `pComp_valid` are satisfiable. -/
+@[paper_witness "Equation (15)"]
+alias witness_pComp_valid_applied := WitnessApplied.pComp_valid_model
 
 /-! ### Not formalized -/
 
