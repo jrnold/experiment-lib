@@ -50,8 +50,10 @@ so `VarDM` is minimal exactly when `F = F* + c` for a constant `c`.
 
 ## Implementation notes
 
-The paper's proof stacks the four means and applies the multivariate delta method. Neither
-Mathlib nor the parts of PaperLib built here have a multivariate central limit theorem, so the
+The paper's proof stacks the four means and applies the multivariate delta method. Mathlib has
+no multivariate central limit theorem; PaperLib's
+(`tendstoInDistribution_inv_sqrt_smul_sum_sub_multivariateGaussian`) is not built here, and it
+covers one i.i.d. sequence of `n` draws rather than two arms of sizes `⌈nλ₁⌉`, `⌈nλ₀⌉`. So the
 proof linearizes instead: each coordinate of `√n (Z_n - β)` has a root-`n` law (Theorem 2), so
 `√n (Z_n - β)` is bounded in probability, so `√n (h(Z_n) - h(β)) - L(√n (Z_n - β)) → 0`; and
 `L(Z_n - β)` is the sum of a treated-arm mean and an independent control-arm mean, whose law is

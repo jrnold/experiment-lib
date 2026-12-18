@@ -411,11 +411,15 @@ lemma phiLog₀_spec : (fun s ↦ phiLog₀ (id s)) =ᵐ[popLaw]
 
 /-- **Counterexample to constraint (16) of Section 4.1**: for the paper's own failure case of
 Section 5.4 (log ratios, with `h` adjusting by `log Ḡ₁ - log Ḡ₀`), the scalar `g(x) = x + 1`
-minimizes the asymptotic variance over every admissible adjustment of `f`, yet it violates
-(16): `v_g μ_g = 1`, while `(1 - γ) v_a μ₁ - γ v_b μ₀ = 0`. The optimality condition holds
-only up to an additive constant, `v_g g = F* + 1`, and (16), its expectation, is not
-necessary. -/
+gives an estimator whose asymptotic variance exists (first conjunct) and is minimal over every
+admissible adjustment of `f`, yet it violates (16): `v_g μ_g = 1`, while
+`(1 - γ) v_a μ₁ - γ v_b μ₀ = 0`. The optimality condition holds only up to an additive constant,
+`v_g g = F* + 1`, and (16), its expectation, is not necessary. -/
 theorem constraint_16_counterexample :
+    HasAsymptoticVariance expLaw (adjustedEstimator hLog gFail 1 1 treatDraws ctrlDraws)
+      (adjustedVariance popLaw 1 1 (lfLog.comp (ContinuousLinearMap.inl ℝ _ _))
+        (lfLog.comp (ContinuousLinearMap.inr ℝ _ _)) resp resp
+        (fun s ↦ partialD (additiveAdjustmentDeriv lfLog) (gFail s))) ∧
     (∀ (q' : ℕ) (h' : (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin q' → ℝ) × (Fin q' → ℝ) → ℝ)
         (g' : ℝ → Fin q' → ℝ)
         (L' : (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin q' → ℝ) × (Fin q' → ℝ) →L[ℝ] ℝ),
@@ -427,7 +431,8 @@ theorem constraint_16_counterexample :
       1 / (1 + 1) * lfLog.comp (ContinuousLinearMap.inr ℝ _ _) (popLaw[resp]) = 0 := by
   have hf : HasFDerivAt fLog lfLog (popLaw[resp], popLaw[resp]) := by
     rw [integral_resp]; exact hasFDerivAt_fLog
-  refine ⟨fun q' h' g' L' hadj' ↦ ?_, ?_, ?_⟩
+  refine ⟨hasAsymptoticVariance_adjustedEstimator isTwoArmSample_exp memLp_resp memLp_resp
+    isAdjustment_fail hf one_pos one_pos, fun q' h' g' L' hadj' ↦ ?_, ?_, ?_⟩
   · have hmin := (asymptoticVariance_adjustedEstimator_eq_min_iff isTwoArmSample_exp
       measurable_id memLp_resp memLp_resp isAdjustment_fail hf one_pos one_pos phiLog₁_spec
       phiLog₀_spec).mpr ⟨1, Filter.Eventually.of_forall fun s ↦ by

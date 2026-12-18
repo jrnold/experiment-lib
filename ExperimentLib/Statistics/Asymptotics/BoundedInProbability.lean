@@ -8,7 +8,8 @@ public import ExperimentLib.Statistics.Asymptotics.AsymptoticVariance
 A sequence `U n` of random vectors is bounded in probability (`O_P(1)`) if for every `δ > 0`
 there is `M` with `P(‖U n‖ > M) ≤ δ` for all large `n`. This file proves the closure
 properties needed to linearize a smooth function of several sample means without a
-multivariate central limit theorem: a sequence with a root-`n` asymptotic law is `O_P(1)`
+multivariate central limit theorem (none is in Mathlib): a sequence with a root-`n`
+asymptotic law is `O_P(1)`
 after scaling, products and finite families of `O_P(1)` sequences are `O_P(1)`, and if
 `√n (Z n - β)` is `O_P(1)` and `h` is differentiable at `β`, then
 `√n (h (Z n) - h β) - L (√n (Z n - β)) → 0` in probability.

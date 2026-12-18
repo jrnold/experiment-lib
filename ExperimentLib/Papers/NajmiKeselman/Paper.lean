@@ -34,6 +34,7 @@ open ExperimentLib.ResultsIndex ExperimentLib.Statistics.Asymptotics
   note := "docs/notes/najmi-keselman-proof-check.md"
   folders := ["ExperimentLib/Papers/NajmiKeselman"]
   source := .latex
+  review := .rederivation
 
 /-! ### Lemma 1 -/
 
@@ -106,7 +107,8 @@ alias witness_cor_2_1 := corollary_2_1_witness
 /-! ### Theorem 3 -/
 
 /-- Theorem 3, existence and formula: `VarDM = λ₁⁻¹ Var(v_a Y(1) - v_g g(X))
-+ λ₀⁻¹ Var(v_b Y(0) + v_g g(X))`. The penalty sentence is wrong (see `thm_3_penalty`). -/
++ λ₀⁻¹ Var(v_b Y(0) + v_g g(X))`. The closing penalty sentence drops a factor that the proof's
+own display (`eq:g_suboptim`) has (see `thm_3_penalty`). -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
 alias thm_3 := hasAsymptoticVariance_adjustedEstimator
 /-- Theorem 3, with the limit law centred at `δ = f(μ₁, μ₀)`. -/
@@ -127,11 +129,12 @@ alias thm_3_iff := asymptoticVariance_adjustedEstimator_eq_min_iff
 /-- The minimum is attained by the scalar `g = F*` with the additive `h`. -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
 alias thm_3_scalar := hasAsymptoticVariance_additive_optimal
-/-- Repair of the penalty: a suboptimal scalar adjustment adds
-`(1/λ₁ + 1/λ₀) Var(v_g g - F*)`, not the printed `Var(v_g (g - g*))`. -/
+/-- Repair of the penalty, as in the proof's display `eq:g_suboptim`: a suboptimal scalar
+adjustment adds `(1/λ₁ + 1/λ₀) Var(v_g g - F*)`, not the `Var(v_g (g - g*))` of the theorem's
+closing sentence. -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
 alias thm_3_penalty := asymptoticVariance_adjustedEstimator_eq_add
-/-- With `λ₁ = λ₀ = 1` the increase is `2` where the printed penalty is `1`. -/
+/-- With `λ₁ = λ₀ = 1` the increase is `2` where the statement's penalty is `1`. -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
 alias thm_3_penalty_counterexample := penalty_counterexample
 /-- The unadjusted difference in means of a two-arm Gaussian experiment. -/
@@ -153,9 +156,11 @@ alias witness_thm_4 := theorem_4_witness
 
 /-! ### Section 4.1, constraint (16) -/
 
-/-- Constraint (16) is not necessary: for the paper's own failure case (Section 5.4), `g = F* + 1`
-attains the minimum of Theorem 3 while `v_g μ_g = 1 ≠ 0 = (1 - γ) v_a μ₁ - γ v_b μ₀`. The
-optimality condition holds only up to an additive constant. -/
+/-- Constraint (16) follows from the optimality display, but it is not necessary: an `h` for
+which no `g` satisfies it is not excluded from the minimum. In the paper's own failure case
+(Section 5.4), `g = F* + 1` attains the minimum of Theorem 3 while
+`v_g μ_g = 1 ≠ 0 = (1 - γ) v_a μ₁ - γ v_b μ₀`. The optimality condition holds only up to an
+additive constant. -/
 @[paper_result "Section 4.1, constraint (16)" (verdict := falseCounterexample)
   (severity := moderate)]
 alias sec_4_1_constraint := constraint_16_counterexample

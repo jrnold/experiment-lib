@@ -29,13 +29,15 @@ the minimum. Everything is formalized in Lean without a multivariate central lim
 proof linearizes `h` around the centre using tightness of each coordinate, and reduces to two
 independent scalar sample means.
 
-Two findings. First, Theorem 3's last sentence understates the cost of a suboptimal scalar
+Two findings. First, Theorem 3's closing sentence understates the cost of a suboptimal scalar
 adjustment: the increase is `(1/λ₁ + 1/λ₀) Var(v_g g(X) - F*(X))`, not `Var(v_g (g(X) - g*(X)))`;
-with equal arms the printed penalty is too small by a factor of 2 (corrected, minor). Second, the
-"constraint" (16) of Section 4.1 is not necessary for optimality: the minimizers are exactly the
-adjustments with `v_g g(X) = F*(X) + c` for a constant `c`, and taking expectations loses `c`. The
-paper's own failure case (Section 5.4, log ratios) attains the optimum with `g = F* + 1` although no
-`g` satisfies (16) (false, counterexample, moderate). Lemma 2's proof combines two marginal limits
+with equal arms the printed penalty is too small by a factor of 2. The proof's own last display
+has the factor, so the statement disagrees with its proof (corrected, minor). Second, the
+"constraint" (16) of Section 4.1 does follow from the optimality display, but it is not necessary
+for optimality: the minimizers are exactly the adjustments with `v_g g(X) = F*(X) + c` for a
+constant `c`, and taking expectations loses `c`. So an `h` for which no `g` satisfies (16) is not
+thereby excluded from the minimum: the paper's own failure case (Section 5.4, log ratios) attains
+it with `g = F* + 1` (false, counterexample, moderate). Lemma 2's proof combines two marginal limits
 with the continuous mapping theorem, which needs their joint convergence; independence supplies it
 (minor proof gap). The nonzero-derivative hypotheses of Theorems 1, 3 and 4 are never used
 (remarks).
@@ -304,14 +306,25 @@ symbols:
 
 Printed: "the use of scalar `g ≠ g*` results in additional variance `Var(v_g (g(X) - g*(X)))`".
 Lemma 1 with `w₁ = λ₁`, `w₀ = λ₀` gives the increase as
-`(1/λ₁ + 1/λ₀) Var(v_g g(X) - F*(X))`. The proof of Theorem 3 applies Lemma 1 but drops its
-factor. Verified in Lean: `asymptoticVariance_adjustedEstimator_eq_add` proves the corrected
+`(1/λ₁ + 1/λ₀) Var(v_g g(X) - F*(X))`. The proof of Theorem 3 has this right: its last display
+(equation `eq:g_suboptim`, `main.tex` line 631) is `VarDM{M_adj} = VarDM{M*_adj} + (1/λ₁ + 1/λ₀)
+Var(v_g (ĝ(X) - g(X)))`, with the factor (and with `ĝ`, `g` where the statement has `g`, `g*`).
+Only the theorem's closing sentence drops the factor, so the statement disagrees with its own
+proof; Section 6.2 also uses the version with the factor. Verified in Lean: `asymptoticVariance_adjustedEstimator_eq_add` proves the corrected
 identity in general, and `penalty_counterexample` (X standard normal, `Y = (1 + X, 1)` in both
 arms, `f(a, b) = a₀ - b₀`, additive `h`, `λ₁ = λ₀ = 1`) shows the increase for `g = 0` is 2
 while the printed penalty is 1. The Python mirror checks the same numbers exactly. Severity minor:
-a local slip in a secondary sentence, repaired by restoring Lemma 1's factor.
+a local slip in a secondary sentence; the repair is the proof's own display.
 
 ### F2. Constraint (16) of Section 4.1 is not necessary (falseCounterexample, moderate)
+
+The paper's literal sentences are true: taking expectations of the optimality display does give
+(16), and in Section 5.4 no `g` satisfies it. What is false is the claim the paper draws from it,
+that (16) "can eliminate certain choices" of `h`, so that an `h` with no `g` satisfying (16) is a
+"failure case" that cannot reach the minimum of Theorem 3 (the outline records this reading). The
+verdict rests on that reading. The paper itself concedes the freedom that defeats it: in the
+ratio-of-variances subsection it writes "Since our `h` is invariant to an additive constant in
+`g(x)` we can simplify".
 
 Printed: taking expectations of the optimality condition gives
 `v_g μ_g = (1 - γ) v_a E Y(1) - γ v_b E Y(0)`, a constraint that "can eliminate certain choices
@@ -325,7 +338,13 @@ attains the optimum, while the left side of (16) is 1 and the right side is 0. V
 `constraint_16_counterexample` takes the paper's `f` and `h` at a Gaussian population with
 `Y = 1 + X`, `Z = 1` in both arms, where `F* = X` and `g = X + 1`, and proves that `g` minimizes
 `VarDM` over every admissible `(h', g')` for the same `f`, that `v_g μ_g = 1`, and that the right
-side of (16) is 0. The general argument above is checked by hand. Severity moderate: a secondary
+side of (16) is 0. The Lean `h` uses `Real.log`, which Mathlib extends to all reals
+(`log x = log |x|`, `log 0 = 0`), and the Gaussian data make the sample means negative with
+positive probability. That is harmless: Theorem 3 needs `h` only to be measurable and
+differentiable at the centre `(μ₁, μ₀, μ_g, μ_g)`, here `(1, 1, 1, 1)`, where `log` is smooth,
+and the paper's `VarDM` depends only on the limit law, which sees `h` near the centre. The general
+argument above is checked by hand. The equation `v_g g(X) = F*(X) + c` is solvable for `g` only
+because `v_g ≠ 0`; with `v_g = 0` the adjustment would not enter `VarDM` at all. Severity moderate: a secondary
 claim is false and leads Section 5.4 to reject an adjustment that is optimal; Theorem 3 survives.
 
 ### F3. Lemma 2: the proof needs joint convergence (asStated, minor)
@@ -427,20 +446,31 @@ Searches: `scripts/find-upstream.py`, logs
   with a private remainder lemma `tendsto_measure_smul_sub_fderiv_ge`; the general limit law and
   the variance identity are new. The remainder argument is adapted from PaperLib (Apache-2.0,
   attributed in `BoundedInProbability.lean`), and `tendstoInDistribution_norm_tight` is used.
-- **Independent sums converge jointly (Lemma 2)**: partial. Mathlib has
-  `IndepFun.charFun_map_fun_add_eq_mul` and Lévy's continuity theorem; no lemma that independent
-  sequences converging in distribution converge jointly. Terms `independent`, `joint
-  convergence`, `characteristic function`, `TendstoInDistribution.prod` (log 2).
+- **Independent sums converge jointly (Lemma 2)**: partial. The nearest declaration is PaperLib
+  `tendstoInDistribution_prod` (`Statistics/Resampling/BootstrapPercentile.lean`, found by the
+  reviewer): joint convergence of `(X₁ n, X₂ n)` on the product spaces `Ω₁ n × Ω₂ n` under
+  product measures, for finite-dimensional inner-product spaces. Lemma 2 has `A_n` and `B_n` on
+  one space, independent; using it would need a transfer from the joint law to the product law
+  and a detour through `EuclideanSpace`, and the module is not built in this repo's cache. The
+  Lean proof instead multiplies characteristic functions (`IndepFun.charFun_map_fun_add_eq_mul`)
+  and applies Lévy's continuity theorem. Terms `independent`, `joint convergence`,
+  `characteristic function`, `TendstoInDistribution.prod` (log 2).
 - **Sample-mean CLT with `⌈nλ⌉` draws (Theorem 2)**: partial. Mathlib's
   `tendstoInDistribution_inv_sqrt_mul_sum_sub` is the i.i.d. CLT for `n` draws; the random-index
   version is PaperLib `Probability/CentralLimitTheorem/AnscombeRenyi.lean` (Anscombe–Rényi), more
   general than needed. The deterministic subsequence `⌈nλ⌉` with the `√(n/⌈nλ⌉)` rescaling is
   proved directly with Slutsky (`tendstoInDistribution_of_tendstoInMeasure_sub`,
   `TendstoInDistribution.continuous_comp_prodMk_of_tendstoInMeasure_const`).
-- **Multivariate CLT**: partial. PaperLib's `MultivariateDelta` and Cramér–Wold material
-  (`Cramer.?Wold`, `multivariate (CLT|central limit)`, log 3) rely on Lindeberg machinery and
-  TauCeti; Mathlib has none. Avoided: Theorem 3's proof needs only tightness of each coordinate
-  (`BoundedInProbability.pi`) and scalar CLTs.
+- **Multivariate CLT**: present. PaperLib
+  `ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub_multivariateGaussian`
+  (`Probability/CentralLimitTheorem/MultivariateDelta.lean`) is the i.i.d. CLT in
+  `EuclideanSpace ℝ ι` (found under `multivariate (CLT|central limit)`, log 3; Mathlib has none).
+  Not used: the module imports PaperLib's Lindeberg–Feller development and TauCeti and is not in
+  the build cache, its limit is stated through TauCeti's covariance matrix in `EuclideanSpace`
+  rather than `Fin p → ℝ`, and Theorem 3's four blocks come from two independent arms of
+  different sizes `⌈nλ₁⌉`, `⌈nλ₀⌉`, so it would still need the `⌈nλ⌉` rescaling and a joint
+  limit across arms. The proof needs only tightness of each coordinate
+  (`BoundedInProbability.pi`) and two scalar CLTs, which Mathlib provides.
 - **Bounded in probability / tightness**: partial. Causalean and PaperLib define `O_p`-style
   notions for their settings (`bounded in probability`, `tight(ness)?`, log 3); none with
   closure under finite products for sequences of `ℝ`-valued maps in the form needed. New file
@@ -459,227 +489,324 @@ Searches: `scripts/find-upstream.py`, logs
 
 ## Statement grades
 
-PROVISIONAL: written by the formalizing agent, not by the step-9 back-translation reviewer, who
-should replace this block.
+By the independent back-translation grader (step 9), who read the Lean before the paper.
 
 ```yaml
 - alias: "lemma_1"
   label: "Lemma 1"
   grade: "regularity"
   back_translation: |
-    For a measurable covariate map X into a measurable space, square-integrable Y1, Y0, weights
-    w1, w0 > 0, measurable versions phi1, phi0 of E[Y1 | X], E[Y0 | X], and any measurable f with
-    f(X) square integrable: with fstar = (1 - eta) phi1 + eta phi0, eta = w1/(w1 + w0),
-    J(f) = J(fstar) + (1/w1 + 1/w0) Var(f(X) - fstar(X)) and J(fstar) <= J(f), where
-    J(f) = Var(Y1 - f(X))/w1 + Var(Y0 - f(X))/w0.
+    Let X be a measurable map from a probability space into any measurable space, Y1 and Y0
+    square integrable, w1, w0 > 0, eta = w1/(w1 + w0), and phi1, phi0 measurable functions with
+    phi_w(X) = E[Y_w | sigma(X)] almost surely (versions of x -> E[Y_w | X = x]). Put
+    fstar = (1 - eta) phi1 + eta phi0 and J(f) = Var(Y1 - f(X))/w1 + Var(Y0 - f(X))/w0. Then for
+    every measurable f with f(X) square integrable,
+    J(f) = J(fstar) + (1/w1 + 1/w0) Var(f(X) - fstar(X)), and J(fstar) <= J(f).
+    Added: w's positive, square integrability, measurability of X and f. X need not be in R^p.
 - alias: "lemma_1_sigma"
   label: "Lemma 1"
   grade: "regularity"
   back_translation: |
-    The same identity with f(X) replaced by any square-integrable F measurable for a
-    sub-sigma-algebra m, and fstar = (1 - eta) E[Y1 | m] + eta E[Y0 | m].
+    For any sub-sigma-algebra m of the ambient one, F square integrable and m-measurable
+    (a.e.), Fstar = (1 - eta) E[Y1 | m] + eta E[Y0 | m]: J(F) = J(Fstar) +
+    (1/w1 + 1/w0) Var(F - Fstar), and J(Fstar) <= J(F). The case m = sigma(X) is Lemma 1.
 - alias: "lemma_1_iff"
   label: "Lemma 1"
   grade: "matched"
   back_translation: |
-    Under the same hypotheses, J(F) = J(fstar) if and only if F = fstar + c almost surely for
-    some constant c.
+    Under the sigma-algebra hypotheses, J(F) = J(Fstar) if and only if F = Fstar + c almost
+    surely for some real constant c. Sharper than the paper, which claims only the minimum at
+    fstar.
 - alias: "def_varDM"
   label: "Definition (VarDM)"
   grade: "regularity"
   back_translation: |
-    A sequence A_n of random vectors has asymptotic variance v (around theta) when each A_n is
-    a.e. measurable, A_n -> theta in probability, sqrt(n)(A_n - theta) converges in
-    distribution to a law nu with finite second moment and mean 0, and v = Var of nu.
+    A real sequence A_n has VarDM equal to v when there are a real theta and a probability law
+    nu on R such that each A_n is a.e. measurable, A_n -> theta in probability,
+    sqrt(n)(A_n - theta) converges in distribution to nu, nu has finite second moment and mean
+    zero, and v = Var(nu) (Var of the identity under nu). The paper's X_A is a random variable
+    with E X_A = 0 and Var X_A finite, only its law matters, and mean 0 plus finite variance
+    is the same as mean 0 plus finite second moment. Added: a.e. measurability of A_n (which
+    the two convergence notions presuppose). Scalar only: the vector-valued VarDM (covariance
+    Sigma, used as a hypothesis in Theorem 1) is HasAsymptoticLaw, which is not tagged here but
+    is what thm_1 takes. The default value 0 of `asymptoticVariance` when no such v exists
+    is Lean bookkeeping; every statement that uses it also proves existence.
 - alias: "def_varDM_unique"
   label: "Definition (VarDM)"
   grade: "matched"
   back_translation: |
-    If A has asymptotic variance v and also v', then v = v'.
+    If a real sequence has asymptotic variance v and also v', then v = v' (the centre theta
+    is the in-probability limit, the law is the limit in distribution of sqrt(n)(A_n - theta),
+    both unique). The paper uses this implicitly: VarDM is "defined" as a function of the
+    sequence.
 - alias: "thm_1"
   label: "Theorem 1"
   grade: "regularity"
   back_translation: |
-    If A_n has an asymptotic law nu around theta, h is measurable and Frechet differentiable at
-    theta with derivative L, then h(A_n) and L(A_n) both have asymptotic variance Var of L under
-    nu. No nonzero-derivative hypothesis.
+    Let A_n be random vectors in a Banach space with asymptotic law nu around theta (A_n -> theta
+    in probability, sqrt(n)(A_n - theta) -> nu, nu centred with finite second moment). Let
+    h be a real function that is Borel measurable and Frechet differentiable at theta with
+    derivative L. Then h(A_n) and L(A_n) each have asymptotic variance Var(L; nu), the
+    quadratic form L Sigma L^T. No condition L != 0, and h need be differentiable only at
+    theta. Added: measurability of h (implied by the paper's "differentiable function").
+    Dropping h'(theta) != 0 only strengthens the theorem (zero derivative gives the point mass
+    at 0, variance 0 on both sides).
 - alias: "lemma_2"
   label: "Lemma 2"
   grade: "matched"
   back_translation: |
-    If A_n, B_n are real sequences with asymptotic variances vA, vB, and A_n is independent of
-    B_n for each n, then a A_n + b B_n has asymptotic variance a^2 vA + b^2 vB.
+    If A_n and B_n are real sequences with asymptotic variances vA and vB, and A_n is
+    independent of B_n for every n, then for all reals a, b the sequence a A_n + b B_n has
+    asymptotic variance a^2 vA + b^2 vB (in particular it has one). Same hypotheses as the
+    paper; the proof routes through characteristic functions because joint convergence needs
+    independence, which the paper's one-line continuous-mapping step skips.
 - alias: "lemma_2_law"
   label: "Lemma 2"
   grade: "matched"
   back_translation: |
-    For vector-valued A_n, B_n with asymptotic laws nuA, nuB and A_n independent of B_n,
-    a A_n + b B_n has asymptotic law the image of nuA x nuB under (x, y) -> a x + b y, around
-    a thetaA + b thetaB.
+    For A_n, B_n with values in a finite-dimensional inner-product space, A_n independent of
+    B_n for each n, with asymptotic laws nuA at thetaA and nuB at thetaB: a A_n + b B_n has
+    asymptotic law the image of nuA x nuB under (x, y) -> a x + b y, centred at
+    a thetaA + b thetaB. The vector and law form of Lemma 2, which proves more than the scalar
+    statement.
 - alias: "thm_2"
   label: "Theorem 2"
   grade: "regularity"
   back_translation: |
-    If X_k are i.i.d. real, square integrable, and r > 0, then the mean of the first ceil(n r)
-    of them has asymptotic variance Var(X_0)/r.
+    Let X_0, X_1, ... be independent, identically distributed real random variables with
+    finite variance, and r > 0. The mean of the first ceil(n r) of them has asymptotic variance
+    Var(X_0)/r. "Obeying the CLT" is read as finite variance; the paper's "ceil(n lambda)
+    independent realizations" is read as a prefix of one i.i.d. sequence (only the law of each
+    A_n matters). Lean's n = 0 mean (empty sum) is 0, irrelevant to limits.
 - alias: "thm_2_law"
   label: "Theorem 2"
   grade: "regularity"
   back_translation: |
-    Under the same hypotheses, that mean has asymptotic law N(0, Var X_0) scaled by 1/sqrt(r),
-    around E X_0.
+    Under the same hypotheses, that mean has asymptotic law N(0, Var X_0 / r) centred at
+    E X_0. This is the content of the paper's proof, stated as a law.
 - alias: "cor_2_1"
   label: "Corollary 2.1"
   grade: "regularity"
   back_translation: |
-    If X_k are i.i.d. real and square integrable, the mean of the first n has asymptotic
-    variance Var(X_0).
+    For i.i.d. real X_k with finite variance, the mean of the first n has asymptotic variance
+    Var(X_0).
 - alias: "thm_3"
   label: "Theorem 3"
   grade: "regularity"
   back_translation: |
-    In the two-arm i.i.d. model (treatment draws of (X, Y(1)), control draws of (X, Y(0)), all
-    independent, arm sizes ceil(n r1), ceil(n r0), r1, r0 > 0), with Y(1), Y(0) square
-    integrable, g measurable with g(X) square integrable, h measurable with h(a, b, c, c) =
-    f(a, b) and derivative L at (mu1, mu0, mu_g, mu_g), and f with derivative Lf at (mu1, mu0):
-    h(Ybar1, Ybar0, Gbar1, Gbar0) has asymptotic variance
-    Var(v_a Y(1) - v_g g(X))/r1 + Var(v_b Y(0) + v_g g(X))/r0, with v_a, v_b the partials of
-    Lf and v_g the fourth partial of L.
+    Two-arm model: independent draws T_k ~ (X, Y(1)) and C_k ~ (X, Y(0)) from one population law
+    (Y in R^p, X in any measurable space), arm sizes ceil(n r1) and ceil(n r0), r1, r0 > 0.
+    Y(1), Y(0) square integrable. g : X-space -> R^q measurable with g(X) square integrable.
+    h : R^p x R^p x R^q x R^q -> R measurable, Frechet differentiable at
+    (mu1, mu0, mu_g, mu_g) with derivative L, and h(a, b, c, c) = f(a, b) for all a, b, c.
+    f differentiable at (mu1, mu0) with derivative Lf; v_a = Lf restricted to the first block,
+    v_b to the second, v_g = the fourth partial of L. Then h(Ybar1, Ybar0, Gbar1, Gbar0) has
+    asymptotic variance Var(v_a Y(1) - v_g g(X))/r1 + Var(v_b Y(0) + v_g g(X))/r0. Weaker
+    than printed on differentiability (only at the centre) and drops the nonzero-derivative
+    hypotheses (strengthening); adds measurability and second moments.
 - alias: "thm_3_law"
   label: "Theorem 3"
   grade: "regularity"
   back_translation: |
-    Under the same hypotheses there is a limit law around f(mu1, mu0) whose variance is that
-    expression.
+    Under the same hypotheses, h(Ybar1, ...) has an asymptotic law centred at f(mu1, mu0)
+    whose variance is the same expression.
 - alias: "thm_3_cancel"
   label: "Theorem 3"
   grade: "side result"
   back_translation: |
-    If h(a, b, c, c) = f(a, b) for all a, b, c and h has derivative L at a point of the form
-    (a, b, c, c), then the third partial of L is minus the fourth.
+    If h(a, b, c, c) = f(a, b) for all a, b, c and h has derivative L at a point (a0, b0, c0, c0),
+    then the third partial of L equals minus the fourth. The proof step (antisym).
 - alias: "thm_3_lower"
   label: "Theorem 3"
-  grade: "matched"
+  grade: "regularity"
   back_translation: |
-    Under Theorem 3's hypotheses for (h, g), with measurable X and versions phi1, phi0 of
-    E[v_a Y(1) | X], E[v_b Y(0) | X], the asymptotic variance is at least that of
-    Var(v_a Y(1) - Fstar(X))/r1 + Var(v_b Y(0) + Fstar(X))/r0,
-    Fstar = (1 - gamma) phi1 - gamma phi0, gamma = r1/(r1 + r0).
+    Under the hypotheses of thm_3, with X measurable and phi1, phi0 measurable with
+    phi1(X) = E[v_a Y(1) | sigma(X)], phi0(X) = E[v_b Y(0) | sigma(X)], and
+    Fstar = (1 - gamma) phi1 - gamma phi0, gamma = r1/(r1 + r0): the asymptotic variance of the
+    adjusted estimator is at least Var(v_a Y(1) - Fstar(X))/r1 + Var(v_b Y(0) + Fstar(X))/r0.
+    This bound holds for every admissible (h, g) at once, so it is the minimum when attained.
 - alias: "thm_3_min"
   label: "Theorem 3"
-  grade: "matched"
+  grade: "regularity"
   back_translation: |
-    If an admissible (h', g') for f has v_g' g'(X) = Fstar(X) a.s., then its asymptotic
-    variance is at most that of every admissible (h, g) for f.
+    If (h', g', L') is admissible for f (possibly with a different q' and a different h) and
+    v_g' g'(X) = Fstar(X) almost surely, then its asymptotic variance is at most that of every
+    admissible (h, g, L) for f. This is "minimized over g = g*" read as sufficiency, with
+    existence of such an admissible (h', g') a hypothesis (the paper does not claim it for
+    every h; thm_3_scalar supplies one). Quantifies over h too, so it contains the paper's
+    fixed-h case.
 - alias: "thm_3_iff"
   label: "Theorem 3"
-  grade: "matched"
+  grade: "regularity"
   back_translation: |
-    An admissible (h, g) attains the lower bound if and only if v_g g(X) = Fstar(X) + c a.s. for
-    some constant c.
+    An admissible (h, g) attains the lower bound of thm_3_lower if and only if
+    v_g g(X) = Fstar(X) + c almost surely for some real constant c. Sharper than the paper
+    (the paper's display is the case c = 0 and is only sufficient). Adds measurability of X.
 - alias: "thm_3_scalar"
   label: "Theorem 3"
-  grade: "matched"
+  grade: "regularity"
   back_translation: |
-    With q = 1, g = Fstar and the additive h(a, b, c, d) = f(a, b) - c + d, the adjusted
-    estimator has asymptotic variance equal to the lower bound.
+    With q = 1, the scalar covariate map g = Fstar (measurable) and the additive
+    h(a, b, c, d) = f(a, b) - c + d, the adjusted estimator has asymptotic variance equal to
+    the lower bound. Together with thm_3_lower this says the global minimum is attained by a
+    scalar g. Read as an existence statement over (h, g): the same h need not work for a given
+    vector-valued h. Adds measurability of f and phi.
 - alias: "thm_3_penalty"
   label: "Theorem 3"
   grade: "repair"
   back_translation: |
-    For every admissible (h, g), the asymptotic variance equals the lower bound plus
-    (1/r1 + 1/r0) Var(v_g g(X) - Fstar(X)).
+    For every admissible (h, g) under the hypotheses of thm_3_lower, the asymptotic variance
+    equals the lower bound plus (1/r1 + 1/r0) Var(v_g g(X) - Fstar(X)). Graded against finding
+    F1, not the printed sentence (penalty Var(v_g(g - g*)) without the factor).
 - alias: "thm_3_penalty_counterexample"
   label: "Theorem 3"
   grade: "counterexample"
   back_translation: |
-    For X ~ N(0, 1), Y = (1 + X, 1) in both arms, f(a, b) = a_0 - b_0, the additive h, q = 1,
-    r1 = r0 = 1: the asymptotic variance with g = 0 minus that with g = Fstar = 1 + X is 2,
-    while Var(0 - Fstar(X)) = 1.
+    Population X ~ N(0, 1) with Y(1) = Y(0) = (1 + X, 1); f(a, b) = a_0 - b_0; additive
+    h(a, b, c, d) = f(a, b) - c + d (so v_g = 1 on a scalar g); r1 = r0 = 1. The optimal scalar
+    is g* = Fstar = 1 + X. The asymptotic variance with g = 0 minus that with g = g* is 2,
+    while Var(g - g*) = Var(-(1 + X)) = 1, the printed penalty. Type-checks against the
+    printed statement because v_g = 1 for this h.
 - alias: "thm_4"
   label: "Theorem 4"
   grade: "regularity"
   back_translation: |
-    Under Theorem 3's hypotheses, if t is measurable and differentiable at f(mu1, mu0) with
-    derivative t', then t(M_n) has asymptotic variance t'^2 times that of M_n.
+    Under the hypotheses of thm_3 (no X-measurability needed), for t : R -> R measurable
+    and differentiable at delta = f(mu1, mu0) with derivative t', t(M_n) has asymptotic
+    variance t'^2 times that of M_n, where M_n is the adjusted estimator. delta and t' do not
+    depend on (h, g). Drops t'(delta) != 0 (strengthening); adds measurability of t, implied
+    by "differentiable".
 - alias: "thm_4_min"
   label: "Theorem 4"
   grade: "regularity"
   back_translation: |
-    If (h, g) has asymptotic variance at most that of every admissible (h', g') for f, then the
-    same holds for t(M_n), for t as above.
+    If two admissible adjustments (h, g) and (h', g') for f satisfy
+    VarDM(M(h, g)) <= VarDM(M(h', g')), then the same holds for t(M) with t as in thm_4.
+    So a minimizer of VarDM{M} minimizes VarDM{t(M)}; (h', g') ranges over all admissible
+    adjustments, containing the paper's fixed-h comparison.
 - alias: "sec_4_1_constraint"
   label: "Section 4.1, constraint (16)"
   grade: "counterexample"
   back_translation: |
-    For X ~ N(0, 1), responses (Y, Z) = (1 + X, 1) in both arms, f = (log a0 - log a1) -
-    (log b0 - log b1), h the paper's log adjustment, g(x) = x + 1, r1 = r0 = 1: the adjusted
-    estimator's asymptotic variance is at most that of every admissible (h', g') for f, yet
-    v_g mu_g = 1 and (1 - gamma) v_a mu1 - gamma v_b mu0 = 0.
+    Population X ~ N(0, 1), responses (Y, Z) = (1 + X, 1) in both arms (so mu1 = mu0 = (1, 1),
+    all in the domain of log); f = (log a_0 - log a_1) - (log b_0 - log b_1); h the paper's
+    log-ratio adjustment (log a_0 - log a_1 - log c_0) - (log b_0 - log b_1 - log d_0), which
+    cancels; g(x) = x + 1 (mean mu_g = 1, so v_g = 1/mu_g = 1); r1 = r0 = 1. Then for every
+    q' and every admissible (h', g', L') for this f, VarDM(h, g) <= VarDM(h', g'), so g attains
+    the global minimum; and v_g mu_g = 1 while (1 - gamma) v_a mu1 - gamma v_b mu0 = 0, so (16)
+    fails. Hence (16) is not necessary for optimality. All hypotheses are the paper's
+    Section 5.4 failure case (f, h, derivative at the means, positive means). A first conjunct,
+    added after grading, states that VarDM(h, g) exists and equals
+    Var(v_a Y(1) - v_g g(X)) + Var(v_b Y(0) + v_g g(X)).
 ```
 
 ## Proof sketches
 
-PROVISIONAL: written by the formalizing agent, not by the step-9 re-derivation reviewer.
+By the independent re-derivation reviewer (step 9).
 
 ```yaml
 - label: "Lemma 1"
   sketch: |
-    Write Y1 - F = (Y1 - fstar) + (fstar - F) and likewise for Y0. The cross covariances
-    Cov(Y_w - E[Y_w | X], fstar - F) vanish because fstar - F is X-measurable (PaperLib's
-    integral_mul_sub_condExp_eq_zero), and the remaining cross terms cancel because
-    (1 - eta)/w1 * ... - eta/w0 * ... sum to zero with eta = w1/(w1 + w0). What is left is
-    J(fstar) + (1/w1 + 1/w0) Var(F - fstar); a variance is zero exactly when the variable is
-    a.s. constant, which gives the iff.
+    Put S = (1 - eta) E[Y1 | m] + eta E[Y0 | m] and D = S - F, with F measurable for m (m = sigma(X)).
+    Expanding Var(Y_w - F) = Var(Y_w - S) + 2 Cov(Y_w - S, D) + Var(D), the weighted sum of the two
+    cross terms is w1^-1 Cov(Y1 - S, D) + w0^-1 Cov(Y0 - S, D), which equals
+    Cov(w1^-1 (Y1 - E[Y1|m]) + w0^-1 (Y0 - E[Y0|m]), D) because the weights of S were chosen so that
+    (w1^-1 + w0^-1) S = w1^-1 E[Y1|m] + w0^-1 E[Y0|m]; this is zero since conditional-expectation
+    residuals are uncorrelated with square-integrable m-measurable D (`covariance_sub_condExp_eq_zero`,
+    from PaperLib's `integral_mul_sub_condExp_eq_zero`). What remains is
+    J(F) = J(S) + (1/w1 + 1/w0) Var(F - S), so S minimizes J, and J(F) = J(S) iff Var(F - S) = 0 iff
+    F = S + c almost surely (`ae_eq_integral_of_variance_eq_zero`). The covariate form takes
+    m = comap X and versions phi_w of E[Y_w | X = x]. This is a direct orthogonal decomposition, not the
+    paper's binary-variable U argument with the law of total variance; the two give the same identity.
 - label: "Definition (VarDM)"
   sketch: |
-    Uniqueness: the centre is the in-probability limit and the law the weak limit of
-    sqrt(n)(A_n - theta); if two centres differed, sqrt(n)(A_n - theta) and sqrt(n)(A_n -
-    theta') would differ by sqrt(n)(theta' - theta), which diverges, contradicting tightness.
-    Equal laws give equal variances.
+    `HasAsymptoticLaw P A theta nu` bundles a.e. measurability, A_n -> theta in probability,
+    sqrt(n) (A_n - theta) -> nu in distribution, and nu square integrable with mean 0;
+    `HasAsymptoticVariance` is Var nu. Consistency is automatic: tightness of sqrt(n) (A_n - theta)
+    (`tendstoInDistribution_norm_tight`) and sqrt(n) -> infinity force A_n -> theta in measure
+    (`tendstoInMeasure_of_tendstoInDistribution_sqrt`). Uniqueness: the centre is unique because limits
+    in probability are a.e. unique (`tendstoInMeasure_ae_unique`), and then the two limit laws coincide
+    by uniqueness of the distributional limit (`tendstoInDistribution_unique`), so the variance is
+    determined. `asymptoticVariance` returns this variance when it exists and 0 otherwise.
 - label: "Theorem 1"
   sketch: |
-    sqrt(n)(A_n - theta) is tight, so sqrt(n)(h(A_n) - h(theta) - L(A_n - theta)) -> 0 in
-    probability (the delta-method remainder, adapted from PaperLib). By Slutsky,
-    sqrt(n)(h(A_n) - h(theta)) has the limit law of L applied to nu, which is also the law
-    of sqrt(n) L(A_n - theta) by the continuous mapping theorem. Its variance is Var of L under
-    nu; no nonzero derivative is used.
+    Given a law nu for sqrt(n) (A_n - theta) and h measurable with Frechet derivative L at theta,
+    PaperLib's delta method (`tendstoInDistribution_smul_fderiv_of_hasFDerivAt`) gives
+    sqrt(n) (h(A_n) - h(theta)) -> nu.map L in distribution. The image law is square integrable and
+    centred (`memLp_map_clm`, `integral_map_clm`), consistency is automatic as for the Definition, so
+    h(A_n) has the asymptotic law nu.map L at h(theta); the linear case (h = L) gives the same law for
+    L(A_n). The variance of nu.map L is Var of L under nu (`variance_id_map_clm`), i.e. h'(theta)^T
+    Sigma h'(theta) with Sigma the covariance of nu, so VarDM{h(A)} = VarDM{h'(theta)^T A}. L = 0 is
+    allowed (point mass at 0), so no nonzero-derivative hypothesis is needed.
 - label: "Lemma 2"
   sketch: |
-    The characteristic function of sqrt(n)(a A_n + b B_n - centre) is the product of those of
-    a sqrt(n)(A_n - thetaA) and b sqrt(n)(B_n - thetaB), by independence, and each factor
-    converges. Levy's continuity theorem gives convergence to the image of nuA x nuB under
-    (x, y) -> a x + b y, whose variance is a^2 vA + b^2 vB.
+    Write Z_n = sqrt(n) (A_n - thetaA) and W_n = sqrt(n) (B_n - thetaB). Since A_n and B_n are
+    independent, so are a Z_n and b W_n, and the characteristic function of a Z_n + b W_n is the
+    product of those of a Z_n and b W_n (`IndepFun.charFun_map_fun_add_eq_mul`). Each factor converges
+    (continuous mapping on the marginal limits), so the product converges pointwise to the
+    characteristic function of the image of nu_A x nu_B under (x, y) -> a x + b y
+    (`charFun_linCombLaw`), and Levy's continuity theorem gives convergence in distribution to that
+    law. It is square integrable and centred, and its variance is a^2 Var nu_A + b^2 Var nu_B
+    (`variance_linCombLaw`, independence in the product measure). The printed proof omits the
+    sqrt(n) scaling and combines two marginal limits by the continuous mapping theorem, which needs
+    joint convergence; independence supplies it through characteristic functions.
 - label: "Theorem 2"
   sketch: |
-    Mathlib's CLT gives sqrt(N)(mean of N - mu) -> N(0, Var X) along N = ceil(n r), which tends
-    to infinity. Then sqrt(n)(mean - mu) = sqrt(n / ceil(n r)) * sqrt(N)(mean - mu), and
-    n / ceil(n r) -> 1/r, so Slutsky gives the law N(0, Var X) scaled by 1/sqrt(r), with
-    variance Var X / r.
+    Let N(n) = ceil(n r), which tends to infinity. Mathlib's i.i.d. CLT
+    (`tendstoInDistribution_inv_sqrt_mul_sum_sub`) along N(n) gives
+    N(n)^(-1/2) (sum of N(n) draws - N(n) mu) -> N(0, Var X). Then
+    sqrt(n) (mean - mu) = sqrt(n / N(n)) * (that statistic), and the deterministic factor tends to
+    r^(-1/2) (`tendsto_div_ceil`), hence in probability, so Slutsky
+    (`continuous_comp_prodMk_of_tendstoInMeasure_const`) gives the limit N(0, Var X) scaled by
+    r^(-1/2), with variance Var X / r (`ceilMeanLaw`, `variance_ceilMeanLaw`). The paper's route is the
+    same; the Lean statement reads "obeys the CLT" as finite variance.
 - label: "Corollary 2.1"
   sketch: |
-    Theorem 2 with r = 1, since ceil(n) = n.
+    Theorem 2 with r = 1, since ceil(n) = n, so the mean of n draws has asymptotic variance Var X
+    (`hasAsymptoticVariance_sampleMean`).
 - label: "Theorem 3"
   sketch: |
-    Each coordinate of sqrt(n)(Z_n - beta), Z_n = (Ybar1, Ybar0, Gbar1, Gbar0), has a limit
-    law by Theorem 2, so the vector is tight. The remainder lemma reduces h(Z_n) to
-    f(mu1, mu0) + L(Z_n - beta), and the cancellation property makes L(Z_n - beta) the treated
-    mean of v_a Y(1) - v_g g(X) plus the control mean of v_b Y(0) + v_g g(X), up to centring.
-    The two means are independent, so Theorem 2 and Lemma 2 give the variance; Lemma 1 with
-    weights r1, r0 gives the decomposition, the lower bound, the iff with F* + c, and the
-    corrected penalty (1/r1 + 1/r0) Var(v_g g - F*). The printed penalty is off by that factor:
-    with r1 = r0 = 1 it predicts 1 where the increase is 2.
+    Let Z_n = (Ybar1, Ybar0, Gbar1, Gbar0) and beta its population centre. Each coordinate of
+    sqrt(n) (Z_n - beta) is a rescaled i.i.d. mean with an asymptotic law (Theorem 2), so the vector is
+    bounded in probability (`BoundedInProbability.pi`), and differentiability of h at beta gives
+    sqrt(n) (h(Z_n) - h(beta) - L(Z_n - beta)) -> 0 in probability
+    (`tendstoInMeasure_sqrt_smul_sub_fderiv`, adapted from PaperLib's delta-method remainder). The
+    cancellation h(a,b,c,c) = f(a,b) gives partial_c h = -partial_d h and partial_a h, partial_b h equal
+    to those of f (`partialC_eq_neg_partialD`, `partialA_partialB_eq`), so L(Z_n - beta) is the
+    treated-arm mean of v_a Y(1) - v_g g(X) plus the independent control-arm mean of
+    v_b Y(0) + v_g g(X), up to centring. Theorem 2 per arm and Lemma 2
+    (`HasAsymptoticLaw.add_of_indepFun`) give the law, with variance
+    VarDM = Var(v_a Y(1) - F)/lambda1 + Var(v_b Y(0) + F)/lambda0, F = v_g g(X);
+    `HasAsymptoticLaw.of_tendstoInMeasure_sub` transfers it to h(Z_n). No multivariate CLT is used
+    (PaperLib has one, `tendstoInDistribution_inv_sqrt_smul_sum_sub_multivariateGaussian`, for n
+    draws; the tightness route needs only scalar CLTs). Lemma 1 with weights lambda1, lambda0,
+    Y1 -> v_a Y(1), Y0 -> -v_b Y(0) then gives VarDM = VarDM(F*) + (1/lambda1 + 1/lambda0) Var(F - F*)
+    (`asymptoticVariance_adjustedEstimator_eq_add`): a lower bound, minimizers exactly F = F* + c, and
+    for the additive h(a,b,c,d) = f(a,b) - c + d the scalar g = F* attains it. The printed last sentence
+    omits the factor (1/lambda1 + 1/lambda0): with lambda1 = lambda0 = 1, X = +-1, Y = 1 + X in both
+    arms, f = a - b, g = 0 against F* = 1 + X, VarDM rises by 2 while Var(v_g (g - g*)) = 1; the
+    paper's own (g_suboptim) and Section 6.2 carry the factor.
 - label: "Theorem 4"
   sketch: |
-    Theorem 3 gives M_n a limit law around delta; Theorem 1 applied to t gives VarDM{t(M)} =
-    t'(delta)^2 VarDM{M}. Since delta = f(mu1, mu0) does not depend on (h, g), the factor is
-    the same for every adjustment and the ordering is preserved.
+    Theorem 3 gives M_n = h(Z_n) an asymptotic law centred at delta = f(mu1, mu0), a value independent of
+    the adjustment (h, g). For t measurable with t'(delta) = t', Theorem 1 gives
+    VarDM{t(M)} = t'^2 VarDM{M} (`hasAsymptoticVariance_comp_adjustedEstimator`). The factor t'^2 is
+    the same for every competitor (h', g'), so multiplying the inequality
+    VarDM{M(h, g)} <= VarDM{M(h', g')} by t'^2 >= 0 preserves it
+    (`asymptoticVariance_comp_adjustedEstimator_le`). t'(delta) = 0 is allowed, and then both sides
+    are 0.
 - label: "Section 4.1, constraint (16)"
   sketch: |
-    The minimizers satisfy v_g g(X) = F*(X) + c, not c = 0, so taking expectations does not
-    give (16). In the paper's log-ratio failure case at a Gaussian population with Y = 1 + X,
-    Z = 1, F* = X and g = X + 1 has v_g = 1/mu_g = 1 and v_g g = F* + 1, so it attains the
-    minimum (Theorem 3's iff); but v_g mu_g = 1 while the right side of (16) is 0.
+    By the decomposition of Theorem 3 the minimizers are exactly the adjustments with v_g g(X) = F*(X) + c
+    for a constant c (`asymptoticVariance_adjustedEstimator_eq_min_iff`), so taking expectations gives
+    v_g mu_g = E F* + c, and (16) is the special case c = 0; it is not necessary. In the paper's
+    log-ratio case (h adjusts by -log Gbar1 + log Gbar0, v_g = 1/mu_g) at X ~ N(0,1),
+    Y = 1 + X, Z = 1 in both arms, F* = X, so g = X + 1 has mu_g = 1, v_g g = F* + 1, hence attains the
+    minimum over every admissible (h', g') for the same f (`constraint_16_counterexample`), while
+    v_g mu_g = 1 and the right side of (16) is (1 - gamma) v_a mu1 - gamma v_b mu0 = 0. The same holds
+    for any mu_g > 0 with g = mu_g (F* + 1 - E F*), and, checked outside Lean, on a bounded positive
+    population (Monte Carlo, `mc_theorem3_and_16.py`). The paper's arithmetic (no g satisfies (16)) is
+    right; the implication that such an h cannot reach the optimum is what fails.
 ```
 
 ## Verification
@@ -695,7 +822,15 @@ PROVISIONAL: written by the formalizing agent, not by the step-9 re-derivation r
   decomposition and invariance under constants on 200 random finite populations; Theorem 3's
   formula against the exact `n Var` of the linear estimator; F1's numbers (increase 2, printed
   penalty 1); F2's numbers (`F* = X`, `g = X + 1` attains `J(F*)`, (16) reads `1 = 0`).
-- Review: not yet run (step 9). The statement grades and proof sketches above are provisional.
+- Review: independent step-9 review by Sonnet on 2026-12-17/18, in two fresh-context passes: a
+  re-derivation from the LaTeX source (with exact and Monte Carlo checks of Lemma 1, Theorem 3,
+  F1 and F2), and a back-translation of every tagged statement. Both confirmed every finding,
+  verdict and severity. Their reports are in `~/data/experiment-lib/reviews/najmi-keselman/`
+  (`rederivation.md`, `grades.md`); the review's upstream search log is
+  `~/data/experiment-lib/logs/upstream-search/2026-12-17-najmi-keselman-review.txt`. Applied
+  from the review: F1 now says the proof has the factor and only the statement drops it; F2 says
+  which claim is refuted and cites the paper's invariance remark; the multivariate CLT is present
+  upstream (PaperLib); the constraint (16) counterexample states that its variance exists.
 
 ## Upstream results used
 
