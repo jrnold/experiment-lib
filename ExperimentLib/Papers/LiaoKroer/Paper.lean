@@ -21,7 +21,7 @@ namespace ExperimentLib
 namespace LiaoKroer
 namespace Paper
 
-open ExperimentLib.ResultsIndex
+open ExperimentLib.ResultsIndex ExperimentLib.Economics
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
