@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.LiaoKroerEtAl"
+  description: "Lean 4 formalization of arXiv:2402.07322v3, part of the experiment-lib library (ExperimentLib/Papers/LiaoKroerEtAl). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Interference Among First-Price Pacing Equilibria: A Bias and Variance Analysis"
+    authors:
+      - "Luofeng Liao"
+      - "Christian Kroer"
+      - "Sergei Leonenkov"
+      - "Okke Schrijvers"
+      - "Liang Shi"
+      - "Nicolas Stier-Moses"
+      - "Congshan Zhang"
+    id: "arxiv:2402.07322"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2402.07322"
+    source_category: "arxiv"
+    arxiv: "2402.07322"
+    arxiv_version: "v3"
+    venue: "ICLR 2025"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
