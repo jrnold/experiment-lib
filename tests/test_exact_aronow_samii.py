@@ -927,3 +927,67 @@ def test_prop_6_2_witness_variance(n):
         return sum(F(b) / F(1, 2) for b in z) / n
 
     assert n * var(design, tau_hat) == 1
+
+
+# ---------------------------------------------------------------------------------------------
+# JRN-838: the dependent witness for the repaired Proposition 6.2 (`WitnessWaldPairs.lean`).
+# n disjoint pairs (units 2k, 2k + 1), Bernoulli(1/2) coins, exposure (own treatment, partner's
+# treatment), y_i(d) = 1[d = (1, 1)], contrast (1, 1) against (0, 0).
+
+PAIR_EXPOSURES = list(itertools.product([0, 1], repeat=2))
+
+
+def pair_expo(i, z):
+    return (z[i], z[i ^ 1])
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+def test_pair_witness_exposure_probabilities(n):
+    N = 2 * n
+    design = bernoulli_design(N, F(1, 2))
+    pi = [{d: F(0) for d in PAIR_EXPOSURES} for _ in range(N)]
+    for w, z in design:
+        for i in range(N):
+            pi[i][pair_expo(i, z)] += w
+    # prop_pair: every exposure probability is 1/4, so |1/pi| <= c2 = 4
+    assert all(pi[i][d] == F(1, 4) for i in range(N) for d in PAIR_EXPOSURES)
+    for a in PAIR_EXPOSURES:
+        for b in PAIR_EXPOSURES:
+            pij = joint(design, pair_expo, N, a, b)
+            for i in range(N):
+                for j in range(N):
+                    # abs_inv_propPairCross_pair_le: 0 or at least 1/16, so |1/pi_ij| <= 16
+                    assert pij[i][j] == 0 or pij[i][j] >= F(1, 16)
+                    if i // 2 != j // 2:
+                        # different pairs: independent exposures
+                        assert pij[i][j] == pi[i][a] * pi[j][b]
+    # propPairSame_pair_mate: partners are dependent, pi_ij(1,1) = 1/4 but pi_i pi_j = 1/16
+    same = joint(design, pair_expo, N, (1, 1), (1, 1))
+    for k in range(n):
+        assert same[2 * k][2 * k + 1] == F(1, 4)
+        assert pi[2 * k][(1, 1)] * pi[2 * k + 1][(1, 1)] == F(1, 16)
+    # partners never have exposures (1,1) and (0,0) together: a zero cross probability
+    cross = joint(design, pair_expo, N, (1, 1), (0, 0))
+    assert all(cross[2 * k][2 * k + 1] == 0 for k in range(n))
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+def test_pair_witness_variance(n):
+    N = 2 * n
+    design = bernoulli_design(N, F(1, 2))
+
+    def y(d):
+        return F(1) if d == (1, 1) else F(0)
+
+    def tau_hat(z):
+        tot_k = sum(y((1, 1)) / F(1, 4) for i in range(N) if pair_expo(i, z) == (1, 1))
+        tot_l = sum(y((0, 0)) / F(1, 4) for i in range(N) if pair_expo(i, z) == (0, 0))
+        return F(tot_k - tot_l, N)
+
+    # htEffect_pair: tau_hat = (4/n) * #{pairs with both treated}
+    for _, z in design:
+        both = sum(1 for k in range(n) if z[2 * k] and z[2 * k + 1])
+        assert tau_hat(z) == F(4, n) * both
+    assert E(design, tau_hat) == 1  # unbiased for tau = 1
+    # card_mul_Var_htEffect_pair: N Var tau_hat = 6
+    assert N * var(design, tau_hat) == 6

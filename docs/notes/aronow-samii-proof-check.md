@@ -1078,9 +1078,15 @@ were missing from this repo; they were restored on 2026-12-14 from monorepo comm
 
 Status, 2026-12-17 (JRN-749): Proposition 6.2 is formalized in its repaired form
 (`WaldInterval.lean`, verdict `corrected`, severity major), with a witness along the
-fair-coin experiments (`WitnessWald.lean`, `htEffect_wald_coverage_coinExp`). Its three
-Statement grades were written by an independent grader; its severity was raised to major on
-that review. Its proof sketch is the prover's, revised after the grader's review.
+fair-coin experiments (`WitnessWald.lean`, `htEffect_wald_coverage_coinExp`). Because no coin
+unit's exposure depends on another's treatment, a second witness (JRN-838,
+`WitnessWaldPairs.lean`, `htEffect_wald_coverage_pairExp`) applies the theorem to `n` disjoint
+pairs with fair coins and exposure (own treatment, partner's treatment): partners have
+`πᵢⱼ(1, 1) = 1/4 ≠ 1/16 = πᵢπⱼ`, the same-pair indicator has edges, every hypothesis holds with
+`c₃ = 16` and `N Var τ̂ = 6`, and `test_pair_witness_*` mirrors these numbers.
+Proposition 6.2's three Statement grades were written by an independent grader; its severity
+was raised to major on that review. Its proof sketch is the prover's, revised after the
+grader's review.
 
 ## Statement grades
 

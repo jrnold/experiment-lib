@@ -23,6 +23,7 @@ public import ExperimentLib.Papers.AronowSamii.Witness
 public import ExperimentLib.Papers.AronowSamii.WitnessApplied
 public import ExperimentLib.Papers.AronowSamii.WaldInterval
 public import ExperimentLib.Papers.AronowSamii.WitnessWald
+public import ExperimentLib.Papers.AronowSamii.WitnessWaldPairs
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -313,6 +314,9 @@ alias witness_prop_3_1_applied := ExperimentLib.AronowSamii.WitnessApplied.prop_
 /-- The repaired Proposition 6.2 along the coin experiments. -/
 @[paper_witness "Proposition 6.2"]
 alias witness_prop_6_2 := ExperimentLib.Witness.AronowSamii.htEffect_wald_coverage_coinExp
+/-- The repaired Proposition 6.2 on disjoint pairs whose exposures depend on the partner. -/
+@[paper_witness "Proposition 6.2"]
+alias witness_prop_6_2_pairs := ExperimentLib.Witness.AronowSamii.htEffect_wald_coverage_pairExp
 /-- Proposition 6.1 along the coin experiments. -/
 @[paper_witness "Proposition 6.1"]
 alias witness_prop_6_1 := ExperimentLib.Witness.AronowSamii.htEffect_consistent_coinExp
