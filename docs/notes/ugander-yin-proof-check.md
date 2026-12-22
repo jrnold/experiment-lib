@@ -78,7 +78,7 @@ weights are natural numbers (`Tok w`), Theorems 4.11–4.13 are proved for ratio
   | Lemma 4.1 (local dependence)                                                 | Correct                                                                                                                                                                     | `hopMax_local`, `clusSet_local`, `E_mul_of_orderLocal`                                                                                                           |
   | Lemma B.6, independent randomization                                         | Correct                                                                                                                                                                     | `jointProb_rgcr_eq_mul_of_far`                                                                                                                                          |
   | **Lemma B.6, complete randomization** (§3's pairing of clusters by size) | **False.** 22-unit counterexample with `π_ij/(πᵢπⱼ) = 11/6`, both arms, any tie-breaking or odd-cluster rule. For plain complete randomization (a uniformly random half of the clusters): no counterexample (ratio at most 0.93), and a proved multiplicative version `π_ij ≤ (n/(n − 4(d_max+1)²))^{2(d_max+1)} πᵢπⱼ` (finding 3b) | `jointProb_cr_far_counterexample`, `crDesign`, `crAssign`, `Pr_pairedArm`, `pairedArm_pair_ne`; `PlainCR.pcr_far_pair` |
-  | **Theorems 4.6–4.9, complete randomization** | **False** for the paper's design with ties broken by label index (finding 3a): Python, `y = 1` at `c, b₁, b₂`: `Var Ŷ` stays above 0.0045 as `n → ∞`, and Theorem 4.6's bound fails from `n = 2600`. Lean, `y = 1` at `b₁, b₂`: `Var Ŷ ≥ 1/4000` for all `m`, and the bound fails for `m ≥ 11201`; Theorems 4.14–4.15 fail on the same family (spectral weights uniform), for `m ≥ 716801` and `m ≥ 2867201`. **Theorem 4.6 also fails under every tie rule**, random included, on a family with no ties in size and `d_max = Θ(n^{1/2})` (finding 3d: `Var Ŷ ≥ D²/4 → 1/25`, bound `O(n^{-1/2})`, failing from `m = 91`; pen and paper and exact checks, not Lean). Theorems 4.7–4.9 with random ties: open (simulation: `n Var Ŷ ≈ 0.44` against `10.4` on bounded degree) | Python (exact rationals); Lean: `PairedParity.var_hatY_ge`, `var_hatY_ge_exact`, `var_hatY_bound_counterexample`, `var_htExp_consistency_counterexample`, `var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`; `tests/test_exact_ugander_yin_paired_random_ties.py` |
+  | **Theorems 4.6–4.9, complete randomization** | **False** for the paper's design with ties broken by label index (finding 3a): Python, `y = 1` at `c, b₁, b₂`: `Var Ŷ` stays above 0.0045 as `n → ∞`, and Theorem 4.6's bound fails from `n = 2600`. Lean, `y = 1` at `b₁, b₂`: `Var Ŷ ≥ 1/4000` for all `m`, and the bound fails for `m ≥ 11201`; Theorems 4.14–4.15 fail on the same family (spectral weights uniform), for `m ≥ 716801` and `m ≥ 2867201`. **Theorem 4.6 also fails under every tie rule**, random included, on a family with no ties in size and `d_max = Θ(n^{1/2})` (finding 3d: `Var Ŷ ≥ D²/4 → 1/25`, bound `O(n^{-1/2})`, failing from `m = 91`; pen and paper and exact checks, not Lean). **Theorems 4.7, 4.8 and 4.9(i) also fail under every tie rule**, on a family with `κ ≤ 5` and `d_max` just above `n^{2/5}` (finding 3d: `liminf Var Ŷ ≥ 1/196`; pen and paper, asymptotic, not seen numerically, not Lean). With random ties and `p = 1/2`, Theorems 4.6–4.8 hold with an extra term `O(κ²(d_max + 1)³/n)`, and as printed for fixed `d_max` and large `n`; Theorem 4.9(ii) holds, and 4.9(i) holds for `d_max = o(n^{1/3})` (finding 3d, pen and paper) | Python (exact rationals); Lean: `PairedParity.var_hatY_ge`, `var_hatY_ge_exact`, `var_hatY_bound_counterexample`, `var_htExp_consistency_counterexample`, `var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`; `tests/test_exact_ugander_yin_paired_random_ties.py` |
   | **Theorems 4.6–4.9, plain complete randomization** (finding 3b) | **Proved with an extra term** `γȲ²` (`4γȲ²` for `τ̂`), `γ = (n/(n−4(d_max+1)²))^{2(d_max+1)} − 1 = O((d_max+1)³/n)`. The term comes from the proof; whether it can be dropped is open. Exact checks find Lemma B.6 (`π_ij ≤ πᵢπⱼ`) on every graph tried, which would give the theorems as printed, but a proof must use the law of the cluster count `K` (finding 3b). Theorem 4.9's case (ii) proved as stated; case (i) proved for `d_max = o(n^{1/3})` | `PlainCR.var_hatY_pcr_le`, `_4_7_pcr`, `_4_8_pcr`, `_4_9_pcr`, `_4_9_pcr_i`, `_4_9_pcr_ii`, `var_hatY_le_far` |
   | Theorem 4.6 (`Var Ŷ ≤ (Ȳ²/n²)∑ᵢ \|B₄(i)\|/πᵢ`)                               | Correct (independent randomization, any weights)                                                                                                                            | `var_hatY_rgcr_le`                                                                                                                                            |
   | Theorems 4.7, 4.8                                                            | Correct, constants as stated                                                                                                                                                | `var_hatY_rgcr_le_growth`, `var_htExp_rgcr_le`, `var_sub_le`                                                                                                       |
@@ -1058,7 +1058,9 @@ of equal size, so the parity of finding 3a arises without help from ties. Its ma
 like `n^{1/2}`, so the right sides of Theorems 4.7, 4.8, 4.14 and 4.15 are of order one there and
 are not contradicted, and Theorem 4.9's hypotheses fail just outside case (i).
 
-**Theorems 4.7–4.9 (2026-12-21).** Pen and paper plus exact checks; not in Lean.
+**Theorems 4.7–4.9 (2026-12-21).** Pen and paper plus exact checks; not in Lean. The two
+random-ties results are for `p = 1/2` and responses in `[0, Ȳ]`; the paper states Theorem 4.9 for
+any fixed `p`, and says only that other values are "implemented analogously".
 - *Growing degree, any tie rule:* Theorems 4.7, 4.8 and case (i) of 4.9 are false. A family with
   `κ ≤ 5` and `d_max = o(n^{1/2})` has `liminf Var Ŷ ≥ 1/196` ("A family with bounded κ" below).
 - *Random ties, every `n`:* the bounds hold with an extra term, `2ε + ε²` times `Ȳ²`, where
@@ -1175,9 +1177,9 @@ and every `j ∈ J` sees both.
 
 *No other cluster is in the window* `I = [X + h, 1.05X + h + 1]`, except in the event `B` that both
 `z` and some `p` beat all of `J`, of probability at most `h · 2/((g + 1)(g + 2)) = O(h/g²)`.
-A cluster labelled by a `p` has at most `1 + |J_p| < X` units. If `z` does not beat all of `J`, its
+A cluster labelled by a `p` has at most `2 + |J_p| < X` units (it can contain `z`). If `z` does not beat all of `J`, its
 cluster has no unit of `J`, so at most `h + 1` units. All units of `J` not taken by `z` or a `p`
-go to the top unit of `J`, so the other `J` labels have clusters inside `P`. If `z` does not beat
+go to the top unit of `J`, so the other `J` labels have clusters inside `P ∪ {z}`. If `z` does not beat
 all of `J`, the top unit's cluster has `(3/4)^r g(1 + o(1)) + O(h)` units, `r` being the number of
 `p`'s above it: at least `1.125X(1 + o(1))` for `r ≤ 2`, and at most `0.89X(1 + o(1))` for
 `r ≥ 3`. The coin's clusters have at least `2X` units and the spacers at most `h + 2`.
@@ -1228,7 +1230,9 @@ outside active gadgets change `E[vⱼ | W = 1] − E[vⱼ | W = 0]` by `o(1/g)`.
 and `Var Ŷ ≥ Var E[Ŷ | W] = D²/4`, so `liminf Var Ŷ ≥ 1/196`, for either arm by symmetry of the
 design. The right sides of Theorems 4.7 and 4.8 tend to 0, so both fail for large `X`, and since
 `τ̂ = Ŷ¹`, `Var τ̂` does not tend to 0 although `κ ≤ 5` and `d_max = o(n^{1/2})`: case (i) of Theorem
-4.9 fails. Here `d_max` is of order `n^{2/(5−2η)}`, just above `n^{2/5}`.
+4.9 fails. Here `d_max` is of order `n^{2/(5−2η)}`, just above `n^{2/5}`. The constant is not
+sharp: `W` is fair, so active gadgets contribute `1/8`, not `1/4`, to `gπⱼ`. That makes the sum
+`13/8` and `D → 2/13`, which gives `1/169` (independent review).
 
 *What the numbers show, and what they don't.* Simulating rankings of one gadget finds exactly two
 clusters of the stated sizes in every active ranking. Simulating whole graphs finds `vⱼ = 0` for
@@ -1239,8 +1243,15 @@ beat `J`'s top units) gives, for `h = g^{1/2}`, `g · E[2^{−aⱼ}] ≈ 36, 23,
 `g = 10⁴, 10⁵, 10⁶, 10⁷`, falling at the predicted rate `g^{−0.2}`. The failure is asymptotic, and
 no explicit `n` at which the bound fails is computed.
 
-**Random ties: a bound for every graph.** Ties are broken by a uniformly random order,
-independent of the ranking and coins. `A = d_max + 1`, `b = max |B₂(i)| ≤ κA`, `yᵢ ∈ [0, Ȳ]`,
+*Review (2026-12-21).* Two independent reviewers rederived this family's argument and the
+random-ties bound below, and found no error beyond wording and scope, now fixed. Reports:
+`~/data/experiment-lib/logs/jrn-717/review-counterexample/` and `review-bound/`.
+
+**Random ties: a bound for every graph.** Take `p = 1/2`. Clusters are paired from the largest
+down, an odd cluster out gets its own fair coin (the paper specifies neither ties nor the odd
+cluster), and ties are broken by a uniformly random order, independent of the ranking and coins.
+The proof drops negative far-pair terms, so it needs responses of one sign: `yᵢ ∈ [0, Ȳ]`.
+Write `A = d_max + 1`, `b = max |B₂(i)| ≤ κA`,
 `uⱼ = 2^{−aⱼ}`, `wⱼ = uⱼ` if two clusters of `Sⱼ` are paired and 0 otherwise. Given the ranking and
 the order, `j` is exposed with probability `uⱼ − wⱼ`, so `πⱼ = E uⱼ − E wⱼ`.
 
@@ -1582,9 +1593,10 @@ plain-complete repair and the counterexample for the paper's paired design under
 - Theorem 4.1 (parallel work and depth), Theorem 4.4 and Lemmas B.1–B.5 (NP-hardness): complexity
   results, out of scope.
 - The §6 simulations.
-- Theorems 4.7–4.9 for the paper's paired design with *random* tie-breaking (finding 3a covers
-  index tie-breaking, where they fail; finding 3d shows Theorem 4.6 fails under every tie rule,
-  by pen and paper and exact checks, not in Lean), and Theorems 4.14–4.15 under the paired
+- Finding 3d, on the paper's paired design beyond index tie-breaking (finding 3a, in Lean): the
+  failure of Theorems 4.6–4.8 and 4.9(i) under every tie rule, and the bounds that hold with
+  random ties. Both are pen and paper. Case (i) of Theorem 4.9 with random ties is open for
+  `d_max` between `n^{1/3}` and `n^{2/5}`. Also Theorems 4.14–4.15 under the paired
   design with any tie rule on connected graphs.
 - Theorems 4.11–4.13 for irrational weights, including the spectral weights `w*` (the Lean
   weights are natural numbers). The exposure probabilities and the bounds are continuous in the
