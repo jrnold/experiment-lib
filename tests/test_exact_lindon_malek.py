@@ -14,7 +14,9 @@ Lean names: `poch`, `dirRatio_eq_poch`, `dirRatio_add`, `mvBeta_add_single`, `ba
 `thm_2_2`, `seqP_eq_mPValue`, `isAnytimeValid_seqP`, `confSet`, `thm_2_4`, `thm_2_4_zero`, `convex_confSet`,
 `thm_2_3`, `catKL_eq_sum_klFun`, `catKL_pos`, `eq_12_first_success`, `softmaxρ_add_const`,
 `contrast_eq_log`, `bayesFactor_softmaxρ_le_iff`, `eq_15_unbounded`, `lemma_A_2`, `race_integral`,
-`thm_4_1_conditional`, `lemma_A_3_counterexample`.
+`thm_4_1_conditional`, `lemma_A_3_counterexample`, and from `Mixture.lean` `martingale_mixProc`,
+`martingale_stepProc`, `stepProc_one`, `mul_bfProc_le_mixProc`, `mixProc_isAnytimeValid`,
+`stepProc_isAnytimeValid`.
 """
 
 from __future__ import annotations
@@ -465,3 +467,72 @@ def test_section_4_1_thinning_rate_exceeded():
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+# ---------------------------------------------------------------------------- Mixture.lean
+
+MIX_WEIGHTS = [F(9, 10), F(1, 10)]
+MIX_PRIORS = [[20 * t for t in THETA0], [F(1)] * 3]  # spike Dirichlet(20 theta0), flat slab
+
+
+def mix_proc(xs):
+    """`mixProc`: the weighted average of the components' Bayes factors."""
+    s = counts(xs, 3)
+    return sum(w * bayes_factor(a, THETA0, s) for w, a in zip(MIX_WEIGHTS, MIX_PRIORS))
+
+
+def step_proc(xs, looks):
+    """`stepProc` after the last look: average each batch's evidence, then multiply."""
+    r = F(1)
+    for a, b in zip(looks, looks[1:]):
+        before, after = counts(xs[:a], 3), counts(xs[:b], 3)
+        r *= sum(
+            w * bayes_factor(p, THETA0, after) / bayes_factor(p, THETA0, before)
+            for w, p in zip(MIX_WEIGHTS, MIX_PRIORS)
+        )
+    return r
+
+
+def test_mix_proc_martingale():
+    """`martingale_mixProc`: `E[M_{n+1} | X_1..X_n] = M_n` on every path."""
+    for n in range(5):
+        for xs in product(range(3), repeat=n):
+            nxt = sum(THETA0[j] * mix_proc((*xs, j)) for j in range(3))
+            assert nxt == mix_proc(xs)
+
+
+def test_step_proc_martingale_over_looks():
+    """`martingale_stepProc` with unequal batches, looks at 0, 1, 3, 6."""
+    looks = [0, 1, 3, 6]
+    for J in range(3):
+        n, m = looks[J], looks[J + 1]
+        for xs in product(range(3), repeat=n):
+            nxt = sum(
+                path_prob(THETA0, ys) * step_proc(xs + ys, looks[: J + 2])
+                for ys in product(range(3), repeat=m - n)
+            )
+            assert nxt == step_proc(xs, looks[: J + 1])
+
+
+def test_mixtures_agree_at_one_look_and_differ_after():
+    """`stepProc_one`; with more looks the step mixture depends on the schedule."""
+    xs = (0, 0, 0, 1, 0, 0)
+    assert step_proc(xs, [0, 6]) == mix_proc(xs)
+    assert step_proc(xs, [0, 3, 6]) != mix_proc(xs)
+    s = counts(xs, 3)
+    for w, a in zip(MIX_WEIGHTS, MIX_PRIORS):  # mul_bfProc_le_mixProc
+        assert w * bayes_factor(a, THETA0, s) <= mix_proc(xs)
+
+
+@pytest.mark.parametrize("u", [F(1, 2), F(4, 5), F(9, 10)])
+def test_mixture_p_values_anytime_valid(u):
+    """`mixProc_isAnytimeValid`, `stepProc_isAnytimeValid` over six observations, exactly."""
+    looks, mix, step = [0, 1, 3, 6], F(0), F(0)
+    for xs in product(range(3), repeat=6):
+        p = path_prob(THETA0, xs)
+        if max(mix_proc(xs[:n]) for n in range(7)) >= 1 / u:
+            mix += p
+        if max(step_proc(xs[: looks[J]], looks[: J + 1]) for J in range(4)) >= 1 / u:
+            step += p
+    assert 0 < mix <= u
+    assert 0 < step <= u

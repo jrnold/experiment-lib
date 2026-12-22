@@ -7,7 +7,7 @@ in `lakefile.toml`. `Paper.lean` indexes the numbered results by the paper's num
 mirror: `tests/test_exact_lindon_malek.py` (exact `Fraction` enumeration of the Bayes factor, its
 martingale property, Ville's bound, the p-value, and the confidence sequences on small path
 spaces; floats and numerical integration for Theorem 2.3, the Poisson race, and the simulation
-settings; 28 tests pass). Ville's inequality and the always valid p-value are reused from the
+settings; 34 tests pass). Ville's inequality and the always valid p-value are reused from the
 Johari, Koomen, Pekelis & Walsh formalization (`Probability.Martingale.ville_prob`,
 `ville_real`, `mPValue`, `IsAlwaysValidPValue`).
 
@@ -244,6 +244,33 @@ produce it. Both checked in the Python mirror.
   (`arm_prob_eq_softmaxρ`) and for the first success among units at successive times with arbitrary time
   effects `μ(t_k)` (`first_success_arm_prob_eq`): it is from arm `i` with probability `σ_ρ(δ)ᵢ` times the
   probability of any success.
+
+## Extension: mixtures of priors
+
+`Mixture.lean` goes beyond the paper, so nothing in it is tagged in `Paper.lean`. It covers two ways
+of combining finitely many Dirichlet priors `α c` with weights `w c ≥ 0`, `∑ w c = 1`:
+
+- `mixProc`, the prior mixture `∑ c, w c O_n^c`. It is a nonnegative supermartingale started at one
+  under any null in the closed simplex (a martingale when `θ₀ > 0`), so its running-supremum p-value
+  is always valid (`mixProc_isAlwaysValid`) and anytime valid (`mixProc_isAnytimeValid`).
+- `stepProc`, the step mixture `∏_j ∑ c, w c O_{τ(j+1)}^c / O_{τ(j)}^c`, which averages each batch's
+  evidence with the prior weights. For `θ₀ > 0` and any strictly increasing schedule `τ` fixed in
+  advance with `τ 0 = 0`, it is a martingale over looks, and its p-value is always valid for the
+  filtration read at the looks (`stepProc_isAlwaysValid`, `stepProc_isAnytimeValid`).
+
+The step mixture is not the Bayes factor of a fixed prior. The proof writes it, at the looks, as the
+likelihood ratio `predLR` of a forecast whose component weights restart at `w` after each look
+(`resetForecast`, `stepProc_eq_predLR`), and then uses `predLR_martingale`. `spikeSlab_isAlwaysValid`
+and `spikeSlab_step_isAlwaysValid` are the sample ratio mismatch case, with a spike
+`Dirichlet(k θ₀)` and a flat slab, and `witness_spikeSlab` instantiates both. That the prior mixture
+equals the marginal likelihood ratio of the mixture prior is not proved, since the Dirichlet
+integral isn't (next section). Looks at data-dependent times are not covered for the step mixture.
+
+Upstream search (`scripts/find-upstream.py -s lindon-malek-mixture`, 2026-12-21): finite mixtures of
+test supermartingales are present in PaperLib (`Statistics/Sequential/EProcessMixture.lean`), and
+`supermartingale_mixProc` uses `IsTestSupermartingale.finsetMixtureProcess` from there. The martingale form
+follows from Mathlib's `Martingale.add` and `Martingale.smul` by induction. The searches for the
+step mixture (`fixed.?share`, `prequential`) found nothing relevant.
 
 ## Not formalized
 
