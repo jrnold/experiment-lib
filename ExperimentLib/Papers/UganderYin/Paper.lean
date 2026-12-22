@@ -9,8 +9,9 @@ printed statement is wrong, the alias names the counterexample and the repair.
 The design matters. The paper's complete randomization pairs clusters by size; Lemma B.6 and
 Theorems 4.6–4.9 and 4.14–4.15 are false for it (the counterexamples are in
 `UganderYinComplete.lean` and `UganderYinPairedParity.lean`). For plain complete randomization
-(a uniformly random half of the clusters) a multiplicative version of Lemma B.6 holds and gives
-Theorems 4.6–4.9 with an extra term (`UganderYinPlainComplete.lean`). Aliases tagged with one of
+(a uniformly random half of the clusters) Lemma B.6 is false too, but weaker far-pair bounds hold
+and give Theorems 4.6–4.9 with an extra term (`UganderYinPlainComplete.lean`), which can be taken
+of the paper's own order (`UganderYinPlainSharp.lean`). Aliases tagged with one of
 those theorems cover the independent-randomization statement, the plain-complete repair, or the
 counterexample.
 
@@ -31,6 +32,7 @@ public import ExperimentLib.Papers.UganderYin.UganderYinMixing
 public import ExperimentLib.Papers.UganderYin.UganderYinComplete
 public import ExperimentLib.Papers.UganderYin.UganderYinPairedParity
 public import ExperimentLib.Papers.UganderYin.UganderYinPlainComplete
+public import ExperimentLib.Papers.UganderYin.UganderYinPlainSharp
 public import ExperimentLib.Papers.UganderYin.UganderYinBeta
 public import ExperimentLib.Papers.UganderYin.UganderYinAsymptotic
 public import ExperimentLib.Papers.UganderYin.UganderYinRing
@@ -222,6 +224,11 @@ alias thm_4_6 := var_hatY_rgcr_le
 @[paper_result "Theorem 4.6" (verdict := corrected) (severity := major)]
 alias thm_4_6_pcr := PlainCR.var_hatY_pcr_le
 
+/-- Theorem 4.6 under plain complete randomization with the smaller extra term `((1 + u)² − 1)Ȳ²`,
+`u = (1/n) ∑ᵢ δ/πᵢ`, `δ = 3(d_max + 1)/(4n)`, for every `n`. -/
+@[paper_result "Theorem 4.6" (verdict := corrected) (severity := major)]
+alias thm_4_6_pcr_sharp := PlainCR.var_hatY_pcr_le_sharp
+
 /-- Theorem 4.6's argument for any design whose far pairs satisfy `π_ij ≤ (1 + γ)πᵢπⱼ`. -/
 @[paper_result "Theorem 4.6" (verdict := corrected) (severity := major)]
 alias thm_4_6_far := PlainCR.var_hatY_le_far
@@ -244,6 +251,11 @@ alias thm_4_7 := var_hatY_rgcr_le_growth
 @[paper_result "Theorem 4.7" (verdict := corrected) (severity := major)]
 alias thm_4_7_pcr := PlainCR.var_hatY_pcr_le_growth
 
+/-- Theorem 4.7 under plain complete randomization at the paper's rate: the extra term is
+`((1 + u)² − 1)Ȳ²` with `u = 3κ(d_max + 1)²/(2n)`. -/
+@[paper_result "Theorem 4.7" (verdict := corrected) (severity := major)]
+alias thm_4_7_pcr_sharp := PlainCR.var_hatY_pcr_le_growth_sharp
+
 /-- On the paired design with index tie-breaking `Var Ŷ ≥ 1/4000` for every `m`, which contradicts
 an `O(1/n)` bound. -/
 @[paper_result "Theorem 4.7" (verdict := corrected) (severity := major)]
@@ -256,6 +268,11 @@ alias thm_4_8 := var_htExp_rgcr_le
 /-- Theorem 4.8 under plain complete randomization: `Var τ̂ ≤ 8Ȳ²(d_max + 1)²κ⁴/n + 4γȲ²`. -/
 @[paper_result "Theorem 4.8" (verdict := corrected) (severity := major)]
 alias thm_4_8_pcr := PlainCR.var_htExp_pcr_le
+
+/-- Theorem 4.8 under plain complete randomization at the paper's rate: the extra term is
+`4((1 + u)² − 1)Ȳ²` with `u = 3κ(d_max + 1)²/(2n)`. -/
+@[paper_result "Theorem 4.8" (verdict := corrected) (severity := major)]
+alias thm_4_8_pcr_sharp := PlainCR.var_htExp_pcr_le_sharp
 
 /-- The variance of a difference is at most twice the sum of the variances. -/
 @[paper_result "Theorem 4.8" (verdict := corrected) (severity := major)]
@@ -282,9 +299,19 @@ alias thm_4_9_pcr := PlainCR.tendsto_var_htExp_pcr
 @[paper_result "Theorem 4.9" (verdict := corrected) (severity := major)]
 alias thm_4_9_pcr_i := PlainCR.tendsto_var_htExp_pcr_of_const_kappa
 
-/-- Case (ii) under plain complete randomization, as stated. -/
+/-- Case (ii) under plain complete randomization at `p = 1/2`, with the printed rates. -/
 @[paper_result "Theorem 4.9" (verdict := corrected) (severity := major)]
 alias thm_4_9_pcr_ii := PlainCR.tendsto_var_htExp_pcr_of_small_kappa
+
+/-- Theorem 4.9 under plain complete randomization at `p = 1/2`, with only the condition
+`(d_max + 1)²κ⁴/n → 0`. -/
+@[paper_result "Theorem 4.9" (verdict := corrected) (severity := major)]
+alias thm_4_9_pcr_sharp := PlainCR.tendsto_var_htExp_pcr_sharp
+
+/-- Case (i) under plain complete randomization at `p = 1/2`, with the printed
+`d_max = o(n^{1/2})`. -/
+@[paper_result "Theorem 4.9" (verdict := corrected) (severity := major)]
+alias thm_4_9_pcr_i_sharp := PlainCR.tendsto_var_htExp_pcr_of_const_kappa_sharp
 
 /-- For the paired design with index tie-breaking, `Var τ̂ ≥ 1/4000` under Theorem 4.9's hypotheses.
 -/
@@ -367,10 +394,20 @@ alias thm_4_15_fails := PairedParity.var_htExp_spectral_counterexample
 @[paper_result "Theorem 4.14" (verdict := partialProof) (severity := moderate)]
 alias thm_4_14_pcr := PlainCR.var_hatY_pcr_le_of_ball_sum_le
 
+/-- For plain complete randomization (not the paper's design): Theorem 4.14 with the extra term
+`((1 + u)² − 1)Ȳ²`, `u = 3λ(d_max + 1)/(2n)`. -/
+@[paper_result "Theorem 4.14" (verdict := partialProof) (severity := moderate)]
+alias thm_4_14_pcr_sharp := PlainCR.var_hatY_pcr_le_of_ball_sum_le_sharp
+
 /-- For plain complete randomization (not the paper's design):
 `Var τ̂ ≤ 8Ȳ²λ(d_max + 1)κ³/n + 4γȲ²`. -/
 @[paper_result "Theorem 4.15" (verdict := partialProof) (severity := moderate)]
 alias thm_4_15_pcr := PlainCR.var_htExp_pcr_le_of_ball_sum_le
+
+/-- For plain complete randomization (not the paper's design): Theorem 4.15 with the extra term
+`4((1 + u)² − 1)Ȳ²`, `u = 3λ(d_max + 1)/(2n)`. -/
+@[paper_result "Theorem 4.15" (verdict := partialProof) (severity := moderate)]
+alias thm_4_15_pcr_sharp := PlainCR.var_htExp_pcr_le_of_ball_sum_le_sharp
 
 /-- Uniform weights minimize `H̄`. The printed proof is off by a factor of 2 in one line. -/
 @[paper_result "Theorem 4.16" (verdict := asStated) (severity := nit)]
@@ -475,6 +512,11 @@ alias wit_thm_4_15_pcr := PlainCR.var_htExp_pcr_le_of_ball_sum_le_cliques
 @[paper_witness "Theorem 4.9"]
 alias wit_thm_4_9_pcr_i := PlainCR.tendsto_var_htExp_pcr_cliques_pow6
 
+/-- The plain-complete Theorem 4.9, case (i) with `d_max = o(n^{1/2})`, has a model (`(t + 1)²`
+disjoint cliques of `t + 1` units). -/
+@[paper_witness "Theorem 4.9"]
+alias wit_thm_4_9_pcr_i_sharp := PlainCR.tendsto_var_htExp_pcr_cliques_pow3
+
 /-- The plain-complete Theorem 4.9, case (ii), has a model. -/
 @[paper_witness "Theorem 4.9"]
 alias wit_thm_4_9_pcr_ii := PlainCR.tendsto_var_htExp_pcr_cliques_pow12
@@ -498,10 +540,13 @@ paper_not_formalized "Theorem 4.1"
 results, out of scope. -/
 paper_not_formalized "Theorem 4.4"
 
-/-- Lemma B.6 for plain complete randomization (`π_ij ≤ πᵢπⱼ`) is not proved, and with it
-Theorems 4.6–4.9 as printed and Theorem 4.9 case (i) at `d_max = o(n^{1/2})`. Only the
-multiplicative `(1 + γ)` version is proved. Exact checks support the lemma; the gap is the cluster
-count `K` shared by both units. -/
+/-- Lemma B.6 for plain complete randomization (`π_ij ≤ πᵢπⱼ`) is false: a 561-unit graph with
+integer weights has `π_ij > 1.05 πᵢπⱼ` for units in different components (exact arithmetic in the
+Python mirror, not in Lean). Repairs are proved: the multiplicative `(1 + γ)` version and, in
+`UganderYinPlainSharp.lean`, `π_ij ≤ (πᵢ + δ)(πⱼ + δ)` with `δ = 3(d_max + 1)/(4n)`, which gives
+Theorems 4.6–4.8 at the paper's rate and Theorem 4.9 case (i) at `d_max = o(n^{1/2})`, all at
+`p = 1/2` (`thm_4_9_pcr_i_sharp`). Whether
+Theorems 4.6–4.8 hold with the printed constants for this design is open. -/
 paper_not_formalized "Lemma B.6 for plain complete randomization"
 
 /-- Theorems 4.6–4.9 for the paper's paired design with random tie-breaking. Theorem 4.6 fails for
@@ -513,8 +558,9 @@ bounded-degree families random ties give `n Var Ŷ ≈ 0.44` against a bound of 
 (simulation). The paper does not specify a tie rule. -/
 paper_not_formalized "Theorems 4.6–4.9 with random tie-breaking"
 
-/-- Theorems 4.14–4.15 as printed under plain complete randomization (proved only with the extra
-term `γȲ²`, `thm_4_14_pcr`, `thm_4_15_pcr`) and under the paired design with random tie-breaking:
+/-- Theorems 4.14–4.15 as printed under plain complete randomization (proved only with an extra
+term: `γȲ²` in `thm_4_14_pcr` and `thm_4_15_pcr`, or one of the paper's order in
+`UganderYinPlainSharp.lean`) and under the paired design with random tie-breaking:
 their proofs use Lemma B.6. With index tie-breaking they fail
 (`PairedParity.var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`). -/
 paper_not_formalized "Theorems 4.14–4.15 under complete randomization"
