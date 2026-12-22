@@ -20,11 +20,11 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Definition 2.2 | Partial | remark | `KMS.Paper.def_2_2` |
 | Assumption 2.1 | Partial | remark | `KMS.Paper.assumption_2_1` |
 | Lemma 2.1 | Partial | remark | `KMS.Paper.lemma_2_1` |
-| Theorem 3.1 | Partial | remark | `KMS.Paper.thm_3_1`, `KMS.Paper.thm_3_1_bound` |
-| Proposition 3.1 | Partial | remark | `KMS.Paper.prop_3_1`, `KMS.Paper.prop_3_1_display` |
-| Theorem 3.2 | Conditional | moderate | `KMS.Paper.thm_3_2`, `KMS.Paper.thm_3_2_raw` |
-| Condition ND | Partial | remark | `KMS.Paper.condition_ND_cn`, `KMS.Paper.condition_ND_holder` |
-| Corollary A.1 | Partial | remark | `KMS.Paper.cor_A_1`, `KMS.Paper.cor_A_1_far` |
+| Theorem 3.1 | Partial | minor | `KMS.Paper.thm_3_1`, `KMS.Paper.thm_3_1_bound` |
+| Proposition 3.1 | Partial | minor | `KMS.Paper.prop_3_1`, `KMS.Paper.prop_3_1_display` |
+| Theorem 3.2 | Partial | moderate | `KMS.Paper.thm_3_2`, `KMS.Paper.thm_3_2_raw` |
+| Condition ND | Not formalized | remark | `KMS.Paper.condition_ND_cn`, `KMS.Paper.condition_ND_holder` |
+| Corollary A.1 | Not formalized | remark | `KMS.Paper.cor_A_1`, `KMS.Paper.cor_A_1_far` |
 | Corollary A.2 | Partial | remark | `KMS.Paper.cor_A_2_triple`, `KMS.Paper.cor_A_2_quad` |
 | Lemma A.2 | Partial | nit | `KMS.Paper.lemma_A_2_stein`, `KMS.Paper.lemma_A_2`, `KMS.Paper.lemma_A_2_triple_count`, `KMS.Paper.lemma_A_2_quad_count` |
 | Lemma A.3 | Partial | remark | `KMS.Paper.lemma_A_3` |
@@ -32,13 +32,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `KMS.Paper.witness_indep` (Definition 2.2): Independent variables are ψ-dependent with `θ ≡ 0`.
-- `KMS.Paper.witness_clt` (Theorem 3.2): An i.i.d. Rademacher array (`θ ≡ 0`, nodes pairwise at distance 2) satisfies the hypotheses of `clt_of_raw` jointly. It does not exercise the `cₙ` form `clt` or any positive `θ`.
+- `KMS.Paper.witness_clt` (Theorem 3.2): An i.i.d. Rademacher array (`θ ≡ 0`, nodes pairwise at distance 2) satisfies the hypotheses of `clt_of_raw` jointly. It does not exercise any positive `θ`.
+- `KMS.Paper.witness_clt_model_applied` (Theorem 3.2): The same Rademacher array satisfies the hypotheses of `clt` jointly, including the rate conditions on `cₙ`. It has `θ ≡ 0` and `mₙ = 1`, so it does not exercise any positive `θ`.
 - `KMS.Paper.witness_rad_psi_applied` (Assumption 2.1): The Rademacher array is ψ-dependent with `θ ≡ 0` and `C = 0`: Assumption 2.1(a) holds.
 - `KMS.Paper.witness_isPsiDependent_smul_model_applied` (Lemma 2.1): The hypotheses of `isPsiDependent_smul` are satisfiable.
 - `KMS.Paper.witness_lln_model_applied` (Theorem 3.1): The hypotheses of `lln` are satisfiable.
 - `KMS.Paper.witness_lln_lipschitz_model_applied` (Proposition 3.1): The hypotheses of `lln_lipschitz` are satisfiable.
 - `KMS.Paper.witness_abs_pcov_pair_le_model_applied` (Corollary A.1): The hypotheses of `abs_pcov_pair_le` are satisfiable.
 - `KMS.Paper.witness_abs_pcov_triple_le_model_applied` (Corollary A.2): The hypotheses of `abs_pcov_triple_le` are satisfiable.
+- `KMS.Paper.witness_exists_abs_pcov_quad_le_model_applied` (Corollary A.2): The hypotheses of `exists_abs_pcov_quad_le` are satisfiable.
 - `KMS.Paper.witness_wasserstein_le_model_applied` (Lemma A.2): The hypotheses of `wasserstein_le` are satisfiable.
 - `KMS.Paper.witness_kolmogorov_le_model_applied` (Lemma A.3): The hypotheses of `kolmogorov_le` are satisfiable.
 
@@ -56,7 +58,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Assumption 3.1**: Uniform `L^{1+ε}` moments: the hypothesis `MomentBound P Y p M` with `p = 1 + ε`.
 - **Assumption 3.2**: `n⁻¹ ∑_{s≥1} δ^∂(s) θ_s → 0`: the hypothesis `hA` of `lln`.
 - **Assumption 3.3**: `p > 4` moments: the hypothesis `MomentBound P Y p M` with `4 < p`.
-- **Assumption 3.4**: The CLT rate conditions: hypotheses `hk1`, `hk2`, `h1` of `clt`.
+- **Assumption 3.4**: The CLT rate conditions: hypotheses `hk1`, `hk2`, `h1` of `clt`, which asks for `mₙ ≥ 1` instead of `mₙ → ∞`.
 - **Assumption 4.1**: HAC estimation (Section 4).
 - **Assumption 4.2**: HAC estimation (Section 4).
 - **Proposition 4.1**: HAC consistency.
@@ -65,8 +67,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Definition A.1**: `(𝓕, 𝓖, ψ)`-dependence in general.
 - **Lemma A.1**: Preservation of general ψ-dependence under transformations.
 - **Assumption A.1**: General ψ-dependence assumption.
-- **Theorem A.1**: The general covariance inequality; only its single-coordinate case is formalized (`abs_pcov_pair_le`, Corollary A.1).
-- **Theorem A.2**: The covariance inequality with truncated domains; only the product cases `a = 2, b ∈ {1, 2}` are formalized (Corollary A.2).
+- **Theorem A.1**: The general covariance inequality; only bounds of its type for single coordinates are proved, with their own constants (`abs_pcov_pair_le`, `abs_pcov_far_le`).
+- **Theorem A.2**: The covariance inequality with truncated domains; only bounds of its type for `\|Yᵢ\|Yⱼ` against `Y_k` and `YᵢYⱼ` against `Y_kY_l` are proved (`abs_pcov_triple_le`, `abs_pcov_quad_le`).
 - **Lemma B.1**: Supplement: tail bounds for `δ^∂_n(s; k)` in the network formation model.
 - **Lemma B.2**: Supplement: used for Lemma 3.1.
 
@@ -78,26 +80,31 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The law of large numbers (Theorem 3.1), Proposition 3.1 and the central limit theorem
-(Theorem 3.2) are proved for ψ-dependent triangular arrays on growing networks, in the
-unconditional, scalar case. Most rows are partial for that reason, not because of errors. The one
-substantive finding is in Theorem 3.2. The full argument is in
+The law of large numbers (Theorem 3.1), Proposition 3.1, and a central limit theorem (Theorem 3.2
+with one added rate condition) are proved for ψ-dependent triangular arrays on growing networks, in
+the unconditional, scalar case, with every pair of nodes at a finite distance. The rows are partial
+mainly for that reason. The full argument is in
 [`docs/notes/kojevnikov-marmer-song-proof-check.md`](../../../docs/notes/kojevnikov-marmer-song-proof-check.md).
 
-- **Theorem 3.2** needs one hypothesis that Assumption 3.4 does not supply: `n² θ_{n,mₙ}^{1−2/p} /
-  σₙ² → 0` (moderate, so the verdict is conditional). Lemma A.3 contains the corresponding term, and
-  the paper's step from Lemma A.3 to the theorem does not justify dropping it. With `θ_m = n^{−a}`,
-  `σ = n^b`, and `p = 5`, the exponents `a = 43/20` and `b = 17/50` make the controlled term vanish
-  while the missing term diverges. No counterexample to the theorem itself is known. The extra
-  hypothesis is `h2` in `clt`. For power-rate parameters under Condition ND, where `σₙ ≳ √n`, it
-  follows from the stated condition for `p > 4`, so the paper's applications are not affected.
+- **Theorem 3.2** (moderate): the printed proof needs `n² θ_{n,mₙ}^{1−2/p} / σₙ² → 0`, the hypothesis
+  `h2` of `clt`. Lemma A.3 contains the corresponding term, and the paper's step from Lemma A.3 to
+  the theorem does not justify dropping it. For `p ≥ 6` it follows from Assumption 3.4 (checked by
+  hand, not in Lean). For `4 < p < 6` the rates in Assumption 3.4 do not supply it: with
+  `θ_m = n^{−a}`, `σ = n^b`, and `p = 5`, the exponents `a = 43/20` and `b = 17/50` make the
+  controlled term vanish while the missing term diverges. No counterexample to the theorem is known.
+  Condition ND together with `σₙ ≥ c√n`, a separate assumption in the paper's text, gives the
+  condition for every `p > 4`.
+- **Theorem 3.1 and Proposition 3.1** (minor): with `dₙ = ∞` between disconnected nodes, the sums
+  over `s ≥ 1` omit those pairs, and both results fail on the empty graph with all `Yᵢ` equal to one
+  Rademacher variable (checked by hand and in the Python test, not in Lean). Here distances are
+  natural numbers, so every pair is counted.
 - **Lemma A.2** misses a factor 2 in the triple count (a 3-node path with `m = 2` and `s = 1` has
-  10 triples against a printed 8), and its proof has three typos. `sumTriple_le` proves the bound
+  10 triples against a printed 8), and its proof has several typos. `sumTriple_le` proves the bound
   with the factor, which the constant `C` absorbs.
 - **Berry–Esseen rate.** The Lean Kolmogorov bound is `2√W₁` (`kolmogorov_le`), so each term of
   Lemma A.3 appears under a square root. The rate is worse than the paper's and the CLT is
   unaffected.
 
-Not formalized: conditioning on `𝒞ₙ` and vector-valued `Y`, the general covariance inequalities
-(only the cases the CLT uses are proved), Condition NF and Lemma 3.1, Section 4 (HAC), and the
-Section 2 examples.
+Not formalized: conditioning on `𝒞ₙ` and vector-valued `Y`, the general covariance inequalities,
+including Corollary A.1 (only the instances the CLT uses are proved), Condition ND, Condition NF and
+Lemma 3.1, Section 4 (HAC), and the Section 2 examples.

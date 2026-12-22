@@ -15,9 +15,9 @@ For a symmetric distance `d` on a finite node set `N` (`n = |N|`):
 
 * `shell d s i = N^∂(i; s) = {k : d i k = s}`;
 * `outer d m s i k = |N(i; m) \ N(k; s − 1)| = #{j : d i j ≤ m, d k j ≥ s}`;
-* `deltaShell d s q = δ^∂(s; q) = n⁻¹ ∑ᵢ |N^∂(i; s)|^q` (KMS eq. (3.4));
-* `bigDelta d s m q = Δ(s, m; q) = n⁻¹ ∑ᵢ max_{k ∈ N^∂(i;s)} |N(i;m) \ N(k;s−1)|^q` (eq. (3.5));
-* `cn d s m k = c_n(s, m; k) = inf_{α>1} Δ(s,m;kα)^{1/α} δ^∂(s; α/(α−1))^{1−1/α}` (eq. (3.6)).
+* `deltaShell d s q = δ^∂(s; q) = n⁻¹ ∑ᵢ |N^∂(i; s)|^q` (KMS eq. (3.1));
+* `bigDelta d s m q = Δ(s, m; q) = n⁻¹ ∑ᵢ max_{k ∈ N^∂(i;s)} |N(i;m) \ N(k;s−1)|^q` (eq. (3.2));
+* `cn d s m k = c_n(s, m; k) = inf_{α>1} Δ(s,m;kα)^{1/α} δ^∂(s; α/(α−1))^{1−1/α}` (eq. (3.3)).
 
 The two counting bounds proved here are
 
@@ -25,8 +25,10 @@ The two counting bounds proved here are
 * `sumQuad_le`: `S₄ ≤ 4 ∑_s ρ₄(s) ∑ᵢ ∑_{k ∈ N^∂(i;s)} |N(i;m) \ N(k;s−1)|²`,
 
 and `shellCount_le_cn` is the Hölder step `∑ᵢ ∑_{k ∈ N^∂(i;s)} |…|^q ≤ n c_n(s, m; q)`.
-The factor `2` in the triple bound is missing from the paper's display in the proof of
-Lemma A.2: the paper counts only the triples whose distance `d(k, {i, j})` is attained at `i`.
+The paper's display for the triple sum in the proof of Lemma A.2 has no factor `2`: it counts only
+the triples whose distance `d(k, {i, j})` is attained at `i`. The lemma here is an upper bound and
+does not show that the factor is needed; `tests/test_exact_kojevnikov_marmer_song.py` does, on a
+3-node path.
 -/
 
 @[expose] public section
@@ -158,7 +160,8 @@ lemma rho4_nonneg (hC : 0 ≤ C) (hM : 0 ≤ M) (hθ : ∀ s, 0 ≤ θ s) (s : �
   · exact mul_nonneg (by positivity) (rpow_nonneg (le_min (hθ s) zero_le_one) _)
 
 omit [DecidableEq ι] in
-/-- **Triple count** (proof of KMS Lemma A.2, the `A_{n,2}` term, with the missing factor 2). -/
+/-- **Triple count** (proof of KMS Lemma A.2, the `A_{n,2}` term), with a factor 2 that the
+paper's display does not have. -/
 theorem sumTriple_le (d : ι → ι → ℕ) (hsymm : ∀ i j, d i j = d j i) {D : ℕ}
     (hD : ∀ i k, d i k ≤ D) (m : ℕ) (hC : 0 ≤ C) (hM : 0 ≤ M) (hθ : ∀ s, 0 ≤ θ s) :
     sumTriple C M p θ d m ≤ 2 * ∑ s ∈ range (D + 1), rho3 C M p θ s * shellCount d m s 1 := by
@@ -202,8 +205,10 @@ theorem sumTriple_le (d : ι → ι → ℕ) (hsymm : ∀ i j, d i j = d j i) {D
   simpa [shellCount] using h1
 
 omit [DecidableEq ι] in
-/-- **Quadruple count** `|H_n(s, m)| ≤ 4 ∑ᵢ ∑_{k ∈ N^∂(i;s)} |N(i;m) \ N(k;s−1)|²` (proof of KMS
-Lemma A.2, eq. (A.4)), weighted by `ρ₄`. -/
+/-- **Quadruple count**, weighted by `ρ₄` and summed over `s`:
+`S₄ ≤ 4 ∑_s ρ₄(s) ∑ᵢ ∑_{k ∈ N^∂(i;s)} |N(i;m) \ N(k;s−1)|²`. The paper bounds `|H_n(s, m)|` (the
+number of quadruples of `S₄` at set distance `s`) for each `s` in the display leading to its
+eq. (A.13); that count for a single `s` is not stated here. -/
 theorem sumQuad_le (d : ι → ι → ℕ) (hsymm : ∀ i j, d i j = d j i) {D : ℕ}
     (hD : ∀ i k, d i k ≤ D) (m : ℕ) (hC : 0 ≤ C) (hM : 0 ≤ M) (hθ : ∀ s, 0 ≤ θ s) :
     sumQuad C M p θ d m ≤ 4 * ∑ s ∈ range (D + 1), rho4 C M p θ s * shellCount d m s 2 := by

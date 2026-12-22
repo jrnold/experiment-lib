@@ -26,11 +26,11 @@ the classical (multinomial) bootstrap when `n = N`. This file models those `n` d
 * `boot_quantile_eq`, `bootList_map_sorted`: the `k`-th order statistic of the bootstrap sample of
   values is the original order statistic `y (ψₖ)`.
 * `two_sample_index_indep`: with independent draws in the two groups, the joint law of
-  `(ψ_c, ψ_t)` is the product of the marginals, so the bootstrap law of the
-  difference-in-quantiles is that of `y_t(ψ_t) - y_c(ψ_c)` with independent indices (the exact
-  version of Algorithm 3).
+  `(ψ_c, ψ_t)` is the product of the marginals, at fixed bootstrap sizes and as counts. This is the
+  independence that Algorithm 3 uses.
 * `poisson_factor`: `∏ⱼ Poi(1)(pⱼ) = Poi(N)(n) · multinomial(n; p) / Nⁿ`, the identity that
-  turns the Poisson bootstrap into the mixture over `n` used in Theorem 1.
+  splits a Poisson bootstrap draw into its size and a multinomial allocation. The sum over `n` in
+  Theorem 1 is not formalized.
 -/
 module
 
@@ -159,8 +159,7 @@ theorem bootList_map_sorted {y : ℕ → ℝ} (hy : Monotone y) (p : ℕ → ℕ
   List.Pairwise.map _ (fun _ _ h => hy h) (bootList_sorted p N)
 
 /-- Two-sample independence: with independent draws for control and treatment, the joint count
-of `(ψ_c, ψ_t)` factorizes, so the bootstrap difference-in-quantiles `y_t(ψ_t) - y_c(ψ_c)` uses
-independent indices with the one-sample laws. -/
+of `(ψ_c, ψ_t)` factorizes, at fixed bootstrap sizes and target positions. -/
 theorem two_sample_index_indep {nc nt Nc Nt : ℕ} (kc kt a b : ℕ) :
     #{x : (Fin nc → Fin Nc) × (Fin nt → Fin Nt) |
         bootIdx (counts x.1) Nc kc = a ∧ bootIdx (counts x.2) Nt kt = b} =
@@ -173,8 +172,7 @@ theorem two_sample_index_indep {nc nt Nc Nt : ℕ} (kc kt a b : ℕ) :
 
 open ProbabilityTheory in
 /-- Poisson factorization: `∏_{j<N} Poi(1)(pⱼ) = Poi(N)(n) · multinomial(n; p) / Nⁿ` with
-`n = ∑ pⱼ`. Given `S = n`, the Poisson bootstrap multiplicities are multinomial with equal cell
-probabilities, which is what Theorem 1's sum over `n` uses. -/
+`n = ∑ pⱼ`, for one vector of multiplicities `p`. -/
 theorem poisson_factor (p : ℕ → ℕ) {N : ℕ} (hN : 0 < N) :
     ∏ j ∈ range N, (poissonMeasure 1).real {p j} =
       (poissonMeasure N).real {cum p N} *
@@ -188,7 +186,7 @@ theorem poisson_factor (p : ℕ → ℕ) {N : ℕ} (hN : 0 < N) :
   have hprod : (∏ j ∈ range N, ((p j).factorial : ℝ)) ≠ 0 :=
     prod_ne_zero_iff.2 fun j _ => by positivity
   have hexp : ∏ j ∈ range N, Real.exp (-1) = Real.exp (-(N : ℝ)) := by
-    rw [prod_const, card_range, ← Real.exp_nat_mul]; ring_nf
+    rw [prod_const, card_range, ← Real.exp_natCast_mul]; ring_nf
   have hm : (Nat.multinomial (range N) p : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.multinomial_pos _ _).ne'
   rw [prod_div_distrib, prod_mul_distrib, prod_const_one, mul_one, hexp, ← hspecR]

@@ -13,22 +13,24 @@ Confidence-interval indices in Schultzberg & Ankargren (arXiv:2202.10992v2): Eq.
 analytical order-statistic interval, AOS-CI), Corollary 1, and the text after Conjecture 1.
 
 * `card_count_mem`: the number of draws below a threshold is binomial on any set of values.
-* `aos_count`: Eq. (1) corrected, in a discrete model with no ties at the quantile. `N` draws
-  uniform on `M` values and the population `q`-quantile `ξ` strictly between values `a - 1` and
-  `a` (so `q = a/M`): `P(Y_(r) < ξ < Y_(s)) = ∑_{r ≤ i < s} C(N,i) qⁱ (1-q)^{N-i}`.
-* `aos_printed_wrong`: the printed `(1-q)ⁱ` in place of `(1-q)^{N-i}` gives `2/3` where the
-  probability is `4/9` (`N = 3`, `q = 1/3`, `r = 1`, `s = 2`).
+* `aos_count`: Eq. (1) corrected, as a count in a finite model with no ties at the quantile: `N`
+  draws uniform on `M` values and the population `q`-quantile `ξ` strictly between values `a - 1`
+  and `a` (so `q = a/M`). `Coverage.lean` proves it for a general continuous `F`.
+* `aos_printed_wrong`: in the same model, the printed `(1-q)ⁱ` in place of `(1-q)^{N-i}` gives `2/3`
+  where the proportion is `4/9` (`N = 3`, `q = 1/3`, `r = 1`, `s = 2`).
 * `binom_index_ne_aos`: the claim after Conjecture 1 that the binomial-index interval "coincides
-  exactly" with the equal-tailed AOS-CI is false: for `N = 10`, `q = 1/2`, `α = 1/10` the index
-  interval is `(Y_(2), Y_(8))` and the AOS-CI is `(Y_(2), Y_(9))`.
-* `binom_index_cover_above`, `binom_index_cover_below`: the coverage of the binomial-index
-  interval `P(i_L ≤ Bin(N, q) ≤ i_U - 1)` is above `1 - α` for `N = 20`, `q = 1/2` and below it for
-  `N = 58`, `q = 1/4` (`α = 1/20`). Neither direction of a coverage bound holds.
-* `isLeast_printed_iU`: Corollary 1's printed `i_U = min{i : P(ψ ≥ i) ≥ 1 - α/2}` is always `1`.
-* `iL_le_Q_and_Q_le_iL_succ`: the corrected relation between `i_L` and the bootstrap's lower
-  percentile index.
-* `poisson_N1_ne`: with `N = 1` and `q = 1/2` the Poisson-bootstrap index CDF at 1 is
-  `P(S ≥ 1) = 1 - e⁻¹`, while `Bin(2, 1/2)` gives `3/4`: the binomial law is not exact.
+  exactly" with the equal-tailed AOS-CI is false. For `N = 20`, `q = 1/2`, `α = 1/20` the index
+  pair is `(5, 15)` or `(5, 16)`, depending on how `i_U` is read, and the AOS pair is `(6, 15)`.
+* Coverage of the binomial-index interval, `P(i_L ≤ Bin(N, q) ≤ i_U - 1)`, depends on the reading.
+  With `i_U = min{i : P(ψ ≤ i) ≥ 1 - α/2}` it is above `1 - α` for `N = 20`, `q = 1/2`
+  (`binom_index_cover_above`) and below it for `N = 58`, `q = 1/4` (`binom_index_cover_below`), both
+  at `α = 1/20`. With `i_U = min{i : P(ψ ≥ i) ≤ α/2}` it is always at least `1 - α`
+  (`binom_index_cover_ge`).
+* `isLeast_printed_iU`: Corollary 1's printed `i_U = min{i : P(ψ ≥ i) ≥ 1 - α/2}` is `1` for index
+  weights that sum to 1.
+* `iL_le_Q_and_Q_le_iL_succ`: the relation between `i_L` and the lower percentile index.
+* `poisson_N1_ne`: `P(Poi(1) ≥ 1) = 1 - e⁻¹` is not `P(Bin(2, 1/2) ≤ 1) = 3/4`; the left side is
+  the index CDF at 1 for `N = 1`, `q = 1/2` (by hand).
 -/
 module
 
@@ -87,22 +89,118 @@ theorem aos_printed_wrong :
 def binCdf (n : ℕ) (q : ℚ) (x : ℕ) : ℚ :=
   ∑ j ∈ range (x + 1), (n.choose j : ℚ) * q ^ j * (1 - q) ^ (n - j)
 
-/-- After Conjecture 1 the paper says the binomial-index interval "coincides exactly" with the
-equal-tailed AOS-CI. For `N = 10`, `q = 1/2`, `α = 1/10`: the `Bin(11, 1/2)` index gives
-`i_L = 2` and `i_U = 8`; the AOS-CI (largest `r` with `P(Bin(10,q) ≤ r - 1) ≤ α/2`, smallest `s`
-with `P(Bin(10,q) ≥ s) ≤ α/2`) is `r = 2`, `s = 9`. -/
-theorem binom_index_ne_aos :
-    -- index interval: `i_L = 2`, `i_U = 8`
-    (binCdf 11 (1 / 2) 2 ≤ 1 / 20 ∧ 1 / 20 < binCdf 11 (1 / 2) 3) ∧
-    (binCdf 11 (1 / 2) 7 < 19 / 20 ∧ 19 / 20 ≤ binCdf 11 (1 / 2) 8) ∧
-    -- AOS-CI: `r = 2`, `s = 9`
-    (binCdf 10 (1 / 2) 1 ≤ 1 / 20 ∧ 1 / 20 < binCdf 10 (1 / 2) 2) ∧
-    (1 - binCdf 10 (1 / 2) 8 ≤ 1 / 20 ∧ 1 / 20 < 1 - binCdf 10 (1 / 2) 7) := by
-  simp only [binCdf]
-  norm_num [sum_range_succ, Nat.choose]
+lemma binCdf_succ (n : ℕ) (q : ℚ) (x : ℕ) : binCdf n q (x + 1) =
+    binCdf n q x + (n.choose (x + 1) : ℚ) * q ^ (x + 1) * (1 - q) ^ (n - (x + 1)) := by
+  rw [binCdf, binCdf, sum_range_succ]
 
-/-- The binomial-index interval over-covers: `N = 20`, `q = 1/2`, `α = 1/20` gives
-`(i_L, i_U) = (5, 15)` and coverage `P(5 ≤ Bin(20, 1/2) ≤ 14) = 127585/131072 > 0.95`. -/
+lemma binCdf_mono (n : ℕ) {q : ℚ} (h0 : 0 ≤ q) (h1 : q ≤ 1) : Monotone (binCdf n q) := by
+  refine monotone_nat_of_le_succ fun x => ?_
+  have : 0 ≤ 1 - q := by linarith
+  rw [binCdf_succ]
+  exact le_add_of_nonneg_right (by positivity)
+
+/-- Conditioning on one trial: `P(Bin(n+1, q) ≤ x+1) = q P(Bin(n, q) ≤ x) + (1-q) P(Bin(n, q) ≤
+x+1)`. -/
+lemma binCdf_succ_succ (n : ℕ) (q : ℚ) (x : ℕ) :
+    binCdf (n + 1) q (x + 1) = q * binCdf n q x + (1 - q) * binCdf n q (x + 1) := by
+  have term : ∀ y : ℕ,
+      ((n + 1).choose (y + 1) : ℚ) * q ^ (y + 1) * (1 - q) ^ (n + 1 - (y + 1)) =
+        q * ((n.choose y : ℚ) * q ^ y * (1 - q) ^ (n - y)) +
+          (1 - q) * ((n.choose (y + 1) : ℚ) * q ^ (y + 1) * (1 - q) ^ (n - (y + 1))) := by
+    intro y
+    rw [Nat.choose_succ_succ, Nat.add_sub_add_right]
+    rcases Nat.lt_or_ge y n with h | h
+    · obtain ⟨d, rfl⟩ : ∃ d, n = y + 1 + d := ⟨n - (y + 1), by omega⟩
+      rw [show y + 1 + d - y = d + 1 by omega, show y + 1 + d - (y + 1) = d by omega]
+      push_cast; ring
+    · rw [Nat.choose_eq_zero_of_lt (show n < y + 1 by omega)]
+      push_cast; ring
+  induction x with
+  | zero =>
+    rw [binCdf_succ (n + 1), term, binCdf_succ n]
+    simp [binCdf]; ring
+  | succ x ih =>
+    rw [binCdf_succ (n + 1), ih, term, binCdf_succ n q (x + 1), binCdf_succ n q x]; ring
+
+lemma isGreatest_of_lt_succ {f : ℕ → ℚ} (hf : Monotone f) {c : ℚ} {i : ℕ} (h : f i ≤ c)
+    (h' : c < f (i + 1)) : IsGreatest {j | f j ≤ c} i := by
+  refine ⟨h, fun j hj => ?_⟩
+  by_contra hlt
+  exact absurd (h'.trans_le (hf (show i + 1 ≤ j by omega))) (not_lt.2 hj)
+
+lemma isLeast_of_lt_succ {f : ℕ → ℚ} (hf : Monotone f) {c : ℚ} {i : ℕ} (h : f i < c)
+    (h' : c ≤ f (i + 1)) : IsLeast {j | c ≤ f j} (i + 1) := by
+  refine ⟨h', fun j hj => ?_⟩
+  by_contra hlt
+  exact absurd ((hf (show j ≤ i by omega)).trans_lt h) (not_lt.2 hj)
+
+/-- After Conjecture 1 the paper says the binomial-index interval "coincides exactly" with the
+equal-tailed AOS-CI. It does not for `N = 20`, `q = 1/2`, `α = 1/20`. With `ψ ~ Bin(21, 1/2)`,
+`i_L = max{i : P(ψ ≤ i) ≤ α/2}` is `5`; the upper index is `15` if `i_U` is read as
+`min{i : P(ψ ≤ i) ≥ 1 - α/2}` and `16` if it is read as `min{i ≥ 1 : P(ψ ≥ i) ≤ α/2}`. With
+`B ~ Bin(20, 1/2)`, the AOS-CI has `r = max{r ≥ 1 : P(B < r) ≤ α/2} = 6` and
+`s = min{s ≥ 1 : P(B ≥ s) ≤ α/2} = 15`. So the lower ends differ, whichever way `i_U` is read. -/
+theorem binom_index_ne_aos :
+    IsGreatest {i | binCdf 21 (1 / 2) i ≤ (1 / 20) / 2} 5 ∧
+    IsLeast {i | 1 - (1 / 20) / 2 ≤ binCdf 21 (1 / 2) i} 15 ∧
+    IsLeast {i | 1 ≤ i ∧ 1 - binCdf 21 (1 / 2) (i - 1) ≤ (1 / 20) / 2} 16 ∧
+    IsGreatest {r | 1 ≤ r ∧ binCdf 20 (1 / 2) (r - 1) ≤ (1 / 20) / 2} 6 ∧
+    IsLeast {s | 1 ≤ s ∧ 1 - binCdf 20 (1 / 2) (s - 1) ≤ (1 / 20) / 2} 15 := by
+  have m21 := binCdf_mono 21 (q := 1 / 2) (by norm_num) (by norm_num)
+  have m20 := binCdf_mono 20 (q := 1 / 2) (by norm_num) (by norm_num)
+  have a1 : binCdf 21 (1 / 2) 5 ≤ (1 / 20) / 2 ∧ (1 / 20) / 2 < binCdf 21 (1 / 2) 6 := by
+    simp only [binCdf]; norm_num [sum_range_succ, Nat.choose]
+  have a2 : binCdf 21 (1 / 2) 14 < 1 - (1 / 20) / 2 ∧ 1 - (1 / 20) / 2 ≤ binCdf 21 (1 / 2) 15 := by
+    simp only [binCdf]; norm_num [sum_range_succ, Nat.choose]
+  have a3 : binCdf 20 (1 / 2) 5 ≤ (1 / 20) / 2 ∧ (1 / 20) / 2 < binCdf 20 (1 / 2) 6 := by
+    simp only [binCdf]; norm_num [sum_range_succ, Nat.choose]
+  have a4 : binCdf 20 (1 / 2) 13 < 1 - (1 / 20) / 2 ∧ 1 - (1 / 20) / 2 ≤ binCdf 20 (1 / 2) 14 := by
+    simp only [binCdf]; norm_num [sum_range_succ, Nat.choose]
+  have g2 := isLeast_of_lt_succ m21 a2.1 a2.2
+  have g3 := isGreatest_of_lt_succ m20 a3.1 a3.2
+  have g4 := isLeast_of_lt_succ m20 a4.1 a4.2
+  refine ⟨isGreatest_of_lt_succ m21 a1.1 a1.2, g2, ⟨⟨by norm_num, ?_⟩, ?_⟩,
+    ⟨⟨by norm_num, a3.1⟩, ?_⟩, ⟨⟨by norm_num, ?_⟩, ?_⟩⟩
+  · have := a2.2; norm_num at this ⊢; linarith
+  · rintro i ⟨hi, h⟩
+    have : 15 ≤ i - 1 := g2.2 (show 1 - (1 / 20) / 2 ≤ binCdf 21 (1 / 2) (i - 1) by linarith)
+    omega
+  · rintro r ⟨hr, h⟩
+    have : r - 1 ≤ 5 := g3.2 h
+    omega
+  · have := a4.2; norm_num at this ⊢; linarith
+  · rintro i ⟨hi, h⟩
+    have : 14 ≤ i - 1 := g4.2 (show 1 - (1 / 20) / 2 ≤ binCdf 20 (1 / 2) (i - 1) by linarith)
+    omega
+
+/-- With `i_U` read as `min{i : P(ψ ≥ i) ≤ α/2}`, the binomial-index interval never under-covers.
+If `ψ ~ Bin(N+1, q)` has `P(ψ ≤ i_L) ≤ α/2` and `P(ψ ≥ i_U) ≤ α/2` with `i_L, i_U ≥ 1`, then
+`P(i_L ≤ Bin(N, q) ≤ i_U - 1) ≥ 1 - α`. -/
+theorem binom_index_cover_ge (N : ℕ) {q α : ℚ} (h0 : 0 ≤ q) (h1 : q ≤ 1) {iL iU : ℕ}
+    (hiL : 1 ≤ iL) (hiU : 1 ≤ iU) (hL : binCdf (N + 1) q iL ≤ α / 2)
+    (hU : 1 - binCdf (N + 1) q (iU - 1) ≤ α / 2) :
+    1 - α ≤ binCdf N q (iU - 1) - binCdf N q (iL - 1) := by
+  have hm := binCdf_mono N h0 h1
+  have lower : binCdf N q (iL - 1) ≤ binCdf (N + 1) q iL := by
+    obtain ⟨x, rfl⟩ : ∃ x, iL = x + 1 := ⟨iL - 1, by omega⟩
+    rw [binCdf_succ_succ, Nat.add_sub_cancel]
+    nlinarith [hm (Nat.le_succ x), mul_le_mul_of_nonneg_left (hm (Nat.le_succ x))
+      (show 0 ≤ 1 - q by linarith)]
+  have upper : binCdf (N + 1) q (iU - 1) ≤ binCdf N q (iU - 1) := by
+    rcases Nat.eq_zero_or_pos (iU - 1) with h | h
+    · rw [h]
+      have hp : 0 ≤ (1 - q) ^ N := pow_nonneg (by linarith) _
+      simp only [binCdf, zero_add, sum_range_one, Nat.choose_zero_right, pow_zero, Nat.cast_one,
+        one_mul, Nat.sub_zero, pow_succ]
+      nlinarith
+    · obtain ⟨x, hx⟩ : ∃ x, iU - 1 = x + 1 := ⟨iU - 2, by omega⟩
+      rw [hx, binCdf_succ_succ]
+      nlinarith [mul_le_mul_of_nonneg_left (hm (Nat.le_succ x)) h0]
+  linarith
+
+/-- With `i_U` read as `min{i : P(ψ ≤ i) ≥ 1 - α/2}`, the binomial-index interval can over-cover:
+`N = 20`, `q = 1/2`, `α = 1/20` gives `(i_L, i_U) = (5, 15)`, and
+`P(5 ≤ Bin(20, 1/2) ≤ 14) = 127585/131072 > 0.95`. -/
 theorem binom_index_cover_above :
     (binCdf 21 (1 / 2) 5 ≤ 1 / 40 ∧ 1 / 40 < binCdf 21 (1 / 2) 6) ∧
     (binCdf 21 (1 / 2) 14 < 39 / 40 ∧ 39 / 40 ≤ binCdf 21 (1 / 2) 15) ∧
@@ -111,8 +209,10 @@ theorem binom_index_cover_above :
   simp only [binCdf]
   norm_num [sum_range_succ, Nat.choose]
 
-/-- The binomial-index interval under-covers: `N = 58`, `q = 1/4`, `α = 1/20` gives
-`(i_L, i_U) = (8, 21)` and coverage `P(8 ≤ Bin(58, 1/4) ≤ 20) < 0.95` (about `0.9495`). -/
+/-- With `i_U` read as `min{i : P(ψ ≤ i) ≥ 1 - α/2}`, the binomial-index interval can under-cover:
+`N = 58`, `q = 1/4`, `α = 1/20` gives `(i_L, i_U) = (8, 21)`, and `P(8 ≤ Bin(58, 1/4) ≤ 20) < 0.95`
+(about `0.9495`). With `i_U` read as `min{i : P(ψ ≥ i) ≤ α/2}` this cannot happen
+(`binom_index_cover_ge`). -/
 theorem binom_index_cover_below :
     (binCdf 59 (1 / 4) 8 ≤ 1 / 40 ∧ 1 / 40 < binCdf 59 (1 / 4) 9) ∧
     (binCdf 59 (1 / 4) 20 < 39 / 40 ∧ 39 / 40 ≤ binCdf 59 (1 / 4) 21) ∧
@@ -121,33 +221,35 @@ theorem binom_index_cover_below :
   norm_num [sum_range_succ, Nat.choose]
 
 /-- Corollary 1 as printed defines `i_U = min{i : P(ψ ≥ i) ≥ 1 - α/2}`. For any index law on
-`{1, …, N}` (weights `w` summing to 1), `P(ψ ≥ 1) = 1`, so the minimum is `1`, and the claimed
-`C^U ≤ Y_(i_U)` would put the bootstrap upper limit at the sample minimum. The intended
-definition is `i_U = min{i : P(ψ ≤ i) ≥ 1 - α/2}`. -/
+`{1, …, N}` (weights `w` summing to 1), `P(ψ ≥ 1) = 1`, so the minimum over `i ≥ 1` is `1`. Two
+repairs are natural, `min{i : P(ψ ≤ i) ≥ 1 - α/2}` and `min{i : P(ψ ≥ i) ≤ α/2}`; the paper does
+not settle which is meant. -/
 theorem isLeast_printed_iU (w : ℕ → ℝ) (N : ℕ) (hw : ∑ j ∈ Icc 1 N, w j = 1) {α : ℝ}
     (hα : 0 ≤ α) :
     IsLeast {i : ℕ | 1 ≤ i ∧ 1 - α / 2 ≤ ∑ j ∈ Icc i N, w j} 1 := by
   refine ⟨⟨le_rfl, by rw [hw]; linarith⟩, fun i hi => hi.1⟩
 
-/-- Corollary 1, corrected lower end. Let `H` be the CDF of the index, strictly increasing (every
-index has positive probability), `i_L = max{i : H i ≤ α/2}` and `Q` the bootstrap lower
-percentile index `min{i : H i ≥ α/2}`. Then `i_L ≤ Q ≤ i_L + 1`, so the bootstrap lower limit
-`Y_(Q)` is at least `Y_(i_L)` and at most one order statistic above it. -/
-theorem iL_le_Q_and_Q_le_iL_succ (H : ℕ → ℝ) (hH : StrictMono H) (c : ℝ) {iL Q : ℕ}
-    (hL : H iL ≤ c) (hLmax : c < H (iL + 1)) (hQ : c ≤ H Q) (hQmin : ∀ j < Q, H j < c) :
-    iL ≤ Q ∧ Q ≤ iL + 1 := by
+/-- One step of Corollary 1's proof, at the lower end. Let `H` be strictly increasing on
+`{0, …, N}`, as the CDF of an index on `{1, …, N}` is when every index has positive probability,
+`i_L = max{i : H i ≤ c}` with `i_L ≤ N`, and `Q = min{i : H i ≥ c}`. Then `i_L ≤ Q ≤ i_L + 1`. With
+`c = α/2`, `Q` is the lower percentile index, so the bootstrap lower limit `Y_(Q)` is at least
+`Y_(i_L)`. The statement is about `H` only: order statistics, `i_U`, and coverage are not in it. -/
+theorem iL_le_Q_and_Q_le_iL_succ (H : ℕ → ℝ) {N : ℕ} (hH : StrictMonoOn H (Set.Iic N)) (c : ℝ)
+    {iL Q : ℕ} (hiL : iL ≤ N) (hL : H iL ≤ c) (hLmax : c < H (iL + 1)) (hQ : c ≤ H Q)
+    (hQmin : ∀ j < Q, H j < c) : iL ≤ Q ∧ Q ≤ iL + 1 := by
   constructor
   · by_contra h
-    have := hH (show Q < iL by omega)
+    have := hH (Set.mem_Iic.2 (by omega)) (Set.mem_Iic.2 hiL) (show Q < iL by omega)
     linarith
   · by_contra h
     have := hQmin (iL + 1) (by omega)
     linarith
 
 open ProbabilityTheory in
-/-- Conjecture 1 is an approximation, not an identity. With `N = 1` and `q = 1/2`, Definition 1
-picks a valid order statistic exactly when the bootstrap size `S ≥ 1`, so
-`H₁(1) = P(S ≥ 1) = 1 - e⁻¹ ≈ 0.632`, while `G₁(1) = P(Bin(2, 1/2) ≤ 1) = 3/4`. -/
+/-- `1 - P(Poi(1) = 0) = 1 - e⁻¹ ≈ 0.632` differs from `P(Bin(2, 1/2) ≤ 1) = 3/4 = G₁(1)`. For
+`N = 1` and `q = 1/2`, Definition 1 picks a valid order statistic exactly when the bootstrap size
+`S ≥ 1`, so the left side is `H₁(1)` and the binomial law of Conjecture 1 is not exact there; that
+identification of `H₁(1)` is by hand, not part of the statement. -/
 theorem poisson_N1_ne : 1 - (poissonMeasure 1).real {0} ≠ (binCdf 2 (1 / 2) 1 : ℝ) := by
   have hb : (binCdf 2 (1 / 2) 1 : ℝ) = 3 / 4 := by
     simp only [binCdf]; norm_num [sum_range_succ]

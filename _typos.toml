@@ -21,6 +21,14 @@ extend-ignore-re = [
   # Misspellings inside verbatim quotes of Jiang & Wang (arXiv:2309.00141) in its note's outline
   "weights are unknow,",
   "greedy algorihtm upper bound",
+  # The same, for Wang, Samii, Chang & Aronow (arXiv:2010.13599)
+  "Probablistic Assignment",
+  "postive integers",
+  "assignment probabilites",
+  # The same, for Schultzberg & Ankargren (arXiv:2202.10992)
+  "\\bboostrap\\b",
+  # The LaTeX environment, in verbatim displays
+  "\\{multline\\*?\\}",
 ]
 
 [default.extend-words]

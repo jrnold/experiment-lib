@@ -17,57 +17,64 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Equation (1) | As stated |  | `LiaoKroer.Paper.eq_1` |
-| Equation (2) | As stated |  | `LiaoKroer.Paper.eq_2_utility`, `LiaoKroer.Paper.eq_2_slackness` |
-| Fact 1 | As stated | remark | `LiaoKroer.Paper.fact_1` |
+| Equation (1) | Partial |  | `LiaoKroer.Paper.eq_1` |
+| Equation (2) | Partial |  | `LiaoKroer.Paper.eq_2_utility`, `LiaoKroer.Paper.eq_2_slackness` |
+| Fact 1 | Partial | remark | `LiaoKroer.Paper.fact_1` |
 | Definition 2 | As stated |  | `LiaoKroer.Paper.def_2` |
-| Definition 3 | As stated |  | `LiaoKroer.Paper.def_3` |
-| Assumption 2 | As stated |  | `LiaoKroer.Paper.assumption_2` |
-| Equation (6) | As stated |  | `LiaoKroer.Paper.eq_6` |
-| Lemma 2 | Partial |  | `LiaoKroer.Paper.lemma_2`, `LiaoKroer.Paper.lemma_2_margin`, `LiaoKroer.Paper.lemma_2_unique`, `LiaoKroer.Paper.lemma_2_utility_unique` |
-| Lemma 5 | As stated |  | `LiaoKroer.Paper.lemma_5` |
+| Definition 3 | As stated | nit | `LiaoKroer.Paper.def_3`, `LiaoKroer.Paper.def_3_observed`, `LiaoKroer.Paper.def_3_iff` |
+| Assumption 2 | Partial |  | `LiaoKroer.Paper.assumption_2` |
+| Equation (6) | Partial |  | `LiaoKroer.Paper.eq_6` |
+| Lemma 2 | Partial |  | `LiaoKroer.Paper.lemma_2`, `LiaoKroer.Paper.lemma_2_margin`, `LiaoKroer.Paper.lemma_2_unique_min`, `LiaoKroer.Paper.lemma_2_unique`, `LiaoKroer.Paper.lemma_2_utility_unique` |
+| Lemma 5 | Corrected | minor | `LiaoKroer.Paper.lemma_5_counterexample`, `LiaoKroer.Paper.lemma_5_value_supply`, `LiaoKroer.Paper.lemma_5_budget_value`, `LiaoKroer.Paper.lemma_5` |
 | Lemma 7 | Partial |  | `LiaoKroer.Paper.lemma_7_gradient`, `LiaoKroer.Paper.lemma_7_hessian` |
-| Section 4 (budget-split design) | As stated |  | `LiaoKroer.Paper.budget_split` |
+| Section 4 (budget-split design) | Corrected | major | `LiaoKroer.Paper.budget_split_counterexample`, `LiaoKroer.Paper.budget_split_counterexample_half`, `LiaoKroer.Paper.budget_split`, `LiaoKroer.Paper.budget_split_printed` |
 
 ### Non-vacuity witnesses
 
 - `LiaoKroer.Paper.witness_fppe` (Definition 2, Definition 3): A two-buyer, two-item FPPE with one paced and one unpaced buyer and no ties.
+- `LiaoKroer.Paper.witness_observed_fppe` (Definition 3, Lemma 5): Definition 3 with supply `1` per item, and both displays of Lemma 5 at `α = 2`, on the instance.
 - `LiaoKroer.Paper.witness_eq_2` (Equation (2)): Equation (2) on the instance: `u = b/β = (2, 2)`.
 - `LiaoKroer.Paper.witness_fact_1` (Fact 1): Fact 1 on the instance.
 - `LiaoKroer.Paper.witness_lemma_2` (Lemma 2): Lemma 2 on the instance.
-- `LiaoKroer.Paper.witness_budget_split` (Lemma 5, Section 4 (budget-split design)): Lemma 5 and the budget-split design on the instance.
+- `LiaoKroer.Paper.witness_budget_split` (Lemma 5, Section 4 (budget-split design)): The budget-split repair on the instance, with the same values in both arms.
+- `LiaoKroer.Paper.witness_budget_split_effect` (Section 4 (budget-split design)): One buyer, effect `1/4`, `π = 1/3`: the rescaled estimator is `1/4` and the printed one is `0`.
 - `LiaoKroer.Paper.witness_scs` (Assumption 2): SCS holds on the instance.
 - `LiaoKroer.Paper.witness_gradient` (Lemma 7): The gradient and Hessian formulas on the instance.
 
 ### Not formalized
 
 - **Definition 1**: The limit FPPE over a continuum of items. The finite observed FPPE is formalized.
-- **Assumption 1**: SMO: `β ↦ E[max_i βᵢ vᵢ(θ)]` is `C²` near `β*`. `NoTies` is its finite analogue.
-- **Lemma 1**: SMO implies no ties almost surely.
+- **Assumption 1**: SMO: `β ↦ E[max_i βᵢ vᵢ(θ)]` is `C²` near `β*`. `NoTies` stands in for its consequence in a finite market.
+- **Lemma 1** (minor): SMO implies no ties almost surely. False as printed (checked by hand and in Python): the printed tie set includes ties below the top bid. With values `(1, 1/4, 1/4)` and `b₁ = 1/2`, buyers 2 and 3 tie on every item while SMO holds. The proof covers ties for the top bid only.
 - **Theorem 1**: Consistency and CLT for `β` and revenue.
-- **Corollary 1**: CLTs for utilities and Nash social welfare.
+- **Corollary 1** (minor): CLTs for utilities, leftover budgets, and Nash social welfare. The covariance `Ω` in `Σ_δ` is `cov[µ*]`; the proof of Theorem 1 wrongly calls it diagonal (checked by hand and in Python): two buyers who each win half the items at value 1 have covariance `−1/4`.
 - **Theorem 2**: Asymptotic local minimaxity for revenue.
-- **Theorem 3**: Variance estimation.
-- **Theorem 4**: The revenue treatment-effect CLT.
-- **Theorem 5**: The treatment-effect CLT for other estimands.
-- **Lemma 3**: First-order conditions of the limit FPPE (Gao and Kroer, cited). The finite analogue is Equation (6).
+- **Theorem 3** (moderate): Variance estimation. The confidence region for `β` uses the chi-square quantile as its radius where it needs the square root (checked by hand, coverage computed in Python): with one paced buyer and `α = 0.1` the limiting coverage is `0.993`, not `0.9`.
+- **Theorem 4** (major): The revenue treatment-effect CLT. False as printed (by hand, from the revenues in `budget_split_counterexample`): with one buyer, value 1 and budget 1/2 in both arms, the estimator is `(2π − 1)/2` for every sample, nonzero unless `π = 1/2`, while the effect and the limiting variance are 0. The confidence interval printed after it also lacks the square root and the factor `1/√t`.
+- **Theorem 5** (major): The treatment-effect CLT for other estimands. The revenue, utility, and welfare parts are false as printed (by hand): in the market of Theorem 4 the utility estimator is `2π − 1`, not 0, and the welfare estimator is `(1/2) log(π/(1 − π))`, not 0. The part for `β` is unaffected.
+- **Lemma 3**: First-order conditions of the limit FPPE (Gao and Kroer, cited). Equations (2) and (6) are proved for finite markets.
 - **Lemma 4**: From EG to FPPE in the limit market.
 - **Lemma 6**: `p* = µ̄*ᵀ H⁻¹ µ*` for the limit FPPE.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.LiaoKroer.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Economics.Market.FPPE`.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Economics.Market.EisenbergGale`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_liao_kroer.py`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_liao_kroer_et_al.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The finite, exact properties of an observed first-price pacing equilibrium (FPPE) that the paper
-uses hold as stated, and the note found no errors. Two formal versions are slightly stronger than
-the printed ones: Fact 1 holds without the constraint `y ≤ 1` (`buyer_satisfaction`), and the FPPE
-is unique in the multipliers, prices, revenue, and utilities, though not in allocations
-(`beta_unique`). The paper's main results (consistency, CLTs, local minimaxity, variance
-estimation, the A/B-testing CLTs) are asymptotic and rest on M-estimation and empirical-process
-theory that no upstream library has, so they are not formalized (Theorems 1 to 5, Corollary 1, and
-Lemmas 1, 3, 4, 6, and 8 to 20). Lemma 2 is proved in the FPPE to Eisenberg–Gale direction only,
-and Lemma 7 covers the gradient and Hessian without ties. The full argument is in
+The A/B estimator of Section 4 is wrong as printed. Each arm holds a share of the budgets and the
+supply, so `REV(1) − REV(0)` estimates `π REV*(1) − (1 − π) REV*(0)`, and Theorems 4 and 5 fail (major).
+`printedEstimator_ne_effect` shows it on a one-buyer market, and `budgetSplit_estimator_eq_global`
+proves that dividing each arm by its share gives the effect in a deterministic proportional market.
+The confidence interval printed after Theorem 4 lacks a square root and `1/√t` (major), the region for
+`β` in Theorem 3 uses a chi-square quantile where it needs the square root (moderate), and Lemma 1, the
+second display of Lemma 5, and a covariance behind Corollary 1 have minor errors. Only the Section 4
+estimator and Lemma 5 findings are checked in Lean; the others are checked by hand and in Python.
+
+Everything proved is for finitely many items. Results that the paper states for the limit market
+(Equations (1), (2), and (6), Fact 1, Assumption 2, and Lemma 2) are therefore partial. Theorems 1 to 5,
+Corollary 1, and Lemmas 1, 3, 4, 6, and 8 to 20 are not formalized. The full argument is in
 [`docs/notes/liao-kroer-proof-check.md`](../../../docs/notes/liao-kroer-proof-check.md).

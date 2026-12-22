@@ -17,15 +17,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Section 2, covariance of mu_p | Corrected | minor | `BohleMarynychMeiners.Paper.sec_2_cov`, `BohleMarynychMeiners.Paper.sec_2_cov_counterexample` |
-| Example 2.1 | As stated | nit | `BohleMarynychMeiners.Paper.ex_2_1_mu0`, `BohleMarynychMeiners.Paper.ex_2_1_mu1`, `BohleMarynychMeiners.Paper.ex_2_1_rates`, `BohleMarynychMeiners.Paper.ex_2_1_A2` |
+| Section 2, covariance of mu_p | Corrected | minor | `BohleMarynychMeiners.Paper.sec_2_cov`, `BohleMarynychMeiners.Paper.sec_2_cov_counterexample`, `BohleMarynychMeiners.Paper.sec_2_cov_counterexample_pos` |
+| Example 2.1 | Partial | nit | `BohleMarynychMeiners.Paper.ex_2_1_mu0`, `BohleMarynychMeiners.Paper.ex_2_1_mu1`, `BohleMarynychMeiners.Paper.ex_2_1_rates`, `BohleMarynychMeiners.Paper.ex_2_1_A2` |
 | Equation (3.1) | As stated |  | `BohleMarynychMeiners.Paper.eq_3_1` |
-| Theorem 3.1 | Partial | remark | `BohleMarynychMeiners.Paper.thm_3_1_reduce`, `BohleMarynychMeiners.Paper.thm_3_1_var`, `BohleMarynychMeiners.Paper.thm_3_1_mean`, `BohleMarynychMeiners.Paper.thm_3_1_drift`, `BohleMarynychMeiners.Paper.thm_3_1_null` |
+| Theorem 3.1 | Not formalized | remark | `BohleMarynychMeiners.Paper.thm_3_1_reduce`, `BohleMarynychMeiners.Paper.thm_3_1_var`, `BohleMarynychMeiners.Paper.thm_3_1_mean`, `BohleMarynychMeiners.Paper.thm_3_1_drift`, `BohleMarynychMeiners.Paper.thm_3_1_null` |
 | Equation (3.2) | As stated |  | `BohleMarynychMeiners.Paper.eq_3_2` |
 | Equation (3.4) | As stated |  | `BohleMarynychMeiners.Paper.eq_3_4` |
-| Example 3.6 | As stated |  | `BohleMarynychMeiners.Paper.ex_3_6` |
-| Corollary 3.7 | Partial |  | `BohleMarynychMeiners.Paper.cor_3_7` |
-| Example 3.8 | As stated | remark | `BohleMarynychMeiners.Paper.ex_3_8_rates`, `BohleMarynychMeiners.Paper.ex_3_8_power` |
+| Example 3.6 | Partial |  | `BohleMarynychMeiners.Paper.ex_3_6` |
+| Corollary 3.7 | Not formalized |  | `BohleMarynychMeiners.Paper.cor_3_7` |
+| Example 3.8 | Partial | remark | `BohleMarynychMeiners.Paper.ex_3_8_rates`, `BohleMarynychMeiners.Paper.ex_3_8_power` |
 
 ### Not formalized
 
@@ -33,19 +33,19 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Assumption (A5)** (nit): The step rule. Its second case defines `R_k` through `S_k` itself; it should read `(S_{k−1} + ξ_k, (T_{k−1} + η_k) ∧ c_n)`.
 - **Example 3.2**: The rejection probability `P((𝒩 + 1.0378)² > q_{95%}) = 0.1795898…`, from eq. (3.2) and Theorem 3.1; checked in Python.
 - **Equation (2.1)**: Regular variation of `c_n`: a hypothesis of the limit theorems.
-- **Theorem 3.3**: Strong law for `C_n^{(p)}` under `P_p`; a consequence of Theorem 3.4. Needs the strong law for the hitting time `τ₁(n)`.
-- **Theorem 3.4** (remark): Strong laws for `L_n^{(i)}`; the limits are the fluid values `(1 − p)p_θ + c_∞(1 − p)(p₀ − p_θ)/m^η` (checked by hand). The case `c_∞ = 1/m^η` is not covered.
-- **Theorem 3.5**: Joint CLT for `(N⁽⁰⁾, N⁽¹⁾, L⁽⁰⁾, L⁽¹⁾)` at scale `√n`; follows from Theorem 3.9 at `t = 1` with `c_∞ = 0`. Its mean and `V₁` are checked (`eq_3_4`).
+- **Theorem 3.3**: Strong law for `C_n^{(p)}` under `P_p`; a consequence of Theorem 3.4 at `c_∞ = 0`, where the boundary error does not matter. Needs the strong law for the hitting time `τ₁(n)`.
+- **Theorem 3.4** (moderate): Strong laws for `L_n^{(i)}`, false as printed (checked by hand and in Python, not in Lean). The two regimes should be `c_∞ < m^η` and `c_∞ > m^η`, not `1/m^η`, since `τ₁(n)/n → c_∞/m^η`. With `(ξ, η)` uniform on `{0,1}²` in both arms, `p = 1/2`, `θ = 0` and `c_n = n + 1`, the good never sells out and `L_n^{(0)}/n → 3/8`; the printed limit is `3/4`.
+- **Theorem 3.5**: Joint CLT for `(N⁽⁰⁾, N⁽¹⁾, L⁽⁰⁾, L⁽¹⁾)` at scale `√n`; the paper takes Theorem 3.9 at `t = 1` with `c_∞ = 0`. `V₁` is checked (`eq_3_4`). It looks formalizable without a functional limit theorem, from a multivariate CLT, the strong law and Lemma 4.1; future work.
 - **Equation (3.5)**: The pure-strategy limits; consistent with `V₁` at `p ∈ {0, 1}` (checked by hand).
 - **Equation (3.6)**: The pure-strategy limit under `P₁`.
-- **Equation (3.7)**: The limit form of `χ² > q` with `p = 1/2`; its use is formalized in `ex_3_8_power`.
+- **Equation (3.7)**: The limit form of `χ² > q` with `p = 1/2`; `ex_3_8_power` simplifies the inequality.
 - **Equation (3.8)** (minor): The `7 × 7` step covariance `V`. Every entry matches the step covariance except the `(ξ, η)` block, which inherits the §2 mixture error (Python check).
-- **Theorem 3.9** (moderate): The functional CLT. For `0 < c_∞ < 1/m^η` the printed limit mixes time scales of correlated Brownian coordinates (`B₁(t/m^η)` with `B₅(t)`, and `B₆(t/m^η)` with `B₆(t)`); its variance at `t = 1` disagrees with a simulation of the walk (`0.0429` printed, `0.0319` derived, `0.032 ± 0.001` simulated). The case `c_∞ = 0`, which gives Theorems 3.1 and 3.5, is unaffected.
-- **Equation (3.9)** (moderate): The FCLT display for `0 < c_∞ < 1/m^η`; see Theorem 3.9.
-- **Equation (3.10)**: The FCLT display for `c_∞ > 1/m^η`.
-- **Lemma 4.1**: `sup \|τ₂ − τ₁\|/√c_n → 0` in probability.
-- **Lemma 4.2**: `(τ₂ − τ₁)/c_n → 0` almost surely.
-- **Proposition 4.3**: Donsker's invariance principle for the step sums.
+- **Theorem 3.9** (moderate): The functional CLT, wrong as printed for `c_∞ > 0` (by hand and in Python, not in Lean). The regime boundary should be `m^η`, not `1/m^η` (see Theorem 3.4). For `0 < c_∞ < m^η` the printed limit also reads correlated Brownian coordinates at different times (`B₁(t/m^η)` with `B₅(t)`, and `B₆(t/m^η)` with `B₆(t)`) and inverts the exponent of `m^η` on `B₅`; its variance at `t = 1` is `0.0429` in a test case, against `0.0319` derived and `0.032 ± 0.001` simulated. The case `c_∞ = 0`, which gives Theorems 3.1 and 3.5, is unaffected.
+- **Equation (3.9)** (moderate): The FCLT display for small `c_∞`. The condition should read `c_∞ < m^η`, not `c_∞ < 1/m^η`, and for `c_∞ > 0` the limit law is wrong; see Theorem 3.9.
+- **Equation (3.10)** (moderate): The FCLT display for large `c_∞`. The condition should read `c_∞ > m^η`, not `c_∞ > 1/m^η`. With `m^η = 2`, `c_n = n`, `θ = 0`, `p = 1/2` and `p₀ = 0.9`, the display centres `L⁽⁰⁾` at `0.45 nt`, but the good sells out near `n/2` and `L⁽⁰⁾/n → 0.225` (by hand and in Python).
+- **Lemma 4.1** (minor): `sup \|τ₂ − τ₁\|/√c_n → 0` in probability. True, but the printed proof needs `q > 0`, and (A1) allows `q = 0`; there use the steps with `η = 1`, which (A2) gives positive probability (by hand).
+- **Lemma 4.2** (minor): `(τ₂ − τ₁)/c_n → 0` almost surely. True, but the printed proof needs `q > 0`; the repair is that of Lemma 4.1 (by hand).
+- **Proposition 4.3** (minor): Donsker's invariance principle for the seven-dimensional step sums. The stated covariance `V` inherits the §2 mixture error in its `(ξ, η)` block whenever `m₁ ≠ m₀`.
 
 ## Build and checks
 
@@ -54,28 +54,30 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The main claim of Bohle, Marynych, and Meiners (2020) holds: with a rare good shared between arms,
-the chi-squared statistic converges to `(𝒩 − a)²` (Theorem 3.1). Lean proves the reduction from
-Corollary 3.7 to one Gaussian `W` with `Var W = p(1 − p)p_θ(1 − p_θ)` (`chiInf_eq`, `var_W`). It
-gives the sign `+a` rather than the printed `−a` (`mean_W`), which has the same law since `𝒩` is
-symmetric. Every number in the ranking examples reproduces. The limit theorems themselves are not
-formalized, because the library has no invariance principle or Skorokhod topology. The full
-argument is in
+We found no error in the main claim of Bohle, Marynych, and Meiners (2020): with a rare good shared
+between arms, the chi-squared statistic converges to `(𝒩 − a)²` (Theorem 3.1). No limit theorem of
+the paper is formalized. Lean has the algebra that follows the weak limit in the proof of
+Theorem 3.1 (`chiInf_eq`, `var_W`, `mean_W`, `drift_eq`), the identity for (3.1), the matrix `V₁`, and
+the arithmetic of the ranking examples. Theorems 3.1 and 3.5 look formalizable from results already
+in Mathlib, PaperLib, and Causalean; that is future work. The full argument is in
 [`docs/notes/bohle-marynych-meiners-proof-check.md`](../../../docs/notes/bohle-marynych-meiners-proof-check.md).
 
-- **Theorem 3.9's limit** is wrong for `0 < c_∞ < 1/m^η` (moderate). The printed limit applies
-  Brownian scaling to each correlated coordinate separately, which changes their joint law. On a
-  test case the printed variance at `t = 1` is `0.0429`, the variance derived from the walk is
-  `0.0319`, and a simulation gives `0.032 ± 0.001`. This is verified in Python only, not in Lean,
-  and the corrected limit is a heuristic derivation. The case `c_∞ = 0` behind Theorems 3.1 and 3.5
-  is unaffected.
+- **Theorems 3.4 and 3.9, (3.9), and (3.10)** are wrong for `c_∞ > 0` (moderate; by hand and in
+  Python, not in Lean). The boundary between the regimes should be `m^η`, not `1/m^η`. With `(ξ, η)`
+  uniform on `{0,1}²`, `p = 1/2`, `θ = 0`, and `c_n = n + 1`, the good never sells out and
+  `L⁽⁰⁾_n/n → 3/8`, but Theorem 3.4 gives `3/4`. For `0 < c_∞ < m^η` the limit law in (3.9) is wrong
+  too: on a test case its variance at `t = 1` is `0.0429`, against `0.0319` derived heuristically and
+  `0.032 ± 0.001` simulated. The case `c_∞ = 0` behind Theorems 3.1, 3.3, and 3.5 is unaffected.
 - **Section 2's covariance** of the mixture `μ_p` is not `pC₁ + (1 − p)C₀` (minor). The mixture
-  adds `p(1 − p)(m₁ − m₀)(m₁ − m₀)ᵀ` (`mixVar_eq`; `mixVar_counterexample` has two point masses and
-  `p = 1/2`). This enters only the `(ξ, η)` block of `V` in (3.8), used when `c_∞ > 0`.
-- **The false-positive story** is a compression, not an error. When `p₀ = p₁` the drift is zero
-  (`drift_zero`), so the test keeps its level for the null it tests. The rejections are of
+  adds `p(1 − p)(m₁ − m₀)(m₁ − m₀)ᵀ` (`mixVar_eq`, for laws of finite support;
+  `mixVar_counterexample_pos` is a counterexample that satisfies (A2)'s positivity). Proposition 4.3
+  inherits the error through `V` in (3.8).
+- **Lemmas 4.1 and 4.2** are true, but their proofs fail at `q = 0`, which (A1) allows (minor; by
+  hand).
+- **The level of the test** (remark). By Theorem 3.1 the test keeps its asymptotic level for the
+  null `p₀ = p₁`, contrary to a sentence in Section 3.2. The false positives are rejections of
   `p₀ = p₁` when `p₀ ≠ p₁` but the designs perform equally on separate inventory (Example 3.6).
-- **Example 3.8's power** has a closed form, `1 − Φ(z_{1−α/2} + a)`, below `α/2` for every
-  `d_∞ > 0` (`power_event_iff`).
+- **Example 3.8's power** has a closed form, `1 − Φ(z_{1−α/2} + a)` (remark). Lean proves that the two
+  conditions reduce to one inequality (`power_event_iff`); the Gaussian step is by hand.
 - Nits: the running example violates (A2), (A5) defines `R_k` through `S_k`, and Theorem 3.1's
-  strict inequality needs `a ≠ 0`.
+  strict inequality needs `a ≠ 0`. The note lists the others.

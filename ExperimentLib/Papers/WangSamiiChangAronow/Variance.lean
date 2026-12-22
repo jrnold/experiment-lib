@@ -10,12 +10,17 @@ against the linearized Hájek estimator) and the positive-definite HAC estimator
   `B(i)`, then `Var[∑ Xᵢ] ≤ ∑ᵢ |B(i)| Var[Xᵢ]` (`var_sum_le_nbhd`), the step in the proof of
   Proposition 6.
 * **Lemma A.2.** `Var[τ̂_HT] ≤ (1/N²)[∑ᵢ (E[μᵢ(1)²]/p + E[μᵢ(0)²]/(1 − p)) + ∑ᵢ ∑_{j ≠ i, s_ij = 1}
-  Cov]` (`var_htEst_le`). The paper sums `j ∈ B(i; d)` without excluding `j = i`.
+  Cov]` (`var_htEst_le`); with the covariances expanded into potential-outcome moments
+  (`Cov_htSummand_eq_sum_arm`) this is the paper's display (`var_htEst_le_moments`). With outcomes
+  bounded by `Y` and at most `c` dependent nodes per node, `Var[τ̂_HT] ≤ c Y² (1/p + 1/(1 − p))/N`
+  (`var_htEst_le_div`), the lemma's `O(1/N)`.
 * **Proposition 6, corrected.** For the linearized Hájek estimator (HT on outcomes shifted by
   constants `m₁`, `m₀`), `Var ≤ (1/N²) ∑ᵢ cᵢ (E[(μᵢ(1) − m₁)²]/p + E[(μᵢ(0) − m₀)²]/(1 − p))`
   (`var_htEst_shiftY_le`), exactly, with no limit. The printed `V̄` uses `μᵢ(1)` with `μ̄⁰` and
   squares the expectation in its second term; then the bound fails (`printedVbar_counterexample`:
-  variance `9/2`, printed bound `2`).
+  variance `9/2`, printed bound `2`). That example fails because of `μᵢ(1)`; the Python test has a
+  second one that fails because of the square alone. Consistency of the variance estimator
+  `V̂_SAH`, the proposition's second half, is not formalized.
 * **Proposition 7.** `τ̂(m₁, m₀) = τ̂_HT − (m₁/p + m₀/(1 − p))(N₁ − Np)/N` (`tauHat_eq`), so
   `Var[τ̂(m₁, m₀)] = (p(1 − p)/N)(m₁/p + m₀/(1 − p) − K)² + C` with
   `K = Cov[τ̂_HT, N₁]/(p(1 − p))` (`var_tauHat_eq`); the paper's `K` writes this covariance through
@@ -136,10 +141,11 @@ theorem E_sq_htSummand (y : U → (U → Bool) → ℝ) (i : U) :
     FiniteDesign.E_mul_const]
   field_simp
 
-/-- **Lemma A.2.** Under [Bernoulli(`p`)](hyp:hp0,hp1), [`Var[τ̂_HT] ≤ (1/N²)[∑ᵢ (E[μᵢ(1)²]/p +
-E[μᵢ(0)²]/(1 − p)) + ∑ᵢ ∑_{j ≠ i, s_ij = 1} Cov]`](goal) for [any circle averages](hyp:y). By
-Lemma A.1 each covariance is the paper's `∑_{a,b} (−1)^{a+b}(E[μᵢ^{ab} μⱼ^{ab}] − E[μᵢ^a] E[μⱼ^b])`.
--/ theorem var_htEst_le (y : U → (U → Bool) → ℝ) :
+/-- **Lemma A.2, with covariances.** Under [Bernoulli(`p`)](hyp:hp0,hp1), [`Var[τ̂_HT] ≤
+(1/N²)[∑ᵢ (E[μᵢ(1)²]/p + E[μᵢ(0)²]/(1 − p)) + ∑ᵢ ∑_{j ≠ i, s_ij = 1} Cov]`](goal) for [any circle
+averages](hyp:y). The covariances are those of the HT summands; `var_htEst_le_moments` expands
+them. -/
+theorem var_htEst_le (y : U → (U → Bool) → ℝ) :
     (bd p hp0 hp1).Var (htEst (fun _ => p) y)
       ≤ (1 / (Fintype.card U : ℝ)) ^ 2 * (∑ i, ((bd p hp0 hp1).E
             (fun z => (y i (Function.update z i true)) ^ 2) / p
@@ -168,6 +174,135 @@ Lemma A.1 each covariance is the paper's `∑_{a,b} (−1)^{a+b}(E[μᵢ^{ab} μ
   refine add_le_add (Finset.sum_le_sum fun i _ => ?_) le_rfl
   exact (Statistics.DesignBased.Var_le_E_sq D _).trans (le_of_eq (E_sq_htSummand hp0 hp1 y i))
 
+/-- The [sign of an arm](goal) in the HT contrast: `+1` for [treated, `−1` for control](hyp:a), so
+`(−1)^{a+b}` is `armSign a * armSign b`. -/
+def armSign (a : Bool) : ℝ := if a then 1 else -1
+
+/-- The [probability of an arm](goal) under Bernoulli([`p`](hyp:p)): `p` for [treated, `1 − p` for
+control](hyp:a). -/
+def armProb (p : ℝ) (a : Bool) : ℝ := if a then p else 1 - p
+
+include hp0 hp1 in
+/-- [Each arm has nonzero probability](goal) when [`p ∈ (0, 1)`](hyp:hp0,hp1). -/
+theorem armProb_ne_zero (a : Bool) : armProb p a ≠ 0 := by
+  cases a
+  · simpa [armProb] using (sub_pos.mpr hp1).ne'
+  · simpa [armProb] using hp0.ne'
+
+/-- Lemma A.1, C1.1, for either [arm](hyp:a): [`E[1{Zᵢ = a} f(Z)] = P(Zᵢ = a) E[f(a,
+Z_{-i})]`](goal) for [any node](hyp:i) and [function](hyp:f), under
+[Bernoulli(`p`)](hyp:hp0,hp1). -/
+theorem E_arm_mul_eq_update (i : U) (a : Bool) (f : (U → Bool) → ℝ) :
+    (bd p hp0 hp1).E (fun z => (if z i = a then (1 : ℝ) else 0) * f z)
+      = armProb p a * (bd p hp0 hp1).E (fun z => f (Function.update z i a)) := by
+  have h := E_ind_mul_prod (fun _ : U => coinDesign p hp0.le hp1.le) i a f
+  cases a <;> exact h
+
+omit [Fintype U] [DecidableEq U] hp0 hp1 in
+/-- [An HT summand is a signed sum over the two arms](goal). -/
+theorem htSummand_eq_sum_arm (y : U → (U → Bool) → ℝ) (i : U) (z : U → Bool) :
+    htSummand (fun _ => p) y i z
+      = ∑ a : Bool, (if z i = a then (1 : ℝ) else 0) * (armSign a / armProb p a * y i z) := by
+  rw [Fintype.sum_bool]
+  unfold htSummand armSign armProb
+  cases z i <;> simp <;> ring
+
+/-- [`E` of an HT summand is `E[μᵢ(1, Z_{-i})] − E[μᵢ(0, Z_{-i})]`](goal), written as a signed sum
+over arms, under [Bernoulli(`p`)](hyp:hp0,hp1). -/
+theorem E_htSummand (y : U → (U → Bool) → ℝ) (i : U) :
+    (bd p hp0 hp1).E (htSummand (fun _ => p) y i)
+      = ∑ a : Bool, armSign a * (bd p hp0 hp1).E (fun z => y i (Function.update z i a)) := by
+  rw [FiniteDesign.E_congr _ (htSummand_eq_sum_arm (p := p) y i), FiniteDesign.E_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [E_arm_mul_eq_update hp0 hp1 i a (fun z => armSign a / armProb p a * y i z),
+    FiniteDesign.E_const_mul]
+  have := armProb_ne_zero hp0 hp1 a
+  field_simp
+
+/-- **The covariance of two HT summands in potential-outcome moments.** For [distinct
+nodes](hyp:hij) under [Bernoulli(`p`)](hyp:hp0,hp1), [`Cov = ∑_{a,b} (−1)^{a+b} (E[μᵢ(a, b,
+Z_{-(i,j)}) μⱼ(a, b, Z_{-(i,j)})] − E[μᵢ(a, Z_{-i})] E[μⱼ(b, Z_{-j})])`](goal), for [any circle
+averages](hyp:y). This is the expansion the proof of Lemma A.2 prints for one pair of arms. -/
+theorem Cov_htSummand_eq_sum_arm (y : U → (U → Bool) → ℝ) {i j : U} (hij : i ≠ j) :
+    (bd p hp0 hp1).Cov (htSummand (fun _ => p) y i) (htSummand (fun _ => p) y j)
+      = ∑ a : Bool, ∑ b : Bool, armSign a * armSign b *
+        ((bd p hp0 hp1).E (fun z => y i (Function.update (Function.update z j b) i a)
+            * y j (Function.update (Function.update z j b) i a))
+          - (bd p hp0 hp1).E (fun z => y i (Function.update z i a))
+            * (bd p hp0 hp1).E (fun z => y j (Function.update z j b))) := by
+  have hprod : (bd p hp0 hp1).E
+        (fun z => htSummand (fun _ => p) y i z * htSummand (fun _ => p) y j z)
+      = ∑ a : Bool, ∑ b : Bool, armSign a * armSign b *
+        (bd p hp0 hp1).E (fun z => y i (Function.update (Function.update z j b) i a)
+          * y j (Function.update (Function.update z j b) i a)) := by
+    have hpt : ∀ z : U → Bool, htSummand (fun _ => p) y i z * htSummand (fun _ => p) y j z
+        = ∑ a : Bool, ∑ b : Bool, (if z i = a then (1 : ℝ) else 0)
+          * ((if z j = b then (1 : ℝ) else 0)
+            * (armSign a / armProb p a * (armSign b / armProb p b) * (y i z * y j z))) := by
+      intro z
+      rw [htSummand_eq_sum_arm, htSummand_eq_sum_arm, Finset.sum_mul_sum]
+      exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+    rw [FiniteDesign.E_congr _ hpt, FiniteDesign.E_sum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [FiniteDesign.E_sum]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [E_arm_mul_eq_update hp0 hp1 i a (fun z => (if z j = b then (1 : ℝ) else 0)
+      * (armSign a / armProb p a * (armSign b / armProb p b) * (y i z * y j z)))]
+    simp only [Function.update_of_ne hij.symm]
+    rw [E_arm_mul_eq_update hp0 hp1 j b (fun z => armSign a / armProb p a
+      * (armSign b / armProb p b)
+      * (y i (Function.update z i a) * y j (Function.update z i a))), FiniteDesign.E_const_mul]
+    have ha := armProb_ne_zero hp0 hp1 a
+    have hb := armProb_ne_zero hp0 hp1 b
+    field_simp
+  rw [FiniteDesign.Cov_eq, hprod, E_htSummand hp0 hp1, E_htSummand hp0 hp1, Finset.sum_mul_sum,
+    ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun b _ => by ring
+
+/-- **Lemma A.2, the printed bound.** Under [Bernoulli(`p`)](hyp:hp0,hp1), for [any circle
+averages](hyp:y) and [any sets `B(i)` containing every node that shares an interfering node with
+`i`](hyp:hB) (C3 with `B(i; d) = {j : d_ij ≤ h(d)}`), [`Var[τ̂_HT] ≤ (1/(N²p)) ∑ᵢ E[μᵢ(1)²] +
+(1/(N²(1 − p))) ∑ᵢ E[μᵢ(0)²] + (1/N²) ∑ᵢ ∑_{j ∈ B(i), j ≠ i} ∑_{a,b} (−1)^{a+b}
+(E[μᵢ^{ab} μⱼ^{ab}] − E[μᵢ^a] E[μⱼ^b])`](goal), the paper's display. Boundedness
+(C2) is not needed. -/
+theorem var_htEst_le_moments (y : U → (U → Bool) → ℝ) (B : U → Finset U)
+    (hB : ∀ i j, InterfDep y i j → j ∈ B i) :
+    (bd p hp0 hp1).Var (htEst (fun _ => p) y)
+      ≤ 1 / ((Fintype.card U : ℝ) ^ 2 * p)
+          * ∑ i, (bd p hp0 hp1).E (fun z => (y i (Function.update z i true)) ^ 2)
+        + 1 / ((Fintype.card U : ℝ) ^ 2 * (1 - p))
+          * ∑ i, (bd p hp0 hp1).E (fun z => (y i (Function.update z i false)) ^ 2)
+        + 1 / (Fintype.card U : ℝ) ^ 2 * ∑ i, ∑ j ∈ (B i).erase i, ∑ a : Bool, ∑ b : Bool,
+          armSign a * armSign b *
+            ((bd p hp0 hp1).E (fun z => y i (Function.update (Function.update z j b) i a)
+                * y j (Function.update (Function.update z j b) i a))
+              - (bd p hp0 hp1).E (fun z => y i (Function.update z i a))
+                * (bd p hp0 hp1).E (fun z => y j (Function.update z j b))) := by
+  refine (var_htEst_le hp0 hp1 y).trans (le_of_eq ?_)
+  have hcov : ∀ i, ∑ j ∈ univ.filter (fun j => j ≠ i ∧ InterfDep y i j),
+        (bd p hp0 hp1).Cov (htSummand (fun _ => p) y i) (htSummand (fun _ => p) y j)
+      = ∑ j ∈ (B i).erase i, ∑ a : Bool, ∑ b : Bool, armSign a * armSign b *
+        ((bd p hp0 hp1).E (fun z => y i (Function.update (Function.update z j b) i a)
+            * y j (Function.update (Function.update z j b) i a))
+          - (bd p hp0 hp1).E (fun z => y i (Function.update z i a))
+            * (bd p hp0 hp1).E (fun z => y j (Function.update z j b))) := by
+    intro i
+    rw [← Finset.sum_congr rfl fun j hj =>
+      Cov_htSummand_eq_sum_arm hp0 hp1 y (Finset.ne_of_mem_erase hj).symm]
+    refine Finset.sum_subset (fun j hj => ?_) (fun j hj hnot => ?_)
+    · obtain ⟨hji, hd⟩ := (Finset.mem_filter.mp hj).2
+      exact Finset.mem_erase.mpr ⟨hji, hB i j hd⟩
+    · have hnd : ¬ InterfDep y i j := fun hd =>
+        hnot (Finset.mem_filter.mpr ⟨mem_univ _, Finset.ne_of_mem_erase hj, hd⟩)
+      have := Cov_shift_zero hp0 hp1 y 0 0 hnd
+      rwa [shiftY_zero] at this
+  rw [Finset.sum_congr rfl fun i _ => hcov i, Finset.sum_add_distrib, ← Finset.sum_div,
+    ← Finset.sum_div]
+  simp only [one_div, mul_inv]
+  ring
+
 /-- **Proposition 6, corrected.** Let [`B(i)` be a symmetric neighborhood system](hyp:hsymm)
 [containing every node that shares an interfering node with `i`](hyp:hB) (C3 with
 `B(i; d) = {j : d_ij ≤ h(d)}`), `cᵢ = |B(i)|`. Under [Bernoulli(`p`)](hyp:hp0,hp1), for [circle
@@ -188,6 +323,49 @@ theorem var_htEst_shiftY_le (y : U → (U → Bool) → ℝ) (B : U → Finset U
   refine (Statistics.DesignBased.Var_le_E_sq _ _).trans (le_of_eq ?_)
   rw [E_sq_htSummand hp0 hp1]
   simp [shiftY]
+
+/-- **Lemma A.2, the rate.** Under [Bernoulli(`p`)](hyp:hp0,hp1), with [circle averages bounded by
+`Y`](hyp:hY) (C2) and [at most `c` nodes sharing an interfering node with each node](hyp:hc) (C4a,
+which C3 and C4 imply), [`Var[τ̂_HT] ≤ c Y² (1/p + 1/(1 − p)) / N`](goal). The constant does not
+depend on `N`, so this is the paper's `Var[τ̂_HT] = O(1/N)`. -/
+theorem var_htEst_le_div (y : U → (U → Bool) → ℝ) (Y : ℝ) (hY : ∀ i z, |y i z| ≤ Y) (c : ℕ)
+    (hc : ∀ i, (univ.filter (fun j => InterfDep y i j)).card ≤ c) :
+    (bd p hp0 hp1).Var (htEst (fun _ => p) y)
+      ≤ (c : ℝ) * Y ^ 2 * (1 / p + 1 / (1 - p)) / (Fintype.card U : ℝ) := by
+  have hq : 0 < 1 - p := sub_pos.mpr hp1
+  have h := var_htEst_shiftY_le hp0 hp1 y (fun i => univ.filter (fun j => InterfDep y i j))
+    (fun i j hj => by
+      obtain ⟨ℓ, hi, hj'⟩ := (Finset.mem_filter.mp hj).2
+      exact Finset.mem_filter.mpr ⟨mem_univ _, ℓ, hj', hi⟩)
+    (fun i j hd => Finset.mem_filter.mpr ⟨mem_univ _, hd⟩) 0 0
+  rw [shiftY_zero] at h
+  refine h.trans ?_
+  have hE : ∀ (i : U) (a : Bool),
+      (bd p hp0 hp1).E (fun z => (y i (Function.update z i a) - 0) ^ 2) ≤ Y ^ 2 := by
+    intro i a
+    refine (FiniteDesign.E_mono _ (Y := fun _ => Y ^ 2) fun z => ?_).trans
+      (le_of_eq (FiniteDesign.E_const _ _))
+    rw [sub_zero, ← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (hY _ _) 2
+  have hterm : ∀ i : U, ((univ.filter (fun j => InterfDep y i j)).card : ℝ) *
+      ((bd p hp0 hp1).E (fun z => (y i (Function.update z i true) - 0) ^ 2) / p
+        + (bd p hp0 hp1).E (fun z => (y i (Function.update z i false) - 0) ^ 2) / (1 - p))
+      ≤ (c : ℝ) * (Y ^ 2 * (1 / p + 1 / (1 - p))) := by
+    intro i
+    have hb : (bd p hp0 hp1).E (fun z => (y i (Function.update z i true) - 0) ^ 2) / p
+        + (bd p hp0 hp1).E (fun z => (y i (Function.update z i false) - 0) ^ 2) / (1 - p)
+        ≤ Y ^ 2 * (1 / p + 1 / (1 - p)) := by
+      rw [mul_add, mul_one_div, mul_one_div]
+      exact add_le_add (div_le_div_of_nonneg_right (hE i true) hp0.le)
+        (div_le_div_of_nonneg_right (hE i false) hq.le)
+    refine (mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg _)).trans ?_
+    exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hc i)) (by positivity)
+  refine (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => hterm i)
+    (sq_nonneg _)).trans (le_of_eq ?_)
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  rcases eq_or_ne (Fintype.card U : ℝ) 0 with h0 | h0
+  · simp [h0]
+  · field_simp
 
 /-- [The variance of a sum of single-coordinate functions](goal) `∑ᵢ gᵢ(zᵢ)` under
 [Bernoulli(`p`)](hyp:hp0,hp1) is the sum of the coin variances, for [any functions](hyp:g). -/

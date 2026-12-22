@@ -21,9 +21,9 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Proposition 2 | As stated |  | `JohariLiLiskovichWeintraub.Paper.prop_2_steady`, `JohariLiLiskovichWeintraub.Paper.prop_2_flow`, `JohariLiLiskovichWeintraub.Paper.prop_2_tsr` |
 | Proposition 3 | As stated |  | `JohariLiLiskovichWeintraub.Paper.prop_3_steady`, `JohariLiLiskovichWeintraub.Paper.prop_3_kappa`, `JohariLiLiskovichWeintraub.Paper.prop_3_flow`, `JohariLiLiskovichWeintraub.Paper.prop_3_tsr` |
 | Theorem 3 | Partial | remark | `JohariLiLiskovichWeintraub.Paper.thm_3_cr`, `JohariLiLiskovichWeintraub.Paper.thm_3_lr` |
-| Theorem 4 | Partial | remark | `JohariLiLiskovichWeintraub.Paper.thm_4_lr`, `JohariLiLiskovichWeintraub.Paper.thm_4_gte`, `JohariLiLiskovichWeintraub.Paper.thm_4_lr_zero`, `JohariLiLiskovichWeintraub.Paper.thm_4_cr` |
-| Proposition 4 | As stated |  | `JohariLiLiskovichWeintraub.Paper.prop_4_lr`, `JohariLiLiskovichWeintraub.Paper.prop_4_cr` |
-| Corollary 1 | Partial | minor | `JohariLiLiskovichWeintraub.Paper.cor_1_demand`, `JohariLiLiskovichWeintraub.Paper.cor_1_supply` |
+| Theorem 4 | Partial | moderate | `JohariLiLiskovichWeintraub.Paper.thm_4_lr`, `JohariLiLiskovichWeintraub.Paper.thm_4_gte`, `JohariLiLiskovichWeintraub.Paper.thm_4_lr_zero`, `JohariLiLiskovichWeintraub.Paper.thm_4_cr` |
+| Proposition 4 | As stated |  | `JohariLiLiskovichWeintraub.Paper.prop_4_lr_limit`, `JohariLiLiskovichWeintraub.Paper.prop_4_cr_limit`, `JohariLiLiskovichWeintraub.Paper.prop_4_lr`, `JohariLiLiskovichWeintraub.Paper.prop_4_cr` |
+| Corollary 1 | Corrected | minor | `JohariLiLiskovichWeintraub.Paper.cor_1_demand`, `JohariLiLiskovichWeintraub.Paper.cor_1_supply` |
 
 ### Non-vacuity witnesses
 
@@ -32,11 +32,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `JohariLiLiskovichWeintraub.Paper.witness_prop_3` (Proposition 3): Proposition 3 applies along `λ = n + 1`, `τ = 1`.
 - `JohariLiLiskovichWeintraub.Paper.witness_thm_3` (Theorem 3): Theorem 3 applies, with LR bias `7/30`.
 - `JohariLiLiskovichWeintraub.Paper.witness_thm_4` (Theorem 4): Theorem 4 applies, with CR bias `2/3`.
-- `JohariLiLiskovichWeintraub.Paper.witness_thm_3_applied` (Theorem 3): Theorem 3 applied to the homogeneous market in the demand limit: CR unbiased, LR biased.
-- `JohariLiLiskovichWeintraub.Paper.witness_thm_4_applied` (Theorem 4): Theorem 4 applied to the homogeneous market in the supply limit: LR unbiased, CR biased.
-- `JohariLiLiskovichWeintraub.Paper.witness_prop_4` (Proposition 4): Proposition 4 applies: the LR bias is positive.
-- `JohariLiLiskovichWeintraub.Paper.witness_cor_1_demand` (Corollary 1): Corollary 1 applies on the demand side.
-- `JohariLiLiskovichWeintraub.Paper.witness_cor_1_supply` (Corollary 1): Corollary 1 applies on the supply side.
+- `JohariLiLiskovichWeintraub.Paper.witness_thm_3_applied` (Theorem 3): Theorem 3 applied to the homogeneous market in the demand limit: CR unbiased, LR biased, after scaling by `λ`.
+- `JohariLiLiskovichWeintraub.Paper.witness_thm_4_applied` (Theorem 4): Theorem 4 applied to the homogeneous market in the supply limit: LR unbiased, CR biased, after scaling by `τ`.
+- `JohariLiLiskovichWeintraub.Paper.witness_prop_4` (Proposition 4): The sign step of Proposition 4 (1) applies: the closed-form LR bias is positive.
+- `JohariLiLiskovichWeintraub.Paper.witness_prop_4_lr_limit` (Proposition 4): Proposition 4 (1) applies along `λ = 1`, `τ = n + 1`.
+- `JohariLiLiskovichWeintraub.Paper.witness_prop_4_cr_limit` (Proposition 4): Proposition 4 (2) applies along `λ = n + 1`, `τ = 1`.
+- `JohariLiLiskovichWeintraub.Paper.witness_cor_1_demand` (Corollary 1): The scaled form of Corollary 1 applies on the demand side.
+- `JohariLiLiskovichWeintraub.Paper.witness_cor_1_supply` (Corollary 1): The scaled form of Corollary 1 applies on the supply side.
 
 ### Not formalized
 
@@ -49,22 +51,26 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.JohariLiLiskovichWeintraub.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_johari_li_liskovich_weintraub.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-Propositions 2 to 4 hold as stated. Theorem 1's existence, uniqueness and interiority hold, by a
-different route (Knaster–Tarski and a max-ratio argument, not the paper's convex program), but
-global stability is not proved. The note found one minor issue (Corollary 1) and two remarks
-(Theorems 3 and 4, and Theorem 1's proof route). The full argument is in
+Propositions 2 to 4 hold as stated. Theorem 1's existence, uniqueness, and interiority hold, by a
+different route (Knaster–Tarski and a max-ratio argument, not the paper's convex program); global
+stability is not proved. The note records one moderate finding (a remark after Theorem 4), one minor
+finding (Corollary 1), some slips in the text and appendix, and two remarks. The full argument is in
 [`docs/notes/johari-li-liskovich-weintraub-proof-check.md`](../../../docs/notes/johari-li-liskovich-weintraub-proof-check.md).
 
-- **Corollary 1** (TSRN is unbiased in both limits) is proved only after scaling by `λ` or `τ`
-  (`tsrn_unbiased_demand`, `tsrn_unbiased_supply`), as in Theorems 3 and 4. Propositions 2 and 3
-  control only the rates divided by `λ` or `τ`, so the unscaled claim does not follow from them.
-  Whether it is false was not checked.
+- **Relative bias of LR.** The remark after Theorem 4 that the relative bias of the LR estimator need
+  not vanish in the supply-constrained limit is false: it tends to zero under every positive
+  intervention (by hand and in the mirror test, not in Lean). Theorem 4 itself is right.
+- **Corollary 1** (TSRN is unbiased in both limits) is false as printed: it can fail when `λ` and `τ` both diverge.
+  In a homogeneous market the unscaled bias tends to `101/432` or `3/8` (by hand and in the mirror
+  test, not in Lean). The repair, scaled by `λ` or `τ` as in Theorems 3 and 4, is proved
+  (`tsrn_unbiased_demand`, `tsrn_unbiased_supply`).
 - **"Generically nonzero" bias** in Theorems 3 and 4 is replaced by a strictly positive limit under
   a positive intervention (Proposition 4), a different, checkable sufficient condition.
 
-Not formalized: Proposition 1 (ODE well-posedness), global stability in Theorem 1, Theorem 2 (the
-Kurtz mean-field limit, which neither Mathlib nor PaperLib has), the transient estimators, the
-TSRI-k heuristics, and the appendix lemmas.
+Not formalized: Proposition 1 (ODE well-posedness), global stability and the optimization problem in
+Theorem 1, Theorem 2 (the Kurtz mean-field limit), the transient estimators, the TSRI-k heuristics,
+and the appendix lemmas.
