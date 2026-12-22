@@ -40,7 +40,7 @@ Read from: LaTeX source (arXiv 2009.02297v1, the full paper's `paper_main.tex` a
   of the units (weighted: of their tokens) and every cluster assignment on graphs with up to six
   units, in exact rationals. `tests/test_exact_ugander_yin_complete.py` (15 tests) checks the
   complete-randomization counterexample (finding 3),
-  `tests/test_exact_ugander_yin_plain_complete.py` (17 tests) plain complete randomization
+  `tests/test_exact_ugander_yin_plain_complete.py` (23 tests) plain complete randomization
   (finding 3b), and `tests/test_exact_ugander_yin_ring.py` (13 tests) Theorem 5.1.
 - **Lean (2026-12-09):** `UganderYinAsymptotic.lean` (M41b: Theorem 4.9, exact finite-`n`
   Theorem 5.1), `UganderYinRing.lean` (M41c: Theorem 5.1's limits), `UganderYinPlainComplete.lean`
@@ -77,16 +77,16 @@ weights are natural numbers (`Tok w`), Theorems 4.11–4.13 are proved for ratio
   | Theorem 4.5 (MC relative MSE `≤ \|B₂(i)\|/(Kp)`)                             | Correct; the proof gives `(1 − π)/(Kπ)`                                                                                                                                     | `var_condProb_le`, `E_mcProb`, `var_mcProb`, `mse_rel_mcProb_le`, `E_mcProb_relErr_sq_le_unit`                                                                          |
   | Lemma 4.1 (local dependence)                                                 | Correct                                                                                                                                                                     | `hopMax_local`, `clusSet_local`, `E_mul_of_orderLocal`                                                                                                           |
   | Lemma B.6, independent randomization                                         | Correct                                                                                                                                                                     | `jointProb_rgcr_eq_mul_of_far`                                                                                                                                          |
-  | **Lemma B.6, complete randomization** (§3's pairing of clusters by size) | **False.** 22-unit counterexample with `π_ij/(πᵢπⱼ) = 11/6`, both arms, any tie-breaking or odd-cluster rule. For plain complete randomization (a uniformly random half of the clusters): no counterexample (ratio at most 0.93), and a proved multiplicative version `π_ij ≤ (n/(n − 4(d_max+1)²))^{2(d_max+1)} πᵢπⱼ` (finding 3b) | `jointProb_cr_far_counterexample`, `crDesign`, `crAssign`, `Pr_pairedArm`, `pairedArm_pair_ne`; `PlainCR.pcr_far_pair` |
+  | **Lemma B.6, complete randomization** (§3's pairing of clusters by size) | **False.** 22-unit counterexample with `π_ij/(πᵢπⱼ) = 11/6`, both arms, any tie-breaking or odd-cluster rule. **Also false for plain complete randomization** (a uniformly random half of the clusters): 561-unit weighted graph with ratio 1.0502, exact arithmetic, not in Lean. Proved there instead: `π_ij ≤ (n/(n − 4(d_max+1)²))^{2(d_max+1)} πᵢπⱼ` and `π_ij ≤ (πᵢ + δ)(πⱼ + δ)`, `δ = 3(d_max+1)/(4n)` (finding 3b) | `jointProb_cr_far_counterexample`, `crDesign`, `crAssign`, `Pr_pairedArm`, `pairedArm_pair_ne`; `PlainCR.pcr_far_pair`, `pcr_far_pair_add`; `test_lemma_B_6_fails_plain_complete` |
   | **Theorems 4.6–4.9, complete randomization** | **False** for the paper's design with ties broken by label index (finding 3a): Python, `y = 1` at `c, b₁, b₂`: `Var Ŷ` stays above 0.0045 as `n → ∞`, and Theorem 4.6's bound fails from `n = 2600`. Lean, `y = 1` at `b₁, b₂`: `Var Ŷ ≥ 1/4000` for all `m`, and the bound fails for `m ≥ 11201`; Theorems 4.14–4.15 fail on the same family (spectral weights uniform), for `m ≥ 716801` and `m ≥ 2867201`. **Theorem 4.6 also fails under every tie rule**, random included, on a family with no ties in size and `d_max = Θ(n^{1/2})` (finding 3d: `Var Ŷ ≥ D²/4 → 1/25`, bound `O(n^{-1/2})`, failing from `m = 91`; pen and paper and exact checks, not Lean). **Theorems 4.7, 4.8 and 4.9(i) also fail under every tie rule**, on a family with `κ ≤ 5` and `d_max` just above `n^{2/5}` (finding 3d: `liminf Var Ŷ ≥ 1/196`; pen and paper, asymptotic, not seen numerically, not Lean). With random ties and `p = 1/2`, Theorems 4.6–4.8 hold with an extra term `O(κ²(d_max + 1)³/n)`, and as printed for fixed `d_max` and large `n`; Theorem 4.9(ii) holds, and 4.9(i) holds for `d_max = o(n^{1/3})` (finding 3d, pen and paper) | Python (exact rationals); Lean: `PairedParity.var_hatY_ge`, `var_hatY_ge_exact`, `var_hatY_bound_counterexample`, `var_htExp_consistency_counterexample`, `var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`; `tests/test_exact_ugander_yin_paired_random_ties.py` |
-  | **Theorems 4.6–4.9, plain complete randomization** (finding 3b) | **Proved with an extra term** `γȲ²` (`4γȲ²` for `τ̂`), `γ = (n/(n−4(d_max+1)²))^{2(d_max+1)} − 1 = O((d_max+1)³/n)`. The term comes from the proof; whether it can be dropped is open. Exact checks find Lemma B.6 (`π_ij ≤ πᵢπⱼ`) on every graph tried, which would give the theorems as printed, but a proof must use the law of the cluster count `K` (finding 3b). Theorem 4.9's case (ii) proved as stated; case (i) proved for `d_max = o(n^{1/3})` | `PlainCR.var_hatY_pcr_le`, `_4_7_pcr`, `_4_8_pcr`, `_4_9_pcr`, `_4_9_pcr_i`, `_4_9_pcr_ii`, `var_hatY_le_far` |
+  | **Theorems 4.6–4.9, plain complete randomization** (finding 3b) | **Proved with an extra term** `γȲ²` (`4γȲ²` for `τ̂`), `γ = (n/(n−4(d_max+1)²))^{2(d_max+1)} − 1 = O((d_max+1)³/n)`. A second version has the smaller term `((1 + u)² − 1)Ȳ²`, `u = 3κ(d_max+1)²/(2n)`, of the paper's own order, for every `n`. Theorem 4.9's two cases then hold with the printed rates at `p = 1/2`. Lemma B.6 is false for this design, so it cannot remove the term; whether the printed constants hold is open | `PlainCR.var_hatY_pcr_le`, `_4_7_pcr`, `_4_8_pcr`, `_4_9_pcr`, `_4_9_pcr_i`, `_4_9_pcr_ii`, `var_hatY_le_far`; `var_hatY_pcr_le_sharp`, `var_hatY_pcr_le_growth_sharp`, `var_htExp_pcr_le_sharp`, `tendsto_var_htExp_pcr_sharp`, `tendsto_var_htExp_pcr_of_const_kappa_sharp` |
   | Theorem 4.6 (`Var Ŷ ≤ (Ȳ²/n²)∑ᵢ \|B₄(i)\|/πᵢ`)                               | Correct (independent randomization, any weights)                                                                                                                            | `var_hatY_rgcr_le`                                                                                                                                            |
   | Theorems 4.7, 4.8                                                            | Correct, constants as stated                                                                                                                                                | `var_hatY_rgcr_le_growth`, `var_htExp_rgcr_le`, `var_sub_le`                                                                                                       |
   | Theorem 4.9 (Var → 0)                                                        | Correct for independent randomization                                                                                                                                       | `ugander_yin_thm_4_9_*` |
   | Theorem 4.10 (Beta facts) | Correct, for real weights `w > 0` (Mathlib's `betaMeasure`); Lemma B.7 also for real weights | `UYBeta.prod_betaMeasure_snd_lt_fst`, `_a_le`, `map_max_prod_betaMeasure`, `pi_betaMeasure_argmax_eq`, `_prod` |
   | Lemma B.7, Theorem 4.11 (weighted lower bound)                               | Correct, for 1-hop-max and 3-net                                                                                                                                            | `Pr_top_owner`, `expProb_rgcr_ge`, `_of_marginal`, `expProb_rgcr3_ge_of_marginal`                                                                          |
   | Theorem 4.12 (weighted MC)                                                   | Correct                                                                                                                                                                     | `E_mcProb_relErr_sq_le`                                                                                                                                           |
-  | Theorems 4.13–4.15 (spectral weights)                                        | 4.13 correct, proved for rational weights. 4.14–4.15 correct for independent randomization; for the paired design their proofs fail (Lemma B.6) and the bounds fail on a disconnected family (finding 3a), which the Perron weights exclude, so unproved there; proved with the extra term `γȲ²` (`4γȲ²` for `τ̂`) under plain complete randomization (finding 3c) | `expProb_rgcr_ge_of_ball_sum_le`, `var_hatY_rgcr_le_of_ball_sum_le`, `var_htExp_rgcr_le_of_ball_sum_le`; `PairedParity.var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`; `PlainCR.var_hatY_pcr_le_of_ball_sum_le`, `var_htExp_pcr_le_of_ball_sum_le` |
+  | Theorems 4.13–4.15 (spectral weights)                                        | 4.13 correct, proved for rational weights. 4.14–4.15 correct for independent randomization; for the paired design their proofs fail (Lemma B.6) and the bounds fail on a disconnected family (finding 3a), which the Perron weights exclude, so unproved there; proved under plain complete randomization with the extra term `γȲ²` (`4γȲ²` for `τ̂`) or a smaller one of order `λ(d_max+1)/n` (findings 3b, 3c) | `expProb_rgcr_ge_of_ball_sum_le`, `var_hatY_rgcr_le_of_ball_sum_le`, `var_htExp_rgcr_le_of_ball_sum_le`; `PairedParity.var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`; `PlainCR.var_hatY_pcr_le_of_ball_sum_le`, `var_htExp_pcr_le_of_ball_sum_le`, and their `_sharp` versions |
   | Theorem 4.16 (uniform weights minimize `H̄`)                                  | Correct (the proof is off by 2 in one line)                                                                                                                                                                     | `sum_card_ball_le_sum_weight_ratio`                                                                                                                                           |
   | **Theorem 4.17** (Hájek unbiased for constant effects, `p = 1/2`)            | **True only given that both arms have exposed units**; unconditionally the bias is `−τ Pr(no unit exposed to treatment)`, and under RGCR that probability is at least `2⁻ⁿ` | `hajek_constant_effect_cond`, `hajek_constant_effect`, `rgcr_hajek_bias`, `rgcr_Pr_noExposure_pos`                                                               |
   | Theorem 5.1 (curse of large clusters) | **Limits correct** (fixed `k`, `n → ∞`; complete randomization for even `k ≥ 4`). §5's `αᵢ = i/(2πn)` should be `2πi/n`; the appendix's printed `Cov(μ̂(1), μ̂(0))` limits have the wrong sign (finding 7) | `UYCycle.var_htExp_oDesign_eq`, `tendsto_var_htExp_oDesign`, `abs_var_htExp_ocDesign_sub_le`, `tendsto_var_htExp_ocDesign` |
@@ -929,12 +929,12 @@ reproduces them.
 (`K/2` of `K`, and for odd `K` either `⌊K/2⌋` or a coin between `⌊K/2⌋` and `⌈K/2⌉`), then
 `P[Eᵢ | C] = (m)_a/(K)_a` with `a = |Sᵢ|`, `m` the number of clusters in the arm, and `(m)_a` the
 falling factorial. It depends on the clustering only through `a` and `K`, with no parity effect.
-I found no counterexample: the searches above give ratios at most 0.89 (`⌊K/2⌋` treated, control
-arm, up to 18 units in floating point), and on the 22-unit graph the ratio is 46/135
-(`test_plain_complete_randomization_on_counterexample`). Lemma B.6 itself (`π_ij ≤ πᵢπⱼ`) is not
-proved for this design, but a multiplicative version is, and it gives Theorems 4.6–4.9 with an
-additive term: finding 3b. (An earlier, unformalized derivation here claimed an additive far-pair
-excess of order `(d_max + 1)/n`; it was replaced by the formalized bound of finding 3b.)
+On small graphs the lemma holds: the searches above give ratios at most 0.89 (`⌊K/2⌋` treated,
+control arm, up to 18 units in floating point), and on the 22-unit graph the ratio is 46/135
+(`test_plain_complete_randomization_on_counterexample`). It is false in general: finding 3b has a
+561-unit weighted graph with ratio 1.0502 (2026-12-21). Weaker far-pair bounds are proved, one
+multiplicative and one with an additive correction of order `(d_max + 1)/n`, and they give Theorems
+4.6–4.9 with an additive term.
 
 **What happens to Theorems 4.6–4.8.** Their proofs drop the far pairs by Lemma B.6, so for the
 paper's design they, and Theorems 4.14–4.15, are unproved. On the counterexample graph the bound of
@@ -1337,8 +1337,9 @@ clusters tie, that a window is a pair iff `W` is even, the closed forms of `π`,
 **The design** (`UganderYinPlainComplete.lean`, namespace `PlainCR`). Given the `K` clusters of
 1-hop-max, a fair coin picks `t = ⌊K/2⌋` or `⌈K/2⌉`, and a uniformly random `t`-subset of the
 clusters is treated (`halfSub`, `halfDesign`, `pcrDesign`). It is the plain complete
-randomization of finding 3 with the coin rule for odd `K`, at `p = 1/2`, the only `p` the paper
-uses for complete randomization. Every cluster gets each arm with probability exactly 1/2
+randomization of finding 3 with the coin rule for odd `K`, at `p = 1/2`, the only case the paper
+spells out for complete randomization (§3 says other values of `p` are "implemented
+analogously"). Other values of `p` are not treated here. Every cluster gets each arm with probability exactly 1/2
 (`halfDesign_marginal`), so Theorems 4.2 and 4.11 hold as stated (`pcr_expProb_ge`).
 
 **Why the far pairs are nearly independent.** Given the clustering, all `a` clusters of a set `S`
@@ -1369,8 +1370,8 @@ so `π_ij ≤ ((1 + β̄)/(1 − β̄))^{2A} πᵢπⱼ = (n/(n − 4A²))^{2A} 
   plus `γȲ²`.
 - `var_htExp_pcr_le`: `Var τ̂ ≤ 8Ȳ²(d_max + 1)²κ⁴/n + 4γȲ²`.
 - `tendsto_var_htExp_pcr`: `Var τ̂ → 0` if `n → ∞`, `(d_max + 1)²κ⁴/n → 0` and
-  `(d_max + 1)³/n → 0`. The paper's second case (`κ, d_max = o(n^{1/6})`) holds as stated
-  (`tendsto_var_htExp_pcr_of_small_kappa`). Its first case (`κ` fixed, `d_max = o(n^{1/2})`) is proved with
+  `(d_max + 1)³/n → 0`. The paper's second case (`κ, d_max = o(n^{1/6})`) holds with the
+  printed rates, at `p = 1/2` (`tendsto_var_htExp_pcr_of_small_kappa`). Its first case (`κ` fixed, `d_max = o(n^{1/2})`) is proved with
   `d_max = o(n^{1/3})` (`tendsto_var_htExp_pcr_of_const_kappa`). The stronger rate is a limitation of this
   proof, removed below.
 
@@ -1388,11 +1389,19 @@ which called the lemma open.
   shifts the weighted law of `K` up, which raises `E h(K, |Sⱼ|)`.
 - *The counterexample.* Edges `i–y`, `i–u`, `y–u`, `u–c`, and `c–x_k` for `k ≤ 500`; in a second
   component, a star with center `j` and 56 leaves. Weights: 1 on `i`, `u`, `j`; 1000 on `y`, `c`,
-  `x_k`; `2^66` on the leaves of `j`. If `c` ranks below all of `i`, `u`, `y`, then `|Sᵢ| = 1`, and
-  otherwise `|Sᵢ| = 2`; the higher `c` ranks, the fewer `x_k` are clusters. With 561 units,
+  `x_k`; `2^66` on the leaves of `j`. `|Sᵢ| = 2` exactly when `c` ranks above all of
+  `i`, `u`, `y`, and `|Sᵢ| = 1` otherwise; the higher `c` ranks, the fewer `x_k` are clusters. With 561 units,
   `π_ij/(πᵢπⱼ) = 1.0502` in exact rationals, for both arms
   (`test_lemma_B_6_fails_plain_complete`; the laws of `(|S|, K)` are checked against enumeration
-  in `test_counterexample_laws_bruteforce`). Not in Lean.
+  in `test_counterexample_laws_bruteforce`). Not in Lean. An independent recomputation with separate
+  code gives the same ratio.
+- *A connected counterexample* (independent review, 2026-12-21). Join one leaf of `c` to one leaf of
+  `j`, so that `i` and `j` are at distance 5, and give the leaves of `j` weight `2^200`. The ratio is
+  at least 1.05009. How it was checked: the exact law of `(|Sᵢ|, K)` given that all leaves of `j`
+  outrank every other unit, plus a bound of `56 · 502003/2^200` on the probability that they do not;
+  the law was compared with enumeration on graphs with up to four leaves at `c`
+  (`~/data/experiment-lib/logs/jrn-716/`, `review-maths/claim_a.py` and `bridge_check.py`). It is
+  not in the test suite and not in Lean.
 - *Unweighted graphs.* A unit of integer weight `w` can be replaced by `w` units with the same
   closed neighborhood without changing the law of `(|Sᵢ|, K)`: only the highest-ranked of them can
   be a label (`test_integer_weights_are_unit_weight_cliques`). So the lemma also fails for unit
@@ -1421,14 +1430,15 @@ With unit weights `u ≤ 3κ(d_max + 1)²/(2n)` (`var_hatY_pcr_le_growth_sharp`,
 `κ ≥ 1`, the extra term is at most a constant times the paper's `Ȳ²(d_max + 1)²κ⁴/n` whenever that
 rate is bounded. So Theorem 4.9 holds for plain complete randomization under the condition used for
 independent randomization, `(d_max + 1)²κ⁴/n → 0` (`tendsto_var_htExp_pcr_sharp`), and its first
-case holds as stated, `κ` fixed and `d_max = o(n^{1/2})`
+case holds with the printed rates, `κ` fixed and `d_max = o(n^{1/2})`, at `p = 1/2` and for plain
+complete randomization. The paper's own design is the paired one, which this does not cover
 (`tendsto_var_htExp_pcr_of_const_kappa_sharp`; witness `tendsto_var_htExp_pcr_cliques_pow3`, with
 `d_max` of order `n^{1/3}`, outside the earlier `o(n^{1/3})`).
 
 **Still open.** Whether Theorems 4.6–4.8 and 4.14–4.15 hold for this design with the printed
 constants and no extra term. The counterexample refutes the lemma for one pair, not the variance
-bounds, which have slack in the near pairs. The new Lean theorems are not yet tagged as paper
-aliases: they need a back-translation review first.
+bounds, which have slack in the near pairs. Also open: whether a small unweighted graph breaks the
+lemma, and any `p` other than 1/2.
 
 The earlier bounds, with `γ`, stay in the library under their aliases.
 The bounds with `γ` need `n > 4(d_max + 1)²`, which every sequence in Theorem 4.9 eventually satisfies.
@@ -1456,13 +1466,14 @@ For weights with `∑_{j∈B₂(i)} wⱼ ≤ λwᵢ`, `pcr_expProb_ge` gives `π
 - `var_htExp_pcr_le_of_ball_sum_le`: `Var τ̂ ≤ 8Ȳ²λ(d_max + 1)κ³/n + 4γȲ²`, the paper's Theorem
   4.15 at `p = 1/2` plus `4γȲ²`.
 
-`γ` is the term of finding 3b, so both statements lose it if Lemma B.6 is proved for this
-design. The witness `var_htExp_pcr_le_of_ball_sum_le_cliques` (nine disjoint edges, unit
+`γ` is the term of finding 3b. Lemma B.6 is false for this design and cannot remove it, but the
+argument of finding 3b replaces it by `((1 + u)² − 1)Ȳ²` (4 times that for `τ̂`) with
+`u = 3λ(d_max + 1)/(2n)`, for every `n` (`var_hatY_pcr_le_of_ball_sum_le_sharp`,
+`var_htExp_pcr_le_of_ball_sum_le_sharp`). The witness `var_htExp_pcr_le_of_ball_sum_le_cliques` (nine disjoint edges, unit
 weights, `λ = 2`) only shows that the hypotheses can hold together. The labels are
-`corrected` with severity `major`, because the paired design's claim is false (finding 3a,
-`var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`). These two theorems are
-the repair for plain complete randomization, as `var_hatY_pcr_le` is for Theorem 4.6, and are
-tagged with the same verdict.
+`partialProof` with severity `moderate` (see "Severities"): the claim for the paper's paired design
+is unproved, and the counterexamples of finding 3a use a disconnected graph. The theorems here are
+for a different design, so they are graded side results.
 
 ### 4. Mixing clusterings need not reduce the variance
 
@@ -1594,12 +1605,12 @@ plain-complete repair and the counterexample for the paper's paired design under
 
 | Result | Verdict | Severity | Why |
 |---|---|---|---|
-| Lemma B.6 | corrected | major | False for the paper's complete randomization (`jointProb_cr_far_counterexample`: ratio `11/6`, both arms, any tie rule). It is the step that lets Theorems 4.6–4.8 and 4.14–4.15 cover complete randomization, so those claims lose their proof for one of the paper's two designs. A multiplicative repair holds for plain complete randomization (`pcr_far_pair`). |
+| Lemma B.6 | corrected | major | False for the paper's complete randomization (`jointProb_cr_far_counterexample`: ratio `11/6`, both arms, any tie rule). It is the step that lets Theorems 4.6–4.8 and 4.14–4.15 cover complete randomization, so those claims lose their proof for one of the paper's two designs. It is false for plain complete randomization too (finding 3b, exact arithmetic); weaker bounds hold there (`pcr_far_pair`, `pcr_far_pair_add`). |
 | Thm 4.6 | corrected | major | The variance bound fails for the paper's paired design with index tie-breaking (`var_hatY_bound_counterexample` for `m ≥ 11201`), from one parity bit shared by every component. Holds for independent randomization; proved with an extra term `γȲ²` for plain complete randomization. |
 | Thm 4.7 | corrected | major | The `O(1/n)` bound fails on the same family (`var_hatY_ge`: `Var Ŷ ≥ 1/4000` for every `m`). No separate failure statement is in Lean. |
 | Thm 4.8 | corrected | major | The `O(1/n)` bound for `τ̂` fails on the same family, since `τ̂ = Ŷ¹` there (`var_htExp_consistency_counterexample`, tagged under Theorem 4.9). No separate failure statement for 4.8 is in Lean. |
-| Thm 4.9 | corrected | major | `Var τ̂ → 0` fails for the paired design with index tie-breaking on a bounded-degree family (`var_htExp_consistency_counterexample`), so the HT estimator is not consistent there. Holds for independent randomization; case (ii) holds as stated and case (i) for `d_max = o(n^{1/3})` under plain complete randomization. |
-| Thm 4.14, 4.15 | partialProof | moderate | Proved for independent randomization (integer weights with `∑_{j∈B₂(i)} wⱼ ≤ λwᵢ`). For the paper's complete randomization the proofs rest on Lemma B.6, which is false for the paired design, so the claim is unproved; under plain complete randomization they hold with the extra term `γȲ²` (`4γȲ²` for 4.15, finding 3c). The parity family breaks the library's general-weights form (`var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`), but it is disconnected and the printed Perron weights need a connected graph; a connected chain variant does not fail (re-derivation review, `chain_sim.py`). So the printed theorems are not shown false. Changed 2026-12-14 from corrected/major (set earlier that day under JRN-718) on the re-derivation review. |
+| Thm 4.9 | corrected | major | `Var τ̂ → 0` fails for the paired design with index tie-breaking on a bounded-degree family (`var_htExp_consistency_counterexample`), so the HT estimator is not consistent there. Holds for independent randomization; under plain complete randomization at `p = 1/2` both cases hold with the printed rates (`tendsto_var_htExp_pcr_of_small_kappa`, `tendsto_var_htExp_pcr_of_const_kappa_sharp`). |
+| Thm 4.14, 4.15 | partialProof | moderate | Proved for independent randomization (integer weights with `∑_{j∈B₂(i)} wⱼ ≤ λwᵢ`). For the paper's complete randomization the proofs rest on Lemma B.6, which is false for the paired design, so the claim is unproved; under plain complete randomization they hold with an extra term, `γȲ²` (`4γȲ²` for 4.15) or a smaller one of order `λ(d_max+1)/n` (findings 3b, 3c). The parity family breaks the library's general-weights form (`var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`), but it is disconnected and the printed Perron weights need a connected graph; a connected chain variant does not fail (re-derivation review, `chain_sim.py`). So the printed theorems are not shown false. Changed 2026-12-14 from corrected/major (set earlier that day under JRN-718) on the re-derivation review. |
 | Thm 4.11, 4.12, 4.13 | conditional | none | Proved for integer (equivalently rational) weights only: the Lean weights are `w : U → ℕ`. Theorem 4.13's spectral weights are irrational in general. A formalization limit, not an error in the paper. Changed from asStated on 2026-12-14 (back-translation). |
 | Thm 5.1 | partialProof | moderate | Lean proves fixed `k` only (even `k` under complete randomization), while the paper allows `k = o(n)`. The limits are correct; moderate is for the sign errors in the appendix: the printed `Cov(μ̂(1), μ̂(0))` limits have the wrong sign (the stated limits do not follow from them), `αᵢ = i/(2πn)` should be `2πi/n`, and the response model has `zᵢ` for `zⱼ`. |
 | Thm 4.3 | corrected | minor | The control half has the wrong side condition: it needs `|B₂(i)| − dᵢ ≥ 1/p`, not `1/(1−p)`, and the printed bound can exceed one (`rgcr_control_bound_counterexample`). Easy to repair; the two conditions coincide at `p = 1/2`, the case the paper discusses. |
@@ -1623,11 +1634,9 @@ plain-complete repair and the counterexample for the paper's paired design under
 - Theorems 4.11–4.13 for irrational weights, including the spectral weights `w*` (the Lean
   weights are natural numbers). The exposure probabilities and the bounds are continuous in the
   weights, so a limit argument should extend them; it is not formalized.
-- Lemma B.6 itself (`π_ij ≤ πᵢπⱼ`) for plain complete randomization, and with it Theorems
-  4.6–4.9 and 4.14–4.15 as printed and case (i) at `d_max = o(n^{1/2})`. Only the
-  multiplicative `(1 + γ)` version is proved. Exact checks support the lemma; the gap is the
-  cluster count `K` shared by both units, and a proof must use its law under 1-hop-max
-  (finding 3b).
+- The counterexample to Lemma B.6 (`π_ij ≤ πᵢπⱼ`) for plain complete randomization, which is
+  checked in exact arithmetic in Python (finding 3b). Theorems 4.6–4.8 and 4.14–4.15 for that design
+  with the printed constants and no extra term are open.
 - Theorem 5.1 with `k` growing (the paper writes `k = o(n)`, but its limits depend on `k`, so the
   formalized reading is `k` fixed), and complete randomization with odd `k`.
 - The corrected appendix covariances of Theorem 5.1 (finding 7), stated but not formalized.
@@ -1669,6 +1678,13 @@ Theorems 4.11–4.13. The lead regraded four aliases after the verdict change: `
 on a disconnected graph) and `thm_4_14_pcr`, `thm_4_15_pcr` (repair to side result: plain complete
 randomization is a different design). Known weak spots it flagged: `thm_4_7_fails` states only
 `Var Ŷ ≥ 1/4000`, not the failure of Theorem 4.7's bound itself; Lemma 4.1 is the pathwise form.
+
+Plain complete randomization (JRN-716, 2026-12-21; reports in
+`~/data/experiment-lib/logs/jrn-716/`): an independent maths review (`review-maths/report.md`)
+recomputed the Lemma B.6 counterexample with its own code, found the connected variant, and
+re-derived the bounds of `UganderYinPlainSharp.lean`; a blind back-translation
+(`plain-sharp-backtranslation.md`) read that file alone and found no drift, vacuity or assumed crux.
+Its seven tagged theorems are graded below.
 
 The outline was checked separately against the LaTeX (see "Paper outline").
 
@@ -1942,7 +1958,15 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
   back_translation: |
     The same bound for plain complete randomization with n above 4(dmax + 1)^2, plus
     γ Ybar^2 where γ = (n/(n - 4(dmax+1)^2))^(2(dmax+1)) minus 1. Finding 3b's repair; the extra
-    term comes from the multiplicative far-pair bound and may not be needed.
+    term comes from the multiplicative far-pair bound; thm_4_6_pcr_sharp has a smaller one.
+- alias: "thm_4_6_pcr_sharp"
+  label: "Theorem 4.6"
+  grade: "repair"
+  back_translation: |
+    Plain complete randomization at p = 1/2, positive integer weights, maximum degree at most dmax,
+    responses in [0, Ybar], every n: Var of the HT mean estimator is at most the printed bound plus
+    ((1 + u)^2 - 1) Ybar^2, where u is the average over i of δ/π_i and δ = 3(dmax+1)/(4n). A repair
+    for a different design from the paper's paired one.
 - alias: "thm_4_6_far"
   label: "Theorem 4.6"
   grade: "side result"
@@ -1981,6 +2005,14 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     Plain complete randomization, n above 4(dmax+1)^2: Var of the HT mean estimator is at most
     2 Ybar^2 (dmax+1)^2 κ^4 / n plus γ Ybar^2. The printed bound at q = 1/2 plus the extra
     term, per finding 3b.
+- alias: "thm_4_7_pcr_sharp"
+  label: "Theorem 4.7"
+  grade: "repair"
+  back_translation: |
+    Plain complete randomization at p = 1/2, unit weights, maximum degree at most dmax, restricted
+    growth κ, responses in [0, Ybar], every n: Var of the HT mean estimator is at most
+    2 Ybar^2 (dmax+1)^2 κ^4 / n plus ((1 + u)^2 - 1) Ybar^2 with u = 3 κ (dmax+1)^2 / (2n). The
+    printed bound at q = 1/2 plus a term of the same order.
 - alias: "thm_4_7_fails"
   label: "Theorem 4.7"
   grade: "side result"
@@ -2005,6 +2037,13 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     Plain complete randomization, n above 4(dmax+1)^2: Var of the HT effect estimator is at most
     8 Ybar^2 (dmax+1)^2 κ^4 / n plus 4 γ Ybar^2. The printed bound at p = 1/2 plus the extra
     term (finding 3b).
+- alias: "thm_4_8_pcr_sharp"
+  label: "Theorem 4.8"
+  grade: "repair"
+  back_translation: |
+    Plain complete randomization at p = 1/2, unit weights, properly specified outcomes in [0, Ybar]
+    under both global conditions, every n: Var of the HT effect estimator is at most
+    8 Ybar^2 (dmax+1)^2 κ^4 / n plus 4 ((1 + u)^2 - 1) Ybar^2 with u = 3 κ (dmax+1)^2 / (2n).
 - alias: "thm_4_8_sub"
   label: "Theorem 4.8"
   grade: "side result"
@@ -2051,6 +2090,20 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
   back_translation: |
     Plain complete randomization, case 2 as printed (κ and dmax little-o of n^(1/6)): Var of the
     HT effect estimator tends to 0. The printed case for the plain design.
+- alias: "thm_4_9_pcr_sharp"
+  label: "Theorem 4.9"
+  grade: "repair"
+  back_translation: |
+    Plain complete randomization at p = 1/2, unit weights, n tending to infinity, outcomes properly
+    specified and in a common [0, Ybar]: if (dmax+1)^2 κ^4/n tends to 0 then Var of the HT effect
+    estimator tends to 0. The condition of thm_4_9_general, with no extra rate.
+- alias: "thm_4_9_pcr_i_sharp"
+  label: "Theorem 4.9"
+  grade: "repair"
+  back_translation: |
+    Plain complete randomization at p = 1/2, case 1 with the printed rates: n tends to infinity, κ
+    constant, dmax little-o of the square root of n; Var of the HT effect estimator tends to 0. The
+    printed case for a different design, and for p = 1/2 only.
 - alias: "thm_4_9_fails"
   label: "Theorem 4.9"
   grade: "counterexample"
@@ -2162,6 +2215,15 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     4(dmax+1)^2: Var of the HT mean estimator is at most 2 Ybar^2 λ (dmax+1) κ^3 / n plus
     γ Ybar^2. Finding 3c's repair of the printed bound at q = 1/2.
     Regraded side result by the lead (2026-12-14): plain complete randomization is not the paper's design, and the label is now partialProof.
+- alias: "thm_4_14_pcr_sharp"
+  label: "Theorem 4.14"
+  grade: "side result"
+  back_translation: |
+    Plain complete randomization at p = 1/2, positive integer weights with ball-sum ≤ λ w_i, maximum
+    degree dmax, restricted growth κ, responses in [0, Ybar], every n: Var of the HT mean estimator
+    is at most 2 Ybar^2 λ (dmax+1) κ^3 / n plus ((1 + u)^2 - 1) Ybar^2 with u = 3 λ (dmax+1) / (2n).
+    Graded side result, like the version with γ: plain complete randomization is not the paper's
+    design, and the label is partialProof.
 - alias: "thm_4_15"
   label: "Theorem 4.15"
   grade: "weaker"
@@ -2187,6 +2249,15 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     Var of the HT effect estimator is at most 8 Ybar^2 λ (dmax+1) κ^3 / n plus 4 γ Ybar^2.
     Finding 3c's repair at p = 1/2.
     Regraded side result by the lead (2026-12-14): plain complete randomization is not the paper's design, and the label is now partialProof.
+- alias: "thm_4_15_pcr_sharp"
+  label: "Theorem 4.15"
+  grade: "side result"
+  back_translation: |
+    Plain complete randomization at p = 1/2, integer weights with ball-sum ≤ λ w_i, properly
+    specified outcomes in [0, Ybar], every n: Var of the HT effect estimator is at most
+    8 Ybar^2 λ (dmax+1) κ^3 / n plus 4 ((1 + u)^2 - 1) Ybar^2 with u = 3 λ (dmax+1) / (2n).
+    Graded side result, like the version with γ: plain complete randomization is not the paper's
+    design, and the label is partialProof.
 - alias: "thm_4_16"
   label: "Theorem 4.16"
   grade: "matched"
@@ -2355,7 +2426,10 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     `jointProb_cr_far_counterexample` is the 22-unit graph (a 3-path, two `K₄`s, and a hub with
     two `K₅`s) where the hub component is one cluster or splits into 6 and 5, which shifts the
     path's pairing; it gives `π_ij = 1/66 > 1/121 = πᵢπⱼ`. For plain complete randomization,
-    `pcr_far_pair` replaces equality by a factor `(n/(n − 4A²))^{2A}`; the paired-design lemmas
+    the inequality is false too (exact arithmetic, not in Lean). `pcr_far_pair` replaces equality
+    by a factor `(n/(n − 4A²))^{2A}`, and `pcr_far_pair_add` proves `π_ij ≤ (πᵢ + δ)(πⱼ + δ)`,
+    `δ = 3A/(4n)`, from `1 − a(a − 1)/K ≤ 2^a h(K, a) ≤ 1`, where `h(K, a)` is the coin-averaged
+    probability that `a` of `K` clusters share an arm. The paired-design lemmas
     `Pr_pairedArm` and `pairedArm_pair_ne` only check that the design is a valid 1/2 design.
 - label: "Theorem 4.6"
   sketch: |
@@ -2365,7 +2439,10 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     zero (`jointProb_rgcr_eq_mul_of_far`). Summing gives `var_hatY_rgcr_le`, for independent
     randomization only. The printed proof also claims complete randomization via the false
     Lemma B.6. `PlainCR.var_hatY_le_far` redoes the same argument with far pairs bounded by
-    `(1 + γ)πᵢπⱼ`, which adds `γȲ²` (`var_hatY_pcr_le`, from `pcr_far_pair`). For the paired
+    `(1 + γ)πᵢπⱼ`, which adds `γȲ²` (`var_hatY_pcr_le`, from `pcr_far_pair`).
+    `var_hatY_pcr_le_sharp` uses pairwise factors `(1 + δ/πᵢ)(1 + δ/πⱼ)` from `pcr_far_pair_add`;
+    they sum over pairs to `n²(1 + u)²` with `u = (1/n)∑ᵢ δ/πᵢ`, so the extra term is
+    `((1 + u)² − 1)Ȳ²`. For the paired
     design with index ties, `PairedParity` builds `m` four-unit components whose cluster pairing
     shares one parity bit. By the law of total variance and `Var V ≤ 1/4` this gives
     `Var Ŷ ≥ (Cov(u_b, V)/π_b)²` (`var_hatY_ge_exact`), which exceeds the bound `8/m` for
@@ -2377,7 +2454,8 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     and restricted growth (`card_ball_le`) gives `|B₄(i)| ≤ κ³(d_max + 1)` and
     `|B₂(i)| ≤ κ(d_max + 1)`, so the constants are the paper's
     (`var_hatY_rgcr_le_growth`). The plain-complete version adds `γȲ²` through
-    `var_hatY_pcr_le` (`var_hatY_pcr_le_growth`). For the paired design,
+    `var_hatY_pcr_le` (`var_hatY_pcr_le_growth`). `var_hatY_pcr_le_growth_sharp` puts
+    `1/πᵢ ≤ 2κ(d_max + 1)` into the smaller term, so `u ≤ 3κ(d_max + 1)²/(2n)`. For the paired design,
     `PairedParity.var_hatY_ge` shows `Var Ŷ ≥ 1/4000` for every `m` on bounded-degree graphs
     (`d_max = 3`, `κ = 4`), contradicting an `O(1/n)` bound.
 - label: "Theorem 4.8"
@@ -2386,7 +2464,8 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     control mean estimators, `var_sub_le` gives `Var(X − Y) ≤ 2 Var X + 2 Var Y`, and Theorem 4.7
     at `q = p` and `q = 1 − p` bounds each variance (`var_htExp_rgcr_le`). This holds only for
     independent randomization. `PlainCR.var_htExp_pcr_le` uses the plain-complete form of
-    Theorem 4.7, so the extra term is `4γȲ²`. The paired-design counterexample of Theorem 4.9
+    Theorem 4.7, so the extra term is `4γȲ²`; from the sharp form it is `4((1 + u)² − 1)Ȳ²`
+    (`PlainCR.var_htExp_pcr_le_sharp`). The paired-design counterexample of Theorem 4.9
     (`PairedParity.var_htExp_consistency_counterexample`) refutes the printed `O(1/n)` claim
     there.
 - label: "Theorem 4.9"
@@ -2395,9 +2474,11 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     `tendsto_var_htExp_rgcr` squeezes the variance between 0 and a multiple of the rate, which
     tends to 0. Case (i), `κ` fixed and `d_max = o(n^{1/2})`, and case (ii),
     `κ, d_max = o(n^{1/6})`, are verified by `rate_of_sqrt` and by `IsLittleO` power
-    manipulations, so the rate hypothesis holds. The plain-complete version needs the extra
-    `(d_max + 1)³/n → 0` to kill `γ` (`PlainCR.tendsto_var_htExp_pcr`); case (i) is proved there
-    only for `d_max = o(n^{1/3})`, because the proof uses `γ`. For the paired design,
+    manipulations, so the rate hypothesis holds. For plain complete
+    randomization at `p = 1/2`, the proof through `γ` needs the extra `(d_max + 1)³/n → 0`
+    (`PlainCR.tendsto_var_htExp_pcr`). The sharp form does not: `κ ≥ 1` gives
+    `u ≤ (3/2)(d_max + 1)²κ⁴/n → 0` (`PlainCR.tendsto_var_htExp_pcr_sharp`), so case (i) holds for
+    `d_max = o(n^{1/2})` (`PlainCR.tendsto_var_htExp_pcr_of_const_kappa_sharp`). For the paired design,
     `PairedParity.var_htExp_consistency_counterexample` gives `Var τ̂ ≥ 1/4000` under the
     theorem's hypotheses, so the limit is false there.
 - label: "Theorem 4.10"
@@ -2448,7 +2529,9 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     The proof is Theorem 4.6 with a different `1/πᵢ` bound. Theorem 4.13 gives `1/πᵢ ≤ λ/q`, and
     `|B₄(i)| ≤ κ³(d_max + 1)` from restricted growth, so `var_le_of_unit_bound` yields
     `Ȳ²λ(d_max + 1)κ³/(nq)` (`var_hatY_rgcr_le_of_ball_sum_le`), for independent randomization.
-    The plain-complete version adds `γȲ²` (`PlainCR.var_hatY_pcr_le_of_ball_sum_le`). For the
+    The plain-complete version adds `γȲ²` (`PlainCR.var_hatY_pcr_le_of_ball_sum_le`), or
+    `((1 + u)² − 1)Ȳ²` with `u = 3λ(d_max + 1)/(2n)` from `1/πᵢ ≤ 2λ`
+    (`PlainCR.var_hatY_pcr_le_of_ball_sum_le_sharp`). For the
     paired design the proof breaks at Lemma B.6, and the library's form (any weights with
     `∑_{B₂(i)} wⱼ ≤ λ wᵢ`) fails on the parity family
     (`PairedParity.var_hatY_spectral_counterexample`, `m ≥ 716801`). The family is
@@ -2459,7 +2542,8 @@ Back-translated from the Lean alone (step 9), then compared with the Paper outli
     As in Theorem 4.8: `var_htExp_decomp` and `var_sub_le` split the effect estimator into two
     mean estimators, each bounded by Theorem 4.14 (`var_htExp_rgcr_le_of_ball_sum_le`), for
     independent randomization. The plain-complete version has `4γȲ²`
-    (`PlainCR.var_htExp_pcr_le_of_ball_sum_le`). On the paired design, the library's form of the
+    (`PlainCR.var_htExp_pcr_le_of_ball_sum_le`) or `4((1 + u)² − 1)Ȳ²`
+    (`PlainCR.var_htExp_pcr_le_of_ball_sum_le_sharp`). On the paired design, the library's form of the
     theorem fails on the disconnected parity family for `m ≥ 2867201`
     (`PairedParity.var_htExp_spectral_counterexample`), which is not a refutation of the paper's
     connected-graph statement.

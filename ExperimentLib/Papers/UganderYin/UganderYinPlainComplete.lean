@@ -979,7 +979,7 @@ theorem tendsto_var_htExp_pcr (G : ∀ t, Graph (V t))
     ring]
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (sub_le_sub_right hγ 1) hY)
 
-/-- **Theorem 4.9's second case under plain complete randomization, as stated**:
+/-- **Theorem 4.9's second case at `p = 1/2`, for plain complete randomization**:
 [`κ = o(n^{1/6})`](hyp:hκ) and [`d_max = o(n^{1/6})`](hyp:hd), with [`n → ∞`](hyp:hn), give
 [`Var τ̂ → 0`](goal); the other hypotheses are as in `tendsto_var_htExp_pcr`. -/
 theorem tendsto_var_htExp_pcr_of_small_kappa (G : ∀ t, Graph (V t))

@@ -4,7 +4,8 @@ the paper's rate (arXiv:2009.02297, §4.1.3 and §4.2).
 
 `UganderYinPlainComplete.lean` proves these theorems with an additive term of order
 `(d_max + 1)³/n`. Lemma B.6 (`π_ij ≤ πᵢπⱼ` for far pairs) would remove it, but the lemma is false
-for this design too (`docs/notes/ugander-yin-proof-check.md`, finding 3b). This file replaces the
+for this design too (exact arithmetic in Python, not in Lean;
+`docs/notes/ugander-yin-proof-check.md`, finding 3b). This file replaces the
 term by one of the order of the paper's own bound.
 
 ## Main results
@@ -19,7 +20,10 @@ term by one of the order of the paper's own bound.
 * `var_hatY_pcr_le_of_ball_sum_le_sharp`, `var_htExp_pcr_le_of_ball_sum_le_sharp`: Theorems
   4.14–4.15 with `u = 3λ(d_max + 1)/(2n)`.
 * `tendsto_var_htExp_pcr_sharp`, `tendsto_var_htExp_pcr_of_const_kappa_sharp`: Theorem 4.9 under
-  the paper's own conditions, including `d_max = o(n^{1/2})` for fixed `κ`.
+  the paper's rate conditions, including `d_max = o(n^{1/2})` for fixed `κ`.
+
+Everything here is at `p = 1/2` and for plain complete randomization. The paper's own complete
+randomization pairs clusters by size, and these theorems say nothing about it.
 
 See `docs/notes/ugander-yin-proof-check.md` (finding 3b).
 -/
@@ -208,8 +212,9 @@ lemma mul_pred_le_two_pow (a : ℕ) : (a : ℝ) * (a - 1) * (1 / 2) ^ a ≤ 3 / 
 /-- The additive correction [`δ = 3(d_max + 1)/(4n)`](goal). -/
 noncomputable def farDelta (n : ℝ) (dmax : ℕ) : ℝ := 3 * ((dmax : ℝ) + 1) / (4 * n)
 
-/-- The exposure probability is within `δ` of its value `E 2^{−|Sᵢ|}` under independent
-randomization: [`E 2^{−|Sᵢ|} ≤ πᵢ + δ`](goal). -/
+/-- The exposure probability falls short of its value `E 2^{−|Sᵢ|}` under independent
+randomization by at most `δ`: [`E 2^{−|Sᵢ|} ≤ πᵢ + δ`](goal), for [positive weights](hyp:hw) and
+[maximum degree `d_max`](hyp:hdeg). -/
 theorem pow_clusSet_le_expProb_add (G : Graph U) {w : U → ℕ} (hw : ∀ i, 0 < w i) (dmax : ℕ)
     (hdeg : ∀ v, G.deg v ≤ dmax) (x : Bool) (i : U) :
     (rankDesign (Tok w)).E (fun θ => (1 / 2 : ℝ) ^ (clusSet G (hopMax G w θ) i).card)
@@ -250,7 +255,9 @@ theorem pow_clusSet_le_expProb_add (G : Graph U) {w : U → ℕ} (hw : ∀ i, 0 
 /-- **Far pairs under plain complete randomization, additive form.** For [a graph](hyp:G) with
 [positive weights](hyp:hw) and [maximum degree `d_max`](hyp:hdeg), [units more than four hops
 apart](hyp:hij) have [`π_ij ≤ (πᵢ + δ)(πⱼ + δ)`, `δ = 3(d_max + 1)/(4n)`](goal), for [either
-arm](hyp:x) and every `n`. Lemma B.6 is the case `δ = 0`, which is false. -/
+arm](hyp:x) and every `n`. Lemma B.6 would be the case `δ = 0`. It is false for this design, by a
+counterexample checked in exact arithmetic in Python (`test_lemma_B_6_fails_plain_complete`), not
+in Lean. -/
 theorem pcr_far_pair_add (G : Graph U) {w : U → ℕ} (hw : ∀ i, 0 < w i) (dmax : ℕ)
     (hdeg : ∀ v, G.deg v ≤ dmax) (x : Bool) {i j : U} (hij : j ∉ G.ball 4 i) :
     jointProb (pcrDesign G w) (rgcrAssign G w) (fullExp G x) (fullExp G x) i j
@@ -533,10 +540,10 @@ theorem tendsto_var_htExp_pcr_sharp (G : ∀ t, Graph (V t))
   have h := mul_le_mul_of_nonneg_left (sq_corr_mono (Y := Ybar) hu0 hu) (by norm_num : (0 : ℝ) ≤ 4)
   rwa [← mul_assoc, ← mul_assoc] at h
 
-/-- **Theorem 4.9's first case under plain complete randomization, as stated**: [`κ`
-fixed](hyp:hG) and [`d_max = o(n^{1/2})`](hyp:hd), with [`n → ∞`](hyp:hn), give
-[`Var τ̂ → 0`](goal). This replaces the `o(n^{1/3})` of
-`tendsto_var_htExp_pcr_of_const_kappa`. -/
+/-- **Theorem 4.9's first case at `p = 1/2`, for plain complete randomization** (the paper's own
+complete randomization pairs clusters by size), with the printed rates: [`κ` fixed](hyp:hG) and
+[`d_max = o(n^{1/2})`](hyp:hd), with [`n → ∞`](hyp:hn), give [`Var τ̂ → 0`](goal). This replaces
+the `o(n^{1/3})` of `tendsto_var_htExp_pcr_of_const_kappa`. -/
 theorem tendsto_var_htExp_pcr_of_const_kappa_sharp (G : ∀ t, Graph (V t))
     (hn : Tendsto (fun t => (Fintype.card (V t) : ℝ)) atTop atTop)
     (dmax : ℕ → ℕ) (hdeg : ∀ t v, (G t).deg v ≤ dmax t)

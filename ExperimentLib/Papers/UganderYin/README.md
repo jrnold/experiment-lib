@@ -24,17 +24,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Theorem 4.3 | Corrected | minor | `UganderYin.Paper.thm_4_3_treat`, `UganderYin.Paper.thm_4_3_control`, `UganderYin.Paper.thm_4_3_general`, `UganderYin.Paper.thm_4_3_sum`, `UganderYin.Paper.thm_4_3_step`, `UganderYin.Paper.thm_4_3_control_counterexample` |
 | Theorem 4.5 | As stated | nit | `UganderYin.Paper.thm_4_5_var_cond`, `UganderYin.Paper.thm_4_5_E`, `UganderYin.Paper.thm_4_5_var`, `UganderYin.Paper.thm_4_5_mse_rel`, `UganderYin.Paper.thm_4_5` |
 | Lemma B.6 | Corrected | major | `UganderYin.Paper.lemma_B_6`, `UganderYin.Paper.lemma_B_6_complete_counterexample`, `UganderYin.Paper.lemma_B_6_paired_arm`, `UganderYin.Paper.lemma_B_6_pair_ne`, `UganderYin.Paper.lemma_B_6_pcr_far_pair` |
-| Theorem 4.6 | Corrected | major | `UganderYin.Paper.thm_4_6`, `UganderYin.Paper.thm_4_6_pcr`, `UganderYin.Paper.thm_4_6_far`, `UganderYin.Paper.thm_4_6_exact`, `UganderYin.Paper.thm_4_6_fails` |
-| Theorem 4.7 | Corrected | major | `UganderYin.Paper.thm_4_7`, `UganderYin.Paper.thm_4_7_pcr`, `UganderYin.Paper.thm_4_7_fails` |
-| Theorem 4.8 | Corrected | major | `UganderYin.Paper.thm_4_8`, `UganderYin.Paper.thm_4_8_pcr`, `UganderYin.Paper.thm_4_8_sub` |
-| Theorem 4.9 | Corrected | major | `UganderYin.Paper.thm_4_9_general`, `UganderYin.Paper.thm_4_9_i`, `UganderYin.Paper.thm_4_9_ii`, `UganderYin.Paper.thm_4_9_pcr`, `UganderYin.Paper.thm_4_9_pcr_i`, `UganderYin.Paper.thm_4_9_pcr_ii`, `UganderYin.Paper.thm_4_9_fails` |
+| Theorem 4.6 | Corrected | major | `UganderYin.Paper.thm_4_6`, `UganderYin.Paper.thm_4_6_pcr`, `UganderYin.Paper.thm_4_6_pcr_sharp`, `UganderYin.Paper.thm_4_6_far`, `UganderYin.Paper.thm_4_6_exact`, `UganderYin.Paper.thm_4_6_fails` |
+| Theorem 4.7 | Corrected | major | `UganderYin.Paper.thm_4_7`, `UganderYin.Paper.thm_4_7_pcr`, `UganderYin.Paper.thm_4_7_pcr_sharp`, `UganderYin.Paper.thm_4_7_fails` |
+| Theorem 4.8 | Corrected | major | `UganderYin.Paper.thm_4_8`, `UganderYin.Paper.thm_4_8_pcr`, `UganderYin.Paper.thm_4_8_pcr_sharp`, `UganderYin.Paper.thm_4_8_sub` |
+| Theorem 4.9 | Corrected | major | `UganderYin.Paper.thm_4_9_general`, `UganderYin.Paper.thm_4_9_i`, `UganderYin.Paper.thm_4_9_ii`, `UganderYin.Paper.thm_4_9_pcr`, `UganderYin.Paper.thm_4_9_pcr_i`, `UganderYin.Paper.thm_4_9_pcr_ii`, `UganderYin.Paper.thm_4_9_pcr_sharp`, `UganderYin.Paper.thm_4_9_pcr_i_sharp`, `UganderYin.Paper.thm_4_9_fails` |
 | Theorem 4.10 | As stated |  | `UganderYin.Paper.thm_4_10_a`, `UganderYin.Paper.thm_4_10_a_le`, `UganderYin.Paper.thm_4_10_b` |
 | Lemma B.7 | As stated |  | `UganderYin.Paper.lemma_B_7`, `UganderYin.Paper.lemma_B_7_prod`, `UganderYin.Paper.lemma_B_7_owner` |
 | Theorem 4.11 | Conditional |  | `UganderYin.Paper.thm_4_11`, `UganderYin.Paper.thm_4_11_marginal`, `UganderYin.Paper.thm_4_11_threeNet` |
 | Theorem 4.12 | Conditional |  | `UganderYin.Paper.thm_4_12` |
 | Theorem 4.13 | Conditional |  | `UganderYin.Paper.thm_4_13` |
-| Theorem 4.14 | Partial | moderate | `UganderYin.Paper.thm_4_14`, `UganderYin.Paper.thm_4_14_fails`, `UganderYin.Paper.thm_4_14_pcr` |
-| Theorem 4.15 | Partial | moderate | `UganderYin.Paper.thm_4_15`, `UganderYin.Paper.thm_4_15_fails`, `UganderYin.Paper.thm_4_15_pcr` |
+| Theorem 4.14 | Partial | moderate | `UganderYin.Paper.thm_4_14`, `UganderYin.Paper.thm_4_14_fails`, `UganderYin.Paper.thm_4_14_pcr`, `UganderYin.Paper.thm_4_14_pcr_sharp` |
+| Theorem 4.15 | Partial | moderate | `UganderYin.Paper.thm_4_15`, `UganderYin.Paper.thm_4_15_fails`, `UganderYin.Paper.thm_4_15_pcr`, `UganderYin.Paper.thm_4_15_pcr_sharp` |
 | Theorem 4.16 | As stated | nit | `UganderYin.Paper.thm_4_16` |
 | Theorem 4.17 | Corrected | minor | `UganderYin.Paper.thm_4_17_cond`, `UganderYin.Paper.thm_4_17`, `UganderYin.Paper.thm_4_17_bias`, `UganderYin.Paper.thm_4_17_no_exposure`, `UganderYin.Paper.thm_4_17_swaps`, `UganderYin.Paper.thm_4_17_hajek_eq` |
 | Theorem 5.1 | Partial | moderate | `UganderYin.Paper.thm_5_1_exact`, `UganderYin.Paper.thm_5_1_indep`, `UganderYin.Paper.thm_5_1_complete_bound`, `UganderYin.Paper.thm_5_1_complete`, `UganderYin.Paper.thm_5_1_complete_expProb` |
@@ -53,6 +53,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `UganderYin.Paper.wit_thm_4_8_pcr` (Theorem 4.8): The plain-complete Theorem 4.8 has a model (nine disjoint edges, `n = 18 > 16`).
 - `UganderYin.Paper.wit_thm_4_15_pcr` (Theorem 4.15): The plain-complete Theorem 4.15 has a model (nine disjoint edges, unit weights, `λ = 2`).
 - `UganderYin.Paper.wit_thm_4_9_pcr_i` (Theorem 4.9): The plain-complete Theorem 4.9, case (i), has a model.
+- `UganderYin.Paper.wit_thm_4_9_pcr_i_sharp` (Theorem 4.9): The plain-complete Theorem 4.9, case (i) with `d_max = o(n^{1/2})`, has a model (`(t + 1)²` disjoint cliques of `t + 1` units).
 - `UganderYin.Paper.wit_thm_4_9_pcr_ii` (Theorem 4.9): The plain-complete Theorem 4.9, case (ii), has a model.
 - `UganderYin.Paper.wit_thm_4_10_a` (Theorem 4.10): Theorem 4.10(a) has a model.
 - `UganderYin.Paper.wit_thm_4_10_b` (Theorem 4.10): Theorem 4.10(b) has a model.
@@ -62,7 +63,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - **Theorem 4.1**: Theorem 4.1 (parallel work and depth of the clustering algorithms): a complexity result.
 - **Theorem 4.4**: Theorem 4.4 (NP-hardness of the 3-net objective) and Lemmas B.1–B.5, its proof: complexity results, out of scope.
-- **Lemma B.6 for plain complete randomization**: Lemma B.6 for plain complete randomization (`π_ij ≤ πᵢπⱼ`) is false: a 561-unit graph with integer weights has `π_ij > 1.05 πᵢπⱼ` for units in different components (exact arithmetic in the Python mirror, not in Lean). Repairs are proved: the multiplicative `(1 + γ)` version and, in `UganderYinPlainSharp.lean`, `π_ij ≤ (πᵢ + δ)(πⱼ + δ)` with `δ = 3(d_max + 1)/(4n)`, which gives Theorems 4.6–4.8 at the paper's rate and Theorem 4.9 case (i) at `d_max = o(n^{1/2})`. Whether Theorems 4.6–4.8 hold with the printed constants for this design is open.
+- **Lemma B.6 for plain complete randomization**: Lemma B.6 for plain complete randomization (`π_ij ≤ πᵢπⱼ`) is false: a 561-unit graph with integer weights has `π_ij > 1.05 πᵢπⱼ` for units in different components (exact arithmetic in the Python mirror, not in Lean). Repairs are proved: the multiplicative `(1 + γ)` version and, in `UganderYinPlainSharp.lean`, `π_ij ≤ (πᵢ + δ)(πⱼ + δ)` with `δ = 3(d_max + 1)/(4n)`, which gives Theorems 4.6–4.8 at the paper's rate and Theorem 4.9 case (i) at `d_max = o(n^{1/2})`, all at `p = 1/2` (`thm_4_9_pcr_i_sharp`). Whether Theorems 4.6–4.8 hold with the printed constants for this design is open.
 - **Theorems 4.6–4.9 with random tie-breaking**: Theorems 4.6–4.9 for the paper's paired design with random tie-breaking. Theorem 4.6 fails for every tie rule on a family with no ties in size (two cliques sharing a vertex, of distinct sizes; `d_max = Θ(n^{1/2})`, `κ = 2`): `Var Ŷ ≥ D²/4 → 1/25` while the bound is `O(n^{-1/2})`, first exceeded at `m = 91` (proof in the note, finding 3d, exact checks in Python; not in Lean). Theorems 4.7–4.9 are unsettled: their bounds are of order one on that family, and on bounded-degree families random ties give `n Var Ŷ ≈ 0.44` against a bound of `10.4/n` (simulation). The paper does not specify a tie rule.
 - **Theorems 4.14–4.15 under complete randomization**: Theorems 4.14–4.15 as printed under plain complete randomization (proved only with an extra term: `γȲ²` in `thm_4_14_pcr` and `thm_4_15_pcr`, or one of the paper's order in `UganderYinPlainSharp.lean`) and under the paired design with random tie-breaking: their proofs use Lemma B.6. With index tie-breaking they fail (`PairedParity.var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`).
 - **§6**: The §6 simulations.
@@ -92,7 +93,8 @@ re-derived independently and its Lean statements back-translated on 2026-12-14. 
   randomization but not for the complete randomization of §3, which pairs clusters by size. A
   22-unit example has `π_ij/(πᵢπⱼ) = 11/6` in both arms under any tie-breaking or odd-cluster
   rule. It is also false for plain complete randomization (a uniformly random half of the
-  clusters): a 561-unit weighted graph has ratio above 1.05 (exact arithmetic, not in Lean). For
+  clusters): a 561-unit weighted graph has ratio above 1.05 (exact arithmetic in Python, not in
+  Lean). For
   that design the formalization proves `π_ij ≤ (n/(n − 4(d_max+1)²))^{2(d_max+1)} πᵢπⱼ` and
   `π_ij ≤ (πᵢ + δ)(πⱼ + δ)` with `δ = 3(d_max+1)/(4n)`.
 - **Theorems 4.6 to 4.9** hold for independent randomization. Under the paired complete design with
@@ -103,10 +105,12 @@ re-derived independently and its Lean statements back-translated on 2026-12-14. 
   degree are open. Under plain complete randomization the formalization proves
   the theorems with an extra term `γȲ²` (`4γȲ²` for `τ̂`), where
   `γ = (n/(n − 4(d_max+1)²))^{2(d_max+1)} − 1 = O((d_max+1)³/n)`, and then with a smaller term of
-  order `κ(d_max+1)²/n`, the paper's rate, which gives Theorem 4.9 under the paper's own
-  conditions. Whether the printed constants hold is open.
-- **Theorems 4.14 and 4.15** are proved for independent randomization, and with the `γȲ²` term
-  for plain complete randomization. For the paper's paired design their proofs rely on Lemma B.6
+  order `κ(d_max+1)²/n`, the paper's rate, which gives Theorem 4.9 under the printed rate
+  conditions at `p = 1/2`. The paper's own complete randomization is the paired one, so this is a
+  repair for a different design. Whether the printed constants hold is open.
+- **Theorems 4.14 and 4.15** are proved for independent randomization and, for plain complete
+  randomization at `p = 1/2`, with an extra term: `γȲ²`, or a smaller one of order
+  `λ(d_max+1)/n`. For the paper's paired design their proofs rely on Lemma B.6
   and the claim is unproved: the parity family breaks the general-weights form, but it is
   disconnected, which the printed Perron weights exclude.
 - **Theorems 4.11 to 4.13** are formalized for integer (equivalently rational) weights only. The
