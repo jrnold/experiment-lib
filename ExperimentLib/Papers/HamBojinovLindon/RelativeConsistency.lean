@@ -1,7 +1,7 @@
 module
 
 public import ExperimentLib.Papers.HamBojinovLindon.Supermartingale
-public import PaperLib.Probability.Martingale.SublinearGrowthEstimate
+public import ExperimentLib.Probability.Martingale.SublinearGrowth
 
 /-!
 # Relative consistency of the variance estimate (repair of Theorem 4.1, Step 3)
@@ -14,7 +14,7 @@ gives only the absolute error `(S_t − S̃_t)/t → 0`, which is weaker when `S
 
 The increments `d_j = σ̂²_j − σ²_j` are martingale differences (Theorem 2.1, `condExp_sigmaHatSq`).
 Under `Bounded m` and positivity `ε ≤ p`, `d_j = σ_j e_j` with `σ_j = √σ²_j` predictable and
-`|e_j| ≤ √(2(m²/ε + m²))` (`sq_eNorm_le`). PaperLib's Lai–Wei growth estimate
+`|e_j| ≤ √(2(m²/ε + m²))` (`sq_eNorm_le`). The Lai–Wei growth estimate
 (`IsMartingaleDifference.ae_isBigO_sum_inner_rpow`) then gives
 `S_t − S̃_t = O((1 + S̃_t)^{3/4})` almost surely, which is `o(S̃_t)` on `{S̃_t → ∞}`.
 

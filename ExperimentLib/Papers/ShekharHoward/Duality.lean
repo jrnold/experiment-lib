@@ -98,9 +98,9 @@ theorem hasFiniteFirstMoment_iff_hasFiniteMoment_one :
   rw [TauCeti.hasFiniteMoment_def]
   constructor
   · rintro ⟨x₀, hx₀⟩
-    exact ⟨x₀, (key x₀).trans_lt hx₀⟩
+    exact ⟨x₀, (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 ((key x₀).trans_lt hx₀)⟩
   · rintro ⟨x₀, hx₀⟩
-    exact ⟨x₀, (key x₀) ▸ hx₀⟩
+    exact ⟨x₀, (key x₀) ▸ (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).1 hx₀⟩
 
 /-- [A finite first moment](hyp:hP) [is TauCeti's `HasFiniteMoment 1`](goal). -/
 lemma HasFiniteFirstMoment.hasFiniteMoment_one (hP : HasFiniteFirstMoment P) :

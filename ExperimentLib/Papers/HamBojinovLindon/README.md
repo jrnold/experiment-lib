@@ -78,7 +78,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.HamBojinovLindon.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.DesignCore`, `ExperimentLib.Probability.FairCoin`, `ExperimentLib.Probability.FanGramaLiu`, `ExperimentLib.Probability.Martingale.Mixture`, `ExperimentLib.Probability.Martingale.Ville`, `ExperimentLib.Statistics.Sequential.NormalMixture`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.DesignCore`, `ExperimentLib.Probability.FairCoin`, `ExperimentLib.Probability.FanGramaLiu`, `ExperimentLib.Probability.Martingale.Mixture`, `ExperimentLib.Probability.Martingale.SublinearGrowth`, `ExperimentLib.Probability.Martingale.Ville`, `ExperimentLib.Statistics.Sequential.NormalMixture`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_ham_bojinov_lindon.py`.
 <!-- END GENERATED -->
 ## Formalization Notes

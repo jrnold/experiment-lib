@@ -139,7 +139,7 @@ theorem tendstoInLaw_iff_boundedContinuous
   · intro h
     refine ⟨h.forall_aemeasurable, fun f => ?_⟩
     have ht := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp h.tendsto f
-    simpa only [ProbabilityMeasure.coe_mk,
+    simpa only [ProbabilityMeasure.coe_mk, Measure.coe_toProbabilityMeasure,
       integral_map (h.forall_aemeasurable _) f.continuous.aestronglyMeasurable,
       integral_map measurable_id.aemeasurable f.continuous.aestronglyMeasurable,
       Function.comp_apply, id_eq] using ht
@@ -147,7 +147,7 @@ theorem tendstoInLaw_iff_boundedContinuous
     refine ⟨hX, by fun_prop, ?_⟩
     apply ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mpr
     intro f
-    simpa only [ProbabilityMeasure.coe_mk,
+    simpa only [ProbabilityMeasure.coe_mk, Measure.coe_toProbabilityMeasure,
       integral_map (hX _) f.continuous.aestronglyMeasurable,
       integral_map measurable_id.aemeasurable f.continuous.aestronglyMeasurable,
       Function.comp_apply, id_eq] using ht f
@@ -173,7 +173,7 @@ theorem TendstoInLaw.tendstoInProbability_const
     simp [F, hε.ne']
   have hlimsup_zero :
       l.limsup (fun i => (μ i).map (X i) F) ≤ 0 := by
-    simpa only [ProbabilityMeasure.coe_mk, hcF] using hlimsup
+    simpa only [ProbabilityMeasure.coe_mk, Measure.coe_toProbabilityMeasure, hcF] using hlimsup
   rw [ENNReal.tendsto_nhds_zero]
   intro δ hδ
   have hevent : ∀ᶠ i in l, (μ i).map (X i) F < δ :=

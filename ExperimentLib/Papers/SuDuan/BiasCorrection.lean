@@ -1,6 +1,6 @@
 module
 
-public import PaperLib.Statistics.SurveySampling.CentralLimit
+public import PaperLib.Statistics.SurveySampling.BlockDesign
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.Independence.Basic
 
@@ -63,7 +63,10 @@ theorem integral_sampleMean_uniformSubset {U : Type*} [Fintype U] {m : ℕ} (hm1
     ∫ S, sampleMean y m S ∂(uniformSubsetMeasure U m) = (∑ u, y u) / Fintype.card U := by
   have hm : (m : ℝ) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
   simp only [sampleMean]
-  rw [integral_div, integral_sum_uniformSubsetMeasure hm1 hmN]
+  have h : ∫ S, (∑ i ∈ S, y i) ∂(uniformSubsetMeasure U m) =
+      ((m : ℝ) / (Fintype.card U : ℝ)) * ∑ u, y u :=
+    integral_sampleTotal_uniformSubsetMeasure hm1 hmN y
+  rw [integral_div, h]
   field_simp
 
 /-- **Equations (8) and (9) are unbiased.** If the treated (or control) reserve units are a

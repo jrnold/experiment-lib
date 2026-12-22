@@ -47,6 +47,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - `AronowSamii.Paper.witness_prop_3_1_applied` (Proposition 3.1): The hypotheses of `ae_tendsto_simSame_and_simCross` are satisfiable.
 - `AronowSamii.Paper.witness_prop_6_2` (Proposition 6.2): The repaired Proposition 6.2 along the coin experiments.
+- `AronowSamii.Paper.witness_prop_6_2_pairs` (Proposition 6.2): The repaired Proposition 6.2 on disjoint pairs whose exposures depend on the partner.
 - `AronowSamii.Paper.witness_prop_6_1` (Proposition 6.1): Proposition 6.1 along the coin experiments.
 - `AronowSamii.Paper.witness_prop_5_4` (Proposition 5.4): The sharpened Proposition 5.4 for `n` coin units.
 - `AronowSamii.Paper.witness_hajek_consistent` (§7.2 Hájek: consistency): Hájek consistency along the coin experiments.
@@ -62,7 +63,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.AronowSamii.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.DependencyCLT`, `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Experimentation.DesignBased.Variance.Conservative`, `Causalean.Experimentation.DesignBased.WaldCoverage`, `Causalean.Experimentation.ExposureMappingInterference.Asymptotics.Consistency`, `Causalean.Experimentation.ExposureMappingInterference.Variance.Conservative`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.Product`, `ExperimentLib.Core.Exposure.ExposureHajek`, `ExperimentLib.Core.Exposure.ExposureMapping`, `ExperimentLib.Core.Probability.Witness`, `ExperimentLib.Statistics.DesignBased.BlockIndependence`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.DependencyCLT`, `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Experimentation.DesignBased.Variance.Conservative`, `Causalean.Experimentation.DesignBased.WaldCoverage`, `Causalean.Experimentation.ExposureMappingInterference.Asymptotics.Consistency`, `Causalean.Experimentation.ExposureMappingInterference.Variance.Conservative`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.Product`, `ExperimentLib.Core.Exposure.ClusterIndicators`, `ExperimentLib.Core.Exposure.ExposureHajek`, `ExperimentLib.Core.Exposure.ExposureMapping`, `ExperimentLib.Core.Probability.Witness`, `ExperimentLib.Statistics.DesignBased.BlockIndependence`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_aronow_samii.py`.
 <!-- END GENERATED -->
 

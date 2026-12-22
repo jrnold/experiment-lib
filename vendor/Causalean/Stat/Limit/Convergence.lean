@@ -128,10 +128,12 @@ lemma Tendsto_dist_iff (Xn : ℕ → Ω → ℝ) (Q : Measure ℝ) (μ : Measure
 by
   constructor
   · intro h
-    simpa only [ProbabilityMeasure.coe_mk, Measure.map_id] using h.tendsto
+    simpa only [ProbabilityMeasure.coe_mk, Measure.toProbabilityMeasure, Measure.map_id] using
+      h.tendsto
   · intro h
     refine ⟨hXn, by fun_prop, ?_⟩
-    simpa only [ProbabilityMeasure.coe_mk, Measure.map_id] using h
+    simpa only [ProbabilityMeasure.coe_mk, Measure.toProbabilityMeasure, Measure.map_id] using
+      h
 
 /-- Deterministic-scalar Slutsky for the project's measure-level
 `Tendsto_dist` wrapper.

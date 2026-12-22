@@ -20,7 +20,7 @@ The statement of `stein_cdf_clt_of_depGraph` is unchanged.
 
 module
 public import Causalean.Mathlib.Probability.SteinMethod.CLT
-public import PaperLib.Probability.SteinMethod.DependencyGraph.Rinott
+public import Causalean.Mathlib.Probability.SteinMethod.Rinott
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!

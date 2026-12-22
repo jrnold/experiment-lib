@@ -28,7 +28,6 @@ public import ExperimentLib.Papers.LeeSunSunTaylor.Witness
 public import ExperimentLib.Papers.LeeSunSunTaylor.WitnessApplied
 public import ExperimentLib.Statistics.Selective.FCR
 public import ExperimentLib.Meta.ResultsIndex
-public import PaperLib.Statistics.LinearModel.PolyhedralSelection
 public import PaperLib.Optimization.Sparse.LassoScreening
 
 @[expose] public section
@@ -128,10 +127,6 @@ alias lemma_5_1_slice := polySlice_eq
 /-- Lemma 5.1: `ηᵀy` and `z = y - cηᵀy` are independent for `c = Sη/(ηᵀSη)`. -/
 @[paper_result "Lemma 5.1" (verdict := asStated)]
 alias lemma_5_1_indep := indepFun_dotProduct_residual
-/-- Lemma 5.1, PaperLib's independent formalization (its `PolyhedralSelection` module), found by
-the upstream search after this folder was written. -/
-@[paper_result "Lemma 5.1" (verdict := asStated)]
-alias lemma_5_1_paperlib := ProbabilityTheory.mem_polyhedron_iff_polyhedralBounds_residual
 
 /-- Theorem 5.2: the truncated-Gaussian pivot is `Uniform(0, 1)` given `Ay ≤ b`. The printed
 variance `σ²‖η‖²` should read `ηᵀΣη` in the general statement (a notational slip). -/
@@ -145,10 +140,6 @@ alias theorem_5_2_furthermore := polyhedral_conditional_law
 with `X_EᵀX_E` invertible (no condition on `A₀`). -/
 @[paper_result "Theorem 5.2" (verdict := asStated) (severity := nit)]
 alias theorem_5_2_lasso := lasso_signs_pivot_uniform
-/-- Theorem 5.2, PaperLib's version: the pivot has law `Uniform(0, 1)` under the measure conditioned
-on `Ay ≤ b`, for positive definite `Σ`, `η ≠ 0` and a polyhedron of positive probability. -/
-@[paper_result "Theorem 5.2" (verdict := asStated) (severity := nit)]
-alias theorem_5_2_paperlib := ProbabilityTheory.polyhedralPivotStat_hasLaw_uniformMeasure
 
 /-- Theorem 5.3, counterexample: truncating to `⋃ₛ [V⁻ₛ, V⁺ₛ]` without `V⁰ₛ ≥ 0` gives a pivot
 that is not uniform given the union (`y ~ N(0, I₂)`, `P₁ = {y₀ ≤ 0}`, `P₂ = {y₀ ≥ 1, y₁ ≤ 0}`). -/

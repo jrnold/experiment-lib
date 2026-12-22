@@ -4,9 +4,8 @@ SPDX-License-Identifier: Apache-2.0
 The definitions and theorems in this file are copied from PaperLib
 (https://github.com/jrnold/formal-papers), `PaperLib/Probability/SteinMethod/DependencyGraph.lean`,
 from the start through `wassersteinEDist_one_sum_div_gaussianReal_le_ross` (checked out at 8542796)
-(Apache License 2.0), with namespace and porting changes only. They are copied because that
-module does not build on this repository's Lean: it fails with "Numeric projections are
-disallowed". Remove this file in favour of the upstream module once it builds.
+(Apache License 2.0), with namespace and porting changes only. They are copied because
+PaperLib removed that module in v4.37.0; v4.36.0 was the last release with it.
 -/
 module
 
