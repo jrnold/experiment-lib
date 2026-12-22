@@ -1,18 +1,20 @@
 /-
 Bohle, Marynych & Meiners (arXiv:2006.05786v1), §3: the chi-squared statistic and the exact
-algebra behind Theorem 3.1, Corollary 3.7 and Example 3.8.
+algebra behind Theorem 3.1, Corollary 3.7 and Example 3.8. Everything here is about real numbers:
+no random variable, law or limit is formalized.
 
 * `chiSq` (**Eq. (3.1)**): Pearson's statistic for the 2 × 2 table. `chiSq_eq`: it equals
   `n (L₀N₁ − L₁N₀)²/(N₀N₁L(n − L))`.
-* `chiInf_eq` (**proof of Theorem 3.1**): the limit in Corollary 3.7 is `W²/(p(1 − p)p_θ(1 − p_θ))`
-  with `W = p(d₂ + G₂) − (1 − p)(d₃ + G₃) − p_θ G₁`.
-* `V1`, `var_W` (**proof of Theorem 3.1**): `Var W = wᵀ V₁ w = p(1 − p)p_θ(1 − p_θ)` for
-  `w = (−p_θ, p, −(1 − p))`; `mean_W`: `p d₂ − (1 − p) d₃ = d_∞ p(1 − p)(p₀ − p₁)/m^η`. So the limit
-  is `(𝒩 + a)²` with `a = d_∞(p₀ − p₁)√(p(1 − p))/(m^η √(p_θ(1 − p_θ)))` (`drift_eq`), and `a = 0`
-  when `p₀ = p₁` (`drift_zero`): under the classical null the test keeps its level.
-* `power_event_iff` (**Example 3.8**): with `p = 1/2`, the joint event "eq. (3.7) and
-  `−2p_θG₁ + G₂ − G₃ > d_∞(p₁ − p₀)/(2m^η)`" is exactly `A > ½√(p_θ(1 − p_θ)q)` for one Gaussian
-  `A`, so the power is `1 − Φ(z_{1−α/2} + a)`; no Monte Carlo is needed.
+* `chiInf_eq` (**proof of Theorem 3.1**): the expression printed as the limit in Corollary 3.7
+  equals `W²/(p(1 − p)p_θ(1 − p_θ))` with `W = p(d₂ + G₂) − (1 − p)(d₃ + G₃) − p_θ G₁`.
+* `V1`, `var_W` (**proof of Theorem 3.1**): `wᵀ V₁ w = p(1 − p)p_θ(1 − p_θ)` for
+  `w = (−p_θ, p, −(1 − p))`; `mean_W`: `p d₂ − (1 − p) d₃ = d_∞ p(1 − p)(p₀ − p₁)/m^η`; `drift_eq`:
+  dividing the second by the square root of the first gives
+  `a = d_∞(p₀ − p₁)√(p(1 − p))/(m^η √(p_θ(1 − p_θ)))`; `drift_zero`: the numerator of `a` is zero
+  when `p₀ = p₁`. By hand, these identify the limit as `(𝒩 + a)²`.
+* `power_event_iff` (**Example 3.8**): with `p = 1/2`, eq. (3.7) and
+  `−2p_θG₁ + d₂ + G₂ − d₃ − G₃ > 0` hold together iff `A > ½√(p_θ(1 − p_θ)q)`, for one real `A`.
+  By hand, `A` is Gaussian and the power is `1 − Φ(z_{1−α/2} + a)`.
 -/
 module
 
@@ -48,12 +50,13 @@ theorem chiSq_eq {N₀ N₁ L₀ L₁ : ℝ} (h0 : 0 < N₀) (h1 : 0 < N₁) (hL
   field_simp
   ring
 
-/-- The [limit of `χ²` in Corollary 3.7](goal), a function of `(G₁, G₂, G₃)` and the drifts. -/
+/-- The [expression printed as the limit of `χ²` in Corollary 3.7](goal), a function of
+`(G₁, G₂, G₃)` and the drifts. -/
 noncomputable def chiInf (p pθ d₂ d₃ G₁ G₂ G₃ : ℝ) : ℝ :=
   (d₂ + G₂ - pθ * G₁ - (1 - p) * (d₂ + d₃ + G₂ + G₃)) ^ 2 / ((1 - pθ) * pθ * (1 - p))
     + (d₃ + G₃ + pθ * G₁ - p * (d₂ + d₃ + G₂ + G₃)) ^ 2 / ((1 - pθ) * pθ * p)
 
-/-- **Proof of Theorem 3.1**: `χ²_∞ = W²/(p(1 − p)p_θ(1 − p_θ))`,
+/-- **Proof of Theorem 3.1**: `chiInf = W²/(p(1 − p)p_θ(1 − p_θ))`,
 `W = p(d₂ + G₂) − (1 − p)(d₃ + G₃) − p_θ G₁`. -/
 theorem chiInf_eq {p pθ : ℝ} (hp : 0 < p) (hp1 : p < 1) (hθ : 0 < pθ) (hθ1 : pθ < 1)
     (d₂ d₃ G₁ G₂ G₃ : ℝ) :
@@ -66,7 +69,7 @@ theorem chiInf_eq {p pθ : ℝ} (hp : 0 < p) (hp1 : p < 1) (hθ : 0 < pθ) (hθ1
   field_simp
   ring
 
-/-- **Eq. (3.4).** The [covariance matrix `V₁`](goal) of `(G₁, G₂, G₃)`. -/
+/-- **Eq. (3.4).** The [matrix `V₁`](goal), the paper's covariance of `(G₁, G₂, G₃)`. -/
 def V1 (p pθ : ℝ) : Fin 3 → Fin 3 → ℝ :=
   ![![p * (1 - p), p * (1 - p) * pθ, -(p * (1 - p) * pθ)],
     ![p * (1 - p) * pθ, pθ * (1 - p) * (1 - pθ * (1 - p)), -(p * (1 - p) * pθ ^ 2)],
@@ -76,7 +79,8 @@ def V1 (p pθ : ℝ) : Fin 3 → Fin 3 → ℝ :=
 def quad (V : Fin 3 → Fin 3 → ℝ) (w : Fin 3 → ℝ) : ℝ :=
   ∑ i : Fin 3, ∑ j : Fin 3, w i * V i j * w j
 
-/-- **Proof of Theorem 3.1**: `Var(p G₂ − (1 − p) G₃ − p_θ G₁) = p(1 − p)p_θ(1 − p_θ)`. -/
+/-- **Proof of Theorem 3.1**: `wᵀ V₁ w = p(1 − p)p_θ(1 − p_θ)` for `w = (−p_θ, p, −(1 − p))`, the
+coefficients of `p G₂ − (1 − p) G₃ − p_θ G₁`. -/
 theorem var_W (p pθ : ℝ) :
     quad (V1 p pθ) ![-pθ, p, -(1 - p)] = p * (1 - p) * pθ * (1 - pθ) := by
   simp only [quad, V1, Fin.sum_univ_three]
@@ -110,14 +114,13 @@ theorem drift_eq {p pθ p₀ p₁ mη d : ℝ} (hp : 0 < p) (hp1 : p < 1) (hθ :
   rw [← hsq]
   field_simp
 
-/-- **Theorem 3.1**: under the classical null `p₀ = p₁` the drift vanishes, so `χ² → 𝒩²` and the
-test keeps its level. -/
+/-- **Theorem 3.1**: the numerator of the drift is zero at `p₀ = p₁`. -/
 theorem drift_zero (p p₁ mη d : ℝ) :
     d * p * (1 - p) * (p₁ - p₁) / mη = 0 := by ring
 
 /-- **Example 3.8.** With `p = 1/2`, set `A = d₂ + G₂ − p_θG₁ − ½(d₂ + d₃ + G₂ + G₃)`. Eq. (3.7)
-together with `−2p_θG₁ + d₂ + G₂ − d₃ − G₃ > 0` (the limit of `C⁽⁰⁾ > C⁽¹⁾`) holds iff
-`A > ½√((1 − p_θ)p_θ q)`. -/
+together with `−2p_θG₁ + d₂ + G₂ − d₃ − G₃ > 0` (the paper's limit form of `C⁽⁰⁾ > C⁽¹⁾`) holds
+iff `A > ½√((1 − p_θ)p_θ q)`, for all real `d₂, d₃, G₁, G₂, G₃`. -/
 theorem power_event_iff {pθ q d₂ d₃ G₁ G₂ G₃ : ℝ} (hθ : 0 < pθ) (hθ1 : pθ < 1) (hq : 0 ≤ q) :
     ((d₂ + G₂ - pθ * G₁ - 1 / 2 * (d₂ + d₃ + G₂ + G₃)) ^ 2
         + (d₃ + G₃ + pθ * G₁ - 1 / 2 * (d₂ + d₃ + G₂ + G₃)) ^ 2

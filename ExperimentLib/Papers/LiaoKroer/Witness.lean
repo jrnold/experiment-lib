@@ -10,6 +10,7 @@ Values `v = [[2, 0], [1/2, 1]]` (buyer × item), budgets `b = (1, 2)`, multiplie
 `0` and `1`, so both prices are `1`, buyer 0 wins item 0 and spends its whole budget (paced),
 and buyer 1 wins item 1 with `1` left over (unpaced, SCS holds).
 -/
+public import ExperimentLib.Papers.LiaoKroer.Counterexample
 public import ExperimentLib.Papers.LiaoKroer.PacingEquilibrium
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
@@ -105,9 +106,9 @@ theorem witness_egObjective_min :
   ⟨fun _ h0 h1 => egObjective_le wv_nonneg (fun i => (wb_pos i).le) witness_isFPPE h0 h1,
     fun _ _ h' => (beta_unique wv_nonneg wb_pos witness_isFPPE h').symm⟩
 
-/-- **Lemma 5 and the budget-split design apply:** with a one-third / two-thirds split of supply
-and budgets, both arms are FPPEs at the global `β`, and the estimator equals the global effect
-(here `0`, both arms untreated). -/
+/-- **The budget-split identity applies:** with a one-third / two-thirds split of supply and
+budgets and the same values in both arms, the rescaled estimator is `0`. The proof applies
+`isFPPE_scale` and `budgetSplit_estimator_eq_global`. -/
 theorem witness_budgetSplit :
     auctionRevenue (fun i j => (1 / 3 : ℝ) * wv i j) wβ / (1 / 3) -
         auctionRevenue (fun i j => (1 - 1 / 3 : ℝ) * wv i j) wβ / (1 - 1 / 3) = 0 := by
@@ -116,6 +117,62 @@ theorem witness_budgetSplit :
   obtain ⟨-, -, he⟩ := budgetSplit_estimator_eq_global wv_nonneg wv_nonneg wb_pos
     (by norm_num) (by norm_num) h₁ h₀ witness_isFPPE witness_isFPPE
   rw [he, sub_self]
+
+/-- One buyer with budget `1/2` who values one item at `a` has the FPPE `β`, `x = 1` when
+`β a ≤ 1/2`, with equality if `β < 1`. -/
+theorem oneBuyer_isFPPE {a β : ℝ} (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hle : β * a ≤ 1 / 2)
+    (heq : β < 1 → β * a = 1 / 2) :
+    IsFPPE (fun (_ : Unit) (_ : Fin 1) => a) (fun _ => 1 / 2) (fun _ => β) (fun _ _ => 1) where
+  pos _ := hβ0
+  le_one _ := hβ1
+  x_nonneg _ _ := zero_le_one
+  x_sum_le _ := by simp
+  win_bid _ j _ := by rw [oneBuyer_auctionPrice]
+  x_sum_eq _ _ := by simp
+  spend_le _ := by simpa [auctionSpend, oneBuyer_auctionPrice] using hle
+  spend_eq _ h := by simpa [auctionSpend, oneBuyer_auctionPrice] using heq h
+
+/-- **The budget-split identities apply with a nonzero effect.** One buyer with budget `1/2` values
+one item at `1` if treated and `1/4` if not, so the effect is `1/2 − 1/4 = 1/4`. With `π = 1/3` the
+rescaled estimator is `1/4` and the printed one is `0`. -/
+theorem witness_budgetSplit_effect :
+    auctionRevenue (fun (_ : Unit) (_ : Fin 1) => (1 / 3 : ℝ) * 1) (fun _ => 1 / 2) / (1 / 3) -
+        auctionRevenue (fun (_ : Unit) (_ : Fin 1) => (1 - 1 / 3 : ℝ) * (1 / 4)) (fun _ => 1) /
+          (1 - 1 / 3) = 1 / 4 ∧
+      auctionRevenue (fun (_ : Unit) (_ : Fin 1) => (1 / 3 : ℝ) * 1) (fun _ => 1 / 2) -
+        auctionRevenue (fun (_ : Unit) (_ : Fin 1) => (1 - 1 / 3 : ℝ) * (1 / 4)) (fun _ => 1) =
+          0 := by
+  have g₁ := oneBuyer_isFPPE (a := 1) (β := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
+    (fun _ => by norm_num)
+  have g₀ := oneBuyer_isFPPE (a := 1 / 4) (β := 1) (by norm_num) le_rfl (by norm_num)
+    (fun h => absurd h (lt_irrefl _))
+  have h₁ := isFPPE_scale (c := 1 / 3) (by norm_num) g₁
+  have h₀ := isFPPE_scale (c := 1 - 1 / 3) (by norm_num) g₀
+  have r₁ : auctionRevenue (fun (_ : Unit) (_ : Fin 1) => (1 : ℝ)) (fun _ => 1 / 2) = 1 / 2 := by
+    simp [auctionRevenue, oneBuyer_auctionPrice]
+  have r₀ : auctionRevenue (fun (_ : Unit) (_ : Fin 1) => (1 / 4 : ℝ)) (fun _ => 1) = 1 / 4 := by
+    simp [auctionRevenue, oneBuyer_auctionPrice]
+  have hb : ∀ _ : Unit, (0 : ℝ) < 1 / 2 := fun _ => by norm_num
+  constructor
+  · rw [(budgetSplit_estimator_eq_global (fun _ _ => by norm_num) (fun _ _ => by norm_num) hb
+      (by norm_num) (by norm_num) h₁ h₀ g₁ g₀).2.2, r₁, r₀]
+    norm_num
+  · rw [budgetSplit_printed_estimator_eq (fun _ _ => by norm_num) (fun _ _ => by norm_num) hb
+      (by norm_num) (by norm_num) h₁ h₀ g₁ g₀, r₁, r₀]
+    norm_num
+
+/-- **Definition 3 and both displays of Lemma 5 apply** to the two-buyer market with supply `1` per
+item: it is an observed FPPE at prices `(1, 1)`, and scaling by `α = 2` gives prices `(2, 2)` in
+both displays. -/
+theorem witness_observedFPPE :
+    IsObservedFPPE wb wv 1 wβ (fun _ => 1) wx ∧
+      IsObservedFPPE (fun i => 2 * wb i) (fun i j => 2 * wv i j) 1 wβ (fun _ => 2 * 1) wx ∧
+      IsObservedFPPE wb (fun i j => 2 * wv i j) (1 / 2 * 1) wβ (fun _ => 2 * 1) wx := by
+  have h : IsObservedFPPE wb wv 1 wβ (fun _ => 1) wx := by
+    refine (isObservedFPPE_iff one_pos wb_pos).mpr ⟨?_, fun j => (price_eq j).symm⟩
+    simpa only [one_mul] using witness_isFPPE
+  exact ⟨h, isObservedFPPE_scale_budget_value two_pos h,
+    isObservedFPPE_scale_value_supply two_pos h⟩
 
 theorem witness_noTies : NoTies wv wβ := by
   intro j _ i i' hii' hi

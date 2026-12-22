@@ -19,20 +19,20 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Equation (1) | Corrected | minor | `SchultzbergAnkargren.Paper.eq_1`, `SchultzbergAnkargren.Paper.eq_1_counterexample` |
-| Definition 1 | Corrected | minor | `SchultzbergAnkargren.Paper.def_1_gap` |
+| Equation (1) | Corrected | minor | `SchultzbergAnkargren.Paper.eq_1`, `SchultzbergAnkargren.Paper.eq_1_continuous`, `SchultzbergAnkargren.Paper.eq_1_interval`, `SchultzbergAnkargren.Paper.eq_1_counterexample`, `SchultzbergAnkargren.Paper.eq_1_counterexample_continuous` |
+| Definition 1 | False (counterexample) | minor | `SchultzbergAnkargren.Paper.def_1_gap` |
 | Algorithm 1 | As stated |  | `SchultzbergAnkargren.Paper.alg_1`, `SchultzbergAnkargren.Paper.alg_1_sorted` |
-| Theorem 1 | Corrected | minor | `SchultzbergAnkargren.Paper.thm_1`, `SchultzbergAnkargren.Paper.thm_1_cdf`, `SchultzbergAnkargren.Paper.thm_1_case_int`, `SchultzbergAnkargren.Paper.thm_1_case_ceil`, `SchultzbergAnkargren.Paper.thm_1_case_floor`, `SchultzbergAnkargren.Paper.thm_1_counterexample`, `SchultzbergAnkargren.Paper.thm_1_conditional`, `SchultzbergAnkargren.Paper.thm_1_poisson` |
-| Corollary 1 | Corrected | moderate | `SchultzbergAnkargren.Paper.cor_1_counterexample`, `SchultzbergAnkargren.Paper.cor_1` |
+| Theorem 1 | Partial | minor | `SchultzbergAnkargren.Paper.thm_1`, `SchultzbergAnkargren.Paper.thm_1_cdf`, `SchultzbergAnkargren.Paper.thm_1_case_int`, `SchultzbergAnkargren.Paper.thm_1_case_ceil`, `SchultzbergAnkargren.Paper.thm_1_case_floor`, `SchultzbergAnkargren.Paper.thm_1_counterexample`, `SchultzbergAnkargren.Paper.thm_1_conditional`, `SchultzbergAnkargren.Paper.thm_1_poisson` |
+| Corollary 1 | Not formalized | moderate | `SchultzbergAnkargren.Paper.cor_1_counterexample`, `SchultzbergAnkargren.Paper.cor_1` |
 | Conjecture 1 | Not formalized | remark | `SchultzbergAnkargren.Paper.conj_1_not_exact` |
-| Section 4.2, coincidence with the AOS-CI | False (counterexample) | minor | `SchultzbergAnkargren.Paper.sec_4_2_coincide`, `SchultzbergAnkargren.Paper.sec_4_2_cover_above`, `SchultzbergAnkargren.Paper.sec_4_2_cover_below` |
-| Algorithm 3 | As stated | nit | `SchultzbergAnkargren.Paper.alg_3` |
+| Section 4.2, coincidence with the AOS-CI | False (counterexample) | minor | `SchultzbergAnkargren.Paper.sec_4_2_coincide`, `SchultzbergAnkargren.Paper.sec_4_2_cover_above`, `SchultzbergAnkargren.Paper.sec_4_2_cover_below`, `SchultzbergAnkargren.Paper.sec_4_2_cover_ge` |
+| Algorithm 3 | Partial | nit | `SchultzbergAnkargren.Paper.alg_3` |
 
 ### Non-vacuity witnesses
 
 - `SchultzbergAnkargren.Paper.witness_boot_quantile_eq_applied` (Algorithm 1): The hypotheses of `boot_quantile_eq` are satisfiable.
 - `SchultzbergAnkargren.Paper.witness_bootIdx_eq_iff_three_applied` (Theorem 1): The hypotheses of `bootIdx_eq_iff_three` are satisfiable.
-- `SchultzbergAnkargren.Paper.witness_iL_le_Q_and_Q_le_iL_succ_applied` (Corollary 1): The hypotheses of `iL_le_Q_and_Q_le_iL_succ` are satisfiable.
+- `SchultzbergAnkargren.Paper.witness_iL_le_Q_and_Q_le_iL_succ_applied` (Corollary 1): The hypotheses of `iL_le_Q_and_Q_le_iL_succ` hold for the CDF of the uniform law on `{1, …, 100}`.
 
 ### Not formalized
 
@@ -48,41 +48,39 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The exact layer holds once its typos are fixed: rank `i` is the bootstrap quantile iff
-`X_{<i} ≤ k`, `Pᵢ > 0`, and `X_{>i} ≤ n − k − 1`, for any data, and Algorithm 3 is exact with the
-exact index law because the two groups' indices are independent (`two_sample_index_indep`). The
-binomial law is an approximation, not an exact result, and Corollary 1 is misstated. The note
-found one moderate error, four minor ones, and several nits. The full argument is in
+The events in Theorem 1 are exact once a typo is fixed: rank `i` is the bootstrap quantile iff
+`X_{<i} ≤ k`, `Pᵢ > 0`, and `X_{>i} ≤ n − k − 1`, for any data. The binomial law for the index is an
+approximation, not an exact result, and Corollary 1 is misstated. The note found one moderate error,
+four minor ones, and several nits. The full argument is in
 [`docs/notes/schultzberg-ankargren-proof-check.md`](../../../docs/notes/schultzberg-ankargren-proof-check.md).
 
 - **Corollary 1 is misstated (moderate).** The printed `i_U = min{i : P(ψ ≥ i) ≥ 1 − α/2}` is 1
-  for any proper index law (`isLeast_printed_iU`). The intended definition is
-  `i_U = min{i : P(ψ ≤ i) ≥ 1 − α/2}`. The proof shows only that the analytic interval contains
-  the bootstrap percentile interval (`iL_le_Q_and_Q_le_iL_succ`), which says nothing about coverage, and
-  coverage is not bounded by `1 − α` in either direction. Under the exact Poisson index law with
-  `α = 0.05`, `N = 20`, `q = 1/2` has coverage 0.973 and `N = 41`, `q = 0.9` has 0.920. Both
-  values are verified numerically only, not in Lean.
-- **The binomial-index interval does not coincide with the AOS-CI (minor).** The paper's
-  Section 4.2 claim of exact coincidence and exact coverage bounds is false. `Bin(N + 1, q)` and
-  `Bin(N, q)` differ by a `Bernoulli(q)`, so cutoffs differ by up to one
-  (`binom_index_ne_aos`). Exact coverage is 0.973 at `N = 20`, `q = 1/2`, `α = 1/20`
-  (`binom_index_cover_above`) and about 0.9495 at `N = 58`, `q = 1/4`, `α = 1/20`
-  (`binom_index_cover_below`).
-- **Conjecture 1 is an approximation (remark).** The paper gives Monte Carlo support only, and the
-  binomial law is not exact for any `N`: at `N = 1`, `q = 1/2` the exact index CDF at 1 is `1 − e⁻¹`
-  against `3/4` for `Bin(2, 1/2)` (`poisson_N1_ne`). Numerically the Kolmogorov-Smirnov distance
-  shrinks like `N^{-1/2}` for `q ≠ 1/2`, and faster at the median; the note suspects the conjecture
-  is true and does not prove it.
+  when the index weights sum to 1 (`isLeast_printed_iU`), and the proof shows only that the analytic
+  interval contains the bootstrap percentile interval, which says nothing about coverage. Two
+  repairs are natural: (a) `min{i : P(ψ ≤ i) ≥ 1 − α/2}` and (b) `min{i : P(ψ ≥ i) ≤ α/2}`. Under the
+  exact Poisson index law with `α = 0.05`, (a) gives coverage 0.973 at `N = 20`, `q = 1/2` and 0.920 at
+  `N = 41`, `q = 0.9`; (b) gives 0.988 and 0.981. These values are numerical, not in Lean, and no
+  coverage statement is formalized. `iL_le_Q_and_Q_le_iL_succ` is one step of the proof.
+- **The binomial-index interval does not coincide with the AOS-CI (minor).** At `N = 20`, `q = 1/2`,
+  `α = 1/20` the index pair is `(5, 15)` under (a) and `(5, 16)` under (b), and the AOS pair is
+  `(6, 15)` (`binom_index_ne_aos`). Under (a) coverage can be above `1 − α` or below it
+  (`binom_index_cover_above`, `binom_index_cover_below`); under (b) it is at least `1 − α`
+  (`binom_index_cover_ge`).
+- **Conjecture 1 (remark)** is true: the note gives a proof by hand, not in Lean. The binomial law is
+  not exact at `N = 1`, `q = 1/2`, where the index CDF at 1 is `1 − e⁻¹` against `3/4` for
+  `Bin(2, 1/2)` (`poisson_N1_ne`).
 - **Theorem 1's second line (minor)** prints `q(n − 1) − r` where the proof has `q(n + 1) − r`
-  (`printed_round_up_bound_counterexample`). With the proof's form all three cases are exact
-  (`bootIdx_eq_iff_round_up` and its siblings). The note also proves a closed form that the paper does not
-  give: `P(ψ < i | S = n) = P(Bin(n, i/N) > k)` (`multinomial_index_cdf`).
-- **Equation (1) (minor)** prints `(1 − q)ⁱ` for `(1 − q)^{N−i}` (`aos_printed_wrong`;
-  the corrected count is `aos_count`).
-- **Definition 1 (minor)** can select order statistic 0 or `n + 1` (`small_sample_floor_rank_eq_zero`). At
+  (`printed_round_up_bound_counterexample`). With the proof's form the events in all three cases are
+  exact (`bootIdx_eq_iff_round_up` and its siblings). The conditional terms have a closed form that the
+  paper does not give, `P(ψ < i | S = n) = P(Bin(n, i/N) > k)` (`multinomial_index_cdf`, as a count).
+  The sum over `n` is not proved.
+- **Equation (1) (minor)** prints `(1 − q)ⁱ` for `(1 − q)^{N−i}` (`aos_printed_wrong_gaussian`). The
+  corrected formula is proved for every continuous `F` (`aos_coverage`).
+- **Definition 1 (minor)** can select order statistic 0 (`small_sample_floor_rank_eq_zero`). At
   `N = 100`, `q = 0.01`, a point in the paper's own simulation grid, about 3.5% of Poisson
-  bootstrap samples have no valid order statistic, so Theorem 1's pmf sums to about 0.965.
+  bootstrap samples have no valid order statistic, so Theorem 1's pmf sums to about 0.965 (numerical).
+- **Algorithm 3** is covered only through the independence of the two groups' indices at fixed
+  bootstrap sizes (`two_sample_index_indep`).
 
-Not formalized: Conjecture 1, the unconditional sum over the bootstrap size in Theorem 1 (the
-conditional terms and the Poisson factorization are proved), the coverage claim of Corollary 1
-under the exact Poisson law, Algorithm 2, and the Monte Carlo and timing studies.
+Not formalized: Conjecture 1, the sum over the bootstrap size in Theorem 1, any coverage claim for
+Corollary 1, Algorithm 2, and the Monte Carlo and timing studies.

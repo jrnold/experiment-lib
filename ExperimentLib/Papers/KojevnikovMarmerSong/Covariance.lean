@@ -28,6 +28,11 @@ explicit constants, under `E|Yᵢ|^p ≤ M`:
 where `θ = θ_s` for index sets at distance at least `s > 0` and `θ̲ = θ ∧ 1`. The shape
 `(θ̄ ψ̄ + c μμ) θ̲^{1 − r/p}` is that of KMS Theorem A.1 (with `r` factors of total moment order
 `r`). `abs_pcov_le_of_trunc` is the censoring decomposition common to all four.
+
+The explicit constant of `abs_pcov_quad_le` is not that of Corollary A.2, and neither bound implies
+the other. `exists_abs_pcov_quad_le` states the same inequality with an unspecified constant that
+depends only on `(C, M, p)`; for `i ≠ j` and `k ≠ l` it follows from Corollary A.2 with
+`a = b = 2`.
 -/
 
 @[expose] public section
@@ -289,7 +294,8 @@ theorem abs_pcov_pair_le [DecidableEq ι] (hY : MomentBound P Y p M) (hp : 2 < p
   nlinarith
 
 /-- **Triple product covariance** `Cov(|Yᵢ|Yⱼ, Y_k)` (the `A_{n,2}` term of KMS Lemma A.2;
-Corollary A.2 with `a = 2`, `b = 1`). -/
+the shape of Corollary A.2 with `a = 2`, `b = 1`, for `|Yᵢ|Yⱼ` instead of a product of the `Y`s).
+-/
 theorem abs_pcov_triple_le [DecidableEq ι] (hY : MomentBound P Y p M) (hp : 3 < p)
     (hψ : IsPsiDependent P Y d θ C) (hC : 0 ≤ C) {s : ℕ} (hs : 0 < s) (hθ : 0 ≤ θ s)
     {i j k : ι} (hik : s ≤ d i k) (hjk : s ≤ d j k) :
@@ -407,7 +413,7 @@ theorem abs_pcov_triple_le [DecidableEq ι] (hY : MomentBound P Y p M) (hp : 3 <
   nlinarith
 
 /-- **Quadruple product covariance** `Cov(YᵢYⱼ, Y_kY_l)` (the `R_{n,1}` term of KMS Lemma A.2;
-Corollary A.2 with `a = b = 2`). -/
+the case `a = b = 2` of Corollary A.2, with a different explicit constant). -/
 theorem abs_pcov_quad_le [DecidableEq ι] (hY : MomentBound P Y p M) (hp : 4 < p)
     (hψ : IsPsiDependent P Y d θ C) (hC : 0 ≤ C) {s : ℕ} (hs : 0 < s) (hθ : 0 ≤ θ s)
     {i j k l : ι} (hik : s ≤ d i k) (hjk : s ≤ d j k) (hil : s ≤ d i l) (hjl : s ≤ d j l) :
@@ -543,6 +549,30 @@ theorem abs_pcov_quad_le [DecidableEq ι] (hY : MomentBound P Y p M) (hp : 4 < p
   have e3' : K * K * (2 * (K ^ (2 - p) * M)) = 2 * (K ^ (4 - p) * M) := by
     rw [← r2]; ring
   nlinarith
+
+/-- **Quadruple product covariance, constant not specified**: for `p > 4` and `C ≥ 0` there is a
+constant `K`, depending only on `(C, M, p)`, with
+`|Cov(YᵢYⱼ, Y_kY_l)| ≤ K (1 ∨ θ_s) (θ_s ∧ 1)^{1 − 4/p}` for every array with ψ-dependence constant
+`C` and `E|Y|^p ≤ M`, and all nodes with `{i, j}` at distance at least `s > 0` from `{k, l}`. For
+`i ≠ j` and `k ≠ l` this is a weaker form of KMS Corollary A.2 with `a = b = 2`, whose bound has an
+explicit constant in terms of the norms of the `Y`s. The cases `i = j` and `k = l` (squares), which
+the paper's proof of Lemma A.2 also uses, are included. -/
+theorem exists_abs_pcov_quad_le {C p : ℝ} (M : ℝ) (hp : 4 < p) (hC : 0 ≤ C) :
+    ∃ K : ℝ, ∀ {Ω : Type*} {ι : Type*} [MeasurableSpace Ω] [DecidableEq ι] {P : Measure Ω}
+      [IsProbabilityMeasure P] {Y : ι → Ω → ℝ} {d : ι → ι → ℕ} {θ : ℕ → ℝ},
+      MomentBound P Y p M → IsPsiDependent P Y d θ C →
+      ∀ {s : ℕ}, 0 < s → 0 ≤ θ s →
+      ∀ {i j k l : ι}, s ≤ d i k → s ≤ d j k → s ≤ d i l → s ≤ d j l →
+        |pcov P (fun ω ↦ Y i ω * Y j ω) (fun ω ↦ Y k ω * Y l ω)| ≤
+          K * max 1 (θ s) * (min (θ s) 1) ^ (1 - 4 / p) := by
+  refine ⟨36 * C + (6 * M + 2 * M * (1 + 2 * M)), ?_⟩
+  intro Ω ι _ _ P _ Y d θ hY hψ s hs hθ i j k l hik hjk hil hjl
+  have hM := hY.M_nonneg i
+  refine (abs_pcov_quad_le hY hp hψ hC hs hθ hik hjk hil hjl).trans
+    (mul_le_mul_of_nonneg_right ?_ (rpow_nonneg (le_min hθ zero_le_one) _))
+  have h1 : 1 ≤ max 1 (θ s) := le_max_left _ _
+  have h2 : 0 ≤ 6 * M + 2 * M * (1 + 2 * M) := by positivity
+  nlinarith [mul_le_mul_of_nonneg_left h1 h2]
 
 end KMS
 end ExperimentLib

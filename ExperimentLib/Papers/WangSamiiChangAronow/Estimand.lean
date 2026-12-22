@@ -12,12 +12,14 @@ the dependency indicator `s_{ij}(d)` are Causalean's `Interferes` and `InterfDep
 circle averages, and the AME of eq. (8) is Causalean's `EATE` (Sävje, Aronow & Hudgens).
 
 * `ame_circleAvg`: the AME of circle averages is the circle average of the point-level effects
-  `E[Y_x(1, Z_{-i})] − E[Y_x(0, Z_{-i})]`, as eq. (8) writes it.
+  `E[Y_x(1, Z_{-i})] − E[Y_x(0, Z_{-i})]`, the sentence after eq. (7) carried to the AME of
+  eq. (8), for a finite outcome space.
 * **Proposition 1**: HT (eq. (12)) is unbiased for the AME under Bernoulli(`p`)
   (`E_htEst_eq_EATE`, from Causalean's `htEst_unbiased`).
 * **Lemma A.1**: `E[Z_i f(Z)] = p E[f(1, Z_{-i})]` (`E_ite_mul_eq_update_true`) and, for `i ≠ j`,
-  `E[Z_i Z_j f(Z)] = p² E[f(1, 1, Z_{-ij})]` (`E_ite_mul_ite_mul_eq_update`). The second part needs
-  `i ≠ j` (`E_ite_mul_ite_self_mul_eq`: with `i = j` the left side is `p E[f(1, Z_{-i})]`).
+  `E[Z_i Z_j f(Z)] = p² E[f(1, 1, Z_{-ij})]` (`E_ite_mul_ite_mul_eq_update`). The paper's
+  `Z_{-(i,j)}` presupposes `i ≠ j`; with `i = j` the left side is `p E[f(1, Z_{-i})]`
+  (`E_ite_mul_ite_self_mul_eq`).
 * **Section 6.4, HT with known propensities.** The printed estimator divides the control term by
   `p(C_i)`, not `1 − p(C_i)`, and is biased (`obsHT_counterexample`: one node, `p = 1/4`, constant
   outcome `1`, expectation `−2` against AME `0`). With `1 − p(C_i)` it is Causalean's `htEst`
@@ -47,14 +49,16 @@ noncomputable abbrev bd (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : FiniteDesign (U 
   Statistics.DesignBased.bernUniform U p hp0.le hp1.le
 
 /-- The [circle average](goal) `μ_i(Y(z); d) = ∑_x w_i(x) Y_x(z)` of [point outcomes](hyp:Y) with
-[weights](hyp:w) (the measure `η` restricted to the circle of radius `d` around `i`, normalized). -/
+[weights](hyp:w). The paper integrates over the circle of radius `d` around `i` against a measure
+`ζ`; here the outcome space `X` is finite and `w i` stands for the normalized weights. -/
 def circleAvg {X : Type*} [Fintype X] (w : U → X → ℝ) (Y : X → (U → Bool) → ℝ) :
     U → (U → Bool) → ℝ :=
   fun i z => ∑ x, w i x * Y x z
 
-/-- **Eq. (8).** For [any design](hyp:D), [the AME of circle averages is the average over nodes of
-the circle averages of the point-level effects `E[Y_x(1, Z_{-i})] − E[Y_x(0, Z_{-i})]`](goal), for
-[weights](hyp:w) and [point outcomes](hyp:Y). -/
+/-- **Eq. (8), finite outcome space.** For [any design](hyp:D), [the AME of circle averages is the
+average over nodes of the circle averages of the point-level effects `E[Y_x(1, Z_{-i})] −
+E[Y_x(0, Z_{-i})]`](goal), for [weights](hyp:w) and [point outcomes](hyp:Y) on finitely many
+outcome points. -/
 theorem ame_circleAvg {X : Type*} [Fintype X] (D : FiniteDesign (U → Bool)) (w : U → X → ℝ)
     (Y : X → (U → Bool) → ℝ) :
     EATE D (circleAvg w Y) = (1 / (Fintype.card U : ℝ)) * ∑ i, ∑ x, w i x
@@ -117,8 +121,9 @@ theorem E_ite_mul_ite_mul_eq_update {i j : U} (hij : i ≠ j) (f : (U → Bool) 
   simp only [Function.update_of_ne hij.symm]
   rw [E_ite_mul_eq_update_true hp0 hp1 j (fun z => f (Function.update z i true)), ← mul_assoc, sq]
 
-/-- **Lemma A.1, C1.2 needs `i ≠ j`.** With `i = j`, [`E[Z_i Z_i f(Z)] = p E[f(1, Z_{-i})]`](goal),
-which differs from `p² E[f(1, Z_{-i})]` unless `p = 1` or the expectation vanishes. -/
+/-- **Lemma A.1, C1.2 at `i = j`**, which the paper's `Z_{-(i,j)}` excludes:
+[`E[Z_i Z_i f(Z)] = p E[f(1, Z_{-i})]`](goal), which differs from `p² E[f(1, Z_{-i})]` unless the
+expectation vanishes. -/
 theorem E_ite_mul_ite_self_mul_eq (i : U) (f : (U → Bool) → ℝ) :
     (bd p hp0 hp1).E (fun z => (if z i then (1 : ℝ) else 0) * ((if z i then (1 : ℝ) else 0) * f z))
       = p * (bd p hp0 hp1).E (fun z => f (Function.update z i true)) := by

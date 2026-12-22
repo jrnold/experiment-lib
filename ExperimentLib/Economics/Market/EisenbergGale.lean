@@ -42,7 +42,7 @@ equilibria can use them.
   Theorem 2).
 * `egObjective_sub_ge`, `egObjective_le`, `egObjective_lt`: FPPE ⇒ EG, the unique minimizer.
   `beta_unique`, `auctionPrice_unique`, `revenue_unique`, `utility_unique`.
-* `isFPPE_scale_iff`: scale invariance.
+* `isFPPE_scale_iff`: scaling values and budgets together keeps the multipliers and allocation.
 * `auctionPrice_eventually`, `egObjective_eventuallyEq`, `partialDeriv_egObjective`,
   `hasDerivAt_partialDeriv_egObjective`: the gradient and Hessian of `H` without ties.
 
@@ -367,8 +367,8 @@ theorem auctionRevenue_scale {c : ℝ} (hc : 0 ≤ c) :
   rw [auctionRevenue, auctionRevenue, mul_sum]
   exact sum_congr rfl fun j _ => auctionPrice_scale hc j
 
-/-- **Lemma 5 (scale invariance).** For [`c > 0`](hyp:hc) and [an FPPE of `(b, v)`](hyp:h),
-[`(β, x)` is an FPPE of `(cb, cv)`](goal). -/
+/-- **Scale invariance (Lemma 5, first display).** For [`c > 0`](hyp:hc) and [an FPPE
+of `(b, v)`](hyp:h), [`(β, x)` is an FPPE of `(cb, cv)`](goal). -/
 theorem isFPPE_scale {c : ℝ} (hc : 0 < c) (h : IsFPPE v b β x) :
     IsFPPE (fun i j => c * v i j) (fun i => c * b i) β x where
   pos := h.pos
@@ -384,8 +384,8 @@ theorem isFPPE_scale {c : ℝ} (hc : 0 < c) (h : IsFPPE v b β x) :
     rw [auctionSpend_scale hc.le]; exact mul_le_mul_of_nonneg_left (h.spend_le i) hc.le
   spend_eq i hi := by rw [auctionSpend_scale hc.le, h.spend_eq i hi]
 
-/-- **Lemma 5, both directions.** For [`c > 0`](hyp:hc), [`(β, x)` is an FPPE of `(cb, cv)` iff
-it is one of `(b, v)`](goal). -/
+/-- **Scale invariance (Lemma 5, first display), both directions.** For [`c > 0`](hyp:hc),
+[`(β, x)` is an FPPE of `(cb, cv)` iff it is one of `(b, v)`](goal). -/
 theorem isFPPE_scale_iff {c : ℝ} (hc : 0 < c) :
     IsFPPE (fun i j => c * v i j) (fun i => c * b i) β x ↔ IsFPPE v b β x := by
   refine ⟨fun h => ?_, isFPPE_scale hc⟩
@@ -395,6 +395,7 @@ theorem isFPPE_scale_iff {c : ℝ} (hc : 0 < c) :
   have eb : (fun i => c⁻¹ * (c * b i)) = b := by
     funext i; field_simp
   rwa [ev, eb] at h'
+
 /-! ### Gradient and Hessian of `H` without ties -/
 
 /-- [No ties at `β`](goal): every item with a positive price has a single highest bidder. This is
@@ -542,7 +543,7 @@ theorem partialDeriv_eventually [Nonempty ι] (hv : ∀ i j, 0 ≤ v i j)
   exact ((hasDerivAt_separable_line γ (itemUtility v x) k hγk).congr_of_eventuallyEq
     ((tendsto_update γ k).eventually hγ)).deriv
 
-/-- **Hessian of `H` (bid-gap formula).** Under [nonnegative values](hyp:hv), [a paced allocation
+/-- **Hessian of `H` without ties.** Under [nonnegative values](hyp:hv), [a paced allocation
 at `β`](hyp:h) and [no ties](hyp:hnt), [the derivative in coordinate `l` of the `k`-th partial
 derivative of `H` at `β` is `bₖ/βₖ²` if `k = l` and `0` otherwise](goal): the Hessian is
 `diag(b/β²)`. -/

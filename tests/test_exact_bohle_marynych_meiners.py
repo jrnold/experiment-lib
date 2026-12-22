@@ -6,11 +6,13 @@
 
 Bohle, Marynych & Meiners (arXiv:2006.05786v1), hypothesis testing with finite inventory. Exact
 `Fraction` checks of the chi-squared algebra, the covariance matrices and the ranking-experiment
-numbers; float checks of the normal probabilities; and a seeded Monte Carlo of the walk that
-checks the variance in Theorem 3.9 for `c_inf > 0`.
+numbers; float checks of the normal probabilities; seeded Monte Carlo runs of the walk that check
+the variance in Theorem 3.9 for `c_inf > 0` and the regime boundary in Theorem 3.4 and (3.10).
+Theorems 3.4 and 3.9 and Lemma 4.1 have no Lean counterpart; these tests are their only check here.
 
 Lean names: `chiSq`, `chiSq_eq`, `chiInf`, `chiInf_eq`, `V1`, `var_W`, `mean_W`, `drift_eq`,
-`power_event_iff`, `V1_eq_stepCov`, `mixVar_eq`, `mixVar_counterexample`, `Ranking.*`.
+`power_event_iff`, `V1_eq_stepCov`, `mixVar_eq`, `mixVar_counterexample`,
+`mixVar_counterexample_pos`, `Ranking.*`.
 """
 
 from __future__ import annotations
@@ -96,6 +98,22 @@ def test_mixture_covariance():
     assert var_mix == p * 0 + (1 - p) * 0 + p * (1 - p) * (1 - 0) ** 2
 
 
+def test_mixture_covariance_inside_a2():
+    """`mixVar_counterexample_pos`: the same failure with both laws positive on {0,1}^2."""
+    pts = list(product((0, 1), repeat=2))
+    mu0 = {ab: F(1, 8) if ab[1] else F(3, 8) for ab in pts}
+    mu1 = {ab: F(3, 8) if ab[1] else F(1, 8) for ab in pts}
+    mix = {ab: (mu0[ab] + mu1[ab]) / 2 for ab in pts}
+
+    def var(mu):
+        return sum(w * b * b for (_, b), w in mu.items()) - sum(w * b for (_, b), w in mu.items()) ** 2
+
+    assert min(mu0.values()) > 0 and min(mu1.values()) > 0
+    assert sum(mu0.values()) == sum(mu1.values()) == 1
+    assert var(mix) == F(1, 4)
+    assert (var(mu0) + var(mu1)) / 2 == F(3, 16)
+
+
 def test_ranking_numbers():
     mu0_buy1 = F(95, 100) * F(5, 100) + F(5, 100) * F(20, 100) * F(5, 100)
     mu0_buy2 = F(5, 100) * F(80, 100) * F(10, 100)
@@ -156,22 +174,40 @@ def step_cov_V(p, pt, mu):
     return sum(pr * np.outer(v - mean, v - mean) for pr, v in states)
 
 
-def test_thm_3_9_variance_mc():
-    """Theorem 3.9 for 0 < c_inf < 1/m_eta: the printed limit of the L^(0) coordinate at t = 1 has
-    variance 0.0429; the walk gives 0.0319 (Monte Carlo 0.032 +- 0.001)."""
-    p, pt = 0.5, 0.05
-    mu = {0: {(0, 0): 0.9, (1, 0): 0.05, (0, 1): 0.05}, 1: {(0, 0): 0.8, (1, 0): 0.05, (0, 1): 0.15}}
-    p0, m0, m1 = 0.1, 0.05, 0.15
+def thm_3_9_variances(p, pt, mu, cinf):
+    """Variance at t = 1 of the L^(0) coordinate: (derived from the walk, printed in (3.9))."""
+    p0 = 1 - mu[0][(0, 0)]
+    m0, m1 = (sum(w * b for (_, b), w in mu[i].items()) for i in (0, 1))
     m = p * m1 + (1 - p) * m0
-    cinf = 0.04
     v = step_cov_V(p, pt, mu)
     a = (1 - p) * (pt - p0)
     s = cinf / m
     w = np.zeros(7)
     w[0], w[4] = 1, a / m
     correct = s * w @ v @ w + (1 - s) * v[5, 5]
-    terms = [(math.sqrt(cinf), 0, 1 / m), (math.sqrt(cinf) * a * m**1.5, 4, 1.0), (-math.sqrt(cinf), 5, 1 / m), (1.0, 5, 1.0)]
+    r = math.sqrt(cinf)
+    terms = [(r, 0, 1 / m), (r * a * m**1.5, 4, 1.0), (-r, 5, 1 / m), (1.0, 5, 1.0)]
     paper = sum(ci * cj * v[i, j] * min(ti, tj) for ci, i, ti in terms for cj, j, tj in terms)
+    return correct, paper
+
+
+def test_thm_3_9_variance_inside_a2():
+    """The two variances still differ when every point of {0,1}^2 has positive mass, as (A2) asks."""
+    mu = {0: {(0, 0): 0.899, (1, 0): 0.05, (0, 1): 0.05, (1, 1): 0.001},
+          1: {(0, 0): 0.799, (1, 0): 0.05, (0, 1): 0.15, (1, 1): 0.001}}
+    correct, paper = thm_3_9_variances(0.5, 0.05, mu, 0.04)
+    assert paper - correct > 0.01
+
+
+def test_thm_3_9_variance_mc():
+    """Theorem 3.9 for 0 < c_inf < m_eta (here also < 1/m_eta): the printed limit of the L^(0)
+    coordinate at t = 1 has variance 0.0429; the walk gives 0.0319 (Monte Carlo 0.032 +- 0.001).
+    These laws put no mass on (1,1), so they violate (A2) as printed; the test above adds some."""
+    p, pt = 0.5, 0.05
+    mu = {0: {(0, 0): 0.9, (1, 0): 0.05, (0, 1): 0.05}, 1: {(0, 0): 0.8, (1, 0): 0.05, (0, 1): 0.15}}
+    p0, m, cinf = 0.1, 0.1, 0.04
+    correct, paper = thm_3_9_variances(p, pt, mu, cinf)
+    assert abs(correct - 0.0319) < 1e-4 and abs(paper - 0.0429) < 1e-4
     rng = np.random.default_rng(1)
     n, reps = 20000, 3000
     c = int(cinf * n)
@@ -189,6 +225,64 @@ def test_thm_3_9_variance_mc():
     mc = out.var()
     assert abs(mc - correct) < 0.004
     assert abs(mc - paper) > 0.007
+
+
+def l0_rate(rng, n, c, etas, probs, p=0.5, p_xi=0.5):
+    """L^(0)_n / n for theta = 0 and xi ~ Ber(p_xi) independent of eta (same laws in both arms), with
+    q = 1, so the walk enters the boundary at the first k with eta_1 + ... + eta_k >= c."""
+    control = rng.random(n) >= p
+    xi = rng.random(n) < p_xi
+    eta = rng.choice(etas, size=n, p=probs)
+    tau = int(np.searchsorted(np.cumsum(eta), c))
+    sold = (xi | (eta > 0)) & (np.arange(n) <= tau)
+    return float(np.mean(sold & control))
+
+
+def test_thm_3_4_regime_boundary():
+    """Theorem 3.4's boundary 1/m_eta should be m_eta. (xi, eta) uniform on {0,1}^2 in both arms,
+    p = 1/2, theta = 0, c_n = n + 1: c_inf = 1 < 1/m_eta = 2, but the good never sells out."""
+    p, pt, m, cinf = F(1, 2), F(0), F(1, 2), F(1)
+    p0 = 1 - F(1, 4)
+    assert m < cinf < 1 / m
+    printed = (1 - p) * pt + cinf * (1 - p) * (p0 - pt) / m
+    truth = (1 - p) * p0  # eta <= 1, so T_n <= n < c_n and every step is (xi, eta)
+    assert (printed, truth) == (F(3, 4), F(3, 8))
+    assert printed > 1 - p  # impossible: L^(0) <= N^(0), and N^(0)/n -> 1 - p
+    n = 200_000
+    rate = l0_rate(np.random.default_rng(2), n, n + 1, [0, 1], [0.5, 0.5])
+    assert abs(rate - 3 / 8) < 0.01
+
+
+def test_eq_3_10_regime_boundary():
+    """(3.10) and the second half of Theorem 3.4: eta in {0,1,3}, m_eta = 2, c_n = n. Then
+    c_inf = 1 > 1/m_eta, but the good sells out near n/2."""
+    probs = [F(1, 5), F(1, 5), F(3, 5)]
+    m = probs[1] + 3 * probs[2]
+    p0 = 1 - F(1, 2) * probs[0]
+    assert m == 2 and p0 == F(9, 10)
+    printed, truth = F(1, 2) * p0, F(1, 2) * p0 / m
+    assert (printed, truth) == (F(9, 20), F(9, 40))
+    n = 200_000
+    rate = l0_rate(np.random.default_rng(3), n, n, [0, 1, 3], [float(x) for x in probs])
+    assert abs(rate - 0.225) < 0.01
+
+
+def test_lemma_4_1_needs_eta_one_when_q_is_zero():
+    """At q = 0 a purchase larger than the remaining stock is dropped. With eta in {0,2} (excluded by
+    (A2)) and c odd the walk never reaches c; once eta = 1 has positive probability it does."""
+
+    def hits(etas, c, steps, rng):
+        t = 0
+        for _ in range(steps):
+            e = rng.choice(etas)
+            t += e if t + e <= c else 0
+            if t == c:
+                return True
+        return False
+
+    rng = random.Random(4)
+    assert not hits([0, 2], 21, 5000, rng)
+    assert all(hits([0, 1, 2], 21, 5000, rng) for _ in range(50))
 
 
 def test_printed_V_matches_step_covariance():

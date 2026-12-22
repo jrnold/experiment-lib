@@ -22,14 +22,17 @@ steady state solves `(ρ_l − s_l) ν_l = κ ∑_c φ_c p_c(l | s)` in `S` (eq.
 * `tendsto_Q_div_lam`, `tendsto_Q_div_tau`: Props. 2 and 3 for the TSR system.
 * `cr_unbiased_demand`, `lr_biased_demand`: Theorem 3. `lr_unbiased_supply`,
   `gte_div_tau_tendsto_zero`, `lr_div_tau_tendsto_zero`, `cr_biased_supply`: Theorem 4.
-* `lrBiasDemand_pos`, `crBiasSupply_pos`: Prop. 4 (sign of the bias for positive interventions).
+* `lr_biased_demand`, `cr_biased_supply` are also Prop. 4 (a positive limit for positive
+  interventions); `lrBiasDemand_pos`, `crBiasSupply_pos` are the signs of the limiting values.
 * `tsrn_unbiased_demand`, `tsrn_unbiased_supply`: Corollary 1 with the design (26).
 
 Departures from the paper: the "generically nonzero" bias of Theorems 3 and 4 is formalized as a
 strictly positive limit under a positive intervention (Prop. 4), not as a Lebesgue-a.e. statement;
 Corollary 1 is stated for the difference scaled by `λ` (demand side) or `τ` (supply side), as in
-Theorems 3 and 4: Props. 2 and 3 control only the scaled rates, so the unscaled difference is
-not implied when `λ` and `τ` both diverge.
+Theorems 3 and 4. The paper's unscaled claim is false in general when `λ` and `τ` both diverge
+(by hand and in `tests/test_exact_johari_li_liskovich_weintraub.py`, not in Lean: on the market of
+`Witness.lean` with `āC = āL = 1/2`, the unscaled difference tends to `101/432` along `λ = n`,
+`τ = n²`, and to `3/8` along `λ = n⁴`, `τ = n³`).
 
 Not formalized: Prop. 1 (ODE well-posedness), the global asymptotic stability and the
 optimization characterization (10)–(11) in Theorem 1, Theorem 2 (Kurtz mean-field limit), the
@@ -958,8 +961,10 @@ theorem lr_gap_pos {ε W Wt b : ℝ} (hε : 0 < ε) (hW : 0 < W) (hWt : W < Wt) 
   nlinarith
 
 /-- **Prop. 4.1.** For [a valid market](hyp:hM) with listing and customer types,
-[a positive intervention](hyp:hpos), and [`0 < aL < 1`](hyp:hL), [the demand-limit LR bias is
-positive](goal): LR overestimates the GTE when demand constrained. -/
+[a positive intervention](hyp:hpos), and [`0 < aL < 1`](hyp:hL), [the closed-form value
+`lrBiasDemand aL` is positive](goal). This is a statement about the closed form only;
+`tendsto_lr_bias_demand` shows that it is the limit of the LR bias, and `lr_biased_demand` combines
+the two. -/
 theorem lrBiasDemand_pos [Nonempty Γ] [Nonempty Θ] (hM : M.Valid) (hpos : M.Positive) {aL : ℝ}
     (hL : aL ∈ Set.Ioo (0 : ℝ) 1) : 0 < M.lrBiasDemand aL := by
   have hb : 1 - aL ≠ 0 := (sub_pos.2 hL.2).ne'
@@ -1031,8 +1036,8 @@ theorem gte_div_tau_tendsto_zero [Nonempty Γ] (hM : M.Valid)
   rwa [hv] at h
 
 /-- **Theorem 4, LR.** For [a valid market](hyp:hM), [`0 < aL < 1`](hyp:hL) and
-[`λ/τ → ∞`](hyp:hκ), [`ĜTE_LR(∞ | aL)/τ → 0`](goal), so the naive LR estimator is asymptotically
-unbiased in the highly supply-constrained limit. -/
+[`λ/τ → ∞`](hyp:hκ), [`ĜTE_LR(∞ | aL)/τ → 0`](goal). With `gte_div_tau_tendsto_zero` this gives
+`lr_unbiased_supply`. -/
 theorem lr_div_tau_tendsto_zero [Nonempty Γ] (hM : M.Valid) {aL : ℝ}
     (hL : aL ∈ Set.Ioo (0 : ℝ) 1) (hκ : Tendsto (fun n => lam n / tau n) F atTop) :
     Tendsto (fun n => M.lrEst (lam n) (tau n) aL / tau n) F (𝓝 0) := by
@@ -1070,8 +1075,10 @@ theorem tendsto_cr_bias_supply [Nonempty Γ] (hM : M.Valid) {aC : ℝ}
   rw [crEst]; ring
 
 /-- **Prop. 4.2.** For [a valid market](hyp:hM) with [a positive intervention](hyp:hpos) and
-[`0 < aC < 1`](hyp:hC), [the supply-limit CR bias is positive](goal): CR overestimates the GTE
-when supply constrained. It equals `∑_θ ρ(θ) ν(θ) (G̃(θ) − G(θ)) / ((1 − aC) G(θ) + aC G̃(θ))`. -/
+[`0 < aC < 1`](hyp:hC), [the closed-form value `crBiasSupply aC` is positive](goal). This is a
+statement about the closed form only; `tendsto_cr_bias_supply` shows that it is the limit of the CR
+bias, and `cr_biased_supply` combines the two. The proof rewrites it as
+`∑_θ ρ(θ) ν(θ) (G̃(θ) − G(θ)) / ((1 − aC) G(θ) + aC G̃(θ))`. -/
 theorem crBiasSupply_pos [Nonempty Γ] [Nonempty Θ] (hM : M.Valid) (hpos : M.Positive) {aC : ℝ}
     (hC : aC ∈ Set.Ioo (0 : ℝ) 1) : 0 < M.crBiasSupply aC := by
   have hC' := Set.Ioo_subset_Icc_self hC
@@ -1177,7 +1184,8 @@ variable {lam tau : ι → ℝ}
 [`āL ∈ [0, 1]`](hyp:hb) and [`λ/τ → 0`](hyp:hκ), [the naive TSR estimator with the
 market-balance-dependent design (26) satisfies
 `ĜTE_TSRN(∞ | aC(λ/τ), aL(λ/τ))/λ − GTE/λ → 0`](goal).
-The paper states the unscaled difference; the scaling by `λ` matches Theorem 3. -/
+The paper states the unscaled difference, which is false in general when `λ` diverges (by hand, see
+the module docstring); the scaling by `λ` matches Theorem 3. -/
 theorem tsrn_unbiased_demand (hM : M.Valid) {a b : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 1)
     (hb : b ∈ Set.Icc (0 : ℝ) 1) (hlam : ∀ n, 0 < lam n) (htau : ∀ n, 0 < tau n)
     (hκ : Tendsto (fun n => lam n / tau n) F (𝓝 0)) :
@@ -1208,7 +1216,9 @@ theorem tsrn_unbiased_demand (hM : M.Valid) {a b : ℝ} (ha : a ∈ Set.Ioo (0 :
 
 /-- **Corollary 1, supply-constrained limit.** For [a valid market](hyp:hM),
 [`āC ∈ [0, 1]`](hyp:ha), [`0 < āL < 1`](hyp:hb) and [`λ/τ → ∞`](hyp:hκ),
-[`ĜTE_TSRN(∞ | aC(λ/τ), aL(λ/τ))/τ − GTE/τ → 0`](goal). -/
+[`ĜTE_TSRN(∞ | aC(λ/τ), aL(λ/τ))/τ − GTE/τ → 0`](goal).
+The paper states the unscaled difference, which is false in general when `τ` diverges (by hand, see
+the module docstring); the scaling by `τ` matches Theorem 4. -/
 theorem tsrn_unbiased_supply [Nonempty Γ] (hM : M.Valid) {a b : ℝ}
     (ha : a ∈ Set.Icc (0 : ℝ) 1) (hb : b ∈ Set.Ioo (0 : ℝ) 1) (hlam : ∀ n, 0 < lam n)
     (htau : ∀ n, 0 < tau n) (hκ : Tendsto (fun n => lam n / tau n) F atTop) :

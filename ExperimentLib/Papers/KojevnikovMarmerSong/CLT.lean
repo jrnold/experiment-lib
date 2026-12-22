@@ -20,7 +20,8 @@ constant `C` and coefficients `θ n s ≤ Θ`, and `σ n² = E(∑ᵢ Y n i)² >
 * `clt_of_raw`: the same from rate conditions on the raw triple and quadruple sums.
 * `clt`: KMS Theorem 3.2 under KMS Assumption 3.4 (stated with `c_n(s, m; k)`), plus the extra
   condition `n² θ_{n,mₙ}^{1−2/p} / σₙ² → 0` that the paper's proof uses (Lemma A.2, the
-  `R_{n,2}` term) but Assumption 3.4 does not imply.
+  `R_{n,2}` term). For `4 < p < 6` the rates in Assumption 3.4 do not supply it; for `p ≥ 6` they
+  do (checked by hand in the proof-check note, not in Lean).
 -/
 
 @[expose] public section
@@ -247,17 +248,19 @@ lemma rho4_le_thetaPrime {θ : ℕ → ℝ} (hθ : ∀ s, 0 ≤ θ s) (hΘ : ∀
     refine mul_le_mul ?_ this h0 (by positivity)
     nlinarith
 
-/-- **KMS Theorem 3.2 (CLT), corrected.** Let `Y` be a centered ψ-dependent triangular array
-(Assumption 2.1, unconditional and scalar) with `sup E|Y|^p ≤ M` for some `p > 4`
+/-- **KMS Theorem 3.2 (CLT), with an added rate condition.** Let `Y` be a centered ψ-dependent
+triangular array (Assumption 2.1, unconditional and scalar) with `sup E|Y|^p ≤ M` for some `p > 4`
 (Assumption 3.3) and `σₙ² = Var(∑ Yₙᵢ) > 0`. Suppose there are `mₙ ≥ 1` with
 
 * `(n/σₙ³) ∑_s c_n(s, mₙ; 1) θ'_{n,s}^{1−3/p} → 0` and
   `(n/σₙ⁴) ∑_s c_n(s, mₙ; 2) θ'_{n,s}^{1−4/p} → 0` (Assumption 3.4, `k = 1, 2`),
 * `n² θ_{n,mₙ}^{1−1/p} / σₙ → 0` (Assumption 3.4), and
-* `n² θ_{n,mₙ}^{1−2/p} / σₙ² → 0` (**added**; used by the paper's proof, not implied by 3.4).
+* `n² θ_{n,mₙ}^{1−2/p} / σₙ² → 0` (**added**; used by the paper's proof. The rates in 3.4 do not
+  supply it for `4 < p < 6`; for `p ≥ 6` they do, by a hand derivation that is not in Lean).
 
 Then `sup_t |P(Sₙ/σₙ ≤ t) − Φ(t)| → 0`. Distances must be symmetric and bounded by some `Dₙ`
-(on a finite network the sums over `s` are finite). -/
+(on a finite network the sums over `s` are finite). `d` is `ℕ`-valued, so nodes in different
+components get a finite distance and are counted in the sums over `s`. -/
 theorem clt (hY : ∀ n, MomentBound (P n) (Y n) p M) (hp : 4 < p)
     (hψ : ∀ n, IsPsiDependent (P n) (Y n) (d n) (θ n) C) (hC : 0 ≤ C) (hM : 0 ≤ M)
     (hθ : ∀ n s, 0 ≤ θ n s) (hΘ : ∀ n s, θ n s ≤ Θ)

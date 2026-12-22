@@ -196,6 +196,39 @@ def test_lemma_a4_identity(n, p, deps):
     assert lhs == (vt - corr) / n**2
 
 
+@pytest.mark.parametrize("n,p,deps", CASES)
+def test_lemma_a2_moments_and_rate(n, p, deps):
+    """`Cov_htSummand_eq_sum_arm`, `var_htEst_le_moments`, and `var_htEst_le_div`."""
+    mu = random_schedule(random.Random(50 + n), n, deps)
+    dep = interf_dep(mu, n)
+
+    def h(i):
+        return lambda z: (z[i] * mu(i, z) / p) - ((1 - z[i]) * mu(i, z) / (1 - p))
+
+    off = F(0)
+    for i in range(n):
+        for j in range(n):
+            if j == i:
+                continue
+            total = F(0)
+            for a in (0, 1):
+                for b in (0, 1):
+
+                    def ab(z, i=i, j=j, a=a, b=b):
+                        w = setz(setz(z, j, b), i, a)
+                        return mu(i, w) * mu(j, w)
+
+                    total += (-1) ** (a + b) * (E(ab, n, p) - mu_a(mu, n, p, i, a) * mu_a(mu, n, p, j, b))
+            assert total == cov(h(i), h(j), n, p)
+            off += total
+    v = var(lambda z: ht(mu, n, p, z), n, p)
+    second = [sum(E(lambda z, i=i: mu(i, setz(z, i, a)) ** 2, n, p) for i in range(n)) for a in (0, 1)]
+    assert v <= second[1] / (n**2 * p) + second[0] / (n**2 * (1 - p)) + off / n**2
+    bound_y = max(abs(mu(i, z)) for i in range(n) for z in assignments(n))
+    c = max(sum(row) for row in dep)
+    assert v <= c * bound_y**2 * (1 / p + 1 / (1 - p)) / n
+
+
 # ---------------------------------------------------------------------------- Proposition 6
 
 
@@ -236,6 +269,20 @@ def test_prop6_counterexample():
     assert lhs == F(9, 2)
     assert printed_vbar(mu, n, p, c, m1, m0) == 2
     assert corrected_vbar(mu, n, p, c, m1, m0) == 5
+
+
+def test_prop6_square_alone_fails():
+    """The squared expectation is wrong by itself: with mu_i(0) in place of mu_i(1) but the square
+    kept, mu(1) = 0, mu(0) = +-1/2, p = 1/2 gives variance 1/8 against 1/16. Not in Lean."""
+    n, p = 2, F(1, 2)
+    v0 = [F(1, 2), F(-1, 2)]
+
+    def mu(i, z):
+        return F(0) if z[i] else v0[i]
+
+    assert var(lambda z: ht(mu, n, p, z), n, p) == F(1, 8)
+    kept = sum(E(lambda z, i=i: mu(i, setz(z, i, 0)) ** 2, n, p) ** 2 for i in range(n)) / (1 - p) / n**2
+    assert kept == F(1, 16)
 
 
 @pytest.mark.parametrize("n,p,deps", CASES)
@@ -363,6 +410,73 @@ def test_obs_ht_corrected_with_interference():
 
     assert Eq(corrected) == ame_q
     assert Eq(printed) != ame_q
+
+
+# ---------------------------------------------------------------------------- Proposition 8
+
+
+def coin_var(p, treated, control):
+    """Variance of a function of one Bernoulli(p) coin."""
+    m = p * treated + (1 - p) * control
+    return p * (treated - m) ** 2 + (1 - p) * (control - m) ** 2
+
+
+def prop8_limits(delta):
+    """N times variances for Proposition 8's witness; every quantity is a mean over four unit types.
+
+    Scalar covariate x in {1, 2}, theta_0 = log 2, so p(x) = 2^x/(1 + 2^x); no interference;
+    mu(0) = 0 and mu(1) = x + delta or x - delta. The control arm contributes nothing."""
+    types = [(x, F(2**x, 1 + 2**x), x + s * delta) for x in (1, 2) for s in (1, -1)]
+
+    def mean(f):
+        return sum(f(*t) for t in types) / len(types)
+
+    # d/dtheta of 1/p = 1 + u^(-x), u = exp(theta), is u d/du = -x u^(-x) = -x (1 - p)/p.
+    for x, p, _ in types:
+        assert -x * F(1, 2**x) == -x * (1 - p) / p
+    H = mean(lambda x, p, m: p * (1 - p) * x * x)
+    beta1 = mean(lambda x, p, m: m * p * (1 - p) * x) / H  # the paper's beta_{1,N}
+    # E[Z mu/p^2 * dp/dtheta] = mu (1 - p) x, times the MLE's influence function (z - p) x / H.
+    b = mean(lambda x, p, m: m * (1 - p) * x) / H
+    printed = mean(lambda x, p, m: (m - x * beta1) ** 2 / p - (m - x * beta1) ** 2)
+    # The printed linearization, as a function of the coin, has the printed variance.
+    assert printed == mean(lambda x, p, m: coin_var(p, (m - x * beta1) / p, F(0)))
+    true = mean(lambda x, p, m: coin_var(p, m / p - (1 - p) * x * b, p * x * b))
+    gap = mean(lambda x, p, m: coin_var(p, (1 - p) * x * (beta1 / p - b), -p * x * (beta1 / p - b)))
+    hac = mean(lambda x, p, m: p * ((m - x * beta1) / p) ** 2)  # limit of N V_HAC, uniform kernel
+    return printed, hac, true, gap
+
+
+@pytest.mark.parametrize(
+    "delta,printed,hac,true",
+    [
+        (F(1, 10), F(3, 800), F(11, 800), F(691, 77600)),
+        (F(1, 100), F(3, 80000), F(11, 80000), F(40291, 7760000)),
+    ],
+)
+def test_prop8_counterexample(delta, printed, hac, true):
+    """Proposition 8 is false: the exact limits of N V(tau^L) as printed, N V_HAC, and N Var of the
+    correct linearization differ, and sqrt(N) times the linearization error has variance 1/194."""
+    assert prop8_limits(delta) == (printed, hac, true, F(1, 194))
+    assert printed > 0
+    assert true > printed
+
+
+def test_prop8_hac_undercovers():
+    """At delta = 1/100 the limit of N V_HAC is under 1/37 of the true variance; at 1/10 it is over."""
+    _, hac, true, _ = prop8_limits(F(1, 100))
+    assert true > 37 * hac
+    _, hac, true, _ = prop8_limits(F(1, 10))
+    assert hac > true
+
+
+def test_prop8_agrees_when_propensity_is_constant():
+    """The two corrections agree unit by unit when p is constant, as Lemma A.3's setting needs."""
+    p, xs, ms = F(1, 3), (1, 2), (F(5), F(-2))
+    H = sum(p * (1 - p) * x * x for x in xs)
+    beta1 = sum(m * p * (1 - p) * x for x, m in zip(xs, ms)) / H
+    b = sum(m * (1 - p) * x for x, m in zip(xs, ms)) / H
+    assert beta1 / p == b
 
 
 # ---------------------------------------------------------------------------- HAC-PD

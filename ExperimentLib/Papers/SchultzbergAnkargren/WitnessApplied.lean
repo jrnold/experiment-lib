@@ -11,8 +11,8 @@ END ATTRIBUTION -/
 /-
 Satisfiability witnesses for Schultzberg & Ankargren that apply each result to small explicit
 inputs, with every hypothesis discharged: the bootstrap counts `pOneOne = (1, 1)` on `N = 2`
-original observations with values `y j = j`, and, for Corollary 1, the strictly increasing
-`H j = j` with `c = 1/2`, `i_L = 0` and `Q = 1`.
+original observations with values `y j = j`, and, for Corollary 1, the CDF of the uniform law on
+`{1, …, 100}` with `c = 1/40`, `i_L = 2` and `Q = 3`.
 -/
 module
 
@@ -37,13 +37,38 @@ theorem bootIdx_eq_iff_three_model :
       cum pOneOne 1 ≤ 0 ∧ 0 < pOneOne 1 ∧ xgt pOneOne 2 1 + (0 + 1) ≤ cum pOneOne 2 :=
   bootIdx_eq_iff_three pOneOne 0 (by norm_num)
 
-/-- Corollary 1 (corrected) for `H j = j`, `c = 1/2`, `i_L = 0`, `Q = 1`. -/
-theorem iL_le_Q_and_Q_le_iL_succ_model : 0 ≤ 1 ∧ 1 ≤ 0 + 1 :=
-  iL_le_Q_and_Q_le_iL_succ (fun j : ℕ => (j : ℝ)) Nat.strictMono_cast (1 / 2)
-    (iL := 0) (Q := 1) (by norm_num) (by norm_num) (by norm_num)
-    (fun j hj => by
-      obtain rfl : j = 0 := by omega
-      norm_num)
+/-- The index weights `1/100` on `{1, …, 100}`. -/
+noncomputable def uniformWeight (j : ℕ) : ℝ := if j ∈ Finset.Icc 1 100 then 1 / 100 else 0
+
+/-- The CDF of the uniform law on `{1, …, 100}`. -/
+noncomputable def uniformCdf (i : ℕ) : ℝ := ∑ j ∈ Finset.Icc 1 i, uniformWeight j
+
+lemma uniformCdf_eq {i : ℕ} (hi : i ≤ 100) : uniformCdf i = i / 100 := by
+  have h : ∀ j ∈ Finset.Icc 1 i, uniformWeight j = 1 / 100 := fun j hj => by
+    rw [Finset.mem_Icc] at hj
+    exact ite_eq_left (Finset.mem_Icc.2 ⟨hj.1, hj.2.trans hi⟩)
+  rw [uniformCdf, Finset.sum_congr rfl h]
+  simp [div_eq_mul_inv]
+
+/-- The lower-end step of Corollary 1 for a genuine index law: the uniform law on `{1, …, 100}`
+(nonnegative weights, total 1), with `c = 1/40`, `i_L = 2` and `Q = 3`. -/
+theorem iL_le_Q_and_Q_le_iL_succ_model :
+    (∀ j, 0 ≤ uniformWeight j) ∧ uniformCdf 100 = 1 ∧ 2 ≤ 3 ∧ 3 ≤ 2 + 1 := by
+  refine ⟨fun j => by unfold uniformWeight; split_ifs <;> norm_num, ?_,
+    iL_le_Q_and_Q_le_iL_succ uniformCdf (N := 100) ?_ (1 / 40) (iL := 2) (Q := 3) (by norm_num)
+      ?_ ?_ ?_ ?_⟩
+  · rw [uniformCdf_eq le_rfl]; norm_num
+  · intro i hi j hj hij
+    rw [uniformCdf_eq hi, uniformCdf_eq hj]
+    have : (i : ℝ) < j := by exact_mod_cast hij
+    linarith
+  · rw [uniformCdf_eq (by norm_num)]; norm_num
+  · rw [uniformCdf_eq (by norm_num)]; norm_num
+  · rw [uniformCdf_eq (by norm_num)]; norm_num
+  · intro j hj
+    rw [uniformCdf_eq (by omega)]
+    have : (j : ℝ) ≤ 2 := by exact_mod_cast (show j ≤ 2 by omega)
+    linarith
 
 end WitnessApplied
 end SchultzbergAnkargren

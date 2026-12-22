@@ -20,6 +20,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 The paper's proof bounds the diagonal by `4nk²`; we keep the pairs at distance `0` explicit as
 `δ^∂(0)`, which is `1` when `d i j = 0 ↔ i = j`.
+
+`d` is `ℕ`-valued and bounded, so every pair of nodes is in some shell. The paper's Section 4 puts
+disconnected nodes at distance `∞`; its sums over `s ≥ 1` then omit those pairs, and Theorem 3.1 and
+Proposition 3.1 fail as printed (empty graph, all `Yᵢ` equal to one Rademacher variable; checked by
+hand and in the Python test, not in Lean).
 -/
 
 @[expose] public section

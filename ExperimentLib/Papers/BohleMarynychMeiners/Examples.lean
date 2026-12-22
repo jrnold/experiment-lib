@@ -2,11 +2,12 @@
 Bohle, Marynych & Meiners (arXiv:2006.05786v1): the ranking experiment, Examples 2.1, 3.2, 3.6
 and 3.8, in exact arithmetic.
 
-* `alg0_tree_probs`, `alg1_tree_probs`, `ranking_rates` (**Example 2.1**): the decision trees give
+* `alg0_tree_probs`, `alg1_tree_probs`, `ranking_rates` (**Example 2.1**): the arithmetic behind
   `μ₀ = (948, 4, 48)/1000` on `(0,0), (0,1), (1,0)`, `μ₁ = (91, 8, 1)/100`, `p₀ = 52/1000`,
-  `p₁ = 9/100`, `m^η = 42/1000`.
-* `not_forall_mu0_pos_and_mu1_pos`: both laws put no mass on `(1,1)`, so the running example
-  violates (A2) as printed (`μᵢ{(a,b)} > 0` for all `(a,b) ∈ {0,1}²`).
+  `p₁ = 9/100`, `m^η = 42/1000`. The branch probabilities are typed in from the paper's decision
+  trees; no tree or law is formalized.
+* `not_forall_mu0_pos_and_mu1_pos`: neither `mu0` nor `mu1` is positive at every point of
+  `{0,1}²`, so the running example violates (A2) as printed.
 * `ranking_drift_eq` (**Eq. (3.2)**): the drift is `−5√19/21`.
 * `drift_ratios_eq_half` (**Example 3.6**): `(p₀ − p_θ)/m₀^η = 1/2 = (p₁ − p_θ)/m₁^η`.
 * `picky_drift_ratios` (**Example 3.8**):
@@ -26,18 +27,21 @@ namespace ExperimentLib
 namespace BohleMarynychMeiners
 namespace Ranking
 
-/-- Algorithm 0's decision tree (Figure 1): `P(buy 1)`, `P(buy 2)`. -/
+/-- The products along Algorithm 0's decision tree (Figure 1): `48/1000` for buying good 1, `4/1000`
+for good 2, and `948/1000` left for neither. Arithmetic on the printed branch probabilities. -/
 theorem alg0_tree_probs :
     (95 / 100 : ℚ) * (5 / 100) + 5 / 100 * (20 / 100) * (5 / 100) = 48 / 1000 ∧
     (5 / 100 : ℚ) * (80 / 100) * (10 / 100) = 4 / 1000 ∧
     (1 : ℚ) - 48 / 1000 - 4 / 1000 = 948 / 1000 := by norm_num
 
-/-- Algorithm 1's decision tree (Figure 2): `P(buy 1)`, `P(buy 2)`. -/
+/-- The products along Algorithm 1's decision tree (Figure 2): `1/100` for buying good 1, `8/100`
+for good 2, and `91/100` left for neither. Arithmetic on the printed branch probabilities. -/
 theorem alg1_tree_probs :
     (20 / 100 : ℚ) * (5 / 100) = 1 / 100 ∧ (80 / 100 : ℚ) * (10 / 100) = 8 / 100 ∧
     (1 : ℚ) - 1 / 100 - 8 / 100 = 91 / 100 := by norm_num
 
-/-- **Example 2.1**: `p₀ = 52/1000`, `p₁ = 9/100`, `m^η = ½ · 8/100 + ½ · 4/1000 = 42/1000`. -/
+/-- **Example 2.1**, the arithmetic of the rates: `p₀ = 48/1000 + 4/1000 = 52/1000`,
+`p₁ = 1/100 + 8/100 = 9/100`, `m^η = ½ · 8/100 + ½ · 4/1000 = 42/1000`. -/
 theorem ranking_rates :
     (48 / 1000 + 4 / 1000 : ℚ) = 52 / 1000 ∧ (1 / 100 + 8 / 100 : ℚ) = 9 / 100 ∧
     (1 / 2 * (8 / 100) + 1 / 2 * (4 / 1000) : ℚ) = 42 / 1000 := by norm_num
@@ -58,8 +62,8 @@ def mu1 (ab : Bool × Bool) : ℚ :=
   | (true, false) => 1 / 100
   | (true, true) => 0
 
-/-- **Example 2.1 against (A2)**: `μ₀{(1,1)} = μ₁{(1,1)} = 0`, so (A2)'s positivity on `{0,1}²`
-fails for the running example. -/
+/-- **Example 2.1 against (A2)**: neither `mu0` nor `mu1` is positive at every point of `{0,1}²`
+(both are defined as `0` at `(1,1)`), so (A2)'s positivity fails for the running example. -/
 theorem not_forall_mu0_pos_and_mu1_pos : ¬ (∀ ab, 0 < mu0 ab) ∧ ¬ (∀ ab, 0 < mu1 ab) := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have := h (true, true); simp [mu0] at this

@@ -12,8 +12,10 @@ bound `O(1/√N)`.
 
 * **Proposition 2** (`tendsto_cdf_std_htEst`): with `N = n + 1` nodes, Bernoulli(`p`), circle
   averages bounded by `Y` (C2), at most `c` nodes `j` with `s_{ij}(d) = 1` for each `i` (C3 with C4,
-  in the form C4a), and `N·Var(τ̂_HT) ≥ σ²_min > 0`, the CDF of `(τ̂_HT − AME)/sd(τ̂_HT)` converges
-  to `Φ` pointwise.
+  in the form C4a), and `N·Var(τ̂_HT) ≥ σ²_min > 0` for all large `N`, the CDF of
+  `(τ̂_HT − AME)/sd(τ̂_HT)` converges to `Φ` pointwise. The proof drops the finitely many indices
+  where the lower bound fails and applies `tendsto_cdf_std_htEst_of_forall` to the shifted
+  sequence.
 -/
 module
 
@@ -62,19 +64,19 @@ theorem abs_htSummand_le {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (y : U → (U →
         linarith
 
 open MeasureTheory ProbabilityTheory Filter Topology in
-/-- **Proposition 2.** Consider [`N = n + 1` intervention nodes](hyp:hcard), [Bernoulli(`p`) with
-`p ∈ (0, 1)`](hyp:hp0,hp1), [circle averages](hyp:y) [bounded by `Y`](hyp:hY) (C2), [at most `c`
-nodes sharing an interfering node with each node](hyp:hc) (C4a, which replaces the paper's
-geometric C3 and C4), and [`sd(√N τ̂_HT) ≥ σ_min > 0`](hyp:hσmin,hσ) for every `n` (the paper
-asks `N·Var(τ̂_HT)` to be bounded below for all large `N`). Then
-[`(τ̂_HT − AME)/sd(τ̂_HT) ⇒ N(0, 1)`](goal): its CDF converges pointwise to `Φ`. -/
-theorem tendsto_cdf_std_htEst {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)]
-    (hcard : ∀ n, Fintype.card (U n) = n + 1) {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+/-- Proposition 2 along [any sequence of node counts `N = k n + 1`](hyp:hcard) with [`k n →
+∞`](hyp:hk), when [the variance lower bound holds at every index](hyp:hσmin,hσ). The other
+hypotheses and [the conclusion](goal) are those of `tendsto_cdf_std_htEst`, which drops the
+indices where the lower bound fails: [`p ∈ (0, 1)`](hyp:hp0,hp1), [circle averages](hyp:y)
+[bounded by `Y`](hyp:hY), and [at most `c` dependent nodes per node](hyp:hc). -/
+theorem tendsto_cdf_std_htEst_of_forall {U : ℕ → Type*} [∀ n, Fintype (U n)]
+    [∀ n, DecidableEq (U n)] (k : ℕ → ℕ) (hk : Tendsto k atTop atTop)
+    (hcard : ∀ n, Fintype.card (U n) = k n + 1) {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (y : ∀ n, U n → (U n → Bool) → ℝ) (Y : ℝ) (hY : ∀ n i z, |y n i z| ≤ Y)
     (c : ℕ) (hc : ∀ n i, (univ.filter (fun j => InterfDep (y n) i j)).card ≤ c)
     (σmin : ℝ) (hσmin : 0 < σmin)
     (hσ : ∀ n : ℕ, σmin ≤ Real.sqrt ((bd p hp0 hp1).Var
-      (fun z => Real.sqrt ((n : ℝ) + 1) * htEst (fun _ => p) (y n) z))) :
+      (fun z => Real.sqrt ((k n : ℝ) + 1) * htEst (fun _ => p) (y n) z))) :
     ∀ x : ℝ, Tendsto (fun n => (bd p hp0 hp1).Pr (fun ω =>
       (htEst (fun _ => p) (y n) ω - EATE (bd p hp0 hp1) (y n))
         / Real.sqrt ((bd p hp0 hp1).Var (htEst (fun _ => p) (y n))) ≤ x))
@@ -82,7 +84,7 @@ theorem tendsto_cdf_std_htEst {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n,
   set Dn := fun n => bd (U := U n) p hp0 hp1
   set T : ∀ n, (U n → Bool) → ℝ := fun n => htEst (fun _ => p) (y n)
   set L : ∀ n, U n → (U n → Bool) → ℝ := fun n => htSummand (fun _ => p) (y n)
-  set N : ℕ → ℝ := fun n => (n : ℝ) + 1
+  set N : ℕ → ℝ := fun n => (k n : ℝ) + 1
   set sd : ℕ → ℝ := fun n => Real.sqrt ((Dn n).Var (T n))
   set κ : ℝ := 1 / p + 1 / (1 - p)
   have hq : 0 < 1 - p := sub_pos.mpr hp1
@@ -171,11 +173,11 @@ theorem tendsto_cdf_std_htEst {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n,
   -- the rates
   set c1 : ℝ := (c : ℝ) ^ 3 * (2 * K / σmin) ^ 4
   set c2 : ℝ := (c : ℝ) ^ 2 * (2 * K / σmin) ^ 3
-  have hinv : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
-    tendsto_one_div_add_atTop_nhds_zero_nat
+  have hinv : Tendsto (fun n : ℕ => 1 / ((k n : ℝ) + 1)) atTop (𝓝 0) :=
+    (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp hk
   have hrate1 : Tendsto (fun n => (c : ℝ) ^ 3 * (Fintype.card (U n) : ℝ) * (B n) ^ 4)
       atTop (𝓝 0) := by
-    have hlim : Tendsto (fun n : ℕ => c1 * (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
+    have hlim : Tendsto (fun n : ℕ => c1 * (1 / ((k n : ℝ) + 1))) atTop (𝓝 0) := by
       simpa using hinv.const_mul c1
     refine hlim.congr fun n => ?_
     rw [hcardR]
@@ -188,7 +190,7 @@ theorem tendsto_cdf_std_htEst {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n,
     field_simp
   have hrate2 : Tendsto (fun n => (c : ℝ) ^ 2 * (Fintype.card (U n) : ℝ) * (B n) ^ 3)
       atTop (𝓝 0) := by
-    have hlim : Tendsto (fun n : ℕ => c2 * Real.sqrt (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
+    have hlim : Tendsto (fun n : ℕ => c2 * Real.sqrt (1 / ((k n : ℝ) + 1))) atTop (𝓝 0) := by
       have := ((Real.continuous_sqrt.tendsto 0).comp hinv).const_mul c2
       simpa using this
     refine hlim.congr fun n => ?_
@@ -209,6 +211,32 @@ theorem tendsto_cdf_std_htEst {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n,
     hmean hsum
   intro x
   simpa only [hAME] using hclt x
+
+open MeasureTheory ProbabilityTheory Filter Topology in
+/-- **Proposition 2.** Consider [`N = n + 1` intervention nodes](hyp:hcard), [Bernoulli(`p`) with
+`p ∈ (0, 1)`](hyp:hp0,hp1), [circle averages](hyp:y) [bounded by `Y`](hyp:hY) (C2), [at most `c`
+nodes sharing an interfering node with each node](hyp:hc) (C4a, which the paper derives from C3 and
+C4), and [`sd(√N τ̂_HT) ≥ σ_min > 0` for all large `N`](hyp:hσmin,hσ) (the paper's condition that
+`N·Var(τ̂_HT)` is bounded below for all large `N`). Then
+[`(τ̂_HT − AME)/sd(τ̂_HT) ⇒ N(0, 1)`](goal): its CDF converges pointwise to `Φ`. -/
+theorem tendsto_cdf_std_htEst {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)]
+    (hcard : ∀ n, Fintype.card (U n) = n + 1) {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (y : ∀ n, U n → (U n → Bool) → ℝ) (Y : ℝ) (hY : ∀ n i z, |y n i z| ≤ Y)
+    (c : ℕ) (hc : ∀ n i, (univ.filter (fun j => InterfDep (y n) i j)).card ≤ c)
+    (σmin : ℝ) (hσmin : 0 < σmin)
+    (hσ : ∀ᶠ n : ℕ in atTop, σmin ≤ Real.sqrt ((bd p hp0 hp1).Var
+      (fun z => Real.sqrt ((n : ℝ) + 1) * htEst (fun _ => p) (y n) z))) :
+    ∀ x : ℝ, Tendsto (fun n => (bd p hp0 hp1).Pr (fun ω =>
+      (htEst (fun _ => p) (y n) ω - EATE (bd p hp0 hp1) (y n))
+        / Real.sqrt ((bd p hp0 hp1).Var (htEst (fun _ => p) (y n))) ≤ x))
+      atTop (𝓝 (ProbabilityTheory.stdNormalCDF x)) := by
+  intro x
+  obtain ⟨n₀, hn₀⟩ := eventually_atTop.mp hσ
+  refine (tendsto_add_atTop_iff_nat n₀).mp ?_
+  exact tendsto_cdf_std_htEst_of_forall (U := fun n => U (n + n₀)) (fun n => n + n₀)
+    (tendsto_add_atTop_nat n₀) (fun n => hcard (n + n₀)) hp0 hp1 (fun n => y (n + n₀)) Y
+    (fun n => hY (n + n₀)) c (fun n => hc (n + n₀)) σmin hσmin
+    (fun n => hn₀ (n + n₀) (Nat.le_add_left n₀ n)) x
 
 end WangSamiiChangAronow
 end ExperimentLib

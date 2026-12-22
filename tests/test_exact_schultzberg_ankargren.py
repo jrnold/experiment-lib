@@ -304,11 +304,32 @@ def test_aos_count_general(N, M, a):
             assert c == want
 
 
-def index_interval(N: int, q: F, alpha: F) -> tuple[int, int]:
-    G = [bin_cdf(N + 1, q, i) for i in range(N + 1)]
-    iL = max(i for i in range(1, N + 1) if G[i] <= alpha / 2)
-    iU = min(i for i in range(1, N + 1) if G[i] >= 1 - alpha / 2)
-    return iL, iU
+def eq1_printed_and_true(N: int, q: F, r: int, s: int) -> tuple[F, F]:
+    printed = sum((math.comb(N, i) * q**i * (1 - q) ** i for i in range(r, s)), F(0))
+    true = sum((math.comb(N, i) * q**i * (1 - q) ** (N - i) for i in range(r, s)), F(0))
+    return printed, true
+
+
+def test_aos_coverage_two_tails():
+    """`aos_coverage`: for continuous F the coverage is P(Y_(r) <= xi) - P(Y_(s) <= xi), a difference
+    of two binomial tails, and equals the corrected sum; `aos_printed_wrong_gaussian` is N = 3."""
+    for N in range(2, 8):
+        for q in [F(1, 10), F(1, 3), F(1, 2), F(9, 10)]:
+            for r in range(1, N):
+                for s in range(r + 1, N + 1):
+                    want = bin_cdf(N, q, s - 1) - bin_cdf(N, q, r - 1)
+                    assert eq1_printed_and_true(N, q, r, s)[1] == want
+    assert eq1_printed_and_true(3, F(1, 3), 1, 2) == (F(2, 3), F(4, 9))
+
+
+def index_interval(N: int, q: F, alpha: F) -> tuple[int, int, int]:
+    """(i_L, i_U, i_U') for psi ~ Bin(N+1, q), with the two readings of Corollary 1's i_U:
+    (a) i_U = min{i : P(psi <= i) >= 1 - alpha/2}; (b) i_U' = min{i : P(psi >= i) <= alpha/2}."""
+    G = [bin_cdf(N + 1, q, i) for i in range(N + 2)]
+    iL = max((i for i in range(N + 1) if G[i] <= alpha / 2), default=0)
+    iUa = min(i for i in range(1, N + 2) if G[i] >= 1 - alpha / 2)
+    iUb = min(i for i in range(1, N + 3) if i == N + 2 or 1 - G[i - 1] <= alpha / 2)
+    return iL, iUa, iUb
 
 
 def aos_interval(N: int, q: F, alpha: F) -> tuple[int, int]:
@@ -322,34 +343,67 @@ def coverage(N: int, q: F, iL: int, iU: int) -> F:
 
 
 def test_binom_index_ne_aos():
-    assert index_interval(10, F(1, 2), F(1, 10)) == (2, 8)
+    """`binom_index_ne_aos`: at N = 20 the index and AOS pairs differ under both readings of i_U."""
+    assert index_interval(20, F(1, 2), F(1, 20)) == (5, 15, 16)
+    assert aos_interval(20, F(1, 2), F(1, 20)) == (6, 15)
+
+
+def test_binom_index_N10_depends_on_reading():
+    """At N = 10, alpha = 1/10 the pairs differ under reading (a) and agree under (b)."""
+    assert index_interval(10, F(1, 2), F(1, 10)) == (2, 8, 9)
     assert aos_interval(10, F(1, 2), F(1, 10)) == (2, 9)
 
 
-def test_binom_index_coverage_both_sides():
+def test_binom_index_coverage_reading_a_both_sides():
+    """`binom_index_cover_above`, `binom_index_cover_below`: reading (a) of i_U."""
     a = F(1, 20)
-    assert index_interval(20, F(1, 2), a) == (5, 15)
+    assert index_interval(20, F(1, 2), a)[:2] == (5, 15)
     assert coverage(20, F(1, 2), 5, 15) == F(127585, 131072) > 1 - a
-    assert index_interval(58, F(1, 4), a) == (8, 21)
+    assert index_interval(58, F(1, 4), a) == (8, 21, 22)
     assert coverage(58, F(1, 4), 8, 21) < 1 - a
 
 
-def test_corollary1_exact_index_coverage_both_sides():
-    """Corollary 1 with the exact Poisson index law (i_U corrected): coverage is above 1 - alpha
-    at N = 20, q = 1/2 and below it at N = 41, q = 9/10. The printed 'coverage <= 1 - alpha'
-    fails, and so would '>='."""
+def test_binom_index_coverage_reading_b():
+    """`binom_index_cover_ge`: under reading (b) the binomial-index interval never under-covers."""
+    checked = 0
+    for N in range(2, 41):
+        for q in [F(1, 10), F(1, 4), F(1, 2), F(9, 10)]:
+            for a in [F(1, 20), F(1, 10)]:
+                iL, _, iUb = index_interval(N, q, a)
+                if iL >= 1:
+                    assert coverage(N, q, iL, iUb) >= 1 - a
+                    checked += 1
+    assert checked > 100
+    assert float(coverage(58, F(1, 4), 8, 22)) == pytest.approx(0.9676, abs=1e-4)
+
+
+def test_corollary1_exact_index_coverage():
+    """Corollary 1 with the exact Poisson index law. Reading (a) of i_U: coverage 0.973 at N = 20,
+    q = 1/2 and 0.920 at N = 41, q = 9/10, so neither '<=' nor '>=' 1 - alpha holds. Reading (b):
+    0.988 and 0.981, both above 1 - alpha."""
     a = 0.05
-    for N, q, want_above in [(20, F(1, 2), True), (41, F(9, 10), False)]:
+    for N, q, ends, cov_a, cov_b in [
+        (20, F(1, 2), (5, 15, 16), 0.973, 0.988),
+        (41, F(9, 10), (32, 40, 41), 0.920, 0.981),
+    ]:
         H, undef = poisson_index_cdf(N, q)
         assert undef < 1e-6
         iL = max(i for i in range(1, N + 1) if H[i] <= a / 2)
-        iU = min(i for i in range(1, N + 1) if H[i] >= 1 - a / 2)
+        iUa = min(i for i in range(1, N + 1) if H[i] >= 1 - a / 2)
+        iUb = min(i for i in range(1, N + 1) if H[N] - H[i - 1] <= a / 2)
+        assert (iL, iUa, iUb) == ends
         # the thresholds are not knife-edge
         assert min(abs(H[iL] - a / 2), abs(H[iL + 1] - a / 2)) > 1e-4
-        assert min(abs(H[iU] - (1 - a / 2)), abs(H[iU - 1] - (1 - a / 2))) > 1e-4
-        cov = float(coverage(N, q, iL, iU))
-        assert (cov > 1 - a) == want_above
-        assert abs(cov - (1 - a)) > 0.01
+        assert min(abs(H[iUa] - (1 - a / 2)), abs(H[iUa - 1] - (1 - a / 2))) > 1e-4
+        assert float(coverage(N, q, iL, iUa)) == pytest.approx(cov_a, abs=1e-3)
+        assert float(coverage(N, q, iL, iUb)) == pytest.approx(cov_b, abs=1e-3)
+
+
+def test_corollary1_printed_iU_can_be_undefined():
+    """At N = 1, q = 1/2, alpha = 0.05 the index law has mass 1 - 1/e < 0.975, so no i has
+    P(psi >= i) >= 1 - alpha/2 and the printed i_U is a minimum over the empty set."""
+    H, _ = poisson_index_cdf(1, F(1, 2))
+    assert H[1] < 0.975
 
 
 def test_corollary1_printed_iU_is_one():

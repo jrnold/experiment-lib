@@ -185,8 +185,9 @@ theorem bootIdx_eq_iff_of_int (p : ℕ → ℕ) {N i : ℕ} (q : ℚ) (k' : ℕ)
   have h2 : (1 - q) * ((cum p N : ℚ) + 1) - 1 = cum p N - k' := by linear_combination -hq
   rw [h1, h2]
 
-/-- Theorem 1, rounding up (`r ≠ 0`, `k' = ⌊q(n+1)⌋ + 1`), with the bounds as in the proof:
-`X_{<i} ≤ q(n+1) - r` and `X_{>i} ≤ (1-q)(n+1) + r - 2`. -/
+/-- Theorem 1's rounding-up event (`k' = ⌊q(n+1)⌋ + 1`), with the bounds as in the proof:
+`X_{<i} ≤ q(n+1) - r` and `X_{>i} ≤ (1-q)(n+1) + r - 2`. The paper uses it for `r ≠ 0`; the
+equivalence does not need that. -/
 theorem bootIdx_eq_iff_round_up (p : ℕ → ℕ) {N i : ℕ} (q : ℚ) (k' : ℕ) (hk' : 1 ≤ k') (hi : i < N)
     (hk : (k' : ℚ) = ⌊q * (cum p N + 1)⌋ + 1) :
     bootIdx p N (k' - 1) = i ↔
@@ -199,8 +200,9 @@ theorem bootIdx_eq_iff_round_up (p : ℕ → ℕ) {N i : ℕ} (q : ℚ) (k' : �
       cum p N - k' := by rw [hk]; ring
   rw [h1, h2]
 
-/-- Theorem 1, rounding down (`r ≠ 0`, `k' = ⌊q(n+1)⌋`):
-`X_{<i} ≤ q(n+1) - r - 1` and `X_{>i} ≤ (1-q)(n+1) + r - 1`. -/
+/-- Theorem 1's rounding-down event (`k' = ⌊q(n+1)⌋`):
+`X_{<i} ≤ q(n+1) - r - 1` and `X_{>i} ≤ (1-q)(n+1) + r - 1`. The paper uses it for `r ≠ 0`; the
+equivalence does not need that. -/
 theorem bootIdx_eq_iff_round_down (p : ℕ → ℕ) {N i : ℕ} (q : ℚ) (k' : ℕ) (hk' : 1 ≤ k') (hi : i < N)
     (hk : (k' : ℚ) = ⌊q * (cum p N + 1)⌋) :
     bootIdx p N (k' - 1) = i ↔
@@ -232,8 +234,9 @@ theorem printed_round_up_bound_counterexample :
     rw [Int.fract, hf]; norm_num
   rw [this]; norm_num
 
-/-- Definition 1 is undefined for small samples: with `q = 1/100` and `n = 50`,
-`⌊q(n+1)⌋ = 0`, so rounding down (probability `1 - r = 49/100`) selects order statistic `0`. -/
+/-- The arithmetic behind the gap in Definition 1: with `q = 1/100` and `n = 50`,
+`⌊q(n+1)⌋ = 0` and `1 - r = 49/100`, so rounding down, which has probability `1 - r`, asks for order
+statistic `0`. -/
 theorem small_sample_floor_rank_eq_zero : ⌊(1 / 100 : ℚ) * (50 + 1)⌋ = 0 ∧
     1 - Int.fract ((1 / 100 : ℚ) * (50 + 1)) = 49 / 100 := by
   have h : ⌊(1 / 100 : ℚ) * (50 + 1)⌋ = 0 := by rw [Int.floor_eq_iff]; norm_num

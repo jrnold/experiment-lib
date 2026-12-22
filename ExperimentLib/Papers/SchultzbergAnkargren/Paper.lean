@@ -12,25 +12,27 @@ END ATTRIBUTION -/
 Index of Schultzberg & Ankargren, "Resampling-free bootstrap inference for quantiles"
 (arXiv:2202.10992v2), by the paper's numbering: Definition 1, Equation (1), Theorem 1,
 Corollary 1, Conjecture 1 and Algorithms 1–3. Each numbered result with mathematical content has
-an alias pointing to the Lean result that formalizes it; where the printed statement is wrong, the
-alias names the counterexample and the repair. `docs/notes/schultzberg-ankargren-proof-check.md`
-gives the verdicts.
+an alias pointing to the Lean result about it. `docs/notes/schultzberg-ankargren-proof-check.md`
+gives the reasons for the verdicts.
 
 The paper's binomial law for the index is Conjecture 1, an approximation (Kolmogorov–Smirnov
 distance tending to zero), not an exact result. The exact law is Theorem 1; the closed form of
-its conditional terms is `multinomial_index_cdf`: `P(ψ < i | S = n) = P(Bin(n, i/N) > k)`.
+its conditional terms is `multinomial_index_cdf`, a count that reads
+`P(ψ < i | S = n) = P(Bin(n, i/N) > k)`.
 
 Not formalized:
-* Conjecture 1 itself (an asymptotic statement); `poisson_N1_ne` shows it is not an identity.
-* The unconditional sum over `n` in Theorem 1 (a law of total probability over the Poisson
-  bootstrap size); its pieces, the conditional law and the Poisson factorization, are proved.
-* The coverage claim in Corollary 1 under the exact Poisson index law (checked numerically in
-  `tests/test_exact_schultzberg_ankargren.py`); the binomial-index analogue is proved.
+* Conjecture 1 itself. The note proves it by hand.
+* The sum over `n` in Theorem 1, with the rounding weights `r` and `1 - r`. The events, the
+  conditional count at a fixed size, and the Poisson factorization are proved.
+* Any coverage claim for Corollary 1. Under the exact Poisson index law, coverage is computed
+  numerically in `tests/test_exact_schultzberg_ankargren.py`.
+* Algorithm 3 beyond the independence of the two groups' indices at fixed sizes.
 * Algorithm 2 (resampling Poisson bootstrap; only typos), the Monte Carlo study (§5.1), the
   timing study (§5.2) and the complexity counts.
 -/
 module
 
+public import ExperimentLib.Papers.SchultzbergAnkargren.Coverage
 public import ExperimentLib.Papers.SchultzbergAnkargren.Intervals
 public import ExperimentLib.Papers.SchultzbergAnkargren.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
@@ -54,23 +56,39 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-677"]
   note := "docs/notes/schultzberg-ankargren-proof-check.md"
   folders := ["ExperimentLib/Papers/SchultzbergAnkargren"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §2: analytical order-statistic intervals -/
 
-/-- Eq. (1), corrected: `P(Y_(r) < ξ < Y_(s)) = ∑_{r ≤ i < s} C(N,i) qⁱ (1-q)^{N-i}`, proved in a
-discrete model with no ties at the quantile. -/
+/-- Eq. (1) in a finite model, as a count: for `N` draws uniform on `M` labels and `q = a/M`, the
+number of samples with `Y_(r)` below the quantile and `Y_(s)` above it is
+`∑_{r ≤ i < s} C(N,i) aⁱ (M-a)^{N-i}`. `eq_1_continuous` is the version for continuous `F`. -/
 @[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
 alias eq_1 := aos_count
-/-- Eq. (1) prints `(1-q)ⁱ` for `(1-q)^{N-i}`: `N = 3`, `q = 1/3`, `r = 1`, `s = 2` gives `2/3`
-where the probability is `4/9`. -/
+/-- Eq. (1), corrected: for `N` independent draws from a continuous `F`, `0 < q < 1` and
+`1 ≤ r < s ≤ N`, `P(Y_(r) < F⁻¹(q) < Y_(s)) = ∑_{r ≤ i < s} C(N,i) qⁱ (1-q)^{N-i}`. -/
+@[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
+alias eq_1_continuous := aos_coverage
+/-- Eq. (1)'s conclusion, corrected: if `∑_{r ≤ i < s} C(N,i) qⁱ (1-q)^{N-i} ≥ 1 - α`, then
+`(Y_(r), Y_(s))` covers `F⁻¹(q)` with probability at least `1 - α`. -/
+@[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
+alias eq_1_interval := aos_coverage_ge
+/-- Eq. (1) prints `(1-q)ⁱ` for `(1-q)^{N-i}`. In the finite model with `N = 3`, `q = 1/3`, `r = 1`,
+`s = 2`, 12 of the 27 samples cover, a proportion of `4/9`; the printed sum is not `4/9`. -/
 @[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
 alias eq_1_counterexample := aos_printed_wrong
+/-- The printed Eq. (1) fails for a continuous `F`: for three independent standard normal draws,
+`q = 1/3`, `r = 1`, `s = 2`, the coverage is `4/9` and the printed sum is `2/3`. -/
+@[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
+alias eq_1_counterexample_continuous := aos_printed_wrong_gaussian
 
 /-! ### §3: the quantile estimator and the bootstrap -/
 
-/-- Definition 1 can select order statistic `0` (or `n + 1`): with `q = 1/100`, `n = 50`,
-rounding down (probability `49/100`) gives index `0`. The results here assume `1 ≤ k' ≤ n`. -/
-@[paper_result "Definition 1" (verdict := corrected) (severity := minor)]
+/-- Definition 1 can ask for order statistic `0`, which does not exist: for `q = 1/100`, `n = 50`,
+`⌊q(n+1)⌋ = 0`, and rounding down has probability `49/100`. The paper does not say what the
+estimator is then. -/
+@[paper_result "Definition 1" (verdict := falseCounterexample) (severity := minor)]
 alias def_1_gap := small_sample_floor_rank_eq_zero
 /-- Algorithm 1: the bootstrap quantile is the original order statistic `y(ψ)` at the bootstrap
 index, the paper's key observation in §4. -/
@@ -82,72 +100,85 @@ alias alg_1_sorted := bootList_map_sorted
 
 /-! ### §4.1: the index distribution -/
 
-/-- Theorem 1, corrected: rank `i` is the `k`-th bootstrap order statistic iff `X_{<i} ≤ k`,
-`Pᵢ > 0` and `X_{>i} ≤ n - k - 1` (0-indexed), with no assumption on the data. -/
-@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+/-- The event in Theorem 1, for one vector of bootstrap counts: rank `i` is the `k`-th bootstrap
+order statistic iff `X_{<i} ≤ k`, `Pᵢ > 0` and `X_{>i} ≤ n - k - 1` (0-indexed). The probability
+mass function, a sum over `n` with rounding weights, is not proved. -/
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := minor)]
 alias thm_1 := bootIdx_eq_iff_three
-/-- Theorem 1: the exact index CDF, `ψₖ < i ↔ k < X_{<i}`. -/
-@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+/-- For one vector of bootstrap counts, `ψₖ < i ↔ k < X_{<i}`: the event identity behind the index
+CDF. -/
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := minor)]
 alias thm_1_cdf := bootIdx_lt_iff
-/-- Theorem 1, first line (`q(n+1)` an integer): the printed bounds are exact. -/
-@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+/-- The event in Theorem 1's first line (`q(n+1)` an integer): the printed bounds are exact. -/
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := minor)]
 alias thm_1_case_int := bootIdx_eq_iff_of_int
-/-- Theorem 1, rounding up: the bounds `q(n+1) - r` and `(1-q)(n+1) + r - 2` from the proof are
-exact. -/
-@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+/-- The rounding-up event of Theorem 1: the bounds `q(n+1) - r` and `(1-q)(n+1) + r - 2` from the
+paper's proof are exact. The second line of the theorem prints a different first bound. -/
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := minor)]
 alias thm_1_case_ceil := bootIdx_eq_iff_round_up
-/-- Theorem 1, rounding down: the printed bounds are exact. -/
-@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+/-- The rounding-down event of Theorem 1: the printed bounds are exact. -/
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := minor)]
 alias thm_1_case_floor := bootIdx_eq_iff_round_down
 /-- Theorem 1's second line prints `q(n - 1) - r` for `q(n + 1) - r`; for `q = 1/2`, `p = (1, 1)`
 the rank-2 draw is the bootstrap quantile but the printed event excludes it. -/
-@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := minor)]
 alias thm_1_counterexample := printed_round_up_bound_counterexample
-/-- Theorem 1's conditional terms in closed form: `P(ψ < i | S = n) = P(Bin(n, i/N) > k)`. -/
-@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+/-- At a fixed bootstrap size and target position, the number of the `Nⁿ` equally likely draws with
+`ψ < i` is `∑_{k < m ≤ n} C(n,m) iᵐ (N-i)^{n-m}`, which reads
+`P(ψ < i | S = n) = P(Bin(n, i/N) > k)`. The paper does not give this closed form. -/
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := minor)]
 alias thm_1_conditional := multinomial_index_cdf
-/-- Theorem 1's mixture over `n`: `∏ Poi(1)(pⱼ) = Poi(N)(n) · multinomial(n; p)/Nⁿ`. -/
-@[paper_result "Theorem 1" (verdict := corrected) (severity := minor)]
+/-- For one vector of counts, `∏ Poi(1)(pⱼ) = Poi(N)(n) · multinomial(n; p)/Nⁿ`: the factorization
+behind Theorem 1's sum over `n`, which is not itself proved. -/
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := minor)]
 alias thm_1_poisson := poisson_factor
 
-/-- Corollary 1 prints `i_U = min{i : P(ψ ≥ i) ≥ 1 - α/2}`, which is `1` for any proper index law
-(weights summing to 1); its conclusion "coverage ≤ 1 - α" does not follow from the proof (which
-shows only containment). -/
-@[paper_result "Corollary 1" (verdict := corrected) (severity := moderate)]
+/-- Corollary 1 prints `i_U = min{i : P(ψ ≥ i) ≥ 1 - α/2}`, which is `1` for index weights that sum
+to 1. No coverage statement is proved or refuted. -/
+@[paper_result "Corollary 1" (verdict := notFormalized) (severity := moderate)]
 alias cor_1_counterexample := isLeast_printed_iU
-/-- Corollary 1, corrected: `i_L ≤ Q ≤ i_L + 1` for the bootstrap lower percentile index `Q`. -/
-@[paper_result "Corollary 1" (verdict := corrected) (severity := moderate)]
+/-- One step of Corollary 1's proof: if `H` is strictly increasing on `{0, …, N}`, as the index CDF
+is when every index has positive probability, then `i_L ≤ Q ≤ i_L + 1` for the lower percentile
+index `Q`. The upper end and coverage are not covered. -/
+@[paper_result "Corollary 1" (verdict := notFormalized) (severity := moderate)]
 alias cor_1 := iL_le_Q_and_Q_le_iL_succ
 
 /-! ### §4.2: the binomial approximation -/
 
-/-- Conjecture 1 is an approximation: at `N = 1`, `q = 1/2`, `H₁(1) = 1 - e⁻¹ ≠ 3/4 = G₁(1)`.
-The limit statement is not formalized (numerically the distance shrinks like `N^{-1/2}`). -/
+/-- `1 - P(Poi(1) = 0) = 1 - e⁻¹` differs from `3/4 = G₁(1)`. The left side is `H₁(1)` at `N = 1`,
+`q = 1/2` (by hand), so the binomial law is not exact there. The limit is proved by hand in the
+note, not in Lean. -/
 @[paper_result "Conjecture 1" (verdict := notFormalized) (severity := remark)]
 alias conj_1_not_exact := poisson_N1_ne
 
-/-- §4.2 says the binomial-index interval "coincides exactly" with the AOS-CI: for `N = 10`,
-`q = 1/2`, `α = 1/10` they are `(Y_(2), Y_(8))` and `(Y_(2), Y_(9))`. -/
+/-- §4.2 says the binomial-index interval "coincides exactly" with the AOS-CI. For `N = 20`,
+`q = 1/2`, `α = 1/20` the index pair is `(5, 15)` with `i_U = min{i : P(ψ ≤ i) ≥ 1 - α/2}` and
+`(5, 16)` with `i_U = min{i : P(ψ ≥ i) ≤ α/2}`; the AOS pair is `(6, 15)`. -/
 @[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample)
     (severity := minor)]
 alias sec_4_2_coincide := binom_index_ne_aos
-/-- §4.2: the binomial-index interval's coverage is not bounded by `1 - α` (`N = 20`, `q = 1/2`:
-`0.973`). -/
+/-- With `i_U = min{i : P(ψ ≤ i) ≥ 1 - α/2}`, at `N = 20`, `q = 1/2`, `α = 1/20`:
+`P(5 ≤ Bin(20, 1/2) ≤ 14)`, the coverage of `(Y_(5), Y_(15))` by Eq. (1), is about `0.973`. -/
 @[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample)
     (severity := minor)]
 alias sec_4_2_cover_above := binom_index_cover_above
-/-- §4.2: nor is it at least `1 - α` (`N = 58`, `q = 1/4`: about `0.9495`). -/
+/-- With `i_U = min{i : P(ψ ≤ i) ≥ 1 - α/2}`, at `N = 58`, `q = 1/4`, `α = 1/20`:
+`P(8 ≤ Bin(58, 1/4) ≤ 20)`, the coverage of `(Y_(8), Y_(21))` by Eq. (1), is below `0.95`. -/
 @[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample)
     (severity := minor)]
 alias sec_4_2_cover_below := binom_index_cover_below
+/-- With `i_U = min{i : P(ψ ≥ i) ≤ α/2}`, the binomial-index interval does not under-cover:
+`P(i_L ≤ Bin(N, q) ≤ i_U - 1) ≥ 1 - α` whenever `i_L, i_U ≥ 1`. -/
+@[paper_result "Section 4.2, coincidence with the AOS-CI" (verdict := falseCounterexample)
+    (severity := minor)]
+alias sec_4_2_cover_ge := binom_index_cover_ge
 
 /-! ### §5: difference in quantiles -/
 
-/-- Algorithm 3 with the exact index law is exact: the indices of the two groups are independent,
-so the bootstrap law of `y_t(ψ_t) - y_c(ψ_c)` is that of independent one-sample indices. With
-`Bin(Nₓ + 1, q)` in place of the exact law it is Conjecture 1's approximation, and it can draw
-index `0` or `Nₓ + 1`. -/
-@[paper_result "Algorithm 3" (verdict := asStated) (severity := nit)]
+/-- The independence behind Algorithm 3: at fixed bootstrap sizes, the number of pairs of draws with
+control index `a` and treatment index `b` is the product of the one-group counts. The difference in
+quantiles, the interval, and the printed `Bin(Nₓ + 1, q)` draws are not covered. -/
+@[paper_result "Algorithm 3" (verdict := partialProof) (severity := nit)]
 alias alg_3 := two_sample_index_indep
 
 /-! ### Not formalized -/
@@ -170,7 +201,8 @@ alias witness_boot_quantile_eq_applied := WitnessApplied.boot_quantile_eq_model
 /-- The hypotheses of `bootIdx_eq_iff_three` are satisfiable. -/
 @[paper_witness "Theorem 1"]
 alias witness_bootIdx_eq_iff_three_applied := WitnessApplied.bootIdx_eq_iff_three_model
-/-- The hypotheses of `iL_le_Q_and_Q_le_iL_succ` are satisfiable. -/
+/-- The hypotheses of `iL_le_Q_and_Q_le_iL_succ` hold for the CDF of the uniform law on
+`{1, …, 100}`. -/
 @[paper_witness "Corollary 1"]
 alias witness_iL_le_Q_and_Q_le_iL_succ_applied := WitnessApplied.iL_le_Q_and_Q_le_iL_succ_model
 

@@ -17,14 +17,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Eq. (8) | As stated |  | `WangSamiiChangAronow.Paper.eq_8_ame` |
+| Eq. (8) | Partial |  | `WangSamiiChangAronow.Paper.eq_8_ame` |
 | Proposition 1 | As stated |  | `WangSamiiChangAronow.Paper.prop_1` |
 | Proposition 2 | As stated |  | `WangSamiiChangAronow.Paper.prop_2` |
 | Section 5 HAC-PD | As stated |  | `WangSamiiChangAronow.Paper.hac_pd_nonneg`, `WangSamiiChangAronow.Paper.hac_pd_ge` |
-| Section 6.4 HT estimator | Corrected | nit | `WangSamiiChangAronow.Paper.obs_ht_counterexample`, `WangSamiiChangAronow.Paper.obs_ht_corrected` |
-| Lemma A.1 | Corrected | nit | `WangSamiiChangAronow.Paper.lemma_A1_one`, `WangSamiiChangAronow.Paper.lemma_A1_one_ctrl`, `WangSamiiChangAronow.Paper.lemma_A1_two`, `WangSamiiChangAronow.Paper.lemma_A1_two_self` |
-| Lemma A.2 | As stated | nit | `WangSamiiChangAronow.Paper.lemma_A2`, `WangSamiiChangAronow.Paper.lemma_A2_cov_zero` |
-| Proposition 6 | Corrected | nit | `WangSamiiChangAronow.Paper.prop_6_corrected`, `WangSamiiChangAronow.Paper.prop_6_counterexample`, `WangSamiiChangAronow.Paper.prop_6_nbhd` |
+| Section 6.4 HT estimator | Corrected | minor | `WangSamiiChangAronow.Paper.obs_ht_counterexample`, `WangSamiiChangAronow.Paper.obs_ht_corrected` |
+| Lemma A.1 | As stated | remark | `WangSamiiChangAronow.Paper.lemma_A1_one`, `WangSamiiChangAronow.Paper.lemma_A1_one_ctrl`, `WangSamiiChangAronow.Paper.lemma_A1_two`, `WangSamiiChangAronow.Paper.lemma_A1_two_self` |
+| Lemma A.2 | As stated | nit | `WangSamiiChangAronow.Paper.lemma_A2`, `WangSamiiChangAronow.Paper.lemma_A2_rate`, `WangSamiiChangAronow.Paper.lemma_A2_cov_zero` |
+| Proposition 6 | Corrected | minor | `WangSamiiChangAronow.Paper.prop_6_corrected`, `WangSamiiChangAronow.Paper.prop_6_counterexample`, `WangSamiiChangAronow.Paper.prop_6_nbhd` |
 | Proposition 7 | Partial | nit | `WangSamiiChangAronow.Paper.prop_7_estimator`, `WangSamiiChangAronow.Paper.prop_7_var` |
 
 ### Non-vacuity witnesses
@@ -41,24 +41,23 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **C4a**: C4a (bounded `c_N(d)`) is the degree hypothesis of Proposition 2.
 - **C5**: C5 (homophily in effects): a sign condition on population quantities; used in Lemma A.4.
 - **C6**: C6 (probabilistic assignment): independent Bernoulli with unit-specific propensities, the design of `obsHT_corrected`.
-- **C7**: C7 (logistic MLE), C8 (observational homophily), C9 (NED), C10 (node spacing), C11 (kernel), C12 (extended homophily): asymptotic conditions for Propositions 8–10.
+- **C7**: C7 (logistic MLE), C8 (observational homophily), C9 (NED), C11 (kernel), C12 (extended homophily): asymptotic conditions for Propositions 8–10.
 - **C8**: See C7.
 - **C9**: See C7.
-- **C10**: See C7.
+- **C10** (nit): C10 (node spacing for Appendix C). As printed it cannot hold at radius `s = 0`: the bound `b(s) = C_b s²` is `0` there, while `B(i; 0)` contains `i`. Read `b(s) = C_b (1 + s²)`.
 - **C11**: See C7.
 - **C12**: See C7.
 - **Definition 1**: Definition 1 (`L²`-NED): used only in Appendix C.
-- **Proposition 3**: Proposition 3 (Hájek CLT): a delta-method step on top of Proposition 2's CLT; not formalized. The linearization it uses is Lemma A.3.
-- **Proposition 4** (nit): Proposition 4 (coverage): asymptotic. Part (i) rests on the SAH bound, whose printed population form is wrong (counted at Proposition 6); the statement says `α < 1` and the proof uses `α < 1/2`.
+- **Proposition 3**: Proposition 3 (Hájek CLT): a delta-method step on top of Proposition 2's CLT; not attempted. The converging-together lemma it needs is in Causalean (`finiteDesign_cdf_converging_together`). The linearization it uses is Lemma A.3.
+- **Proposition 4**: Proposition 4 (coverage): asymptotic. Part (i) rests on the SAH bound, whose printed population form is wrong (counted at Proposition 6).
 - **Proposition 5**: Proposition 5 (HAC consistency): asymptotic.
-- **Proposition 8** (nit): Proposition 8 (observational IPW with a logistic propensity model): asymptotic. The coverage statements put `\|·\|` with the lower quantile, use `τ̂_HA` for `τ̂_IPW`, and the variance display drops `(−1)^{a+b}`.
-- **Proposition 9**: Proposition 9 (CLT under weak dependence, NED): needs a mixingale CLT that the library lacks.
+- **Proposition 8** (moderate): Proposition 8 (observational IPW with a logistic propensity model): false as printed when the propensity varies and the model is not saturated. The linearization corrects unit `i` by `(Zᵢ − pᵢ)/pᵢ · Cᵢ'β₁` where the gradient gives `(Zᵢ − pᵢ) Cᵢ'H⁻¹g`, so the linearization, variance, CLT and coverage claims fail. Witness: `C ∈ {1, 2}` with `p = 2/3, 4/5`, half the nodes each, no interference, `μᵢ(0) = 0` and `μᵢ(1) = Cᵢ ± 1/100`: the printed limit of `N·V` is `3/80000`, the true one `40291/7760000`. Checked by hand and in the Python test, not in Lean.
+- **Proposition 9**: Proposition 9 (CLT under weak dependence, NED): asymptotic; the upstream search found no CLT for spatial near-epoch-dependent arrays.
 - **Proposition 10**: Proposition 10 (HAC under weak dependence): asymptotic.
-- **Lemma A.3** (nit): Lemma A.3 (linearization of Hájek): asymptotic. The printed expansion divides the control term by `Np`; it should be `N(1 − p)`, as Lemma A.4 and Proposition 7 use.
+- **Lemma A.3** (minor): Lemma A.3 (linearization of Hájek): asymptotic. The printed expansion divides the control term by `Np`; it should be `N(1 − p)`, as Lemma A.4 and Proposition 7 use. For `p ≠ 1/2` the printed expansion is not within `o_p(N^{-1/2})` of the Hájek estimator in general (by hand).
 - **Lemma A.4** (remark): Lemma A.4 (variance of the linearized Hájek estimator): the exact identity is checked by enumeration in the Python test; it is Lemma A.2's computation on shifted outcomes. Under C5 the bound `Ṽ_HA` holds exactly at every `N`, not only in the limit.
-- **Lemma A.5**: Lemma A.5 (Ogburn et al.): cited.
+- **Lemma A.5** (minor): Lemma A.5 (Ogburn et al.): cited. As quoted it needs a lower bound on the variance of the sum: with `U₁ = ±1` and every other `Uᵢ = 0` the standardized sum is `±1` for every `N` (by hand). The paper applies it with `N·Var` bounded below. The cited source was not checked.
 - **Lemma A.6**: Lemma A.6 (logistic regression): cited, asymptotic.
-- **Theorem A.1**: Theorem A.1 (Chen, Goldstein & Shao, Theorem 9.6): cited; Proposition 2 is proved here through Rinott's bound instead.
 - **Lemma C.1**: Lemmas C.1–C.10 and Remark C.1: mixingale and NED machinery for Appendix C.
 - **Lemma C.2**: See Lemma C.1.
 - **Lemma C.3**: See Lemma C.1.
@@ -81,31 +80,38 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Formalization Notes
 
 The design-based core holds as stated: HT is unbiased for the AME under any interference
-(Proposition 1), and Proposition 2, the HT CLT, is formalized under C1 to C3 and C4a. Every point
-below is a typo or a copy slip, and none affects a conclusion. Two make a displayed formula false,
-and each comes with a Lean counterexample and the corrected form. The full argument is in
+(Proposition 1), its variance bound and `O(1/N)` rate hold (Lemma A.2), and Proposition 2, the HT
+CLT, is proved under C1, C2, C4a, and the paper's variance lower bound for all large `N`. The full
+argument is in
 [`docs/notes/wang-samii-chang-aronow-proof-check.md`](../../../docs/notes/wang-samii-chang-aronow-proof-check.md).
 
+- **Proposition 8** (IPW with an estimated logistic propensity) is false as printed when the
+  propensity varies and the model is not saturated: the linearization uses the wrong coefficient, so
+  the variance, CLT, and coverage claims fail. With `C ∈ {1, 2}`, `p = 2/3` and `4/5`, no interference,
+  `μᵢ(0) = 0`, and `μᵢ(1) = Cᵢ ± 1/100`, the printed limit of `N·V` is `3/80000` and the true one
+  `40291/7760000`. This is checked by hand and in exact arithmetic in Python, not in Lean. The HT and
+  Hájek results do not depend on it.
 - **Proposition 6's population bound** `V̄_HA` uses `μᵢ(1)` where `μᵢ(0)` belongs in the control
   term, and squares an expectation that should not be squared. With two non-interfering nodes,
   `p = 1/2`, `μ₁(1) = 1`, `μ₂(1) = −1`, `μ₁(0) = 2`, and `μ₂(0) = −2`, the Hájek linearization has
   variance `9/2`, the printed bound is `2`, and the corrected bound is `5`. The appendix proof ends
-  with the right bound and the sample estimator `V̂_SAH` has the right form, so the display is a
-  copy slip.
+  with the right bound, and the sample estimator `V̂_SAH` has the right form. Consistency of `V̂_SAH`,
+  the proposition's second claim, is not formalized.
 - **Section 6.4's observational HT estimator** divides the control term by `p(Cᵢ)` where
   `1 − p(Cᵢ)` is meant, which biases it. With one node, `p(C) = 1/4`, and `μ = 1`, its expectation
   is `−2` while the AME is `0`. With `1 − p(Cᵢ)` it is unbiased for any interference.
-- **Lemma A.1's** second identity needs `i ≠ j`: for `i = j`, `E[ZᵢZᵢf] = pE[f(1, Z_{-i})]`, not
-  `p²E[…]`. The proofs use it only with `i ≠ j`.
-- **Lemma A.2's** covariance sum should exclude `j = i`, which the statement includes and so
-  double counts the variance terms. One display in the proof prints `1/(Np)` where
-  `1/(N(1 − p))` is meant. Lemma A.3's expansion has the same control-denominator slip.
-- **Proposition 7** is right, and Lean proves its variance as an exact quadratic in
-  `m₁/p + m₀/(1 − p)`. The statement writes `V(τ̂(μ̄¹, μ̄¹))` where `V(τ̂(μ̄¹, μ̄⁰))` is meant.
-- **Lemma A.4's** bound is exact at every `N`, not only asymptotically: C5 makes the subtracted
-  term nonnegative, so `Var ≤ Ṽ_HA` holds exactly (checked in Python, not in Lean).
-- **Propositions 4 and 8.** Proposition 4's statement says `α < 1` while its proof needs
-  `α < 1/2`. Proposition 8's coverage statement puts the absolute value with the lower quantile,
-  writes `τ̂_HA` for `τ̂_IPW`, and drops the `(−1)^{a+b}` sign. Neither is formalized.
-- **Proposition 2** is proved with C4a (bounded degree) in place of C3 and C4, and with the variance
-  lower bound at every `n` rather than for all large `N`.
+- **Lemma A.3's** expansion prints `1/(Np)` for `1/(N(1 − p))` in the control term, and **Lemma A.5**,
+  as quoted, needs a lower bound on the variance of the sum. Both are found by hand.
+- **Lemma A.2** is proved in the paper's form. Its proof prints `1/(Np)` for `1/(N²p)` and `O(1)` for
+  `O(1/N)`.
+- **Lemma A.1's** second identity is for `i ≠ j`, as the paper's notation presupposes.
+- **Eq. (8)** is proved for finitely many outcome points; the paper integrates over a general
+  outcome space.
+- **Proposition 7** is right. Lean proves its variance as an exact quadratic in
+  `m₁/p + m₀/(1 − p)`; the paper's formula for the centre `K` is checked only on examples in Python.
+- **Lemma A.4's** bound is exact at every `N`, not only asymptotically (by hand and on examples in
+  Python, not in Lean).
+
+Correction, 2026-12-21: earlier notes said that Lemma A.2's covariance sum includes `j = i`, and that
+Proposition 4 needs `α < 1/2`. Both claims were wrong and are retracted. The paper's sum excludes
+`j = i`, and Proposition 4's statement is fine for every `α` in `(0, 1)`.

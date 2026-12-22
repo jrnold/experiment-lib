@@ -92,7 +92,7 @@ theorem witness_tendsto_cdf_std_htEst :
       (by norm_num)).Var (fun z => Real.sqrt ((n : ℝ) + 1) * htEst (fun _ => 1 / 2) (ownY n) z)) :=
     fun n => by rw [ownY_var, Real.sqrt_one]
   exact ⟨hcard, hY, hc, hσ, tendsto_cdf_std_htEst (U := fun n => Fin (n + 1)) hcard (by norm_num)
-    (by norm_num) ownY 1 hY 1 hc 1 one_pos hσ⟩
+    (by norm_num) ownY 1 hY 1 hc 1 one_pos (Filter.Eventually.of_forall hσ)⟩
 
 /-- [The two-node schedule `twoNodeY` reads only each node's own coin, so a node shares an
 interfering node only with itself](goal). -/

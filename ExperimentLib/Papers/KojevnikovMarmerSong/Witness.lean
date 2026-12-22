@@ -18,7 +18,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
   case).
 * `rademacher_clt`: an i.i.d. Rademacher array on `n + 1` nodes pairwise at distance 2
   satisfies every hypothesis of `clt_of_raw` jointly, so the CLT statement is not vacuous; the
-  conclusion is the classical CLT for Rademacher sums.
+  conclusion is the classical CLT for Rademacher sums. `WitnessApplied.clt_model` applies `clt`
+  itself to the same array.
 -/
 
 @[expose] public section
