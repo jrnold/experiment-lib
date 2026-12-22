@@ -32,7 +32,6 @@ module
 
 public import ExperimentLib.Papers.LindonMalek.Test
 public import ExperimentLib.Papers.LindonMalek.Witness
-public import PaperLib.Statistics.Sequential.EProcessMixture
 
 @[expose] public section
 
@@ -80,15 +79,23 @@ theorem mul_bfProc_le_mixProc [Nonempty ι] (hα : ∀ c i, 0 < α c i) (hw : �
 
 variable [MeasurableSpace ι] [MeasurableSingletonClass ι] [IsProbabilityMeasure μ] [Nonempty ι]
 
-/-- **The prior mixture is a supermartingale** under any null in the closed simplex. This is
-PaperLib's `IsTestSupermartingale.finsetMixtureProcess` applied to the components' Bayes factors. -/
+/-- **The prior mixture is a supermartingale** under any null in the closed simplex: it is a
+nonnegative combination of the components' Bayes factors. -/
 theorem supermartingale_mixProc (h : IsIIDCat μ X θ₀) (hα : ∀ c i, 0 < α c i)
-    (hw : ∀ c, 0 ≤ w c) (hw1 : ∑ c, w c = 1) :
-    Supermartingale (mixProc w α θ₀ X) (catFiltration X h.meas) μ :=
-  (IsTestSupermartingale.finsetMixtureProcess (s := univ) (fun c _ => hw c) hw1.le
-    fun c _ => ⟨supermartingale_bfProc h (hα c),
-      fun n => .of_forall fun ω => bfProc_nonneg (hα c) h.nonneg X n ω,
-      (integral_bfProc_zero (hα c) θ₀ X).le⟩).supermartingale
+    (hw : ∀ c, 0 ≤ w c) :
+    Supermartingale (mixProc w α θ₀ X) (catFiltration X h.meas) μ := by
+  classical
+  have key : ∀ s : Finset κ, Supermartingale (fun n ω => ∑ c ∈ s, w c * bfProc (α c) θ₀ X n ω)
+      (catFiltration X h.meas) μ := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty =>
+      simp only [sum_empty]
+      exact (martingale_zero (E := ℝ) _ _).supermartingale
+    | insert a t ha ih =>
+      simp only [sum_insert ha]
+      exact ((supermartingale_bfProc h (hα a)).smul_nonneg (hw a)).add ih
+  exact key univ
 
 /-- **The prior mixture is a martingale** when every design probability is positive. -/
 theorem martingale_mixProc (h : IsIIDCat μ X θ₀) (hθ : ∀ i, 0 < θ₀ i) (hα : ∀ c i, 0 < α c i) :
@@ -117,7 +124,7 @@ is adapted, lies in `[0, 1]`, and satisfies `P(T < ∞, p_T ≤ s) ≤ s` at eve
 theorem mixProc_isAlwaysValid (h : IsIIDCat μ X θ₀) (hα : ∀ c i, 0 < α c i) (hw : ∀ c, 0 ≤ w c)
     (hw1 : ∑ c, w c = 1) :
     IsAlwaysValidPValue (catFiltration X h.meas) μ (mPValue (mixProc w α θ₀ X)) :=
-  mPValue_isAlwaysValid (supermartingale_mixProc h hα hw hw1)
+  mPValue_isAlwaysValid (supermartingale_mixProc h hα hw)
     (fun n ω => mixProc_nonneg hα hw h.nonneg n ω) (integral_mixProc_zero hα hw1).le
 
 /-- **Anytime validity of the prior-mixture p-value**: `P(∃ n, p_n ≤ s) ≤ s`. -/
@@ -130,7 +137,7 @@ theorem mixProc_isAnytimeValid (h : IsIIDCat μ X θ₀) (hα : ∀ c i, 0 < α 
 theorem measure_exists_le_mixProc_le (h : IsIIDCat μ X θ₀) (hα : ∀ c i, 0 < α c i)
     (hw : ∀ c, 0 ≤ w c) (hw1 : ∑ c, w c = 1) {u : ℝ} (hu : 0 < u) :
     μ.real {ω | ∃ n, 1 / u ≤ mixProc w α θ₀ X n ω} ≤ u := by
-  simpa using ville_maximal_of_const (supermartingale_mixProc h hα hw hw1)
+  simpa using ville_maximal_of_const (supermartingale_mixProc h hα hw)
     (fun n ω => mixProc_nonneg hα hw h.nonneg n ω) (mixProc_zero hα hw1) (one_div_pos.2 hu)
 
 end Mix
@@ -332,7 +339,7 @@ theorem martingale_stepProc (h : IsIIDCat μ X θ₀) (hθ : ∀ i, 0 < θ₀ i)
   have he : stepProc w α θ₀ X τ = fun J => predLR (resetForecast w α θ₀ X τ) θ₀ X (τ J) :=
     funext (stepProc_eq_predLR hα hθ hw hw1 hτ h0)
   rw [he]
-  exact ⟨fun J => hM.1 (τ J), fun I J hIJ => hM.2 (τ I) (τ J) (hτ.monotone hIJ)⟩
+  exact ⟨fun J => hM.1 (τ J), fun hIJ => hM.2 (hτ.monotone hIJ)⟩
 
 omit [Nonempty ι] [MeasurableSpace ι] [MeasurableSingletonClass ι] in
 lemma integral_stepProc_zero : μ[stepProc w α θ₀ X τ 0] = 1 := by
