@@ -19,7 +19,7 @@ coefficients of App. B.1 (Cramer's rule off the diagonal, the corrected 2×2 sol
 (`varHatZ_unbiased_cluster`), so its mean squared error is a variance.
 
 - `coef_sum_le`: for `[0,1]`-valued exposures, `|aᵢⱼ| + |bᵢⱼ| + |cᵢⱼ| ≤ 1/(2 det Σᵢⱼ)` (the paper's
-  Lemma B.4 has `≤ 2/Δ` for each coefficient; the sharper constant is because covariances of
+  Lemma B.3 has `≤ 2/Δ` for each coefficient; the sharper constant is because covariances of
   `[0,1]` variables are at most `1/4`).
 - `abs_covHat_le`: `|ĉᵢⱼ| ≤ M² ((d_out/(p(1−p)))² + A)` when `|a|+|b|+|c| ≤ A`.
 - `mse_varHatZ_le` (finite sample): `E[(n V̂ − n Var τ̂)²] ≤ 8 L² (κ d_div d_out)³ / n`,
@@ -353,7 +353,8 @@ variable {O D C : ℕ → Type*} [∀ n, Fintype (O n)] [∀ n, DecidableEq (O n
 
 /-- **Thm 5.2, finite-sample rate (corrected).** Under Assumptions 1–2 and non-degenerate
 exposures with `det Σᵢᵢ ≥ Δₙ > 0` and `det Σᵢⱼ ≥ Δₙ` for every pair with `Cov(xᵢ, xⱼ) ≠ 0`,
-`E[(n V̂ − n Var τ̂)²] ≤ 16 κ³ M⁴ (d_div³ d_out⁷/(q⁴ n) + d_div³ d_out³/(4 Δ² n))`. -/
+for every experiment with at least one outcome unit, `E[(n V̂ − n Var τ̂)²] ≤ 16 κ³ M⁴ (d_div³
+d_out⁷/(q⁴ n) + d_div³ d_out³/(4 Δ² n))`. -/
 theorem varHat_mse_le (S : BipSeq O D C)
     (q : ℝ) (hq : 0 < q) (hpq : ∀ n, q ≤ S.p n * (1 - S.p n))
     (M : ℝ) (hM : ∀ n k z, |S.Y n k z| ≤ M)
@@ -363,15 +364,13 @@ theorem varHat_mse_le (S : BipSeq O D C)
     (Δ : ℕ → ℝ) (hΔ : ∀ n, 0 < Δ n) (hΔdiag : ∀ n i, Δ n ≤ detDiag (S.P n) (S.X n) i)
     (hΔoff : ∀ n i j, i ≠ j → (S.P n).Cov (S.X n i) (S.X n j) ≠ 0 →
       Δ n ≤ detSigma (S.P n) (S.X n) i j)
-    (n : ℕ) :
+    (n : ℕ) (hn : 0 < Fintype.card (O n)) :
     (S.P n).E (fun z => ((Fintype.card (O n) : ℝ) * S.vhat n z
         - (Fintype.card (O n) : ℝ) * S.V n) ^ 2) ≤
       16 * (κ : ℝ) ^ 3 * M ^ 4 *
         ((dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 7 / (q ^ 4 * Fintype.card (O n))
           + (dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 3 / (4 * Δ n ^ 2 * Fintype.card (O n))) := by
   classical
-  rcases Nat.eq_zero_or_pos (Fintype.card (O n)) with h0 | hn
-  · simp [h0]
   have hp0' : 0 < S.p n := by
     rcases (S.hp0 n).lt_or_eq with h | h
     · exact h
@@ -444,10 +443,11 @@ theorem varHat_mse_le (S : BipSeq O D C)
     _ = _ := by field_simp; ring
 
 /-- **Thm 5.2 (consistency of the variance estimator), corrected.** Under the hypotheses of
-`varHat_mse_le`, if [`d_div³ d_out⁷ / n → 0`](hyp:h1) and [`d_div³ d_out³ / (Δ² n) → 0`](hyp:h2),
-then [the mean squared error of the normalized estimator `n V̂` for `n Var τ̂` tends to zero, and
-`n V̂ − n Var τ̂ → 0` in probability](goal). The paper's condition `Δ = ω(n^{-1/2})` suffices
-only when the degrees are bounded. -/
+`varHat_mse_le`, if [there is eventually at least one outcome unit](hyp:hn),
+[`d_div³ d_out⁷ / n → 0`](hyp:h1) and [`d_div³ d_out³ / (Δ² n) → 0`](hyp:h2), then [the mean
+squared error of the normalized estimator `n V̂` for `n Var τ̂` tends to zero, and
+`n V̂ − n Var τ̂ → 0` in probability](goal). The paper's condition `Δ = ω(n^{-1/2})` suffices only
+when the degrees are bounded. -/
 theorem varHat_consistent (S : BipSeq O D C)
     (q : ℝ) (hq : 0 < q) (hpq : ∀ n, q ≤ S.p n * (1 - S.p n))
     (M : ℝ) (hM : ∀ n k z, |S.Y n k z| ≤ M)
@@ -457,6 +457,7 @@ theorem varHat_consistent (S : BipSeq O D C)
     (Δ : ℕ → ℝ) (hΔ : ∀ n, 0 < Δ n) (hΔdiag : ∀ n i, Δ n ≤ detDiag (S.P n) (S.X n) i)
     (hΔoff : ∀ n i j, i ≠ j → (S.P n).Cov (S.X n i) (S.X n j) ≠ 0 →
       Δ n ≤ detSigma (S.P n) (S.X n) i j)
+    (hn : ∀ᶠ n in atTop, 0 < Fintype.card (O n))
     (h1 : Tendsto (fun n => (dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 7 / Fintype.card (O n)) atTop (𝓝 0))
     (h2 : Tendsto (fun n => (dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 3 / (Δ n ^ 2 * Fintype.card (O n)))
       atTop (𝓝 0)) :
@@ -470,7 +471,8 @@ theorem varHat_consistent (S : BipSeq O D C)
     - (Fintype.card (O n) : ℝ) * S.V n) ^ 2) with hmse
   have hub := varHat_mse_le S q hq hpq M hM κ hκ dD dO hD hO Δ hΔ hΔdiag hΔoff
   have hlim : Tendsto mse atTop (𝓝 0) := by
-    refine squeeze_zero (fun n => (S.P n).E_nonneg fun z => sq_nonneg _) hub ?_
+    refine squeeze_zero' (Eventually.of_forall fun n => (S.P n).E_nonneg fun z => sq_nonneg _)
+      (hn.mono hub) ?_
     have : Tendsto (fun n => 16 * (κ : ℝ) ^ 3 * M ^ 4 *
         ((1 / q ^ 4) * ((dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 7 / Fintype.card (O n))
           + (1 / 4) * ((dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 3 / (Δ n ^ 2 * Fintype.card (O n)))))

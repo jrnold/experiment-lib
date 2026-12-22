@@ -74,9 +74,13 @@ lemma caerl_eq (Y : O → Ω → ℝ) (f : O → ℝ) (lam : ℝ) (z : Ω) :
 
 /-- For a covariate fixed before assignment, `E[τ̂_f] = 0`. -/
 theorem E_tauF (f : O → ℝ) : P.E (tauF P X f) = 0 := by
-  unfold tauF
-  rw [E_erl]
-  simp [Cov_const_right]
+  unfold tauF erl
+  rw [P.E_const_mul, P.E_sum]
+  refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun i _ => ?_)
+  have h : tauI P X (fun i _ => f i) i =
+      fun z => (f i * (X i z - P.E (X i))) * (P.Var (X i))⁻¹ :=
+    funext fun _ => div_eq_mul_inv _ _
+  rw [h, P.E_mul_const, E_mul_centered P (X i) fun _ => f i, Cov_const_right, zero_mul]
 
 /-- With `λ` and `f` fixed, CA-ERL is unbiased for the mean slope (the ATTE)
 under the linear exposure-response model and positive exposure variances. -/

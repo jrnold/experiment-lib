@@ -60,7 +60,7 @@ theorem witness_consistent :
     Tendsto (fun n => (W.P n).E (fun z => (W.est n z - W.tau n) ^ 2)) atTop (𝓝 0) ∧
     FiniteDesign.TendstoInProb (fun n => W.P n) (fun n => W.est n) (fun n => W.tau n) :=
   erl_consistent W (1 / 4) (by norm_num) hpq 2 hM 1 hκ (fun _ => 1) (fun _ => 2) hD hO
-    hgrowth_cons
+    hcard hgrowth_cons
 
 /-- **Thm 4.3 with a rate is non-vacuous.** [On `W`, the rate
 `rinottErr(2, n, 2(2 + 2·4)/√(19 n))` tends to zero and eventually bounds the Kolmogorov distance
@@ -108,7 +108,7 @@ theorem witness_rate_finite (n : ℕ) (hn : 1 ≤ n) (s : ℝ) :
   have hm : ∀ i, ((W.G n).dep (W.clus n) i).card ≤ 2 := fun i =>
     (card_dep_le (W.G n) (W.clus n) 1 1 2 (hκ n) (hD n) (hO n) i).trans (by norm_num)
   have hfl : (19 : ℝ) ≤ (Fintype.card (Fin n) : ℝ) * W.V n := by
-    rw [W_V, Fintype.card_fin]
+    rw [W_V n hn, Fintype.card_fin]
     have : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
     rw [mul_div_cancel₀ _ this]
   have h := erl_kolmogorov_floor (W.p n) (W.hp0 n) (W.hp1 n) (by rw [W_p]; norm_num)
@@ -139,7 +139,7 @@ theorem witness_consistent_paper :
     Tendsto (fun n => (W.P n).E (fun z => (W.est n z - W.tau n) ^ 2)) atTop (𝓝 0) ∧
     FiniteDesign.TendstoInProb (fun n => W.P n) (fun n => W.est n) (fun n => W.tau n) :=
   erl_consistent_paper W (1 / 4) (by norm_num) hpq 2 hM 1 hκ (fun _ => 1) (fun _ => 2) hD hO
-    hgrowth_cons3
+    hcard hgrowth_cons3
 
 /-- **Lemma B.5 is non-vacuous.** On `W.shift 1` (experiment `n` has `n + 1` units, so
 `n Var τ̂ = 19` at every `n`), with the variance estimator consistent by Thm 5.3, [for every
@@ -153,15 +153,29 @@ theorem witness_vhat_ratio (η : ℝ) (hη : 0 < η) :
   have hfloor1 : ∀ n, (19 : ℝ) ≤ (Fintype.card (Fin (n + 1)) : ℝ) * (W.shift 1).V n := by
     intro n
     show (19 : ℝ) ≤ (Fintype.card (Fin (n + 1)) : ℝ) * W.V (n + 1)
-    rw [W_V, Fintype.card_fin]
+    rw [W_V (n + 1) n.succ_pos, Fintype.card_fin]
     have : ((n + 1 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (by omega : n + 1 ≠ 0)
     rw [mul_div_cancel₀ _ this]
   have hcons := (varHat_consistent (W.shift 1) (1 / 4) (by norm_num) (fun n => hpq (n + 1)) 2
     (fun n => hM (n + 1)) 1 (fun n => hκ (n + 1)) (fun _ => 1) (fun _ => 2)
     (fun n => hD (n + 1)) (fun n => hO (n + 1)) (fun _ => 1 / 512) (fun _ => by norm_num)
     (fun n => hΔdiag (n + 1)) (fun n => hΔoff (n + 1))
+    (Eventually.of_forall fun n => by simp [Fintype.card_fin])
     (hgrowth1.comp (tendsto_add_atTop_nat 1)) (hΔgrowth.comp (tendsto_add_atTop_nat 1))).2
   exact vhat_ratio (W.shift 1) 19 (by norm_num) hfloor1 hcons η hη
+
+/-- **The sparse-graph example is non-vacuous.** [With `m = n + 1` diversion units for `n + 1`
+outcome units and all degrees `1`, `d_div d_out³ = o(n)`](goal). -/
+theorem witness_sparse :
+    Tendsto (fun n : ℕ => (1 : ℝ) * 1 ^ 3 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
+  have hpos : ∀ n : ℕ, (0 : ℝ) < (n : ℝ) + 1 := fun n => by positivity
+  refine growth_of_sparse 1 1 zero_le_one (fun n => (n : ℝ) + 1) (fun n => (n : ℝ) + 1) hpos
+    (fun _ => 1) (fun _ => 1) (fun _ => zero_le_one) (fun _ => zero_le_one) (fun _ => le_rfl)
+    (fun n => ?_) ?_
+  · rw [one_mul, div_self (hpos n).ne']
+  · refine (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).congr fun n => ?_
+    have := (hpos n).ne'
+    field_simp
 
 end Witness
 end Harshaw

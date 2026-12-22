@@ -468,3 +468,86 @@ def test_detD_two_values():
             det = cov(des, xi, xi) * cov(des, sq, sq) - cov(des, xi, sq) ** 2
             vals = {xi(z) for z, _ in des}
             assert (det == 0) == (len(vals) <= 2)
+
+
+def test_prop_5_2_excess_bounds():
+    """Prop 5.2 in exact arithmetic. Printed fallback y_i y_j (R'_ii + R'_jj)/2:
+    0 <= E[n V'] - n Var tau_hat <= 4 M^2 |E|/n (`fallback_excess_le_cluster`). Repaired fallback
+    (c'_ii + c'_jj)/2: the same with 2 M^2 d_out/(p(1-p)) (`varHat'_excess_le_cluster`).
+    Non-degenerate pairs contribute no bias (`test_lemma_B_4_and_prop_B_1`, and the zero rule for
+    uncorrelated exposures, checked here), so the excess is the
+    sum over the degenerate pairs."""
+    degenerate_off_diagonal = strict = 0
+    for rng, w, clus, k, p in cases(13, 60):
+        des = design(clus, k, p)
+        n = len(w)
+        w[1] = list(w[0])  # identical exposures: an off-diagonal degenerate pair
+        alpha = [F(rng.randint(-2, 2)) for _ in range(n)]
+        beta = [F(rng.randint(-2, 2)) for _ in range(n)]
+        # Tabulate over assignments: exposures, outcomes, probabilities.
+        pr = [q for _, q in des]
+        x = [[exposure(w, i, z) for z, _ in des] for i in range(n)]
+        y = [[alpha[i] + beta[i] * v for v in x[i]] for i in range(n)]
+
+        def mean(u):
+            return sum(q * v for q, v in zip(pr, u, strict=True))
+
+        def cv(u, v):
+            return mean([a * b for a, b in zip(u, v, strict=True)]) - mean(u) * mean(v)
+
+        def mul(u, v):
+            return [a * b for a, b in zip(u, v, strict=True)]
+
+        ex, vx = [mean(u) for u in x], [cv(u, u) for u in x]
+        tau = [[y[i][s] * (x[i][s] - ex[i]) / vx[i] for s in range(len(des))] for i in range(n)]
+        # R'_ii: the squared score, minus the unbiasing term when det Sigma_ii != 0.
+        r, bad = [], set()
+        for i in range(n):
+            sq = mul(x[i], x[i])
+            c = cv(x[i], sq)
+            det = vx[i] * cv(sq, sq) - c**2
+            q = [((v - ex[i]) / vx[i]) ** 2 for v in x[i]]
+            if det == 0:
+                bad.add((i, i))
+                r.append(q)
+            else:
+                m2 = mean(sq)
+                r.append(
+                    [
+                        q[s] - (vx[i] / det * (sq[s] - m2) - c / det * (x[i][s] - ex[i]))
+                        for s in range(len(des))
+                    ]
+                )
+        for i in range(n):
+            for j in range(n):
+                if i != j:
+                    pq = mul(x[i], x[j])
+                    v12, c1, c2, c12 = cv(pq, pq), cv(pq, x[i]), cv(pq, x[j]), cv(x[i], x[j])
+                    det = (
+                        v12 * (vx[i] * vx[j] - c12**2)
+                        - vx[i] * c2**2
+                        - vx[j] * c1**2
+                        + 2 * c12 * c2 * c1
+                    )
+                    if det == 0:
+                        assert x[i] == x[j]
+                        bad.add((i, j))
+                    elif c12 == 0:  # the zero rule R_ij = 0 is unbiased here
+                        assert cv(tau[i], tau[j]) == 0
+        printed = repaired = F(0)
+        for i, j in bad:
+            target = cv(tau[i], tau[j])
+            half = [(a + b) / 2 for a, b in zip(r[i], r[j], strict=True)]
+            printed += mean(mul(mul(y[i], y[j]), half)) - target
+            own = [(mean(mul(mul(y[h], y[h]), r[h]))) for h in (i, j)]
+            repaired += sum(own) / 2 - target
+        # The exact excess of the printed estimator (`fallback_conservative_cluster`).
+        assert printed == sum(beta[i] * beta[j] for i, j in bad if (i, i) in bad)
+        big_m = max(abs(v) for u in y for v in u)
+        _, _, d_out = degrees(w, clus, k)
+        assert 0 <= printed / n <= 4 * big_m**2 * F(len(bad), n)
+        assert 0 <= repaired / n <= 2 * big_m**2 * d_out / (p * (1 - p)) * F(len(bad), n)
+        degenerate_off_diagonal += any(i != j for i, j in bad)
+        strict += printed > 0
+    assert degenerate_off_diagonal == 60
+    assert strict > 10

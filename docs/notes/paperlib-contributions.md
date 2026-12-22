@@ -38,7 +38,7 @@ and open PRs there. Raw results: `~/data/experiment-lib/paper-licenses.txt`.
 | Su & Yan, two-sided marketplace design | 2606.08923 | CC BY 4.0 | `Papers/SuYan/` | yes (`su-yan-proof-check.md`) | |
 | Deng & Li, dyadic experiments | 2402.12653 | CC BY 4.0 | `Papers/DengLi/` | yes (`dyadic-proof-check.md`) | Needs `Core/Dyadic/` moved into the package |
 | Weinstein & Nevo, misspecified networks | 2302.11322 | CC BY 4.0 | `Papers/WeinsteinNevo/` | yes (`weinstein-nevo-proof-check.md`, JRN-624) | Check the Biometrics version and rejoinder before contributing |
-| Harshaw, Sävje, Eisenstat, Mirrokni & Pouget-Abadie, bipartite experiments under a linear exposure-response model | 2103.06392 | CC BY 4.0 | `Papers/Harshaw/` on the B-series in `Papers/Bipartite/` | yes (`harshaw-proof-check.md`, JRN-630) | The B-series files must go with it |
+| Harshaw, Sävje, Eisenstat, Mirrokni & Pouget-Abadie, bipartite experiments under a linear exposure-response model | 2103.06392 | CC BY 4.0 | `Papers/Harshaw/` on the B-series in `Papers/Bipartite/` | yes (`harshaw-proof-check.md`, JRN-630) | Submitted as google-deepmind/formal-papers-2021#6 (open on 2026-12-21) |
 | Missault, Masoero, Delbé, Richardson & Imbens, regular balanced switchback designs | 2506.12654 | CC BY 4.0 | `Papers/MissaultEtAl/` | yes (`missault-et-al-proof-check.md`, JRN-643) | Uses `YuAiroldiBorgsChayes.CRDMoments` (arXiv-1.0 paper, but the CRD moments are paper-independent and can move into the package) |
 
 ### Which are worth contributing (2026-12-10)
@@ -51,7 +51,7 @@ papers have had little time to collect them.
 
 | Paper | Citations | Venue | What we add | Extraction cost |
 |---|---|---|---|---|
-| Harshaw et al. | 59 (+7 for the EC version) | Electronic Journal of Statistics 2023; EC 2022 | ERL theory confirmed; variance-estimation section has several errors (Thm 5.1 false for general designs, `b_ii` sign, Prop 5.2 and Thm 5.3 rates, transposed growth conditions), all repaired | High: B-series, Core, Causalean |
+| Harshaw et al. | 59 (+7 for the EC version) | Electronic Journal of Statistics 2023; EC 2022 | ERL theory confirmed; variance-estimation section has several errors (Thm 5.1 false for general designs, `b_ii` sign, Prop 5.2's proof, Thm 5.3's rate, transposed growth conditions), all repaired | High: B-series, Core, Causalean |
 | Viviano, Lei, Imbens et al. | 54 | working paper (2023) | Faithful check; no substantive errors | Medium: Core, Results, Causalean |
 | Weinstein & Nevo | 17 | Biometrics 82(1) ujag023, 2026, discussion paper (4 invited discussions, rejoinder) | Theorems 2-5 and the Hájek bound need repairs; Lean counterexamples | Medium |
 | Jiang & Wang | 12 | arXiv (2023) | Corollary 1 and Theorems 1, 2, 4 false as stated; corrected bounds | Highest: `MixedDesign`, dependency-graph CLT |
