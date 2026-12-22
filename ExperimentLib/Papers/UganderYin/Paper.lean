@@ -31,6 +31,7 @@ public import ExperimentLib.Papers.UganderYin.UganderYinMixing
 public import ExperimentLib.Papers.UganderYin.UganderYinComplete
 public import ExperimentLib.Papers.UganderYin.UganderYinPairedParity
 public import ExperimentLib.Papers.UganderYin.UganderYinPlainComplete
+public import ExperimentLib.Papers.UganderYin.UganderYinPlainSharp
 public import ExperimentLib.Papers.UganderYin.UganderYinBeta
 public import ExperimentLib.Papers.UganderYin.UganderYinAsymptotic
 public import ExperimentLib.Papers.UganderYin.UganderYinRing
@@ -498,10 +499,12 @@ paper_not_formalized "Theorem 4.1"
 results, out of scope. -/
 paper_not_formalized "Theorem 4.4"
 
-/-- Lemma B.6 for plain complete randomization (`π_ij ≤ πᵢπⱼ`) is not proved, and with it
-Theorems 4.6–4.9 as printed and Theorem 4.9 case (i) at `d_max = o(n^{1/2})`. Only the
-multiplicative `(1 + γ)` version is proved. Exact checks support the lemma; the gap is the cluster
-count `K` shared by both units. -/
+/-- Lemma B.6 for plain complete randomization (`π_ij ≤ πᵢπⱼ`) is false: a 561-unit graph with
+integer weights has `π_ij > 1.05 πᵢπⱼ` for units in different components (exact arithmetic in the
+Python mirror, not in Lean). Repairs are proved: the multiplicative `(1 + γ)` version and, in
+`UganderYinPlainSharp.lean`, `π_ij ≤ (πᵢ + δ)(πⱼ + δ)` with `δ = 3(d_max + 1)/(4n)`, which gives
+Theorems 4.6–4.8 at the paper's rate and Theorem 4.9 case (i) at `d_max = o(n^{1/2})`. Whether
+Theorems 4.6–4.8 hold with the printed constants for this design is open. -/
 paper_not_formalized "Lemma B.6 for plain complete randomization"
 
 /-- Theorems 4.6–4.9 for the paper's paired design with random tie-breaking. Theorem 4.6 fails for
@@ -513,8 +516,9 @@ bounded-degree families random ties give `n Var Ŷ ≈ 0.44` against a bound of 
 (simulation). The paper does not specify a tie rule. -/
 paper_not_formalized "Theorems 4.6–4.9 with random tie-breaking"
 
-/-- Theorems 4.14–4.15 as printed under plain complete randomization (proved only with the extra
-term `γȲ²`, `thm_4_14_pcr`, `thm_4_15_pcr`) and under the paired design with random tie-breaking:
+/-- Theorems 4.14–4.15 as printed under plain complete randomization (proved only with an extra
+term: `γȲ²` in `thm_4_14_pcr` and `thm_4_15_pcr`, or one of the paper's order in
+`UganderYinPlainSharp.lean`) and under the paired design with random tie-breaking:
 their proofs use Lemma B.6. With index tie-breaking they fail
 (`PairedParity.var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`). -/
 paper_not_formalized "Theorems 4.14–4.15 under complete randomization"

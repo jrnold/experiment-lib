@@ -62,9 +62,9 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - **Theorem 4.1**: Theorem 4.1 (parallel work and depth of the clustering algorithms): a complexity result.
 - **Theorem 4.4**: Theorem 4.4 (NP-hardness of the 3-net objective) and Lemmas B.1–B.5, its proof: complexity results, out of scope.
-- **Lemma B.6 for plain complete randomization**: Lemma B.6 for plain complete randomization (`π_ij ≤ πᵢπⱼ`) is not proved, and with it Theorems 4.6–4.9 as printed and Theorem 4.9 case (i) at `d_max = o(n^{1/2})`. Only the multiplicative `(1 + γ)` version is proved. Exact checks support the lemma; the gap is the cluster count `K` shared by both units.
+- **Lemma B.6 for plain complete randomization**: Lemma B.6 for plain complete randomization (`π_ij ≤ πᵢπⱼ`) is false: a 561-unit graph with integer weights has `π_ij > 1.05 πᵢπⱼ` for units in different components (exact arithmetic in the Python mirror, not in Lean). Repairs are proved: the multiplicative `(1 + γ)` version and, in `UganderYinPlainSharp.lean`, `π_ij ≤ (πᵢ + δ)(πⱼ + δ)` with `δ = 3(d_max + 1)/(4n)`, which gives Theorems 4.6–4.8 at the paper's rate and Theorem 4.9 case (i) at `d_max = o(n^{1/2})`. Whether Theorems 4.6–4.8 hold with the printed constants for this design is open.
 - **Theorems 4.6–4.9 with random tie-breaking**: Theorems 4.6–4.9 for the paper's paired design with random tie-breaking. Theorem 4.6 fails for every tie rule on a family with no ties in size (two cliques sharing a vertex, of distinct sizes; `d_max = Θ(n^{1/2})`, `κ = 2`): `Var Ŷ ≥ D²/4 → 1/25` while the bound is `O(n^{-1/2})`, first exceeded at `m = 91` (proof in the note, finding 3d, exact checks in Python; not in Lean). Theorems 4.7–4.9 are unsettled: their bounds are of order one on that family, and on bounded-degree families random ties give `n Var Ŷ ≈ 0.44` against a bound of `10.4/n` (simulation). The paper does not specify a tie rule.
-- **Theorems 4.14–4.15 under complete randomization**: Theorems 4.14–4.15 as printed under plain complete randomization (proved only with the extra term `γȲ²`, `thm_4_14_pcr`, `thm_4_15_pcr`) and under the paired design with random tie-breaking: their proofs use Lemma B.6. With index tie-breaking they fail (`PairedParity.var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`).
+- **Theorems 4.14–4.15 under complete randomization**: Theorems 4.14–4.15 as printed under plain complete randomization (proved only with an extra term: `γȲ²` in `thm_4_14_pcr` and `thm_4_15_pcr`, or one of the paper's order in `UganderYinPlainSharp.lean`) and under the paired design with random tie-breaking: their proofs use Lemma B.6. With index tie-breaking they fail (`PairedParity.var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`).
 - **§6**: The §6 simulations.
 - **Theorem 5.1 with growing k**: Theorem 5.1 with `k` growing (the paper writes `k = o(n)`, but its limits depend on `k`, so the formalized reading is `k` fixed), and complete randomization with odd `k`, which the paper does not define.
 - **Theorem 5.1 appendix covariances**: The corrected appendix covariances of Theorem 5.1: the printed `Cov(μ̂(1), μ̂(0))` limits have the wrong sign, and the values consistent with the printed variances and the correct limits are their negatives. Stated in the note, not formalized (the Lean proofs bypass the covariance split).
@@ -91,9 +91,10 @@ re-derived independently and its Lean statements back-translated on 2026-12-14. 
 - **Lemma B.6** (`P[Eᵢ ∩ Eⱼ] ≤ P[Eᵢ]P[Eⱼ]` for `dist(i, j) > 4`) holds for independent
   randomization but not for the complete randomization of §3, which pairs clusters by size. A
   22-unit example has `π_ij/(πᵢπⱼ) = 11/6` in both arms under any tie-breaking or odd-cluster
-  rule. For plain complete randomization (a uniformly random half of the clusters), exact checks
-  find no counterexample, and the formalization proves a multiplicative version,
-  `π_ij ≤ (n/(n − 4(d_max+1)²))^{2(d_max+1)} πᵢπⱼ`.
+  rule. It is also false for plain complete randomization (a uniformly random half of the
+  clusters): a 561-unit weighted graph has ratio above 1.05 (exact arithmetic, not in Lean). For
+  that design the formalization proves `π_ij ≤ (n/(n − 4(d_max+1)²))^{2(d_max+1)} πᵢπⱼ` and
+  `π_ij ≤ (πᵢ + δ)(πⱼ + δ)` with `δ = 3(d_max+1)/(4n)`.
 - **Theorems 4.6 to 4.9** hold for independent randomization. Under the paired complete design with
   ties in cluster size broken by unit index, they fail on `m` copies of a 4-unit component: with
   `y = 1` at `b₁, b₂`, `Var Ŷ ≥ 1/4000` for all `m`, and Theorem 4.6's bound fails for
@@ -101,8 +102,9 @@ re-derived independently and its Lean statements back-translated on 2026-12-14. 
   hand and exact checks, not in Lean); Theorems 4.7 to 4.9 with random tie-breaking at bounded
   degree are open. Under plain complete randomization the formalization proves
   the theorems with an extra term `γȲ²` (`4γȲ²` for `τ̂`), where
-  `γ = (n/(n − 4(d_max+1)²))^{2(d_max+1)} − 1 = O((d_max+1)³/n)`. Whether the term can be dropped
-  is open.
+  `γ = (n/(n − 4(d_max+1)²))^{2(d_max+1)} − 1 = O((d_max+1)³/n)`, and then with a smaller term of
+  order `κ(d_max+1)²/n`, the paper's rate, which gives Theorem 4.9 under the paper's own
+  conditions. Whether the printed constants hold is open.
 - **Theorems 4.14 and 4.15** are proved for independent randomization, and with the `γȲ²` term
   for plain complete randomization. For the paper's paired design their proofs rely on Lemma B.6
   and the claim is unproved: the parity family breaks the general-weights form, but it is

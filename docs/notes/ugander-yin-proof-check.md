@@ -1372,44 +1372,66 @@ so `π_ij ≤ ((1 + β̄)/(1 − β̄))^{2A} πᵢπⱼ = (n/(n − 4A²))^{2A} 
   `(d_max + 1)³/n → 0`. The paper's second case (`κ, d_max = o(n^{1/6})`) holds as stated
   (`tendsto_var_htExp_pcr_of_small_kappa`). Its first case (`κ` fixed, `d_max = o(n^{1/2})`) is proved with
   `d_max = o(n^{1/3})` (`tendsto_var_htExp_pcr_of_const_kappa`). The stronger rate is a limitation of this
-  proof, not a correction to the paper.
+  proof, removed below.
 
-**Whether the `γȲ²` term can be dropped is open (JRN-716, 2026-12-14).** Lemma B.6 itself,
-`π_ij ≤ πᵢπⱼ`, would give Theorems 4.6–4.9 as printed (case (i) at `o(n^{1/2})`). Exact checks
-support it, but it is not proved, and the attempt below shows where the obvious proof breaks.
+**Lemma B.6 is false for this design too (JRN-716, 2026-12-21).** `π_ij ≤ πᵢπⱼ` fails for some far
+pairs under plain complete randomization, so it cannot be used to drop the `γȲ²` term. A different
+argument replaces the term by one of the paper's own order. This supersedes the 2026-12-14 text,
+which called the lemma open.
 
-- *Conditional step (true).* Write `h(K, a)` for the probability, given `K` clusters and the
-  coin, that `a` fixed clusters are all in arm `x` (for even `K`, `(K/2)_a/(K)_a`). Then
-  `h(K, a + b) ≤ h(K, a) h(K, b)`: for `K < 60` and `a, b ≤ 7` the ratio is at most
-  `58/59 ≈ 0.983`, both arms (`test_lemma_B_6_conditional`; also checked for `K < 120`,
-  `a, b ≤ 11`). For `a = 1` or `b = 1` the lemma follows at once, since `h(K, 1) = 1/2` for
-  every `K`.
-- *Unconditional checks.* For `i`, `j` in different components, every pair of graphs on at most
-  three units gives ratio at most 4/5 (`test_lemma_B_6_two_components`); on up to four units, at
-  most 6/7 (`~/data/experiment-lib/uy-b6/search_b6.py`). Adding a star with up to 12 leaves as a
-  third component, which makes `K` nearly uniform (`star_k_law`, checked by enumeration), keeps
-  the ratio at most `9071708/9954945 ≈ 0.911` (`test_lemma_B_6_with_star_reservoir`). In floating
-  point, units whose `|Sᵢ|` and `|Sⱼ|` are nearly fixed (stars with heavy leaves, `a = b` up to 8)
-  plus a weighted hub reservoir, whose `K` is beta-binomial, give at most 0.945.
-- *Where the proof breaks.* `πᵢⱼ = E[h(K, a + b)]` and `πᵢ = E[h(K, a)]`, with `a = |Sᵢ|` and
-  `b = |Sⱼ|` independent (Lemma 4.1) but `K` shared. For `a ≥ 2`, `h(K, a)` grows with `K`, so
-  the coupling through `K` pushes against the conditional step. The two facts above do not
-  imply the lemma: with `a = b = 4` fixed and `K` equal to 8 or 100 with probability 1/2 each,
-  `E h(K, 8)/E h(K, 4)² = 170636027100/157664887069 ≈ 1.082`, both arms
-  (`test_lemma_B_6_needs_law_of_K`). A failure needs `K` to sit, with fixed probability, near
-  `a + b` (where `h(K, a)` is far below `2^{−a}` and `h(K, a + b) = 0`) and otherwise be large,
-  with little mass in between. Since `K ≥ n/A`, that needs `n` of order `A²`, the edge of the
-  range `n > 4A²` that the theorems use (a heuristic, not a proof). The search found no graph whose 1-hop-max cluster count has such a law: a
-  hub's rank moves the count gradually, which puts weight on the intermediate values of `K`, and
-  those favor the lemma (by about `ab/K` each). So a proof must use how 1-hop-max distributes
-  `K`, and the repo has no result about that law.
-- *A partial route, not formalized.* Resampling the ranking on `B₂(i)` changes `K` by at most
-  `|B₃(i)|`, and `h(K, a)/2^{−a}` moves by about `a²/K²` per unit change of `K`. This would bound
-  the far-pair excess by a second-order term of order `A⁴|B₃(i)|/n²` instead of `γ = O(A³/n)`.
-  That gives case (i) of Theorem 4.9 for `d_max = o(n^{2/5})` but still not the bound as
-  printed, so it was not pursued.
+- *What is true given the clustering.* Write `h(K, a)` for the probability, given `K` clusters and
+  averaged over the coin, that `a` fixed clusters are all in arm `x` (the same for both arms).
+  Then `h(K, a + b) ≤ h(K, a) h(K, b)` for `K < 60` and `a, b ≤ 7`
+  (`test_lemma_B_6_conditional`), and `h(K, 1) = 1/2` for every `K`.
+- *Why the lemma fails.* `K` is shared, and it can depend on `|Sᵢ|`. Since `πᵢ = E[h(K, |Sᵢ|)]`
+  weights rankings by about `2^{−|Sᵢ|}`, a local event that lowers `|Sᵢ|` by one while `K` rises
+  shifts the weighted law of `K` up, which raises `E h(K, |Sⱼ|)`.
+- *The counterexample.* Edges `i–y`, `i–u`, `y–u`, `u–c`, and `c–x_k` for `k ≤ 500`; in a second
+  component, a star with center `j` and 56 leaves. Weights: 1 on `i`, `u`, `j`; 1000 on `y`, `c`,
+  `x_k`; `2^66` on the leaves of `j`. If `c` ranks below all of `i`, `u`, `y`, then `|Sᵢ| = 1`, and
+  otherwise `|Sᵢ| = 2`; the higher `c` ranks, the fewer `x_k` are clusters. With 561 units,
+  `π_ij/(πᵢπⱼ) = 1.0502` in exact rationals, for both arms
+  (`test_lemma_B_6_fails_plain_complete`; the laws of `(|S|, K)` are checked against enumeration
+  in `test_counterexample_laws_bruteforce`). Not in Lean.
+- *Unweighted graphs.* A unit of integer weight `w` can be replaced by `w` units with the same
+  closed neighborhood without changing the law of `(|Sᵢ|, K)`: only the highest-ranked of them can
+  be a label (`test_integer_weights_are_unit_weight_cliques`). So the lemma also fails for unit
+  weights, on a graph with about `4 × 10^21` units. No small unweighted counterexample is known: over
+  all pairs of connected graphs on at most seven units the largest ratio is 0.786 in floating point
+  (`~/data/experiment-lib/logs/jrn-716/pair_search.py`).
+- *Where it does hold.* If `|Sᵢ| = 1` always or `|Sⱼ| = 1` always, it holds, because
+  `h(K, 1) = 1/2` and `h(K, a + 1) ≤ h(K, a)/2`. A class of graphs with random `|Sᵢ|` and `|Sⱼ|`
+  where it holds is not identified.
 
-All need `n > 4(d_max + 1)²`, which every sequence in Theorem 4.9 eventually satisfies.
+**The repair at the paper's rate** (`UganderYinPlainSharp.lean`, in Lean, any positive integer
+weights, every `n`).
+
+1. Averaging over the coin gives `1 − a(a − 1)/K ≤ 2^a h(K, a) ≤ 1`
+   (`one_sub_le_two_pow_avoidAvg`, `two_pow_avoidAvg_le_one`).
+2. The upper bound and Lemma 4.1 give `π_ij ≤ pᵢpⱼ` with `pᵢ = E 2^{−|Sᵢ|}`. The lower bound,
+   `a(a − 1)/2^a ≤ 3/4` and `K ≥ n/(d_max + 1)` give `pᵢ ≤ πᵢ + δ` with `δ = 3(d_max + 1)/(4n)`
+   (`pow_clusSet_le_expProb_add`). So `π_ij ≤ (πᵢ + δ)(πⱼ + δ)` (`pcr_far_pair_add`).
+3. Theorem 4.6's argument with pairwise factors (`var_hatY_le_far_pairwise`) gives
+   `Var Ŷ ≤ (1/n²) ∑ᵢ Ȳ²|B₄(i)|/πᵢ + ((1 + u)² − 1)Ȳ²`, `u = (1/n) ∑ᵢ δ/πᵢ`
+   (`var_hatY_pcr_le_sharp`).
+
+With unit weights `u ≤ 3κ(d_max + 1)²/(2n)` (`var_hatY_pcr_le_growth_sharp`,
+`var_htExp_pcr_le_sharp`), and for Theorems 4.14–4.15 `u ≤ 3λ(d_max + 1)/(2n)`
+(`var_hatY_pcr_le_of_ball_sum_le_sharp`, `var_htExp_pcr_le_of_ball_sum_le_sharp`). Because
+`κ ≥ 1`, the extra term is at most a constant times the paper's `Ȳ²(d_max + 1)²κ⁴/n` whenever that
+rate is bounded. So Theorem 4.9 holds for plain complete randomization under the condition used for
+independent randomization, `(d_max + 1)²κ⁴/n → 0` (`tendsto_var_htExp_pcr_sharp`), and its first
+case holds as stated, `κ` fixed and `d_max = o(n^{1/2})`
+(`tendsto_var_htExp_pcr_of_const_kappa_sharp`; witness `tendsto_var_htExp_pcr_cliques_pow3`, with
+`d_max` of order `n^{1/3}`, outside the earlier `o(n^{1/3})`).
+
+**Still open.** Whether Theorems 4.6–4.8 and 4.14–4.15 hold for this design with the printed
+constants and no extra term. The counterexample refutes the lemma for one pair, not the variance
+bounds, which have slack in the near pairs. The new Lean theorems are not yet tagged as paper
+aliases: they need a back-translation review first.
+
+The earlier bounds, with `γ`, stay in the library under their aliases.
+The bounds with `γ` need `n > 4(d_max + 1)²`, which every sequence in Theorem 4.9 eventually satisfies.
 Witnesses: `pcr_far_pair_witness` and `var_htExp_pcr_cliques_le` (nine disjoint edges, `n = 18 > 16`),
 `tendsto_var_htExp_pcr_cliques_pow6` and `tendsto_var_htExp_pcr_cliques_pow12` (disjoint cliques with growing degree).
 `tests/test_exact_ugander_yin_plain_complete.py` checks the subset formulas against brute force,

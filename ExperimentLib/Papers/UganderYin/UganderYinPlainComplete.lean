@@ -24,18 +24,17 @@ and a uniformly random `t` of the `K` clusters are treated (`halfDesign`, `pcrDe
 * `var_hatY_pcr_le`, `var_hatY_pcr_le_growth`, `var_htExp_pcr_le`: Theorems
   4.6–4.8 for plain complete randomization with the additive term `γȲ²`,
   `γ = (n/(n − 4A²))^{2A} − 1 ≤ exp(8A³/(n − 4A²)) − 1 = O((d_max + 1)³/n)`. The term comes
-  from the multiplicative proof. Whether it can be dropped is open: exact checks
-  (`tests/test_exact_ugander_yin_plain_complete.py`) find `π_ij ≤ πᵢπⱼ` on every graph tried, but
-  Lemma B.6 itself is not proved. Given the clustering the inequality is a falling-factorial fact,
-  but the cluster count `K` is shared by both units, and for some laws of `K` that are independent
-  of the two units' cluster counts the inequality fails (`test_lemma_B_6_needs_law_of_K`), so a
-  proof must use how 1-hop-max distributes `K`.
+  from the multiplicative proof. `UganderYinPlainSharp.lean` replaces it by a term of the order
+  of the paper's own bound. Lemma B.6 itself (`π_ij ≤ πᵢπⱼ`) is false for this design: the cluster
+  count `K` is shared by both units and can depend on `|Sᵢ|`
+  (`test_lemma_B_6_fails_plain_complete`; exact arithmetic, not in Lean).
 * `var_hatY_pcr_le_of_ball_sum_le`, `var_htExp_pcr_le_of_ball_sum_le`: Theorems 4.14–4.15
   (weights with `∑_{j∈B₂(i)} wⱼ ≤ λwᵢ`) with the same additive term.
 * `tendsto_var_htExp_pcr`: `Var τ̂ → 0` if `(d_max + 1)²κ⁴/n → 0` and `(d_max + 1)³/n → 0`;
   `tendsto_var_htExp_pcr_of_small_kappa` is the paper's second case (`κ, d_max = o(n^{1/6})`) as
   stated, and `tendsto_var_htExp_pcr_of_const_kappa` the first case with `d_max = o(n^{1/3})` in
-  place of `o(n^{1/2})` (a limitation of this proof, not of the paper's claim).
+  place of `o(n^{1/2})` (a limitation of this proof, removed by
+  `tendsto_var_htExp_pcr_of_const_kappa_sharp`).
 
 See `docs/notes/ugander-yin-proof-check.md` (finding 3b).
 -/
@@ -586,18 +585,21 @@ theorem pcr_far_pair (G : Graph U) {w : U → ℕ} (hw : ∀ i, 0 < w i) (dmax :
 
 /-! ### Theorem 4.6 for any design with a far-pair bound -/
 
-/-- **Theorem 4.6's argument for any design.** For [a design](hyp:D) with [unit
+/-- **Theorem 4.6's argument with pairwise far-pair factors.** For [a design](hyp:D) with [unit
 assignment](hyp:a) on [a graph](hyp:G), [positive exposure probabilities](hyp:hπ), and [far pairs
-with `π_ij ≤ (1 + γ) πᵢπⱼ`](hyp:hfar) for [some `γ ≥ 0`](hyp:hγ), [responses in
-`[0, Ȳ]`](hyp:hy) give [`Var Ŷˣ ≤ (1/n²) ∑ᵢ Ȳ² |B₄(i)|/πᵢ + γȲ²`](goal). -/
-theorem var_hatY_le_far {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (a : Ω → U → Bool)
+with `π_ij ≤ (1 + γ_ij) πᵢπⱼ`](hyp:hfar) for [some `γ_ij ≥ 0`](hyp:hγ), [responses in
+`[0, Ȳ]`](hyp:hy) give
+[`Var Ŷˣ ≤ (1/n²) ∑ᵢ Ȳ² |B₄(i)|/πᵢ + (1/n²) (∑ᵢⱼ γ_ij) Ȳ²`](goal). -/
+theorem var_hatY_le_far_pairwise {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (a : Ω → U → Bool)
     (G : Graph U) (x : Bool) (y : U → ℝ) (Ybar : ℝ) (hy : ∀ i, 0 ≤ y i ∧ y i ≤ Ybar)
-    (hπ : ∀ i, 0 < expProb D a (fullExp G x) i) (γ : ℝ) (hγ : 0 ≤ γ)
+    (hπ : ∀ i, 0 < expProb D a (fullExp G x) i) (γ : U → U → ℝ)
+    (hγ : ∀ i j, 0 ≤ γ i j)
     (hfar : ∀ i j, j ∉ G.ball 4 i → jointProb D a (fullExp G x) (fullExp G x) i j
-      ≤ (1 + γ) * (expProb D a (fullExp G x) i * expProb D a (fullExp G x) j)) :
+      ≤ (1 + γ i j) * (expProb D a (fullExp G x) i * expProb D a (fullExp G x) j)) :
     D.Var (hatY D a (fullExp G x) y)
       ≤ (1 / (Fintype.card U : ℝ)) ^ 2 * ∑ i, Ybar ^ 2 * (G.ball 4 i).card
-          / expProb D a (fullExp G x) i + γ * Ybar ^ 2 := by
+          / expProb D a (fullExp G x) i
+        + (1 / (Fintype.card U : ℝ)) ^ 2 * ((∑ i, ∑ j, γ i j) * Ybar ^ 2) := by
   set π := fun i => expProb D a (fullExp G x) i
   set n : ℝ := (Fintype.card U : ℝ)
   have hπ1 : ∀ i, π i ≤ 1 := fun i => D.Pr_le_one _
@@ -605,7 +607,7 @@ theorem var_hatY_le_far {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (a : Ω 
   have hper : ∀ i, (1 - π i) / π i * y i ^ 2
       + ∑ j ∈ Finset.univ.erase i, (jointProb D a (fullExp G x) (fullExp G x) i j
           - π i * π j) / (π i * π j) * y i * y j
-      ≤ Ybar ^ 2 * (G.ball 4 i).card / π i + n * (γ * Ybar ^ 2) := by
+      ≤ Ybar ^ 2 * (G.ball 4 i).card / π i + (∑ j, γ i j) * Ybar ^ 2 := by
     intro i
     set K := (1 - π i) / π i * Ybar ^ 2
     have hY : 0 ≤ Ybar := (hy i).1.trans (hy i).2
@@ -616,7 +618,7 @@ theorem var_hatY_le_far {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (a : Ω 
     have hterm : ∀ j ∈ Finset.univ.erase i,
         (jointProb D a (fullExp G x) (fullExp G x) i j - π i * π j)
             / (π i * π j) * y i * y j
-          ≤ (if j ∈ G.ball 4 i then K else 0) + γ * Ybar ^ 2 := by
+          ≤ (if j ∈ G.ball 4 i then K else 0) + γ i j * Ybar ^ 2 := by
       intro j _
       have hpp : 0 < π i * π j := mul_pos (hπ i) (hπ j)
       split_ifs with hj
@@ -638,33 +640,31 @@ theorem var_hatY_le_far {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (a : Ω 
                 · exact le_trans (mul_nonpos_of_nonpos_of_nonneg h0.le (hyy j).1)
                     (mul_nonneg hc0 (hyy j).1)
             _ ≤ K := mul_le_mul_of_nonneg_left (hyy j).2 hc0
-        linarith [mul_nonneg hγ (sq_nonneg Ybar)]
+        linarith [mul_nonneg (hγ i j) (sq_nonneg Ybar)]
       · have hf := hfar i j hj
         have hc : (jointProb D a (fullExp G x) (fullExp G x) i j - π i * π j)
-            / (π i * π j) ≤ γ := by
+            / (π i * π j) ≤ γ i j := by
           rw [div_le_iff₀ hpp]; linarith
         rw [zero_add]
         calc _ = (jointProb D a (fullExp G x) (fullExp G x) i j - π i * π j)
                 / (π i * π j) * (y i * y j) := by ring
-          _ ≤ γ * Ybar ^ 2 := by
+          _ ≤ γ i j * Ybar ^ 2 := by
               rcases le_or_gt 0 ((jointProb D a (fullExp G x) (fullExp G x) i j
                 - π i * π j) / (π i * π j)) with h0 | h0
-              · exact mul_le_mul hc (hyy j).2 (hyy j).1 hγ
+              · exact mul_le_mul hc (hyy j).2 (hyy j).1 (hγ i j)
               · exact le_trans (mul_nonpos_of_nonpos_of_nonneg h0.le (hyy j).1)
-                  (mul_nonneg hγ (sq_nonneg _))
+                  (mul_nonneg (hγ i j) (sq_nonneg _))
     have hoff := Finset.sum_le_sum hterm
-    rw [Finset.sum_add_distrib, Finset.sum_ite_mem, Finset.sum_const, nsmul_eq_mul] at hoff
+    rw [Finset.sum_add_distrib, Finset.sum_ite_mem, Finset.sum_const, nsmul_eq_mul,
+      ← Finset.sum_mul] at hoff
     have hcard : ((Finset.univ.erase i ∩ G.ball 4 i).card : ℝ) = (G.ball 4 i).card - 1 := by
       rw [Finset.erase_inter, Finset.univ_inter, Finset.card_erase_of_mem (G.mem_ball_self 4 i)]
       have : 1 ≤ (G.ball 4 i).card := Finset.card_pos.mpr ⟨i, G.mem_ball_self 4 i⟩
       push_cast [this]; ring
     rw [hcard] at hoff
-    have hrest : ∑ j ∈ Finset.univ.erase i, γ * Ybar ^ 2 ≤ n * (γ * Ybar ^ 2) := by
-      rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), nsmul_eq_mul,
-        Finset.card_univ]
-      have : ((Fintype.card U - 1 : ℕ) : ℝ) ≤ n := by
-        simp only [n]; exact_mod_cast Nat.sub_le _ _
-      exact mul_le_mul_of_nonneg_right this (mul_nonneg hγ (sq_nonneg _))
+    have hrest : (∑ j ∈ Finset.univ.erase i, γ i j) * Ybar ^ 2 ≤ (∑ j, γ i j) * Ybar ^ 2 :=
+      mul_le_mul_of_nonneg_right (Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
+        fun j _ _ => hγ i j) (sq_nonneg _)
     have hdiag : (1 - π i) / π i * y i ^ 2 ≤ K := by
       have := (hyy i).2
       rw [← sq] at this
@@ -681,17 +681,28 @@ theorem var_hatY_le_far {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (a : Ω 
   calc (1 / n) ^ 2 * ∑ i, ((1 - π i) / π i * y i ^ 2
         + ∑ j ∈ Finset.univ.erase i, (jointProb D a (fullExp G x) (fullExp G x) i j
             - π i * π j) / (π i * π j) * y i * y j)
-      ≤ (1 / n) ^ 2 * ∑ i, (Ybar ^ 2 * (G.ball 4 i).card / π i + n * (γ * Ybar ^ 2)) :=
+      ≤ (1 / n) ^ 2 * ∑ i, (Ybar ^ 2 * (G.ball 4 i).card / π i + (∑ j, γ i j) * Ybar ^ 2) :=
         mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => hper i) (sq_nonneg _)
-    _ = (1 / n) ^ 2 * ∑ i, Ybar ^ 2 * (G.ball 4 i).card / π i
-          + (1 / n) ^ 2 * (n * (n * (γ * Ybar ^ 2))) := by
-        rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_add]
-    _ ≤ _ := by
-        have : (1 / n) ^ 2 * (n * (n * (γ * Ybar ^ 2))) ≤ γ * Ybar ^ 2 := by
-          by_cases h0 : n = 0
-          · rw [h0]; simp only [mul_zero, zero_mul]; exact mul_nonneg hγ (sq_nonneg _)
-          · field_simp; rfl
-        linarith
+    _ = _ := by rw [Finset.sum_add_distrib, ← Finset.sum_mul, mul_add]
+
+/-- **Theorem 4.6's argument for any design.** For [a design](hyp:D) with [unit
+assignment](hyp:a) on [a graph](hyp:G), [positive exposure probabilities](hyp:hπ), and [far pairs
+with `π_ij ≤ (1 + γ) πᵢπⱼ`](hyp:hfar) for [some `γ ≥ 0`](hyp:hγ), [responses in
+`[0, Ȳ]`](hyp:hy) give [`Var Ŷˣ ≤ (1/n²) ∑ᵢ Ȳ² |B₄(i)|/πᵢ + γȲ²`](goal). -/
+theorem var_hatY_le_far {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (a : Ω → U → Bool)
+    (G : Graph U) (x : Bool) (y : U → ℝ) (Ybar : ℝ) (hy : ∀ i, 0 ≤ y i ∧ y i ≤ Ybar)
+    (hπ : ∀ i, 0 < expProb D a (fullExp G x) i) (γ : ℝ) (hγ : 0 ≤ γ)
+    (hfar : ∀ i j, j ∉ G.ball 4 i → jointProb D a (fullExp G x) (fullExp G x) i j
+      ≤ (1 + γ) * (expProb D a (fullExp G x) i * expProb D a (fullExp G x) j)) :
+    D.Var (hatY D a (fullExp G x) y)
+      ≤ (1 / (Fintype.card U : ℝ)) ^ 2 * ∑ i, Ybar ^ 2 * (G.ball 4 i).card
+          / expProb D a (fullExp G x) i + γ * Ybar ^ 2 := by
+  refine (var_hatY_le_far_pairwise D a G x y Ybar hy hπ (fun _ _ => γ) (fun _ _ => hγ)
+    hfar).trans (add_le_add le_rfl ?_)
+  rw [Finset.sum_const, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, nsmul_eq_mul]
+  by_cases h0 : (Fintype.card U : ℝ) = 0
+  · rw [h0]; simp only [mul_zero, zero_mul]; exact mul_nonneg hγ (sq_nonneg _)
+  · field_simp; rfl
 
 /-! ### Theorems 4.6–4.8 under plain complete randomization -/
 
@@ -704,11 +715,11 @@ graph](hyp:G) with [positive weights](hyp:hw) and [maximum degree `d_max`](hyp:h
 complete randomization at `p = 1/2`, and [`n > 4A²` with `A = d_max + 1`](hyp:hn), [responses in
 `[0, Ȳ]`](hyp:hy) give [`Var Ŷˣ ≤ (1/n²) ∑ᵢ Ȳ²|B₄(i)|/πᵢ + γȲ²` with
 `γ = (n/(n − 4A²))^{2A} − 1`](goal), for [either arm](hyp:x). The `γȲ²` term (the paper's
-bound has none) comes from the multiplicative far-pair proof. Exact checks find `π_ij ≤ πᵢπⱼ` for
-this design on every graph tried, which would give the paper's bound as printed, but that is not
-proved, and whether the term can be dropped is open. `γ ≤ exp(8A³/(n − 4A²)) − 1`
-(`rho_pow_le_exp`). -/ theorem var_hatY_pcr_le (G : Graph U) {w : U → ℕ} (hw : ∀ i, 0 < w i) (dmax :
-ℕ)
+bound has none) comes from the multiplicative far-pair proof; `γ ≤ exp(8A³/(n − 4A²)) − 1`
+(`rho_pow_le_exp`). `var_hatY_pcr_le_sharp` has a smaller term and needs no condition on `n`.
+Lemma B.6, which would remove the term, is false for this design; whether the paper's bound holds
+as printed is open. -/
+theorem var_hatY_pcr_le (G : Graph U) {w : U → ℕ} (hw : ∀ i, 0 < w i) (dmax : ℕ)
     (hdeg : ∀ v, G.deg v ≤ dmax) (hn : 4 * ((dmax : ℝ) + 1) ^ 2 < Fintype.card U) (x : Bool)
     (y : U → ℝ) (Ybar : ℝ) (hy : ∀ i, 0 ≤ y i ∧ y i ≤ Ybar) :
     (pcrDesign G w).Var (hatY (pcrDesign G w) (rgcrAssign G w) (fullExp G x) y)
@@ -1008,8 +1019,7 @@ theorem tendsto_var_htExp_pcr_of_small_kappa (G : ∀ t, Graph (V t))
 [`κ` fixed](hyp:hG) and [`d_max = o(n^{1/3})`](hyp:hd) (the paper asks only `o(n^{1/2})`), with
 [`n → ∞`](hyp:hn), give [`Var τ̂ → 0`](goal). The stronger rate comes from the `γȲ²` artifact of
 `var_hatY_pcr_le`, which is `O((d_max + 1)³/n)`; it is not a correction to the paper.
-Lemma B.6 (`π_ij ≤ πᵢπⱼ`) for this design would give the paper's `o(n^{1/2})`; exact checks
-support it, but it is not proved. -/
+`tendsto_var_htExp_pcr_of_const_kappa_sharp` proves the paper's `o(n^{1/2})`. -/
 theorem tendsto_var_htExp_pcr_of_const_kappa (G : ∀ t, Graph (V t))
     (hn : Tendsto (fun t => (Fintype.card (V t) : ℝ)) atTop atTop)
     (dmax : ℕ → ℕ) (hdeg : ∀ t v, (G t).deg v ≤ dmax t)
