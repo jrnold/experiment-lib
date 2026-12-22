@@ -91,7 +91,9 @@ Confirmed in Lean, with exact-enumeration mirrors in `tests/test_exact_lean.py`:
   study left the point estimates unchanged and widened some CIs by 0–5%.
 - **Prop 5.2, rate**: each bad pair adds up to `M²(d_out(i)+d_out(j))/(p(1−p))`
   (`excess_le_cluster`), and this is attained up to a constant (`excess_tight`: `2M² d/(p(1−p))`
-  for equal weights). So the bias is `O(|𝓔| d_out/n)`, not `O(|𝓔|/n)`.
+  for equal weights). So the repaired fallback's bias is `O(|𝓔| d_out/n)`.
+  **Corrected 2026-12-21:** the printed fallback does have bias `O(|𝓔|/n)` under cluster designs
+  (`fallback_excess_le_cluster`), so the paper's rate is right.
 - **Thm 4.2**: the finite bound sharpens to `κ d_D d_O · M² d_O/(p(1−p)) / n`, which is
   `O(d_div d_out²/n)` instead of `O(d_div d_out³/n)` (`mse_le`). It uses `E τ̂ᵢ² ≤ M²/Var xᵢ` in
   place of the sup-norm bound.

@@ -176,20 +176,6 @@ lemma abs_x_sub_E_le {Ω : Type*} [Fintype Ω] (P : FiniteDesign Ω) (x : Ω →
   rw [abs_le]
   constructor <;> linarith [h0 z, h1 z]
 
-omit [DecidableEq O] [DecidableEq D] [Fintype C] [DecidableEq C] in
-/-- Under linear responses with `|y| ≤ M`, the slope satisfies `|βᵢ| ≤ 2M`
-(`βᵢ = yᵢ(all treated) − yᵢ(none treated)`). -/
-lemma abs_beta_le (G : BGraph O D) (clus : D → C) (α β : O → ℝ) (M : ℝ)
-    (hM : ∀ k z, |linY (G.xc clus) α β k z| ≤ M) (i : O) : |β i| ≤ 2 * M := by
-  have h1 := hM i (fun _ => true)
-  have h0 := hM i (fun _ => false)
-  have hx1 : G.xc clus i (fun _ => true) = 1 := G.x_allTrue i
-  have hx0 : G.xc clus i (fun _ => false) = 0 := G.x_allFalse i
-  simp only [linY, hx1, hx0, mul_one, mul_zero, add_zero] at h1 h0
-  calc |β i| = |(α i + β i) - α i| := by ring_nf
-    _ ≤ |α i + β i| + |α i| := abs_sub _ _
-    _ ≤ 2 * M := by linarith
-
 omit [DecidableEq O] [DecidableEq D] in
 /-- **Summand bound (App. A).** Under the cluster design with `0 < p < 1`, `|y| ≤ M` and
 outcome degrees `≤ d_out`: `|τ̂ᵢ − βᵢ| ≤ M (2 + d_out/(p(1−p)))`. -/
@@ -299,5 +285,14 @@ def shift (N : ℕ) : BipSeq (fun n => O (n + N)) (fun n => D (n + N)) (fun n =>
   β n := S.β (n + N)
 
 end BipSeq
+
+/-- The floor `n Var τ̂ ≥ c > 0` forces experiment `n` to have outcome units. -/
+lemma card_pos_of_floor {O D C : ℕ → Type*} [∀ n, Fintype (O n)] [∀ n, Fintype (D n)]
+    [∀ n, DecidableEq (D n)] [∀ n, Fintype (C n)] [∀ n, DecidableEq (C n)]
+    (S : BipSeq O D C) {c : ℝ} (hc : 0 < c) {n : ℕ}
+    (h : c ≤ (Fintype.card (O n) : ℝ) * S.V n) : 0 < Fintype.card (O n) := by
+  refine Nat.pos_of_ne_zero fun h0 => ?_
+  rw [h0, Nat.cast_zero, zero_mul] at h
+  linarith
 
 end Bipartite

@@ -35,7 +35,8 @@ probability `p` (`cdesign`). The exposure of outcome unit `i` is then
 ## Main results
 
 * `E_xc`, `Cov_xc`, `Cov_xc_nonneg`: `E xᵢ = p` and `Cov(xᵢ, xₖ) = p(1−p) ∑_C sᵢC sₖC ≥ 0`.
-* `Var_xc_ge`: `Var xᵢ ≥ p(1−p)/d_out(i)`.
+* `Var_xc_ge`: `Var xᵢ ≥ p(1−p)/d_out(i)`; `Var_xc_pos`: `Var xᵢ > 0` for `0 < p < 1`.
+* `sum_sum_ite_mem`: a double sum of a constant over a set of pairs.
 * `Cov_fun_xc_zero`, `Cov_tauI_zero`: uncorrelated exposures are independent under this design,
   so the ERL terms of such units are uncorrelated.
 
@@ -58,6 +59,12 @@ open Finset
 open Causalean.Experimentation.DesignBased
 
 namespace Bipartite
+
+/-- Summing a constant over the pairs in `E` gives `|E|` times the constant. -/
+lemma sum_sum_ite_mem {ι : Type*} [Fintype ι] [DecidableEq ι] (E : Finset (ι × ι)) (r : ℝ) :
+    ∑ i, ∑ j, (if (i, j) ∈ E then r else 0) = E.card * r := by
+  rw [← Fintype.sum_prod_type' fun i j => if (i, j) ∈ E then r else 0]
+  simp
 
 variable {O D C : Type*} [Fintype O] [Fintype D] [DecidableEq D] [Fintype C] [DecidableEq C]
 
@@ -172,6 +179,21 @@ theorem Var_xc_ge (G : BGraph O D) (clus : D → C) (i : O) :
     _ ≤ p * (1 - p) * ∑ c ∈ T, G.s clus i c ^ 2 := by
         rw [div_le_iff₀ hTpos]
         nlinarith [mul_le_mul_of_nonneg_left hcs hpq]
+
+omit [DecidableEq D] in
+/-- Exposure variances are positive under a cluster design with `0 < p < 1`. -/
+lemma Var_xc_pos (hp0' : 0 < p) (hp1' : p < 1) (G : BGraph O D) (clus : D → C)
+    (k : O) : 0 < (cdesign p hp0 hp1).Var (G.xc clus k) := by
+  classical
+  have hpq : 0 < p * (1 - p) := mul_pos hp0' (by linarith)
+  have hne : (univ.filter fun j => G.w k j ≠ 0).Nonempty := by
+    by_contra h
+    rw [Finset.not_nonempty_iff_eq_empty, Finset.filter_eq_empty_iff] at h
+    have := G.row_sum k
+    rw [Finset.sum_eq_zero fun j _ => not_not.1 (h (Finset.mem_univ j))] at this
+    norm_num at this
+  have hdeg : 0 < (G.outdeg k : ℝ) := by unfold BGraph.outdeg; exact_mod_cast hne.card_pos
+  exact lt_of_lt_of_le (div_pos hpq hdeg) (Var_xc_ge p hp0 hp1 G clus k)
 
 omit [DecidableEq D] in
 /-- `xᵢ` depends only on the clusters it touches. -/

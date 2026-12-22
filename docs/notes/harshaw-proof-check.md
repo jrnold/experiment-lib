@@ -5,12 +5,11 @@ B-series files moved from the bipex repository, `Bipartite`). JRN-696 moved the 
 `Papers/Bipartite/` into this folder, and its paper-independent model (`BGraph`, ERL, the
 pairwise variance estimator, cluster-design exposure moments) to `Core/Model/Bipartite.lean`,
 `Core/Model/BipartiteERL.lean`, `Core/Model/BipartiteVarianceEst.lean` and
-`Core/Exposure/BipartiteCluster.lean`; qualified names did not change. Sorry-free; `#print axioms` on the 71 main results, aliases and witnesses shows only
+`Core/Exposure/BipartiteCluster.lean`; qualified names did not change. Sorry-free; `#print axioms` on the 70 aliases shows only
 `propext`, `Classical.choice` and `Quot.sound`. Built by the `ExperimentLib.Papers.Harshaw.+`
 glob in `lakefile.toml`; `ExperimentLib.lean` does not import it. `Paper.lean` indexes the
 numbered results, Assumption 4 and the remarks with Lean content by the paper's numbering
-(`Paper.thm_4_3`, `Paper.lemma_B_4`, ...); Lemma A.4 has no Lean proof and its alias names the
-replacement bound. Python mirror: `tests/test_exact_harshaw.py` (exact `Fraction` enumeration of
+(`Paper.thm_4_3`, `Paper.lemma_B_4`, ...). Python mirror: `tests/test_exact_harshaw.py` (exact `Fraction` enumeration of
 independent cluster designs on random small graphs).
 
 Source: arXiv v3 (submitted 2021-12-01), LaTeX source, licence CC BY 4.0. Section and result
@@ -26,15 +25,15 @@ The estimator theory is sound in its main lines. ERL is unbiased (Thm 4.1, and T
 arbitrary responses), its MSE bound (Thm 4.2) holds as printed and sharpens by a factor
 `d_out`, and the CLT (Thm 4.3) holds under the printed growth condition. Here it gets an explicit
 finite-sample Kolmogorov bound from Rinott's dependency-graph theorem, uniform in the threshold,
-in place of the paper's Wasserstein argument. The design results (Prop 7.1, Prop C.1) hold, and
+and the paper's own Wasserstein argument through Lemma A.4 is proved beside it. The design results (Prop 7.1, Prop C.1) hold, and
 elementary guarantees for an abstraction of Algorithm 1 (move test, monotonicity, no infinite
 chain of improving moves) are proved.
 
 The variance-estimation section has several errors, most of them found in the B-series and
 re-indexed here. Thm 5.1 is false for general designs and true for independent cluster designs;
-the printed diagonal coefficient `b_ii` has the wrong sign; Prop 5.2's rate misses a factor
-`d_out`, and its printed off-diagonal fallback is not conservative term by term, though the
-estimator is conservative in aggregate under cluster designs; the Thm 5.3 rate is false as printed;
+the printed diagonal coefficient `b_ii` has the wrong sign; Prop 5.2 holds with its
+printed `O(|𝓔|/n)` rate once a slip in the definition of `𝓔` is read as intended, but the argument
+for it is wrong, since the off-diagonal fallback is not conservative term by term; the Thm 5.3 rate is false as printed;
 and the growth conditions of Cor 5.4 and Lemma B.5 have `d_div` and `d_out` transposed. Each is
 repaired in Lean. New in this pass: Lemma B.2's bound holds but its counting argument does not
 count the right pairs, and, for exposures in `[0, 1]`, Lemma B.3's coefficients satisfy
@@ -67,13 +66,14 @@ count the right pairs, and, for exposures in `[0, 1]`, Lemma B.3's coefficients 
 | Thm 4.2 | MSE `≤ κ d_div d_out (M(2+d_out/pq))²/n` | Holds as printed; sharpens to `κ d_div d_out M² d_out/(pq n)` | `mse_le_paper`, `Bipartite.mse_le` |
 | Thm 4.2 (asymptotic) | consistent if `d_div d_out³ = o(n)` | Holds; `d_div d_out² = o(n)` suffices | `erl_consistent_paper`, `erl_consistent` |
 | Thm 4.3 | CLT under `d_div⁴ d_out¹⁰ = o(n)` | Holds, with an explicit uniform rate | `erl_clt_rate`; finite `erl_kolmogorov`, `erl_kolmogorov_floor`; limit `Bipartite.erl_clt` (a corollary of `erl_clt_rate`, `CLTLimit.lean`) |
+| Thm 4.3 (proof) | Wasserstein bound and limit | Holds | `erl_wasserstein`, `erl_wasserstein_tendsto`; variance floor `erl_wasserstein_var_floor` |
 | Remark after 4.3 | `d_div⁴ d_out⁴ = o(n)` suffices if `Var xᵢ ≥ v > 0` | Holds | `erl_clt_var_floor` |
-| Lemma A.4 | Ross's Wasserstein bound | Not formalized; replaced | Rinott's Kolmogorov bound (`DepGraph.abs_map_depSum_Iic_sub_le`, alias `Paper.lemma_A_4_replacement`) |
+| Lemma A.4 | Ross's Wasserstein bound | Holds under pairwise dependency neighbourhoods (finding 10) | `Bipartite.ross_wasserstein_le`; alternative: Rinott's Kolmogorov bound (alias `Paper.lemma_A_4_replacement`) |
 | Assumption 4 | `det Σᵢᵢ > 0` | Characterized | `detD_eq_zero_iff`: `= 0` iff `xᵢ` takes at most two values; `detDiag_eq_zero_of_single` (aliases `Paper.assumption_4_diag`, `Paper.assumption_4_single`) |
 | App B.1 | closed-form coefficients | `b_ii` sign is wrong | `Bipartite.paper_diag_solves_iff`, `solves_C` |
 | Prop B.1 | `ĉᵢⱼ` unbiased for `Cov(τ̂ᵢ, τ̂ⱼ)` | Holds | `Bipartite.E_covHat` |
 | Thm 5.1 | `V̂` unbiased | False for general designs; holds for cluster designs | `Bipartite.Thm51.varHatZ_biased_of_uncorrelated`, `Bipartite.varHatZ_unbiased_cluster` |
-| Prop 5.2 | fallback estimator conservative, excess `O(|𝓔|/n)` | Excess needs a factor `d_out`; the printed off-diagonal fallback is not conservative term by term, but the estimator is conservative in aggregate under cluster designs | `Bipartite.excess_le_cluster`, `excess_tight`, `paper_fallback_anticonservative`, `fallback_conservative_cluster` |
+| Prop 5.2 | fallback estimator conservative, excess `O(|𝓔|/n)` | Holds under cluster designs with `𝓔` read as `det Σᵢⱼ = 0`, excess `≤ 4M²|𝓔|/n`; the term-by-term argument is false (finding 9) | `Bipartite.fallback_excess_le_cluster`, `fallback_asymp_unbiased`, `fallback_conservative_cluster`, `paper_fallback_anticonservative`; repaired fallback `varHat'_excess_le_cluster`, `excess_tight` |
 | Lemma B.2 | `D_V ≤ 4(κ d_div d_out)²` | Counting step holds; printed argument miscounts | `card_touchPairs_le` (counting only) |
 | Lemma B.3 | `|a|, |b|, |c| ≤ 2/Δ` | Holds for exposures in `[0, 1]`, with `|a| + |b| + |c| ≤ 1/(2Δ)` | `abs_coef_le_paper`, `abs_coef_le`, `Bipartite.coef_sum_le` |
 | Lemma B.4 | `Var ĉᵢⱼ ≤ C M⁴((d_out/pq)⁴ + 1/Δ²)` | Holds with `C = 2` | `Var_covHat_le_paper`, `Var_covHat_le` |
@@ -83,7 +83,7 @@ count the right pairs, and, for exposures in `[0, 1]`, Lemma B.3's coefficients 
 | Thm 6.1 | `E τ̂` under arbitrary responses | Holds | `Bipartite.E_erl` |
 | §5.1 rule | `Cov(xᵢ, xⱼ) = 0` implies `Cov(τ̂ᵢ, τ̂ⱼ) = 0` | False for general designs | `Bipartite.ZeroCov.zero_cov_rule_fails` |
 | §6 remark | Bernoulli-design statement | False | `Bipartite.Sec6.erl_bern_ne_atte` |
-| §6 remark | all-or-nothing exposure variance | Is `1/4`, not `1` | `Bipartite.Var_x_allOrNothing` |
+| §7.1 remark | all-or-nothing exposure variance | Is `1/4`, not `1` | `Bipartite.Var_x_allOrNothing` |
 | Prop 7.1 | Exposure-Design ≡ Corr-Clust | Holds, with the factor `p(1−p)`; same maximizers for `0 < p < 1` | `Bipartite.exposureDesign_eq_corrClust`, `exposureDesign_le_iff`, `exposureDesign_isMax_iff` |
 | §7.2 | at `φ = 0` the optimum is often one cluster | One cluster is always optimal at `φ = 0` | `phi_zero_single_cluster` |
 | §7.2 | penalty term under cluster designs | `≤ 0`, zero iff exposures uncorrelated | `edObj_le_sum_var`, `edObj_eq_sum_var_iff` |
@@ -121,7 +121,7 @@ Witnesses:
    witness `W` the bound is about `4820/√n`, below 1 only for `n > 2.3 × 10⁷` (arithmetic on
    the bound, `test_witness_rate_size`; `test_witness_kolmogorov_exact` checks the bound against
    the exact Kolmogorov distance for small `n`). The paper states only the limit, via a
-   Wasserstein bound; Kolmogorov and Wasserstein distances are not ordered, so this is a rate in a
+   Wasserstein bound (finding 10); Kolmogorov and Wasserstein distances are not ordered, so this is a rate in a
    different metric, uniform in `s`, not a strengthening of the paper's bound.
 
 2. **Thm 4.2 sharpens by `d_out`.** The paper squares the pointwise bound of Lemma A.3. Using
@@ -171,11 +171,48 @@ Witnesses:
    spread is `4(n−1)/n` times the Exposure-Design objective at `φ = 1/(n−1)`
    (`E_spreadPM_cluster`); the B-series proves the `{0,1}` form.
 
+9. **Prop 5.2 holds with the printed rate; an earlier version of this note said otherwise.** Under
+   Assumptions 1 and 2 the printed estimator satisfies
+   `0 ≤ E[n V̂'] − n Var τ̂ ≤ 4M² |𝓔|/n` (`Bipartite.fallback_excess_le_cluster`), so it is
+   asymptotically unbiased when `|𝓔| = o(n)` (`fallback_asymp_unbiased`). Under a cluster design a
+   degenerate off-diagonal pair has identical exposures, and each pair in `𝓔` then contributes
+   `βᵢ βⱼ` (if `det Σᵢᵢ = 0`) or nothing to the excess, with `|βᵢ| ≤ 2M`. The factor `d_out` this note used to call missing
+   belongs to a different estimator, the repair `½(ĉ'ᵢᵢ + ĉ'ⱼⱼ)`: its excess is at most
+   `(2M² d_out/(p(1−p))) |𝓔|/n` (`varHat'_excess_le_cluster`) and can be `2M²/Var xᵢ` for one pair
+   (`excess_tight`). In return the repair is conservative under any design
+   (`varHat'_conservative`), while the printed estimator is not (`fallback_needs_cluster`, complete
+   randomization). What is wrong in the paper is the term-by-term argument before the proposition
+   (`paper_fallback_anticonservative`); no separate proof is given. The Lean estimator includes
+   §5.1's rule `Rᵢⱼ = 0` for uncorrelated exposures, which is valid under cluster designs
+   (`Cov_tauI_zero`).
+
+   Two slips in the statement matter to a reader who implements it. The paper defines
+   `𝓔 = {(i, j) : det Σᵢᵢ = 0}`, where `det Σᵢⱼ = 0` is meant ("pairs for which Assumption 4 is not
+   satisfied"). Read literally, the claim is false: for two independent binary exposures, one
+   cluster each, `p = 1/2`, `y₀ = 1` and `y₁ = −1`, all four pairs are in the literal `𝓔`, so
+   `E[V̂'] = 0 < 2 = Var τ̂` (checked by hand, not in Lean). It also prints `R'ⱼⱼ(xᵢ, xⱼ)` for
+   `R'ⱼⱼ(xⱼ, xⱼ)`.
+
+10. **Thm 4.3 by the paper's own route.** Lemma A.4 is proved with the paper's constant `√28` and
+    normalization (`Bipartite.ross_wasserstein_le`), and the errors `τ̂ᵢ − βᵢ` satisfy its
+    hypotheses with the neighbourhoods "shares a cluster with `i`" (`erl_errors_lemma_A_4`). This
+    gives the display in the proof of Thm 4.3 (`erl_wasserstein`) and its limit under
+    `d_div⁴ d_out¹⁰ = o(n)` (`erl_wasserstein_tendsto`). The Lean lemma asks for more than Ross's
+    definition: each pair `(eᵢ, eⱼ)`, not only each `eᵢ`, must be independent of the errors outside
+    the neighbourhoods, and the neighbourhoods must be symmetric. Any family with a dependency graph has this, but it is an extra hypothesis,
+    so the lemma is tagged `conditional`.
+
+11. **Positivity hypotheses.** Thm 6.1 (`E_erl`) assumes `Var xᵢ > 0` for every unit, without which
+    the estimator divides by zero, and the consistency theorems assume that each experiment
+    eventually has at least one outcome unit, as do the asymptotic forms of Prop 5.2; `varHat_mse_le`
+    is stated for the experiments that have one. In Lean division by zero is zero, so earlier versions
+    were provable without these hypotheses, but said nothing the paper means.
+
 Findings already recorded with the B-series (`docs/superpowers/plans/2026-09-29-harshaw-lean-formalization.md`):
 the `b_ii` sign error, Thm 5.1 false for general designs, the zero-covariance rule
-(`zero_cov_rule_fails`), Prop 5.2's missing `d_out` and its anti-conservative fallback, the Thm
+(`zero_cov_rule_fails`), Prop 5.2's anti-conservative fallback, the Thm
 5.3 rate (`harshaw-thm53-rate.md`), the factor `p(1−p)` in Prop 7.1, Prop C.2's signs, the §6
-Bernoulli remark and the all-or-nothing variance.
+Bernoulli remark and the §7.1 all-or-nothing variance.
 
 ## Severities
 
@@ -189,22 +226,21 @@ index").
 | Thm 5.3 (and the Python rate counterexample) | corrected | major | Both the printed rate and the consistency conclusion fail under the paper's assumptions: on the family in `harshaw-thm53-rate.md`, `d_div³ d_out⁷ = o(n)` and `Δ√n → ∞` while the MSE of `n V̂` tends to infinity. The corrected condition `d_div³ d_out³/(Δ² n) → 0` is proved. |
 | Thm 5.1 | corrected | major | The main unbiasedness claim for the variance estimator is false for general designs (`Thm51.varHatZ_biased_of_uncorrelated`); it holds for independent cluster designs. |
 | App B.1 (`b_ii`) | corrected | moderate | The printed diagonal coefficient feeds the diagonal terms of `V̂`, so a reader who implements the estimator from App B.1 gets a biased variance estimate. Not `major`: the error is one sign in a closed form, and the main theorems (Thm 5.1 under cluster designs, Thm 5.3) hold for coefficients that solve the normal equations (`diag_solves`). |
-| Prop 5.2 | corrected | moderate | The conclusion `E[V̂'] ≥ Var τ̂` holds for the printed estimator under the paper's own Assumption 2 (`fallback_conservative_cluster`). The `paper_fallback_anticonservative` example (one fair coin, a single-cluster design) shows only that one off-diagonal fallback term is not conservative on its own, which is the proof's term-by-term claim; `fallback_needs_cluster` needs complete randomization, outside the paper's design class. The printed `O(|𝓔|/n)` excess misses a factor `d_out` (`excess_tight`). A wrong rate and a wrong proof step with the main conclusion intact is `moderate`. |
+| Prop 5.2 | asStated | moderate | The conclusion and the printed `O(|𝓔|/n)` rate hold under the paper's Assumptions 1 and 2 (`fallback_excess_le_cluster`). The argument before the proposition claims conservativeness term by term, which is false (`paper_fallback_anticonservative`: one fair coin, a single-cluster design). `fallback_needs_cluster` needs complete randomization, outside the paper's design class. A wrong step with the conclusion intact is `moderate`. `𝓔` is read as `det Σᵢⱼ = 0` (finding 9). |
 | Lemma B.2 | partialProof | moderate | The bound holds, but the printed counting argument miscounts the dependent pairs (finding 3): a wrong proof step. |
 | §5.1 zero-covariance rule | falseCounterexample | moderate | A secondary claim, false for general designs (`Bipartite.ZeroCov.zero_cov_rule_fails`). |
 | Cor 5.4 | corrected | minor | The growth condition transposes `d_div` and `d_out` relative to Thm 4.3 (finding 5). |
 | Lemma B.5 | conditional | minor | The same transposition relative to Thm 5.3, and the printed ratio is the reciprocal of what the proof bounds (finding 5). |
+| Lemma A.4 | conditional | remark | The Lean asks for symmetric, pairwise dependency neighbourhoods (finding 10). Whether the lemma holds under Ross's weaker definition was not checked. |
 | Prop C.2 | corrected | minor | Sign errors in a reformulation; the corrected identity holds. |
 | §6 Bernoulli-design remark | falseCounterexample | minor | A remark, false as stated. |
-| §6 all-or-nothing variance | corrected | minor | The variance is `1/4`, not `1`. |
+| §7.1 all-or-nothing variance | corrected | minor | The variance is `1/4`, not `1`. The paragraph writes the two assignments as `𝟏` and `𝟎`; the value `1` belongs to the `±1` convention of the appendix proofs. |
+| §7.1 A/A-test MSE | asStated | nit | The first sum is printed to `m`; it runs over the `n` outcome units. |
 | Prop 7.1 | asStated | nit | The identity holds up to the positive factor `p(1−p)`, which does not change the maximizers. |
 | Thm 4.2, Thm 4.3, Lemma B.3, Prop C.1, Assumption 4, §7.2 at `φ = 0` | asStated | remark | Not errors: the sharpening by `d_out` (finding 2), the finite-sample Kolmogorov rate (finding 1), the `{0,1}` convention (finding 4), the `±1` form (finding 8), the iff characterization (finding 6), and "always" for "often" (finding 7). |
 
 ## Not formalized
 
-- **Lemma A.4 (Ross's Wasserstein bound) as such.** Thm 4.3 is proved instead from Rinott's
-  Kolmogorov bound for dependency graphs, which gives a rate in a different metric (Kolmogorov,
-  uniform in `s`) under the same growth condition.
 - **Lemma B.2 beyond counting.** `card_touchPairs_le` bounds the number of pairs `(k, l)` that
   touch `𝒩ᵢ ∪ 𝒩ⱼ`; the link from this count to the dependency structure of the errors
   `ĉₖₗ − Cov(τ̂ₖ, τ̂ₗ)` (independence of non-touching pairs) is not formalized. Thm 5.3's Lean
@@ -225,6 +261,15 @@ index").
   Algorithm 1's local optimum beyond monotonicity: the paper claims no approximation ratio.
 - **Simulations** (§8).
 
+## Upstream search
+
+- **Ross's local-dependence Wasserstein bound (Lemma A.4): present.** PaperLib's
+  `ProbabilityTheory.IsPairDependencyNeighborhood.wassersteinEDist_one_sum_div_gaussianReal_le_ross`
+  (`PaperLib/Probability/SteinMethod/DependencyGraph.lean`). That module does not build on this
+  repository's Lean ("Numeric projections are disallowed"), so
+  `ExperimentLib/Probability/CentralLimitTheorem/PairDependencyW1.lean` holds an attributed copy,
+  to be removed once upstream builds.
+
 ## Modules
 
 - `ExposureVariance.lean`: Lemma A.2 for general designs; `detD_eq_zero_iff`.
@@ -232,15 +277,20 @@ index").
 - `Kolmogorov.lean`: `rinottErr`, `erl_kolmogorov_of_bound`, `erl_kolmogorov`,
   `erl_kolmogorov_floor`, `tendsto_rinottErr`, `erl_kolmogorov_tendsto`, `erl_clt_rate`,
   `erl_clt_var_floor`.
+- `Ross.lean`: Lemma A.4. `Wasserstein.lean`: the Wasserstein form of Thm 4.3.
 - `VarianceLemmas.lean`: Lemmas B.2–B.4.
+- `Conservative.lean`, `FallbackAggregate.lean`, `FallbackAsymptotic.lean`: Prop 5.2, repaired and
+  printed fallbacks, finite-sample and asymptotic.
 - `Design.lean`: Prop 7.1 argmax form, `φ = 0`, penalty sign, Algorithm 1, Prop C.1 with `±1`.
 - `Witness.lean`: witnesses on `Bipartite.NonVacuity.W`.
+- `WitnessWasserstein.lean`: witnesses for Lemma A.4 and the Wasserstein limit, on the same `W`.
+- `WitnessFallback.lean`: witnesses for Prop 5.2's asymptotic forms.
 - `WitnessSmall.lean`: witnesses on the dependent graph `G2` and the cycle sequence `Cyc`.
 - `Paper.lean`: aliases by paper numbering.
 
 ## Verification
 
-- `lake build` (full) succeeds; logs `~/data/experiment-lib/harshaw-*.log`.
-- `#print axioms`: `~/data/experiment-lib/harshaw-axioms.log` (script
-  `HarshawAxioms.lean` beside it); all 71 entries are `[propext, Classical.choice, Quot.sound]`.
-- `uv run --with pytest pytest tests/test_exact_harshaw.py`: 20 passed.
+- `lake build` (full) succeeds; logs in `~/data/experiment-lib/harshaw-review-edits/`.
+- `scripts/axcheck.sh Harshaw`: all 70 aliases use only `propext`, `Classical.choice` and
+  `Quot.sound`; none is flagged vacuous, and every sequence label has a witness.
+- `uv run --with pytest pytest tests/test_exact_harshaw.py`: 21 passed.

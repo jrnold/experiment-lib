@@ -16,8 +16,9 @@ experiments under a linear exposure-response model" (arXiv:2103.06392v3), by the
 numbering. Each numbered result, Assumption 4 and the remarks with Lean content has an alias
 pointing to the Lean result that formalizes it, in this directory or in the bipartite model files
 `Core/Model/Bipartite*.lean` and `Core/Exposure/BipartiteCluster.lean`.
-Lemma A.4 (Ross's Wasserstein bound) has no Lean proof; `lemma_A_4_replacement` names the
-Kolmogorov bound used instead. Where the printed statement is false, the alias names the
+Thm 4.3 is proved in two metrics: `thm_4_3` by a Kolmogorov bound (`lemma_A_4_replacement`), and
+`thm_4_3_wasserstein` by the paper's route through Lemma A.4.
+Where the printed statement is false, the alias names the
 counterexample and the repair; `docs/notes/harshaw-proof-check.md` gives the verdicts.
 
 Each alias carries a `paper_result` tag (label, verdict, severity of the finding) for the results
@@ -33,11 +34,14 @@ public import ExperimentLib.Papers.Harshaw.Design
 public import ExperimentLib.Papers.Harshaw.Thm51Counterexample
 public import ExperimentLib.Papers.Harshaw.Conservative
 public import ExperimentLib.Papers.Harshaw.FallbackAggregate
+public import ExperimentLib.Papers.Harshaw.FallbackAsymptotic
 public import ExperimentLib.Papers.Harshaw.ZeroCovRule
 public import ExperimentLib.Papers.Harshaw.Remarks
 public import ExperimentLib.Papers.Harshaw.CIValidity
 public import ExperimentLib.Papers.Harshaw.ClosedForms
 public import ExperimentLib.Papers.Harshaw.Witness
+public import ExperimentLib.Papers.Harshaw.WitnessFallback
+public import ExperimentLib.Papers.Harshaw.WitnessWasserstein
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -89,6 +93,13 @@ alias thm_4_2_asymptotic_sharp := erl_consistent
 /-- The hypotheses of Theorem 4.2 are satisfiable (`thm_4_2_asymptotic_sharp`). -/
 @[paper_witness "Theorem 4.2"]
 alias witness_thm_4_2_asymptotic_sharp := Witness.witness_consistent
+/-- The sparse-graph example after Thm 4.2: bounded `d_div`, `d_out ≤ b m/n` and
+`m = o(n^{4/3})` give `d_div d_out³ = o(n)`. -/
+@[paper_result "Example after Theorem 4.2" (verdict := asStated)]
+alias example_4_2_sparse := growth_of_sparse
+/-- The hypotheses of the example after Theorem 4.2 are satisfiable. -/
+@[paper_witness "Example after Theorem 4.2"]
+alias witness_example_4_2_sparse := Witness.witness_sparse
 /-- Thm 4.3, finite-sample Kolmogorov bound with the paper's quantities. -/
 @[paper_result "Theorem 4.3" (verdict := asStated) (severity := remark)]
 alias thm_4_3_finite := erl_kolmogorov
@@ -104,6 +115,17 @@ alias thm_4_3_limit := Bipartite.erl_clt
 /-- The hypotheses of Theorem 4.3 are satisfiable (`thm_4_3_limit`). -/
 @[paper_witness "Theorem 4.3"]
 alias witness_thm_4_3_limit := Bipartite.NonVacuity.witness_clt
+/-- The display in the proof of Thm 4.3: the Wasserstein bound from Lemma A.4 with the paper's
+quantities `D = κ d_div d_out` and `K = M(2 + d_out/(p(1−p)))`. -/
+@[paper_result "Theorem 4.3" (verdict := asStated) (severity := remark)]
+alias thm_4_3_wasserstein := erl_wasserstein
+/-- Thm 4.3, the limit its proof establishes: the Wasserstein distance to `N(0, 1)` tends to
+zero. -/
+@[paper_result "Theorem 4.3" (verdict := asStated) (severity := remark)]
+alias thm_4_3_wasserstein_limit := erl_wasserstein_tendsto
+/-- The hypotheses of Theorem 4.3 are satisfiable (`thm_4_3_wasserstein_limit`). -/
+@[paper_witness "Theorem 4.3"]
+alias witness_thm_4_3_wasserstein_limit := Witness.witness_wasserstein
 /-- The remark after Thm 4.3: a variance floor relaxes the condition to `d_div⁴ d_out⁴ = o(n)`. -/
 @[paper_result "Remark after Theorem 4.3" (verdict := asStated)]
 alias remark_4_3 := erl_clt_var_floor
@@ -122,23 +144,50 @@ alias thm_5_1_cluster := Bipartite.varHatZ_unbiased_cluster
 /-- Thm 5.1 is false for general designs. -/
 @[paper_result "Theorem 5.1" (verdict := corrected) (severity := major)]
 alias thm_5_1_counterexample := Bipartite.Thm51.varHatZ_biased_of_uncorrelated
+/-- Thm 5.1 when every pair's normal equations are solved (no zero-covariance rule), any design. -/
+@[paper_result "Theorem 5.1" (verdict := corrected) (severity := major)]
+alias thm_5_1_all_pairs := Bipartite.varHat_unbiased
 /-- App B.1's printed diagonal coefficient `b_ii` has the wrong sign. -/
 @[paper_result "Appendix B.1" (verdict := corrected) (severity := moderate)]
 alias app_B_1_diag := Bipartite.paper_diag_solves_iff
-/-- Prop 5.2: the excess of the fallback estimator, with the missing `d_out` factor. -/
-@[paper_result "Proposition 5.2" (verdict := corrected) (severity := moderate)]
-alias prop_5_2 := Bipartite.excess_le_cluster
-/-- Prop 5.2's printed `O(|𝓔|/n)` rate is attained only with an extra `d_out`. -/
-@[paper_result "Proposition 5.2" (verdict := corrected) (severity := moderate)]
+/-- Prop 5.2 for the printed estimator: `0 ≤ E[n V̂'] − n Var τ̂ ≤ 4M² |𝓔|/n`, where `𝓔` is the set
+of degenerate pairs. This is the printed rate `O(|𝓔|/n)`. The paper prints `𝓔` with `det Σᵢᵢ = 0`
+for `det Σᵢⱼ = 0`, the pairs on which Assumption 4 fails; read literally, the claim is false. -/
+@[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
+alias prop_5_2 := Bipartite.fallback_excess_le_cluster
+/-- Prop 5.2, asymptotic form as printed: `E[n V̂'] − n Var τ̂ → 0` if `|𝓔| = o(n)`. -/
+@[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
+alias prop_5_2_asymptotic := Bipartite.fallback_asymp_unbiased
+/-- The hypotheses of Proposition 5.2 are satisfiable (`prop_5_2_asymptotic`). -/
+@[paper_witness "Proposition 5.2"]
+alias witness_prop_5_2 := WitnessFallback.witness_prop_5_2
+/-- Prop 5.2 for the repaired fallback `½(ĉ'ᵢᵢ + ĉ'ⱼⱼ)`, conservative term by term:
+`0 ≤ E[n V̂'] − n Var τ̂ ≤ (2M² d_out/(p(1−p))) · |𝓔|/n`. -/
+@[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
+alias prop_5_2_repaired := Bipartite.varHat'_excess_le_cluster
+/-- The repaired fallback is asymptotically unbiased if `d_out |𝓔| = o(n)`. -/
+@[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
+alias prop_5_2_repaired_asymptotic := Bipartite.varHat'_asymp_unbiased
+/-- The hypotheses of Proposition 5.2 are satisfiable (`prop_5_2_repaired_asymptotic`). -/
+@[paper_witness "Proposition 5.2"]
+alias witness_prop_5_2_repaired := WitnessFallback.witness_prop_5_2_repaired
+/-- The factor `d_out` in `prop_5_2_repaired` comes from the repaired fallback: a degenerate pair
+can have excess exactly `2M²/Var xᵢ`. The printed estimator does not need it (`prop_5_2`). -/
+@[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
 alias prop_5_2_tight := Bipartite.excess_tight
-/-- Prop 5.2's printed off-diagonal fallback is not conservative term by term. -/
-@[paper_result "Proposition 5.2" (verdict := corrected) (severity := moderate)]
+/-- Prop 5.2's printed fallback can be anti-conservative for a single pair, so the term-by-term
+argument before the proposition fails, although the conclusion holds (`prop_5_2_conservative`). -/
+@[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
 alias prop_5_2_fallback_false := Bipartite.paper_fallback_anticonservative
 /-- Prop 5.2's conclusion `E[V̂'] ≥ Var τ̂` holds for the printed fallback estimator in aggregate
 under the paper's Assumption 2 (an independent cluster design with `0 < p < 1`), with an exact
 excess. -/
-@[paper_result "Proposition 5.2" (verdict := corrected) (severity := moderate)]
+@[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
 alias prop_5_2_conservative := Bipartite.fallback_conservative_cluster
+/-- Prop 5.2 for the printed estimator needs the cluster design: it fails under complete
+randomization, which is outside the paper's Assumption 2. -/
+@[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
+alias prop_5_2_printed_needs_cluster := Bipartite.FallbackCR.fallback_needs_cluster
 /-- Thm 5.3, with the corrected growth condition `d_div³ d_out³/(Δ² n) → 0`. -/
 @[paper_result "Theorem 5.3" (verdict := corrected) (severity := major)]
 alias thm_5_3 := Bipartite.varHat_consistent
@@ -154,7 +203,7 @@ alias witness_cor_5_4 := Bipartite.NonVacuity.witness_ci_valid_95
 
 /-! ### §6–§7: arbitrary responses and design -/
 
-/-- Thm 6.1: `E[τ̂]` under arbitrary responses. -/
+/-- Thm 6.1: `E[τ̂]` under arbitrary responses, for exposures with positive variance. -/
 @[paper_result "Theorem 6.1" (verdict := asStated)]
 alias thm_6_1 := Bipartite.E_erl
 /-- Prop 7.1: Exposure-Design is `p(1−p)` times Corr-Clust. -/
@@ -181,6 +230,9 @@ alias sec_7_2_penalty_eq := edObj_eq_sum_var_iff
 /-- Prop C.1 with `z ∈ {±1}ᵐ`. -/
 @[paper_result "Proposition C.1" (verdict := asStated) (severity := remark)]
 alias prop_C_1 := E_spreadPM_cluster
+/-- Prop C.1: Exposure-Spread and Exposure-Design at `φ = 1/(n−1)` order clusterings alike. -/
+@[paper_result "Proposition C.1" (verdict := asStated) (severity := remark)]
+alias prop_C_1_argmax := exposureSpread_le_iff
 /-- Prop C.2, corrected signs. -/
 @[paper_result "Proposition C.2" (verdict := corrected) (severity := minor)]
 alias prop_C_2 := Bipartite.corrClust_cs
@@ -217,8 +269,18 @@ alias lemma_B_5 := Bipartite.vhat_ratio
 /-- The hypotheses of Lemma B.5 are satisfiable. -/
 @[paper_witness "Lemma B.5"]
 alias witness_lemma_B_5 := Witness.witness_vhat_ratio
-/-- Lemma A.4 is not formalized; Thm 4.3 uses Rinott's Kolmogorov bound for dependency graphs. -/
-@[paper_result "Lemma A.4" (verdict := notFormalized)]
+/-- Lemma A.4 (Ross 2011, Theorem 3.6, cited as Lemma 3.6) with the paper's normalization and
+constant `√28`. The dependency neighbourhoods are pairwise: each pair `(eᵢ, eⱼ)` is independent of
+the errors outside both neighbourhoods, and `j ∈ Nᵢ` iff `i ∈ Nⱼ`. Ross's definition asks for
+neither; the errors of Thm 4.3 satisfy both. -/
+@[paper_result "Lemma A.4" (verdict := conditional) (severity := remark)]
+alias lemma_A_4 := Bipartite.ross_wasserstein_le
+/-- The hypotheses of Lemma A.4 are satisfiable. -/
+@[paper_witness "Lemma A.4"]
+alias witness_lemma_A_4 := Witness.witness_lemma_A_4
+/-- The Kolmogorov bound for dependency graphs (Rinott) behind `thm_4_3`, an alternative to
+Lemma A.4 that is uniform in the threshold. -/
+@[paper_result "Lemma A.4" (verdict := conditional) (severity := remark)]
 alias lemma_A_4_replacement :=
     Causalean.Mathlib.Probability.SteinMethod.DepGraph.abs_map_depSum_Iic_sub_le
 
@@ -236,9 +298,20 @@ alias sec_5_zero_cov_rule_false := Bipartite.ZeroCov.zero_cov_rule_fails
 /-- §6: the Bernoulli-design remark is false. -/
 @[paper_result "§6 Bernoulli-design remark" (verdict := falseCounterexample) (severity := minor)]
 alias sec_6_bernoulli_false := Bipartite.Sec6.erl_bern_ne_atte
-/-- §6: the all-or-nothing exposure variance is `1/4`. -/
-@[paper_result "§6 all-or-nothing exposure variance" (verdict := corrected) (severity := minor)]
+/-- §6: when the exposures take values in `{0, 1}`, `E[τ̂ᵢ] = μᵢ(1) − μᵢ(0)` under any design, which
+is the remark's intuition. -/
+@[paper_result "§6 Bernoulli-design remark" (verdict := falseCounterexample) (severity := minor)]
+alias sec_6_binary := Bipartite.E_tauI_binary
+/-- §7.1: the all-or-nothing exposure variance is `1/4`. -/
+@[paper_result "§7.1 all-or-nothing exposure variance" (verdict := corrected) (severity := minor)]
 alias sec_6_all_or_nothing := Bipartite.Var_x_allOrNothing
+/-- `1/4` is the largest exposure variance under any design, so all-or-nothing attains it. -/
+@[paper_result "§7.1 all-or-nothing exposure variance" (verdict := corrected) (severity := minor)]
+alias sec_6_variance_max := Bipartite.Var_x_le_quarter
+/-- §7.1: the A/A-test mean squared error, with the first sum over the `n` outcome units (printed
+to `m`). -/
+@[paper_result "§7.1 A/A-test MSE" (verdict := asStated) (severity := nit)]
+alias sec_7_1_aa_mse := Bipartite.mse_aa
 
 /-! ### Not formalized -/
 

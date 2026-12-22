@@ -13,8 +13,8 @@ and tagged with a verdict saying what the formalization established about the pr
 Finding errors in papers is a by-product: the general results each paper needs go into a reusable
 base of theorems that later papers build on.
 
-The library covers 82 papers and 1,866 of their numbered results. 1,246 of these are formalized:
-832 are proved as stated, and 238 are shown false as printed (211 of them with a corrected
+The library covers 82 papers and 1,868 of their numbered results. 1,249 of these are formalized:
+835 are proved as stated, and 237 are shown false as printed (210 of them with a corrected
 statement proved). The rest are proved under extra hypotheses, in part, or as special cases.
 
 **Browse the results:** <https://jrnold.github.io/experiment-lib/>. The page lists every paper
@@ -291,6 +291,6 @@ refer to that monorepo, which is not public.
 
 The code is under the [MIT licence](LICENSE). Each paper folder's `README.md` and `.lean` headers
 give the source paper's licence and attribution; no paper text is included. The vendored
-Causalean modules are Apache-2.0, and so is
-`ExperimentLib/Probability/CentralLimitTheorem/DependencyGraphW1.lean`, copied from PaperLib
-(see its header for the source commit and changes).
+Causalean modules are Apache-2.0, and so are `DependencyGraphW1.lean` and `PairDependencyW1.lean`
+in `ExperimentLib/Probability/CentralLimitTheorem/`, copied from PaperLib (see their headers for
+the source commit and changes).

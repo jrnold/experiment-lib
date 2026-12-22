@@ -364,10 +364,10 @@ theorem erl_clt_rate (S : BipSeq O D C)
       Tendsto (fun n => ((κ * dD n * dO n : ℕ) : ℝ) ^ a * K n ^ b / Fintype.card (O n))
         atTop (𝓝 0) := by
     intro a b C₀ hC₀ h
-    refine squeeze_zero (fun n => by have := hK0 n; positivity) (fun n => ?_)
+    refine squeeze_zero' (Eventually.of_forall fun n => by have := hK0 n; positivity) ?_
       (by simpa using hgrowth.const_mul C₀)
-    rcases Nat.eq_zero_or_pos (Fintype.card (O n)) with h0 | hn
-    · simp [h0]
+    filter_upwards [hfloor] with n hf
+    have hn := card_pos_of_floor S hc hf
     rw [mul_div_assoc']
     exact div_le_div_of_nonneg_right (h n hn) (Nat.cast_nonneg _)
   refine erl_kolmogorov_tendsto S q hq hpq c hc hfloor K hK0 hK (fun n => κ * dD n * dO n)
@@ -418,10 +418,10 @@ theorem erl_clt_var_floor (S : BipSeq O D C)
       Tendsto (fun n => ((κ * dD n * dO n : ℕ) : ℝ) ^ a * A ^ b / Fintype.card (O n))
         atTop (𝓝 0) := by
     intro a b C₀ hC₀ h
-    refine squeeze_zero (fun n => by positivity) (fun n => ?_)
+    refine squeeze_zero' (Eventually.of_forall fun n => by positivity) ?_
       (by simpa using hgrowth.const_mul C₀)
-    rcases Nat.eq_zero_or_pos (Fintype.card (O n)) with h0 | hn
-    · simp [h0]
+    filter_upwards [hfloor] with n hf
+    have hn := card_pos_of_floor S hc hf
     rw [mul_div_assoc']
     exact div_le_div_of_nonneg_right (h n hn) (Nat.cast_nonneg _)
   refine erl_kolmogorov_tendsto S q hq hpq c hc hfloor (fun _ => A) (fun _ => hA0)

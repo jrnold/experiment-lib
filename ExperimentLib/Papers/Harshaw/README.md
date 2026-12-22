@@ -22,12 +22,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Proposition 3.1 | As stated |  | `Harshaw.Paper.prop_3_1` |
 | Theorem 4.1 | As stated |  | `Harshaw.Paper.thm_4_1` |
 | Theorem 4.2 | As stated | remark | `Harshaw.Paper.thm_4_2`, `Harshaw.Paper.thm_4_2_sharp`, `Harshaw.Paper.thm_4_2_asymptotic`, `Harshaw.Paper.thm_4_2_asymptotic_sharp` |
-| Theorem 4.3 | As stated | remark | `Harshaw.Paper.thm_4_3_finite`, `Harshaw.Paper.thm_4_3`, `Harshaw.Paper.thm_4_3_limit` |
+| Example after Theorem 4.2 | As stated |  | `Harshaw.Paper.example_4_2_sparse` |
+| Theorem 4.3 | As stated | remark | `Harshaw.Paper.thm_4_3_finite`, `Harshaw.Paper.thm_4_3`, `Harshaw.Paper.thm_4_3_limit`, `Harshaw.Paper.thm_4_3_wasserstein`, `Harshaw.Paper.thm_4_3_wasserstein_limit` |
 | Remark after Theorem 4.3 | As stated |  | `Harshaw.Paper.remark_4_3` |
 | Proposition B.1 | As stated |  | `Harshaw.Paper.prop_B_1` |
-| Theorem 5.1 | Corrected | major | `Harshaw.Paper.thm_5_1_cluster`, `Harshaw.Paper.thm_5_1_counterexample` |
+| Theorem 5.1 | Corrected | major | `Harshaw.Paper.thm_5_1_cluster`, `Harshaw.Paper.thm_5_1_counterexample`, `Harshaw.Paper.thm_5_1_all_pairs` |
 | Appendix B.1 | Corrected | moderate | `Harshaw.Paper.app_B_1_diag` |
-| Proposition 5.2 | Corrected | moderate | `Harshaw.Paper.prop_5_2`, `Harshaw.Paper.prop_5_2_tight`, `Harshaw.Paper.prop_5_2_fallback_false`, `Harshaw.Paper.prop_5_2_conservative` |
+| Proposition 5.2 | As stated | moderate | `Harshaw.Paper.prop_5_2`, `Harshaw.Paper.prop_5_2_asymptotic`, `Harshaw.Paper.prop_5_2_repaired`, `Harshaw.Paper.prop_5_2_repaired_asymptotic`, `Harshaw.Paper.prop_5_2_tight`, `Harshaw.Paper.prop_5_2_fallback_false`, `Harshaw.Paper.prop_5_2_conservative`, `Harshaw.Paper.prop_5_2_printed_needs_cluster` |
 | Theorem 5.3 | Corrected | major | `Harshaw.Paper.thm_5_3` |
 | Corollary 5.4 | Corrected | minor | `Harshaw.Paper.cor_5_4` |
 | Theorem 6.1 | As stated |  | `Harshaw.Paper.thm_6_1` |
@@ -35,7 +36,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Algorithm 1 | Partial |  | `Harshaw.Paper.alg_1_mono`, `Harshaw.Paper.alg_1_no_cycling` |
 | §7.2 single cluster at φ = 0 | As stated | remark | `Harshaw.Paper.sec_7_2_phi_zero` |
 | §7.2 penalty term | As stated |  | `Harshaw.Paper.sec_7_2_penalty`, `Harshaw.Paper.sec_7_2_penalty_eq` |
-| Proposition C.1 | As stated | remark | `Harshaw.Paper.prop_C_1` |
+| Proposition C.1 | As stated | remark | `Harshaw.Paper.prop_C_1`, `Harshaw.Paper.prop_C_1_argmax` |
 | Proposition C.2 | Corrected | minor | `Harshaw.Paper.prop_C_2`, `Harshaw.Paper.prop_C_2_printed_false` |
 | Lemma A.1 | As stated |  | `Harshaw.Paper.lemma_A_1` |
 | Lemma A.2 | As stated |  | `Harshaw.Paper.lemma_A_2` |
@@ -44,22 +45,28 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Lemma B.3 | As stated | remark | `Harshaw.Paper.lemma_B_3` |
 | Lemma B.4 | As stated |  | `Harshaw.Paper.lemma_B_4` |
 | Lemma B.5 | Conditional | minor | `Harshaw.Paper.lemma_B_5` |
-| Lemma A.4 | Not formalized |  | `Harshaw.Paper.lemma_A_4_replacement` |
+| Lemma A.4 | Conditional | remark | `Harshaw.Paper.lemma_A_4`, `Harshaw.Paper.lemma_A_4_replacement` |
 | Assumption 4 | As stated | remark | `Harshaw.Paper.assumption_4_diag`, `Harshaw.Paper.assumption_4_single` |
 | §5.1 zero-covariance rule | False (counterexample) | moderate | `Harshaw.Paper.sec_5_zero_cov_rule_false` |
-| §6 Bernoulli-design remark | False (counterexample) | minor | `Harshaw.Paper.sec_6_bernoulli_false` |
-| §6 all-or-nothing exposure variance | Corrected | minor | `Harshaw.Paper.sec_6_all_or_nothing` |
+| §6 Bernoulli-design remark | False (counterexample) | minor | `Harshaw.Paper.sec_6_bernoulli_false`, `Harshaw.Paper.sec_6_binary` |
+| §7.1 all-or-nothing exposure variance | Corrected | minor | `Harshaw.Paper.sec_6_all_or_nothing`, `Harshaw.Paper.sec_6_variance_max` |
+| §7.1 A/A-test MSE | As stated | nit | `Harshaw.Paper.sec_7_1_aa_mse` |
 
 ### Non-vacuity witnesses
 
 - `Harshaw.Paper.witness_thm_4_2_asymptotic` (Theorem 4.2): The hypotheses of Theorem 4.2 are satisfiable (`thm_4_2_asymptotic`).
 - `Harshaw.Paper.witness_thm_4_2_asymptotic_sharp` (Theorem 4.2): The hypotheses of Theorem 4.2 are satisfiable (`thm_4_2_asymptotic_sharp`).
+- `Harshaw.Paper.witness_example_4_2_sparse` (Example after Theorem 4.2): The hypotheses of the example after Theorem 4.2 are satisfiable.
 - `Harshaw.Paper.witness_thm_4_3` (Theorem 4.3): The hypotheses of Theorem 4.3 are satisfiable (`thm_4_3`).
 - `Harshaw.Paper.witness_thm_4_3_limit` (Theorem 4.3): The hypotheses of Theorem 4.3 are satisfiable (`thm_4_3_limit`).
+- `Harshaw.Paper.witness_thm_4_3_wasserstein_limit` (Theorem 4.3): The hypotheses of Theorem 4.3 are satisfiable (`thm_4_3_wasserstein_limit`).
 - `Harshaw.Paper.witness_remark_4_3` (Remark after Theorem 4.3): The hypotheses of Remark after Theorem 4.3 are satisfiable.
+- `Harshaw.Paper.witness_prop_5_2` (Proposition 5.2): The hypotheses of Proposition 5.2 are satisfiable (`prop_5_2_asymptotic`).
+- `Harshaw.Paper.witness_prop_5_2_repaired` (Proposition 5.2): The hypotheses of Proposition 5.2 are satisfiable (`prop_5_2_repaired_asymptotic`).
 - `Harshaw.Paper.witness_thm_5_3` (Theorem 5.3): The hypotheses of Theorem 5.3 are satisfiable.
 - `Harshaw.Paper.witness_cor_5_4` (Corollary 5.4): The hypotheses of Corollary 5.4 are satisfiable.
 - `Harshaw.Paper.witness_lemma_B_5` (Lemma B.5): The hypotheses of Lemma B.5 are satisfiable.
+- `Harshaw.Paper.witness_lemma_A_4` (Lemma A.4): The hypotheses of Lemma A.4 are satisfiable.
 
 ### Not formalized
 
@@ -70,7 +77,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.Harshaw.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.GaussianCDF`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.WaldCoverage`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.Exposure.BipartiteCluster`, `ExperimentLib.Core.Model.BipartiteVarianceEst`, `ExperimentLib.Probability.RinottError`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.GaussianCDF`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.WaldCoverage`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.Exposure.BipartiteCluster`, `ExperimentLib.Core.Model.BipartiteVarianceEst`, `ExperimentLib.Probability.CentralLimitTheorem.PairDependencyW1`, `ExperimentLib.Probability.RinottError`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.Variance`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_harshaw.py`.
 <!-- END GENERATED -->
 
@@ -92,11 +99,15 @@ where one exists, the repair that the formalization proves. The full argument is
 - **Appendix B.1's diagonal coefficient `b_ii`** has the wrong sign. A reader who implements the
   estimator from the printed form gets a biased variance estimate, although the main theorems
   hold for coefficients that solve the normal equations (`diag_solves`).
-- **Proposition 5.2.** The conclusion `E[V̂'] ≥ Var τ̂` holds for the printed estimator under
-  Assumption 2 (`fallback_conservative_cluster`). The excess is `O(d_out |𝓔|/n)`, not
-  `O(|𝓔|/n)` (`excess_tight`), and the off-diagonal fallback is not conservative term by term:
-  with one fair coin and a single-cluster design, one fallback term is anti-conservative
-  (`paper_fallback_anticonservative`).
+- **Proposition 5.2** holds under Assumptions 1 and 2, with the printed rate, once `𝓔` is read as the
+  pairs with `det Σᵢⱼ = 0` (the paper prints `det Σᵢᵢ`, for which the claim is false):
+  `0 ≤ E[n V̂'] − n Var τ̂ ≤ 4M² |𝓔|/n` (`fallback_excess_le_cluster`). The argument before it does not:
+  the off-diagonal fallback is not conservative term by term (`paper_fallback_anticonservative`). A
+  repaired fallback is conservative under any design, at the price of a factor `d_out` in the
+  excess (`varHat'_excess_le_cluster`, `excess_tight`).
+- **Lemma A.4** is proved for symmetric, pairwise dependency neighbourhoods, a stronger hypothesis than Ross's
+  that the errors of Theorem 4.3 satisfy, and gives the Wasserstein bound and limit in that
+  theorem's proof (`erl_wasserstein`, `erl_wasserstein_tendsto`).
 - **Lemma B.2's bound** holds, but the proof counts `C(2m, 2)` pairs from a `2m`-set, which is not
   the set of dependent pairs: one coordinate can range over a neighborhood that misses the
   clusters of `i` and `j`. Counting `2m·m + 2m·m` gives the printed `4m²`.
@@ -104,9 +115,9 @@ where one exists, the repair that the formalization proves. The full argument is
   `d_out⁴ d_div¹⁰`, and Lemma B.5 restates `d_div³ d_out⁷` as `d_out³ d_div⁷`. Lemma B.5 also
   states `Var τ̂/V̂ → 1`, while its Chebyshev step bounds the `V̂/Var τ̂` form.
 - **Smaller statements.** Proposition C.2 has sign errors in a reformulation, the §6 remark about
-  Bernoulli designs is false as stated, and the all-or-nothing variance in §6 is `1/4`, not `1`.
+  Bernoulli designs is false as stated, and the all-or-nothing variance in §7.1 is `1/4`, not `1`.
   Proposition 7.1 is an identity up to the positive factor `p(1 − p)`, which does not change the
   maximizers.
 - Sharpenings, not errors: Theorem 4.2 improves by a factor `d_out`, so `d_div d_out² = o(n)`
-  suffices; Theorem 4.3 gets a finite-sample Kolmogorov bound from Rinott's theorem, in a
+  suffices; Theorem 4.3 also gets a finite-sample Kolmogorov bound from Rinott's theorem, in a
   different metric from the paper's Wasserstein argument.

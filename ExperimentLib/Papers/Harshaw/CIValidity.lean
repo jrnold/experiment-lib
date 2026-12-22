@@ -55,13 +55,12 @@ variable {O D C : ℕ → Type*} [∀ n, Fintype (O n)] [∀ n, DecidableEq (O n
   [∀ n, Fintype (D n)] [∀ n, DecidableEq (D n)] [∀ n, Fintype (C n)] [∀ n, DecidableEq (C n)]
 
 omit [∀ n, DecidableEq (O n)] in
-/-- `d_div³ d_out⁷ / n ≤ d_div⁴ d_out¹⁰ / n` (degrees are at least one when there are units). -/
+/-- `d_div³ d_out⁷ / n ≤ d_div⁴ d_out¹⁰ / n` when there are outcome units (degrees are then at
+least one). -/
 lemma growth_mono (S : BipSeq O D C) (dD dO : ℕ → ℕ) (hD : ∀ n j, (S.G n).divdeg j ≤ dD n)
-    (hO : ∀ n i, (S.G n).outdeg i ≤ dO n) (n : ℕ) :
+    (hO : ∀ n i, (S.G n).outdeg i ≤ dO n) (n : ℕ) (hn : 0 < Fintype.card (O n)) :
     (dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 7 / Fintype.card (O n) ≤
       (dD n : ℝ) ^ 4 * (dO n : ℝ) ^ 10 / Fintype.card (O n) := by
-  rcases Nat.eq_zero_or_pos (Fintype.card (O n)) with h0 | hn
-  · simp [h0]
   obtain ⟨i⟩ := Fintype.card_pos_iff.1 hn
   have h2 : (1 : ℝ) ≤ dO n := by exact_mod_cast (S.G n).one_le_outdeg i |>.trans (hO n i)
   obtain ⟨j, hj⟩ := (S.G n).one_le_divdeg i
@@ -188,11 +187,12 @@ theorem ci_valid_of_forall (S : BipSeq O D C)
   have hclt : ∀ t, Tendsto (fun n => (S.P n).Pr
       (fun z => (S.est n z - S.tau n) / Real.sqrt (S.V n) ≤ t)) atTop (𝓝 (stdNormalCdf t)) :=
     fun t => erl_clt_of_forall S q hq hpq M hM0 hM κ hκ dD dO hD hO c hc hfloor hgrowth t
+  have hn : ∀ n, 0 < Fintype.card (O n) := fun n => card_pos_of_floor S hc (hfloor n)
   have h1 : Tendsto (fun n => (dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 7 / Fintype.card (O n))
       atTop (𝓝 0) :=
-    squeeze_zero (fun n => by positivity) (growth_mono S dD dO hD hO) hgrowth
+    squeeze_zero (fun n => by positivity) (fun n => growth_mono S dD dO hD hO n (hn n)) hgrowth
   have hcons := (varHat_consistent S q hq hpq M hM κ hκ dD dO hD hO Δ hΔ hΔdiag hΔoff
-    h1 hΔgrowth).2
+    (Eventually.of_forall hn) h1 hΔgrowth).2
   have hratio := vhat_ratio S c hc hfloor hcons
   -- Lower bound: Causalean's feasible Wald coverage theorem.
   have hlow : 1 - α ≤ liminf (fun n => (S.P n).Pr

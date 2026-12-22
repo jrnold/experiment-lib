@@ -186,15 +186,13 @@ lemma Cov_tau (n : ℕ) (i j : Fin n) :
   · exact Cov_tauI_zero (W.p n) (W.hp0 n) (W.hp1 n) (by norm_num) (by norm_num) (W.G n)
       (W.clus n) (fun l t => W.α n l + W.β n l * t) i j (Cov_X_zero n i j h)
 
-/-- **The variance of ERL in the witness:** `Var τ̂ = 19/n`. -/
-theorem W_V (n : ℕ) : W.V n = 19 / n := by
+/-- **The variance of ERL in the witness:** `Var τ̂ = 19/n` (for `n ≥ 1`). -/
+theorem W_V (n : ℕ) (hn : 0 < n) : W.V n = 19 / n := by
   rw [BipSeq.V, BipSeq.est, Var_erl]
   simp only [Cov_tau, Finset.sum_ite_eq, Finset.mem_univ, if_true, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  rcases Nat.eq_zero_or_pos n with h | h
-  · subst h; simp
-  · have : (n : ℝ) ≠ 0 := by exact_mod_cast h.ne'
-    field_simp
+  have : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  field_simp
 
 /-- The ATTE of the witness is `1` (for `n ≥ 1`). -/
 theorem W_tau (n : ℕ) (hn : 0 < n) : W.tau n = 1 := by
@@ -248,9 +246,14 @@ lemma hO : ∀ n i, (W.G n).outdeg i ≤ 2 := by
   refine (Finset.card_le_card hsub).trans ?_
   rw [Finset.card_pair (pair_ne i)]
 
+/-- The witness has outcome units from `n = 1` on. -/
+lemma hcard : ∀ᶠ n in atTop, 0 < Fintype.card (Fin n) := by
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  rwa [Fintype.card_fin]
+
 lemma hfloor : ∀ᶠ n in atTop, (19 : ℝ) ≤ (Fintype.card (Fin n) : ℝ) * W.V n := by
   filter_upwards [eventually_ge_atTop 1] with n hn
-  rw [W_V, Fintype.card_fin]
+  rw [W_V n hn, Fintype.card_fin]
   have : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
   rw [mul_div_cancel₀ _ this]
 
@@ -298,7 +301,7 @@ theorem witness_consistent :
       (fun n z => (Fintype.card (Fin n) : ℝ) * W.vhat n z)
       (fun n => (Fintype.card (Fin n) : ℝ) * W.V n) :=
   varHat_consistent W (1 / 4) (by norm_num) hpq 2 hM 1 hκ (fun _ => 1) (fun _ => 2) hD hO
-    (fun _ => 1 / 512) (fun _ => by norm_num) hΔdiag hΔoff hgrowth1 hΔgrowth
+    (fun _ => 1 / 512) (fun _ => by norm_num) hΔdiag hΔoff hcard hgrowth1 hΔgrowth
 
 /-- **Cor 5.3 (corrected) is non-vacuous**, for every `α` and every `z ≥ 0` with
 `Φ(z) = 1 − α/2`: the coverage of `τ̂ ± z √V̂` tends to `1 − α`. -/
