@@ -590,7 +590,71 @@ theorem trim_conservative (g Y : (m : M) → Loc S m → ℝ) (hg : Pos D S g)
     div_nonneg (add_nonneg h1 h2) (sq_nonneg _)
   linarith
 
-/-- `vhat` without `pB`: the first variant used to show that every term of `V̂[τ̂]` is needed. -/
+omit [Fintype M] [DecidableEq M] in
+lemma lam_nonneg (g : (m : M) → Loc S m → ℝ) (m m' : M) (v : Loc S m) :
+    0 ≤ lam D S g m m' v :=
+  Finset.sum_nonneg fun v' _ => by
+    split_ifs
+    · exact abs_nonneg _
+    · exact le_rfl
+
+omit [Fintype M] [DecidableEq M] in
+lemma pB_nonneg (g Y : (m : M) → Loc S m → ℝ) (m : M) (z : N → Bool) : 0 ≤ pB D S g Y m z :=
+  mul_nonneg (div_nonneg (mul_nonneg (sq_nonneg _) (abs_nonneg _)) (pi1_nonneg D S _ _))
+    (Finset.sum_nonneg fun _ _ => abs_nonneg _)
+
+omit [Fintype M] [DecidableEq M] in
+lemma pD_nonneg (g Y : (m : M) → Loc S m → ℝ) (m m' : M) (z : N → Bool) :
+    0 ≤ pD D S g Y m m' z :=
+  add_nonneg
+    (mul_nonneg (mul_nonneg (div_nonneg (abs_nonneg _)
+      (mul_nonneg zero_le_two (pi1_nonneg D S _ _))) (lam_nonneg D S g _ _ _)) (sq_nonneg _))
+    (mul_nonneg (mul_nonneg (div_nonneg (abs_nonneg _)
+      (mul_nonneg zero_le_two (pi1_nonneg D S _ _))) (lam_nonneg D S g _ _ _)) (sq_nonneg _))
+
+/-- [At every assignment the trimmed estimator is at most the untrimmed one](goal): the dropped
+terms are non-negative, whatever the signs of the outcomes. -/
+theorem vhatTrim_le_vhat (g Y : (m : M) → Loc S m → ℝ) (z : N → Bool) :
+    vhatTrim D S g Y z ≤ vhat D S g Y z := by
+  unfold vhatTrim vhat
+  refine div_le_div_of_nonneg_right (add_le_add ?_ ?_) (sq_nonneg _)
+  · exact Finset.sum_le_sum fun m _ => le_add_of_nonneg_right (pB_nonneg D S g Y m z)
+  · exact Finset.sum_le_sum fun m _ => Finset.sum_le_sum fun m' _ =>
+      le_add_of_nonneg_right (pD_nonneg D S g Y m m' z)
+
+lemma E_vhatTrim_le (g Y : (m : M) → Loc S m → ℝ) :
+    D.E (vhatTrim D S g Y) ≤ D.E (vhat D S g Y) := by
+  have h := D.E_nonneg (X := fun z => vhat D S g Y z - vhatTrim D S g Y z)
+    (fun z => sub_nonneg.2 (vhatTrim_le_vhat D S g Y z))
+  rw [D.E_sub] at h
+  linarith
+
+/-- **The remark after Proposition 1.** Under [positivity](hyp:hπ), with [potential outcomes of one
+sign](hyp:hY), [`V̂[Ŷ(a)]` without its third term is still an upper bound for `Var Ŷ(a)` in
+expectation, and one at least as sharp as `V̂[Ŷ(a)]`](goal). -/
+theorem trim_sharper_allOrNone (Y : (m : M) → Loc S m → ℝ) (a : Bool)
+    (hπ : ∀ m, pi1 D S m (cst S m a) ≠ 0) (hY : ∀ m v m' v', 0 ≤ Y m v * Y m' v') :
+    D.Var (hatYa D S Y a) ≤ D.E (vhatTrim D S (pt S a) Y)
+      ∧ D.E (vhatTrim D S (pt S a) Y) ≤ D.E (vhatA D S Y a) := by
+  refine ⟨trim_conservative D S _ Y (pos_pt D S a hπ) (fun m v => ?_) hY, ?_⟩
+  · unfold pt; split_ifs <;> norm_num
+  · rw [D.E_congr (fun z => vhatA_eq D S Y a z)]
+    exact E_vhatTrim_le D S _ Y
+
+/-- **The remark after Proposition 2.** For [a stochastic intervention](hyp:hh) satisfying
+[positivity](hyp:hp), with [potential outcomes of one sign](hyp:hY), [the estimator without the
+second within-unit term and the two `λ` terms is still an upper bound for `Var Ŷ_h` in expectation,
+and one at least as sharp as `V̂(Ŷ_h)`](goal). -/
+theorem trim_sharper_stoch (h Y : (m : M) → Loc S m → ℝ) (hh : IsStoch S h) (hp : Pos D S h)
+    (hY : ∀ m v m' v', 0 ≤ Y m v * Y m' v') :
+    D.Var (hatY D S h Y) ≤ D.E (vhatTrim D S h Y)
+      ∧ D.E (vhatTrim D S h Y) ≤ D.E (vhatStoch D S h Y) := by
+  refine ⟨trim_conservative D S h Y hp hh.1 hY, ?_⟩
+  rw [D.E_congr (fun z => vhatStoch_eq D S h Y hh z)]
+  exact E_vhatTrim_le D S h Y
+
+/-- `vhat` without `pB`: one of the variants used in `TermsNeeded.lean` to show that every term of
+`V̂[τ̂]` is needed. -/
 noncomputable def vhatNoB (g Y : (m : M) → Loc S m → ℝ) (z : N → Bool) : ℝ :=
   (∑ m, pA D S g Y m z + ∑ m, ∑ m' ∈ univ.erase m, (pC D S g Y m m' z + pD D S g Y m m' z))
     / (Fintype.card M : ℝ) ^ 2

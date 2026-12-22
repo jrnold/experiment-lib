@@ -533,3 +533,276 @@ def test_clt_ingredients(m, S, p):
         for i in range(n):
             s = ipw(S, p, 1, i, z) * x[i] - ipw(S, p, 0, i, z) * y[i] - (x[i] - y[i])
             assert abs(s) <= K
+
+
+# ------------------------------------------------------------------ Theorem 3.3(b) is false
+
+
+@pytest.mark.parametrize("n,d", [(3, 1), (6, 1), (8, 1), (7, 2), (8, 3)])
+def test_thm_3_3_b_counterexample(n, d):
+    """`not_tendstoInProb_vhatUB_div_vUB`: clusters A, B of size d with Y(1) = Y(0) = 1, -1, and
+    n - 2d single units with Y = 0. If A and B get the same arm, vhat_UB / v_UB = 1/2 exactly.
+    Lean has d = 1; the ratio does not depend on d, so D may grow with n."""
+    p = F(1, 2)
+    m = n - 2 * d + 2
+    cl = [0] * d + [1] * d + list(range(2, m))
+    S = [frozenset([k]) for k in cl]
+    y = [F(1)] * d + [F(-1)] * d + [F(0)] * (n - 2 * d)
+    v1, v0 = vArm(S, p, 1, center(y)), vArm(S, p, 0, center(y))
+    assert v1 == v0 == F(2 * d * d, n * n)
+    assert vN(S, p, y, y) == 4 * v1  # v_n = v_UB = (2 sqrt v1)^2
+    pr = F(0)
+    for z, pz in bern(m, p).items():
+        if z[0] != z[1]:
+            continue
+        a = z[0]
+        assert vhatArm(S, p, 1 - a, y, z) == 0
+        assert vhatArm(S, p, a, y, z) == 2 * v1  # so vhat_UB = 2 v1 = v_UB / 2
+        pr += pz
+    assert pr == F(1, 2)
+
+
+# ---------------------------------------------------------------------------- Theorem 4.1 is false
+
+
+def pinv_const2(c):
+    """Moore-Penrose inverse of c * ones(2, 2), checked against the four Penrose equations."""
+    A, G = [[c, c], [c, c]], [[1 / (4 * c)] * 2, [1 / (4 * c)] * 2]
+
+    def mul(P, Q):
+        return [matvec([list(r) for r in zip(*Q, strict=True)], row) for row in P]
+
+    AG, GA = mul(A, G), mul(G, A)
+    assert mul(AG, A) == A and mul(GA, G) == G
+    assert AG == [list(r) for r in zip(*AG, strict=True)]
+    assert GA == [list(r) for r in zip(*GA, strict=True)]
+    return G
+
+
+def heavy(t):
+    """The design of `heavyExp`: six clusters of size t^2 and t^3 - 6 single units."""
+    d, r = t * t, t**3 - 6
+    S = [frozenset([k]) for k in range(6) for _ in range(d)]
+    S += [frozenset([6 + j]) for j in range(r)]
+
+    def vec(g):
+        return [F(g[k]) for k in range(6) for _ in range(d)] + [F(0)] * r
+
+    return S, vec((1, 1, -1, -1, 0, 0)), vec((0, 0, 0, 0, 1, -1)), vec((1, -1, 0, 0, 0, 0))
+
+
+def beta_hat(S, p, x, y1, y0, z, G):
+    e1 = [v - muhat(S, p, 1, y1, z) for v in y1]
+    e0 = [v - muhat(S, p, 0, y0, z) for v in y0]
+    L1, L0, LT = lam(S, p, 1), lam(S, p, 0), lamT(S)
+    ch = [
+        ipwQuad(S, p, 1, L1, x, e1, z) + ipwQuad(S, p, 0, LT, x, e0, z),
+        ipwQuad(S, p, 1, LT, x, e1, z) + ipwQuad(S, p, 0, L0, x, e0, z),
+    ]
+    return matvec(G, ch)
+
+
+@pytest.mark.parametrize("t,light", [(2, "all"), (3, "sample")])
+def test_thm_4_1_heavy_counterexample(t, light):
+    """`not_tendstoInProb_tauHatAdj_betaHat`: Theorem 4.1(a) and (c), from the definitions."""
+    p = F(1, 2)
+    S, y1, y0, x = heavy(t)
+    n, m, d = len(S), t**3, t * t
+    X = [[v] for v in x]
+    assert sum(x) == sum(y1) == sum(y0) == 0
+    assert max(degK(S, m, k) for k in range(m)) == d
+    # Assumption 6 with delta = 1/3: m^{4/3} = t^4 and the scaled forms do not depend on t
+    L1, L0, LT = lam(S, p, 1), lam(S, p, 0), lamT(S)
+    sc = F(1, t**4)
+    assert [sc * qf(L1, a, b) for a, b in ((y1, y1), (y1, x), (x, x))] == [4, 0, 2]
+    assert [sc * qf(L0, a, b) for a, b in ((y0, y0), (y0, x), (x, x))] == [2, 0, 2]
+    assert [sc * qf(LT, a, b) for a, b in ((y1, y0), (y1, x), (x, y0), (x, x))] == [0, 0, 0, 2]
+    Om = omega(S, p, X)
+    assert Om == [[2 * d * d] * 2] * 2
+    G = pinv_const2(F(2 * d * d))
+    assert cvec(S, p, X, y1, y0) == [0, 0]  # beta-tilde = 0
+    v = vN(S, p, y1, y0)
+    u = F(d * d, n * n)
+    assert v == 6 * u
+    assert (vArm(S, p, 1, y1), vArm(S, p, 0, y0)) == (4 * u, 2 * u)
+    rng = random.Random(41)
+    tails = (
+        itertools.product((0, 1), repeat=m - 6)
+        if light == "all"
+        else [tuple(rng.randint(0, 1) for _ in range(m - 6)) for _ in range(3)]
+    )
+    for tail in tails:
+        z = (1, 0, 1, 0, 1, 1, *tail)
+        bh = beta_hat(S, p, x, y1, y0, z, G)
+        assert bh == [F(1, 2), F(1, 2)]
+        r1 = [y - bh[0] * c for y, c in zip(y1, x, strict=True)]
+        r0 = [y - bh[1] * c for y, c in zip(y0, x, strict=True)]
+        diff = (muhat(S, p, 1, r1, z) - muhat(S, p, 0, r0, z)) - (
+            muhat(S, p, 1, y1, z) - muhat(S, p, 0, y0, z)
+        )
+        assert diff**2 >= F(16, 25) * v  # |diff| >= (4/5) sqrt(v_n)
+        assert muhat(S, p, 1, y1, z) == muhat(S, p, 0, y0, z) == 0
+        assert vhatO(S, p, 1, r1, z) == F(5, 2) * u
+        assert vhatO(S, p, 0, r0, z) == F(1, 2) * u
+    vhat_ub = (math.sqrt(F(5, 2)) + math.sqrt(F(1, 2))) ** 2  # in units of u
+    assert vhat_ub <= 0.9 * 6 and vhat_ub <= 0.5 * (2 + math.sqrt(2)) ** 2
+
+
+GADGET_S = [frozenset([0]), frozenset([1]), frozenset([0, 1])]
+GADGET_X = [F(-1), F(-1), F(1)]
+GADGET_Y1, GADGET_Y0 = [F(1), F(-1), F(0)], [F(2), F(-2), F(0)]
+
+
+def test_thm_4_1_b_gadget():
+    """Finding 8, part (b), exact core: on one gadget w = (1, 1) is in the kernel of Omega and
+    HT_1(X) = HT_0(X) for every z, but w'c-hat = 4 (Z_1 - Z_2) at mu-hat = 0."""
+    p = F(1, 2)
+    X = [[v] for v in GADGET_X]
+    L1, L0, LT = lam(GADGET_S, p, 1), lam(GADGET_S, p, 0), lamT(GADGET_S)
+    assert omega(GADGET_S, p, X) == [[1, -1], [-1, 1]]
+    for z in itertools.product((0, 1), repeat=2):
+        assert ht(GADGET_S, p, 1, GADGET_X, z) == ht(GADGET_S, p, 0, GADGET_X, z)
+        wc = sum(
+            ipwQuad(GADGET_S, p, 1, K, GADGET_X, GADGET_Y1, z)
+            + ipwQuad(GADGET_S, p, 0, K2, GADGET_X, GADGET_Y0, z)
+            for K, K2 in ((L1, LT), (LT, L0))
+        )
+        assert wc == 4 * (z[0] - z[1])
+    # per gadget: n^2 v_n = 2 + 8 + 8, and Omega_yy, Omega_xx blocks are positive
+    assert (qf(L1, GADGET_Y1, GADGET_Y1), qf(L0, GADGET_Y0, GADGET_Y0)) == (2, 8)
+    assert 2 * qf(LT, GADGET_Y1, GADGET_Y0) == 8
+    # the linear terms are cancelled by the gadget with the opposite sign of X
+    assert cvec(GADGET_S, p, X, GADGET_Y1, GADGET_Y0) == [
+        -v for v in cvec(GADGET_S, p, [[-r[0]] for r in X], GADGET_Y1, GADGET_Y0)
+    ]
+
+
+@pytest.mark.parametrize("eta", [F(1), F(1, 2), F(1, 10)])
+def test_thm_4_1_b_omega_nonsingular(eta):
+    """Two gadgets with opposite signs plus units e, f with X = (eta, -eta): Omega is nonsingular,
+    w' Omega w = 8 eta^2 with w = (1, 1), and beta-tilde = 0."""
+    p = F(1, 2)
+    S = [frozenset(k + 2 * g for k in s) for g in range(2) for s in GADGET_S]
+    S += [frozenset([4]), frozenset([5])]
+    X = [[sg * v] for sg in (1, -1) for v in GADGET_X] + [[eta], [-eta]]
+    y1, y0 = GADGET_Y1 * 2 + [F(0)] * 2, GADGET_Y0 * 2 + [F(0)] * 2
+    Om = omega(S, p, X)
+    e = 2 * eta**2
+    assert Om == [[2 + e, -2 + e], [-2 + e, 2 + e]]
+    assert Om[0][0] * Om[1][1] - Om[0][1] * Om[1][0] == 8 * e != 0
+    assert sum(sum(r) for r in Om) == 8 * eta**2
+    assert cvec(S, p, X, y1, y0) == [0, 0]
+    assert vN(S, p, y1, y0) == F(36, len(S) ** 2)
+
+
+def _rank_drop_draws(N, eta, reps, seed):
+    """|tau-hat(beta-hat) - tau| (tau = 0), |tau-hat(beta-hat) - tau-hat(beta-tilde)| and
+    vhat_UB(beta-hat) / v_UB(beta-tilde) in the rank-drop design with N gadgets, p = 1/2.
+
+    Only the counts of the four (Z_1, Z_2) patterns among the gadgets of each sign matter."""
+    np = pytest.importorskip("numpy")
+    rng = np.random.default_rng(seed)
+    pats = list(itertools.product((0, 1), repeat=2))
+    L1 = np.array([[float(v) for v in r] for r in lam(GADGET_S, F(1, 2), 1)])
+    LT = np.array(lamT(GADGET_S), float)
+    W = np.array([[2.0 ** len(a | b) for b in GADGET_S] for a in GADGET_S])
+    x, Y = np.array(GADGET_X, float), (np.array(GADGET_Y0, float), np.array(GADGET_Y1, float))
+    w = np.array([2.0 ** len(s) for s in GADGET_S])
+    ind = {(a, z): np.array([allA(GADGET_S, a, i, z) for i in range(3)], float)
+           for a in (0, 1) for z in pats}
+    out = []
+    Om = N * np.array([[1.0, -1], [-1, 1]]) + 2 * eta**2
+    for _ in range(reps):
+        cnt = {s: rng.multinomial(N // 2, [0.25] * 4) for s in (1, -1)}
+        t = rng.integers(0, 2, 2)
+        cells = [(s, z, c) for s in (1, -1) for z, c in zip(pats, cnt[s], strict=True)]
+        mu, xb, ch = {}, {}, np.zeros(2)
+        for a in (0, 1):
+            ta = (t == a).astype(float)
+            den = sum(c * (w * ind[a, z]).sum() for _, z, c in cells) + 2 * ta.sum()
+            mu[a] = sum(c * (w * ind[a, z] * Y[a]).sum() for _, z, c in cells) / den
+            xb[a] = (sum(c * s * (w * ind[a, z] * x).sum() for s, z, c in cells)
+                     + 2 * eta * (ta[0] - ta[1])) / den
+            for j in (0, 1):  # j = 0 is the row of beta_1
+                K = (L1 if (j == 0) == (a == 1) else LT) * W
+                ch[j] += sum(c * s * (ind[a, z] * x) @ K @ (ind[a, z] * (Y[a] - mu[a]))
+                             for s, z, c in cells)
+                ch[j] += 2 * eta * (ta[0] - ta[1]) * (-mu[a])
+        b1, b0 = np.linalg.solve(Om, ch)
+        adj = b0 * xb[0] - b1 * xb[1]
+        v = {}
+        for a, b in ((1, b1), (0, b0)):  # n^2 vhat_a, residuals Y - mu-hat - X beta-hat
+            res = {s: Y[a] - mu[a] - s * b * x for s in (1, -1)}
+            v[a] = sum(
+                c * (ind[a, z] * res[s]) @ (L1 * W) @ (ind[a, z] * res[s]) for s, z, c in cells
+            )
+            v[a] += 2 * sum((t[k] == a) * (-mu[a] - e * b) ** 2 for k, e in ((0, eta), (1, -eta)))
+        vub = N * (math.sqrt(2) + math.sqrt(8)) ** 2  # n^2 v_UB(beta-tilde), v_1 = 2N, v_0 = 8N
+        vh = (math.sqrt(max(v[1], 0)) + math.sqrt(max(v[0], 0))) ** 2
+        out.append((mu[1] - mu[0] + adj, adj, vh / vub))
+    return np.abs(np.array(out)).T
+
+
+def test_thm_4_1_b_simulation():
+    """Seeded simulation, not a proof: with eta = N^{-1/4} the error of tau-hat(beta-hat) does not
+    shrink with N, while v_n(beta-tilde)^{1/2} is about sqrt(6 / (3N)). With eta = 1, a fixed
+    covariate pattern, the difference in (a) stays of the order of v_n(beta-tilde)^{1/2}."""
+    np = pytest.importorskip("numpy")
+    med = {N: np.median(_rank_drop_draws(N, N**-0.25, 400, 7)[0]) for N in (10**4, 10**6)}
+    assert med[10**4] > 0.03 and med[10**6] > 0.03
+    assert med[10**6] / math.sqrt(2 / 10**6) > 10
+    for N in (10**4, 10**6):
+        ratio = _rank_drop_draws(N, 1.0, 400, 7)[1] / math.sqrt(2 / N)
+        assert np.mean(ratio > 0.1) > 0.3
+        # part (c): the variance ratio diverges, because the residuals contain X beta-hat
+        assert np.median(_rank_drop_draws(N, 1.0, 400, 7)[2]) > 0.005 * N
+
+
+# ---------------------------------------------------------------------------- §4.1 and Remark 4.2
+
+
+def rank(A):
+    M, r = [row[:] for row in A], 0
+    for c in range(len(M[0])):
+        piv = next((i for i in range(r, len(M)) if M[i][c] != 0), None)
+        if piv is None:
+            continue
+        M[r], M[piv] = M[piv], M[r]
+        for i in range(r + 1, len(M)):
+            f = M[i][c] / M[r][c]
+            M[i] = [u - f * v for u, v in zip(M[i], M[r], strict=True)]
+        r += 1
+    return r
+
+
+@pytest.mark.parametrize("m,S", GRAPHS)
+def test_first_order_condition_solvable(m, S):
+    """`exists_omega_mulVec_eq_cvec`: rank [Omega | c] = rank Omega with a duplicated covariate."""
+    p = F(1, 3)
+    rng = random.Random(m * 19 + len(S))
+    n = len(S)
+    X = center_cols([[F(rng.randint(-2, 2))] * 2 for _ in range(n)])
+    y1, y0 = rand_vec(rng, n), rand_vec(rng, n)
+    Om, c = omega(S, p, X), cvec(S, p, X, y1, y0)
+    assert rank(Om) < 4
+    assert rank([row + [ci] for row, ci in zip(Om, c, strict=True)]) == rank(Om)
+
+
+@pytest.mark.parametrize("m,S", GRAPHS)
+def test_wls_coef_is_least_squares(m, S):
+    """`wlsCoef_isLeastSquares`: the difference of weighted means solves the normal equations."""
+    p = F(1, 3)
+    rng = random.Random(m * 5 + len(S))
+    n = len(S)
+    y = rand_vec(rng, n)
+    for z in itertools.product((0, 1), repeat=m):
+        w = [ipw(S, p, 1, i, z) + ipw(S, p, 0, i, z) for i in range(n)]
+        t = [allA(S, 1, i, z) for i in range(n)]
+        w1 = sum(a * b for a, b in zip(w, t, strict=True))
+        w0 = sum(w) - w1
+        if w1 == 0 or w0 == 0:
+            continue
+        a = sum(w[i] * (1 - t[i]) * y[i] for i in range(n)) / w0
+        res = [y[i] - a - wls_coef(S, p, y, z) * t[i] for i in range(n)]
+        assert sum(w[i] * res[i] for i in range(n)) == 0
+        assert sum(w[i] * t[i] * res[i] for i in range(n)) == 0

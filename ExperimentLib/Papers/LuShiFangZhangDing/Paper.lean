@@ -23,22 +23,22 @@ Not formalized:
 * Assumption 1 (bipartite interference): only `Y(𝟏)` and `Y(𝟎)` enter `τ`, `τ̂` and every result
   here, so the potential outcomes are the two vectors `y1`, `y0`; observed outcomes are `y1` on
   `T_i = 1` and `y0` on `C_i = 1` (`muHat` reads `y` only where the arm's indicator is 1).
-  Assumptions 3–5 appear as hypotheses (`|y| ≤ B`, `G_{+i} ≤ S`, `G_{k+} ≤ D`); Assumption 5
-  (bounded connections between intervention units) is not needed by anything here.
-* Theorem 3.2 as printed (CLT for the Hájek `τ̂` under `m^{−1/2}(D/n)^{−2} v_n → ∞`): its proof
-  uses a martingale CLT (Proposition A.1, Hall & Heyde) that Mathlib lacks. `CLT.lean` proves a
-  Kolmogorov bound for the HT linearization instead (`ht_lin_kolmogorov`, `ht_clt`); the Slutsky
-  step from the linearization to the Hájek ratio is not formalized.
+  Assumptions 3 and 4 appear as hypotheses (`|y| ≤ B`, `G_{+i} ≤ S`, `G_{k+} ≤ D`). Assumption 5
+  (bounded connections between intervention units) is not needed by anything proved here; the
+  counterexamples to Theorems 3.3(b) and 4.1 satisfy it (`StandingAssumptions`).
+* Theorem 3.2 as printed (CLT for the Hájek `τ̂` under `m^{−1/2}(D/n)^{−2} v_n → ∞`): not yet
+  formalized. Its proof uses a martingale CLT, which PaperLib has
+  (`Probability/CentralLimitTheorem/MartingaleLindeberg.lean`). `CLT.lean` proves a Kolmogorov
+  bound for the HT linearization instead (`ht_lin_kolmogorov`, `ht_clt`); the Slutsky step from the
+  linearization to the Hájek ratio is not formalized.
 * Remark 3.1 (super-population interpretation, almost-sure limits of a random `n v_n`).
-* Theorem 3.3(b) (ratio consistency `v̂_{n,UB}/v_{n,UB} → 1`): asymptotic, and it needs a
-  non-degeneracy condition the statement does not give; the finite-sample core (unbiasedness of the
-  weighted quadratic forms, `E_vhatO`) and the mean part of Lemma B.2 are formalized.
-* Theorem 4.1 (feasible `β̂`): asymptotic statements under Assumption 6 (limits of scaled
-  quadratic forms); the unbiasedness of the weighted estimate of `c` (`E_chat`) is formalized,
-  and the oracle optimum (Lemma 4.1 and the display after eq. (7)) in full. Existence of a solution
-  of the first-order condition via the Moore–Penrose pseudoinverse is not formalized; `c ⊥ ker Ω`
-  (`cvec_orth_ker`) is the fact that makes it solvable.
-* Assumption 6, Remark 4.1 (prose on the choice of objective), §5 (simulations), §6.
+* The repairs of Theorems 3.3(b) and 4.1, both false as printed (note, findings 5 and 8), are hand
+  derivations. `E_vhatO` and `E_chat` are unbiasedness facts with residuals about the true means,
+  not about the paper's Hájek means.
+* Theorem 4.1(b): false by a separate counterexample checked by hand and simulation (note, finding
+  8), not in Lean. The Lean counterexample covers parts (a) and (c).
+* Assumption 6 is defined (`LimitValues`) only for the counterexample to Theorem 4.1. Remark 4.1
+  (prose on the choice of objective), §5 (simulations), §6.
 * Definition A.1, Lemma A.1, Theorem A.1, Proposition A.1 (random polynomials of i.i.d. variables
   and their martingale CLT; Proposition A.1 is cited from Hall & Heyde).
 * Lemma B.2, variance part (eq. (B.7)): a fourth-moment count not needed by anything formalized.
@@ -50,6 +50,7 @@ public import ExperimentLib.Papers.LuShiFangZhangDing.Examples
 public import ExperimentLib.Papers.LuShiFangZhangDing.CovAdj
 public import ExperimentLib.Papers.LuShiFangZhangDing.CLT
 public import ExperimentLib.Papers.LuShiFangZhangDing.WitnessApplied
+public import ExperimentLib.Papers.LuShiFangZhangDing.AsymptoticCounterexamples
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -71,6 +72,8 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-631"]
   note := "docs/notes/lu-proof-check.md"
   folders := ["ExperimentLib/Papers/LuShiFangZhangDing"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §3.1–3.3: the Hájek estimator, consistency and the variance -/
 
@@ -92,10 +95,12 @@ alias eq_2 := Var_ht_sub
 /-- Theorem 3.2, replaced: a Kolmogorov bound for the HT linearization at the centred outcomes. -/
 @[paper_result "Theorem 3.2" (verdict := notFormalized)]
 alias thm_3_2_substitute_linearization := ht_lin_kolmogorov
-/-- Theorem 3.2, replaced: the Kolmogorov bound with an explicit `√((1 + S D)/n)` rate. -/
+/-- Theorem 3.2, replaced: the Kolmogorov bound for the linearization with an explicit
+`√((1 + S D)/n)` rate, under the variance floor `c(1 + S D) ≤ n Var`. -/
 @[paper_result "Theorem 3.2" (verdict := notFormalized)]
 alias thm_3_2_substitute_rate := ht_kolmogorov_rate
-/-- Theorem 3.2, replaced: asymptotic normality of the HT linearization, uniformly in `s`. -/
+/-- Theorem 3.2, replaced: asymptotic normality of the HT linearization, uniformly in `s`, under
+the variance floor `c(1 + S D) ≤ n Var` at every stage. -/
 @[paper_result "Theorem 3.2" (verdict := notFormalized)]
 alias thm_3_2_substitute_limit := ht_clt
 /-- Example 4 (Bernoulli over units), corrected: `v_n = n⁻² p(1 − p) ∑ᵢ (Ỹᵢ(1)/p + Ỹᵢ(0)/(1 − p))²`.
@@ -120,13 +125,23 @@ alias thm_3_3_a := LuShiFangZhangDing.vN_le_vUB_and_eq_iff
 /-- Theorem 3.3(a): the exact gap `v_{n,UB} − v_n = 2n⁻²(√(Ỹ₁ᵀΛ₁Ỹ₁)√(Ỹ₀ᵀΛ₀Ỹ₀) − Ỹ₁ᵀΛ_τỸ₀)`. -/
 @[paper_result "Theorem 3.3(a)" (verdict := asStated) (severity := nit)]
 alias thm_3_3_a_gap := vUBQ_sub_vQ
-/-- Theorem 3.3(b), finite-sample core: the weighted quadratic forms are unbiased. -/
-@[paper_result "Theorem 3.3(b)" (verdict := partialProof) (severity := minor)]
+/-- Theorem 3.3(b) is false as printed: with unit randomization, `p = 1/2` and
+`Y(𝟏) = Y(𝟎) = (1, −1, 0, …, 0)`, Assumptions 1–5 hold but `v̂_{n,UB}/v_{n,UB} = 1/2` with
+probability at least `1/4` for every `n`. The statement omits a non-degeneracy condition. -/
+@[paper_result "Theorem 3.3(b)" (verdict := falseCounterexample) (severity := moderate)]
+alias thm_3_3_b_counterexample := not_tendstoInProb_vhatUB_div_vUB
+/-- Theorem 3.3(b), a proof step that holds: the weighted quadratic form with fixed residuals (the
+paper's `𝒯₁`, with the true means) is unbiased. This is not about `v̂₁`, which uses `μ̂₁`. -/
+@[paper_result "Theorem 3.3(b)" (verdict := falseCounterexample) (severity := moderate)]
 alias thm_3_3_b_core := E_vhatO
-/-- Theorem 3.3, a finite-sample conservative estimator: `E[2(v̂₁ + v̂₀)] − v_n` with known means
-is `(√v₁ − √v₀)² + (v_{n,UB} − v_n) ≥ 0`. -/
-@[paper_result "Theorem 3.3(b)" (verdict := partialProof) (severity := minor)]
+/-- Theorem 3.3(b), a side result not in the paper: the oracle `2(v̂₁ + v̂₀)` with residuals about
+the unknown true means exceeds `v_n` in expectation by `(√v₁ − √v₀)² + (v_{n,UB} − v_n) ≥ 0`. -/
+@[paper_result "Theorem 3.3(b)" (verdict := falseCounterexample) (severity := moderate)]
 alias thm_3_3_conservative := E_vhatCons_ge
+/-- §3.4: the variance estimator `v̂_{n,UB} = (v̂₁^{1/2} + v̂₀^{1/2})²`. In Lean the square root of
+a negative number is `0`; the paper's expression is undefined there. -/
+@[paper_result "Section 3.4, nonnegativity of v̂₁" (verdict := asStated) (severity := minor)]
+alias sec_3_4_vhatUB := vhatUB
 /-- §3.4: `v̂₁` can be negative (so `v̂₁^{1/2}` is undefined), with probability at least `1/8` on a
 witness with interference. -/
 @[paper_result "Section 3.4, nonnegativity of v̂₁" (verdict := asStated) (severity := minor)]
@@ -158,19 +173,33 @@ alias lemma_4_1 := LuShiFangZhangDing.gain_eq_quadratic
 /-- §4.1: `Ω_{n,xx}` is positive semidefinite. -/
 @[paper_result "Section 4.1, Ω PSD and optimum" (verdict := asStated)]
 alias sec_4_1_omega_psd := omega_posSemidef
-/-- §4.1: solutions of the first-order condition maximize `L`, `L(β̃) ≥ L(0, 0) = 0` and
-`v_n(β̃₁, β̃₀) ≤ v_n` (the display after eq. (7)). -/
+/-- §4.1: the Moore–Penrose solution `β̃` of eq. (7) maximizes `L`, `L(β̃) ≥ L(0, 0) = 0` and
+`v_n(β̃₁, β̃₀) ≤ v_n`; the maximizer is unique when `Ω_{n,xx}` is invertible. -/
 @[paper_result "Section 4.1, Ω PSD and optimum" (verdict := asStated)]
-alias sec_4_1_optimum := normal_eq_max
-/-- §4.1: `c ⊥ ker Ω_{n,xx}`, so the first-order condition is solvable. -/
+alias sec_4_1_optimum := betaTilde_optimal
+/-- §4.1: the first-order condition has a solution, and it maximizes `L`. The reason is
+`c ⊥ ker Ω_{n,xx}` (`cvec_orth_ker`); positive semidefiniteness, which the paper cites, is not
+enough. -/
 @[paper_result "Section 4.1, existence of solutions" (verdict := asStated) (severity := remark)]
-alias sec_4_1_solvable := cvec_orth_ker
-/-- Theorem 4.1, finite-sample core: the weighted estimate of `c` in `β̂` is unbiased. -/
-@[paper_result "Theorem 4.1" (verdict := partialProof)]
+alias sec_4_1_solvable := exists_omega_mulVec_eq_cvec
+/-- Theorem 4.1(a) and (c) are false as printed: with six heavy clusters of size `m^{2/3}` all the
+assumptions hold (`δ = 1/3`), but with probability at least `1/64` for every `m`, `τ̂(β̂)` is at
+least `4/5` of `v_n(β̃)^{1/2}` from `τ̂(β̃)` and `v̂_{n,UB}(β̂) ≤ (9/10) v_n(β̃)`. Part (b) also
+fails, by a counterexample not in Lean (note, finding 8). -/
+@[paper_result "Theorem 4.1" (verdict := falseCounterexample) (severity := major)]
+alias thm_4_1_counterexample := not_tendstoInProb_tauHatAdj_betaHat
+/-- Theorem 4.1, a side result: with residuals about the true means, the weighted estimate of `c` is
+unbiased. The paper's `β̂` uses residuals about `μ̂_a`, for which this is not proved. -/
+@[paper_result "Theorem 4.1" (verdict := falseCounterexample) (severity := major)]
 alias thm_4_1_core := E_chat
-/-- Remark 4.2, corrected: `τ̂` is the WLS coefficient of `T_i` when no outcome unit is isolated. -/
+/-- Remark 4.2, corrected: `τ̂` is the difference of weighted means over `T_i = 1` and `T_i = 0`
+(the WLS coefficient of `T_i`) when no outcome unit is isolated. -/
 @[paper_result "Remark 4.2" (verdict := corrected) (severity := minor)]
 alias remark_4_2 := LuShiFangZhangDing.wlsCoef_eq_tauHat
+/-- Remark 4.2: that difference of weighted means is the slope of every weighted least squares fit
+of `Y` on `(1, T)` when both groups have positive weight. -/
+@[paper_result "Remark 4.2" (verdict := corrected) (severity := minor)]
+alias remark_4_2_wls := LuShiFangZhangDing.wlsCoef_isLeastSquares
 /-- Remark 4.2: counterexample with an isolated outcome unit. -/
 @[paper_result "Remark 4.2" (verdict := corrected) (severity := minor)]
 alias remark_4_2_counterexample := LuShiFangZhangDing.wlsCoef_isolated_counterexample
@@ -198,16 +227,23 @@ alias prop_C_1_b := LuShiFangZhangDing.posSemidef_lamBlock
 /-- The witness graph has real interference (overlapping neighbourhoods of size ≥ 2). -/
 @[paper_witness "Theorem 3.1"]
 alias witness := witness_interference
-/-- Theorem 3.1's finite bound applied on the witness. -/
+/-- Theorem 3.1's finite bound applied on the witness (the bound exceeds 1 there, so it shows only
+that the hypotheses hold together). -/
 @[paper_witness "Theorem 3.1"]
 alias witness_thm_3_1 := LuShiFangZhangDing.witness_pr_tauHat_le_bound
-/-- The hypotheses of the Theorem 3.2 substitute hold on the witness (`v_n = 16/81 > 0`, the floor).
--/
+/-- Theorem 3.1 applied along a sequence of unit-randomized experiments. -/
+@[paper_witness "Theorem 3.1"]
+alias witness_thm_3_1_sequence := ExperimentLib.LuShiFangZhangDing.witness_tendstoInProb_tauHat
+/-- The hypotheses of the Theorem 3.2 substitute hold on the witness: `v_n > 0` and the variance
+floor with `c = 16/189`. -/
 @[paper_witness "Theorem 3.2"]
 alias witness_clt_hyps := LuShiFangZhangDing.witness_clt_hyps
 /-- The Theorem 3.2 substitute applied on the witness. -/
 @[paper_witness "Theorem 3.2"]
 alias witness_clt := LuShiFangZhangDing.witness_clt
+/-- The limit form of the Theorem 3.2 substitute applied along a sequence. -/
+@[paper_witness "Theorem 3.2"]
+alias witness_clt_sequence := LuShiFangZhangDing.witness_ht_clt
 
 /-! ### Not formalized -/
 
@@ -221,13 +257,14 @@ paper_not_formalized "Example 2"
 paper_not_formalized "Example 3"
 
 /-- Bipartite interference: only `Y(𝟏)` and `Y(𝟎)` enter every result here, so the potential
-outcomes are the two vectors `y1`, `y0`; Assumptions 3–5 appear as hypotheses. -/
+outcomes are the two vectors `y1`, `y0`; Assumptions 3 and 4 appear as hypotheses. -/
 paper_not_formalized "Assumption 1"
 
 /-- Super-population interpretation and almost-sure limits of a random `n v_n`. -/
 paper_not_formalized "Remark 3.1"
 
-/-- Limits of scaled quadratic forms, used only by the asymptotic part of Theorem 4.1. -/
+/-- Limits of scaled quadratic forms, used only by Theorem 4.1; stated in Lean as `LimitValues` for
+its counterexample. -/
 paper_not_formalized "Assumption 6"
 
 /-- Prose on the choice of objective. -/
@@ -239,20 +276,22 @@ paper_not_formalized "Section 5"
 /-- Discussion. -/
 paper_not_formalized "Section 6"
 
-/-- Random polynomials of i.i.d. variables (martingale CLT machinery; not in Mathlib). -/
+/-- Random polynomials of i.i.d. variables (martingale CLT machinery); not yet formalized. -/
 paper_not_formalized "Definition A.1"
 
-/-- Martingale CLT machinery for random polynomials; not in Mathlib. -/
+/-- Martingale CLT machinery for random polynomials; not yet formalized. -/
 paper_not_formalized "Lemma A.1"
 
-/-- Martingale CLT machinery for random polynomials; not in Mathlib. -/
+/-- Martingale CLT machinery for random polynomials; not yet formalized. -/
 paper_not_formalized "Theorem A.1"
 
-/-- Martingale CLT cited from Hall & Heyde; not in Mathlib. -/
+/-- Martingale CLT cited from Hall & Heyde. PaperLib has the case of a constant limiting variance;
+the random-variance form printed here is not yet formalized. -/
 paper_not_formalized "Proposition A.1"
 
 /-- The cluster analogue of Example 4 (continued), with the same degenerate case on cluster totals;
-not separately formalized. -/ paper_not_formalized "Example 5 (continued)"
+not separately formalized. -/
+paper_not_formalized "Example 5 (continued)"
 
 end Paper
 end LuShiFangZhangDing

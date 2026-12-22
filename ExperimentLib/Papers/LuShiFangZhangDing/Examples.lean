@@ -194,7 +194,8 @@ theorem printed_sign_counterexample :
 /-- **The continuation of Example 4 misses a degenerate case.** Unit randomization of two
 units, `p = 1/2`, `Ỹ(1) = (1, −1)`, `Ỹ(0) = 0`: [condition (4) holds, so `v_{n,UB} = v_n`, but
 no `ζ₁ > 0` has `Ỹ(1) = ζ₁ Ỹ(0)`](goal). The correct reading is that `Ỹ(1)` and `Ỹ(0)` are
-non-negatively proportional (one is a non-negative multiple of the other). -/
+non-negatively proportional (one is a non-negative multiple of the other); that equivalence is a
+hand derivation, not proved here. -/
 theorem proportional_degenerate_counterexample :
     qf (lamT (clusterS (fun i : Fin 2 => i))) (center pm) (center (0 : Fin 2 → ℝ))
         = Real.sqrt (qf (lam (clusterS (fun i : Fin 2 => i)) (1 / 2) true) (center pm)
@@ -244,6 +245,69 @@ noncomputable def wlsCoef (S : M → Finset N) (p : ℝ) (y : M → ℝ) (z : N 
   (∑ i, allA S true i z * wlsW S p i z * y i) / (∑ i, allA S true i z * wlsW S p i z)
     - (∑ i, (1 - allA S true i z) * wlsW S p i z * y i)
       / (∑ i, (1 - allA S true i z) * wlsW S p i z)
+
+/-- [The weighted least squares criterion](goal) `∑ᵢ wᵢ (Yᵢ − a − b Tᵢ)²` of the regression of `Y`
+on `(1, T)` with weights `wlsW`. -/
+noncomputable def wlsLoss (S : M → Finset N) (p : ℝ) (y : M → ℝ) (z : N → Bool) (a b : ℝ) : ℝ :=
+  ∑ i, wlsW S p i z * (y i - a - b * allA S true i z) ^ 2
+
+omit [DecidableEq M] in
+/-- **`wlsCoef` is the least squares coefficient.** For [`0 < p < 1`](hyp:hp0,hp1), when
+[the treated and the untreated group have nonzero total weight](hyp:hT,hC), [some intercept `a`
+makes `(a, wlsCoef)` a minimizer of the weighted least squares criterion, and every minimizer has
+slope `wlsCoef`](goal). -/
+theorem wlsCoef_isLeastSquares (S : M → Finset N) {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (y : M → ℝ) (z : N → Bool) (hT : ∑ i, allA S true i z * wlsW S p i z ≠ 0)
+    (hC : ∑ i, (1 - allA S true i z) * wlsW S p i z ≠ 0) :
+    (∃ a, ∀ a' b', wlsLoss S p y z a (wlsCoef S p y z) ≤ wlsLoss S p y z a' b')
+    ∧ ∀ a b, (∀ a' b', wlsLoss S p y z a b ≤ wlsLoss S p y z a' b') → b = wlsCoef S p y z := by
+  have hipw : ∀ a i, 0 ≤ ipw S p a i z := fun a i => by
+    unfold ipw
+    refine div_nonneg ?_ (pow_nonneg (PSIM.cb_pos hp0 hp1 a).le _)
+    rcases allA_mem S a i z with h | h <;> simp [h]
+  have hw : ∀ i, 0 ≤ wlsW S p i z := fun i => add_nonneg (hipw _ i) (hipw _ i)
+  set t := fun i => allA S true i z with ht
+  set w := fun i => wlsW S p i z with hwdef
+  set W1 := ∑ i, t i * w i with hW1
+  set W0 := ∑ i, (1 - t i) * w i with hW0
+  set m1 := (∑ i, t i * w i * y i) / W1 with hm1
+  set m0 := (∑ i, (1 - t i) * w i * y i) / W0 with hm0
+  have hcoef : wlsCoef S p y z = m1 - m0 := rfl
+  have h1 : ∑ i, t i * w i * y i = m1 * W1 := (div_mul_cancel₀ _ hT).symm
+  have h0 : ∑ i, (1 - t i) * w i * y i = m0 * W0 := (div_mul_cancel₀ _ hC).symm
+  have ht01 : ∀ i, t i = 0 ∨ t i = 1 := fun i => allA_mem S true i z
+  have p1 : 0 < W1 := lt_of_le_of_ne (Finset.sum_nonneg fun i _ => by
+    rcases ht01 i with h | h <;> simp [h, hw i, hwdef]) (Ne.symm hT)
+  have p0 : 0 < W0 := lt_of_le_of_ne (Finset.sum_nonneg fun i _ => by
+    rcases ht01 i with h | h <;> simp [h, hw i, hwdef]) (Ne.symm hC)
+  have key : ∀ a b, wlsLoss S p y z a b = (∑ i, w i * y i ^ 2) - m1 ^ 2 * W1 - m0 ^ 2 * W0
+      + W1 * (a + b - m1) ^ 2 + W0 * (a - m0) ^ 2 := fun a b => by
+    have hsplit : wlsLoss S p y z a b = (∑ i, w i * y i ^ 2)
+        - 2 * (a + b) * (∑ i, t i * w i * y i) + (a + b) ^ 2 * W1
+        - 2 * a * (∑ i, (1 - t i) * w i * y i) + a ^ 2 * W0 := by
+      rw [hW1, hW0]
+      simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      change w i * (y i - a - b * t i) ^ 2 = _
+      rcases ht01 i with h | h <;> rw [h] <;> ring
+    rw [hsplit, h1, h0]; ring
+  have hstar : ∀ a' b', wlsLoss S p y z m0 (m1 - m0) ≤ wlsLoss S p y z a' b' := fun a' b' => by
+    rw [key, key]
+    have e1 := mul_nonneg p1.le (sq_nonneg (a' + b' - m1))
+    have e0 := mul_nonneg p0.le (sq_nonneg (a' - m0))
+    have z1 : m0 + (m1 - m0) - m1 = 0 := by ring
+    rw [z1, sub_self]; nlinarith
+  rw [hcoef]
+  refine ⟨⟨m0, hstar⟩, fun a b hab => ?_⟩
+  have h := hab m0 (m1 - m0)
+  rw [key, key, show m0 + (m1 - m0) - m1 = 0 by ring, sub_self] at h
+  have e1 := mul_nonneg p1.le (sq_nonneg (a + b - m1))
+  have e0 := mul_nonneg p0.le (sq_nonneg (a - m0))
+  have z1 : W1 * (a + b - m1) ^ 2 = 0 := by nlinarith
+  have z0 : W0 * (a - m0) ^ 2 = 0 := by nlinarith
+  have q1 := pow_eq_zero_iff (two_ne_zero) |>.1 ((mul_eq_zero.1 z1).resolve_left p1.ne')
+  have q0 := pow_eq_zero_iff (two_ne_zero) |>.1 ((mul_eq_zero.1 z0).resolve_left p0.ne')
+  linarith
 
 omit [Fintype M] [DecidableEq M] in
 lemma allA_mul_allA_false (S : M → Finset N) (i : M) (hS : (S i).Nonempty) (z : N → Bool) :

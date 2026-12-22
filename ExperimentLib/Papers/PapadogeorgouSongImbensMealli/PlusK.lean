@@ -21,6 +21,7 @@ ways to choose the `K − k` outside controls depends on the source, `C(N^c − 
 * `plusK_unbiased`: with the source count (`rhoC`) the estimator is unbiased, under the paper's
   two assumptions (a fixed number `N^c` of controls on the support; richer local vectors stay
   possible).
+* `rhoP_one_eq`: for `K = 1` the printed weight has the closed form of Special Case 11.
 * `rhoP_eq_rhoC_one`: for `K = 1` the printed weight agrees with the corrected one.
 * `plusK_counterexample`: for `K = 2` the printed weight is biased, already for a completely
   randomized design on three units with one treated. This holds under the paper's reading of
@@ -319,8 +320,8 @@ theorem plusK_unbiased (Y : (m : M) → Loc S m → ℝ) (Nc K : ℕ)
   rw [E_plusKm D S Y Nc K hN hpos m, E_res D S m (fun v => rhoC D S Nc K m v * Y m v)]
 
 omit [Fintype M] [DecidableEq M] in
-/-- **The Special case after Theorem 5.** For `K = 1` [the printed weight is the corrected
-one](goal). -/
+/-- For `K = 1` [the printed weight is the corrected one](goal), so Theorem 5 as printed holds for
+`K = 1`. The closed form of Special Case 11 is `rhoP_one_eq`. -/
 theorem rhoP_eq_rhoC_one (Nc : ℕ) (m : M) (v : Loc S m) :
     rhoP D S Nc 1 m v = rhoC D S Nc 1 m v := by
   unfold rhoP rhoC
@@ -342,6 +343,76 @@ theorem rhoP_eq_rhoC_one (Nc : ℕ) (m : M) (v : Loc S m) :
       rw [this]
     · rw [h1]; simp
   · rfl
+
+omit [Fintype N] [Fintype M] [DecidableEq M] in
+/-- Local assignments at distance zero are equal. -/
+lemma distL_eq_zero_iff (m : M) (u v : Loc S m) : distL S m u v = 0 ↔ u = v := by
+  constructor
+  · intro h0
+    funext x
+    by_contra hne
+    have : x.1 ∈ (S m).filter (fun n => ext S m u n ≠ ext S m v n) :=
+      Finset.mem_filter.2 ⟨x.2, by simpa [ext, x.2] using hne⟩
+    rw [Finset.card_eq_zero.1 h0] at this
+    simp at this
+  · rintro rfl; simp [distL]
+
+omit [Fintype M] [DecidableEq M] in
+/-- If every assignment on the support has `N^c` controls, a possible local assignment has at most
+`N^c`. -/
+lemma ncL_le_of_pi1_ne_zero (Nc : ℕ) (hN : ∀ z, D.p z ≠ 0 → (ctrl z).card = Nc) (m : M)
+    (v : Loc S m) (hv : pi1 D S m v ≠ 0) : ncL S m v ≤ Nc := by
+  have hex : ∃ z, D.p z ≠ 0 ∧ res S m z = v := by
+    by_contra h
+    push Not at h
+    apply hv
+    unfold pi1
+    rw [FiniteDesign.map_p]
+    refine Finset.sum_eq_zero fun z _ => ?_
+    by_cases hz : D.p z = 0
+    · simp [hz]
+    · rw [ite_eq_right (h z hz)]
+  obtain ⟨z, hz, rfl⟩ := hex
+  rw [← hN z hz]
+  refine Finset.card_le_card fun n hn => ?_
+  obtain ⟨hnS, h0⟩ := Finset.mem_filter.1 hn
+  rw [ext_res S m z n hnS] at h0
+  simp [ctrl, h0]
+
+omit [Fintype M] [DecidableEq M] in
+/-- **Special Case 11.** For a design with [a fixed number `N^c` of controls on its
+support](hyp:hN) and [a possible local assignment `v`](hyp:hv), [the printed weight for `K = 1`
+is `(1/N^c) [N^c − N^c_m + ∑_{v^{*1}} π_m(v^{*1}) / π_m(v)]`](goal), the sum running over the local
+assignments with one treated unit fewer than `v`. -/
+theorem rhoP_one_eq (Nc : ℕ) (hN : ∀ z, D.p z ≠ 0 → (ctrl z).card = Nc) (m : M) (v : Loc S m)
+    (hv : pi1 D S m v ≠ 0) :
+    rhoP D S Nc 1 m v = 1 / (Nc : ℝ) * ((Nc : ℝ) - (ncL S m v : ℝ)
+      + (∑ u, if leL S m u v ∧ distL S m u v = 1 then pi1 D S m u else 0) / pi1 D S m v) := by
+  have hc := ncL_le_of_pi1_ne_zero D S Nc hN m v hv
+  have hterm : ∀ u, (if leL S m u v ∧ distL S m u v ≤ 1 then
+        ((Nc - ncL S m v).choose (1 - distL S m u v) : ℝ) * pi1 D S m u else 0)
+      = (if u = v then ((Nc : ℝ) - (ncL S m v : ℝ)) * pi1 D S m v else 0)
+        + (if leL S m u v ∧ distL S m u v = 1 then pi1 D S m u else 0) := by
+    intro u
+    by_cases huv : u = v
+    · subst huv
+      have h0 : distL S m u u = 0 := (distL_eq_zero_iff S m u u).2 rfl
+      have hle : leL S m u u := fun n _ h => h
+      rw [h0, ite_eq_left ⟨hle, zero_le_one⟩, ite_eq_left rfl,
+        ite_eq_right (fun h => zero_ne_one h.2)]
+      simp only [Nat.sub_zero, Nat.choose_one_right]
+      rw [Nat.cast_sub hc]; ring
+    · have h0 : distL S m u v ≠ 0 := fun h => huv ((distL_eq_zero_iff S m u v).1 h)
+      rw [ite_eq_right huv, zero_add]
+      by_cases h : leL S m u v ∧ distL S m u v = 1
+      · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2.le⟩, h.2]; simp
+      · rw [ite_eq_right h, ite_eq_right (fun h' => h ⟨h'.1, by omega⟩)]
+  unfold rhoP
+  rw [Finset.sum_congr rfl fun u _ => hterm u, Finset.sum_add_distrib, Finset.sum_ite_eq',
+    ite_eq_left (Finset.mem_univ v), Nat.choose_one_right]
+  by_cases hN0 : (Nc : ℝ) = 0
+  · simp [hN0]
+  · field_simp
 
 /-! ### The counterexample for `K = 2` -/
 

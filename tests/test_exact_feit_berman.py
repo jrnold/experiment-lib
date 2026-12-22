@@ -12,7 +12,9 @@ checked in floating point, by quadrature or by seeded simulation.
 
 Lean names: `info`, `profitSym`, `rollGainPrinted`, `nStar`, `regret`, `nHT`, `nFPC`,
 `relRegret`, `incN₁`/`incN₂` (`SampleSize.lean`); `rollValue`, `appendixA1`, `prop_A1`,
-`prop_A4_pi` (`Gaussian.lean`).
+`prop_A4_pi` (`Gaussian.lean`); `incCorner`, `nFPC_spec`, `popVar`, `diffVar` (`Optimality.lean`);
+`postMean`, `printedPost`, `corrPost`, `errorPrinted`, `mean_abs_diff`, `pricing_not_indep`
+(`RollStage.lean`).
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from __future__ import annotations
 import math
 import random
 from fractions import Fraction as F
+from itertools import permutations
 
 import pytest
 
@@ -359,6 +362,196 @@ def test_prop_C1_threshold():
     thr = (2 * c**4 - c**2 - 1) * s**2 / (c**2 * s1**2)
     assert inc_n(thr * 0.99, s, c, s1)[0] < 0 < inc_n(thr * 1.01, s, c, s1)[0]
     assert inc_n(thr * 0.5, s, c, s1)[1] > 0
+
+
+def test_prop_C1_item1_fails_below_threshold():
+    """c = 2, s = sigma_1 = 1, threshold 27/4: at N = 4 the printed n1* < 0 and the optimum is the
+    corner (0, incCorner); at N = 1/10 the printed n2* exceeds N."""
+    s, c, s1, N = 1.0, 2.0, 1.0, 4.0
+    assert F(2 * 2**4 - 2**2 - 1, 2**2) == F(27, 4)
+    n1, n2 = inc_n(N, s, c, s1)
+    corner = s * (math.sqrt(8 * c**2 * s1**2 * N + 9 * s**2) - 3 * s) / (4 * c**2 * s1**2)
+    assert abs(corner - (math.sqrt(137) - 3) / 16) < 1e-12
+    assert n1 < -0.16 and abs(n2 - corner) > 0.03
+
+    def val(a, b):
+        return (N - a - b) * math.sqrt(info(s1, s, a) + info(c * s1, s, b))
+
+    best = val(0, corner)
+    assert val(0, n2) < best
+    for i in range(81):
+        for j in range(81 - i):
+            assert val(N * i / 80, N * j / 80) <= best + 1e-12
+    assert inc_n(0.1, s, c, s1)[1] > 0.1
+
+
+# ------------------------------------------------------------------ footnote 2 (n_FPC)
+
+
+def test_fpc_variance_exact():
+    """{0,0,1,1}, one unit per arm: Var(difference) = 2/3 = 2 S^2/n over all 12 ordered pairs."""
+    y = [F(0), F(0), F(1), F(1)]
+    N = 4
+    d = [y[i] - y[j] for i, j in permutations(range(N), 2)]
+    var = sum(x * x for x in d) / len(d) - (sum(d) / len(d)) ** 2
+    ss = sum((v - F(1, 2)) ** 2 for v in y)
+    factor = F(N - 2, N - 1)
+    assert var == F(2, 3) == 2 * ss / (N - 1)
+    assert 2 * ss / N * factor == F(1, 3)  # s^2 with divisor N, the one n_FPC's factor goes with
+    assert 2 * ss / (N - 1) * factor == F(4, 9)
+    # n_FPC = 1 at d = 1 with z^2 = 3 (s^2 = 1/4) or z^2 = 9/4 (s^2 = 1/3), but z^2 Var != d^2
+    for s2, z2 in [(F(1, 4), F(3)), (F(1, 3), F(9, 4))]:
+        assert 2 * N * z2 * s2 / ((N - 1) + 4 * s2 * z2) == 1
+        assert z2 * var != 1
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+def test_fpc_variance_general_n(n):
+    """Var(difference) = 2 S^2/n for other n too (all disjoint samples, constant effect)."""
+    from itertools import combinations
+
+    y = [F(v) for v in (0, 1, 1, 3, 7, 8)]
+    N = len(y)
+    mean = sum(y) / N
+    S2 = sum((v - mean) ** 2 for v in y) / (N - 1)
+    ds = []
+    for a in combinations(range(N), n):
+        rest = [i for i in range(N) if i not in a]
+        for b in combinations(rest, n):
+            ds.append(sum(y[i] for i in a) / n - sum(y[i] for i in b) / n)
+    assert sum(ds) == 0
+    assert sum(x * x for x in ds) / len(ds) == 2 * S2 / n
+
+
+def test_fpc_power():
+    """Power of the Eq. (1) test at the paper's n_FPC, when Var(difference) = 2 s^2/n."""
+
+    def power(n, d, s):
+        return Phi(d / math.sqrt(2 * s**2 / n) - zq(0.975))
+
+    z = zq(0.975) + zq(0.8)
+    assert abs(power(18468, 0.0136, S_WEB) - 0.80) < 0.001
+    assert abs(power(13487, 0.0136, S_WEB) - 0.67) < 0.005
+    # display example: s = 103.77, d from the paper's n_HT = 4,782,433
+    d = z * 103.77 * math.sqrt(2 / 4_782_433)
+    assert abs(d - 0.188) < 0.0005
+    assert abs(power(452_673, d, 103.77) - 0.14) < 0.005
+
+
+# ------------------------------------------------------------------ Eq. (8), Section 3, Section 4
+
+
+def test_eq8_printed_rule_deploys_wrong_arm():
+    """sigma = s = mu = 1, n = (1, 3), both test means 2."""
+
+    def post(n, y):
+        return (1 + n * y) / (1 + F(n))
+
+    def printed(n, y):
+        return (1 + y) / (1 + F(n))
+
+    assert (post(1, 2), post(3, 2)) == (F(3, 2), F(7, 4))
+    assert (printed(1, 2), printed(3, 2)) == (F(3, 2), F(3, 4))
+
+
+def test_mean_abs_difference():
+    """E|m1 - m2| = 2 sigma/sqrt(pi); the paper prints sqrt(2/pi) sigma (Section 5.1: 0.023)."""
+    rng = random.Random(11)
+    reps = 400_000
+    sim = sum(abs(rng.gauss(0, 1) - rng.gauss(0, 1)) for _ in range(reps)) / reps
+    assert abs(sim - 2 / SQPI) < 0.006
+    assert round(2 * 0.03 / SQPI, 3) == 0.034
+    assert round(math.sqrt(2 / math.pi) * 0.03, 3) in (0.023, 0.024)
+
+
+def test_error_rate_unequal_arms():
+    """Rule (8) at sigma = s = 1, n = (1, 3): 0.2098, below twice the printed value, 0.2180."""
+    v = math.sqrt(info(1, 1, 1) + info(1, 1, 3))
+    rate = 0.5 - math.asin(v / math.sqrt(2)) / math.pi
+    doubled = 2 * (0.25 - math.atan(math.sqrt(2) * math.sqrt(3 / 4)) / (2 * math.pi))
+    assert abs(rate - 0.2098) < 5e-5 and abs(doubled - 0.2180) < 5e-5
+    # pick the winner attains the doubled value (quadrature)
+    assert abs(2 * err_joint_quadrature(1.0, 1.0, 1.0, 3.0) - doubled) < 1e-5
+    rng = random.Random(5)
+    reps, bad8, badw = 400_000, 0, 0
+    for _ in range(reps):
+        m1, m2 = rng.gauss(0, 1), rng.gauss(0, 1)
+        y1, y2 = m1 + rng.gauss(0, 1), m2 + rng.gauss(0, 1) / math.sqrt(3)
+        bad8 += (y1 / 2 > 3 * y2 / 4) != (m1 > m2)
+        badw += (y1 > y2) != (m1 > m2)
+    assert abs(bad8 / reps - rate) < 0.003
+    assert abs(badw / reps - doubled) < 0.003
+    assert bad8 < badw
+
+
+def test_pricing_covariance():
+    """Arm means p a - p^2 m share m: Cov^2 = Var Var, so the correlation is 1."""
+    p1, p2, var_m = F(2), F(3), F(1, 5)
+    v1, v2, cov = p1**4 * var_m, p2**4 * var_m, p1**2 * p2**2 * var_m
+    assert cov > 0 and cov**2 == v1 * v2
+
+
+@pytest.mark.parametrize("s1,s2,mu2,expect", [(10.0, 1.0, 0.0, (39, 13)), (1.0, 1.0, -2.0, (22, 5))])
+def test_section_4_1_challenger_not_always_larger(s1, s2, mu2, expect):
+    """sigma = (1, 1.5), N = 1000: without mu1 = mu2 and s1 = s2 the incumbent can get more."""
+    N, g1, g2 = 1000, 1.0, 1.5
+
+    def total(n1, n2):
+        v = math.sqrt(info(g1, s1, n1) + info(g2, s2, n2))
+        return mu2 * n2 + (N - n1 - n2) * roll_value(0.0, mu2, v)
+
+    best = max((total(a, b), a, b) for a in range(1, 121) for b in range(1, 121))
+    assert best[1:] == expect
+
+
+# ------------------------------------------------------------------ Bernoulli s and application numbers
+
+
+def test_bernoulli_s():
+    """s = mu(1 - mu) is the variance; s <= 1/2, so s = 0.25 is not conservative."""
+    assert round(n_star(SIG, MU * (1 - MU), N_WEB)) == 1108
+    assert round(n_star(SIG, 0.25, N_WEB)) == 1267
+    assert round(n_star(SIG, 0.5, N_WEB)) == 2435
+
+
+def test_display_numbers():
+    s = 103.77
+    assert abs(n_star(4.40, s, 1e6) - 11_391) < 25
+    assert abs(n_star(2.20, s, 1e7) - 72_929) < 1  # the paper prints 234,361
+    assert abs(n_star(2.20, s, 1e8) - 234_178) < 1
+
+
+def test_catalog_share():
+    """P(lift < 0.80): 34.6% with independent priors; 23.2% uses one arm's s.d. only."""
+    lift = 30.06 - 19.39
+    assert round(100 * Phi((0.80 - lift) / math.hypot(13.48, 20.97)), 1) == 34.6
+    assert round(100 * Phi((0.80 - lift) / 13.48), 1) == 23.2
+
+
+def test_catalog_response_sd_assignment():
+    """With s = 87.69 for the control arm the optimum, from the rounded inputs, is about (574, 1922),
+    near the text's (588 control, 1,884 treated); with Table 3's caption it is about (1142, 992)."""
+
+    def total(n1, n2, s1, s2):
+        v = math.sqrt(info(20.97, s1, n1) + info(13.48, s2, n2))
+        return 19.39 * n1 + 30.06 * n2 + (1e5 - n1 - n2) * roll_value(19.39, 30.06, v)
+
+    grid = [(a, b) for a in range(400, 2400, 20) for b in range(400, 2400, 20)]
+    a, b = max(grid, key=lambda t: total(*t, 87.69, 179.36))
+    assert abs(a - 574) <= 20 and abs(b - 1922) <= 20
+    a, b = max(grid, key=lambda t: total(*t, 179.36, 87.69))
+    assert abs(a - 1142) <= 20 and abs(b - 992) <= 20
+
+
+def test_cor_A5_mu_positive_and_negative():
+    """mu > 0: interior maximum on a grid; mu < 0: unbounded as sigma decreases to -mu sqrt(pi)."""
+    s, N = 0.466, 1e4
+    vals = [rel_regret(0.68, 10 ** (k / 10), s, N) for k in range(-60, 41)]
+    top = max(range(len(vals)), key=vals.__getitem__)
+    assert 0 < top < len(vals) - 1 and vals[0] < vals[top] / 10 and vals[-1] < vals[top] / 10
+    mu = -0.5
+    near = [rel_regret(mu, -mu * SQPI * (1 + 10.0**-k), s, N) for k in (2, 4, 6)]
+    assert near[0] < near[1] < near[2] and near[2] > 1e3
 
 
 if __name__ == "__main__":

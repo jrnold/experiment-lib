@@ -12,11 +12,14 @@ END ATTRIBUTION -/
 module
 
 public import ExperimentLib.Papers.LuShiFangZhangDing.CovAdj
+public import ExperimentLib.Papers.LuShiFangZhangDing.CLT
+public import ExperimentLib.Papers.LuShiFangZhangDing.Examples
 
 /-!
 # Lu, Shi, Fang, Zhang and Ding: applied witnesses
 
-Proposition 4.1 applied to a concrete sequence of experiments: at stage `s` there are `s + 1`
+Theorem 3.1, the substitute for Theorem 3.2 and Proposition 4.1 applied to a concrete sequence of
+experiments: at stage `s` there are `s + 1`
 intervention units and `s + 1` outcome units, outcome unit `i` depends only on intervention
 unit `i`, `Y(𝟏) ≡ 1`, `Y(𝟎) ≡ 0`, one covariate equal to `0`, `β₁ = β₀ = 0`, and `p = 1 / 2`.
 Then `G_{+i} = 1`, `G_{k+} = 1`, and `G_{k+} / n = 1 / (s + 1) → 0`.
@@ -28,6 +31,8 @@ Then `G_{+i} = 1`, `G_{k+} = 1`, and `G_{k+} / n = 1 / (s + 1) → 0`.
 ## Main results
 
 * `witness_tendstoInProb_tauHatAdj`: `τ̂(β₁, β₀) → τ` in probability along `diagExp`.
+* `witness_tendstoInProb_tauHat`: `τ̂ → τ` in probability along `diagExp`.
+* `witness_ht_clt`: the normal limit of `ht_clt` along `diagExp`.
 -/
 
 @[expose] public section
@@ -72,6 +77,60 @@ theorem witness_tendstoInProb_tauHatAdj :
     (tendsto_one_div_add_atTop_nhds_zero_nat.congr fun s => by
       change 1 / ((s : ℝ) + 1) = ((1 : ℕ) : ℝ) / (Fintype.card (Fin (s + 1)) : ℝ)
       simp)
+
+lemma degK_diagExp_le (s : ℕ) (k : (diagExp s).N) : degK (diagExp s).S k ≤ 1 :=
+  Finset.card_le_one.2 fun a ha b hb => by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
+    exact (Finset.mem_singleton.1 ha).symm.trans (Finset.mem_singleton.1 hb)
+
+lemma tendsto_div_nn_diagExp (c : ℝ) :
+    Tendsto (fun s => c / nn (diagExp s).M) atTop (𝓝 0) := by
+  have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul c
+  rw [mul_zero] at h
+  refine h.congr fun s => ?_
+  change c * (1 / ((s : ℝ) + 1)) = c / (Fintype.card (Fin (s + 1)) : ℝ)
+  simp [div_eq_mul_inv]
+
+/-- `tendstoInProb_tauHat` (Theorem 3.1) along `diagExp` with `p = 1 / 2`. -/
+theorem witness_tendstoInProb_tauHat :
+    FiniteDesign.TendstoInProb
+      (fun s => bern (N := (diagExp s).N) (1 / 2) (by norm_num) (by norm_num))
+      (fun s => tauHat (diagExp s).S (1 / 2) (diagExp s).y1 (diagExp s).y0)
+      (fun s => tau (diagExp s).y1 (diagExp s).y0) :=
+  tendstoInProb_tauHat diagExp (by norm_num) (by norm_num) (B := 1)
+    (fun _ _ => (show |(1 : ℝ)| ≤ 1 by norm_num)) (fun _ _ => (show |(0 : ℝ)| ≤ 1 by norm_num))
+    1 (fun _ _ => (Finset.card_singleton _).le) (fun _ => 1) degK_diagExp_le
+    (tendsto_div_nn_diagExp _)
+
+/-- `ht_clt` (the substitute for Theorem 3.2) along `diagExp` with `p = 1 / 2`: here
+`n Var(ĤT₁(Y(𝟏)) − ĤT₀(Y(𝟎))) = 1`, so the variance floor holds with `c = 1 / 2`. -/
+theorem witness_ht_clt :
+    ∀ ε > 0, ∀ᶠ t in atTop, ∀ s,
+      |(bern (N := (diagExp t).N) (1 / 2) (by norm_num) (by norm_num)).Pr (fun z =>
+        (ht (diagExp t).S (1 / 2) true (diagExp t).y1 z
+            - ht (diagExp t).S (1 / 2) false (diagExp t).y0 z
+            - (mean (diagExp t).y1 - mean (diagExp t).y0))
+          / Real.sqrt (vQ (diagExp t).S (1 / 2) (diagExp t).y1 (diagExp t).y0) ≤ s)
+        - stdNormalCdf s| ≤ ε :=
+  ht_clt diagExp (fun t => (diagExp t).y1) (fun t => (diagExp t).y0) (by norm_num) (by norm_num)
+    (B := 1) (fun _ _ => (show |(1 : ℝ)| ≤ 1 by norm_num))
+    (fun _ _ => (show |(0 : ℝ)| ≤ 1 by norm_num))
+    1 (fun _ _ => (Finset.card_singleton _).le) (fun _ => 1) degK_diagExp_le
+    (c := 1 / 2) (by norm_num)
+    (fun t => by
+      have h : vQ (clusterS fun i : Fin (t + 1) => i) (1 / 2) (fun _ => 1) (fun _ => 0)
+          = 1 / nn (Fin (t + 1)) := by
+        rw [vQ_unit_eq (by norm_num) (by norm_num)]
+        have hn : nn (Fin (t + 1)) ≠ 0 := nn_pos.ne'
+        rw [← Finset.sum_div, Finset.sum_const, nsmul_eq_mul]
+        change _ * (nn (Fin (t + 1)) * _ / _) = _
+        field_simp
+        norm_num
+      change 1 / 2 * ((1 + 1 * 1 : ℕ) : ℝ) ≤ nn (Fin (t + 1))
+        * vQ (clusterS fun i : Fin (t + 1) => i) (1 / 2) (fun _ => 1) (fun _ => 0)
+      rw [h, mul_one_div, div_self nn_pos.ne']
+      norm_num)
+    (tendsto_div_nn_diagExp _)
 
 end LuShiFangZhangDing
 end ExperimentLib

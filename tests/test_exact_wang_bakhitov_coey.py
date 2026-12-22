@@ -17,6 +17,7 @@ anchor exposure `c = 1[(a, r) in G]`, and `mu_hat = mean_a beta_hat W_hat`.
 import itertools
 import random
 from fractions import Fraction as F
+from math import comb, erf, sqrt
 
 import pytest
 
@@ -532,3 +533,214 @@ def test_null_mean(seed):
          / M.n_a for r in range(M.m)]
     for z, _ in assignments(M.m, M.p):
         assert mu_t(z) == sum((z[r] - M.p) * b[r] for r in range(M.m))
+
+
+# ---------------------------------------------------------------------------------------------
+# §3 exogeneity test. `W` is compared through `exp(W) = prod_a C(n_a, k_a) p^k_a (1-p)^(n_a-k_a)`,
+# which is rational, so every comparison is exact.
+
+
+def exp_loglik(p, z, e):
+    out = F(1)
+    for row in e:
+        n = sum(row)
+        k = sum(ear * zr for ear, zr in zip(row, z))
+        out *= comb(n, k) * p**k * (1 - p) ** (n - k)
+    return out
+
+
+@pytest.mark.parametrize("p", [F(1, 2), F(1, 3), F(1, 5)])
+@pytest.mark.parametrize("n_a, m", [(1, 1), (1, 5), (2, 4), (3, 3)])
+def test_exogeneity_upper_rule_has_no_power(p, n_a, m):
+    """Edges iff treated, `p <= 1/2` (`exog_upper_rule_power_zero`): the observed `W` is the null
+    minimum, so `W > c_alpha` never happens. The two-sided test rejects as
+    `exog_two_sided_power` says."""
+    for z, _ in assignments(m, p):
+        e = [list(z)] * n_a
+        obs = exp_loglik(p, z, e)
+        null = [(exp_loglik(p, zz, e), prob) for zz, prob in assignments(m, p)]
+        assert obs == min(v for v, _ in null)
+        upper = sum(prob for v, prob in null if v >= obs)
+        lower = sum(prob for v, prob in null if v <= obs)
+        assert upper == 1
+        d = sum(z)
+        assert lower <= p**d + (1 - p) ** d
+        assert 2 * min(upper, lower) <= 2 * (p**d + (1 - p) ** d)
+
+
+def test_exogeneity_upper_rule_large_p():
+    """The bound `p <= 1/2` matters: for `p > 1/2` and treated edges of degree one, `W` is the null
+    maximum, and the printed upper-tail rule does reject."""
+    p, d = F(3, 4), 11
+    e = [[int(a == r) for r in range(d)] for a in range(d)]
+    obs = exp_loglik(p, (1,) * d, e)
+    upper = sum(prob for zz, prob in assignments(d, p) if exp_loglik(p, zz, e) >= obs)
+    assert upper == p**d < F(1, 20)
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_exogeneity_printed_rule_size(seed):
+    """Under `H_0` the printed strict rule has size at most `alpha` (`exog_upper_rule_valid`), and
+    so has the two-sided test (`exog_two_sided_valid`)."""
+    rng = random.Random(seed)
+    p, n_a, m = F(rng.randint(1, 3), 4), 3, 4
+    e = [[rng.randint(0, 1) for _ in range(m)] for _ in range(n_a)]
+    law = [(exp_loglik(p, z, e), prob) for z, prob in assignments(m, p)]
+    for k in range(20):
+        alpha = F(k, 20)
+        # the upper quantile inf{c : Pr[W > c] <= alpha} is attained on the support
+        q = min(v for v, _ in law if sum(pr for w, pr in law if w > v) <= alpha)
+        assert sum(pr for v, pr in law if v > q) <= alpha
+        two = 0
+        for v, pr in law:
+            up = sum(pw for w, pw in law if w >= v)
+            lo = sum(pw for w, pw in law if w <= v)
+            two += pr * (2 * min(up, lo) <= alpha)
+        assert two <= alpha
+
+
+def _power_law(atoms, n):
+    out = {F(1): F(1)}
+    for _ in range(n):
+        new = {}
+        for x, a in out.items():
+            for y, b in atoms:
+                new[x * y] = new.get(x * y, F(0)) + a * b
+        out = new
+    return out
+
+
+def _times(a, b):
+    out = {}
+    for x, p in a.items():
+        for y, q in b.items():
+            out[x * y] = out.get(x * y, F(0)) + p * q
+    return out
+
+
+def chain_power(p, n, alpha):
+    """The paper's second example, `n` disjoint copies: unit `a` always has an edge to `r_1`, and one
+    to `r_2` iff `T_1 = 1`. Power of the upper-tail, lower-tail and two-sided tests of `W`."""
+    q = 1 - p
+    null1 = [(p, p), (q, q)]
+    null2 = [(q * q, q * q), (2 * p * q, 2 * p * q), (p * p, p * p)]
+    obs2 = [(2 * p * q, q), (p * p, p)]
+    power = [F(0)] * 3
+    for n2 in range(n + 1):
+        weight = comb(n, n2) * p**n2 * q ** (n - n2)
+        null = _times(_power_law(null1, n - n2), _power_law(null2, n2))
+        for v, pr in _power_law(obs2, n2).items():
+            v = v * q ** (n - n2)  # degree-one units are untreated
+            up = sum(pw for w, pw in null.items() if w >= v)
+            lo = sum(pw for w, pw in null.items() if w <= v)
+            for i, pv in enumerate((up, lo, 2 * min(up, lo))):
+                power[i] += weight * pr * (pv <= alpha)
+    return power
+
+
+def test_exogeneity_second_example():
+    """In the paper's second example with `p < 1/2` the departure makes `W` LARGE: the printed upper
+    tail has power and the lower tail does not. Hence the repair uses both tails."""
+    up, lo, two = chain_power(F(1, 4), 16, F(1, 20))
+    assert up > F(1, 10) and two > F(1, 20) and lo < F(1, 20)
+    # one copy, given two edges, p = 1/2: `W` has exactly its null law, so no test based on `W`
+    # can detect the departure
+    half = F(1, 2)
+    obs = {half: half, F(1, 4): half}
+    null = {}
+    for v in (F(1, 4), half, F(1, 4)):
+        null[v] = null.get(v, F(0)) + v
+    assert obs == null
+
+
+# ---------------------------------------------------------------------------------------------
+# Findings 1-3: further instances
+
+
+def always(m):
+    return [(lambda z: 1) for _ in range(m)]
+
+
+def test_theorem1_positive_w_signed_u():
+    """`Thm1SignedUCE`: the default weights `w = (1/2, 1/2)` with `u = (1, -1)`."""
+    M = Model(1, 2, [always(2)], [[F(1, 2)] * 2], [[F(1), F(-1)]], [[1, 1]], [F(0)], [F(1)], F(1, 2))
+    assert cov(2, M.p, lambda z: M.x(0, z), lambda z: M.zu(0, z)) == 0
+    assert M.tte() == 1
+
+
+def test_corollary1_counterexample():
+    """`Cor1CE`: four units, every edge present, `w_aa = u_aa = 0`."""
+    n = 4
+    w = [[F([0, 1, -1, 1][(r - a) % n]) for r in range(n)] for a in range(n)]
+    u = [[F([0, 1, 1, 0][(r - a) % n]) for r in range(n)] for a in range(n)]
+    G = [[int(a != r) for r in range(n)] for a in range(n)]
+    M = Model(n, n, [always(n)] * n, w, u, G, [F(0)] * n, [F(1)] * n, F(1, 2))
+    for a in range(n):
+        assert cov(n, M.p, lambda z: M.x(a, z), lambda z: M.zu(a, z)) == 0
+    assert M.tte() == 1
+
+
+def near_singular(eps):
+    w = [F(1, 3), -(1 + eps) / 3, F(1, 3)]
+    return Model(1, 3, [always(3)], [w], [[F(1), F(1), F(0)]], [[1, 1, 1]], [F(0)], [F(1)], F(1, 2))
+
+
+def test_lemma3_counterexample():
+    """`Lemma3CE`: `w = (1, -1.01, 1)/3`; the estimator is defined and the printed bound fails."""
+    M = near_singular(F(1, 100))
+    assert cov(3, M.p, lambda z: M.x(0, z), lambda z: M.zu(0, z)) == F(-1, 1200)
+    one = (1, 1, 1)
+    value = M.beta_hat(0)(one) * M.W_hat(0, one)
+    assert value == F(-3267, 25)
+    assert abs(value) > 1 * F(101, 100) * 3 / (F(1, 4) * F(1, 2) * 1)
+
+
+def test_theorem2_variance_diverges_with_abs_w():
+    """`n` disjoint copies of `near_singular(1/n)`: the estimator is defined and unbiased, (c) holds
+    with `|w|`, `W_l = 1`, `W_h = 2`, `d_A = 3`, `d_R = 1`, and `Var mu_hat = Var_1/n` grows."""
+    values = []
+    for n in (10, 100, 1000, 10000):
+        M = near_singular(F(1, n))
+        assert expect(3, M.p, M.mu_hat()) == M.tte()
+        assert all(F(1) <= 3 * abs(x) <= F(2) for x in M.w[0])
+        values.append(var(3, M.p, M.mu_hat()) / n)
+    assert all(F(4, 10) < v / n < F(5, 10) for v, n in zip(values[1:], (100, 1000, 10000)))
+
+
+@pytest.mark.parametrize("n", [1, 2, 5, 8])
+def test_theorem3_size_one_at_every_n(n):
+    """One private anchor unit each, `y = (1, 0, ..., 0)`, `p = 1/2`: `|mu_tilde| = 2/n` always, so
+    "reject if `|mu_tilde| >= c_alpha`" has size 1 at every `n`."""
+    p = F(1, 2)
+    y = [F(1)] + [F(0)] * (n - 1)
+    vals = {abs(sum(y[a] * (z[a] - p) / (p * (1 - p)) for a in range(n)) / n)
+            for z, _ in assignments(n, p)}
+    assert vals == {F(2, n)}
+
+
+def test_variance_proxy_anticonservative():
+    """§5: the null variance of `mu_tilde` as a proxy for `Var mu_hat`. Exogenous graph, `n` private
+    anchor edges, `w = u = alpha = beta = 1`, `p = 1/10`, where `mu_hat = mu_tilde` pointwise."""
+    p = F(1, 10)
+    M = Model(1, 1, [always(1)], [[F(1)]], [[F(1)]], [[1]], [F(1)], [F(1)], p)
+    n_var = var(1, p, M.mu_hat())
+    proxy = expect(1, p, lambda z: M.y(0, z) ** 2 / (p * (1 - p)))
+    assert (n_var, proxy) == (F(361, 9), F(130, 9))
+    coverage = erf(1.959964 * sqrt(float(proxy / n_var)) / sqrt(2))
+    assert 0.755 < coverage < 0.765
+    # at p = 1/2 the same design is conservative
+    M.p = p = F(1, 2)
+    assert expect(1, p, lambda z: M.y(0, z) ** 2 / (p * (1 - p))) > var(1, p, M.mu_hat())
+
+
+def test_example3_erl_eq_ht():
+    """Example 3 has two randomization units, not one; ERL on the realized graph is still HT."""
+    p = F(1, 2)
+    y = [F(3), F(16)]
+    realized = lambda a, z: [0] if a == 0 else ([0, 1] if z[0] else [1])
+    for z, _ in assignments(2, p):
+        erl = F(0)
+        for a in range(2):
+            S = realized(a, z)
+            erl += y[a] * (F(sum(z[r] for r in S), len(S)) - p) / (p * (1 - p) / len(S))
+        assert erl / 2 == ht_endog(2, realized, lambda a, z: y[a], p, z)

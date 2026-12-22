@@ -23,6 +23,7 @@ the bias argument `φ̄ b_n` of `χ` is positive.
   which goes through `ciLength_bounds`.
 * `ciLength_tauHat_asymptotic_witness`: Theorem 5.2 along the edge sequence, `φ̄ₙ = 1/(n + 1)`.
 * `memberGram_trace_bounds_witness`: the SDP trace constraints hold with `γ̄ = 1`.
+* `sdp_certificate_min_witness`: Theorem 4.2 with the minimum over `K` applies.
 * `coverage_liminf_witness`: Theorem 5.1 along the edge sequence with the paper's attaining
   outcome, `b̄ₙ = φ̄ₙ = 1/(n + 1) > 0` and `σ̄ₙ² = ψ̄ S (1 + 17 φ̄ₙ)`.
 -/
@@ -129,7 +130,7 @@ theorem kolmogorov_tauHat_witness :
             (tauHat (1 / 2) (id : EU 0 → EU 0) μ))
           / Real.sqrt ((design (C := EU 0) (1 / 2) (by norm_num) (by norm_num)).Var
             (tauHat (1 / 2) (id : EU 0 → EU 0) μ)) ≤ s) - stdNormalCDF s|
-        ≤ rinottErr 2 (Fintype.card (EU 0))
+        ≤ ExperimentLib.Probability.rinottErr 2 (Fintype.card (EU 0))
           (4 * psiMax 0 1 / (Fintype.card (EU 0) * Real.sqrt
             ((design (C := EU 0) (1 / 2) (by norm_num) (by norm_num)).Var
               (tauHat (1 / 2) (id : EU 0 → EU 0) μ)))) := by
@@ -159,7 +160,7 @@ theorem ciLength_tauHat_witness :
         ≤ 2 * chi (1 / 4) |biasHalf (id : EU 0 → EU 0) μ|
           (Real.sqrt (varHalf (id : EU 0 → EU 0) μ)) :=
   ciLength_tauHat (edgeGraph 0) id (by norm_num) (by norm_num) (by norm_num) (card_EU_pos 0)
-    (by norm_num) (by norm_num) (by rw [(edge_params 0 _).2]; norm_num)
+    (by norm_num) (by norm_num)
 
 /-! ### The edge sequence, `φ̄ₙ = 1/(n + 1)` -/
 
@@ -179,7 +180,7 @@ lemma edge_loc :
 /-- **`ciLength_tauHat_asymptotic` (Theorem 5.2) on the edge sequence**, where `b_n = 1` and the
 bias argument `φ̄ₙ b_n = 1/(n + 1)` is positive. -/
 theorem ciLength_tauHat_asymptotic_witness :
-    ∀ η > 0, 17 / psiMax 0 1 * (0 + η) < 1 → ∀ᶠ n in atTop,
+    ∀ η > 0, ∀ᶠ n in atTop,
       (∀ μ, InClass (edgeGraph n) 0 1 (1 / ((n : ℝ) + 1)) μ →
         2 * chi (1 / 4) |biasHalf (id : EU n → EU n) μ|
             (Real.sqrt (varHalf (id : EU n → EU n) μ))
@@ -249,5 +250,36 @@ theorem memberGram_trace_bounds_witness (n : ℕ) :
         ≤ 1 * (Fintype.card (EU n) : ℝ) ^ 2 / Fintype.card (EU n) :=
   memberGram_trace_bounds (id : EU n → EU n) (card_EU_pos n) fun c => by
     rw [clusterSize_id, one_mul, div_self (by rw [card_EU]; positivity), Nat.cast_one]
+
+/-- **`sdp_certificate_min` is not vacuous.** On the edge model with singleton clusters, `ψ̄ = λφ̄²
+= γ̄ = 1` and `𝒦 = {2(n + 1)}`, the trace constraint alone gives the positive lower bound `v K =
+1/K` on the relaxation, and the certificate applies to the one-cluster design as `C★`. -/
+theorem sdp_certificate_min_witness (n : ℕ) :
+    sdpR (edgeGraph n) (fun _ : EU n => ()) (1 / 1) / sdpR (edgeGraph n) (id : EU n → EU n) (1 / 1)
+        ≤ sdpR (edgeGraph n) (fun _ : EU n => ()) (1 / 1)
+          / ({Fintype.card (EU n)} : Finset ℕ).inf' (Finset.singleton_nonempty _)
+            (fun K => 1 / (K : ℝ)) ∧
+      worstMSE (edgeGraph n) (fun _ : EU n => ()) 1 1
+          / worstMSE (edgeGraph n) (id : EU n → EU n) 1 1
+        ≤ sdpR (edgeGraph n) (fun _ : EU n => ()) (1 / 1)
+          / ({Fintype.card (EU n)} : Finset ℕ).inf' (Finset.singleton_nonempty _)
+            (fun K => 1 / (K : ℝ)) := by
+  have hn : (0 : ℝ) < Fintype.card (EU n) := by exact_mod_cast card_EU_pos n
+  refine sdp_certificate_min (edgeGraph n) (id : EU n → EU n) 1 1 1 zero_le_one one_pos _ _ _
+    (fun K hK X z t hf _ hlo _ => ?_) (fun K hK => ?_) _ (Finset.mem_singleton_self _)
+    (card_EU_pos n) (fun c => ?_)
+  · obtain rfl := Finset.mem_singleton.mp hK
+    have ht : 0 ≤ t := (sq_nonneg z).trans ((posSemidef_two_iff _ _).mp hf.2.2.2)
+    have h := mul_le_mul_of_nonneg_left hlo
+      (by positivity : (0 : ℝ) ≤ 1 / 1 / (Fintype.card (EU n) : ℝ) ^ 2)
+    have e : 1 / 1 / (Fintype.card (EU n) : ℝ) ^ 2
+        * ((Fintype.card (EU n) : ℝ) ^ 2 / Fintype.card (EU n)) = 1 / Fintype.card (EU n) := by
+      field_simp
+    rw [e] at h
+    unfold sdpObj
+    linarith
+  · obtain rfl := Finset.mem_singleton.mp hK
+    exact div_pos one_pos hn
+  · rw [clusterSize_id, one_mul, div_self hn.ne', Nat.cast_one]
 
 end ExperimentLib.Viviano.WitnessEdges

@@ -38,7 +38,7 @@ names that error term and shows when it vanishes.
 
 Moved from `Papers/Harshaw/Kolmogorov.lean` (JRN-696), where it was `Harshaw.rinottErr`;
 Wang–Bakhitov–Coey, Lu–Shi–Fang–Zhang–Ding and Zigler–Papadogeorgou use it too. Deprecated
-aliases remain at the old names. `Papers/Viviano/Coverage.lean` still has its own copy.
+aliases remain at the old names.
 
 ## References
 

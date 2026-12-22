@@ -24,20 +24,22 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | §2 ERL = HT | As stated |  | `WangBakhitovCoey.Paper.erl_eq_ht` |
 | Example 1 | As stated |  | `WangBakhitovCoey.Paper.example_1` |
 | Example 2 | Corrected | nit | `WangBakhitovCoey.Paper.example_2` |
-| Example 3 | Corrected | minor | `WangBakhitovCoey.Paper.example_3`, `WangBakhitovCoey.Paper.example_3_case11` |
+| Example 3 | Corrected | minor | `WangBakhitovCoey.Paper.example_3`, `WangBakhitovCoey.Paper.example_3_cases`, `WangBakhitovCoey.Paper.example_3_case11` |
 | Definition 3 | As stated |  | `WangBakhitovCoey.Paper.def3` |
 | Eq. (1) | As stated |  | `WangBakhitovCoey.Paper.eq_1`, `WangBakhitovCoey.Paper.eq_1_endog` |
 | Lemma 1 | As stated |  | `WangBakhitovCoey.Paper.lemma_1`, `WangBakhitovCoey.Paper.lemma_1_anchor` |
 | Eq. (2) | As stated |  | `WangBakhitovCoey.Paper.eq_2` |
 | Eq. (3) | As stated |  | `WangBakhitovCoey.Paper.eq_3` |
 | Lemma 2 | As stated |  | `WangBakhitovCoey.Paper.lemma_2`, `WangBakhitovCoey.Paper.lemma_2_product` |
-| Theorem 1 | Corrected | minor | `WangBakhitovCoey.Paper.thm_1`, `WangBakhitovCoey.Paper.thm_1_anchor`, `WangBakhitovCoey.Paper.thm_1_counterexample` |
-| Corollary 1 | Corrected | minor | `WangBakhitovCoey.Paper.cor_1` |
-| Lemma 3 | Corrected | minor | `WangBakhitovCoey.Paper.lemma_3`, `WangBakhitovCoey.Paper.lemma_3_dA` |
+| Theorem 1 | Corrected | minor | `WangBakhitovCoey.Paper.thm_1`, `WangBakhitovCoey.Paper.thm_1_anchor`, `WangBakhitovCoey.Paper.thm_1_counterexample`, `WangBakhitovCoey.Paper.thm_1_counterexample_signed_u` |
+| Corollary 1 | Corrected | minor | `WangBakhitovCoey.Paper.cor_1`, `WangBakhitovCoey.Paper.cor_1_counterexample` |
+| Lemma 3 | Corrected | minor | `WangBakhitovCoey.Paper.lemma_3`, `WangBakhitovCoey.Paper.lemma_3_dA`, `WangBakhitovCoey.Paper.lemma_3_counterexample` |
+| Lemma 4 | Conditional | remark | `WangBakhitovCoey.Paper.lemma_4` |
 | Theorem 2 | Corrected | minor | `WangBakhitovCoey.Paper.thm_2_var`, `WangBakhitovCoey.Paper.thm_2_chebyshev`, `WangBakhitovCoey.Paper.thm_2_kolmogorov`, `WangBakhitovCoey.Paper.thm_2_clt` |
-| Theorem 3 | Corrected | minor | `WangBakhitovCoey.Paper.thm_3`, `WangBakhitovCoey.Paper.thm_3_counterexample` |
-| Theorem 3 (null law) | As stated |  | `WangBakhitovCoey.Paper.thm_3_null`, `WangBakhitovCoey.Paper.thm_3_var` |
-| §3 exogeneity test | As stated |  | `WangBakhitovCoey.Paper.exog_test` |
+| Theorem 3 | Corrected | minor | `WangBakhitovCoey.Paper.thm_3`, `WangBakhitovCoey.Paper.thm_3_strict`, `WangBakhitovCoey.Paper.thm_3_counterexample` |
+| Theorem 3 (null law) | As stated |  | `WangBakhitovCoey.Paper.thm_3_mean`, `WangBakhitovCoey.Paper.thm_3_null`, `WangBakhitovCoey.Paper.thm_3_var` |
+| §3 exogeneity test | As stated |  | `WangBakhitovCoey.Paper.exog_test_printed`, `WangBakhitovCoey.Paper.exog_test` |
+| §3 exogeneity test (power) | Corrected | major | `WangBakhitovCoey.Paper.exog_power_counterexample`, `WangBakhitovCoey.Paper.exog_two_sided`, `WangBakhitovCoey.Paper.exog_two_sided_rejects` |
 
 ### Non-vacuity witnesses
 
@@ -49,15 +51,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Not formalized
 
 - **Remark 2**: Remark 2: a self-loop convention (`E_aa ≡ 1`), definitional.
-- **Lemma 4**: Lemma 4 (Ross 2011, Theorem 3.6, Stein's method under local dependence), cited; the formalization uses Rinott's bound instead.
-- **Theorem 3 (power)** (nit): Theorem 3's power statement (consistency of the test against fixed alternatives); its proof's last step writes "→ 1" for "→ 0".
-- **Corollary 2** (nit): Corollary 2 (unipartite consistency): Theorem 2 (c) with `w_aa = 0` contradicts the self-loop `a ∈ 𝓡_a`, so the hypotheses are unsatisfiable under Remark 2's self-loop convention `E_aa = 1` (which the paper says is typical, not required); (c) should range over `𝓡_a \ {a}`, after which the proof is Theorem 2's. Checked by hand.
-- **Appendix A** (nit): Appendix A, `x_a^post`: the numerator uses `e^pre` (typo); the simulations are not checked.
+- **Theorem 3 (power)** (minor): Theorem 3's power statement (power `→ 1`). It inherits Theorem 2 (c), so it needs the signed (c): under the printed one `μ̃` can be undefined. With the signed (c) it is true by a hand derivation (Chebyshev). The proof's last step writes "→ 1" for "→ 0".
+- **Corollary 2** (minor): Corollary 2 (unipartite consistency): Theorem 2 (c) with `w_aa = 0` contradicts the self-loop `a ∈ 𝓡_a`, so the hypotheses are unsatisfiable under Remark 2's self-loop convention `E_aa = 1` (which the paper says is typical, not required); (c) should range over `𝓡_a \ {a}` and be signed, as in Theorem 2, after which the proof is Theorem 2's. Checked by hand.
+- **Appendix A** (nit): Appendix A: the numerator of `x_a^post` uses `e^pre`, and `μ̂^post` uses `x_a^pre` (typos); the simulations are not checked.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.WangBakhitovCoey.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Designs.Bernoulli`, `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.ProductBlock`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.Model.Bipartite`, `ExperimentLib.Probability.RinottError`, `ExperimentLib.Statistics.DesignBased.Designs`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Designs.Bernoulli`, `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.ProductBlock`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.Model.Bipartite`, `ExperimentLib.Probability.CentralLimitTheorem.PairDependencyW1`, `ExperimentLib.Probability.RinottError`, `ExperimentLib.Statistics.DesignBased.Designs`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_wang_bakhitov_coey.py`.
 <!-- END GENERATED -->
 
@@ -65,33 +66,41 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 The main idea holds: under `r`-driven edges and an anchor instrument, the product estimator `μ̂` is
 unbiased for the TTE, and the product step needs no sample splitting. The points below are places
-where the printed statements and the formal ones differ. Each one comes with a Lean counterexample
-and, where one exists, the repair that the formalization proves. The full argument is in
+where the printed statements and the formal ones differ. Unless a line says otherwise, the
+counterexample and the repair are both proved in Lean. The full argument is in
 [`docs/notes/wang-bakhitov-coey-proof-check.md`](../../../docs/notes/wang-bakhitov-coey-proof-check.md).
 
+- **The §3 exogeneity test** (major) is valid as printed but has no power in the paper's own example.
+  It rejects when the binomial log likelihood `W` is large. If edges form iff the randomization unit
+  is treated and `p ≤ 1/2`, the observed `W` is the smallest value of its null support, so the test
+  never rejects. The repair is a two-sided test: it has level `α`, and in that example it rejects once
+  `2(p^d + (1 − p)^d) ≤ α`, where `d` is the number of treated units. A lower-tail test would not do,
+  because in the paper's second example `W` is too large when `p = 1/4` (exact computation).
 - **Theorem 1** (and Corollary 1) needs the hypothesis `∑_r w_ar u_ar ≠ 0` for every `a`. Conditions
   (e) and (f) are meant to make `Cov(x_a, z_a)` nonzero, but by Lemma 1 that covariance is
-  `p(1 − p) ∑_r w_ar u_ar`, which can vanish when the weights have mixed signs. With one analysis
-  unit, three randomization units, `w = (1, −1, 1)`, `u = (1, 1, 0)`, `β = 1`, and `p = 1/2`, every
-  printed condition holds, yet `β̂` is undefined. Nonnegative weights, which the paper uses, are
-  unaffected. With the added hypothesis, Lean proves Theorem 1 under only the footnote's anchor
-  condition.
+  `p(1 − p) ∑_r w_ar u_ar`, which can vanish when `w` or `u` has mixed signs. Examples are
+  `w = (1, −1, 1)` with `u = (1, 1, 0)`, and the paper's default `w = (1/2, 1/2)` with `u = (1, −1)`.
+  Nonnegative `w` and `u` are unaffected. With the added hypothesis, Lean proves Theorem 1 under only
+  the footnote's anchor condition.
 - **Theorem 2** needs condition (c) in the signed form `W_l ≤ |R_a| w_ar` on `V_a`, since the
-  absolute-value form admits the same failure and the proof of Lemma 3 uses the sign. With it, Lean
-  proves (i) as `Var μ̂ ≤ K² d_𝒜³ d_𝓡/n_a` with `K = M W_h/(p²(1 − p) W_l)`, and (ii) as a finite
-  Kolmogorov bound and a CLT along sequences, at the paper's rates.
+  absolute-value form admits the same failure and the proof of Lemma 3 uses the sign. As printed,
+  Lemma 3's bound fails even where the estimator is defined. With the signed form, Lean proves (i) as
+  `Var μ̂ ≤ K² d_𝒜³ d_𝓡/n_a` with `K = M W_h/(p²(1 − p) W_l)`, and (ii) as a finite Kolmogorov bound
+  and a CLT along sequences, at the paper's rates.
 - **Theorem 3's** rule "reject if `|μ̃| ≥ c_α`" is not level `α` when the null law has atoms. With
   one analysis unit, one randomization unit, `y = 1`, and `w = u = c = 1`, `|μ̃| ≡ 2` under the
-  null, so the rule rejects with probability 1. Rejecting when the randomization p-value
-  `Pr_0(|μ̃′| ≥ |μ̃|)` is at most `α` is exactly valid for any design.
+  null, so the rule rejects with probability 1. Rejecting when `|μ̃| > c_α`, or when the
+  randomization p-value `Pr_0(|μ̃′| ≥ |μ̃|)` is at most `α`, is valid for any design.
 - **Remark 3** needs `r`-driven edges: if an edge forms depending on a treatment outside `E′_a`,
   the graph `E′` is not consistent with `E`. For `r`-driven edges it holds.
 - **Examples 2 and 3** print the wrong expectations. Example 2 drops a factor `1/2`:
   `E μ̂_HT = (y₁ − y₂)/2`. In Example 3 the correct case values at `T = (0, 0), (0, 1), (1, 0),
   (1, 1)` are `−y₁ − y₂`, `−y₁ + y₂`, `y₁`, and `y₁ + 2y₂`, so `E μ̂_HT = y₂/2`, not `y₂/16`. The
   qualitative conclusions stand.
-- **Corollary 2's** hypotheses are unsatisfiable under Remark 2's self-loop convention `E_aa = 1`,
-  because (c) then forces `w_aa ≠ 0` while the corollary imposes `w_aa = 0`. Ranging (c) over
-  `R_a \ {a}` repairs it. Not formalized.
-- Small typos: Theorem 3's power proof ends with "`→ 1`" where "`→ 0`" is meant, and Appendix A's
-  `x_a^post` has `e^pre` in its numerator. The power claim is not formalized.
+- **Lemma 4** (Ross) is PaperLib's theorem, with symmetric neighbourhoods and pairwise independence.
+  Theorem 2 (ii) is proved from Rinott's Kolmogorov bound instead.
+- **Corollary 2** is not formalized. Its hypotheses are unsatisfiable under Remark 2's self-loop
+  convention `E_aa = 1`, because (c) then forces `w_aa ≠ 0` while the corollary imposes `w_aa = 0`.
+  Ranging a signed (c) over `R_a \ {a}` repairs it (by hand).
+- Theorem 3's power claim is not formalized. By hand it holds with the signed (c). Its proof ends with
+  "`→ 1`" where "`→ 0`" is meant. Appendix A's `x_a^post` and `μ̂^post` displays have typos.

@@ -206,6 +206,41 @@ lemma card_mem_closedClusters_le (c : C) :
     _ = 2 * nMax G * clusterSize clus c := by
         rw [Finset.sum_const, smul_eq_mul, clusterSize]; ring
 
+omit [Fintype C] in
+/-- **The dependency degree** (paper eq. `eq:mi`). If [every degree is at most `d`](hyp:hd) and
+[every cluster has at most `s` units](hyp:hs), then [unit `i` is dependent on at most
+`(d + 1)²·s` units](goal). -/
+theorem card_depPair_le {d s : ℕ} (hd : ∀ v, (G.N v).card ≤ d)
+    (hs : ∀ c, (univ.filter fun i => clus i = c).card ≤ s) (i : U) :
+    (univ.filter fun j => DepPair G clus i j).card ≤ (d + 1) ^ 2 * s := by
+  set B := (closedClusters G clus i).biUnion fun c => univ.filter fun w => clus w = c
+  have hsub : (univ.filter fun j => DepPair G clus i j) ⊆ B.biUnion fun w => insert w (G.N w) := by
+    intro j hj
+    have hj := (Finset.mem_filter.mp hj).2
+    unfold DepPair at hj
+    obtain ⟨c, hci, hcj⟩ := Finset.not_disjoint_iff.mp hj
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hcj
+    refine Finset.mem_biUnion.mpr ⟨w, Finset.mem_biUnion.mpr ⟨clus w, hci, by simp⟩, ?_⟩
+    rcases Finset.mem_insert.mp hw with rfl | hw
+    · exact Finset.mem_insert_self _ _
+    · exact Finset.mem_insert_of_mem ((G.symm j w).mp hw)
+  have hcard : ∀ v, (insert v (G.N v)).card ≤ d + 1 := fun v =>
+    (Finset.card_insert_le _ _).trans (Nat.succ_le_succ (hd v))
+  have hB : B.card ≤ (d + 1) * s := by
+    refine (Finset.card_biUnion_le).trans ?_
+    calc ∑ c ∈ closedClusters G clus i, (univ.filter fun w => clus w = c).card
+        ≤ ∑ _c ∈ closedClusters G clus i, s := Finset.sum_le_sum fun c _ => hs c
+      _ = (closedClusters G clus i).card * s := by simp
+      _ ≤ (d + 1) * s := Nat.mul_le_mul_right _
+          (Finset.card_image_le.trans (hcard i))
+  calc (univ.filter fun j => DepPair G clus i j).card
+      ≤ (B.biUnion fun w => insert w (G.N w)).card := Finset.card_le_card hsub
+    _ ≤ ∑ w ∈ B, (insert w (G.N w)).card := Finset.card_biUnion_le
+    _ ≤ ∑ _w ∈ B, (d + 1) := Finset.sum_le_sum fun w _ => hcard w
+    _ = B.card * (d + 1) := by simp
+    _ ≤ (d + 1) * s * (d + 1) := Nat.mul_le_mul_right _ hB
+    _ = (d + 1) ^ 2 * s := by ring
+
 /-- **The paper's count of dependent pairs** (lines 1743–1762): `D ≤ 4 N_max² ∑ₖ nₖ²`. -/
 theorem depCount_le : depCount G clus ≤ 4 * (nMax G : ℝ) ^ 2 * ∑ c,
     (clusterSize clus c : ℝ) ^ 2 := by
@@ -434,7 +469,7 @@ lemma mainVar_negOutcome (μ : U → (U → Bool) → ℝ) :
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
 
-/-! ### One outcome attains both bounds -/
+/-! ### One outcome serves both bounds -/
 
 /-- The attaining outcome when `|ψ_L| ≤ ψ_R`: the paper's `μ*` of eq. `eq:worst_case`. -/
 lemma exists_attainer_pos {ψL ψR φ : ℝ} (hψ : |ψL| ≤ ψR) (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL) :
@@ -450,13 +485,14 @@ lemma exists_attainer_pos {ψL ψR φ : ℝ} (hψ : |ψL| ≤ ψR) (hφ0 : 0 ≤
   · rw [hΨ]
     exact mainVar_worstOutcome_ge G clus hφ0 (by have := neg_abs_le ψL; linarith)
 
-/-- **One outcome attains both the bias bound and the variance leading term.** For
+/-- **One outcome attains the bias bound and nearly attains the variance leading term.** For
 [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [some outcome in the class has bias exactly `φ̄ b_n` (Lemma
 3.1) and leading term at least `S(2Ψ − φ̄)²`](goal). When `|ψ_R| ≥ |ψ_L|` it is the first branch
 of the paper's `μ*` (eq. `eq:worst_case`). When `|ψ_L| > |ψ_R|` this proof uses the mirror image
 `−μ*` of the first branch, for convenience; that is a valid alternative to the paper's own second
 branch `ψ_L + φ̄·(treated share)`, which `worstOutcomeL_attains` proves directly. This is the
-sharpness the proof of Theorem 3.3 (line 1851) needs: the *same* outcome attains both. -/
+sharpness the proof of Theorem 3.3 (line 1851) needs: the *same* outcome serves both. The statement
+is about the leading term `V₀`, not `Var τ̂`; `worstVar_bounds` has the variance. -/
 theorem exists_attainer {ψL ψR φ : ℝ} (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL) :
     ∃ μ, InClass G ψL ψR φ μ ∧ |biasHalf clus μ| = φ * G.bn clus ∧
       (2 * psiMax ψL ψR - φ) ^ 2 * sizeShare clus ≤ mainVar clus μ := by
@@ -525,10 +561,11 @@ lemma worstOutcomeL_inClass (ψL ψR φ : ℝ) (hφ0 : 0 ≤ φ) (hφ : φ ≤ �
     field_simp
     exact le_rfl
 
-/-- **The paper's second branch attains both bounds.** When [`|ψ_L| > ψ_R`](hyp:hψ) and
-[`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [the outcome `ψ_L + φ̄·(treated share)` of eq.
-`eq:worst_case` is in the class, has bias exactly `φ̄ b_n`, and has leading term at least
-`S(2Ψ − φ̄)²`](goal) (lines 1788–1790, with `≥` for units without neighbors as at line 1792). -/
+/-- **The paper's second branch attains the bias bound and nearly attains the leading term.** When
+[`|ψ_L| > ψ_R`](hyp:hψ) and [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [the outcome `ψ_L + φ̄·(treated
+share)` of eq. `eq:worst_case` is in the class, has bias exactly `φ̄ b_n`, and has leading term at
+least `S(2Ψ − φ̄)²`](goal) (lines 1788–1790, with `≥` for units without neighbors as at line 1792).
+-/
 theorem worstOutcomeL_attains {ψL ψR φ : ℝ} (hψ : ψR < |ψL|) (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL) :
     InClass G ψL ψR φ (worstOutcomeL G ψL φ) ∧
       |biasHalf clus (worstOutcomeL G ψL φ)| = φ * G.bn clus ∧
@@ -643,7 +680,7 @@ theorem worstVar_bounds {ψL ψR φ : ℝ} (hψ : ψL < ψR) (hφ0 : 0 ≤ φ) (
 [a nonempty population](hyp:hU) and [a bias weight `λ ≥ 0`](hyp:hλ), with
 `κ = 17 φ̄ min(n, N_max²)/Ψ` and `B* = ψ̄ S + λφ̄² b_n²` (`worstMSE`): [every outcome in the
 class has `Var τ̂ + λ·bias² ≤ B*(1 + κ)`, and one outcome attains `|bias| = φ̄ b_n` and
-`Var τ̂ + λ·bias² ≥ B*(1 − κ)`](goal). The same outcome attains both bounds (line 1851). -/
+`Var τ̂ + λ·bias² ≥ B*(1 − κ)`](goal). The same outcome serves both bounds (line 1851). -/
 theorem worstMSE_bounds {ψL ψR φ lam : ℝ} (hψ : ψL < ψR) (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL)
     (hU : 0 < Fintype.card U) (hlam : 0 ≤ lam) :
     (∀ μ, InClass G ψL ψR φ μ →

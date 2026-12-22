@@ -35,15 +35,17 @@ The asymptotic theorem `coverage_liminf` is Theorem 5.1. Two hypotheses are expl
   redundant except in the degenerate case `K_n = 0`, which Lean's `x/0 = 0` lets through the
   rate hypothesis.
 * `α < 1/2`. Theorem 5.1's statement gives no range for `α`; the `α ≤ 0.5` comes from Lemma
-  `lem:upper_lower_bound` (line 2204), which the proof invokes. This proof route divides by
-  `q_{1−α}` in the Chebyshev step, which is `0` at `α = 1/2`, so it needs `α < 1/2`. Whether the
-  theorem holds at `α = 1/2` is not settled here; `coverage_liminf` is weaker at that endpoint.
+  `lem:upper_lower_bound` (line 2204), which the proof invokes. The Chebyshev step also divides by
+  `q_{1−α}`, which is `0` at `α = 1/2`. The restriction is needed: the theorem is false for
+  `1/2 < α < 1` and, by a separate construction, at `α = 1/2`
+  (`docs/notes/viviano-proof-check.md`, finding A; both by hand and exact computation, not in Lean).
 -/
 module
 
 public import Causalean.Experimentation.DesignBased.InProb
 public import ExperimentLib.Papers.Viviano.Chi
 public import ExperimentLib.Papers.Viviano.WorstCaseVariance
+public import ExperimentLib.Probability.RinottError
 public import ExperimentLib.Results.Variance
 public import ExperimentLib.Core.Design.SaturationDesign
 
@@ -56,11 +58,7 @@ open Causalean.Experimentation.DesignBased
 namespace ExperimentLib
 namespace Viviano
 
-/-- [Rinott's Kolmogorov error](goal) `(2π)^{-1/2}kB + 16√N k^{3/2}B² + 10Nk²B³` for [a
-neighborhood size](hyp:k), [a number of summands](hyp:N) and [a bound on the summands](hyp:B). -/
-noncomputable def rinottErr (k N B : ℝ) : ℝ :=
-  (Real.sqrt (2 * Real.pi))⁻¹ * k * B + 16 * Real.sqrt N * k ^ ((3 : ℝ) / 2) * B ^ 2
-    + 10 * N * k ^ 2 * B ^ 3
+open ExperimentLib.Probability (rinottErr rinottErr_mono)
 
 section Generic
 
@@ -142,41 +140,6 @@ section HT
 
 variable {U C : Type*} [Fintype U] [DecidableEq U] [Fintype C] [DecidableEq C]
 variable (G : Graph U) (clus : U → C)
-
-omit [Fintype C] in
-/-- **The dependency degree** (paper eq. `eq:mi`). If [every degree is at most `d`](hyp:hd) and
-[every cluster has at most `s` units](hyp:hs), then [unit `i` is dependent on at most
-`(d + 1)²·s` units](goal). -/
-theorem card_depPair_le {d s : ℕ} (hd : ∀ v, (G.N v).card ≤ d)
-    (hs : ∀ c, (univ.filter fun i => clus i = c).card ≤ s) (i : U) :
-    (univ.filter fun j => DepPair G clus i j).card ≤ (d + 1) ^ 2 * s := by
-  set B := (closedClusters G clus i).biUnion fun c => univ.filter fun w => clus w = c
-  have hsub : (univ.filter fun j => DepPair G clus i j) ⊆ B.biUnion fun w => insert w (G.N w) := by
-    intro j hj
-    have hj := (Finset.mem_filter.mp hj).2
-    unfold DepPair at hj
-    obtain ⟨c, hci, hcj⟩ := Finset.not_disjoint_iff.mp hj
-    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hcj
-    refine Finset.mem_biUnion.mpr ⟨w, Finset.mem_biUnion.mpr ⟨clus w, hci, by simp⟩, ?_⟩
-    rcases Finset.mem_insert.mp hw with rfl | hw
-    · exact Finset.mem_insert_self _ _
-    · exact Finset.mem_insert_of_mem ((G.symm j w).mp hw)
-  have hcard : ∀ v, (insert v (G.N v)).card ≤ d + 1 := fun v =>
-    (Finset.card_insert_le _ _).trans (Nat.succ_le_succ (hd v))
-  have hB : B.card ≤ (d + 1) * s := by
-    refine (Finset.card_biUnion_le).trans ?_
-    calc ∑ c ∈ closedClusters G clus i, (univ.filter fun w => clus w = c).card
-        ≤ ∑ _c ∈ closedClusters G clus i, s := Finset.sum_le_sum fun c _ => hs c
-      _ = (closedClusters G clus i).card * s := by simp
-      _ ≤ (d + 1) * s := Nat.mul_le_mul_right _
-          (Finset.card_image_le.trans (hcard i))
-  calc (univ.filter fun j => DepPair G clus i j).card
-      ≤ (B.biUnion fun w => insert w (G.N w)).card := Finset.card_le_card hsub
-    _ ≤ ∑ w ∈ B, (insert w (G.N w)).card := Finset.card_biUnion_le
-    _ ≤ ∑ _w ∈ B, (d + 1) := Finset.sum_le_sum fun w _ => hcard w
-    _ = B.card * (d + 1) := by simp
-    _ ≤ (d + 1) * s * (d + 1) := Nat.mul_le_mul_right _ hB
-    _ = (d + 1) ^ 2 * s := by ring
 
 omit [DecidableEq U] in
 /-- With every unit in some cluster, the design variance of a function of an empty population is
@@ -287,11 +250,6 @@ end HT
 /-! ### The asymptotic theorem -/
 
 section Asymptotic
-
-lemma rinottErr_mono {k N B B' : ℝ} (hk : 0 ≤ k) (hN : 0 ≤ N) (hB : 0 ≤ B) (hBB : B ≤ B') :
-    rinottErr k N B ≤ rinottErr k N B' := by
-  unfold rinottErr
-  gcongr
 
 /-- Rinott's error vanishes when `k³NB⁴ → 0`, `k²NB³ → 0` and `k ≤ N`. -/
 lemma tendsto_rinottErr (k N B : ℕ → ℝ) (hk : ∀ n, 0 ≤ k n) (hB : ∀ n, 0 ≤ B n)
@@ -556,6 +514,10 @@ theorem coverage_liminf (G : ∀ n, Graph (U n)) (clus : ∀ n, U n → C n) {ψ
 end Sequence
 
 end Asymptotic
+
+@[deprecated (since := "2026-12-21")] alias rinottErr := ExperimentLib.Probability.rinottErr
+@[deprecated (since := "2026-12-21")]
+alias rinottErr_mono := ExperimentLib.Probability.rinottErr_mono
 
 end Viviano
 end ExperimentLib

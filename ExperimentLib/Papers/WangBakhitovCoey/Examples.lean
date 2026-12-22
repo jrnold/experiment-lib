@@ -9,9 +9,10 @@ Wang, Bakhitov & Coey (arXiv:2410.09267v2), §2: the examples of edge-endogeneit
 * `E_htEndog_and_tte` (**Example 1**): `E[μ̂_HT] = y ≠ 0 = μ`.
 * `E_htEndog_eq_half_sub` (**Example 2, corrected**): `E[μ̂_HT] = (y₁ − y₂)/2`; the paper drops the
   `1/n_a` and prints `y₁ − y₂`. Biased iff `y₁ ≠ y₂`.
+  `Ex2.E_htEndog_and_tte` adds the TTE and the bias claim, as does `Ex3.E_htEndog_and_tte`.
 * `E_htEndog_eq_half` (**Example 3, corrected**): `E[μ̂_HT] = y₂/2`, not the printed `y₂/16`; the
   printed case values multiply by `p^{|𝓡_a|}` instead of dividing and drop `1/n_a`
-  (`htEndog_all_true`: at `T = (1, 1)` the estimator is `y₁ + 2y₂`, not `y₁/2 + y₂/4`).
+  (`htEndog_cases`: all four values; at `T = (1, 1)` it is `y₁ + 2y₂`, not `y₁/2 + y₂/4`).
 -/
 module
 
@@ -103,8 +104,7 @@ namespace Ex2
 def E : Fin 2 → Unit → (Unit → Bool) → Bool := fun a _ z => if a = 0 then z () else !z ()
 
 /-- **Example 2, corrected.** With [constant outcomes `y₁`, `y₂`](hyp:y) and Bernoulli(1/2),
-[`E[μ̂_HT] = (y₁ − y₂)/2`](goal) (the paper prints `y₁ − y₂`, dropping `1/n_a`); the TTE is `0`,
-so HT is biased iff `y₁ ≠ y₂`. -/
+[`E[μ̂_HT] = (y₁ − y₂)/2`](goal) (the paper prints `y₁ − y₂`, dropping `1/n_a`). -/
 theorem E_htEndog_eq_half_sub (y : Fin 2 → ℝ) :
     (bern (1 / 2 : ℝ) (by norm_num) (by norm_num)).E (htEndog (1 / 2) E (fun a _ => y a))
       = (y 0 - y 1) / 2 := by
@@ -115,6 +115,21 @@ theorem E_htEndog_eq_half_sub (y : Fin 2 → ℝ) :
   have h01 : realized E 1 (fun _ => false) = {()} := by ext x; simp [realized, E]
   simp [htEndog, Fin.sum_univ_two, h10, h11, h00, h01]
   ring
+
+/-- **Example 2, corrected, with its conclusion.** For [constant outcomes](hyp:y), [`E[μ̂_HT] =
+(y₁ − y₂)/2`, the TTE is `0`, and HT is biased iff `y₁ ≠ y₂`](goal). -/
+theorem E_htEndog_and_tte (y : Fin 2 → ℝ) :
+    (bern (1 / 2 : ℝ) (by norm_num) (by norm_num)).E (htEndog (1 / 2) E (fun a _ => y a))
+        = (y 0 - y 1) / 2
+      ∧ tte (fun (a : Fin 2) (_ : Unit → Bool) => y a) = 0
+      ∧ ((bern (1 / 2 : ℝ) (by norm_num) (by norm_num)).E (htEndog (1 / 2) E (fun a _ => y a))
+          ≠ tte (fun (a : Fin 2) (_ : Unit → Bool) => y a) ↔ y 0 ≠ y 1) := by
+  have h0 : tte (fun (a : Fin 2) (_ : Unit → Bool) => y a) = 0 := by simp [tte]
+  refine ⟨E_htEndog_eq_half_sub y, h0, ?_⟩
+  rw [E_htEndog_eq_half_sub, h0]
+  constructor
+  · intro h hy; exact h (by rw [hy]; ring)
+  · intro h hy; exact h (by linarith)
 
 end Ex2
 
@@ -143,8 +158,7 @@ lemma htEndog_eq (y : Fin 2 → ℝ) (z : Fin 2 → Bool) :
   cases h0 : z 0 <;> cases h1 : z 1 <;> simp [h0, h1] <;> ring
 
 /-- **Example 3, corrected.** With [constant outcomes `y₁`, `y₂`](hyp:y) and independent
-Bernoulli(1/2) treatments, [`E[μ̂_HT] = y₂/2`](goal), not the printed `y₂/16`; the TTE is `0`, so
-HT is biased iff `y₂ ≠ 0`. -/
+Bernoulli(1/2) treatments, [`E[μ̂_HT] = y₂/2`](goal), not the printed `y₂/16`. -/
 theorem E_htEndog_eq_half (y : Fin 2 → ℝ) :
     (bern (1 / 2 : ℝ) (by norm_num) (by norm_num)).E (htEndog (1 / 2) E (fun a _ => y a))
       = y 1 / 2 := by
@@ -163,6 +177,31 @@ not `y₁/2 + y₂/4`. -/
 theorem htEndog_all_true (y : Fin 2 → ℝ) :
     htEndog (1 / 2) E (fun a _ => y a) (fun _ => true) = y 0 + 2 * y 1 := by
   rw [htEndog_eq]; simp; ring
+
+/-- **Example 3's case values, corrected**: at `(T₁, T₂) = (0, 0), (0, 1), (1, 0), (1, 1)` [the
+estimator is `−y₁ − y₂`, `−y₁ + y₂`, `y₁` and `y₁ + 2y₂`](goal). The printed values are
+`−y₁/2 − y₂/2`, `−y₁/2 + y₂/2`, `y₁/2` and `y₁/2 + y₂/4`. -/
+theorem htEndog_cases (y : Fin 2 → ℝ) (z : Fin 2 → Bool) :
+    htEndog (1 / 2) E (fun a _ => y a) z
+      = if z 0 then (if z 1 then y 0 + 2 * y 1 else y 0)
+        else (if z 1 then -y 0 + y 1 else -y 0 - y 1) := by
+  rw [htEndog_eq]
+  cases z 0 <;> cases z 1 <;> simp <;> ring
+
+/-- **Example 3, corrected, with its conclusion.** For [constant outcomes](hyp:y), [`E[μ̂_HT] =
+y₂/2`, the TTE is `0`, and HT is biased iff `y₂ ≠ 0`](goal). -/
+theorem E_htEndog_and_tte (y : Fin 2 → ℝ) :
+    (bern (1 / 2 : ℝ) (by norm_num) (by norm_num)).E (htEndog (1 / 2) E (fun a _ => y a))
+        = y 1 / 2
+      ∧ tte (fun (a : Fin 2) (_ : Fin 2 → Bool) => y a) = 0
+      ∧ ((bern (1 / 2 : ℝ) (by norm_num) (by norm_num)).E (htEndog (1 / 2) E (fun a _ => y a))
+          ≠ tte (fun (a : Fin 2) (_ : Fin 2 → Bool) => y a) ↔ y 1 ≠ 0) := by
+  have h0 : tte (fun (a : Fin 2) (_ : Fin 2 → Bool) => y a) = 0 := by simp [tte]
+  refine ⟨E_htEndog_eq_half y, h0, ?_⟩
+  rw [E_htEndog_eq_half, h0]
+  constructor
+  · intro h hy; exact h (by rw [hy]; ring)
+  · intro h hy; exact h (by linarith)
 
 end Ex3
 

@@ -491,7 +491,8 @@ noncomputable def randKappa (G : Graph U) (ψL ψR φ δ Lg : ℝ) (g : ℝ → 
 /-- **Theorem `thm:random`, variance, finite sample, relative form.** For [the outcome range
 `ψ_L < ψ_R` with `|ψ_L| ≤ ψ_R`](hyp:hψ,hsign), [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ),
 [`0 ≤ δ`](hyp:hδ), [`g ≤ g(ψ_R)` on `[ψ_L, ψ_R]`](hyp:hgmax) with [`g(ψ_R) ≥ ψ_R²`](hyp:hgR)
-(implicit in the paper at line 2817; it follows from Jensen only when some mean equals `ψ_R`), [the
+(the paper's setting implies it by Jensen, because the constant outcome `ψ_R` is in the class; it is
+assumed here because the statement fixes one noise law at a time), [the
 Lipschitz bound near `ψ_R`](hyp:hLip,hLg), and [a nonempty population](hyp:hU): [every model in the
 class has `Var τ̂ ≤ T(1 + κ)`, and every model in the class whose means are `μ*` has
 `Var τ̂ ≥ T(1 − κ)`](goal), with `T = ψ̄ S + (4g(ψ_R) − ψ̄)/n` and `κ = randKappa`. -/

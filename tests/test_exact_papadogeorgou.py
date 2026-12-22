@@ -398,3 +398,158 @@ def test_special_case_12_crd_k1():
         ncm, ntm = v.count(0), v.count(1)
         formula = F(1, nc) * (nc - ncm + ntm * F(nc - ncm, nt - ntm + 1))
         assert rho(d, s, nc, 1, v, corrected=False) == formula
+
+
+# ---------------------------------------------------------------------------- 2026-12-21 review
+
+
+def test_special_case_11_closed_form():
+    # rho_m(v) = (1/Nc) [Nc - Nc_m + sum_{v*1} pi(v*1) / pi(v)], for equal and unequal designs
+    rng = random.Random(11)
+    base = [w for w in itertools.product((0, 1), repeat=5) if sum(w) == 2]
+    raw = [F(rng.randint(1, 9)) for _ in base]
+    unequal = {w: q / sum(raw) for w, q in zip(base, raw)}
+    for d, nc in ((crd(5, 2), 3), (crd(6, 3), 3), (unequal, 3)):
+        for s in ((0,), (0, 1), (1, 2, 4)):
+            for v in locs(s):
+                if pi1(d, s, v) == 0:
+                    continue
+                fewer = [v[:i] + (0,) + v[i + 1 :] for i in range(len(v)) if v[i] == 1]
+                closed = F(1, nc) * (
+                    nc - v.count(0) + sum(pi1(d, s, u) for u in fewer) / pi1(d, s, v)
+                )
+                assert rho(d, s, nc, 1, v, corrected=False) == closed
+
+
+def test_thm3c_variance_formula():
+    rng = random.Random(3)
+    d, S = bernoulli(3, F(1, 3)), WIT_S
+    Y = rand_y(rng, S)
+    h, h2 = bern_h(S, F(1, 4)), bern_h(S, F(3, 5))
+    g = [{v: h2[m][v] - h[m][v] for v in locs(s)} for m, s in enumerate(S)]
+    M = len(S)
+    p1 = [{v: pi1(d, s, v) for v in locs(s)} for s in S]
+    tot = F(0)
+    for m in range(M):
+        for v in locs(S[m]):
+            tot += p1[m][v] * (1 - p1[m][v]) * (Y[m][v] * g[m][v] / p1[m][v]) ** 2
+            for u in locs(S[m]):
+                if u != v:
+                    tot -= Y[m][v] * Y[m][u] * g[m][v] * g[m][u]
+        for k in range(M):
+            if k == m:
+                continue
+            for v in locs(S[m]):
+                for u in locs(S[k]):
+                    r = pi2(d, S[m], S[k], v, u) / (p1[m][v] * p1[k][u])
+                    tot += (r - 1) * Y[m][v] * Y[k][u] * g[m][v] * g[k][u]
+    e1, e2 = hat_y(d, S, h, Y), hat_y(d, S, h2, Y)
+    assert Var(d, lambda w: e2(w) - e1(w)) == tot / M**2
+
+
+def test_remark1_independent_sets_drop_out():
+    # Bernoulli, disjoint sets: pi(0,1) = pi(0) pi(1). Complete randomization: disjoint sets are
+    # not independent, and the term does not vanish.
+    S = [(0, 1), (2,)]
+    d = bernoulli(3, F(2, 5))
+    assert pi2(d, *S, (0, 0), (1,)) == pi1(d, S[0], (0, 0)) * pi1(d, S[1], (1,))
+    c = crd(4, 2)
+    assert pi2(c, *S, (0, 0), (1,)) != pi1(c, S[0], (0, 0)) * pi1(c, S[1], (1,))
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_same_sign_trimmed_is_sharper(seed):
+    rng = random.Random(seed)
+    for d, S, g in (
+        (crd(3, 2), [(0, 1), (1, 2)], pt([(0, 1), (1, 2)], 1)),
+        (WIT_D, WIT_S, bern_h(WIT_S, F(1, 3))),
+    ):
+        Y = rand_y(rng, S, 1, 5)
+        trimmed = E(d, vhat(d, S, g, Y, keep=("A", "C")))
+        assert Var(d, hat_y(d, S, g, Y)) <= trimmed < E(d, vhat(d, S, g, Y))
+
+
+def test_prop3_each_term_needed_same_experiment():
+    # Lean: vhat_terms_needed. Var = E vhat = 4, and 3 without any one of the four pieces
+    d, S = bernoulli(1, F(1, 2)), [(0,), (0,)]
+    g = [{(1,): F(1), (0,): F(-1)}] * 2
+    Y = [{(1,): F(1), (0,): F(1)}] * 2
+    assert Var(d, hat_y(d, S, g, Y)) == E(d, vhat(d, S, g, Y)) == 4
+    for drop in "ABCD":
+        assert E(d, vhat(d, S, g, Y, keep=tuple(k for k in "ABCD" if k != drop))) == 3
+
+
+def point_mass_measures(d, S):
+    """(1/gamma, sum over correlated pairs, gamma*, Gamma*) for the all-treated arm."""
+    p = [pi1(d, s, (1,) * len(s)) for s in S]
+    kappa, small, big = 0, F(0), F(0)
+    for m, k in itertools.permutations(range(len(S)), 2):
+        j = pi2(d, S[m], S[k], (1,) * len(S[m]), (1,) * len(S[k]))
+        if j != p[m] * p[k]:
+            r = j / (p[m] * p[k])
+            kappa += 1
+            small, big = max(small, abs(r - 1)), max(big, r * abs(r - 1))
+    return 1 / min(p), kappa, small, big
+
+
+def test_point_mass_conditions_twins():
+    # Theorem 2's condition holds, Theorem 4's fails. Enumeration at t = 2 checks the closed forms:
+    # 1/gamma = t, kappa = M = 2t^2, gamma* = t - 1, Gamma* = t(t - 1)
+    t = 2
+    S = [(i,) for i in range(t * t) for _ in range(2)]
+    assert point_mass_measures(bernoulli(t * t, F(1, t)), S) == (t, 2 * t * t, t - 1, t * (t - 1))
+    # one pair is enough to see the values for other t
+    for t in (3, 5):
+        assert point_mass_measures(bernoulli(1, F(1, t)), [(0,), (0,)]) == (
+            t, 2, t - 1, t * (t - 1)
+        )
+    t = 10**6
+    M = kappa = 2 * t * t
+    assert F(t, M) < F(1, 10**6) and F(kappa * (t - 1), M**2) < F(1, 10**6)
+    assert F(kappa * t * (t - 1), M**2) > F(49, 100)
+
+
+def test_point_mass_conditions_one_out():
+    # Theorem 4's condition holds, Theorem 2's fails: one untreated unit among n = 2t, singletons
+    # plus the two halves
+    for t in (2, 3, 6):
+        n = 2 * t
+        S = [(i,) for i in range(n)] + [tuple(range(t)), tuple(range(t, n))]
+        inv_gamma, kappa, small, big = point_mass_measures(crd(n, n - 1), S)
+        M = n + 2
+        assert inv_gamma == 2 and small == 1
+        assert big == F(n, (n - 1) ** 2) <= F(2, n - 1)
+        assert kappa >= n * (n - 1) and F(kappa, M**2) * small >= F(1, 3)
+
+
+def test_thm4_needs_positivity():
+    # one unit that the design never treats, h the point mass at treatment, Y(1) = 1: every
+    # quantity in Theorem 4's conditions is 0 (0/0 read as 0), the estimator is 0, the target 1
+    d, S = {(0,): F(1)}, [(0,)]
+    h, Y = pt(S, 1), [{(1,): F(1), (0,): F(0)}]
+    est = sum(p * (h[0][w] / pi1(d, S[0], w)) * Y[0][w] for w, p in d.items())
+    delta = sum(p * (h[0][w] / pi1(d, S[0], w)) ** 2 for w, p in d.items())
+    assert est == 0 and delta == 0 and bar_y(S, h, Y) == 1
+
+
+def test_remark3_rate_needs_covering():
+    # M singletons and N = M^2 intervention units: d_o = 1 while N/(M log M) = M/log M grows
+    ratios = [M / math.log(M) for M in (10, 100, 1000)]
+    assert ratios == sorted(ratios) and ratios[-1] > 100
+
+
+def test_upward_closure_not_necessary_for_k2():
+    # N_m = {0,1}, W in {0011, 1100}: the support {00, 11} is not upward closed, but both the
+    # realized and the +2 counterfactual vectors are possible, and the corrected estimator is
+    # unbiased
+    d = {(0, 0, 1, 1): F(1, 2), (1, 1, 0, 0): F(1, 2)}
+    S = [(0, 1)]
+    assert pi1(d, S[0], (1, 0)) == 0 < pi1(d, S[0], (0, 0))
+    for vals in ((1, 2, 3, 5), (7, -1, 4, 9)):
+        Y = [dict(zip(locs(S[0]), map(F, vals)))]
+
+        def est(w, Y=Y):
+            v = loc(w, S[0])
+            return rho(d, S[0], 2, 2, v, True) * Y[0][v]
+
+        assert E(d, est) == plus_k_truth(d, S, Y, 2)

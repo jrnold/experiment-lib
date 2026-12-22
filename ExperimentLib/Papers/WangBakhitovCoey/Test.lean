@@ -10,12 +10,13 @@ Wang, Bakhitov & Coey (arXiv:2410.09267v2), §4.4: the randomization test of the
 * `upperQuantile_rule_not_level` (**Theorem 3 as printed**): "reject if `|μ̃| ≥ c_α`" with `c_α`
   the upper `α` quantile of the null law is not level `α`. With one analysis unit and one
   randomization unit `|μ̃| ≡ 2`, so `c_α = 2` and the test rejects with probability `1`.
-* `muTilde_null`, `var_muTilde_null` (the display after Theorem 3): under the null,
-  `μ̃ = ∑_r (T_r − p) b_r/(p(1 − p))` and
+* `muTilde_null`, `E_muTilde_null`, `var_muTilde_null` (the null law, and the display after
+  Theorem 3): under the null, `μ̃ = ∑_r (T_r − p) b_r`, `E μ̃ = 0`, and
   `Var(μ̃) = (p(1 − p))⁻¹ ∑_r (∑_a y_a C_a u_ar/(n_a U_a))²`.
 * `exog_test_valid` (§3, "Detecting general departures from edge exogeneity"): under `H₀`
   (`E(T)` does not depend on `T`), the conditional randomization test that resamples `T` against
-  the observed graph is level `α`.
+  the observed graph is level `α`. The printed rejection region and its power are in
+  `ExogeneityTest.lean`.
 -/
 module
 
@@ -118,6 +119,16 @@ theorem muTilde_null {E : A → R → (R → Bool) → Bool} (hRD : RDriven E) {
   refine Finset.sum_congr rfl fun r _ => ?_
   ring
 
+/-- Under the hypotheses of `muTilde_null`, [`E(μ̃ | y, H₀) = 0`](goal). -/
+theorem E_muTilde_null {E : A → R → (R → Bool) → Bool} (hRD : RDriven E) {G : A → R → Bool}
+    (hG : AnchorAtOne E G) {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (w u c : A → R → ℝ)
+    (hu : ∀ a r, u a r ≠ 0 → G a r = true) (α : A → ℝ) :
+    (bern p hp.le hp1.le).E (muTilde (bern p hp.le hp1.le) E w u c (fun a _ => α a)) = 0 := by
+  rw [FiniteDesign.E_congr _ (muTilde_null hRD hG hp hp1 w u c hu α), FiniteDesign.E_sum]
+  refine Finset.sum_eq_zero fun r _ => ?_
+  rw [FiniteDesign.E_mul_const, FiniteDesign.E_sub, bern_E_ind, FiniteDesign.E_const, sub_self,
+    zero_mul]
+
 /-- **The variance display after Theorem 3.** Under the hypotheses of `muTilde_null`,
 [`Var(μ̃ | y, H₀) = (p(1 − p))⁻¹ ∑_r (∑_a y_a C_a u_ar/(n_a U_a))²`](goal). -/
 theorem var_muTilde_null {E : A → R → (R → Bool) → Bool} (hRD : RDriven E) {G : A → R → Bool}
@@ -185,9 +196,10 @@ lemma abs_muTilde (z : Unit → Bool) :
   cases z () <;> norm_num
 
 /-- **Theorem 3's printed rule is not level `α`.** Under the sharp null (`y ≡ 1`, `β ≡ 0`), with
-one analysis unit and one randomization unit, Bernoulli(1/2), `u = w = c = 1`, [for every
+one analysis unit and one randomization unit, Bernoulli(1/2), `u = w = c = 1` (an instance of
+the hypotheses of Theorems 1 and 2, by inspection), [for every
 `α ∈ [0, 1)` the upper `α` quantile of `|μ̃|` is `2` and "reject if `|μ̃| ≥ c_α`" rejects with
-probability `1`](goal). Every hypothesis of Theorems 1 and 2 holds. -/
+probability `1`](goal). -/
 theorem upperQuantile_rule_not_level {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) :
     let D := bern (R := Unit) (1 / 2 : ℝ) (by norm_num) (by norm_num)
     let S := fun z => |muTilde D E w w (cAnchor G) (fun _ _ => (1 : ℝ)) z|

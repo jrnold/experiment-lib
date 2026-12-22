@@ -18,7 +18,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | Equation (2) | As stated | nit | `FeitBerman.Paper.eq_2` |
-| Equation (9) | Corrected | moderate | `FeitBerman.Paper.eq_9_counterexample`, `FeitBerman.Paper.eq_9_lt`, `FeitBerman.Paper.eq_9_diag`, `FeitBerman.Paper.eq_9_repair` |
+| Footnote 2, finite population correction | False (counterexample) | moderate | `FeitBerman.Paper.footnote_2_size`, `FeitBerman.Paper.footnote_2_variance`, `FeitBerman.Paper.footnote_2_spec` |
+| Section 3, mean absolute difference | Corrected | minor | `FeitBerman.Paper.sec_3_mean_abs_diff` |
+| Equation (8) | Corrected | minor | `FeitBerman.Paper.eq_8_counterexample`, `FeitBerman.Paper.eq_8_repair`, `FeitBerman.Paper.eq_8_formula`, `FeitBerman.Paper.eq_8_condExp` |
+| Equation (9) | Corrected | moderate | `FeitBerman.Paper.eq_9_counterexample`, `FeitBerman.Paper.eq_9_lt`, `FeitBerman.Paper.eq_9_diag`, `FeitBerman.Paper.eq_9_repair`, `FeitBerman.Paper.eq_9_pick_winner` |
 | Proposition A.2 | As stated | remark | `FeitBerman.Paper.prop_A2`, `FeitBerman.Paper.prop_A2_equal_arms`, `FeitBerman.Paper.prop_A2_foc` |
 | Equation (10) | As stated |  | `FeitBerman.Paper.eq_10`, `FeitBerman.Paper.eq_10_pos` |
 | Section 3, bound after Equation (10) | As stated | remark | `FeitBerman.Paper.sec_3_nstar_le`, `FeitBerman.Paper.sec_3_nstar_sixth` |
@@ -28,17 +31,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Proposition A.4, part 2 | As stated | remark | `FeitBerman.Paper.prop_A4_2` |
 | Proposition A.4, part 3 | As stated | nit | `FeitBerman.Paper.prop_A4_3`, `FeitBerman.Paper.prop_A4_3_HT`, `FeitBerman.Paper.prop_A4_3_FPC` |
 | Equation (16) | As stated | nit | `FeitBerman.Paper.eq_16` |
-| Corollary A.5 | False (counterexample) | minor | `FeitBerman.Paper.cor_A5_counterexample`, `FeitBerman.Paper.cor_A5_bounds` |
+| Corollary A.5 | Corrected | minor | `FeitBerman.Paper.cor_A5_counterexample`, `FeitBerman.Paper.cor_A5_repair`, `FeitBerman.Paper.cor_A5_bounds` |
+| Corollary A.3 | Corrected | moderate | `FeitBerman.Paper.cor_A3_counterexample`, `FeitBerman.Paper.cor_A3_repair`, `FeitBerman.Paper.cor_A3_equal_arms`, `FeitBerman.Paper.cor_A3_joint`, `FeitBerman.Paper.cor_A3_lt`, `FeitBerman.Paper.cor_A3_pick_winner` |
+| Equation (12) | Corrected | moderate | `FeitBerman.Paper.eq_12_counterexample`, `FeitBerman.Paper.eq_12_repair`, `FeitBerman.Paper.eq_12_equal_arms` |
 | Equation (18) | As stated |  | `FeitBerman.Paper.eq_18` |
 | Proposition A.1 | Corrected | minor | `FeitBerman.Paper.prop_A1_appendix`, `FeitBerman.Paper.prop_A1_repair`, `FeitBerman.Paper.prop_A1_relu`, `FeitBerman.Paper.prop_A1_sym` |
-| Proposition C.1 | Partial | remark | `FeitBerman.Paper.prop_C1_foc`, `FeitBerman.Paper.prop_C1_sub`, `FeitBerman.Paper.prop_C1_lt`, `FeitBerman.Paper.prop_C1_n2_pos`, `FeitBerman.Paper.prop_C1_n1_pos` |
+| Section 4.2, pricing tests | False (counterexample) | moderate | `FeitBerman.Paper.sec_4_2_counterexample` |
+| Proposition C.1 | Corrected | minor | `FeitBerman.Paper.prop_C1_counterexample`, `FeitBerman.Paper.prop_C1_repair`, `FeitBerman.Paper.prop_C1_corner`, `FeitBerman.Paper.prop_C1_objective`, `FeitBerman.Paper.prop_C1_foc`, `FeitBerman.Paper.prop_C1_sub`, `FeitBerman.Paper.prop_C1_lt`, `FeitBerman.Paper.prop_C1_n2_pos`, `FeitBerman.Paper.prop_C1_n1_pos` |
 
 ### Not formalized
 
-- **Corollary A.3** (moderate): Eq. (12) and Corollary A.3: the printed `1/4 − arctan(·)/(2π)` is the joint probability `P(δ = 1, m₁ < m₂)`; the conditional error rate it is labelled as is twice that (the website example's 10.0% uses the doubled value). Checked by quadrature in Python.
-- **Equation (12)** (moderate): Eq. (12) is Corollary A.3's formula; the same finding.
 - **Proposition B.1** (minor): Proposition B.1: the printed Beta-Binomial roll profit omits the `y₂ = 0` term of the outer sum (and needs `⌈ỹ₁⌉` as the inner lower limit); exact enumeration in Python confirms.
-- **Section 4.2, pricing tests** (moderate): Section 4.2: the pricing model's arm means `p_j a − p_j² m` share one `m`, so their priors are perfectly correlated, not independent as the asymmetric model assumes. Checked by hand.
 
 ## Build and checks
 
@@ -47,34 +50,39 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The central formulas hold as stated: the asymmetric roll-stage profit (Eq. 18), the
-profit-maximizing sample size (Eq. 10), the bound on `n*`, the regret formula (Eq. 14) with its
-`3 s sqrt(N)/sqrt(pi)` bound, and the incumbent and challenger formulas. Two proofs are incomplete
-and Lean closes them: Proposition A.2 stops at the first-order condition, and the regret bound's
-proof assumes `N > 4 s^2/sigma^2`. The printed statements and formal versions differ in the places
-below. The full argument is in
+The central formulas hold: the asymmetric roll-stage profit (Eq. 18), the profit-maximizing sample
+size (Eq. 10), the bound on `n*`, the regret formula (Eq. 14) with its `3 s sqrt(N)/sqrt(pi)` bound,
+and the incumbent and challenger formulas for a large enough population. Two proofs are incomplete
+and Lean closes them: Proposition A.2 stops at the first-order condition, and the proof of Eq. (14)'s
+bound assumes `N > 4 s^2/sigma^2`. The printed statements are wrong in the places below. The full
+argument is in
 [`docs/notes/feit-berman-proof-check.md`](../../../docs/notes/feit-berman-proof-check.md).
 
-- **Eq. (9)** (moderate) is wrong when `n1 != n2`. It is the profit of "pick the winner", not of
-  the posterior-mean rule (8). For `sigma = s = 1`, `n1 = 1`, `n2 = 3`, `2 pi gain^2` is `5/4`
-  against `6/5` printed (`eq_9_counterexample`). Eq. (9) is exact on the diagonal (`eq_9_diag`), and
-  the optimum has `n1 = n2`, so the optimization is unaffected (`eq_9_repair`).
-- **Corollary A.3 and Eq. (12)** (moderate) report a joint probability as an error rate. The
-  printed formula is `P(deploy 1 and m1 < m2)`, half the conditional error rate. The paper's tables
-  use the correct doubled value, so only the label is wrong. Python only, since it needs the
-  bivariate normal orthant probability.
-- **The pricing model of Section 4.2** (moderate) has perfectly correlated priors, since both arm
-  means are affine in one slope `m`, so it does not "translate directly" into the independent-prior
-  model. Verified by hand, not formalized.
-- **Corollary A.5** (minor) fails at `mu = 0`: the relative regret has no maximizer
-  (`cor_A5_counterexample`).
+- **Eq. (9)** (moderate) is wrong when `n1 != n2`. It is the expected profit of "pick the winner"
+  (`eq_9_pick_winner`), strictly below that of the posterior-mean rule (8) (`eq_9_lt`). The repair
+  `eq_9_repair` gives rule (8)'s expected total profit. Eq. (9) is exact for `n1 = n2`, where the
+  optimum is, so the optimization is unaffected.
+- **Corollary A.3 and Eq. (12)** (moderate) report a joint probability as an error rate. With equal
+  arms the printed formula is `P(deploy 1 and m1 < m2)` (`cor_A3_joint`), half the conditional error
+  rate (`cor_A3_equal_arms`). `cor_A3_repair` gives the rate for any `n1`, `n2`. The paper's website
+  numbers use the doubled value.
+- **Footnote 2's finite population correction** (moderate) does not apply to a difference in means.
+  In the population `{0, 0, 1, 1}` with one unit per arm the variance is `2/3`, not the corrected
+  `1/3` or `4/9`, so `n_FPC` misses its power target (`footnote_2_size`).
+- **The pricing model of Section 4.2** (moderate) does not have independent priors, since both arm
+  means are affine in one slope `m` (`sec_4_2_counterexample`), so it does not "translate directly"
+  into the asymmetric model.
+- **Corollary A.5** (minor) fails at `mu = 0` (`cor_A5_counterexample`) and holds for `mu > 0`
+  (`cor_A5_repair`).
+- **Proposition C.1, item 1** (minor) fails for small `N` (`prop_C1_counterexample`). From item 3's
+  threshold on, the printed sizes are the global maximizer (`prop_C1_repair`); below it, only the
+  challenger is tested, at a different size (`prop_C1_corner`).
+- **Eq. (8)** (minor) omits `n_j` in front of the arm mean and can deploy the arm with the lower
+  posterior mean. With the correct posterior means the rule is optimal (`eq_8_repair`).
+- **Section 3's mean of `|m1 - m2|`** (minor) should be `2 sigma/sqrt(pi)` (`sec_3_mean_abs_diff`).
 - **Proposition A.1's appendix statement** (minor) drops the baseline `mu2` and flips the sign of
   `e`. The main-text form, Eq. (18), is right (`prop_A1_repair`).
-- **Proposition B.1's outer sum** (minor) omits `y2 = 0`. Checked by exact enumeration in Python.
-- **Proposition A.2 and Proposition A.4** (remarks) hold, with the gaps closed in Lean: equal arms
-  are optimal (`profitSym_le_nStar`) and the regret bound needs no condition on `N`
-  (`regret_nStar_le`). Proposition C.1 is partial: the formulas are the constrained optimum only
-  above a threshold on `N`, which the text says but the proposition does not.
+- **Proposition B.1's outer sum** (minor) omits `y2 = 0`. Checked by exact enumeration in Python only.
 
-Not formalized: Corollary A.3, Proposition B.1, Corollary A.5 for `mu > 0`, integer sample sizes,
-Thompson sampling, the empirical applications, and the `K > 2` simulations.
+Not formalized: Proposition B.1, integer sample sizes, Thompson sampling, the empirical applications
+(the note lists two wrong numbers there), and the `K > 2` simulations.

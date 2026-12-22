@@ -388,8 +388,9 @@ theorem prop_A4_pi (m₁ m₂ : Ω → ℝ) {μ σ : ℝ} (hσ : 0 < σ) (hind :
   field_simp
 
 /-- **Proposition A.1 in the symmetric case, combined with Eq. (7):** with common prior
-`N(μ, σ²)`, response s.d. `s` and `n₁, n₂ > 0` test units, the total expected profit
-`(n₁ + n₂) μ + (N − n₁ − n₂) · rollValue` is `profitSym`. -/
+`N(μ, σ²)`, response s.d. `s` and `n₁, n₂ > 0` test units, the
+formula `(n₁ + n₂) μ + (N − n₁ − n₂) · rollValue` equals `profitSym`. This is an identity between
+formulas; `expected_profit_symmetric` (`RollStage.lean`) states it about the model. -/
 theorem prop_A1_symmetric (μ : ℝ) {σ s N n₁ n₂ : ℝ} (hs : 0 < s) (h₁ : 0 < n₁)
     (h₂ : 0 < n₂) :
     (n₁ + n₂) * μ + (N - n₁ - n₂) * rollValue μ μ (vA1 σ σ (s / √n₁) (s / √n₂)) =

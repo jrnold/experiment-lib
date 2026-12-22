@@ -26,11 +26,11 @@ Covariates are a matrix `X : Matrix M ι ℝ` (row `i` is `Xᵢ`), centred (`Cen
 * `normal_eq_max`: any solution of the first-order condition `Ω_{n,xx} β = c` maximizes `L`,
   with `L(β̃) = n⁻² β̃ᵀΩβ̃ ≥ 0 = L(0, 0)`, so `v_n(β̃₁, β̃₀) ≤ v_n` (the claim after eq. (7)).
 * `L_le_vN`: `L ≤ v_n`, so `L` is bounded above.
-* `cvec_orth_ker`: `c ⊥ ker Ω_{n,xx}`, the fact that makes the first-order condition solvable;
-  PSD alone, which the paper cites, does not.
+* `cvec_orth_ker`: `c ⊥ ker Ω_{n,xx}`, the fact that makes the first-order condition solvable
+  (`exists_omega_mulVec_eq_cvec` in `Oracle.lean`); PSD alone, which the paper cites, does not.
 * `E_ipwQuad`: the inverse-probability-weighted bilinear forms in `β̂` (§4.2) are unbiased when
-  the centring is known; `E_chat`: so is the weighted estimate of `c` (finite-sample core of
-  Theorem 4.1).
+  the centring is known; `E_chat`: so is the weighted estimate of `c`. This is a side
+  result: Theorem 4.1 is false as printed (`AsymptoticCounterexamples.lean`).
 * `abs_E_ipwQuad_le`: **Lemma B.2, mean part** (eq. (B.6)).
 -/
 module
@@ -427,8 +427,9 @@ lemma transpose_mulVec_apply (X : Matrix M ι ℝ) (w : M → ℝ) (l : ι) :
     (Xᵀ *ᵥ w) l = (fun i => X i l) ⬝ᵥ w := rfl
 
 omit [DecidableEq M] [Fintype ι] in
-/-- **Finite-sample core of Theorem 4.1.** For [`0 < p < 1`](hyp:hp0,hp1), with the residuals
-centred at the true means, [the weighted estimate of `c` is unbiased: `E ĉ = c`](goal). -/
+/-- **The oracle estimate of `c` is unbiased** (a side result for §4.2). For
+[`0 < p < 1`](hyp:hp0,hp1), with the residuals centred at the true means,
+[the weighted estimate of `c` is unbiased: `E ĉ = c`](goal). -/
 theorem E_chat {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (X : Matrix M ι ℝ) (y1 y0 : M → ℝ)
     (k : ι ⊕ ι) :
     (bern p hp0.le hp1.le).E (fun z => chat S p X (center y1) (center y0) z k)

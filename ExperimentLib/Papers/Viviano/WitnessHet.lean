@@ -15,14 +15,14 @@ with genuinely heterogeneous ranges and weights, and the bounds are informative.
 
 The model is `WitnessEdges.edgeGraph n`: `n + 1` disjoint edges `(k, false) — (k, true)`, each unit
 its own cluster. Unit `(k, true)` has range `[−1, 2]` and weight `α = 1`; unit `(k, false)` has
-range `[0, 1]` and weight `α = 1/2`. Both satisfy `|ψ_L| ≤ |ψ_R|`, `Ψ = 2`, `ψ̄ = 4` and `2`, so
+range `[0, 1]` and weight `α = 1/2`. Both satisfy `|ψ_L| ≤ |ψ_R|`, `ψ̄ᵢ` is `4` and `2`, so
 `L = 5/(n + 1)`, `b_{n,α} = 3/4` and the average `ψ̄ᵢ` is `3`.
 
-* `het_witness`: at `n = 0` and `φ̄ = 1/100`, every outcome has `|bias| ≤ 3/400` and
-  `Var τ̂ ≤ 5 + 17/25`, and the paper's construction has `|bias| = 3/400` and
-  `Var τ̂ ≥ 5 − 17/25`.
+* `het_witness`: at `n = 0` and `φ̄ = 1/100`, `hetVar_bounds` with `M = 2` gives `|bias| ≤ 3/400`
+  and `Var τ̂ ≤ 5 + 3/10` for every outcome, and `|bias| = 3/400` and `Var τ̂ ≥ 5 − 3/10` for the
+  paper's construction.
 * `het_asymptotic_witness`: with `φ̄ₙ = 1/(n + 1)` (Assumption 3 with `ε = 0`), `γ̄ = 1`, `ψ̲ = 3`
-  and `λ = 1`, the asymptotic statement holds with `κ = 68·2·η/9`.
+  and `λ = 1`, the asymptotic statement holds with `κ = 40η/3`.
 -/
 module
 
@@ -92,28 +92,30 @@ lemma avg_psiBar_w (n : ℕ) :
 
 lemma w_ranges {n : ℕ} (φ : ℝ) (hφ : φ ≤ 1) :
     (∀ i : EU n, ψLw i < ψRw i) ∧ (∀ i : EU n, |ψLw i| ≤ |ψRw i|) ∧
-      (∀ i : EU n, φ ≤ ψRw i - ψLw i) ∧ (∀ i : EU n, 0 ≤ αw i ∧ αw i ≤ 1) ∧
-      (∀ i : EU n, -2 ≤ ψLw i ∧ ψRw i ≤ 2) := by
-  refine ⟨fun ⟨k, b⟩ => ?_, fun ⟨k, b⟩ => ?_, fun ⟨k, b⟩ => ?_, fun ⟨k, b⟩ => ?_,
-    fun ⟨k, b⟩ => ?_⟩ <;> cases b <;> simp only [ψLw, ψRw, αw] <;> norm_num <;> linarith
+      (∀ i : EU n, φ ≤ ψRw i - ψLw i) ∧ (∀ i : EU n, 0 ≤ αw i ∧ αw i ≤ 1) := by
+  refine ⟨fun ⟨k, b⟩ => ?_, fun ⟨k, b⟩ => ?_, fun ⟨k, b⟩ => ?_, fun ⟨k, b⟩ => ?_⟩ <;> cases b <;>
+  simp only [ψLw, ψRw, αw] <;> norm_num <;> linarith
 
 /-- **Finite witness.** One edge, `φ̄ = 1/100`: [every outcome in the class has `|bias| ≤ 3/400`
-and `Var τ̂ ≤ 5 + 17/25`; the paper's construction has `|bias| = 3/400` and
-`Var τ̂ ≥ 5 − 17/25`](goal). Ranges and weights differ across the two units. -/
+and `Var τ̂ ≤ 5 + 3/10`; the paper's construction has `|bias| = 3/400` and
+`Var τ̂ ≥ 5 − 3/10`](goal). Ranges and weights differ across the two units. -/
 theorem het_witness :
     (∀ μ, InClassHet (edgeGraph 0) ψLw ψRw (1 / 100) αw μ →
-      |biasHalf (id : EU 0 → EU 0) μ| ≤ 3 / 400 ∧ varHalf (id : EU 0 → EU 0) μ ≤ 5 + 17 / 25) ∧
+      |biasHalf (id : EU 0 → EU 0) μ| ≤ 3 / 400 ∧ varHalf (id : EU 0 → EU 0) μ ≤ 5 + 3 / 10) ∧
     ∃ μ, InClassHet (edgeGraph 0) ψLw ψRw (1 / 100) αw μ ∧
-      |biasHalf (id : EU 0 → EU 0) μ| = 3 / 400 ∧ 5 - 17 / 25 ≤ varHalf (id : EU 0 → EU 0) μ := by
-  obtain ⟨hψ, hsign, hφ, hα, hΨ⟩ := w_ranges (n := 0) (1 / 100) (by norm_num)
-  obtain ⟨hup, μ, hμ, hb, hlo⟩ := hetVar_bounds (edgeGraph 0) (id : EU 0 → EU 0) hψ (Or.inl hsign)
-    (by norm_num) hφ hα hΨ (card_EU_pos 0)
+      |biasHalf (id : EU 0 → EU 0) μ| = 3 / 400 ∧ 5 - 3 / 10 ≤ varHalf (id : EU 0 → EU 0) μ := by
+  obtain ⟨hψ, hsign, hφ, hα⟩ := w_ranges (n := 0) (1 / 100) (by norm_num)
+  obtain ⟨hup, μ, hμ, hb, hlo⟩ := hetVar_bounds (edgeGraph 0) (id : EU 0 → EU 0) (M := 2) hψ
+    (Or.inl hsign) (by norm_num) hφ hα (card_EU_pos 0)
+    (fun i => by exact_mod_cast (Finset.card_le_univ _).trans (by simp))
   have hL := hetLead_w 0
   have hB := bnAlpha_w 0
-  have hS := sizeShare_id 0
-  have hr := locRate_edge 0 (1 / 100)
-  simp only [Nat.cast_zero, zero_add] at hL hS
-  rw [hL, hS, hr] at hup hlo
+  have hN := card_EU 0
+  have hS := avg_psiBar_w 0
+  simp only [Nat.cast_zero, zero_add, one_mul, div_one] at hL hN
+  rw [hN] at hS
+  have hS' : ∑ i, psiBarI (ψLw : EU 0 → ℝ) ψRw i = 6 := by linarith
+  rw [hL, hS', hN] at hup hlo
   rw [hB] at hup hb
   refine ⟨fun ν hν => ?_, μ, hμ, ?_, ?_⟩
   · obtain ⟨h1, h2⟩ := hup ν hν
@@ -130,31 +132,35 @@ lemma hetMSE_w (n : ℕ) :
       = 5 / ((n : ℝ) + 1) + phiW n ^ 2 * (3 / 4) ^ 2 := by
   unfold hetMSE; rw [hetLead_w, bnAlpha_w]; ring
 
-/-- **Asymptotic witness.** With `φ̄ₙ = 1/(n + 1)`, `γ̄ = 1`, `ψ̲ = 3`, `Ψ = 2`, `ε = 0` and
-`λ = 1`, [for every `η > 0`, eventually every outcome has `MSE ≤ B*_α (1 + 272η/9)`, and the
-paper's construction has `|bias| = φ̄ₙ·3/4` and `MSE ≥ B*_α (1 − 272η/9)`](goal), with
+/-- **Asymptotic witness.** With `φ̄ₙ = 1/(n + 1)`, `γ̄ = 1`, `ψ̲ = 3`, `ε = 0` and `λ = 1`, [for
+every `η > 0`, eventually, with `κ = 40η/3`: every outcome has `|bias| ≤ φ̄ₙ·3/4`, `Var τ̂ ≤ L(1 +
+κ)` and `MSE ≤ B*_α (1 + κ)`, and one outcome has `|bias| = φ̄ₙ·3/4`, `Var τ̂ ≥ L(1 − κ)` and
+`MSE ≥ B*_α (1 − κ)`](goal), with `L = 5/(n + 1)` (`hetLead_w`) and
 `B*_α = 5/(n + 1) + (3/(4(n + 1)))²` (`hetMSE_w`). -/
 theorem het_asymptotic_witness :
     ∀ η > 0, ∀ᶠ n in atTop,
       (∀ μ, InClassHet (edgeGraph n) ψLw ψRw (phiW n) αw μ →
+        |biasHalf (id : EU n → EU n) μ| ≤ phiW n * bnAlpha (edgeGraph n) id αw ∧
+        varHalf (id : EU n → EU n) μ
+          ≤ hetLead (id : EU n → EU n) ψLw ψRw * (1 + 40 * 1 * (0 + η) / 3) ∧
         varHalf (id : EU n → EU n) μ + 1 * biasHalf (id : EU n → EU n) μ ^ 2
           ≤ hetMSE (edgeGraph n) id ψLw ψRw αw (1 * phiW n ^ 2)
-            * (1 + 68 * 2 * 1 * (0 + η) / 3 ^ 2)) ∧
+            * (1 + 40 * 1 * (0 + η) / 3)) ∧
       ∃ μ, InClassHet (edgeGraph n) ψLw ψRw (phiW n) αw μ ∧
         |biasHalf (id : EU n → EU n) μ| = phiW n * bnAlpha (edgeGraph n) id αw ∧
+        hetLead (id : EU n → EU n) ψLw ψRw * (1 - 40 * 1 * (0 + η) / 3)
+          ≤ varHalf (id : EU n → EU n) μ ∧
         hetMSE (edgeGraph n) id ψLw ψRw αw (1 * phiW n ^ 2)
-            * (1 - 68 * 2 * 1 * (0 + η) / 3 ^ 2)
+            * (1 - 40 * 1 * (0 + η) / 3)
           ≤ varHalf (id : EU n → EU n) μ + 1 * biasHalf (id : EU n → EU n) μ ^ 2 := by
   have hφ1 : ∀ n : ℕ, phiW n ≤ 1 := fun n => by
     unfold phiW; rw [div_le_one (by positivity)]; have := n.cast_nonneg (α := ℝ); linarith
-  refine hetMSE_asymptotic (U := fun n => EU n) (C := fun n => EU n) (fun n => edgeGraph n)
+  refine het_asymptotic (U := fun n => EU n) (C := fun n => EU n) (fun n => edgeGraph n)
     (fun n => id) (fun _ => ψLw) (fun _ => ψRw) (fun _ => αw) phiW
     (fun n => (w_ranges (n := n) _ (hφ1 n)).1) (fun n => Or.inl (w_ranges (n := n) _ (hφ1 n)).2.1)
     (fun n => by unfold phiW; positivity) (fun n => (w_ranges (n := n) _ (hφ1 n)).2.2.1)
-    (fun n => (w_ranges (n := n) _ (hφ1 n)).2.2.2.1)
-    (fun n => (w_ranges (n := n) _ (hφ1 n)).2.2.2.2) (fun n => card_EU_pos n) (by norm_num)
-    (fun n => card_EU_pos n) (by norm_num) (fun n c => ?_) (by norm_num)
-    (fun n => (avg_psiBar_w n).ge) ?_
+    (fun n => (w_ranges (n := n) _ (hφ1 n)).2.2.2) (fun n => card_EU_pos n) (by norm_num)
+    (fun n => card_EU_pos n) (fun n c => ?_) (by norm_num) (fun n => (avg_psiBar_w n).ge) ?_
   · rw [clusterSize_id]
     have : (0 : ℝ) < Fintype.card (EU n) := by exact_mod_cast card_EU_pos n
     rw [one_mul, div_self this.ne']; norm_num

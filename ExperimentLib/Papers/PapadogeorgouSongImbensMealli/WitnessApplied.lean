@@ -18,7 +18,8 @@ each theorem to a concrete experiment, with every hypothesis discharged.
   Bernoulli(1/2) design, and the Bernoulli(1/3) stochastic intervention `Witness.h`.
 * The consistency results (Theorems 2 and 4) use the sequence `sExp s`: `s + 1` outcome units, each
   connected to its own intervention unit (`𝒩_m = {m}`), under the Bernoulli(1/2) design, with
-  outcomes `Y ≡ 1`. Disjoint intervention sets are independent under a Bernoulli design
+  outcomes `Y ≡ 1`. (Corollary 1 and Remark 3 are applied to a sequence with overlapping sets in
+  `PointMass.lean`.) Disjoint intervention sets are independent under a Bernoulli design
   (`pi2_bern_of_disjoint`), so the correlation terms vanish (`γs = Γs = 0`). Theorem 4 uses the
   implied design itself as the stochastic intervention (`h = π`, so `Δ = 1`).
 -/
@@ -36,53 +37,6 @@ open Causalean.Experimentation.DesignBased
 namespace ExperimentLib
 namespace PSIM
 namespace WitnessApplied
-
-/-! ### Independence of disjoint intervention sets under a Bernoulli design -/
-
-section Bern
-
-variable {N M : Type*} [Fintype N] [DecidableEq N] [Fintype M] [DecidableEq M]
-  (S : M → Finset N) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-
-omit [Fintype N] [Fintype M] [DecidableEq M] in
-lemma res_eq_iff (m : M) (v : Loc S m) (z : N → Bool) :
-    res S m z = v ↔ ∀ n ∈ S m, z n = ext S m v n := by
-  constructor
-  · rintro rfl n hn; simp [ext, res, hn]
-  · intro h; funext x; have := h x.1 x.2; simp only [ext, x.2, dite_eq_left] at this
-    exact this
-
-omit [Fintype M] [DecidableEq M] in
-lemma pi1_bern_ext (m : M) (v : Loc S m) :
-    pi1 (bern p hp0 hp1) S m v = ∏ n ∈ S m, cb p (ext S m v n) := by
-  rw [pi1_eq_Pr, FiniteDesign.Pr_congr _ _ _ (res_eq_iff S m v), Pr_all]
-
-omit [Fintype M] [DecidableEq M] in
-/-- Under a Bernoulli design, the restrictions to disjoint intervention sets are independent. -/
-lemma pi2_bern_of_disjoint {m m' : M} (hd : Disjoint (S m) (S m')) (v : Loc S m)
-    (v' : Loc S m') :
-    pi2 (bern p hp0 hp1) S m m' v v' =
-      pi1 (bern p hp0 hp1) S m v * pi1 (bern p hp0 hp1) S m' v' := by
-  set g : N → Bool := fun n => if n ∈ S m then ext S m v n else ext S m' v' n with hg
-  have hP : (bern p hp0 hp1).Pr (fun z => res S m z = v ∧ res S m' z = v') =
-      (bern p hp0 hp1).Pr (fun z => ∀ n ∈ S m ∪ S m', z n = g n) := by
-    refine FiniteDesign.Pr_congr _ _ _ fun z => ?_
-    rw [res_eq_iff, res_eq_iff]
-    constructor
-    · rintro ⟨h1, h2⟩ n hn
-      rcases mem_union.1 hn with hn | hn
-      · simp only [g, hn, ite_true]; exact h1 n hn
-      · simp only [g, disjoint_right.1 hd hn, ite_false]; exact h2 n hn
-    · intro h
-      refine ⟨fun n hn => ?_, fun n hn => ?_⟩
-      · simpa [g, hn] using h n (mem_union_left _ hn)
-      · simpa [g, disjoint_right.1 hd hn] using h n (mem_union_right _ hn)
-  rw [pi2_eq_Pr, hP, Pr_all, prod_union hd, pi1_bern_ext, pi1_bern_ext]
-  congr 1
-  · exact prod_congr rfl fun n hn => by simp [g, hn]
-  · exact prod_congr rfl fun n hn => by simp [g, disjoint_right.1 hd hn]
-
-end Bern
 
 /-! ### The finite experiment of `Witness.lean` -/
 
@@ -187,3 +141,11 @@ theorem hatY_consistent_model {ε : ℝ} (hε : 0 < ε) :
 end WitnessApplied
 end PSIM
 end ExperimentLib
+
+/-! ### Moved declarations -/
+
+namespace ExperimentLib.PSIM.WitnessApplied
+
+@[deprecated (since := "2026-12-21")] alias pi2_bern_of_disjoint := PSIM.pi2_bern_of_disjoint
+
+end ExperimentLib.PSIM.WitnessApplied

@@ -16,8 +16,10 @@ normality of the anchor estimator, in finite-sample form.
   `|Pr[(μ̂ − μ)/√Var μ̂ ≤ s] − Φ(s)| ≤ rinottErr(d_𝒜 d_𝓡, n_a, 2K d_𝒜/(n_a √Var μ̂))`.
   `rinottErr_rate`: if `n_a Var μ̂ ≥ c`, this is at most `C(K, c) d_𝒜⁵ d_𝓡²/√n_a`, the paper's
   Wasserstein rate. `eventually_kolmogorov_dist_muHat_le`: along a sequence with
-  `d_𝒜¹⁰ d_𝓡⁴/n_a → 0`, the Kolmogorov distance tends to zero uniformly in `s` (a stronger metric
-  than the paper's Wasserstein).
+  `d_𝒜¹⁰ d_𝓡⁴/n_a → 0`, the Kolmogorov distance tends to zero, which gives the theorem's
+  convergence in distribution. The paper's intermediate Wasserstein bound is not proved here.
+* `Lemma3CE.bound_counterexample` (`Lemma3Counterexample.lean`): with the printed `|w_ar|` in
+  (c), Lemma 3's bound fails at an instance where the estimator is defined.
 -/
 module
 
@@ -136,7 +138,7 @@ lemma betaHat_eq (h : ConsistencyHyp E G w u α β p Wl Wh M) (a : A) (z : R →
   rw [← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun r _ => by ring
 
-/-- `|β̂_a| ≤ M |R_a|/(p(1 − p) W_l)` (eq. (9)). -/
+/-- `|β̂_a| ≤ M |R_a|/(p(1 − p) W_l)` (eq. (10)). -/
 lemma abs_betaHat_le (h : ConsistencyHyp E G w u α β p Wl Wh M) (a : A) (z : R → Bool) :
     |betaHat (bern p h.p0.le h.p1.le) E w u (yLin E w α β) a z|
       ≤ M * (Rset E a).card / (p * (1 - p) * Wl) := by
@@ -164,7 +166,7 @@ lemma abs_betaHat_le (h : ConsistencyHyp E G w u α β p Wl Wh M) (a : A) (z : R
     _ ≤ p * (1 - p) * M * ((Rset E a).card * ∑ r, w a r * u a r) := by gcongr
     _ = M * (Rset E a).card * (p * (1 - p) * ∑ r, w a r * u a r) := by ring
 
-/-- `|𝒲̂_a(𝟏)^c| ≤ W_h/p` (eq. (8)). -/
+/-- `|𝒲̂_a(𝟏)^c| ≤ W_h/p` (eq. (9)). -/
 lemma abs_WHat_le (h : ConsistencyHyp E G w u α β p Wl Wh M) (a : A) (z : R → Bool) :
     |WHat p E w (cAnchor G) a z| ≤ Wh / p := by
   have hp := h.p0

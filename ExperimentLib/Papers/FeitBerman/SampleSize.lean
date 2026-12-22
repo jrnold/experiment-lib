@@ -11,8 +11,9 @@ symmetric priors, so the total expected profit is `profitSym`. The sample sizes 
 as in the paper (a continuous relaxation).
 
 * `rollGainPrinted_lt`: the paper's Eq. (9) is the roll-stage gain only when `n₁ = n₂`; for
-  `n₁ ≠ n₂` it is strictly below the gain of the posterior-mean rule (it is the gain of
-  "pick the winner").
+  `n₁ ≠ n₂` it is strictly below `√(info n₁ + info n₂)/√(2π)`, the gain of the posterior-mean rule
+  (`RollStage.lean` states this about expected profit, and that Eq. (9) is the gain of "pick the
+  winner").
 * `profitSym_le_avg`, `profitSym_le_nStar`: Proposition A.2 in full. Equalizing the arms never
   lowers profit (the step "because the priors are symmetric, the optimal sample sizes will be
   equal" that the paper asserts), and `n* = n₁* = n₂*` of Eq. (10) is the global maximizer over
@@ -24,10 +25,10 @@ as in the paper (a continuous relaxation).
 * `regret_gt`, `regret_HT_gt`, `regret_FPC_gt`: Proposition A.4 part 3, the `Ω(N)` regret of the
   hypothesis-test sample size, with and without the finite-population correction.
 * `corA5_no_max`: Corollary A.5 fails at `μ = 0`: the relative regret is below 1, tends to 1 as
-  `σ → 0`, and has no maximizer.
+  `σ → 0`, and has no maximizer (`Optimality.lean` proves the corollary for `μ > 0`).
 * `incumbent_*`: Proposition C.1 (incumbent/challenger): the printed sample sizes solve both
   first-order conditions, `n₂* − n₁* = (c² − 1)s²/(c² σ₁²)`, `n₂* > 0`, and the threshold for
-  `n₁* > 0`.
+  `n₁* > 0` (optimality is in `Optimality.lean`).
 -/
 module
 
@@ -92,8 +93,8 @@ theorem rollGainPrinted_diag {σ s n : ℝ} (hσ : 0 < σ) (hs : 0 < s) (hn : 0 
 
 /-- **Eq. (9) is wrong for unequal arms.** Under the posterior-mean rule (8) the roll-stage gain is
 `√(info n₁ + info n₂)/√(2π)`; the printed Eq. (9) is strictly smaller whenever `n₁ ≠ n₂` (AM–HM:
-`4/(a + b) < 1/a + 1/b` for `a ≠ b`). Eq. (9) is the gain of "pick the winner", which ignores
-the prior and coincides with rule (8) only when `n₁ = n₂`. -/
+`4/(a + b) < 1/a + 1/b` for `a ≠ b`). This compares two formulas; `printed_eq9_lt`
+and `pickWinner_roll` (`RollStage.lean`) are about expected profit under the two rules. -/
 theorem rollGainPrinted_lt {σ s n₁ n₂ : ℝ} (hσ : 0 < σ) (hs : 0 < s) (h₁ : 0 < n₁)
     (h₂ : 0 < n₂) (hne : n₁ ≠ n₂) :
     rollGainPrinted σ s n₁ n₂ < √(info σ s n₁ + info σ s n₂) / √(2 * π) := by
@@ -505,7 +506,7 @@ theorem relRegret_zero_bounds {σ s N : ℝ} (hσ : 0 < σ) (hs : 0 < s) (hN : 0
 
 /-- **Corollary A.5 is false at `μ = 0`:** there the relative regret has no maximizer over
 `σ > 0` (it stays below 1 and tends to 1 as `σ → 0`), so no intermediate `σ` attains the
-maximum. The corollary needs `μ > 0`. -/
+maximum. For `μ > 0` the corollary holds (`corA5_exists_max`); for `μ < 0` nothing is proved. -/
 theorem corA5_no_max {s N : ℝ} (hs : 0 < s) (hN : 0 < N) :
     ¬ ∃ σ₀ > 0, ∀ σ > 0, relRegret 0 σ s N ≤ relRegret 0 σ₀ s N := by
   rintro ⟨σ₀, hσ₀, hmax⟩
