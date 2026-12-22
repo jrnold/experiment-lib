@@ -267,9 +267,10 @@ equals the marginal likelihood ratio of the mixture prior is not proved, since t
 integral isn't (next section). Looks at data-dependent times are not covered for the step mixture.
 
 Upstream search (`scripts/find-upstream.py -s lindon-malek-mixture`, 2026-12-21): finite mixtures of
-test supermartingales are present in PaperLib (`Statistics/Sequential/EProcessMixture.lean`), and
-`supermartingale_mixProc` uses `IsTestSupermartingale.finsetMixtureProcess` from there. The martingale form
-follows from Mathlib's `Martingale.add` and `Martingale.smul` by induction. The searches for the
+test supermartingales were in PaperLib v4.36.0 (`Statistics/Sequential/EProcessMixture.lean`), which
+v4.37.0 removed. `supermartingale_mixProc` is now proved by induction from Mathlib's
+`Supermartingale.add` and `Supermartingale.smul_nonneg`, and the martingale form from
+`Martingale.add` and `Martingale.smul`. The searches for the
 step mixture (`fixed.?share`, `prequential`) found nothing relevant.
 
 ## Not formalized
