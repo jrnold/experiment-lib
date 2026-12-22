@@ -19,6 +19,11 @@ restates Prop 7.1 with the separate `manualprop` environment, so its own two pro
 Prop C.1 (Exposure-Spread) and Prop C.2 (the CS reformulation). There is no Prop C.3. The B-series files call Thm 5.3 "Thm 5.2" in places; this note uses v3's
 numbers throughout.
 
+Read from: LaTeX source (`~/data/experiment-lib/papers/2103.06392/main.tex` and the files it inputs,
+not `old-tex/` or `tex/proofs.tex`). This backfill read the LaTeX on 2026-12-22. The "Source:" line
+above records that the original check also used the LaTeX source; which files it read is
+unrecorded. The version, v3, rests on `VERSION.txt` in that folder.
+
 ## Summary
 
 The estimator theory is sound in its main lines. ERL is unbiased (Thm 4.1, and Thm 6.1 for
@@ -38,6 +43,826 @@ and the growth conditions of Cor 5.4 and Lemma B.5 have `d_div` and `d_out` tran
 repaired in Lean. New in this pass: Lemma B.2's bound holds but its counting argument does not
 count the right pairs, and, for exposures in `[0, 1]`, Lemma B.3's coefficients satisfy
 `|a| + |b| + |c| ≤ 1/(2Δ)`.
+
+## Paper outline
+
+Statements are copied by line range from the LaTeX, with the paper's macros unexpanded
+(`\doseht` is ERL, `\outdeg` is $d_o$, `\divdeg` is $d_d$, `\maxcorr` is $k$, `\depdeg` is $D$).
+
+```yaml
+estimand: "ATTE, tau = (1/n) sum_i [Y_i(z = 1) - Y_i(z = 0)]"
+settings:
+  any-design:
+    random: "the treatment vector z in {0,1}^m"
+    fixed: "graph, weights, potential outcome functions"
+    law: "an arbitrary known design (some entries add conditions such as positive exposure variance or Assumption 4)"
+    results: ["Proposition 3.1", "Theorem 4.1", "Proposition B.1", "Appendix B.1", "Theorem 5.1", "Theorem 6.1", "§6 Bernoulli-design remark", "§5.1 zero-covariance rule", "§7.1 all-or-nothing exposure variance", "§7.1 A/A-test MSE", "Lemma A.2", "Lemma B.3"]
+  cluster-finite:
+    random: "one treatment per cluster"
+    fixed: "one graph, clustering, potential outcomes"
+    law: "independent cluster design, Pr(z = 1) = p"
+    results: ["Proposition 7.1", "Algorithm 1", "§7.2 single cluster at φ = 0", "§7.2 penalty term", "Proposition C.1", "Proposition C.2", "Lemma A.1", "Lemma A.3", "Lemma A.4", "Lemma B.2", "Lemma B.4"]
+  cluster-sequence:
+    random: "one treatment per cluster, in each experiment of the sequence"
+    fixed: "a sequence of bipartite experiments (the index is suppressed)"
+    law: "independent cluster designs, p bounded away from 0 and 1, cluster size at most k"
+    results: ["Theorem 4.2", "Example after Theorem 4.2", "Theorem 4.3", "Remark after Theorem 4.3", "Proposition 5.2", "Theorem 5.3", "Theorem 5.3 rate counterexample", "Corollary 5.4", "Lemma B.5"]
+  computation:
+    random: "the permutation and wedge samples of Algorithm 1, and the simulated assignments"
+    fixed: "the bipartite graph"
+    law: "as described in Sections 7.3 and 8"
+    results: ["§7 and Appendix C running times and NP-hardness", "§8 simulations"]
+results:
+  - label: "Linear exposure-response model"
+    kind: "definition"
+    source: "own"
+    statement: |
+      In the linear exposure-response model, we suppose that there is a weighted bipartite graph between diversion units and outcomes units, where the edges have non-negative weights $\wij \geq 0$, which we arrange into an $n$-by-$m$ incidence matrix $\weightM$.
+      An edge $\wij$ represents the influence of diversion unit $j$ on the outcome units $i$.
+      We say that outcome unit $i$ and diversion unit $j$ are \emph{incident} if the weight $w_{i,j}$ is positive.
+      The degree of a diversion unit is the number of outcome units it is incident to, and the largest degree among all diversion units is denoted $\divdeg$.
+      The degree of an outcome unit is defined similarly and the largest degree among all outcome units is denoted $\outdeg$.
+      For simplicity, we assume that each outcome unit has degree at least 1 and the weights incident to an outcome unit are normalized to sum to one, i.e. the rows of the incidence matrix $\weightM$ sum to one.
+      We also assume that this weighted bipartite graph is known to the experimenter.
+      In many market experiments, the experimenter may construct an approximation of this graph from historical data.
+      The \emph{linear exposure assumption} is that the treatment assignments influences the potential outcomes only through a linear combination, which is more structured than arbitrary influence.
+      More formally, for each outcome unit $i \in \outunits$, the \emph{exposure} of outcome unit $i$ is
+      \[
+      \dosei(\zv) = \sum_{j \in \divunits} \wij \zj \enspace,
+      \]
+      and for all pairs of assignment vectors $\zv$ and $\zv'$ with $\dosei(\zv) = \dosei(\zv')$, we have that $\poi(\zv) = \poi(\zv')$.
+      This implies that the neighborhood mapping is such that $\neigh(i) = \{j : \wij > 0\}$.
+      The \emph{linear response assumption} is that for each outcome unit, the potential outcome is a linear function of its exposure.
+      That is, for each outcome unit $i \in \outunits$, there exists parameters $\incepti$ and $\slopei$ such that
+      \[
+      \poi(\zv) = \incepti + \slopei \dosei(\zv) \enspace.
+      \]
+    inherits: []
+    depends_on: []
+    readings: []
+  - label: "Causal estimand"
+    kind: "definition"
+    source: "own"
+    statement: |
+      For an individual outcome unit, this contrast is captured by the individual treatment effect, $\itei = \poi(\zv = \onevec) - \poi(\zv = \zerovec)$ for $i \in \outunits$.
+      In this paper, we are interested in the Average Total Treatment Effect (ATTE), which is the average contrast between the scenario that all diversion units receive treatment and all diversion units receive control. More precisely, ATTE is defined as
+      \[
+      \ate
+      = \frac{1}{n} \sum_{i=1}^n \itei
+      = \frac{1}{n} \sum_{i=1}^n \bracket[\Big]{\poi(\zv = \onevec) - \poi(\zv = \zerovec)}
+      \]
+    inherits: []
+    depends_on: ["Linear exposure-response model"]
+    readings: []
+  - label: "Cluster design"
+    kind: "definition"
+    source: "own"
+    statement: |
+      Some of the analysis in this paper assumes that the treatment is assigned according to a \emph{independent cluster design}, where the diversion units are grouped into clusters and treatment is assigned to an entire cluster.
+      More formally, we say that a partition $\cluste{1}, \cluste{2}, \dots, \cluste{\ell}$ of the diversion units is a \emph{clustering}, which we denote as $\clustering = \setb{\cluste{1}, \cluste{2}, \dots, \cluste{\ell}}$.
+      That is, all clusters are disjoint and the union of all clusters is set of diversion units $\divunits$.
+      Given a clustering $\clustering$, a treatment assignment from the corresponding \emph{independent cluster design} is drawn in the following way: independently for each cluster, we assign all diversion within a cluster to have either treatment $\zi = 1$ with probability $p$ and treatment $\zi = 0$ with probability $1-p$.
+      For notational simplicity, we consider the treatment probability $p$ to be fixed for all clusters, but our results extend to the setting where each cluster has its own treatment probability.
+      Note that the class of independent cluster designs is completely specified by $\clustering$ and $p$.
+    inherits: []
+    depends_on: []
+    readings: []
+  - label: "ERL estimator"
+    kind: "definition"
+    source: "own"
+    statement: |
+      We introduce the Exposure Reweighted Linear (\doseht) estimator, which is an unbiased estimator of the ATTE under the linear exposure-response assumption, defined as
+      \begin{equation} \label{eq:ht-exposure-def}
+      \dhtest
+      = \frac{1}{n} \sum_{i=1}^n \poi \paren[\bigg]{ \frac{ \dosei - \Exp{\dosei}}{\Var{\dosei}} }
+      \enspace.
+      \end{equation}
+      The \doseht estimator requires knowledge of the mean and variance of each of the marginal exposure distributions under the treatment design.
+      For several commonly used designs such as Bernoulli and independent cluster designs, these exposure characteristics may be computed directly; however, for arbitrary designs, the expectation and variance of the exposures may need to be estimated to high precision using samples drawn from the treatment design.
+      We assume here that these exposure characteristics are known exactly.
+    inherits: []
+    depends_on: ["Linear exposure-response model"]
+    readings: []
+  - label: "Assumption 1"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      \begin{assumption}[Bounded Potential Outcomes]\label{assumption:bounded-potential-outcomes}
+      The potential outcomes are bounded in absolute value $\abs{ \poi(\zv) } \leq \maxpo$, where $\maxpo$ is a constant.
+      \end{assumption}
+    inherits: []
+    depends_on: []
+    readings: []
+  - label: "Assumption 2"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      \begin{assumption}[Design Conditions] \label{assumption:design}
+      The treatments assignments are distributed according to an independent cluster design, where the probability of treatment $p$ is bounded away from $0$ and $1$ by a constant in the asymptotic sequence.
+      Additionally, the sizes of clusters are bounded by $\maxcorr$, a constant in the asymptotic sequence.
+      \end{assumption}
+    inherits: []
+    depends_on: ["Cluster design"]
+    readings: []
+  - label: "Assumption 3"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      \begin{assumption}\label{assumption:mse-rate}
+      The normalized variance of the \doseht estimator $n \cdot \Var{\dhtest}$ is bounded away from zero asymptotically.
+      \end{assumption}
+    inherits: []
+    depends_on: ["ERL estimator"]
+    readings: []
+  - label: "Variance estimator"
+    kind: "definition"
+    source: "own"
+    statement: |
+      Our approach to constructing a variance estimator will be to construct simple weighting estimators for each of the $\Cov{\dhtesti, \dhtestj}$ terms.
+      These weighting estimators will be expressed as $\covestij = \poi \poj R_{i,j}(\dosei, \dosej)$, where $\poj \poj$ is the product of observed outcomes and $R_{i,j}(\dosei, \dosej)$ is a weighting function which takes the observed exposures as inputs, such that
+      our variance estimator will be the simple average of these weighted products of outcomes:
+      \[
+      \erlvarest
+      \triangleq \frac{1}{n^2} \sum_{i=1}^n \sum_{j=1}^n \covestij
+      \triangleq \frac{1}{n^2} \sum_{i=1}^n \sum_{j=1}^n \poi \poj R_{i,j}(\dosei, \dosej) \enspace.
+      \]
+      The first type is when the covariance between unit-level estimators $\Cov{\dhtesti, \dhtestj}$ is known to be zero.
+      In particular, the linear response assumption implies that $\Cov{\dhtesti, \dhtestj} = 0$ when $\Cov{\dosei, \dosej} = 0$.
+      Therefore, we set the weighting function $R_{i,j}(\dosei, \dosej)$ to be exactly zero whenever $\Cov{\dosei, \dosej} = 0$, which means that $\covestij = 0$.
+      The second type is the non-zero, off-diagonal terms: $\Cov{\dhtesti, \dhtestj} \neq 0$ and $i \neq j$.
+      For these pairs, we define the overall weighting function $R_{i,j}(\dosei, \dosej)$ to be
+      \[
+      R_{i,j}(\dosei, \dosej)
+      = Q_{i,j}(\dosei, \dosej) - S_{i,j}(\dosei, \dosej)
+         \enspace,
+      \]
+      where the two weighting functions $Q_{i,j}(\dosei, \dosej)$ and $S_{i,j}(\dosei, \dosej)$ are defined as
+      \begin{align}
+          Q_{i,j}(\dosei, \dosej) &= \frac{\dosei - \Exp{\dosei}}{\Var{\dosei}} \cdot \frac{\dosej - \Exp{\dosej}}{\Var{\dosej}} ,\\
+          S_{i,j}(\dosei, \dosej) &= a_{i,j} \paren{\dosei \dosej - \Exp{\dosei \dosej}}
+          + b_{i,j} \paren{\dosei - \Exp{\dosei}}
+          + c_{i,j} \paren{\dosej - \Exp{\dosej}} \enspace,
+      \end{align}
+      and the coefficients $a_{i,j}$, $b_{i,j}$, $c_{i,j}$ are obtained as solutions to the system of linear equations:
+      \[
+      \covmatij \begin{bmatrix}
+      a_{i,j} \\
+      b_{i,j} \\
+      c_{i,j}
+      \end{bmatrix}
+      =
+      \begin{bmatrix}
+      \Var{\dosei \dosej} & \Cov{\dosei, \dosei \dosej} & \Cov{\dosej, \dosei \dosej} \\
+      \Cov{\dosei \dosej, \dosei} & \Var{\dosei} & \Cov{\dosej, \dosei} \\
+      \Cov{\dosei \dosej, \dosej} & \Cov{\dosei, \dosej} & \Var{\dosej}
+      \end{bmatrix}
+      \begin{bmatrix}
+      a_{i,j} \\
+      b_{i,j} \\
+      c_{i,j}
+      \end{bmatrix}
+      =
+      \begin{bmatrix}
+      1 \\
+      0 \\
+      0
+      \end{bmatrix}
+      \enspace.
+      \]
+      In principle, we could use the same functions $Q_{i,j}(\dosei, \dosej)$ and $S_{i,j}(\dosei, \dosej)$ as for the off-diagonal terms, but the system of equations is underdetermined, so the coefficients $a_{i,j}$, $b_{i,j}$, and $c_{i,j}$ are not uniquely determined.
+      To address this, we set $c_{i,i} = 0$ when $i = j$, and obtain the coefficients $a_{i,i}$ and $b_{i,i}$ as solutions to the system of linear equations:
+      \[
+      \covmatii \begin{bmatrix}
+      a_{i,i} \\
+      b_{i,i}
+      \end{bmatrix}
+      =
+      \begin{bmatrix}
+      \Var{\dosei^2} & \Cov{\dosei^2, \dosei} \\
+      \Cov{\dosei^2, \dosei} & \Var{\dosei} \\
+      \end{bmatrix}
+      \begin{bmatrix}
+      a_{i,i} \\
+      b_{i,i}
+      \end{bmatrix}
+      =
+      \begin{bmatrix}
+      1 \\
+      0
+      \end{bmatrix}
+      \enspace.
+      \]
+    inherits: []
+    depends_on: ["Linear exposure-response model", "ERL estimator"]
+    readings:
+      - choice: "which pairs get weight zero"
+        reading: "R_{i,j} = 0 when Cov(x_i, x_j) = 0, including inside the estimators of Theorem 5.1, Theorem 5.3 and Proposition 5.2"
+        evidence: "Section 5.1 states the rule as part of the definition of R_{i,j}, and Appendix B's proof of Proposition B.1 uses it"
+  - label: "Assumption 4"
+    kind: "assumption"
+    source: "own"
+    statement: |
+      \begin{assumption}[Non-degenerate Exposures]\label{assumption:non-degenerate-exposures}
+      For each pair of outcome units $i, j \in [n]$, the joint distribution of their exposures $\dosei, \dosej$ satisfies the non-degeneracy condition $\det(\covmatij) > 0$.
+      \end{assumption}
+      In the case of a single exposure (i.e. $i = j$), the condition states that $\dosei$ and $\dosei^2$ are non-perfectly correlated random variables, which occurs exactly when $\dosei$ is supported on at least three distinct values.
+      Typically, it may be possible to ensure this condition holds through careful selection of the experimental design; however, such a condition cannot be satisfied when an outcome unit is incident to only a single diversion unit, as only two exposures are ever observed in that case.
+    inherits: []
+    depends_on: ["Variance estimator"]
+    readings:
+      - choice: "which pairs the minimum and the condition range over"
+        reading: "all ordered pairs, with the 2-by-2 matrix of (x_i, x_i^2) when i = j and the 3-by-3 matrix of (x_i, x_j, x_i x_j) otherwise"
+        evidence: "lines after Assumption 4 and the definition of Delta treat single and distinct exposures separately"
+  - label: "Delta"
+    kind: "definition"
+    source: "own"
+    statement: |
+      To this end, we define $\Delta = \min_{i,j \in [n]} \det(\covmatij)$ to be the smallest non-degeneracy measure amongst all distinct pairs ($i \neq j$) of exposures and single exposures ($i=j$).
+    inherits: []
+    depends_on: ["Assumption 4"]
+    readings: []
+  - label: "Proposition 3.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{prop}\label{prop:ate-under-linear-exposure-response}
+      Under the linear exposure-response assumption, the ATTE is
+      $ \ate = \frac{1}{n} \sum_{i=1}^n \slopei $.
+      \end{prop}
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Causal estimand"]
+    readings: []
+  - label: "Theorem 4.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      Suppose the design is such that each exposure has positive variance, $\Var{\dosei} > 0$.
+      Under the linear response assumption, the \doseht estimator is unbiased for the ATTE: $\Exp{\dhtest} = \ate$.
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["ERL estimator", "Proposition 3.1"]
+    readings: []
+  - label: "Theorem 4.2"
+    kind: "result"
+    source: "own"
+    statement: |
+      Under Assumptions~\ref{assumption:bounded-potential-outcomes} and \ref{assumption:design}, the mean squared error of the \doseht estimator is bounded as
+      $ \Exp{ \paren{\dhtest - \ate}^2 } = \bigO[\big]{\divdeg \outdeg^3 / n} $.
+      Thus, the estimator is consistent if $\divdeg \outdeg^3 = \littleO{n}$.
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Assumption 1", "Assumption 2", "ERL estimator", "Lemma A.1", "Lemma A.3"]
+    readings:
+      - choice: "what the alias of the finite bound matches"
+        reading: "E (tau-hat - tau)^2 <= (k d_d d_o / n) [M (2 + d_o/(p(1-p)))]^2"
+        evidence: "the finite-sample bound displayed at the end of the proof in Appendix A.2; the theorem prints only its O() form"
+  - label: "Example after Theorem 4.2"
+    kind: "result"
+    source: "own"
+    statement: |
+      We now discuss a setting where this condition $\divdeg \outdeg^3 = \littleO{n}$ holds.
+      Suppose that each diversion unit has fixed degree $\divdeg$, which is a constant with respect to $m$ and $n$.
+      The average degree of an outcome unit is then $\bar{\outdeg} = \divdeg m/n$.
+      Assuming that the maximum outcome degree $\outdeg$ is within a constant factor of the average, this yields that the term $ \outdeg = \bigO{m/n}$.
+      Using that the diversion degrees are constant, we get that $\divdeg \outdeg^3 = \littleO{n}$ if $m = \littleO{n^{4/3}}$.
+      Thus, in graphs with constant diversion degrees where the edges are roughly evenly distributed between outcome units, the premise of Theorem~\ref{thm:consistency} holds when $m$ grows at a rate slower than $n^{4/3}$.
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Theorem 4.2"]
+    readings:
+      - choice: "what the constancy assumptions bound"
+        reading: "d_d bounded in n and d_o <= C d_d m/n"
+        evidence: "the text says d_d is constant and d_o is within a constant factor of the average"
+  - label: "Theorem 4.3"
+    kind: "result"
+    source: "own"
+    statement: |
+      Under Assumptions~\ref{assumption:bounded-potential-outcomes}, \ref{assumption:design}, and \ref{assumption:mse-rate}, and supposing that $\divdeg^4 \outdeg^{10} = \littleO{n}$, the \doseht estimator is asymptotically normal:
+      \[
+      \frac{\dhtest - \ate}{\sqrt{\Var{\dhtest}}} \xrightarrow[]{d} \mathcal{N}(0, 1) \enspace.
+      \]
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Assumption 1", "Assumption 2", "Assumption 3", "ERL estimator", "Lemma A.1", "Lemma A.3", "Lemma A.4"]
+    readings: []
+  - label: "Remark after Theorem 4.3"
+    kind: "result"
+    source: "own"
+    statement: |
+      If we ensure positivity of the exposures through some other means, then the growth conditions can be weakened.
+      For example, assuming that $\Var{\dosei} \geq c > 0$, the growth conditions are relaxed to $\divdeg^4 \outdeg^{4} = \littleO{n}$.
+    inherits: ["Linear exposure-response model", "Assumption 1", "Assumption 2", "Assumption 3"]
+    depends_on: ["Theorem 4.3"]
+    readings:
+      - choice: "what c is"
+        reading: "a constant in the asymptotic sequence, uniform over units"
+        evidence: "c is introduced for the whole sequence, and the relaxed condition needs it uniform"
+  - label: "Proposition B.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      Under the linear response assumption, $\covestij = \poi(\zv) \poj(\zv) R_{i,j}(\dosei, \dosej)$ is an unbiased estimator for the individual covariance term $\Cov{\dhtesti, \dhtestj}$ if the coefficients $a_{i,j}, b_{i,j}, c_{i,j}$ in the weighting function $S_{i,j}(\dosei,\dosej)$ satisfy the system of linear equations:
+      \[
+      \covmatij \begin{bmatrix}
+      a_{i,j} \\
+      b_{i,j} \\
+      c_{i,j}
+      \end{bmatrix}
+      =
+      \begin{bmatrix}
+      \Var{\dosei \dosej} & \Cov{\dosei, \dosei \dosej} & \Cov{\dosej, \dosei \dosej} \\
+      \Cov{\dosei \dosej, \dosei} & \Var{\dosei} & \Cov{\dosej, \dosei} \\
+      \Cov{\dosei \dosej, \dosej} & \Cov{\dosei, \dosej} & \Var{\dosej}
+      \end{bmatrix}
+      \begin{bmatrix}
+      a_{i,j} \\
+      b_{i,j} \\
+      c_{i,j}
+      \end{bmatrix}
+      =
+      \begin{bmatrix}
+      1 \\
+      0 \\
+      0
+      \end{bmatrix}
+      \enspace.
+      \]
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Variance estimator"]
+    readings:
+      - choice: "which pairs, and where the coefficients need to exist"
+        reading: "any pair whose coefficients solve the system (for i = j with c_{i,i} = 0), or with Cov(x_i, x_j) = 0"
+        evidence: "the statement is conditional on the system, and the proof treats the zero-covariance case first"
+  - label: "Appendix B.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      \paragraph{Distinct Outcome Units $(i \neq j)$} Note that the matrix in the linear system above is the 3-by-3 covariance matrix of the exposures $\dosei$, $\dosej$ and their product $\dosei \dosej$. Recall that we have defined this matrix to be $\covmatij$. A unique solution exists if and only if $\det(\covmatij) > 0$, which is the say that the generalized variance of $\dosei$, $\dosej$, and $\dosei \dosej$ is nonzero.
+      In this case, the solution coefficients may be explicitly derived via Cramer's rule for solving linear systems as
+      \begin{align*}
+      a_{i,j} & = \frac{\Var{\dosei} \Var{\dosej} - \Cov{\dosei,\dosej}^2}{\det(\covmatij)}, \\
+      b_{i,j} & = \frac{\Cov{\dosei,\dosej} \Cov{ \dosei \dosej, \dosej} - \Var{\dosej} \Cov{\dosei \dosej, \dosei}}{\det(\covmatij)},\\
+      c_{i,j} & = \frac{\Cov{\dosei,\dosej} \Cov{ \dosei \dosej, \dosei} - \Var{\dosei} \Cov{\dosei \dosej, \dosej}}{\det(\covmatij)}
+      \enspace.
+      \end{align*}
+      In this case, the solution to the coefficients may be obtained as
+      \[
+      a_{i,i} = \frac{\Var{\dosei}}{\det(\covmatii)}, \quad
+      b_{i,i} = \frac{\Cov{\dosei, \dosei^2}}{\det(\covmatii)}, \quad
+      c_{i,i} = 0
+      \quad
+      \text{where} \quad
+      \det(\covmatii) = \Var{\dosei} \Var{\dosei^2} - \Cov{\dosei, \dosei^2}^2
+      \enspace.
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Variance estimator", "Assumption 4"]
+    readings: []
+  - label: "Theorem 5.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      Under Assumption~\ref{assumption:non-degenerate-exposures} and the linear response assumption, the variance estimator of the \doseht point estimator is unbiased, i.e.
+      $
+      \Exp{\erlvarest}
+      = \Var{\dhtest}
+      $.
+    inherits: []
+    depends_on: ["Assumption 4", "Variance estimator", "Proposition B.1"]
+    readings:
+      - choice: "whether a design class is inherited"
+        reading: "none: the statement names only Assumption 4 and linear response"
+        evidence: "the theorem text lists its assumptions, and Section 5 does not restrict the design before it"
+  - label: "Proposition 5.2"
+    kind: "result"
+    source: "own"
+    statement: |
+      Let $\mathcal{E} = \setb{ (i,j) \in \outunits \times \outunits : \det(\covmatii) = 0}$ be the pairs of outcome units for which Assumption~\ref{assumption:non-degenerate-exposures} is not satisfied.
+      Consider the alternative variance estimator $\erlvarest'$ defined by the new weighting function:
+      \[
+      R'_{i,j}(\dosei, \dosej)
+      = \left\{
+           \begin{array}{ll}
+           R_{i,j}(\dosei, \dosej) &\text{if } (i,j) \notin \mathcal{E} \\
+          Q_{i,j}(\dosei, \dosei) &\text{if } (i,j) \in \mathcal{E} \text{ and } i = j\\
+           \frac{1}{2} \paren{R'_{i,i}(\dosei, \dosei) + R'_{j,j}(\dosei, \dosej)} &\text{if } (i,j) \in \mathcal{E} \text{ and } i \neq j\\
+           \end{array}
+        \right.
+        \enspace.
+      \]
+      Then, under Assumptions~\ref{assumption:bounded-potential-outcomes} and \ref{assumption:design}, then normalized alternative variance estimator is conservative in expectation with bounded bias: $0 \leq \Exp{n \cdot \erlvarest'} - n \cdot \Var{\dhtest} = \bigO{\abs{\mathcal{E}} / n}$.
+      Thus, the normalized alternative variance estimator is asymptotically unbiased if $\abs{\mathcal{E}} = \littleO{n}$.
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Assumption 1", "Assumption 2", "Variance estimator"]
+    readings:
+      - choice: "the set E"
+        reading: "pairs with det(Sigma_{i,j}) = 0, not det(Sigma_{i,i}) = 0 as printed"
+        evidence: "the same sentence calls them the pairs for which Assumption 4 is not satisfied, and the case i != j of R' needs them"
+      - choice: "R'_{j,j}(x_i, x_j)"
+        reading: "R'_{j,j}(x_j, x_j)"
+        evidence: "the text before the proposition writes R_{j,j}(x_j, x_j)"
+  - label: "Theorem 5.3"
+    kind: "result"
+    source: "own"
+    statement: |
+      \[
+      \Exp[\Big]{\paren[\big]{n \cdot \Var{\dhtest} - n \cdot \erlvarest}^2}
+      = \bigO[\Big]{ \frac{1}{n} \cdot \paren[\Big]{\divdeg^3 \outdeg^7 + \frac{1}{\Delta^2}}}
+      \enspace.
+      \]
+      Thus, the normalized variance estimator is consistent if $\divdeg^3 \outdeg^7 = \littleO{n}$ and $\Delta = \omega \paren{n^{-1/2}}$.
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Assumption 1", "Assumption 2", "Assumption 4", "Delta", "Variance estimator", "Lemma B.2", "Lemma B.3", "Lemma B.4"]
+    readings: []
+  - label: "Theorem 5.3 rate counterexample"
+    kind: "result"
+    source: "own"
+    statement: |
+      \[
+      \Exp[\Big]{\paren[\big]{n \cdot \Var{\dhtest} - n \cdot \erlvarest}^2}
+      = \bigO[\Big]{ \frac{1}{n} \cdot \paren[\Big]{\divdeg^3 \outdeg^7 + \frac{1}{\Delta^2}}}
+      \enspace.
+    inherits: ["Linear exposure-response model", "Assumption 1", "Assumption 2", "Assumption 4"]
+    depends_on: ["Theorem 5.3", "Delta"]
+    readings:
+      - choice: "what this label covers"
+        reading: "the failure of the printed rate; the paper has no statement of its own under this name"
+        evidence: "it is the label of a paper_not_formalized command in Paper.lean"
+  - label: "Corollary 5.4"
+    kind: "result"
+    source: "own"
+    statement: |
+      Under Assumptions~\ref{assumption:bounded-potential-outcomes}-\ref{assumption:non-degenerate-exposures} and further supposing that $\outdeg^4 \divdeg^{10} = \littleO{n}$ and $\Delta = \omega \paren{n^{-1/2}}$, a Wald-type confidence interval using the proposed variance estimator is asymptotically valid:
+      \[
+      \lim_{n \rightarrow \infty}
+      \Pr \paren[\Big]{ \ate \in \bracket[\Big]{ \dhtest \pm \Phi^{-1}(1 - \alpha/2) \sqrt{\erlvarest}}  } = 1 - \alpha \enspace.
+      \]
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Assumption 1", "Assumption 2", "Assumption 3", "Assumption 4", "Delta", "Theorem 4.3", "Theorem 5.3", "Lemma B.5"]
+    readings: []
+  - label: "Theorem 6.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      Let the potential outcome functions be arbitrary functions of the exposures: $\poi(\zv) = \poi(\dosei)$.
+      Then, the expectation of the \doseht estimator is
+      \[
+      \Exp{\dhtest}
+      = \frac{1}{n} \sum_{i=1}^n \tilde{\beta}_i %\paren[\Big]{ \frac{\Cov{ \dosei, \poi(\dosei) }}{\Var{\dosei}} }
+      \enspace,
+      \]
+      where $\tilde{\beta}_i$ is the coefficient of the exposure $\dosei$ in an OLS regression of $\poi$ on $\dosei$: $\tilde{\beta}_i = \frac{\Cov{ \dosei, \poi }}{\Var{\dosei}} $.
+    inherits: []
+    depends_on: ["ERL estimator"]
+    readings:
+      - choice: "positivity of exposure variances"
+        reading: "Var(x_i) > 0 for every i"
+        evidence: "the display divides by Var(x_i)"
+  - label: "§6 Bernoulli-design remark"
+    kind: "result"
+    source: "own"
+    statement: |
+      The first scenario is when the design very closely approximates the Bernoulli design so that exposures have mean $1/2$ and concentrate around $0$ and $1$.
+      When the design is exactly Bernoulli, one can verify that the regression-based estimand is exactly equal to the ATTE, which matches the  intuition from the no-interference setting.
+    inherits: []
+    depends_on: ["Theorem 6.1", "Causal estimand"]
+    readings:
+      - choice: "what 'exactly Bernoulli' refers to"
+        reading: "independent Bernoulli assignment of the diversion units (the reading behind the Lean tag)"
+        evidence: "elsewhere the paper uses Bernoulli for unit-level randomization; the preceding sentence, on exposures concentrating at 0 and 1, supports the other reading, Bernoulli exposures, so the text does not settle it"
+  - label: "§5.1 zero-covariance rule"
+    kind: "result"
+    source: "own"
+    statement: |
+      The first type is when the covariance between unit-level estimators $\Cov{\dhtesti, \dhtestj}$ is known to be zero.
+      In particular, the linear response assumption implies that $\Cov{\dhtesti, \dhtestj} = 0$ when $\Cov{\dosei, \dosej} = 0$.
+      Therefore, we set the weighting function $R_{i,j}(\dosei, \dosej)$ to be exactly zero whenever $\Cov{\dosei, \dosej} = 0$, which means that $\covestij = 0$.
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["ERL estimator"]
+    readings:
+      - choice: "design class"
+        reading: "any design"
+        evidence: "Section 5.1 states it from linear response alone"
+  - label: "Proposition 7.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{prop}\label{prop:corr_cluster_instance}
+      For each pair of diversion units $i,j \in \divunits$, define the value $\omega_{i,j} \in \Reals$ as
+      \begin{equation} \label{eq:corr-clustering-weights}
+      \omega_{i,j}
+      = \paren{1 + \phi} \sum_{k=1}^m w_{k,i} w_{k,j}
+      - \phi \paren[\Big]{\sum_{k=1}^m w_{k,i}} \paren[\Big]{\sum_{k=1}^m w_{k,j}} \enspace,
+      \end{equation}
+      where $w_{k,i}$ is the weight of the edge between the $k$th outcome unit and the $i$th diversion unit.
+      \ref{eq:cluster_objective} is equivalent to the following clustering problem:
+      \begin{equation}\label{eq:corr_clustering_obj}\tag{\corrclust}
+      \max_{\text{clusterings } \clustering }
+      \quad \sum_{\cluste{r} \in \clustering} \sum_{i, j \in \cluste{r}} \omega_{i,j}
+      \enspace.
+      \end{equation}
+      \end{prop}
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Cluster design", "Exposure-Design objective"]
+    readings:
+      - choice: "upper limit of the sums over k"
+        reading: "the n outcome units, not m as printed"
+        evidence: "the text defines w_{k,i} with k an outcome unit, and the last display of the proof in Appendix C sums to n"
+  - label: "Exposure-Design objective"
+    kind: "definition"
+    source: "own"
+    statement: |
+      We propose choosing a cluster design which maximizes the following objective function:
+      \begin{equation}\label{eq:cluster_objective}\tag{\exposuredesign}
+      \max_{\text{clustering } \clustering}
+       \quad \sum_{i=1}^n \bracket[\bigg]{\Var{\dosei} - \phi \sum_{i \neq j} \Cov{ \dosei, \dosej}}
+      \end{equation}
+      The variance and covariance of the exposures above are with respect to the random treatment assignments of the corresponding independent cluster design.
+      The first term in the objective is the sum of the exposure variances, so maximizing this term will encourage large exposure variances.
+      The second term penalizes positive correlation between exposures, and maximizing it encourages small correlation.
+      The correlation penalizing parameter $\phi \geq 0$ controls the relative emphasis between large exposure variances and small exposure correlations.
+    inherits: []
+    depends_on: ["Cluster design"]
+    readings: []
+  - label: "Algorithm 1"
+    kind: "result"
+    source: "own"
+    statement: |
+      We now describe a local search heuristic for optimizing \exposuredesign.
+      The local search is initialized with the singleton clustering and iteratively seeks to improve the clustering.
+      In each iteration, the algorithm loops through random pairs of diversion units $i,j \in \divunits$ and moves diversion unit $j$ to the cluster currently containing diversion unit $i$ if that change improves the objective value, subject to a user-defined constraint on the clusters.
+      The local search algorithm is presented more formally below as Algorithm~\ref{alg:local-search}.
+      \begin{algorithm}[H]
+          \caption{Local Search($\weightM, \phi, \maxcorr, T$, cluster constraints)} \label{alg:local-search}
+          Initialize singleton clustering $\clustering = \setb{ \setb{1}, \setb{2}, \dots \setb{m} }$ \\
+          \For{iterations $t = 1 \dots T$}{
+              Choose a uniformly random permutation $\pi$ on the diversion units. \\
+              \For{diversion units $i \in \pi$}{
+                  Randomly select a diversion unit $j$ with probability proportional to $\paren{\weightM^\tran \weightM}_{i,j}$ \\ %$= \sum_{k=1}^n w_{k,i} w_{k,j}$. \\ % \quad (wedge sampling) \\
+                  Let $\cluste{}$ and $\cluste{}'$ be the clusters containing diversion units $i$ and $j$, respectively. \\
+                  \If{moving $j$ from cluster $\cluste{}'$ to $\cluste{}$ increases objective value \& satisfies user-defined constraints}{
+                      Move diversion unit $j$ from cluster $\cluste{}'$ to $\cluste{}$. \\
+                  }
+              }
+          }
+          \Return{clustering $\clustering$}
+      \end{algorithm}
+    inherits: []
+    depends_on: ["Exposure-Design objective"]
+    readings:
+      - choice: "what is claimed"
+        reading: "no theorem; the Lean proves properties of an abstraction (monotone accepted moves, no infinite improving chain)"
+        evidence: "the paper calls it a heuristic and states no guarantee"
+  - label: "§7.1 all-or-nothing exposure variance"
+    kind: "result"
+    source: "own"
+    statement: |
+      Consider a naive design that places equal probability on two treatment vectors: either all diversion units receive treatment ($\zv = \onevec$) or all diversion units receive control ($\zv = \zerovec$).
+      Under this design, all of the exposure variances are 1, which is the largest possible variance.
+    inherits: ["Linear exposure-response model"]
+    depends_on: []
+    readings:
+      - choice: "treatment coding"
+        reading: "z in {0,1}"
+        evidence: "Section 3.1 fixes binary treatments in {0,1}"
+  - label: "§7.1 A/A-test MSE"
+    kind: "result"
+    source: "own"
+    statement: |
+      As an illustration to motivate this heuristic, consider the scenario where all of the individual treatment effects are zero, i.e. the response functions are of the form $\poi(\dosei) = \incepti$.
+      Studies of these sort are sometimes called uniformity trails or A/A tests.
+      In this scenario, one may derive the MSE of the \doseht estimator as
+      \[
+      \Exp{\paren{ \dhtest - \ate}^2 } =
+      \frac{1}{n^2} \bracket[\Bigg]{
+          \sum_{i=1}^m \incepti^2 \frac{1}{\Var{\dosei}}
+          + 2 \sum_{i < j} \incepti \inceptj \frac{\Cov{\dosei, \dosej} }{\Var{\dosei} \Var{\dosej}}
+      } \enspace.
+      \]
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["ERL estimator"]
+    readings:
+      - choice: "upper limit of the sums"
+        reading: "n outcome units, not m as printed"
+        evidence: "alpha_i is indexed by outcome units"
+  - label: "§7.2 single cluster at φ = 0"
+    kind: "result"
+    source: "own"
+    statement: |
+      When $\phi = 0$, then the emphasis is placed entirely on increasing individual exposure variance; this is typically undesirable, as the optimal solution is often a single cluster containing all diversion units, which results in a design where either all diversion units receive treatment or all diversion units receive control.
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Exposure-Design objective"]
+    readings: []
+  - label: "§7.2 penalty term"
+    kind: "result"
+    source: "own"
+    statement: |
+      Finally, we remark that it is impossible to induce a negative correlation between exposures in the class of independent cluster designs, so the second term of the objective attains its maximum when the exposures are uncorrelated.
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Exposure-Design objective", "Cluster design"]
+    readings: []
+  - label: "Dependency neighborhoods"
+    kind: "definition"
+    source: "own"
+    statement: |
+      Let $\erre{1}, \erre{2}, \dots \erre{n}$ be random variables indexed by the integers $[n]$ and collect these random variables into the set $\mathcal{A} = \setb{a_i : i \in [n]}$.
+      For each variable $a_i$, we define the \emph{dependency neighborhood} as
+      \[
+      \depNi \subset \mathcal{A} \text{ such that } a_i \text{ is jointly independent of the variables }  \mathcal{A} \setminus \depNi
+      \enspace.
+      \]
+      In other words, a random variable $a_i$ is jointly independent of all variables not contained in its dependency neighborhood, but is dependent on variables contained in its dependency neighborhood.
+      We take the convention that $i \in \depNi$ and so that each dependency neighborhood as cardinality at least 1.
+      A measure of dependence between the random variables is the \emph{maximum dependency degree}, which is $\depdeg = \max_{i \in [n]} \abs{\depNi}$.
+      For the remainder of the proof, we focus our discussion of dependency neighborhoods and degrees to the collection of errors of the individual treatment effects,
+      \[
+      \erre{1} = \itee{1} - \dhteste{1},
+      \quad \erre{2} = \itee{2} - \dhteste{2},
+      \quad \dots
+      \quad \erre{n} = \itee{n} - \dhteste{n} \enspace.
+    inherits: []
+    depends_on: []
+    readings: []
+  - label: "Lemma A.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{lemma}\label{lem:dependence-degree-bound}
+      The dependency degree of the individual treatment effect errors is bounded by $\depdeg \leq \maxcorr \divdeg \outdeg$ .
+      \end{lemma}
+    inherits: ["Assumption 2"]
+    depends_on: ["Dependency neighborhoods", "Linear exposure-response model"]
+    readings: []
+  - label: "Lemma A.2"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{lemma}\label{lem:dose-variance-lower-bound}
+      If each pair of treatment assignments is non-negatively correlated, then each exposure variance is lower bounded as $\Var{\dosei} \geq \frac{p (1-p)}{\outdeg}$.
+      \end{lemma}
+    inherits: ["Linear exposure-response model"]
+    depends_on: []
+    readings:
+      - choice: "marginal assignment probability"
+        reading: "Pr(z_j = 1) = p for every j"
+        evidence: "the last step of the proof uses it"
+  - label: "Lemma A.3"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{lemma}\label{lem:ite-error-moments}
+      The $s$th moment of the error of the individual treatment effect estimates is bounded by
+      \[
+      \Exp{ \abs{\itei - \dhtesti}^s }
+      \leq \bracket[\Bigg]{\maxpo \paren[\Big]{2 + \frac{\outdeg}{p(1-p)}}}^s \enspace.
+      \]
+      \end{lemma}
+    inherits: ["Assumption 1", "Assumption 2", "Linear exposure-response model"]
+    depends_on: ["Lemma A.2"]
+    readings: []
+  - label: "Lemma A.4"
+    kind: "result"
+    source: "cited: ross2011, Theorem 3.6 (printed as Lemma 3.6)"
+    statement: |
+      \begin{lemma}[Lemma 3.6 of \citet{ross2011fundamentals}] \label{lem:steins-method}
+      Let $\erre{1}, \erre{2}, \dots \erre{n}$ be random variables such that $\Exp{\erri^4} < \infty$, $\Exp{\erri} = 0$, $\sigma^2 = \Var{\frac{1}{n} \sum_{i=1}^n \erri}$, and define $X = \paren{\frac{1}{n} \sum_{i=1}^n \erri} / \sigma$.
+      Then for a standard normal $Z \sim \mathcal{N}(0,1)$, we have
+      \[
+      d_W(X,Z) \leq
+      \frac{D^2}{\sigma^3 n^3} \sum_{i=1}^n \Exp{\abs{\erri}^3}
+      + \sqrt{\frac{28}{\pi}} \cdot \frac{\depdeg^{3/2}}{n^2 \sigma^2} \sqrt{ \sum_{i=1}^n \Exp{\erri^4} }
+      \enspace,
+      \]
+      where $\depdeg$ is the maximum dependency degree of the random variables and $d_W(\cdot, \cdot)$ is the Wasserstein distance.
+      \end{lemma}
+    inherits: []
+    depends_on: ["Dependency neighborhoods"]
+    readings: []
+  - label: "Lemma B.2"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{lemma}\label{lemma:covest-dep-degree-bound}
+      The dependency degree of individual covariance estimator errors
+      is at most $\depdegvar \leq 4 (\maxcorr \divdeg \outdeg)^2$.
+      \end{lemma}
+    inherits: ["Linear exposure-response model", "Assumption 2"]
+    depends_on: ["Dependency neighborhoods", "Variance estimator", "Lemma A.1"]
+    readings: []
+  - label: "Lemma B.3"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{lemma}\label{lemma:bounded-var-coeff}
+      For each pair of outcome units $i,j \in [n]$, the absolute values of the coefficients in the weighting function $S_{i,j}(\dosei, \dosej)$ are bounded in magnitude as $\max \setb{ \abs{a_{i,j}}, \abs{b_{i,j}}, \abs{c_{i,j}}} \leq 2 / \Delta$.
+      \end{lemma}
+    inherits: ["Linear exposure-response model", "Assumption 4"]
+    depends_on: ["Variance estimator", "Delta"]
+    readings: []
+  - label: "Lemma B.4"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{lemma}\label{lemma:mse-bound-on-covest}
+      The variance of an individual covariance estimator is bounded by
+      \[
+      \Var{\covestij} \leq C \maxpo^4 \paren[\Bigg]{ \paren[\Big]{\frac{\outdeg}{p(1-p)}}^4 + \frac{1}{\Delta^2} }
+      \]
+      for some absolute constant $C$.
+      \end{lemma}
+    inherits: ["Linear exposure-response model", "Assumption 1", "Assumption 2", "Assumption 4"]
+    depends_on: ["Lemma A.2", "Lemma B.3", "Delta", "Variance estimator"]
+    readings: []
+  - label: "Lemma B.5"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{lemma}\label{lemma:ratio-var-estimator}
+      Under Assumptions~\ref{assumption:bounded-potential-outcomes}, \ref{assumption:design}, \ref{assumption:mse-rate}, and \ref{assumption:non-degenerate-exposures} and further supposing that $\outdeg^3 \divdeg^7 = \littleO{n}$ and $\Delta = \omega \paren{n^{-1/2}}$, the ratio of the variance estimator and the true estimator converges to 1 in probability: $\frac{\Var{\dhtest}}{\erlvarest} \xrightarrow[]{p} 1$.
+      \end{lemma}
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Assumption 1", "Assumption 2", "Assumption 3", "Assumption 4", "Delta", "Theorem 5.3"]
+    readings: []
+  - label: "Proposition C.1"
+    kind: "result"
+    source: "own"
+    statement: |
+      \begin{equation}\label{eq:exposure_spread_obj}\tag{\textsc{Exposure-Spread}\xspace}
+      \max_{\text{clusterings } \clustering}
+      \Exp[\Bigg]{\sum_{i=1}^n \paren[\Bigg]{\dosei - \paren[\Big]{ \frac{1}{n} \sum_{j=1}^n \dosej} }^2}
+      \enspace,
+      \end{equation}
+      where the expectation is with respect to the treatment vector $\zv \in \setb{\pm 1}^m$ drawn according to the independent cluster design given by $\clustering$.
+      The quantity in the expectation is a measure of the spread of the exposures.
+      \begin{prop}\label{prop:more-general-clustering-obj}
+      Up to additive and multiplicative constants, \ref{eq:exposure_spread_obj} is equivalent to \exposuredesign when the trade-off parameter is set to $\phi = 1/(n-1)$.
+      \end{prop}
+    inherits: ["Linear exposure-response model"]
+    depends_on: ["Cluster design", "Exposure-Design objective"]
+    readings:
+      - choice: "coding of z"
+        reading: "z in {+1,-1}^m, as the display of Exposure-Spread says"
+        evidence: "the definition of the objective states it"
+  - label: "Proposition C.2"
+    kind: "result"
+    source: "own"
+    statement: |
+      Let $G = (V,E)$ be a graph where each edge $e = (i,j) \in E$ has two \emph{non-negative} weights: $w_{in}(i,j)$ and $w_{out}(i,j)$.
+      Given a clustering $\clustering$, an edge $e = (i,j)$ is said to be \emph{in-cluster} if $i$ and $j$ are in the same cluster and \emph{out-cluster} otherwise.
+      The objective function for a given clustering is given by
+      \begin{equation}\tag{\corrclustCS}
+          \sum_{\substack{\text{in-cluster} \\ \text{edges } e}} w_{in}(e)
+          + \sum_{\substack{\text{out-cluster} \\ \text{edges } e}} w_{out}(e)
+      \begin{prop}
+      Our formulation \corrclust may be viewed as an instance of \corrclustCS with a large additive constant.
+      More precisely, let $w_{in}(i,j) = \max\{0, \omega_{i,j} \}$ and $w_{out}(i,j) = \min \{0, \omega_{i,j} \}$.
+      For a clustering $\clustering$, we have that the objectives are related by
+      \[
+      \sum_{\cluste{r} \in \clustering} \sum_{i, j \in \cluste{r}} \omega_{i,j}
+      - \sum_{i=1}^n \sum_{j=1}^n \min \{0, \omega_{i,j} \}
+      = \sum_{\substack{\text{in-cluster} \\ \text{edges } e}} w_{in}(e)
+          + \sum_{\substack{\text{out-cluster} \\ \text{edges } e}} w_{out}(e)
+      \]
+      \end{prop}
+    inherits: []
+    depends_on: ["Proposition 7.1"]
+    readings: []
+  - label: "§7 and Appendix C running times and NP-hardness"
+    kind: "result"
+    source: "own"
+    statement: |
+      Given that weighted maximization correlation clustering is NP-Hard \citep{CGV05clustering}, it is reasonable to presume that our formulation \corrclust is also computationally hard.
+      However, these computational complexity considerations are beyond the scope of this paper.
+      Performance improvements are obtained by computing the correlation clustering weights $\omega_{i,j}$ only when they are needed to evaluate changes in the objective.
+      In particular, the first term of \eqref{eq:corr-clustering-weights} is an inner product whose computation scales with the sparsity of the bipartite graph and the second term is the product of sums which may be pre-computed.
+    inherits: []
+    depends_on: ["Algorithm 1"]
+    readings:
+      - choice: "where these claims are"
+        reading: "both are in Section 7; Appendix C states neither"
+        evidence: "a search of app-design.tex finds no running-time or NP-hardness claim"
+  - label: "§8 simulations"
+    kind: "result"
+    source: "own"
+    statement: |
+      The variance estimator is unbiased in Simulations~1 and 2, which aligns with Theorem~\ref{thm:variance-estimate}; however, because the empirical variance estimate is used, the blue line is close to (but not exactly) the true variance.
+    inherits: []
+    depends_on: ["Theorem 5.1"]
+    readings:
+      - choice: "what stands for the section"
+        reading: "one representative sentence; Section 8 has no numbered result"
+        evidence: "the section is empirical"
+symbols:
+  - name: "tau"
+    meaning: "the ATTE; tau_i is unit i's all-or-nothing effect"
+  - name: "k"
+    meaning: "maximum cluster size (\\maxcorr), a constant; also used as an outcome-unit index in Proposition 7.1 and Lemma B.2"
+  - name: "d_d, d_o"
+    meaning: "maximum degrees of diversion and of outcome units"
+  - name: "D"
+    meaning: "maximum dependency degree of the errors; D_V that of the covariance-estimator errors"
+  - name: "a_i"
+    meaning: "the error tau_i - tau-hat_i in Appendix A; a_{i,j} is a coefficient of the variance estimator"
+  - name: "Sigma_{i,j}"
+    meaning: "covariance matrix of (x_i, x_j, x_i x_j) for i != j, and of (x_i, x_i^2) for i = j"
+  - name: "z_C"
+    meaning: "cluster assignment coded +1/-1 in the dependency arguments, while z_j is 0/1 elsewhere"
+```
 
 ## Setting as formalized
 
