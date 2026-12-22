@@ -31,8 +31,8 @@ Before formalizing anything general, and before calling a result unformalizable 
 library lacks X", search for an existing proof. Use the first source that has it:
 
 1. **Mathlib** (`.lake/packages/mathlib`).
-2. **PaperLib** (`.lake/packages/PaperLib/PaperLib`, from our fork's `v437-port` branch, see
-   `README.md`; mainly `Probability/` and `Statistics/`):
+2. **PaperLib** (`.lake/packages/PaperLib/PaperLib`, upstream's v4.37.0 release; mainly
+   `Probability/` and `Statistics/`):
    martingales (Ville, LIL, Chow strong law, martingale CLT, mixture and self-normalized
    martingales), e-processes, confidence sequences, DKW, multiple testing, linear models and FWL,
    survey sampling (HT, Neyman, finite-population CLT), control variates.

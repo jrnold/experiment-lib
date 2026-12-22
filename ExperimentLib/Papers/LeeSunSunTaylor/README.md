@@ -22,8 +22,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Proposition 4.2 | As stated |  | `LeeSunSunTaylor.Paper.proposition_4_2` |
 | Theorem 4.3 | Corrected | minor | `LeeSunSunTaylor.Paper.theorem_4_3_counterexample`, `LeeSunSunTaylor.Paper.theorem_4_3`, `LeeSunSunTaylor.Paper.theorem_4_3_ae` |
 | Corollary 4.4 | Corrected | minor | `LeeSunSunTaylor.Paper.corollary_4_4_counterexample`, `LeeSunSunTaylor.Paper.corollary_4_4` |
-| Lemma 5.1 | As stated |  | `LeeSunSunTaylor.Paper.lemma_5_1`, `LeeSunSunTaylor.Paper.lemma_5_1_slice`, `LeeSunSunTaylor.Paper.lemma_5_1_indep`, `LeeSunSunTaylor.Paper.lemma_5_1_paperlib` |
-| Theorem 5.2 | As stated | nit | `LeeSunSunTaylor.Paper.theorem_5_2`, `LeeSunSunTaylor.Paper.theorem_5_2_furthermore`, `LeeSunSunTaylor.Paper.theorem_5_2_lasso`, `LeeSunSunTaylor.Paper.theorem_5_2_paperlib` |
+| Lemma 5.1 | As stated |  | `LeeSunSunTaylor.Paper.lemma_5_1`, `LeeSunSunTaylor.Paper.lemma_5_1_slice`, `LeeSunSunTaylor.Paper.lemma_5_1_indep` |
+| Theorem 5.2 | As stated | nit | `LeeSunSunTaylor.Paper.theorem_5_2`, `LeeSunSunTaylor.Paper.theorem_5_2_furthermore`, `LeeSunSunTaylor.Paper.theorem_5_2_lasso` |
 | Theorem 5.3 | Corrected | moderate | `LeeSunSunTaylor.Paper.theorem_5_3_counterexample`, `LeeSunSunTaylor.Paper.theorem_5_3`, `LeeSunSunTaylor.Paper.theorem_5_3_set` |
 | Theorem 6.1 | Corrected | moderate | `LeeSunSunTaylor.Paper.theorem_6_1`, `LeeSunSunTaylor.Paper.theorem_6_1_general`, `LeeSunSunTaylor.Paper.theorem_6_1_interval` |
 | Lemma A.1 | As stated | minor | `LeeSunSunTaylor.Paper.lemma_A_1` |
@@ -78,9 +78,8 @@ in [`docs/notes/lee-sun-sun-taylor-proof-check.md`](../../../docs/notes/lee-sun-
   theorem for the model event assumes `a' S a > 0` for every row `a` of `A_0`, which the paper
   does not state. This excludes models whose columns span `R^n` (such as `|E| = n < p`), where
   `A_0 = 0` and the inactive constraint does not depend on `y`.
-- PaperLib already has the polyhedral lemma and the single-polyhedron pivot
-  (`PolyhedralSelection`, positive definite covariance) and the lasso KKT characterization
-  (`LassoScreening`); they are cited as extra aliases. The local versions are kept for singular
-  covariances, the union pivot, and the explicit subgradient (see the note's "Upstream search").
+- PaperLib has the lasso KKT characterization (`LassoScreening`), cited as an extra alias; the local
+  version is kept for the explicit subgradient. PaperLib v4.36.0 also had the polyhedral lemma and
+  the single-polyhedron pivot, which v4.37.0 removed (see the note's "Upstream search").
 - Nits: `sigma^2 ||eta||^2` for `eta' Sigma eta` in Theorem 5.2, a missing transpose in `P_E`, and
   mixed indices in the KKT display.

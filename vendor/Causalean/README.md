@@ -6,6 +6,9 @@ the CLTs (2026-12-10 entries below), all copied from commit
 `176974158fbbdd62b709ba138d9bdcd3140acad3` with module names unchanged. Causalean is
 Apache-2.0 (`LICENSE`; attribution in `NOTICE`).
 
+`Mathlib/Probability/SteinMethod/Rinott.lean` is an 86th module, copied from PaperLib and not from
+Causalean (2026-12-21 entry below).
+
 Why vendored: upstream Causalean targets Lean v4.33, and this project moves to Lean v4.36 to
 depend on PaperLib, which allows only one Mathlib. Only this subset is ported.
 
@@ -134,6 +137,19 @@ Changes from upstream are listed here as they are made:
     Causalean's `Tendsto_dist_vec`; `ConvergenceInDistribution.lean`'s deterministic-scalar
     Slutsky lemmas are proved from Mathlib's `continuous_comp_prodMk_of_tendstoInMeasure_const`,
     and a search of Mathlib and PaperLib found no equivalent statement.
+- 2026-12-16, forward-compatibility with Mathlib v4.37.0 (no statement changed):
+  - `Stat/Limit/Modes.lean` (`tendstoInLaw_iff_boundedContinuous`,
+    `TendstoInLaw.tendstoInProbability_const`): Mathlib v4.37.0 writes the laws in
+    `TendstoInDistribution` with `Measure.toProbabilityMeasure`, so the three `simpa only` calls
+    also unfold `Measure.coe_toProbabilityMeasure`. The proofs still build on v4.37.0-rc1.
+- 2026-12-21, Lean, Mathlib and PaperLib v4.37.0 (no statement changed):
+  - `Stat/Limit/Convergence.lean` and `Stat/Limit/ConvergenceVec.lean`: the seven `simpa only`
+    calls that convert between laws also unfold `Measure.toProbabilityMeasure`.
+  - `Stat/CLT/AsymptoticLinearityVec.lean` (`tendsto_dist_vec_of_normalizedSum`): the helper
+    `hQid` is stated with `Measure.toProbabilityMeasure`.
+  - Added `Mathlib/Probability/SteinMethod/Rinott.lean`, a copy of PaperLib v4.36.0's
+    `PaperLib/Probability/SteinMethod/DependencyGraph/Rinott.lean`, which PaperLib removed in
+    v4.37.0. `SteinMethod/DepGraphCLT.lean` imports it in place of the PaperLib module.
 
 ## Also vendored
 

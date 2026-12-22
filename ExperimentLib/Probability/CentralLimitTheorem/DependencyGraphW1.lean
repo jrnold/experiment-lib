@@ -8,10 +8,7 @@ as last changed at commit 73c76b4ba5589d4214cc55baeacc7d3984d29c86 (checked out 
 (Apache License 2.0), with namespace and porting changes only. The covariance step uses
 PaperLib's `ProbabilityTheory.abs_covariance_le_sqrt_variance_mul`
 (`PaperLib.Statistics.Dependence.Correlation`, which builds here), as upstream does. They are
-copied because that module does not build on this repository's Lean: several of its transitive
-imports (`PaperLib.Combinatorics.SimpleGraph.LabeledConnected`,
-`PaperLib.Probability.Concentration.SubGamma`, and others) fail with "Numeric projections are
-disallowed". Remove this file in favour of the upstream module once it builds.
+copied because PaperLib removed that module in v4.37.0; v4.36.0 was the last release with it.
 -/
 module
 

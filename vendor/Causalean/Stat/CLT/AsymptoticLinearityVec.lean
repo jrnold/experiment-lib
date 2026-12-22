@@ -218,9 +218,7 @@ theorem IsAsymLinearVec.tendsto_dist_vec_of_normalizedSum
   haveI : IsProbabilityMeasure μ := S.indep.isProbabilityMeasure
   haveI : IsProbabilityMeasure (Q.toMeasure) := Q.2
   have hQid :
-      (⟨Q.toMeasure.map (id : E → E),
-        inferInstance⟩ : ProbabilityMeasure E) =
-        Q := by
+      (Q.toMeasure.map (id : E → E)).toProbabilityMeasure = Q := by
     apply Subtype.ext
     simp
   have hSum : Tendsto_dist_vec (IsAsymLinearVec.normalizedSum S ψ I)

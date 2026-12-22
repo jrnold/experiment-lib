@@ -7,17 +7,15 @@ pp.unicode.fun = true
 relaxedAutoImplicit = false
 autoImplicit = false
 
-# PaperLib (google-deepmind/formal-papers) has no v4.37 release yet. We use its v4.36.0 release
-# (73c76b4) with the fixes v4.37 needs, on branch `v437-port` of the fork jrnold/formal-papers;
-# no statement is changed. Return to upstream once it releases v4.37. Only the modules we import
-# are built.
+# PaperLib (google-deepmind/formal-papers), at its v4.37.0 release. Only the modules we import are
+# built.
 [[require]]
 name = "PaperLib"
-git = "https://github.com/jrnold/formal-papers.git"
-rev = "8542796196625535b8d30989261006f3d06f356c"
+git = "https://github.com/google-deepmind/formal-papers"
+rev = "7f25530861ff70bbdf0eaaf1e2710275dd63c378"
 
 # Statlib (e-values, sequential tests) and LMLExplore (e-processes, test martingales, confidence
-# sequences, betting), both on Lean v4.37.0-rc1.
+# sequences, betting). Neither has a v4.37.0 release yet; these commits are from v4.37.0-rc1.
 [[require]]
 name = "Statlib"
 git = "https://github.com/stat-lib/statlib"
@@ -35,17 +33,32 @@ name = "LeanMachineLearning"
 git = "https://github.com/LeanMachineLearning/LML"
 rev = "859f9b0659861e7a9b66227c6a1a7dade324d6a8"
 
+# cslib-frontier (which brings cslib), at its Lean v4.37.0 commit. No module imports it; it is here so
+# that scripts/find-upstream.py can search it. PaperLib stopped requiring it in v4.37.0.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "99409442a349630ed854b4ff20ec0ab6e2d4e219"
+
+# TauCeti, which PaperLib and LMLExplore both use. Required directly because LMLExplore tracks its
+# main branch, which is on a later Lean; this is the v4.37.0 release.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "8da081f38942c3b2b4930ac863f772106d6ef9d8"
+
 # Mathlib is required last so its pin wins over the ones inherited above (Lake gives later
-# requires precedence). Pinned to the commit Statlib and LMLExplore use.
+# requires precedence). This is the v4.37.0 release.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
-# The 85 Causalean modules this library uses (47 for ExperimentLib, plus 38 for
+# The 86 Causalean modules this library uses (47 for ExperimentLib, plus 39 for
 # M/Z-estimation and the CLTs, JRN-646), vendored from
 # https://github.com/Jiyuan-Tan/CausalSmith at 176974158fbbdd62b709ba138d9bdcd3140acad3
-# (Apache-2.0; see vendor/Causalean/LICENSE and NOTICE). Module names are unchanged.
+# (Apache-2.0; see vendor/Causalean/LICENSE and NOTICE), except `SteinMethod.Rinott`, which is
+# copied from PaperLib. Module names are unchanged.
 [[lean_lib]]
 name = "Causalean"
 srcDir = "vendor"

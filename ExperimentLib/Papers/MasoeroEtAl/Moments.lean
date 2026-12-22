@@ -29,7 +29,8 @@ the others) and from their two-way products. This file computes their first and 
 
 * `E_linStat`, `E_linStat_mul`: `E[∑ 1{z=s} c] = π_s ∑ c` and
   `E[(∑ 1{z=s} c)(∑ 1{z=s'} d)] = ±κ (∑ cd − ∑c ∑d / N) + π_s π_{s'} ∑c ∑d`. The case `s = s'`
-  is the polarized form of `Var_crdOn_linear'` (PaperLib's `variance_sum_uniformSubsetMeasure`).
+  is the polarized form of `Var_crdOn_linear'` (PaperLib's
+  `variance_sampleTotal_uniformSubsetMeasure`).
 * `E_smrd`: expectations under the SMRD are iterated expectations.
 * `E_twoStat`, `E_twoStat_mul`, `Cov_twoStat`: the first two moments of two-way statistics.
 

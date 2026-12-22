@@ -246,8 +246,8 @@ Row format: local name (file) | statement | best upstream | fit | action. Paths 
 | `ErdosRenyi` design lemmas (Core/Design/ErdosRenyi.lean) | E over G(n,p) of products over closed neighbourhoods | none | NONE | KEEP |
 | `rankDesign`, `Pr_above`, `Pr_top_owner`, `E_mul_of_orderLocal` (Core/Design/RandomRanking.lean) | uniform random ranking design | none | NONE | KEEP |
 | `stratHT`, `yStrat`, `stratDesign`, post-stratification (SussmanAiroldi, DengXuKohaviWalker/Stratification.lean) | stratified HT / post-stratified mean | only a docstring mention in TwoStageInterference/Variance.lean | NONE | KEEP → Foundations (stratified designs) |
-| `w1_stdNormal_of_dependencyGraph_fourthMoment` (Probability/CentralLimitTheorem/DependencyGraphW1.lean) | dependency-graph `W₁` normal approximation with fourth moments (Chen–Shao, Baldi–Rinott) | PaperLib `NormalStein.w1_stdNormal_of_dependencyGraph_fourthMoment` (Probability/CentralLimitTheorem/NormalStein/DependencyGraphCLT.lean) | SAME (a copy; upstream module does not build here) | DELETE the copy once the PaperLib module builds (Kurennoy, JRN-733) |
-| `IsPairDependencyNeighborhood.wassersteinEDist_one_sum_div_gaussianReal_le_ross` (Probability/CentralLimitTheorem/PairDependencyW1.lean) | local-dependence `W₁` normal approximation (Ross, Theorem 3.6) | PaperLib, same name in `ProbabilityTheory` (Probability/SteinMethod/DependencyGraph.lean) | SAME (a copy; upstream module does not build here) | DELETE the copy once the PaperLib module builds (Harshaw, Lemma A.4) |
+| `w1_stdNormal_of_dependencyGraph_fourthMoment` (Probability/CentralLimitTheorem/DependencyGraphW1.lean) | dependency-graph `W₁` normal approximation with fourth moments (Chen–Shao, Baldi–Rinott) | PaperLib `NormalStein.w1_stdNormal_of_dependencyGraph_fourthMoment` (Probability/CentralLimitTheorem/NormalStein/DependencyGraphCLT.lean) | SAME up to PaperLib v4.36.0 (a copy; v4.37.0 removed the module) | KEEP (Kurennoy, JRN-733) |
+| `IsPairDependencyNeighborhood.wassersteinEDist_one_sum_div_gaussianReal_le_ross` (Probability/CentralLimitTheorem/PairDependencyW1.lean) | local-dependence `W₁` normal approximation (Ross, Theorem 3.6) | PaperLib, same name in `ProbabilityTheory` (Probability/SteinMethod/DependencyGraph.lean) | SAME up to PaperLib v4.36.0 (a copy; v4.37.0 removed the module) | KEEP (Harshaw, Lemma A.4) |
 | `tendsto_of_tendsto_wassersteinEDist_one` (Probability/CentralLimitTheorem/DependencyGraph.lean) | `W₁ → 0` implies weak convergence of probability measures on `ℝ` | TauCeti `levyProkhorovEDist_le_of_wassersteinEDist_lt_mul_self` supplies the comparison | PARTIAL (no `Tendsto` form upstream) | KEEP |
 | covariance Cauchy–Schwarz in `DependencyGraphW1.lean` and Kurennoy `lemma_A_4` (Papers/Kurennoy/Consistency.lean) | `abs cov[X, Y] ≤ √Var X √Var Y` | PaperLib `ProbabilityTheory.abs_covariance_le_sqrt_variance_mul` (Statistics/Dependence/Correlation.lean:111; builds) | SAME | USED: a local `abs_covariance_le_half_add` was dropped in its favour (Kurennoy, JRN-733) |
 
@@ -374,12 +374,15 @@ Sonnet GitHub sweep; names marked as read in source unless noted. Not built. Our
 
 Gaps nowhere found: Strassen/strong invariance, time-uniform DKW / empirical-CDF confidence sequences, McLeish/Brown martingale CLT beyond the Yagouti structure.
 
-Dependency: as of 2026-12-14 the project is on v4.37.0-rc1 and Statlib and LMLExplore are lake dependencies (PaperLib from a ported fork, see `README.md`).
+Dependency: since 2026-12-21 the project is on Lean and Mathlib v4.37.0, with PaperLib back on its
+upstream v4.37.0 release (the `v437-port` fork is no longer used). Statlib, LML and LMLExplore are
+lake dependencies at commits written for v4.37.0-rc1.
 
 ## Selective inference (Lee, Sun, Sun & Taylor, 2026-12-13)
 
 Found by `find-upstream.py -s lee-sun-sun-taylor` after JRN-702 was written; details in
-`docs/notes/lee-sun-sun-taylor-proof-check.md`, section "Upstream search".
+`docs/notes/lee-sun-sun-taylor-proof-check.md`, section "Upstream search". PaperLib v4.37.0 removed
+`PolyhedralSelection.lean`; its rows describe v4.36.0.
 
 | Local item (file) | Upstream match (name, file) | Fit |
 |---|---|---|

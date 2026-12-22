@@ -81,10 +81,12 @@ lemma Tendsto_dist_vec_iff {Ω E : Type*} [MeasurableSpace Ω] [PseudoMetricSpac
         (𝓝 ⟨Q, ‹IsProbabilityMeasure Q›⟩) := by
   constructor
   · intro h
-    simpa only [ProbabilityMeasure.coe_mk, Measure.map_id] using h.tendsto
+    simpa only [ProbabilityMeasure.coe_mk, Measure.toProbabilityMeasure, Measure.map_id] using
+      h.tendsto
   · intro h
     refine ⟨hXn, by fun_prop, ?_⟩
-    simpa only [ProbabilityMeasure.coe_mk, Measure.map_id] using h
+    simpa only [ProbabilityMeasure.coe_mk, Measure.toProbabilityMeasure, Measure.map_id] using
+      h
 
 /-! ## Vector Slutsky absorption
 
@@ -116,7 +118,8 @@ theorem Tendsto_dist_vec.add_isLittleOp_one
       Tendsto (β := ProbabilityMeasure E)
         (fun n => ⟨μ.map (Xn n), inferInstance⟩) atTop
         (𝓝 ⟨Q, ‹IsProbabilityMeasure Q›⟩) := by
-    simpa only [ProbabilityMeasure.coe_mk, Measure.map_id] using hX.tendsto
+    simpa only [ProbabilityMeasure.coe_mk, Measure.toProbabilityMeasure, Measure.map_id] using
+      hX.tendsto
   have hXY : TendstoInMeasure μ (fun n ω => Yn n ω - Xn n ω) atTop (0 : Ω → E) := by
     rw [tendstoInMeasure_iff_norm]
     intro ε hε
@@ -278,7 +281,8 @@ theorem Tendsto_dist_vec.map_continuous
       Tendsto (β := ProbabilityMeasure E)
         (fun n => ⟨μ.map (Xn n), inferInstance⟩) atTop
         (𝓝 ⟨Q, ‹IsProbabilityMeasure Q›⟩) := by
-    simpa only [ProbabilityMeasure.coe_mk, Measure.map_id] using hX.tendsto
+    simpa only [ProbabilityMeasure.coe_mk, Measure.toProbabilityMeasure, Measure.map_id] using
+      hX.tendsto
   have hpm := MeasureTheory.ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous
     (fun n => ⟨μ.map (Xn n), inferInstance⟩)
     ⟨Q, ‹IsProbabilityMeasure Q›⟩ hX_tendsto hg
@@ -315,7 +319,8 @@ theorem Tendsto_dist_vec.map_continuous_ae
       Tendsto (β := ProbabilityMeasure E)
         (fun n => ⟨μ.map (Xn n), inferInstance⟩) atTop
         (𝓝 ⟨Q, ‹IsProbabilityMeasure Q›⟩) := by
-    simpa only [ProbabilityMeasure.coe_mk, Measure.map_id] using hX.tendsto
+    simpa only [ProbabilityMeasure.coe_mk, Measure.toProbabilityMeasure, Measure.map_id] using
+      hX.tendsto
   apply MeasureTheory.tendsto_of_forall_isClosed_limsup_le'
   intro C hC
   let A : Set E := g ⁻¹' C

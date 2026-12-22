@@ -1,8 +1,7 @@
 module
 
 public import Causalean.Experimentation.TwoStageInterference.CompleteRandomization
-public import PaperLib.Statistics.SurveySampling.CentralLimit
-public import PaperLib.Statistics.SurveySampling.UniformSubsetMoments
+public import PaperLib.Statistics.SurveySampling.BlockDesign
 
 /-!
 # Complete randomization
@@ -26,10 +25,10 @@ design-based API. Causalean's `crdOn K hK` is the same design pushed to `U → B
 * `E_crdOn`: expectations under `crdOn` are expectations over the uniform `K`-subset;
   `E_crdOn_eq_integral`: the same, as an integral against `uniformSubsetMeasure`.
 * `E_crdOn_prod`: `E[∏_{a ∈ A} z_a] = K^{(|A|)} / N^{(|A|)}` (falling factorials), PaperLib's
-  `integral_prod_uniformSubsetIndicator_eq_descFactorial` read through the bridge.
+  `jointInclusionProb_uniformSubsetMeasure_eq_descFactorial` read through the bridge.
 * `crdOn_prob`, `crdOn_prob_pair`: `P(z_i) = K/N`, `P(z_i ∧ z_j) = K(K-1)/(N(N-1))`.
 * `Var_crdOn_linear`: `Var(Σ_j c_j z_j) = K(N-K)/(N(N-1)) · Σ_j (c_j - c̄)²`, PaperLib's
-  `variance_sum_uniformSubsetMeasure` read through the bridge; `Var_crdOn_linear'` is the
+  `variance_sampleTotal_uniformSubsetMeasure` read through the bridge; `Var_crdOn_linear'` is the
   `(N Σ c² - (Σ c)²)` form the papers use.
 
 ## Implementation notes
@@ -153,11 +152,11 @@ the treatment indicators of any set `A` of units](hyp:A) has [expectation
 theorem E_crdOn_prod (K : ℕ) (hK : K ≤ Fintype.card U) (A : Finset U) :
     (crdOn K hK).E (fun z => ∏ a ∈ A, (if z a = true then (1 : ℝ) else 0)) =
       (K.descFactorial A.card : ℝ) / ((Fintype.card U).descFactorial A.card : ℝ) := by
-  rw [E_crdOn_eq_integral, ← integral_prod_uniformSubsetIndicator_eq_descFactorial hK A]
+  rw [E_crdOn_eq_integral, ← jointInclusionProb_uniformSubsetMeasure_eq_descFactorial hK rfl,
+    jointInclusionProb_def, ← integral_indicator_one (Set.toFinite _).measurableSet]
   congr 1
   funext S
-  refine Finset.prod_congr rfl fun a _ => ?_
-  simp [uniformSubsetIndicator_apply]
+  simp [Finset.prod_boole, Set.indicator_apply, Finset.subset_iff]
 
 /-- **First-order inclusion probability**, for any Boolean test: [each unit is treated with
 probability `K/N`](goal) under [`crdOn K`](hyp:K,hK). -/
@@ -176,7 +175,7 @@ theorem crdOn_prob_pair (K : ℕ) (hK : K ≤ Fintype.card U) {i j : U} (hij : i
 
 /-- **Variance of a linear statistic under complete randomization.** Under [`crdOn K` with
 `N ≥ 2`](hyp:hK,hN), [`Var(Σ_j c_j z_j) = K(N-K)/(N(N-1)) · Σ_j (c_j - c̄)²`](goal). This is
-PaperLib's `variance_sum_uniformSubsetMeasure` read through the bridge. -/
+PaperLib's `variance_sampleTotal_uniformSubsetMeasure` read through the bridge. -/
 theorem Var_crdOn_linear (K : ℕ) (hK : K ≤ Fintype.card U) (hN : 2 ≤ Fintype.card U)
     (c : U → ℝ) :
     (crdOn K hK).Var (fun z => ∑ j, c j * (if z j = true then (1 : ℝ) else 0)) =
@@ -198,7 +197,22 @@ theorem Var_crdOn_linear (K : ℕ) (hK : K ≤ Fintype.card U) (hN : 2 ≤ Finty
     simp only [hE, h0, sub_zero]
     simp
   · rw [Var_crdOn_eq_variance]
-    have h := variance_sum_uniformSubsetMeasure hN hK1 hK c
+    have hN' : (2 : ℝ) ≤ Fintype.card U := by exact_mod_cast hN
+    have h0 : (Fintype.card U : ℝ) ≠ 0 := by linarith
+    have h1 : (Fintype.card U : ℝ) - 1 ≠ 0 := by linarith
+    have hsq : ∑ u : U, (c u - (Fintype.card U : ℝ)⁻¹ * ∑ j : U, c j) ^ 2 =
+        ∑ j, c j ^ 2 - (Fintype.card U : ℝ)⁻¹ * (∑ j, c j) ^ 2 := by
+      simp only [sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul,
+        ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      field_simp
+      ring
+    have h : variance (fun S : Finset U => ∑ i ∈ S, c i) (uniformSubsetMeasure U K) =
+        ((K : ℝ) * ((Fintype.card U : ℝ) - K) /
+          ((Fintype.card U : ℝ) * ((Fintype.card U : ℝ) - 1))) *
+          ∑ u : U, (c u - (Fintype.card U : ℝ)⁻¹ * ∑ j : U, c j) ^ 2 := by
+      refine (variance_sampleTotal_uniformSubsetMeasure hN hK1 hK c).trans ?_
+      rw [hsq]
+      field_simp
     rw [← h]
     congr 1
     funext S

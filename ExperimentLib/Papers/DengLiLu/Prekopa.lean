@@ -41,7 +41,12 @@ theorem logConcave_like (v : ℝ≥0) :
     TauCeti.LogConcave fun p : ℝ × ℝ ↦ ENNReal.ofReal (like v p.1 p.2) := by
   let L : ℝ × ℝ →ₗ[ℝ] ℝ := LinearMap.snd ℝ ℝ ℝ - LinearMap.fst ℝ ℝ ℝ
   have hc : (0 : ℝ) ≤ 1 / (2 * v) := by positivity
-  have hG := (TauCeti.logConcave_ofReal_exp_neg_mul_sq_norm (G := ℝ) hc).comp_linearMap L
+  have hN := TauCeti.logConcave_ofReal_exp_neg_mul_sq_norm (G := ℝ) hc
+  have hG : TauCeti.LogConcave
+      ((fun x : ℝ ↦ ENNReal.ofReal (Real.exp (-(1 / (2 * (v : ℝ))) * ‖x‖ ^ 2))) ∘ L) := by
+    rw [TauCeti.logConcave_def] at hN ⊢
+    intro x y a b ha hb hab
+    simpa only [Function.comp_apply, map_add, map_smul] using hN (x := L x) (y := L y) ha hb hab
   have h := (TauCeti.logConcave_const (E := ℝ × ℝ) (ENNReal.ofReal (c0 v))).mul hG
   convert h using 1
   funext p

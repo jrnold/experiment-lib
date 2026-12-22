@@ -6,7 +6,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Algebra.Order.LiminfLimsup
 public import Mathlib.Topology.Algebra.Monoid
 public import Mathlib.Topology.Instances.Real.Lemmas
-public import PaperLib.Probability.Coupling.BooleFrechet.FrechetBounds
+public import ExperimentLib.ForMathlib.MeasureTheory.Measure.Real
 
 /-!
 # Intersection–union tests
@@ -36,8 +36,7 @@ rejection probabilities.
 ## Implementation notes
 
 Moved from `Papers/BergerHsu/IUT.lean`. PaperLib has no intersection–union test; the Bonferroni
-lower bound used for the size result is PaperLib's Boole–Fréchet bound
-`measureReal_iInter_ge_max` (`PaperLib/Probability/Coupling/BooleFrechet/FrechetBounds.lean`).
+lower bound used for the size result is `MeasureTheory.one_sub_sum_le_measureReal_iInter`.
 
 ## References
 
@@ -106,12 +105,12 @@ theorem iut_isLevel_max {ι : Type*} (H : ι → Set Θ) (R : ι → Set Ω) {α
   exact (measureReal_mono (Set.iInter_subset R i)).trans ((h i θ hi).trans (hα i))
 
 /-- Bonferroni's lower bound for a finite intersection, keeping one event whole:
-`P(⋂ⱼ Rⱼ) ≥ P(Rᵢ) − ∑_{j ≠ i} (1 − P(Rⱼ))`. This is PaperLib's Boole–Fréchet bound
+`P(⋂ⱼ Rⱼ) ≥ P(Rᵢ) − ∑_{j ≠ i} (1 − P(Rⱼ))`. This is the Boole–Fréchet bound
 `1 − ∑ⱼ (1 − P(Rⱼ)) ≤ P(⋂ⱼ Rⱼ)` with the `i` term split off. -/
 lemma real_iInter_ge {ι : Type*} [Fintype ι] [DecidableEq ι] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (R : ι → Set Ω) (hR : ∀ j, MeasurableSet (R j)) (i : ι) :
     μ.real (R i) - ∑ j ∈ univ.erase i, (1 - μ.real (R j)) ≤ μ.real (⋂ j, R j) := by
-  have h := (le_max_right _ _).trans (PaperLib.ProbabilityTheory.measureReal_iInter_ge_max μ hR)
+  have h := one_sub_sum_le_measureReal_iInter μ hR
   rw [← Finset.add_sum_erase _ _ (mem_univ i)] at h
   linarith
 

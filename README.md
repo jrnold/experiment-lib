@@ -100,27 +100,24 @@ export PATH=$HOME/.elan/bin:$PATH
 lake build
 ```
 
-(Lean `v4.37.0-rc1`. On a new machine run `lake update` once; it downloads Mathlib's prebuilt cache.
-Dependencies: Mathlib at the commit Statlib and LMLExplore pin;
+(Lean `v4.37.0`. On a new machine run `lake update` once; it downloads Mathlib's prebuilt cache.
+Dependencies: Mathlib, [PaperLib](https://github.com/google-deepmind/formal-papers) and TauCeti at
+their `v4.37.0` releases; cslib-frontier, which only `scripts/find-upstream.py` uses;
 [Statlib](https://github.com/stat-lib/statlib), [LML](https://github.com/LeanMachineLearning/LML)
-and [LMLExplore](https://github.com/LeanMachineLearning/LMLExplore);
-[PaperLib](https://github.com/google-deepmind/formal-papers), which brings TauCeti and cslib; and
-the vendored Causalean subset in `vendor/Causalean/`. PaperLib has no v4.37 release yet, so we use
-its `v4.36.0` release ported to v4.37 (lint fixes and renames, no statement changes) on branch
-`v437-port` of the fork [jrnold/formal-papers](https://github.com/jrnold/formal-papers); a PaperLib
-module we start importing may need the same port first
-(`~/data/experiment-lib/v437-upgrade/fix_lints.py` applies the linter's own fixes). Return to
-upstream PaperLib once it releases v4.37. Don't fetch PaperLib's full prebuilt cache (about 49,000
-modules): lake builds only the PaperLib modules a file imports.)
+and [LMLExplore](https://github.com/LeanMachineLearning/LMLExplore) at commits written for
+`v4.37.0-rc1`, since none has a `v4.37.0` release yet; and the vendored Causalean subset in
+`vendor/Causalean/`. TauCeti is required directly because LMLExplore tracks its main branch, which
+moves to later Lean versions. Don't fetch PaperLib's full prebuilt cache (about 49,000 modules):
+lake builds only the PaperLib modules a file imports.)
 
 - `lake build` builds every module (the lakefile globs), not only those the umbrella
   `ExperimentLib.lean` imports, plus the vendored Causalean library. A new paper folder
   must be added to the globs list.
-- PaperLib supplies the dependency-graph CLT (Rinott's bound and the local-dependence Wasserstein
-  bound), the standard normal CDF, covariance Cauchy–Schwarz and the α-mixing covariance
-  inequality; Mathlib's `fkg` supplies Harris. Our own `Core/Probability/` keeps what PaperLib
-  lacks: the Hoeffding decomposition with the subset Efron–Stein inequality, fibre expectations,
-  packing counts.
+- PaperLib supplies the local-dependence Wasserstein bound, the standard normal CDF, covariance
+  Cauchy–Schwarz and the α-mixing covariance inequality; Mathlib's `fkg` supplies Harris. Rinott's
+  bound for the dependency-graph CLT is a copy of PaperLib v4.36.0's proof, in `vendor/Causalean/`.
+  Our own `Core/Probability/` keeps what PaperLib lacks: the Hoeffding decomposition with the
+  subset Efron–Stein inequality, fibre expectations, packing counts.
 - On macOS, lake warns "PaperLib: repository has local changes". PaperLib has 30 pairs of
   paths that differ only in case (`FlowShop.lean`, `Flowshop.lean`), which collide on a
   case-insensitive disk. None is a module we import; ignore the warning.
@@ -187,7 +184,7 @@ Each paper folder also gets the files a formal-papers package has, without chang
 layout: a `README.md` (`arXiv:<id>vN`, Source & Attribution, Main Results, Formalization Notes),
 a `formalization.yaml` (v0.4) and, for CC BY and CC0 papers, an attribution header in every
 `.lean` file. `python3 tools/papers/package.py [--only <Key> ...]` writes them from
-`docs/papers.json`, using PaperLib's own `formalization_yaml.py` and `prepare_source.py`, so rerun
+`docs/papers.json`, using code copied from PaperLib v4.36.0 (`tools/papers/paperlib_*.py`), so rerun
 it after `lake exe results_index`. It rewrites only the README block between the GENERATED
 markers; the Formalization Notes below it are written by hand. `--check` reports files that are
 out of date. PaperLib's gates run from this project too:
@@ -291,6 +288,8 @@ refer to that monorepo, which is not public.
 
 The code is under the [MIT licence](LICENSE). Each paper folder's `README.md` and `.lean` headers
 give the source paper's licence and attribution; no paper text is included. The vendored
-Causalean modules are Apache-2.0, and so are `DependencyGraphW1.lean` and `PairDependencyW1.lean`
-in `ExperimentLib/Probability/CentralLimitTheorem/`, copied from PaperLib (see their headers for
-the source commit and changes).
+Causalean modules are Apache-2.0, and so are the files copied from PaperLib: `DependencyGraphW1.lean`
+and `PairDependencyW1.lean` in `ExperimentLib/Probability/CentralLimitTheorem/`,
+`ExperimentLib/Probability/Martingale/SublinearGrowth.lean`, and
+`vendor/Causalean/Mathlib/Probability/SteinMethod/Rinott.lean` (see their headers for the source
+commit and changes).

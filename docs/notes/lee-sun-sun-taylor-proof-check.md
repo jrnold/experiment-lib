@@ -345,20 +345,24 @@ Searched on 2026-12-13 with `scripts/find-upstream.py -s lee-sun-sun-taylor` for
 run after the formalization was written (the rule postdates it), and it found two upstream
 versions of local modules that I had missed.
 
-- **Polyhedral lemma (Lemma 5.1): present.** `ProbabilityTheory.mem_polyhedron_iff_polyhedralBounds`
+PaperLib v4.37.0 removed `PolyhedralSelection.lean`, so the first three matches below exist only up
+to v4.36.0, and their aliases `lemma_5_1_paperlib` and `theorem_5_2_paperlib` were dropped on
+2026-12-21. The verdicts rest on the local proofs and did not change.
+
+- **Polyhedral lemma (Lemma 5.1): present up to PaperLib v4.36.0.** `ProbabilityTheory.mem_polyhedron_iff_polyhedralBounds`
   and `..._residual` in PaperLib `Statistics/LinearModel/PolyhedralSelection.lean`, with the same
-  `EReal` bounds and any direction `c`. Cited as the alias `lemma_5_1_paperlib`. The local
+  `EReal` bounds and any direction `c`. The local
   `polyhedron_iff` is kept because the local pivots are stated through `polySlice`.
-- **Independence of `ηᵀy` and `z`: present.**
+- **Independence of `ηᵀy` and `z`: present up to PaperLib v4.36.0.**
   `ProbabilityTheory.indepFun_polyhedralResidual_inner_multivariateGaussian` (same file, positive
   semidefinite `S`). The local `indepFun_dotProduct_residual` proves the same fact from TauCeti's
   `indepFun_matrix_of_hasLaw_multivariateGaussian_iff` for a random vector `y` on an arbitrary
   probability space rather than for the identity on the Gaussian law.
-- **Pivot for one polyhedron (Theorem 5.2): partial.**
+- **Pivot for one polyhedron (Theorem 5.2): partial, up to PaperLib v4.36.0.**
   `ProbabilityTheory.polyhedralPivotStat_hasLaw_uniformMeasure` (same file) proves the pivot is
   `Uniform(0, 1)` under the conditioned measure, but needs `S` positive definite, `η ≠ 0`,
   positive probability of the polyhedron, and a single polyhedron with the truncation set
-  `[V⁻, V⁺]`. Cited as `theorem_5_2_paperlib`. The local `polyhedral_pivot_uniform` is kept
+  `[V⁻, V⁺]`. The local `polyhedral_pivot_uniform` is kept
   because it allows singular `S` (only `ηᵀSη > 0`), needs no positive probability, and comes from
   a conditional probability integral transform for any measurable region, which is what the
   union pivot (Theorem 5.3, corrected) and the lasso coverage theorem need; PaperLib has no union
@@ -568,8 +572,8 @@ row of `A₀` with `aᵀa = 1 > 0`, and a `y` at which the lasso selects `(E, +1
 | Proposition 4.2 | `proposition_4_2` | as stated | none |
 | Theorem 4.3 | `theorem_4_3_counterexample`, `theorem_4_3`, `theorem_4_3_ae` | corrected | minor |
 | Corollary 4.4 | `corollary_4_4_counterexample`, `corollary_4_4` | corrected | minor |
-| Lemma 5.1 | `lemma_5_1`, `lemma_5_1_slice`, `lemma_5_1_indep`, `lemma_5_1_paperlib` | as stated | none |
-| Theorem 5.2 | `theorem_5_2`, `theorem_5_2_furthermore`, `theorem_5_2_lasso`, `theorem_5_2_paperlib` | as stated | nit |
+| Lemma 5.1 | `lemma_5_1`, `lemma_5_1_slice`, `lemma_5_1_indep` | as stated | none |
+| Theorem 5.2 | `theorem_5_2`, `theorem_5_2_furthermore`, `theorem_5_2_lasso` | as stated | nit |
 | Theorem 5.3 | `theorem_5_3_counterexample`, `theorem_5_3`, `theorem_5_3_set` | corrected | moderate |
 | Theorem 6.1 | `theorem_6_1`, `theorem_6_1_general`, `theorem_6_1_interval` | corrected (coverage of the inverted set `C`, not of `[L, U]`; assumes `aᵀΣa > 0` on the rows of `A₀`) | moderate |
 | Lemma A.1 | `lemma_A_1` | as stated | minor |
@@ -641,7 +645,7 @@ row of `A₀` with `aᵀa = 1 > 0`, and a `y` at which the lasso selects `(E, +1
     `EReal`-valued sup and inf over possibly empty index sets (`vMinus`, `vPlus`, `vZero`). Then
     `polyhedron_iff` follows from `residual_add_smul`. The independence of `ηᵀy` and `z` for
     `c = Sη/(ηᵀSη)` is `indepFun_dotProduct_residual`, from the characterisation of independence
-    for jointly Gaussian vectors; `lemma_5_1_paperlib` is PaperLib's separate proof.
+    for jointly Gaussian vectors.
 - label: "Theorem 5.2"
   sketch: |
     The Lean proof avoids the paper's conditioning on `z` through densities, since `z` lies in a
