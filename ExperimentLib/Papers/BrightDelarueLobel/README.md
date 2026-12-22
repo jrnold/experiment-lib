@@ -19,17 +19,18 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | :--- | :--- | :--- | :--- |
 | Definition 3 | As stated |  | `BrightDelarueLobel.Paper.def_3` |
 | Proposition 1 | Partial |  | `BrightDelarueLobel.Paper.prop_1_phi`, `BrightDelarueLobel.Paper.prop_1_psi`, `BrightDelarueLobel.Paper.prop_1_mono` |
-| Proposition 2 | Partial |  | `BrightDelarueLobel.Paper.prop_2` |
-| Theorem 2 | As stated |  | `BrightDelarueLobel.Paper.thm_2`, `BrightDelarueLobel.Paper.thm_2_nonneg`, `BrightDelarueLobel.Paper.thm_2_nonpos` |
+| Proposition 2 | Not formalized | remark | `BrightDelarueLobel.Paper.prop_2` |
+| Theorem 2 | As stated |  | `BrightDelarueLobel.Paper.thm_2`, `BrightDelarueLobel.Paper.thm_2_nonneg`, `BrightDelarueLobel.Paper.thm_2_nonpos`, `BrightDelarueLobel.Paper.thm_2_control_nonneg`, `BrightDelarueLobel.Paper.thm_2_treatment_nonneg`, `BrightDelarueLobel.Paper.thm_2_treatment_nonpos`, `BrightDelarueLobel.Paper.thm_2_control_nonpos` |
 | Proposition 6 | As stated | remark | `BrightDelarueLobel.Paper.prop_6` |
 | Theorem 4 | As stated | remark | `BrightDelarueLobel.Paper.thm_4`, `BrightDelarueLobel.Paper.thm_4_nonneg`, `BrightDelarueLobel.Paper.thm_4_nonpos` |
-| Proposition 7 | As stated |  | `BrightDelarueLobel.Paper.prop_7` |
+| Theorem 5 | Not formalized | major | `BrightDelarueLobel.Paper.thm_5_instance`, `BrightDelarueLobel.Paper.thm_5_instance_state` |
+| Proposition 7 | As stated |  | `BrightDelarueLobel.Paper.prop_7`, `BrightDelarueLobel.Paper.prop_7_example` |
 | Theorem 8 | As stated | nit | `BrightDelarueLobel.Paper.thm_8` |
 | Definition 7 | As stated |  | `BrightDelarueLobel.Paper.def_7` |
 | Theorem 9 | As stated | remark | `BrightDelarueLobel.Paper.thm_9`, `BrightDelarueLobel.Paper.thm_9_mirror` |
-| Theorem 10 | As stated | remark | `BrightDelarueLobel.Paper.thm_10_i`, `BrightDelarueLobel.Paper.thm_10_i_mirror`, `BrightDelarueLobel.Paper.thm_10_ii`, `BrightDelarueLobel.Paper.thm_10_bound` |
+| Theorem 10 | As stated | remark | `BrightDelarueLobel.Paper.thm_10_i`, `BrightDelarueLobel.Paper.thm_10_i_mirror`, `BrightDelarueLobel.Paper.thm_10_i_nonpos`, `BrightDelarueLobel.Paper.thm_10_ii`, `BrightDelarueLobel.Paper.thm_10_bound` |
 | Lemma 5 | As stated | remark | `BrightDelarueLobel.Paper.lemma_5` |
-| Corollary 2 | Conditional |  | `BrightDelarueLobel.Paper.cor_2`, `BrightDelarueLobel.Paper.cor_2_deriv`, `BrightDelarueLobel.Paper.cor_2_lipschitz` |
+| Corollary 2 | Partial | minor | `BrightDelarueLobel.Paper.cor_2`, `BrightDelarueLobel.Paper.cor_2_deriv`, `BrightDelarueLobel.Paper.cor_2_lipschitz` |
 
 ### Non-vacuity witnesses
 
@@ -38,29 +39,31 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `BrightDelarueLobel.Paper.witness_thm_8` (Theorem 8, Proposition 6): A dual path with one breakpoint satisfies the hypotheses of Theorem 8.
 - `BrightDelarueLobel.Paper.witness_thm_9` (Theorem 9): Theorem 9 applies at `ρ = 3/4`, outside the paper's range.
 - `BrightDelarueLobel.Paper.witness_thm_10` (Theorem 10): Optimal duals at `0`, `ρ` and `1` satisfy the hypotheses of Theorem 10.
+- `BrightDelarueLobel.Paper.witness_thm_10_cond` (Theorem 10): An instance where conditions (19) and (20) hold and `Bias_SP = 0 < Bias_RCT`.
+- `BrightDelarueLobel.Paper.witness_thm_10_cond_mirror` (Theorem 10): An instance with `β < 0` where the mirror of condition (19) holds.
+- `BrightDelarueLobel.Paper.witness_thm_5` (Theorem 5): The selections in `thm_5_instance` exist: the explicit matching and the constant dual.
 
 ### Not formalized
 
 - **Definition 1**: The finite-`τ` global treatment effect; the formal results use its fluid limit `delta`.
 - **Assumption 1**: The LP is blind to treatment status. No formal result needs it.
 - **Definition 2**: The finite-`τ` RCT estimator; its fluid limit is the definition `rct`.
-- **Theorem 1**: The fluid limit of the average total value (law of large numbers for the matching LP).
+- **Theorem 1** (nit): The fluid limit of the average total value (law of large numbers for the matching LP). The almost sure convergence of the solutions needs them to be unique at `(λ, π)`, which the proof assumes and the statement leaves to the word "the".
 - **Corollary 1**: The fluid limit of the global treatment effect; `delta` is defined as its right side.
-- **Assumption 2** (remark): Uniqueness of the optimal primal and dual solutions. Never needed: every formal result holds for any optimal primal and any optimal dual.
+- **Assumption 2** (remark): Uniqueness of the optimal primal and dual solutions. The results proved here hold for any optimal primal and any optimal dual; the limit results, not proved here, rely on it.
 - **Assumption 3**: Sign consistency of `β`. It enters as the hypothesis `hsign` of Theorems 2 and 4.
 - **Definition 4**: The Two-LP estimator.
 - **Proposition 3**: The simplified form of the Two-LP estimator.
 - **Theorem 3**: The Two-LP estimator is unbiased in the fluid limit.
-- **Proposition 4**: A worst case for the Two-LP estimator.
+- **Proposition 4** (nit): A worst case for the Two-LP estimator. The stated biases are limits as the number of types in the construction grows, not values at a finite marketplace, as the proof's `o(1/n)` terms show.
 - **Definition 5**: The finite-`τ` SP estimator; its fluid limit is the definition `sp`.
 - **Proposition 5**: The fluid limit of the SP estimator; `sp` is defined as its right side.
-- **Theorem 5**: The asymptotic variance of the SP estimator.
 - **Definition 6**: The finite-sample partial-treatment value function `Ψ_τ`.
-- **Theorem 6**: `E[Δ̂^τ_SP] = Ψ'_τ(ρ)`. Its Poisson step is Lemma 5, proved; the rest is not.
+- **Theorem 6** (minor): `E[Δ̂^τ_SP] = Ψ'_τ(ρ)`. Its Poisson step is Lemma 5, proved; the rest is not. If `A` is an optimal dual, the identity needs integer capacities `τk`, which the statement omits.
 - **Theorem 7**: Local linearity of the integral matching function.
 - **Definition 8**: The secondary shadow price.
-- **Proposition 8**: Complementary slackness for secondary metrics.
-- **Theorem 11**: Undersupply and oversupply in bipartite matching.
+- **Proposition 8** (remark): Complementary slackness for secondary metrics. As an existence statement it is empty (take the identity matrix); the content is the construction in the proof.
+- **Theorem 11** (minor): Undersupply and oversupply in bipartite matching. The `≠ 0` of part (b) fails if `β = 0`, or if the supply rate tends to `0` with the demand rate fixed.
 - **Lemma 1**: The scaled matching problem.
 - **Lemma 2**: The maximum of scaled Poisson variables.
 - **Lemma 3**: The derivative of a Poisson expectation in its rate.
@@ -70,32 +73,41 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - Build: `lake build ExperimentLib.Papers.BrightDelarueLobel.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.ForMathlib.Analysis.Convex.Supergradient`, `ExperimentLib.ForMathlib.Probability.Distributions.Poisson`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_bright_delarue_lobel.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The fluid-limit comparisons of Bright, Delarue, and Lobel (2025) hold as stated, and several hold
-more generally than printed. Proposition 1 (concavity and monotonicity, not piecewise linearity) and
-Proposition 2 (at the experiment state only) are proved in part. The one error is a typo after
-Theorem 8. The model is the path form of LP (2), with an optimal primal and an optimal dual taken as
-hypotheses (attainment and strong duality are not proved). The full argument is in
+**Theorem 5 is false (major).** The paper says the shadow-price (SP) estimator's asymptotic variance
+is no larger than the RCT estimator's. On a bipartite market with three demand types, three supply
+types, `ρ = 1/2`, and `β ≥ 0`, the SP value is 0.960 and the RCT value is 0.898 (0.918 with random
+tie-breaking). The proof replaces the random average value per unit by its limit, but the factor beside
+it tends to `β`, not to 0, so its fluctuations stay in the limit. Lean proves the two delta-method
+variances and their order (`thm_5_instance`). That these are the limits of the variances is argued by
+hand and agrees with a simulation, so the label is "Not formalized" with severity major and not a Lean
+counterexample.
+
+The fluid-limit bias comparisons hold as stated, and several hold more generally than printed. The
+model is the path form of LP (2), with an optimal primal and an optimal dual taken as hypotheses
+(attainment and strong duality are not proved). The full argument is in
 [`docs/notes/bright-delarue-lobel-proof-check.md`](../../../docs/notes/bright-delarue-lobel-proof-check.md).
 
-- **Theorem 9** holds at every `ρ ∈ (0, 1)`, not only `ρ < 1/2`, so SP+ never has more bias than
-  RCT for `β ≤ 0` (`bias_spPlus_le_bias_rct`). The mirrored SP+ reduces bias for `β ≥ 0` at every
-  `ρ` (`bias_spPlus'_le_bias_rct`).
-- **Theorem 10's condition (19)** is vacuous for `β ≤ 0`, because Theorem 2 forces
-  `Δ̂_RCT = Δ` (by hand). The theorem holds for any sign of `β`, and the mirrored condition is the
-  useful one (`bias_sp_le_bias_rct_of_cond'`).
-- **Proposition 6 and Theorem 8** need no differentiability: `delta_eq_integral_sp` assumes only an
-  optimal dual at each `η`, via `sub_eq_integral_of_supergradient`. **Theorem 4** extends to
-  one-sided `ρ` ranges, and **Lemma 5** needs no integrability
-  (`integral_natCast_mul_poissonMeasure`).
-- **Assumption 2** (uniqueness of the optimal solutions) is never used.
-- The text after Theorem 8 says `Δ̂_RCT = a^ρ ⬝ β`; that is `Δ̂_SP` (nit). Theorem 2 reads `|Δ̂_RCT|
-  ≥ |Δ|` (`abs_delta_le_abs_rct`); an earlier finding to the contrary came from a bad text
+- **Theorem 11(b)** and **Theorem 6** omit conditions (minor, not formalized). The RCT bias vanishes
+  under undersupply if `β = 0` or the supply rate tends to 0; `E[Δ̂_SP] = Ψ′(ρ)` needs integer
+  capacities if the shadow prices are optimal duals.
+- **Theorem 2**: both sentences are proved. An earlier finding against it came from a bad text
   extraction and is withdrawn.
-- Not formalized: the fluid-limit and Two-LP results (Theorems 1, 3, and 5, Corollary 1,
-  Propositions 3 and 4), Theorems 6, 7, and 11, Proposition 8, the appendix lemmas other than Lemma
-  5. Corollary 2's `M/2` bound is proved directly from `Δ = ∫ Ψ′` (`cor_2`), with Theorem 6's
-  identity `E[Δ̂_SP] = Ψ′(ρ)` as a hypothesis because Definition 6 and Theorem 6 are not formalized;
-  hence "Conditional".
+- **Proposition 7** is proved for every `ρ ≠ 1/2` (`exists_bias_sp_gt_bias_rct`); the paper's example
+  covers `ρ = 3/4`.
+- **Theorem 9** holds at every `ρ ∈ (0, 1)`, not only `ρ < 1/2` (`bias_spPlus_le_bias_rct`), and so does
+  its mirror for `β ≥ 0` (`bias_spPlus'_le_bias_rct`).
+- **Theorem 10** holds for any sign of `β`, but for `β ≤ 0` condition (19) forces `Δ̂_RCT = Δ`
+  (`rct_eq_delta_of_cond_of_nonpos`); the mirrored condition is the useful one there.
+- **Proposition 6 and Theorem 8** need no differentiability, **Theorem 4** extends to one-sided ranges of
+  `ρ`, and **Lemma 5** needs no integrability.
+- **Assumption 2** (unique solutions) is not needed for the results proved here. The limit results,
+  which are not proved, do need it.
+- **Partial:** Proposition 1 (concavity, not piecewise linearity) and Corollary 2 (the `M/2` bound, with
+  Theorem 6 assumed).
+- **Not formalized:** the fluid limits (Theorems 1 and 3, Corollary 1, Propositions 2 and 5), the Two-LP
+  results (Propositions 3 and 4), Theorems 6, 7, and 11, Proposition 8, and the appendix lemmas other
+  than Lemma 5.

@@ -46,18 +46,24 @@ Discrepancies with the paper.
 * Theorem 10 holds as printed for any sign of `β` (no sign consistency) and any `ρ ∈ (0, 1)`: only
   the supergradient inequalities at `0`, `ρ` and `1` are used, and part (i) holds for any value of
   the RCT estimate. For `β ≤ 0`, though, condition (19) forces `Δ̂_RCT = Δ` (Theorem 2 gives
-  `Δ̂_RCT ≤ Δ ≤ a⁰ ⬝ β`), so it is vacuous there; the mirrored condition
-  `(a¹ − v̄) ⬝ β ≥ (a⁰ − a¹) ⬝ β` is the useful one (`bias_sp_le_bias_rct_of_cond'`).
+  `Δ̂_RCT ≤ Δ ≤ a⁰ ⬝ β`; `rct_eq_delta_of_cond_of_nonpos`), so there is no RCT bias to reduce; the
+  mirrored condition `(a¹ − v̄) ⬝ β ≥ (a⁰ − a¹) ⬝ β` is the useful one
+  (`bias_sp_le_bias_rct_of_cond'`).
 * The text after Theorem 8 says the expectation integrates "`Δ̂_RCT = a^ρ ⬝ β`"; that is
   `Δ̂_SP` (Proposition 5), as the proof in Appendix C.4.5 has it.
-* Uniqueness of primal and dual solutions (Assumption 2) is never needed: every statement holds
-  for any optimal primal and any optimal dual.
+* Uniqueness of primal and dual solutions (Assumption 2) is not needed for the statements proved
+  in this file: they hold for any optimal primal and any optimal dual. The limit results, which are
+  not proved here (Theorems 1 and 5, Propositions 2 and 5), do rely on it.
+* Theorem 5 (the asymptotic variance of the SP estimator is at most the RCT estimator's) is false.
+  `Variance.lean` compares the two delta-method variances on an instance; the limit is not proved.
 
-Not formalized: Theorem 1, Corollary 1 and Theorem 3 (fluid limits); Propositions 3–4 and
-Theorem 5 (finite-sample bias and variance); Theorem 7 (local linearity via integrality);
-Theorem 11; the piecewise-linearity part of Proposition 1; Assumption 1; the equivalence of the
-path and edge forms of (2) and (5); LP attainment and strong duality; Theorem 6 and
-Corollary 2 (see `docs/notes/bright-delarue-lobel-proof-check.md`).
+Not formalized: Theorem 1, Corollary 1 and Theorem 3 (fluid limits); the limits in Propositions 2
+and 5; Propositions 3 and 4 (the Two-LP estimator); Theorem 5's limits; Theorem 6 (Corollary 2, in
+`FiniteSample.lean`, takes it as a hypothesis); Theorem 7 (local linearity via integrality);
+Proposition 8 and Theorem 11; the piecewise-linearity part of Proposition 1; Assumption 1; the
+equivalence of the path and edge forms of (2) and (5), which also needs no directed cycle of
+positive value; LP attainment and strong duality. See
+`docs/notes/bright-delarue-lobel-proof-check.md`.
 -/
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Data.Matrix.Mul
@@ -304,8 +310,8 @@ theorem phi_nonneg {d : I → ℝ} (hd : 0 ≤ d) : 0 ≤ M.phi d := by
   simpa [value] using M.value_le_phi (feasible_zero hd)
 
 omit [Fintype I] [Fintype R] in
-/-- **`Φ` is monotone** (Proposition 1). For [`0 ≤ d`](hyp:hd) and [`d ≤ d'`](hyp:hdd'),
-[`Φ(d) ≤ Φ(d')`](goal). -/
+/-- **`Φ` is monotone** (a fact beside Proposition 1, which does not state it).
+For [`0 ≤ d`](hyp:hd) and [`d ≤ d'`](hyp:hdd'), [`Φ(d) ≤ Φ(d')`](goal). -/
 theorem phi_mono {d d' : I → ℝ} (hd : 0 ≤ d) (hdd' : d ≤ d') : M.phi d ≤ M.phi d' :=
   phi_le_of hd fun _ hy => value_le_phi (hy.mono hdd')
 
@@ -444,8 +450,9 @@ theorem psi_le_add_sp {η η' : ℝ} {a : I → ℝ} {b : R → ℝ}
 
 /-- **Proposition 6 / Theorem 8.** If [`a^η` is an optimal dual at `λ + ηβ` for every
 `η ∈ [0, 1]`](hyp:h), with [`λ ≥ 0`](hyp:hlam) and [`λ + β ≥ 0`](hyp:hlamβ), then
-[`Δ = ∫₀¹ a^η ⬝ β dη`](goal): the SP estimator at a uniformly random treated share is unbiased.
-No differentiability, sign consistency or uniqueness is assumed. -/
+[`Δ = ∫₀¹ a^η ⬝ β dη`](goal): the fluid SP estimate `a^ρ ⬝ β`, averaged over `ρ` uniform on
+`[0, 1]`, is `Δ`. No differentiability, sign
+consistency or uniqueness is assumed. -/
 theorem delta_eq_integral_sp (hlam : 0 ≤ lam) (hlamβ : 0 ≤ lam + β) {a : ℝ → I → ℝ}
     {b : ℝ → R → ℝ} (h : ∀ η ∈ Icc (0 : ℝ) 1, M.IsOptimalDual (lam + η • β) (a η) (b η)) :
     M.delta lam β = ∫ η in (0 : ℝ)..1, sp (a η) β :=
@@ -792,6 +799,25 @@ theorem bias_sp_le_bias_rct_of_cond' (hlam : 0 ≤ lam) (hlamβ : 0 ≤ lam + β
   refine hb.trans (le_trans (b := M.delta lam β - M.rct lam β ρ y) (by linarith) ?_)
   rw [abs_sub_comm]
   exact le_abs_self _
+
+/-- **Condition (19) with `β ≤ 0`.** Under the hypotheses of `bias_sp_le_bias_rct_of_cond`
+([`hlam`](hyp:hlam), [`hlamβ`](hyp:hlamβ), [`hρ`](hyp:hρ), [`h0`](hyp:h0), [`h1`](hyp:h1),
+[`h19`](hyp:h19)), if also [`β ≤ 0`](hyp:hβ), [`y` is optimal at `λ + ρβ`](hyp:hy) and [demand is
+positive there](hyp:hpos), then [`Δ̂_RCT = Δ` and `(a⁰ − a¹) ⬝ β = 0`](goal): the RCT estimator has
+no bias to reduce. -/
+theorem rct_eq_delta_of_cond_of_nonpos (hlam : 0 ≤ lam) (hlamβ : 0 ≤ lam + β) (hβ : β ≤ 0)
+    (hρ : ρ ∈ Ioo (0 : ℝ) 1) (hy : M.IsOptimal (lam + ρ • β) y)
+    (hpos : ∀ i, 0 < (lam + ρ • β) i) (h0 : M.IsOptimalDual lam a₀ b₀)
+    (h1 : M.IsOptimalDual (lam + β) a₁ b₁)
+    (h19 : sp a₀ β - sp a₁ β ≤ M.rct lam β ρ y - sp a₀ β) :
+    M.rct lam β ρ y = M.delta lam β ∧ sp a₀ β - sp a₁ β = 0 := by
+  have hr := (delta_mem_of_nonpos hlam hlamβ hβ hρ hy hpos).1
+  have h0' : M.IsOptimalDual (lam + (0 : ℝ) • β) a₀ b₀ := by simpa using h0
+  have h1' : M.IsOptimalDual (lam + (1 : ℝ) • β) a₁ b₁ := by simpa using h1
+  have k0 := psi_le_add_sp h0' (nonneg_of_mem_Icc (η := 1) hlam hlamβ (by simp))
+  have k1 := psi_le_add_sp h1' (nonneg_of_mem_Icc (η := 0) hlam hlamβ (by simp))
+  unfold delta at hr ⊢
+  constructor <;> linarith
 
 end Market
 

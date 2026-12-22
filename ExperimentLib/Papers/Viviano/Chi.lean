@@ -21,10 +21,11 @@ Viviano et al., §5.1 and Appendix B (`eq:chi`, `eq:chi_def`): the bias-aware cr
   (`docs/notes/viviano-proof-check.md`, lines 2269/2274) proposes for Theorem 5.2.
 * `χ` is monotone in `b ≥ 0` (`chi_mono_bias`) and in `ν` (`chi_mono_scale`): the paper's
   Lemma `lem:monotonicity`, proved here by comparing coverage sets instead of differentiating.
-* `b ≤ χ` and `1 − α ≤ Φ((χ − b)/ν)`, i.e. `χ ≥ b + q_{1−α}ν` (`one_sub_le_cdf_chi`, the
-  lower half of Lemma `lem:upper_lower_bound`).
+  Both are strict (`chi_strictMono_bias`, `chi_strictMono_scale`).
+* `b + q_{1−α}ν ≤ χ(b, ν) ≤ b + q_{1−α/2}ν` (`chi_mem_Icc`), Lemma `lem:upper_lower_bound`.
 
-Throughout `0 < α ≤ 1/2`, as in the paper.
+The paper assumes `α ≤ 0.5` in Lemma `lem:upper_lower_bound` only. Monotonicity in `ν` needs it too
+(`chi_not_mono_scale`); monotonicity in `b` does not.
 
 **Convention at `ν = 0`.** The paper's `χ(b, 0)` is the quantile of the constant `|b|`, i.e.
 `|b|`. Here `chiCover b 0 t` is `0` for every `t` (Lean's `x/0 = 0`), so `chiSet α b 0` is empty
@@ -211,6 +212,34 @@ theorem chiCover_chi (hα0 : 0 < α) (hα1 : α < 1) (b : ℝ) {ν : ℝ} (hν :
   obtain ⟨t, htlt, ht1, ht0⟩ := hev.exists_lt
   exact absurd (chi_le_of_mem ⟨ht0.le, ht1.le⟩) (not_le.mpr htlt)
 
+/-- **Lemma `lem:upper_lower_bound`.** For [`0 < α ≤ 1/2`](hyp:hα0,hα), [`b ≥ 0`](hyp:hb) and
+[`ν > 0`](hyp:hν), [`b + q_{1−α}ν ≤ χ(b, ν) ≤ b + q_{1−α/2}ν`](goal), where `q_β` is the
+`β`-quantile of `N(0, 1)`. -/
+theorem chi_mem_Icc (hα0 : 0 < α) (hα : α ≤ 1 / 2) {b ν : ℝ} (hb : 0 ≤ b) (hν : 0 < ν) :
+    chi α b ν ∈ Set.Icc (b + stdNormalQuantile (1 - α) * ν)
+      (b + stdNormalQuantile (1 - α / 2) * ν) := by
+  constructor
+  · have h := (stdNormalQuantile_le_iff (by linarith) (by linarith)).mpr
+      (one_sub_le_cdf_chi hα0 b hν)
+    rw [le_div_iff₀ hν] at h
+    linarith
+  · have heq := chiCover_chi hα0 (by linarith) b hν
+    unfold chiCover at heq
+    set t := chi α b ν
+    have h1 : stdNormalCDF ((-t - b) / ν) ≤ 1 - stdNormalCDF ((t - b) / ν) := by
+      rw [← stdNormalCDF_neg]
+      refine monotone_stdNormalCDF ?_
+      rw [← neg_div]
+      exact div_le_div_of_nonneg_right (by linarith) hν.le
+    have h2 : (t - b) / ν ≤ stdNormalQuantile (1 - α / 2) := by
+      by_contra hlt
+      push Not at hlt
+      have h3 := (stdNormalQuantile_le_iff (p := 1 - α / 2) (by linarith) (by linarith)).mp le_rfl
+      have h4 := strictMono_stdNormalCDF hlt
+      linarith
+    rw [div_le_iff₀ hν] at h2
+    linarith
+
 /-- **Positive homogeneity** `χ(cb, cν) = c·χ(b, ν)` for [a positive scale](hyp:hc). -/
 theorem chi_smul (α b ν : ℝ) {c : ℝ} (hc : 0 < c) : chi α (c * b) (c * ν) = c * chi α b ν := by
   have hset : chiSet α (c * b) (c * ν) = c • chiSet α b ν := by
@@ -253,6 +282,80 @@ theorem chi_mono_scale (hα0 : 0 < α) (hα : α ≤ 1 / 2) {b : ℝ} (hb : 0 �
       intro _; linarith
     rw [chi, hempty, Real.sInf_empty]
     exact chi_nonneg α b ν'
+
+/-- **Lemma `lem:monotonicity`, bias.** For [`0 < α < 1`](hyp:hα0,hα1), [`ν > 0`](hyp:hν) and [`0 ≤
+b < b'`](hyp:hb,hbb), [`χ(b, ν) < χ(b', ν)`](goal). -/
+theorem chi_strictMono_bias (hα0 : 0 < α) (hα1 : α < 1) {ν : ℝ} (hν : 0 < ν) {b b' : ℝ}
+    (hb : 0 ≤ b) (hbb : b < b') : chi α b ν < chi α b' ν := by
+  refine lt_of_le_of_ne (chi_mono_bias hα0 hν hb hbb.le) fun heq => ?_
+  have h1 := chiCover_chi hα0 hα1 b hν
+  have h2 := chiCover_chi hα0 hα1 b' hν
+  rw [heq, chiCover_eq_cover] at h1
+  rw [chiCover_eq_cover] at h2
+  have h3 := cover_strictAntiOn _ (div_pos (chi_pos hα0 hα1 b' hν) hν)
+    (Set.mem_Ici.mpr (div_nonneg hb hν.le)) (Set.mem_Ici.mpr (div_nonneg (hb.trans hbb.le) hν.le))
+    (div_lt_div_of_pos_right hbb hν)
+  linarith
+
+/-- **Lemma `lem:monotonicity`, standard deviation.** For [`0 < α ≤ 1/2`](hyp:hα0,hα),
+[`b ≥ 0`](hyp:hb) and [`0 < ν < ν'`](hyp:hν,hνν), [`χ(b, ν) < χ(b, ν')`](goal). The paper states no
+range for `α`; for `α > 1/2` the claim is false (`docs/notes/viviano-proof-check.md`). -/
+theorem chi_strictMono_scale (hα0 : 0 < α) (hα : α ≤ 1 / 2) {b : ℝ} (hb : 0 ≤ b) {ν ν' : ℝ}
+    (hν : 0 < ν) (hνν : ν < ν') : chi α b ν < chi α b ν' := by
+  have hν' := hν.trans hνν
+  have hα1 : α < 1 := by linarith
+  refine lt_of_le_of_ne (chi_mono_scale hα0 hα hb hν.le hνν.le) fun heq => ?_
+  have h1 := chiCover_chi hα0 hα1 b hν
+  have h2 := chiCover_chi hα0 hα1 b hν'
+  have hpos := chi_pos hα0 hα1 b hν'
+  have hle := le_chi hα0 hα b hν'
+  rw [heq] at h1
+  unfold chiCover at h1 h2
+  set t := chi α b ν'
+  have h3 : (t - b) / ν' ≤ (t - b) / ν := div_le_div_of_nonneg_left (by linarith) hν hνν.le
+  have h4 : (-t - b) / ν < (-t - b) / ν' := by
+    rw [div_lt_div_iff₀ hν hν']
+    nlinarith
+  linarith [monotone_stdNormalCDF h3, strictMono_stdNormalCDF h4]
+
+/-- For [a gap `d > 0`](hyp:hd), [a tolerance `δ > 0`](hyp:hδ) and [a cap `ν₀ > 0`](hyp:hν₀), [some
+`0 < ν < ν₀` has `Φ(−d/ν) < δ`](goal). -/
+lemma exists_scale_cdf_lt {d δ ν₀ : ℝ} (hd : 0 < d) (hδ : 0 < δ) (hν₀ : 0 < ν₀) :
+    ∃ ν : ℝ, 0 < ν ∧ ν < ν₀ ∧ stdNormalCDF (-d / ν) < δ := by
+  obtain ⟨x, hx1, hx2⟩ := ((tendsto_stdNormalCDF_atBot.eventually (gt_mem_nhds hδ)).and
+    (eventually_lt_atBot (-(d / ν₀)))).exists
+  have hx0 : 0 < -x := by have := div_pos hd hν₀; linarith
+  refine ⟨d / -x, div_pos hd hx0, ?_, ?_⟩
+  · rw [div_lt_iff₀ hx0, ← div_lt_iff₀' hν₀]; linarith
+  · rwa [show -d / (d / -x) = x by field_simp]
+
+/-- **`χ` can fall as `ν` rises when `α > 1/2`.** For [`1/2 < α < 1`](hyp:hα,hα1) and [`b >
+0`](hyp:hb), [there are `0 < ν < ν'` with `χ(b, ν') < χ(b, ν)`](goal), so the restriction `α ≤ 1/2`
+in `chi_strictMono_scale` cannot be dropped. -/
+theorem chi_not_mono_scale (hα : 1 / 2 < α) (hα1 : α < 1) {b : ℝ} (hb : 0 < b) :
+    ∃ ν ν' : ℝ, 0 < ν ∧ ν < ν' ∧ chi α b ν' < chi α b ν := by
+  have hα0 : 0 < α := by linarith
+  obtain ⟨ν', hν', -, h1⟩ := exists_scale_cdf_lt (d := 2 * b) (δ := α - 1 / 2) (by linarith)
+    (by linarith) one_pos
+  -- at the half-length `b` the coverage exceeds `1 − α`, so `χ(b, ν') < b`
+  have hlt : chi α b ν' < b := by
+    by_contra hge
+    push Not at hge
+    have h2 := chiCover_mono (b := b) hν' hge
+    rw [chiCover_chi hα0 hα1 b hν'] at h2
+    unfold chiCover at h2
+    rw [sub_self, zero_div, stdNormalCDF_zero, show -b - b = -(2 * b) by ring] at h2
+    linarith
+  -- a small enough `ν` pushes the coverage at `χ(b, ν')` below `1 − α`
+  obtain ⟨ν, hν, hνν, h3⟩ := exists_scale_cdf_lt (d := b - chi α b ν') (δ := 1 - α)
+    (by linarith) (by linarith) hν'
+  refine ⟨ν, ν', hν, hνν, ?_⟩
+  by_contra hge
+  push Not at hge
+  have h4 := one_sub_le_chiCover hα0 b hν hge
+  have h5 := chiCover_le_cdf b ν (chi α b ν')
+  rw [show chi α b ν' - b = -(b - chi α b ν') by ring] at h5
+  linarith
 
 end Proofs
 

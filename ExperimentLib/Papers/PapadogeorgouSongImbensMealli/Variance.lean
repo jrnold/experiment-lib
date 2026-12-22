@@ -11,7 +11,7 @@ Source paper attribution (adapted work):
 END ATTRIBUTION -/
 /-
 Exact design variances: Theorem 1(b)–(c) and Theorem 3(b)–(c) of Papadogeorgou, Song, Imbens &
-Mealli (arXiv:2507.20231v1), and the remark after Theorem 1.
+Mealli (arXiv:2507.20231v1), and Remark 1.
 
 The single identity behind all of them is `Cov_hatY`: for weights `g`, `k` satisfying
 positivity, `M² Cov(Ŷ_g, Ŷ_k) = ∑_{m,m'} ∑_{v,v'} (π_{mm'}(v,v')/(π_m(v)π_{m'}(v')) − 1)
@@ -109,12 +109,28 @@ theorem var_hatY_eq (h Y : (m : M) → Loc S m → ℝ) (hpos : Pos D S h) :
   exact Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun v' _ => by ring
 
 omit [DecidableEq M] in
-/-- **Theorem 3(c).** [`Var τ̂(α, α')` has the form of Theorem 3(b) with `h_{α'} − h_α` in
-place of `h_α`](goal). The identity is algebraic: it needs no positivity. -/
+/-- **Theorem 3(c), linearity step.** [`Var τ̂(α, α')` is the variance of the weighting estimator
+with weights `h_{α'} − h_α`](goal). The identity is algebraic and needs no positivity; the
+printed formula is `var_hatTau_eq`. -/
 theorem var_hatY_sub_eq (h h' Y : (m : M) → Loc S m → ℝ) :
     D.Var (fun z => hatY D S h' Y z - hatY D S h Y z)
       = D.Var (hatY D S (fun m v => h' m v - h m v) Y) := by
   exact D.Var_congr fun z => hatY_sub D S h h' Y z
+
+/-- **Theorem 3(c).** When [both interventions satisfy positivity](hyp:hp,hp'), [`Var τ̂(α, α')` is
+the display of Theorem 3(b) with `h_{α'} − h_α` in place of `h_α`](goal). -/
+theorem var_hatTau_eq (h h' Y : (m : M) → Loc S m → ℝ) (hp : Pos D S h) (hp' : Pos D S h') :
+    D.Var (fun z => hatY D S h' Y z - hatY D S h Y z)
+      = ((∑ m, (∑ v, pi1 D S m v * (1 - pi1 D S m v)
+                * (Y m v * (h' m v - h m v) / pi1 D S m v) ^ 2
+            - ∑ v, ∑ v' ∈ univ.erase v,
+                Y m v * Y m v' * (h' m v - h m v) * (h' m v' - h m v')))
+          + ∑ m, ∑ m' ∈ univ.erase m, ∑ v, ∑ v',
+              (pi2 D S m m' v v' / (pi1 D S m v * pi1 D S m' v') - 1)
+                * Y m v * Y m' v' * (h' m v - h m v) * (h' m' v' - h m' v'))
+        / (Fintype.card M : ℝ) ^ 2 := by
+  rw [var_hatY_sub_eq]
+  exact var_hatY_eq D S _ Y (pos_sub D S h h' hp hp')
 
 omit [Fintype M] [DecidableEq M] in
 /-- The kernel of two point masses. -/
@@ -202,11 +218,27 @@ theorem cov_hatYa_eq_and_var_sub (Y : (m : M) → Loc S m → ℝ)
   · rw [FiniteDesign.Var_sub, D.Cov_comm]; ring
 
 omit [Fintype M] [DecidableEq M] in
-/-- **Remark after Theorem 1.** [If the intervention sets of `m` and `m'` share a
+/-- **Remark 1, first sentence.** [If the intervention sets of `m` and `m'` share a
 unit](hyp:hn,hn'), [`π_{mm'}(0,1) = 0`](goal). -/
 lemma pi2_cst_false_true_eq_zero_of_mem (m m' : M) (n : N) (hn : n ∈ S m) (hn' : n ∈ S m') :
     pi2 D S m m' (cst S m false) (cst S m' true) = 0 :=
   pi2_conflict D S m m' _ _ n hn hn' (by simp [cst])
+
+omit [Fintype M] [DecidableEq M] in
+/-- **Remark 1, second sentence.** If [the design assigns the two intervention sets
+independently](hyp:hind) and [both probabilities are positive](hyp:h0,h1), [the pair's term in the
+covariance of Theorem 1(c) is zero](goal). -/
+theorem cov_term_eq_zero_of_indep (Y : (m : M) → Loc S m → ℝ) (m m' : M)
+    (h0 : pi1 D S m (cst S m false) ≠ 0) (h1 : pi1 D S m' (cst S m' true) ≠ 0)
+    (hind : ∀ v v', pi2 D S m m' v v' = pi1 D S m v * pi1 D S m' v') :
+    (if pi2 D S m m' (cst S m false) (cst S m' true) ≠ 0 then
+        (pi2 D S m m' (cst S m false) (cst S m' true)
+          - pi1 D S m (cst S m false) * pi1 D S m' (cst S m' true))
+        * (Y m (cst S m false) * Y m' (cst S m' true)
+          / (pi1 D S m (cst S m false) * pi1 D S m' (cst S m' true)))
+      else - (Y m (cst S m false) * Y m' (cst S m' true))) = 0 := by
+  simp only [hind, sub_self, zero_mul]
+  exact ite_eq_left (mul_ne_zero h0 h1)
 
 end PSIM
 end ExperimentLib

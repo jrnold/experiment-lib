@@ -10,11 +10,11 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/PapadogeorgouSongImbensMealli/README.md.
 END ATTRIBUTION -/
 /-
-Bernoulli designs: implementability of the Bernoulli stochastic intervention, the Remark after
-Theorem 1, and Corollary 1 (consistency of `Ŷ(a)` under a Bernoulli design) of Papadogeorgou,
-Song, Imbens & Mealli (arXiv:2507.20231v1). The design itself (`cb`, `bern`) and the marginal
-laws of intervention sets (`Pr_all`, `pi1_bern`) are in `Core/Model/InterventionSetsBernoulli.lean`
-(JRN-696).
+Bernoulli designs: implementability of the Bernoulli stochastic intervention, Remark 1 for a
+Bernoulli design, Remark 3, and Corollary 1 (consistency of `Ŷ(a)` under a Bernoulli design) of
+Papadogeorgou, Song, Imbens & Mealli (arXiv:2507.20231v1). The design itself (`cb`, `bern`) and
+the marginal laws of intervention sets (`Pr_all`, `pi1_bern`) are in
+`Core/Model/InterventionSetsBernoulli.lean` (JRN-696).
 -/
 module
 
@@ -63,7 +63,7 @@ lemma ratio_bern {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (m m' : M) (a : Bool) :
   field_simp
 
 omit [Fintype M] [DecidableEq M] in
-/-- **The Remark after Theorem 1 and the first claim of Corollary 1.** Under a Bernoulli design
+/-- **The pairwise form of Corollary 1's first claim.** Under a Bernoulli design
 with [`0 < p < 1`](hyp:hp0,hp1), [the all-`a` events of `m` and `m'` are correlated exactly when
 the intervention sets overlap](goal). -/
 theorem corr_iff_overlap {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (m m' : M) (a : Bool) :
@@ -84,6 +84,71 @@ theorem corr_iff_overlap {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (m m' : M) (a : B
       have := h.card_pos; omega
     exact (pow_lt_pow_right_of_lt_one₀ (cb_pos hp0 hp1 a) (cb_lt_one hp0 hp1 a) hlt).ne'
 
+/-! ### Independence of disjoint intervention sets -/
+
+section Indep
+
+variable {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+
+omit [Fintype N] [Fintype M] [DecidableEq M] in
+lemma res_eq_ext_iff (m : M) (v : Loc S m) (z : N → Bool) :
+    res S m z = v ↔ ∀ n ∈ S m, z n = ext S m v n := by
+  constructor
+  · rintro rfl n hn; simp [ext, res, hn]
+  · intro h; funext x; have := h x.1 x.2; simp only [ext, x.2, dite_eq_left] at this
+    exact this
+
+omit [Fintype M] [DecidableEq M] in
+lemma pi1_bern_ext (m : M) (v : Loc S m) :
+    pi1 (bern p hp0 hp1) S m v = ∏ n ∈ S m, cb p (ext S m v n) := by
+  rw [pi1_eq_Pr, FiniteDesign.Pr_congr _ _ _ (res_eq_ext_iff S m v), Pr_all]
+
+omit [Fintype M] [DecidableEq M] in
+/-- Under a Bernoulli design, the restrictions to disjoint intervention sets are independent. -/
+lemma pi2_bern_of_disjoint {m m' : M} (hd : Disjoint (S m) (S m')) (v : Loc S m)
+    (v' : Loc S m') :
+    pi2 (bern p hp0 hp1) S m m' v v' =
+      pi1 (bern p hp0 hp1) S m v * pi1 (bern p hp0 hp1) S m' v' := by
+  set g : N → Bool := fun n => if n ∈ S m then ext S m v n else ext S m' v' n with hg
+  have hP : (bern p hp0 hp1).Pr (fun z => res S m z = v ∧ res S m' z = v') =
+      (bern p hp0 hp1).Pr (fun z => ∀ n ∈ S m ∪ S m', z n = g n) := by
+    refine FiniteDesign.Pr_congr _ _ _ fun z => ?_
+    rw [res_eq_ext_iff, res_eq_ext_iff]
+    constructor
+    · rintro ⟨h1, h2⟩ n hn
+      rcases mem_union.1 hn with hn | hn
+      · simp only [g, hn, ite_true]; exact h1 n hn
+      · simp only [g, disjoint_right.1 hd hn, ite_false]; exact h2 n hn
+    · intro h
+      refine ⟨fun n hn => ?_, fun n hn => ?_⟩
+      · simpa [g, hn] using h n (mem_union_left _ hn)
+      · simpa [g, disjoint_right.1 hd hn] using h n (mem_union_right _ hn)
+  rw [pi2_eq_Pr, hP, Pr_all, prod_union hd, pi1_bern_ext, pi1_bern_ext]
+  congr 1
+  · exact prod_congr rfl fun n hn => by simp [g, hn]
+  · exact prod_congr rfl fun n hn => by simp [g, disjoint_right.1 hd hn]
+
+end Indep
+
+omit [Fintype M] [DecidableEq M] in
+/-- **Remark 1, the Bernoulli example.** Under a Bernoulli design with [`0 < p < 1`](hyp:hp0,hp1),
+[the covariance term of Theorem 1(c) for two outcome units with disjoint intervention
+sets](hyp:hd) [is zero](goal). -/
+theorem cov_term_bern_eq_zero {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (Y : (m : M) → Loc S m → ℝ) (m m' : M) (hd : Disjoint (S m) (S m')) :
+    (if pi2 (bern p hp0.le hp1.le) S m m' (cst S m false) (cst S m' true) ≠ 0 then
+        (pi2 (bern p hp0.le hp1.le) S m m' (cst S m false) (cst S m' true)
+          - pi1 (bern p hp0.le hp1.le) S m (cst S m false)
+            * pi1 (bern p hp0.le hp1.le) S m' (cst S m' true))
+        * (Y m (cst S m false) * Y m' (cst S m' true)
+          / (pi1 (bern p hp0.le hp1.le) S m (cst S m false)
+            * pi1 (bern p hp0.le hp1.le) S m' (cst S m' true)))
+      else - (Y m (cst S m false) * Y m' (cst S m' true))) = 0 := by
+  refine cov_term_eq_zero_of_indep _ S Y m m' ?_ ?_
+    (fun v v' => pi2_bern_of_disjoint S hp0.le hp1.le hd v v')
+  · rw [pi1_bern_cst]; exact pow_ne_zero _ (cb_pos hp0 hp1 _).ne'
+  · rw [pi1_bern_cst]; exact pow_ne_zero _ (cb_pos hp0 hp1 _).ne'
+
 /-- The number of ordered pairs `m ≠ m'` with overlapping intervention sets. -/
 noncomputable def overlapCount : ℕ :=
   ∑ m, ((univ.erase m).filter (fun m' => (S m ∩ S m').Nonempty)).card
@@ -95,6 +160,18 @@ theorem kappa_bern {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (a : Bool) :
   unfold kappaA overlapCount
   exact Finset.sum_congr rfl fun m _ => congrArg Finset.card
     (Finset.filter_congr fun m' _ => corr_iff_overlap S hp0 hp1 m m' a)
+
+/-- Under a Bernoulli design [Theorem 4's `κ` is also the number of overlapping pairs](goal). -/
+theorem kappaG_bern {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
+    kappaG (bern p hp0.le hp1.le) S = overlapCount S := by
+  unfold kappaG overlapCount
+  refine Finset.sum_congr rfl fun m _ => congrArg Finset.card
+    (Finset.filter_congr fun m' _ => ⟨?_, fun h => ?_⟩)
+  · rintro ⟨v, v', hne⟩
+    by_contra hno
+    exact hne (pi2_bern_of_disjoint S hp0.le hp1.le (Finset.disjoint_iff_inter_eq_empty.2
+      (Finset.not_nonempty_iff_eq_empty.1 hno)) v v')
+  · exact ⟨cst S m true, cst S m' true, (corr_iff_overlap S hp0 hp1 m m' true).2 h⟩
 
 omit [Fintype N] in
 lemma overlapCount_le : overlapCount S ≤ Fintype.card M * (Fintype.card M - 1) := by
@@ -228,7 +305,7 @@ theorem hatYa_consistent_bern (E : ℕ → Exp) (a : Bool) {p B : ℝ} (hp0 : 0 
         apply le_of_eq
         field_simp
 
-/-! ### The Remark on relative growth after Corollary 1 -/
+/-! ### Remark 3: relative growth of the two populations -/
 
 omit [DecidableEq M] in
 /-- **The relative-growth Remark, corrected.** If [every intervention unit is in some intervention
@@ -241,6 +318,25 @@ theorem card_le_mul_dO (dO : ℕ) (hd : ∀ m, (S m).card ≤ dO) (hcov : ∀ n,
     _ ≤ ∑ m, (S m).card := Finset.card_biUnion_le
     _ ≤ ∑ _m : M, dO := Finset.sum_le_sum fun m _ => hd m
     _ = Fintype.card M * dO := by rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
+
+/-- **Remark 3's rate, corrected.** Along a sequence in which [every intervention unit is in some
+intervention set](hyp:hcov) and [the set sizes are at most `d_o`](hyp:hdO), [`d_o =
+o(log M)`](hyp:hO) implies [`N = o(M log M)`](goal). -/
+theorem card_isLittleO_of_dO (E : ℕ → Exp) (dO : ℕ → ℕ)
+    (hdO : ∀ s m, ((E s).S m).card ≤ dO s) (hcov : ∀ s n, ∃ m, n ∈ (E s).S m)
+    (hO : Tendsto (fun s => (dO s : ℝ) / Real.log (E s).card) atTop (𝓝 0)) :
+    Tendsto (fun s => (Fintype.card (E s).N : ℝ) / ((E s).card * Real.log (E s).card)) atTop
+      (𝓝 0) := by
+  have hlog : ∀ s, 0 ≤ (E s).card * Real.log (E s).card := fun s =>
+    mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _)
+  refine squeeze_zero (fun s => div_nonneg (Nat.cast_nonneg _) (hlog s)) (fun s => ?_) hO
+  by_cases hM : (E s).card = 0
+  · rw [hM]; simp
+  · have hle : (Fintype.card (E s).N : ℝ) ≤ (E s).card * dO s := by
+      exact_mod_cast card_le_mul_dO (E s).S (dO s) (hdO s) (hcov s)
+    calc _ ≤ (E s).card * dO s / ((E s).card * Real.log (E s).card) :=
+          div_le_div_of_nonneg_right hle (hlog s)
+      _ = _ := mul_div_mul_left _ _ hM
 
 /-- One outcome unit connected only to the first of two intervention units. -/
 def S0 : Unit → Finset (Fin 2) := fun _ => {0}

@@ -26,10 +26,10 @@ hypothesis. The proof writes the treatment effect as an integral of the derivati
   `Ψ'` `M`-Lipschitz there.
 * `ExperimentLib.BrightDelarueLobel.abs_deriv_sub_delta_le`: if `Ψ'` is integrable and
   `M`-Lipschitz at `ρ`, then `|Ψ'(ρ) − Δ| ≤ M/2`.
-* `ExperimentLib.BrightDelarueLobel.abs_deriv_sub_delta_le_of_second`: **Corollary 2**, derivative
-  form, with `|Ψ''| ≤ M`.
-* `ExperimentLib.BrightDelarueLobel.abs_spMean_sub_delta_le`: **Corollary 2** as printed, given
-  Theorem 6's identity `E[Δ̂_SP] = Ψ'(ρ)`.
+* `ExperimentLib.BrightDelarueLobel.abs_deriv_sub_delta_le_of_second`: the analytic step of
+  Corollary 2, with `|Ψ''| ≤ M`.
+* `ExperimentLib.BrightDelarueLobel.abs_spMean_sub_delta_le`: Corollary 2's bound for an abstract
+  `Ψ` and a number `spMean`, assuming Theorem 6's identity `spMean = Ψ'(ρ)`.
 
 ## References
 
@@ -89,7 +89,8 @@ theorem integral_deriv_eq_delta {Ψ Ψ' : ℝ → ℝ}
     (fun t ht => ((hΨ t (Ioo_subset_Icc_self ht)).hasDerivAt
       (Icc_mem_nhds ht.1 ht.2)).hasDerivWithinAt) hint
 
-/-- **Corollary 2, Lipschitz form.** If [`Ψ` has derivative `Ψ'` within `[0, 1]`](hyp:hΨ),
+/-- **The analytic step of Corollary 2, Lipschitz form.** If
+[`Ψ` has derivative `Ψ'` within `[0, 1]`](hyp:hΨ),
 [`Ψ'` is integrable on `[0, 1]`](hyp:hint) and [`M`-Lipschitz at `ρ`](hyp:hL), with
 [`ρ ∈ [0, 1]`](hyp:hρ) and [`M ≥ 0`](hyp:hM), then [`|Ψ'(ρ) − (Ψ(1) − Ψ(0))| ≤ M/2`](goal).
 The proof uses `Δ = ∫₀¹ Ψ'`. -/
@@ -115,7 +116,7 @@ theorem abs_deriv_sub_delta_le {Ψ Ψ' : ℝ → ℝ} {M ρ : ℝ}
     _ ≤ M * (1 / 2) := mul_le_mul_of_nonneg_left (integral_abs_sub_le_half hρ) hM
     _ = M / 2 := by ring
 
-/-- **Corollary 2, derivative form.** If [`Ψ` has derivative `Ψ'`](hyp:hΨ) and
+/-- **The analytic step of Corollary 2.** If [`Ψ` has derivative `Ψ'`](hyp:hΨ) and
 [`Ψ'` has derivative `Ψ''` within `[0, 1]`](hyp:hΨ') with [`|Ψ''| ≤ M` there](hyp:hM), then
 [`|Ψ'(ρ) − (Ψ(1) − Ψ(0))| ≤ M/2`](goal) for every [`ρ ∈ [0, 1]`](hyp:hρ). -/
 theorem abs_deriv_sub_delta_le_of_second {Ψ Ψ' Ψ'' : ℝ → ℝ} {M ρ : ℝ}
@@ -128,10 +129,11 @@ theorem abs_deriv_sub_delta_le_of_second {Ψ Ψ' Ψ'' : ℝ → ℝ} {M ρ : ℝ
     (abs_deriv_sub_le_of_second hΨ' hM hρ) hρ
     ((abs_nonneg _).trans (hM 0 ⟨le_rfl, zero_le_one⟩))
 
-/-- **Corollary 2.** Let `Ψ` be the finite-sample partial-treatment value function, with
-[derivative `Ψ'`](hyp:hΨ) and [second derivative `Ψ''` within `[0, 1]`](hyp:hΨ'), and
-[`|Ψ''| ≤ M` there](hyp:hM). If [the SP estimator's mean is `Ψ'(ρ)`](hyp:hSP) (Theorem 6, not
-formalized) at the experiment state [`ρ ∈ [0, 1]`](hyp:hρ), then its expected bias satisfies
+/-- **Corollary 2, given Theorem 6.** Let `Ψ` stand for the finite-sample partial-treatment value
+function (any real function here), with [derivative `Ψ'`](hyp:hΨ) and [second derivative `Ψ''`
+within `[0, 1]`](hyp:hΨ'), and [`|Ψ''| ≤ M` there](hyp:hM). If
+[the SP estimator's mean is `Ψ'(ρ)`](hyp:hSP) (Theorem 6, not formalized) at the experiment state
+[`ρ ∈ [0, 1]`](hyp:hρ), then its expected bias satisfies
 [`|E[Δ̂_SP] − Δ| ≤ M/2`](goal), with `Δ = Ψ(1) − Ψ(0)`. -/
 theorem abs_spMean_sub_delta_le {Ψ Ψ' Ψ'' : ℝ → ℝ} {M ρ spMean : ℝ}
     (hΨ : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt Ψ (Ψ' t) (Icc 0 1) t)

@@ -25,14 +25,16 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Lemma 3.2 | As stated | minor | `Viviano.Paper.lemma_3_2_finite`, `Viviano.Paper.lemma_3_2`, `Viviano.Paper.lemma_3_2_line_1792_false` |
 | Theorem 3.3 | As stated | minor | `Viviano.Paper.thm_3_3_finite`, `Viviano.Paper.thm_3_3`, `Viviano.Paper.thm_3_3_attainer`, `Viviano.Paper.thm_3_3_attainer_left` |
 | Theorem 3.4 | As stated | remark | `Viviano.Paper.thm_3_4_iff`, `Viviano.Paper.thm_3_4` |
-| Theorem 4.1 | As stated | minor | `Viviano.Paper.thm_4_1_trace_ones`, `Viviano.Paper.thm_4_1_trace_cut`, `Viviano.Paper.thm_4_1_program_value` |
+| Theorem 4.1 | As stated | nit | `Viviano.Paper.thm_4_1`, `Viviano.Paper.thm_4_1_trace_ones`, `Viviano.Paper.thm_4_1_trace_cut`, `Viviano.Paper.thm_4_1_program_value` |
 | SDP relaxation | As stated |  | `Viviano.Paper.sdp_relaxation` |
-| Approximation certificate | As stated | remark | `Viviano.Paper.sdp_certificate`, `Viviano.Paper.sdp_certificate_worstMSE`, `Viviano.Paper.sdp_trace_bounds` |
-| Theorem 5.1 | As stated | minor | `Viviano.Paper.thm_5_1_kolmogorov`, `Viviano.Paper.thm_5_1_miss`, `Viviano.Paper.thm_5_1` |
-| Theorem 5.2 | As stated | moderate | `Viviano.Paper.thm_5_2_homogeneous`, `Viviano.Paper.thm_5_2_bounds`, `Viviano.Paper.thm_5_2_tauHat`, `Viviano.Paper.thm_5_2`, `Viviano.Paper.thm_5_2_additive_vacuous` |
+| Approximation certificate | As stated | remark | `Viviano.Paper.sdp_certificate_min_K`, `Viviano.Paper.sdp_certificate`, `Viviano.Paper.sdp_certificate_worstMSE`, `Viviano.Paper.sdp_trace_bounds` |
+| Lemma B.4 | As stated |  | `Viviano.Paper.lemma_B_4` |
+| Lemma B.5 | Corrected | minor | `Viviano.Paper.lemma_B_5_bias`, `Viviano.Paper.lemma_B_5_scale`, `Viviano.Paper.lemma_B_5_scale_false` |
+| Theorem 5.1 | Corrected | minor | `Viviano.Paper.thm_5_1_kolmogorov`, `Viviano.Paper.thm_5_1_miss`, `Viviano.Paper.thm_5_1` |
+| Theorem 5.2 | Corrected | moderate | `Viviano.Paper.thm_5_2_homogeneous`, `Viviano.Paper.thm_5_2_bounds`, `Viviano.Paper.thm_5_2_tauHat`, `Viviano.Paper.thm_5_2`, `Viviano.Paper.thm_5_2_additive_vacuous` |
 | Theorem 5.3 | As stated | minor | `Viviano.Paper.thm_5_3_ratio_le_max`, `Viviano.Paper.thm_5_3_ratio_le_max_literal`, `Viviano.Paper.thm_5_3_worst_regret`, `Viviano.Paper.thm_5_3_argmin_iff`, `Viviano.Paper.thm_5_3_calibration`, `Viviano.Paper.thm_5_3`, `Viviano.Paper.thm_5_3_infinite`, `Viviano.Paper.thm_5_3_literal_xi_misranks` |
-| Theorem B.1 | Conditional | minor | `Viviano.Paper.thm_B_1_bias`, `Viviano.Paper.thm_B_1_var`, `Viviano.Paper.thm_B_1_mse_finite`, `Viviano.Paper.thm_B_1` |
-| Theorem worst_case_heterogeneous | Conditional | minor | `Viviano.Paper.thm_het_bias_le`, `Viviano.Paper.thm_het_bias_attained`, `Viviano.Paper.thm_het_var`, `Viviano.Paper.thm_het_mse_finite`, `Viviano.Paper.thm_het_mse_rel`, `Viviano.Paper.thm_het_mse_asymptotic`, `Viviano.Paper.thm_het_mixed_sign` |
+| Theorem B.1 | Partial | minor | `Viviano.Paper.thm_B_1_bias`, `Viviano.Paper.thm_B_1_var`, `Viviano.Paper.thm_B_1_mse_finite`, `Viviano.Paper.thm_B_1` |
+| Theorem worst_case_heterogeneous | As stated | minor | `Viviano.Paper.thm_het_bias_le`, `Viviano.Paper.thm_het_bias_attained`, `Viviano.Paper.thm_het_var`, `Viviano.Paper.thm_het_mse_rel`, `Viviano.Paper.thm_het_mse_asymptotic`, `Viviano.Paper.thm_het_mixed_sign` |
 
 ### Non-vacuity witnesses
 
@@ -48,6 +50,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Viviano.Paper.thm_3_4_band_witness` (Theorem 3.4): The rule-of-thumb band has a model.
 - `Viviano.Paper.sdp_certificate_witness` (Approximation certificate): The certificate has a model (single edge).
 - `Viviano.Paper.sdp_certificate_worstMSE_witness` (Approximation certificate): The worst-MSE certificate has a model.
+- `Viviano.Paper.sdp_certificate_min_K_witness` (Approximation certificate): The certificate with a minimum over `K` has a model with `n + 1` disjoint edges.
 - `Viviano.Paper.sdp_trace_bounds_witness` (Approximation certificate): The trace bounds have a model with `n + 1` disjoint edges.
 - `Viviano.Paper.thm_5_1_kolmogorov_witness` (Theorem 5.1): The Kolmogorov bound has a model (isolated units).
 - `Viviano.Paper.thm_5_1_coverage_witness` (Theorem 5.1): The coverage statement has a model (isolated units).
@@ -73,25 +76,38 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - **Algorithm 1** (minor): Algorithm 1 (spectral clustering plus K-means) is a heuristic without a guarantee. It can return fewer than `K` nonempty clusters, so its output may not be in the feasible class; nothing in the paper depends on its output being optimal.
 - **Theorem B.1 examples of g** (minor): The `g` examples of Theorem B.1 (line 2340) are illustrations. Gaussian outcomes are listed as satisfying "`g` non-decreasing", but `μ² + σ²` is not non-decreasing for negative `μ`; the proof needs only `max_{[ψ_L, ψ_R]} g = g(ψ_R)`.
+- **Lemma B.3** (minor): The central limit step (`thm:CBA_CLT`), for general bounded variables with a dependency graph under the rate condition `eq:rate_mmax`. The part Theorem 5.1 needs is proved at finite `n` for `τ̂` in `thm_5_1_kolmogorov` and `thm_5_1_miss`; the lemma for general `Xᵢ` is not stated. It has the same unstated range for `α`.
+- **Lemma B.6**: `χ` is Lipschitz in `(b, ν)` with a constant depending on `α`. The paper uses it only for the additive step of Theorem 5.2, which positive homogeneity replaces here. The proof was read and not found faulty for `α ≤ 1/2`.
+- **Theorem C.3**: Worst-case bias and variance of weighted (trimming) estimators. Read, not formalized.
+- **Theorem C.4**: Worst-case MSE of trimming estimators up to a factor of 4. Read, not formalized.
+- **Theorem C.5** (minor): Saturation designs. The bias formula `φ̄{b_n + 4q₀q₁(1 − b_n)}` counts units without neighbors in `1 − b_n`: on a graph with no edges the bias is `0` and the formula gives `4q₀q₁φ̄`. It needs every unit to have a neighbor (exact computation, `tests/test_exact_viviano.py`).
+- **Lemma C.6**: Weak correlation of outcomes under a linear endogenous-effects model. Read, not formalized.
+- **HAC variance estimator** (minor): The appendix variance estimator sums `K_ij(X_i − τ̂)(X_j − τ̂)` over dependent pairs only and is called "guaranteed to be positive". On a path of four units it is negative (`−0.0085`, numerical computation); the sum over all pairs is nonnegative.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.Viviano.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.GraphExamples`, `ExperimentLib.Results.BiasAwarePower`, `ExperimentLib.Results.CPM`, `ExperimentLib.Results.LinearExposure`, `ExperimentLib.Results.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.GraphExamples`, `ExperimentLib.Probability.RinottError`, `ExperimentLib.Results.BiasAwarePower`, `ExperimentLib.Results.CPM`, `ExperimentLib.Results.LinearExposure`, `ExperimentLib.Results.Variance`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_viviano.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
-The main-text results hold as stated, with no substantive errors. The points below are small gaps
-and typos, some of which matter if read literally. Each one comes with a Lean counterexample or
-repair where one exists. The full argument is in
-[`docs/notes/viviano-proof-check.md`](../../../docs/notes/viviano-proof-check.md).
+The main-text results hold for the values of `α` a reader would use. Theorems 5.1 and 5.2 state no range
+for `α`, and are false for `1/2 ≤ α < 1` and `1/2 < α < 1`. The other points are a wrong but repairable
+proof step, small gaps, typos, and three errors in the paper's remarks and appendix. The full argument,
+with the evidence for each finding, is in
+[`docs/notes/viviano-proof-check.md`](../../../docs/notes/viviano-proof-check.md). Findings lettered A to
+H there rest on hand derivation and computation, not on Lean.
 
-- **Theorem 5.2** needs a multiplicative reading of its error. The proof's step
-  `σ*√(1 + O(ε)) = σ* + O(ε)` is true, but the multiplicative claim does not follow from it because
-  `σ* → 0`. Positive homogeneity `χ(cb, cν) = c·χ(b, ν)` repairs this, and the asymptotic form also
-  needs `17(ε + η)/Ψ < 1`, which the paper does not impose.
+- **Theorem 5.2** has a wrong proof step. The step `σ*√(1 + O(ε)) = σ* + O(ε)` is true, but the
+  multiplicative claim does not follow from it because `σ* → 0`. Positive homogeneity
+  `χ(cb, cν) = c·χ(b, ν)` repairs this for every `ε`. Lean proves the theorem for `α ≤ 1/2`. For
+  `1/2 < α < 1` a model with a small variance can have a longer interval than `|I*|` (finding B). The
+  cause, that `χ` need not increase in `ν`, is proved in Lean (`chi_not_mono_scale`); it also makes
+  Lemma B.5 false for such `α`.
+- **Theorem 5.1** is proved for `α < 1/2` and is false for `1/2 ≤ α < 1` (finding A). It also uses
+  `K_n → ∞`, which the rate `N_max = o(K_n^{1/8})` implies.
 - **Line 1082 inverts `ξ`.** It writes `ξ = λφ̄²/ψ̄`, while eq. 9 and line 1086 have the inverse. Read
   literally it swaps the interval endpoints: for a single edge with `ψ̄ = 1` and `λφ̄² = 4`, `B*`
   prefers one cluster (`1 < 9/2`) while `R_n` at `ξ = 4` prefers singletons (`3 < 4`). Theorem 5.3
@@ -99,19 +115,16 @@ repair where one exists. The full argument is in
 - **Lemma 3.2 and Theorem 3.3.** Line 1792 should read `≥`: a unit with no neighbors has
   `μ(1) + μ(0) = ψ̄^{1/2}`, not `ψ̄^{1/2} − φ̄`, and the proof needs only the inequality. Assumption 3
   is a limsup, so the remainder is `O(ε + o(1))` rather than `O(ε)`.
-- **Theorem 5.1** lists `K_n → ∞` as used but not assumed, which the rate `N_max = o(K_n^{1/8})`
-  implies. The proof route covers `α < 1/2`, since the Chebyshev branch divides by `q_{1−α}`; whether
-  the theorem holds at `α = 1/2` is not settled. The dependency graph needs independence from the
-  whole set of non-neighbors, which holds because the cluster draws are disjoint.
-- **Theorem B.1** uses weaker conditions on `g` than it states: the proof needs only
-  `max g = g(ψ_R)` on `[ψ_L, ψ_R]` and a local Lipschitz bound. The Gaussian `g` is not
-  non-decreasing for negative `μ`. It also needs `g(ψ_R) ≥ ψ_R²` implicitly (line 2817), which is a
-  genuine extra hypothesis for the upper bound. Lean assumes finite-support outcome laws.
-- **The heterogeneous theorem** needs its sign hypothesis: with two edgeless units in one cluster,
-  with ranges `[0, 1]` and `[−1, 0]`, every outcome has `Var τ̂ ≤ 1` while the leading term is
-  `L = 4`. The paper assumes the hypothesis. The proof is sketched for unbounded `ψ̄ᵢ`, and Lean
-  assumes a uniform bound `Ψ`.
-- **Theorem 4.1** defines `V = diag(|N_i(1)|)`, which is singular for a unit with no neighbors, and
-  line 1940 needs `A_ii = 0`, never stated. **Algorithm 1** (K-means) can return fewer than `K`
-  nonempty clusters.
-- Small typos: line 1596 has "inequality" for "equality", and `z_β` appears for `q` at line 2204.
+- **Theorem B.1** (the paper's Theorem C.1) is only partly proved: Lean covers outcome laws with finite
+  support, and it states the lower bound for every law with the attaining means without showing that one
+  exists. The proof needs less of `g` than the paper assumes: `max g = g(ψ_R)` on `[ψ_L, ψ_R]` and a
+  local Lipschitz bound. The Gaussian `g`, which the paper lists, is not non-decreasing for negative `μ`.
+- **The heterogeneous theorem** (the paper's Theorem C.2) is proved as stated, with a bound on the average
+  range only. The paper's proof cites Lemma 3.2 for an error bound that needs a uniform bound on the
+  ranges; Lean supplies the argument for the average. The sign hypothesis is needed: with two edgeless
+  units in one cluster, with ranges `[0, 1]` and `[−1, 0]`, every outcome has `Var τ̂ ≤ 1` while the
+  leading term is `L = 4`.
+- **Remarks and appendix, not formalized.** The variance estimator called "guaranteed to be positive" can
+  be negative (finding D). The remark on an unobserved graph prints `φ̄ E[b_n²]` where the squared bias is
+  `φ̄² E[b_n²]` (finding E). Theorem C.5's bias formula miscounts units without neighbors (finding F).
+- **Algorithm 1** (spectral clustering plus K-means) can return fewer than `K` nonempty clusters.

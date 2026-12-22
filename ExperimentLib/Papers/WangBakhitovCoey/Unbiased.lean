@@ -460,6 +460,37 @@ theorem muHat_undefined_counterexample :
 
 end Thm1CE
 
+namespace Thm1SignedUCE
+
+/-- Every edge exists under every assignment. -/
+def E : Unit → Fin 2 → (Fin 2 → Bool) → Bool := fun _ _ _ => true
+/-- The anchor graph: everything. -/
+def G : Unit → Fin 2 → Bool := fun _ _ => true
+/-- The paper's default weights, `w_ar = 1/(# pre-treatment edges) = 1/2`. -/
+noncomputable def w : Unit → Fin 2 → ℝ := fun _ _ => 1 / 2
+/-- Instrument weights `u = (1, −1)`, which Theorem 1 allows. -/
+def u : Unit → Fin 2 → ℝ := fun _ r => if r = 0 then 1 else -1
+
+/-- **Theorem 1 as printed also fails with the paper's default weights**, if `u` has mixed signs:
+with `w = (1/2, 1/2)` and `u = (1, −1)`, [every printed condition holds, `Cov(x_a, z_a^u) = 0`, so
+`β̂_a^u` is undefined, and the TTE is `1`](goal). -/
+theorem cov_eq_zero_counterexample :
+    RDriven E ∧ IsAnchor E G ∧ (∀ a r, u a r ≠ 0 → G a r = true) ∧ (∀ a r, G a r = true → w a r ≠ 0)
+      ∧ (∀ a, ∃ r, u a r ≠ 0) ∧ (∀ a r, 0 < w a r)
+      ∧ (bern (1 / 2 : ℝ) (by norm_num) (by norm_num)).Cov (xExp E w ()) (zU u ()) = 0
+      ∧ tte (yLin E w (fun _ => 0) (fun _ => 1)) = 1 := by
+  refine ⟨fun _ _ _ _ _ => rfl, fun _ _ _ _ => rfl, fun _ _ _ => rfl, fun _ _ _ => ?_,
+    fun _ => ⟨0, by simp [u]⟩, fun _ _ => ?_, ?_, ?_⟩
+  · norm_num [w]
+  · norm_num [w]
+  · rw [cov_x_zU_anchor (G := G) (fun _ _ _ _ _ => rfl) (fun _ _ _ => rfl) _ _ w u
+      (fun _ _ _ => rfl) ()]
+    simp [w, u, Fin.sum_univ_two]
+  · rw [tte_linear]
+    simp [W1, w, E]
+
+end Thm1SignedUCE
+
 /-! ### Corollary 1 (unipartite) -/
 
 section Unipartite
@@ -561,6 +592,59 @@ theorem E_muHatUni_eq_tte {E : U → U → (U → Bool) → Bool} (hRD : RDriven
     ring
 
 end Unipartite
+
+namespace Cor1CE
+
+/-- The complete graph with self-loops on four units, unaffected by treatment. -/
+def E : Fin 4 → Fin 4 → (Fin 4 → Bool) → Bool := fun _ _ _ => true
+/-- The anchor graph: every edge except the self-loops. -/
+def G : Fin 4 → Fin 4 → Bool := fun a r => decide (a ≠ r)
+/-- Integer weights: `0` on the diagonal, `1, −1, 1` on the three other units in cyclic order. -/
+def wZ : Fin 4 → Fin 4 → ℤ := fun a r => if r = a then 0 else if r = a + 2 then -1 else 1
+/-- Integer instrument weights: `1, 1, 0` on the three other units in cyclic order. -/
+def uZ : Fin 4 → Fin 4 → ℤ := fun a r => if r = a ∨ r = a + 3 then 0 else 1
+/-- The exposure weights. -/
+def w : Fin 4 → Fin 4 → ℝ := fun a r => wZ a r
+/-- The instrument weights. -/
+def u : Fin 4 → Fin 4 → ℝ := fun a r => uZ a r
+
+/-- **Corollary 1 as printed fails.** On four units with every edge always present, [every printed
+condition holds, with `u ≥ 0`, but `Cov(x_a, z_a^u) = 0` for every `a`, so the estimator is
+undefined, while the TTE of `y_a = x_a` is `1`](goal). -/
+theorem cov_eq_zero_counterexample :
+    RDriven E ∧ IsAnchor E G ∧ (∀ a r, u a r ≠ 0 → G a r = true) ∧ (∀ a r, G a r = true → w a r ≠ 0)
+      ∧ (∀ a, ∃ r, u a r ≠ 0) ∧ (∀ a r, 0 ≤ u a r) ∧ (∀ a, w a a = 0) ∧ (∀ a, u a a = 0)
+      ∧ (∀ a, (bern (1 / 2 : ℝ) (by norm_num) (by norm_num)).Cov (xExp E w a) (zU u a) = 0)
+      ∧ tte (yUni E w (fun _ => 0) (fun _ => 1) (fun _ => 0)) = 1 := by
+  have hu : ∀ a r, u a r ≠ 0 → G a r = true := fun a r h => by
+    have h' : uZ a r ≠ 0 := fun h0 => h (by simp [u, h0])
+    clear h; revert h'; revert a r; decide
+  refine ⟨fun _ _ _ _ _ => rfl, fun _ _ _ _ => rfl, hu, fun a r h => ?_, fun a => ?_,
+    fun a r => ?_, fun a => ?_, fun a => ?_, fun a => ?_, ?_⟩
+  · have h' : wZ a r ≠ 0 := by revert h; revert a r; decide
+    simpa [w] using h'
+  · have h' : ∃ r, uZ a r ≠ 0 := by revert a; decide
+    obtain ⟨r, hr⟩ := h'
+    exact ⟨r, by simpa [u] using hr⟩
+  · have h' : 0 ≤ uZ a r := by revert a r; decide
+    simpa [u] using h'
+  · simp [w, wZ]
+  · simp [u, uZ]
+  · rw [cov_x_zU_anchor (G := G) (fun _ _ _ _ _ => rfl) (fun _ _ _ => rfl) _ _ w u hu a]
+    have h' : ∑ r, wZ a r * uZ a r = 0 := by revert a; decide
+    have h'' : ∑ r, w a r * u a r = 0 := by
+      unfold w u
+      exact_mod_cast h'
+    rw [h'', mul_zero]
+  · rw [tte_uni]
+    have h' : ∀ a, W1 E w a = 1 := fun a => by
+      have h1 : ∑ r, wZ a r = 1 := by revert a; decide
+      have h2 : W1 E w a = ∑ r, (wZ a r : ℝ) := by simp [W1, E, w]
+      rw [h2]
+      exact_mod_cast h1
+    simp [h']
+
+end Cor1CE
 
 end WangBakhitovCoey
 end ExperimentLib

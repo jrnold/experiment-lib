@@ -48,19 +48,19 @@ variable {α : ℝ}
 /-- **Theorem 5.2, finite form.** Fix [a level `0 < α ≤ 1/2`](hyp:hα0,hα), [a family of outcome
 models with bias `β` and standard deviation `ν ≥ 0`](hyp:β,ν,hν0), [a worst-case bias
 `b* ≥ 0`](hyp:hbs) and [a worst-case standard deviation `σ* > 0`](hyp:hσ), and [a relative
-variance error `0 ≤ κ < 1`](hyp:hκ0,hκ1). If [every model has `|β| ≤ b*`](hyp:hβ) and [`ν ≤
+variance error `κ ≥ 0`](hyp:hκ0). If [every model has `|β| ≤ b*`](hyp:hβ) and [`ν ≤
 σ*√(1 + κ)`](hyp:hν), and [some model `m₀`](hyp:m₀) has [`|β| = b*`](hyp:hβ₀) and [`ν ≥
 σ*√(1 − κ)`](hyp:hν₀), then [every interval `2χ(|β|, ν)` is at most `√(1 + κ)·|I*|`, and `m₀`'s
-is at least `√(1 − κ)·|I*|`, where `|I*| = 2χ(b*, σ*)`](goal). -/
+is at least `√(1 − κ)·|I*|`, where `|I*| = 2χ(b*, σ*)`](goal). For `κ ≥ 1` the lower bound is `0`,
+since Lean's square root of a nonpositive number is `0`. -/
 theorem ciLength_bounds (hα0 : 0 < α) (hα : α ≤ 1 / 2) {M : Type*} (β ν : M → ℝ)
     (hν0 : ∀ m, 0 ≤ ν m) {bs σs κ : ℝ} (hbs : 0 ≤ bs) (hσ : 0 < σs) (hκ0 : 0 ≤ κ)
-    (hκ1 : κ < 1) (hβ : ∀ m, |β m| ≤ bs) (hν : ∀ m, ν m ≤ σs * Real.sqrt (1 + κ)) (m₀ : M)
+    (hβ : ∀ m, |β m| ≤ bs) (hν : ∀ m, ν m ≤ σs * Real.sqrt (1 + κ)) (m₀ : M)
     (hβ₀ : |β m₀| = bs) (hν₀ : σs * Real.sqrt (1 - κ) ≤ ν m₀) :
     (∀ m, 2 * chi α |β m| (ν m) ≤ Real.sqrt (1 + κ) * (2 * chi α bs σs)) ∧
       Real.sqrt (1 - κ) * (2 * chi α bs σs) ≤ 2 * chi α |β m₀| (ν m₀) := by
   have hs1 : 1 ≤ Real.sqrt (1 + κ) :=
     Real.sqrt_one.symm.trans_le (Real.sqrt_le_sqrt (by linarith))
-  have hs0 : 0 < Real.sqrt (1 - κ) := Real.sqrt_pos.mpr (by linarith)
   have hs0' : Real.sqrt (1 - κ) ≤ 1 :=
     (Real.sqrt_le_sqrt (by linarith)).trans_eq Real.sqrt_one
   refine ⟨fun m => ?_, ?_⟩
@@ -76,7 +76,10 @@ theorem ciLength_bounds (hα0 : 0 < α) (hα : α ≤ 1 / 2) {M : Type*} (β ν 
         (le_mul_of_one_le_left hbs hs1)
     rw [chi_smul α bs σs (by linarith)] at h3
     linarith
-  · rw [hβ₀]
+  · rcases (Real.sqrt_nonneg (1 - κ)).eq_or_lt with hs00 | hs0
+    · rw [← hs00, zero_mul]
+      exact mul_nonneg (by norm_num) (chi_nonneg _ _ _)
+    rw [hβ₀]
     have hlo : 0 < σs * Real.sqrt (1 - κ) := mul_pos hσ hs0
     have h1 : chi α bs (σs * Real.sqrt (1 - κ)) ≤ chi α bs (ν m₀) :=
       chi_mono_scale hα0 hα hbs hlo.le hν₀
@@ -105,7 +108,7 @@ theorem additive_error_vacuous (b ν : ℝ) {e : ℝ} (he : 0 < e) :
 
 /-- **Theorem 5.2, asymptotic form.** Along [a sequence of model families](hyp:M,β,ν) with
 [worst-case bias and standard deviation `b*ₙ ≥ 0`, `σ*ₙ > 0`](hyp:hbs,hσ) and [relative variance
-errors `0 ≤ κₙ < 1`](hyp:hκ) satisfying the finite bounds of `ciLength_bounds` ([upper bounds for
+errors `κₙ ≥ 0`](hyp:hκ) satisfying the finite bounds of `ciLength_bounds` ([upper bounds for
 every model](hyp:hβ,hν), [an attaining model](hyp:hatt)), suppose [`κₙ ≤ A(ε + η)` eventually for
 every `η > 0`](hyp:hrate), as Lemma 3.2 gives under Assumption 3. Then [for every `η > 0`,
 eventually every interval has length at most `√(1 + A(ε + η))·|I*ₙ|` and some model's interval
@@ -113,7 +116,7 @@ has length at least `√(1 − A(ε + η))·|I*ₙ|`](goal): the worst-case leng
 `|I*ₙ|(1 + O(ε + o(1)))`, multiplicatively. -/
 theorem ciLength_asymptotic (hα0 : 0 < α) (hα : α ≤ 1 / 2) {M : ℕ → Type*}
     (β ν : ∀ n, M n → ℝ) (hν0 : ∀ n m, 0 ≤ ν n m) (bs σs κ : ℕ → ℝ) (hbs : ∀ n, 0 ≤ bs n)
-    (hσ : ∀ n, 0 < σs n) (hκ : ∀ n, 0 ≤ κ n ∧ κ n < 1) (hβ : ∀ n m, |β n m| ≤ bs n)
+    (hσ : ∀ n, 0 < σs n) (hκ : ∀ n, 0 ≤ κ n) (hβ : ∀ n m, |β n m| ≤ bs n)
     (hν : ∀ n m, ν n m ≤ σs n * Real.sqrt (1 + κ n))
     (hatt : ∀ n, ∃ m, |β n m| = bs n ∧ σs n * Real.sqrt (1 - κ n) ≤ ν n m)
     {A ε : ℝ} (hrate : ∀ η > 0, ∀ᶠ n in atTop, κ n ≤ A * (ε + η)) :
@@ -124,7 +127,7 @@ theorem ciLength_asymptotic (hα0 : 0 < α) (hα : α ≤ 1 / 2) {M : ℕ → Ty
   intro η hη
   filter_upwards [hrate η hη] with n hn
   obtain ⟨m₀, hβ₀, hν₀⟩ := hatt n
-  have hfin := ciLength_bounds hα0 hα (β n) (ν n) (hν0 n) (hbs n) (hσ n) (hκ n).1 (hκ n).2
+  have hfin := ciLength_bounds hα0 hα (β n) (ν n) (hν0 n) (hbs n) (hσ n) (hκ n)
     (hβ n) (hν n) m₀ hβ₀ hν₀
   have hI : 0 ≤ 2 * chi α (bs n) (σs n) := by have := chi_nonneg α (bs n) (σs n); linarith
   refine ⟨fun m => (hfin.1 m).trans (mul_le_mul_of_nonneg_right
@@ -161,14 +164,13 @@ lemma sqrt_le_sqrt_mul {V P κ : ℝ} (hP : 0 ≤ P) (h : V ≤ P * κ) :
   rw [← Real.sqrt_mul hP]; exact Real.sqrt_le_sqrt h
 
 /-- **Theorem 5.2 for the Horvitz–Thompson estimator, finite `n`.** For [`ψ_L < ψ_R`](hyp:hψ),
-[`0 ≤ φ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [a nonempty population](hyp:hU), [a level
-`0 < α ≤ 1/2`](hyp:hα0,hα) and [`κ = 17·locRate/Ψ < 1`](hyp:hκ), [every outcome model in the
-class has oracle CI length `2χ(|β|, sd τ̂)` at most `√(1 + κ)` times
-`|I*| = 2χ(φ b_n, √(ψ̄ S))`, and some outcome model has length at least `√(1 − κ)·|I*|`](goal).
-`β = Eτ̂ − τ` is `biasHalf`, `sd τ̂ = √varHalf`, and `κ` collects the paper's `O(ε)`. -/
+[`0 ≤ φ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [a nonempty population](hyp:hU) and [a
+level `0 < α ≤ 1/2`](hyp:hα0,hα), with `κ = 17·locRate/Ψ`, [every outcome model in the class has
+oracle CI length `2χ(|β|, sd τ̂)` at most `√(1 + κ)` times `|I*| = 2χ(φ b_n, √(ψ̄ S))`, and some
+outcome model has length at least `√(1 − κ)·|I*|`](goal). `β = Eτ̂ − τ` is `biasHalf`, `sd τ̂ =
+√varHalf`, and `κ` collects the paper's `O(ε)`. -/
 theorem ciLength_tauHat (G : Graph U) (clus : U → C) {ψL ψR φ : ℝ} (hψ : ψL < ψR)
-    (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL) (hU : 0 < Fintype.card U) (hα0 : 0 < α) (hα : α ≤ 1 / 2)
-    (hκ : 17 * locRate G φ / psiMax ψL ψR < 1) :
+    (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL) (hU : 0 < Fintype.card U) (hα0 : 0 < α) (hα : α ≤ 1 / 2) :
     (∀ μ, InClass G ψL ψR φ μ →
       2 * chi α |biasHalf clus μ| (Real.sqrt (varHalf clus μ))
         ≤ Real.sqrt (1 + 17 * locRate G φ / psiMax ψL ψR)
@@ -184,7 +186,7 @@ theorem ciLength_tauHat (G : Graph U) (clus : U → C) {ψL ψR φ : ℝ} (hψ :
     div_nonneg (by have := locRate_nonneg G hφ0; positivity) (psiMax_pos hψ).le
   have h := ciLength_bounds hα0 hα (M := {μ // InClass G ψL ψR φ μ})
     (fun m => biasHalf clus m.1) (fun m => Real.sqrt (varHalf clus m.1))
-    (fun _ => Real.sqrt_nonneg _) (hb₀ ▸ abs_nonneg _) (Real.sqrt_pos.mpr hP) hκ0 hκ
+    (fun _ => Real.sqrt_nonneg _) (hb₀ ▸ abs_nonneg _) (Real.sqrt_pos.mpr hP) hκ0
     (fun m => abs_bias_le G clus ψL ψR φ (1 / 2) (by norm_num) (by norm_num) m.1 m.2)
     (fun m => sqrt_le_sqrt_mul hP.le (hup m.1 m.2)) ⟨μ₀, hμ₀⟩ hb₀
     (mul_sqrt_le_sqrt hP.le hv₀)
@@ -195,19 +197,19 @@ variable {U C : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)]
 
 /-- **Theorem 5.2 for the Horvitz–Thompson estimator, asymptotic form.** Along a sequence with
 [`ψ_L < ψ_R`](hyp:hψ), [`0 ≤ φₙ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [nonempty populations](hyp:hU),
-[`locRate(Gₙ, φₙ) ≤ ε + o(1)`](hyp:hloc) and [a level `0 < α ≤ 1/2`](hyp:hα0,hα), [for each
-`η > 0` with `κ = 17(ε + η)/Ψ < 1`, eventually every oracle length is at most `√(1 + κ)·|Iₙ*|` and
-some is at least `√(1 − κ)·|Iₙ*|`](goal): `|I| = |I*|(1 + O(ε) + o(1))` in multiplicative form.
+[`locRate(Gₙ, φₙ) ≤ ε + o(1)`](hyp:hloc) and [a level `0 < α ≤ 1/2`](hyp:hα0,hα), [for every
+`η > 0`, with `κ = 17(ε + η)/Ψ`, eventually every oracle length is at most `√(1 + κ)·|Iₙ*|` and some
+is at least `√(1 − κ)·|Iₙ*|`](goal): `|I| = |I*|(1 + O(ε) + o(1))` in multiplicative form. As in
+the paper (line 410), `ε` is not restricted; for `κ ≥ 1` the lower bound reads `0 ≤ |I|`.
 
-The restriction `17(ε + η)/Ψ < 1` is not in the paper, which says it imposes no restrictions on
-`ε` (line 410). It is needed only for the multiplicative lower bound `√(1 − κ)`, which is empty
-for `κ ≥ 1`; the upper bound needs no restriction on `ε`. -/
+The range `α ≤ 1/2` is not in the printed theorem, and the theorem is false for `1/2 < α < 1`
+(`docs/notes/viviano-proof-check.md`, finding B): there `χ(b, ν)` can fall as `ν` rises. -/
 theorem ciLength_tauHat_asymptotic (G : ∀ n, Graph (U n)) (clus : ∀ n, U n → C n)
     {ψL ψR ε : ℝ} (φ : ℕ → ℝ) (hψ : ψL < ψR) (hφ0 : ∀ n, 0 ≤ φ n)
     (hφ : ∀ n, φ n ≤ ψR - ψL) (hU : ∀ n, 0 < Fintype.card (U n))
     (hloc : ∀ η > 0, ∀ᶠ n in atTop, locRate (G n) (φ n) ≤ ε + η) (hα0 : 0 < α)
     (hα : α ≤ 1 / 2) :
-    ∀ η > 0, 17 / psiMax ψL ψR * (ε + η) < 1 → ∀ᶠ n in atTop,
+    ∀ η > 0, ∀ᶠ n in atTop,
       (∀ μ, InClass (G n) ψL ψR (φ n) μ →
         2 * chi α |biasHalf (clus n) μ| (Real.sqrt (varHalf (clus n) μ))
           ≤ Real.sqrt (1 + 17 / psiMax ψL ψR * (ε + η)) * (2 * chi α (φ n * (G n).bn (clus n))
@@ -216,7 +218,7 @@ theorem ciLength_tauHat_asymptotic (G : ∀ n, Graph (U n)) (clus : ∀ n, U n �
         Real.sqrt (1 - 17 / psiMax ψL ψR * (ε + η)) * (2 * chi α (φ n * (G n).bn (clus n))
             (Real.sqrt (psiBar ψL ψR * sizeShare (clus n))))
           ≤ 2 * chi α |biasHalf (clus n) μ| (Real.sqrt (varHalf (clus n) μ)) := by
-  intro η hη hκ
+  intro η hη
   have hloc0 : ∀ᶠ n in atTop, 0 ≤ locRate (G n) (φ n) :=
     Eventually.of_forall fun n => locRate_nonneg (G n) (hφ0 n)
   filter_upwards [worstVar_asymptotic G clus φ hψ hφ0 hφ hU hloc η hη, hloc η hη, hloc0]
@@ -227,7 +229,7 @@ theorem ciLength_tauHat_asymptotic (G : ∀ n, Graph (U n)) (clus : ∀ n, U n �
     mul_nonneg (div_nonneg (by norm_num) (psiMax_pos hψ).le) (hl0.trans hl)
   have h := ciLength_bounds hα0 hα (M := {μ // InClass (G n) ψL ψR (φ n) μ})
     (fun m => biasHalf (clus n) m.1) (fun m => Real.sqrt (varHalf (clus n) m.1))
-    (fun _ => Real.sqrt_nonneg _) (hb₀ ▸ abs_nonneg _) (Real.sqrt_pos.mpr hP) hκ0 hκ
+    (fun _ => Real.sqrt_nonneg _) (hb₀ ▸ abs_nonneg _) (Real.sqrt_pos.mpr hP) hκ0
     (fun m => abs_bias_le (G n) (clus n) ψL ψR (φ n) (1 / 2) (by norm_num) (by norm_num) m.1 m.2)
     (fun m => sqrt_le_sqrt_mul hP.le (hup m.1 m.2)) ⟨μ₀, hμ₀⟩ hb₀
     (mul_sqrt_le_sqrt hP.le hv₀)

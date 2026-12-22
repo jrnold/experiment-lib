@@ -27,6 +27,10 @@ extend-ignore-re = [
   "assignment probabilites",
   # The same, for Schultzberg & Ankargren (arXiv:2202.10992)
   "\\bboostrap\\b",
+  # LaTeX labels in verbatim quotes: Papadogeorgou et al. (arXiv:2507.20231), Lu et al.
+  # (arXiv:2501.09844)
+  "bias_yhat",
+  "lambda_matrics",
   # The LaTeX environment, in verbatim displays
   "\\{multline\\*?\\}",
 ]

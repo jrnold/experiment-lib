@@ -20,6 +20,11 @@ clustering's Gram matrix `MMᵀ`, with `z = b_n` and `t = b_n²`, is feasible an
 `R_n(C; ξ)` for every clustering, and `Γ = R_n(C★; ξ)/v` bounds the ratio of the returned
 clustering's objective to that of every clustering (`sdp_certificate`).
 
+* `trace_program_argmin_iff` is Theorem 4.1: over any set of clusterings, the minimizers of `B*` are
+  the clusterings that solve the trace program.
+* `memberGram_feasible_optional` adds the optional constraints of eq. `eq:SDP`.
+* `sdp_certificate_min` is Theorem 4.2 with the minimum over `K` in its denominator.
+
 What the certificate bounds (the proof check's interpretation point 3):
 * It is relative to the **surrogate** `B* = ψ̄ ∑ n_k²/n² + λφ̄² b_n²` (`worstMSE`), through
   `B* = λφ̄² R_n` (`sdp_certificate_worstMSE`), not to the true worst-case MSE `B_n`, which
@@ -112,6 +117,66 @@ theorem memberGram_trace_bounds {γ : ℝ} (hC : 0 < Fintype.card C)
       _ = γ * (Fintype.card U : ℝ) ^ 2 / Fintype.card C := by
           rw [← Finset.sum_mul, hsum]; ring
 
+/-- **Every clustering is feasible for the SDP with its optional constraints** (lines 813 to 830).
+For [a clustering into `K` labels](hyp:hC) with [cluster sizes at most `γ̄ n/K`](hyp:hsize), [the
+Gram matrix `MMᵀ` with `z = b_n`, `t = b_n²` is feasible, has entries in `[0, 1]`, satisfies
+`n²/K ≤ Tr(11ᵀMMᵀ) = ∑ₖ nₖ² ≤ γ̄ n²/K`, and has objective `R_n(C; ξ)`](goal), for any [variance
+weight](hyp:ξ). -/
+theorem memberGram_feasible_optional (ξ : ℝ) {γ : ℝ} (hC : 0 < Fintype.card C)
+    (hsize : ∀ c, (clusterSize clus c : ℝ) ≤ γ * Fintype.card U / Fintype.card C) :
+    sdpFeasible G (memberMat clus * (memberMat clus)ᵀ) (G.bn clus) (G.bn clus ^ 2) ∧
+      (∀ i j, 0 ≤ (memberMat clus * (memberMat clus)ᵀ) i j ∧
+        (memberMat clus * (memberMat clus)ᵀ) i j ≤ 1) ∧
+      Matrix.trace (onesMat U * (memberMat clus * (memberMat clus)ᵀ))
+        = ∑ c, (clusterSize clus c : ℝ) ^ 2 ∧
+      (Fintype.card U : ℝ) ^ 2 / Fintype.card C
+        ≤ Matrix.trace (onesMat U * (memberMat clus * (memberMat clus)ᵀ)) ∧
+      Matrix.trace (onesMat U * (memberMat clus * (memberMat clus)ᵀ))
+        ≤ γ * (Fintype.card U : ℝ) ^ 2 / Fintype.card C ∧
+      sdpObj ξ (memberMat clus * (memberMat clus)ᵀ) (G.bn clus ^ 2) = sdpR G clus ξ :=
+  ⟨(memberGram_feasible G clus ξ).1, memberGram_entries clus, trace_ones_member clus,
+    (memberGram_trace_bounds clus hC hsize).1, (memberGram_trace_bounds clus hC hsize).2,
+    (memberGram_feasible G clus ξ).2⟩
+
+/-- The [constraints of the trace program](goal) of Theorem 4.1 for [a graph](hyp:G) and [a
+clustering](hyp:clus): [`z`](hyp:z) is `(1/n) Tr(Lᵀ(11ᵀ − MMᵀ))`, and with [`t`](hyp:t) it
+satisfies `[[t, z], [z, 1]] ⪰ 0`. -/
+def traceFeasible (z t : ℝ) : Prop :=
+  z = (1 / (Fintype.card U : ℝ)) *
+      Matrix.trace ((normAdj G)ᵀ * (onesMat U - memberMat clus * (memberMat clus)ᵀ)) ∧
+    (!![t, z; z, 1] : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef
+
+/-- **Theorem 4.1: the trace program and the design problem have the same minimizers.** Take [any
+set of clusterings `𝔉`](hyp:F) (the paper's `𝔠_K` is one) and [a clustering `cs`](hyp:cs), in the
+paper a member of `𝔉`. With [`L = λφ̄² > 0`](hyp:hL) and `ξ = ψ̄/L`, [`cs` has the smallest `B*`
+over `𝔉` if and only if, with some `(z, t)`, it is feasible for the trace program and has the
+smallest objective over all feasible `(c, z, t)` with `c ∈ 𝔉`](goal). -/
+theorem trace_program_argmin_iff (ψ L : ℝ) (hL : 0 < L) (F : Set (U → C)) (cs : U → C) :
+    (∀ c ∈ F, worstMSE G cs ψ L ≤ worstMSE G c ψ L) ↔
+      ∃ z t : ℝ, traceFeasible G cs z t ∧ ∀ c ∈ F, ∀ z' t' : ℝ, traceFeasible G c z' t' →
+        sdpObj (ψ / L) (memberMat cs * (memberMat cs)ᵀ) t
+          ≤ sdpObj (ψ / L) (memberMat c * (memberMat c)ᵀ) t' := by
+  have hiff : ∀ c : U → C, worstMSE G cs ψ L ≤ worstMSE G c ψ L ↔
+      sdpR G cs (ψ / L) ≤ sdpR G c (ψ / L) := fun c => by
+      rw [worstMSE_eq_mul_sdpR G cs ψ L hL, worstMSE_eq_mul_sdpR G c ψ L hL]
+      exact mul_le_mul_iff_right₀ hL
+  have hatt : ∀ c : U → C, traceFeasible G c (G.bn c) (G.bn c ^ 2) ∧
+      sdpObj (ψ / L) (memberMat c * (memberMat c)ᵀ) (G.bn c ^ 2) = sdpR G c (ψ / L) := fun c =>
+    ⟨⟨(trace_normAdj_cut G c).symm, (sdp_program_value G c (ψ / L)).2.1⟩,
+      (sdp_program_value G c (ψ / L)).2.2⟩
+  have hlow : ∀ (c : U → C) (z t : ℝ), traceFeasible G c z t →
+      sdpR G c (ψ / L) ≤ sdpObj (ψ / L) (memberMat c * (memberMat c)ᵀ) t := fun c z t h =>
+    (sdp_program_value G c (ψ / L)).1 z t h.1 h.2
+  constructor
+  · intro h
+    refine ⟨_, _, (hatt cs).1, fun c hc z' t' hf => ?_⟩
+    rw [(hatt cs).2]
+    exact ((hiff c).mp (h c hc)).trans (hlow c z' t' hf)
+  · rintro ⟨z, t, hf, h⟩ c hc
+    refine (hiff c).mpr ((hlow cs z t hf).trans ?_)
+    rw [← (hatt c).2]
+    exact h c hc _ _ (hatt c).1
+
 /-- **The approximation certificate, against `R_n`.** Let [`v > 0`](hyp:hv0) be [a lower bound
 on the SDP objective over the feasible points satisfying optional constraints `P`](hyp:hv), and
 let [the variance weight be nonnegative](hyp:hξ). Then for [the returned clustering
@@ -143,6 +208,38 @@ theorem sdp_certificate_worstMSE (ψ L v : ℝ) (hψ : 0 ≤ ψ) (hL : 0 < L)
   rw [worstMSE_eq_mul_sdpR G clusStar ψ L hL, worstMSE_eq_mul_sdpR G clus ψ L hL,
     mul_div_mul_left _ _ hL.ne']
   exact sdp_certificate G clus (ψ / L) v (div_nonneg hψ hL.le) P hv hv0 clusStar hP
+
+/-- **Theorem 4.2 with its minimum over `K`.** Let [`𝒦` be the finite nonempty set of cluster
+numbers](hyp:hKs) of Algorithm 1 and, for each `K ∈ 𝒦`, let [`v K` be a lower bound on the SDP with
+the constraints that depend on `K`](hyp:hv): `0 ≤ X_ij ≤ 1` and `n²/K ≤ Tr(11ᵀX) ≤ γ̄ n²/K`. Suppose
+[every `v K` is positive](hyp:hv0), [`ψ̄ ≥ 0`](hyp:hψ) and [`λφ̄² > 0`](hyp:hL), and put `ξ =
+ψ̄/(λφ̄²)`. Then for [the returned clustering `C★`](hyp:clusStar) and every clustering `C` into [`K
+∈ 𝒦` labels](hyp:hK) with [sizes at most `γ̄ n/K`](hyp:hsize), [both `R_n(C★; ξ)/R_n(C; ξ)` and
+`B*(C★)/B*(C)` are at most `Γ = R_n(C★; ξ)/min_{K ∈ 𝒦} v K`](goal). -/
+theorem sdp_certificate_min (ψ L γ : ℝ) (hψ : 0 ≤ ψ) (hL : 0 < L) (Ks : Finset ℕ)
+    (hKs : Ks.Nonempty) (v : ℕ → ℝ)
+    (hv : ∀ K ∈ Ks, ∀ X z t, sdpFeasible G X z t → (∀ i j, 0 ≤ X i j ∧ X i j ≤ 1) →
+      (Fintype.card U : ℝ) ^ 2 / K ≤ Matrix.trace (onesMat U * X) →
+      Matrix.trace (onesMat U * X) ≤ γ * (Fintype.card U : ℝ) ^ 2 / K →
+      v K ≤ sdpObj (ψ / L) X t)
+    (hv0 : ∀ K ∈ Ks, 0 < v K) {C' : Type*} [Fintype C'] [DecidableEq C'] (clusStar : U → C')
+    (hK : Fintype.card C ∈ Ks) (hC : 0 < Fintype.card C)
+    (hsize : ∀ c, (clusterSize clus c : ℝ) ≤ γ * Fintype.card U / Fintype.card C) :
+    sdpR G clusStar (ψ / L) / sdpR G clus (ψ / L)
+        ≤ sdpR G clusStar (ψ / L) / Ks.inf' hKs v ∧
+      worstMSE G clusStar ψ L / worstMSE G clus ψ L
+        ≤ sdpR G clusStar (ψ / L) / Ks.inf' hKs v := by
+  have hm0 : 0 < Ks.inf' hKs v := (Finset.lt_inf'_iff hKs).mpr hv0
+  obtain ⟨hf, hent, -, hlo, hhi, hobj⟩ := memberGram_feasible_optional G clus (ψ / L) hC hsize
+  have hle : Ks.inf' hKs v ≤ sdpR G clus (ψ / L) :=
+    (Finset.inf'_le v hK).trans (hobj ▸ hv _ hK _ _ _ hf hent hlo hhi)
+  have hnum : 0 ≤ sdpR G clusStar (ψ / L) :=
+    add_nonneg (mul_nonneg (div_nonneg (div_nonneg hψ hL.le) (sq_nonneg _))
+      (Finset.sum_nonneg fun _ _ => sq_nonneg _)) (sq_nonneg _)
+  have h := div_le_div_of_nonneg_left hnum hm0 hle
+  refine ⟨h, ?_⟩
+  rwa [worstMSE_eq_mul_sdpR G clusStar ψ L hL, worstMSE_eq_mul_sdpR G clus ψ L hL,
+    mul_div_mul_left _ _ hL.ne']
 
 end Proofs
 

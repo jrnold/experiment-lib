@@ -1,13 +1,14 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pytest"]
+# dependencies = ["pytest", "mpmath", "numpy"]
 # ///
 """Exact-enumeration mirror of `ExperimentLib/Papers/Viviano/`.
 
 Viviano, Lei, Imbens, Karrer, Schrijvers & Shi (arXiv:2310.14983v4), "Causal clustering".
 Every design check enumerates all 2^K cluster coin flips at p = 1/2 and computes in exact rational
-arithmetic (`fractions.Fraction`). The exception is the Theorem 5.1 check, where `chi` and the
-normal quantile are floats (the probabilities are still exact).
+arithmetic (`fractions.Fraction`). The exceptions are the checks that involve `chi` or the normal
+quantile, which are floats or `mpmath` numbers (the design moments are still exact), and the HAC
+estimator check, which uses floating-point eigenvalues.
 
 Model (Assumptions 1, 2, 4): an undirected graph, a clustering, and outcomes
 `mu_i(d_i, d_{N_i})` in `[psiL, psiR]` that move away from the all-control (all-treated) outcome
@@ -18,8 +19,13 @@ Lean names mirrored: `summand`, `closedClusters`, `DepPair`, `depCount`, `mainVa
 `sizeShare` (S), `psiMax` (Psi), `psiBar` (= (2 Psi)^2), `nMax`, `locRate`, `worstOutcome`,
 `worstOutcomeL`, `sdpR`, `regretRatio`, `sdp_lower_pair`, `literal_xi_misranks`, `chi`,
 `miss_le_chebyshev`, `hetLead`, `bnAlpha`, `hetOutcome`, `mixed_sign_counterexample`,
-`het_witness`, `randTarget`, `randKappa`, `random_witness`. Not mirrored: the Rinott branch (`kolmogorov_tauHat`, `miss_le_max`), whose
-error exceeds 1 on enumerable graphs, and the asymptotic statements.
+`het_witness`, `randTarget`, `randKappa`, `random_witness`, `trace_program_argmin_iff`,
+`chi_mem_Icc`, `chi_strictMono_bias`, `chi_strictMono_scale`, `chi_not_mono_scale`. Not mirrored:
+the Rinott branch (`kolmogorov_tauHat`, `miss_le_max`), whose error exceeds 1 on enumerable graphs,
+and the asymptotic statements.
+
+Findings with no Lean proof (`docs/notes/viviano-proof-check.md`, findings A to H) are checked at
+the end of the file.
 """
 
 from __future__ import annotations
@@ -335,7 +341,7 @@ def test_constant_outcome_attains_psibar(seed: int) -> None:
 
 
 
-# ---------------------------------------------------------------------------- Theorem 3.3, both branches
+# ---------------------------------------------------------------------- Theorem 3.3, both branches
 
 
 def mirrored_outcome(inst: Instance, psiL: F, psiR: F, phi: F):
@@ -395,7 +401,9 @@ def test_literal_xi_misranks() -> None:
     edge = [[1], [0]]
     one, sing = Instance(edge, [0, 0]), Instance(edge, [0, 1])
     psibar, lphi2 = F(1), F(4)
-    bstar = {k: psibar * c.size_share() + lphi2 * c.bn() ** 2 for k, c in (("one", one), ("sing", sing))}
+    bstar = {
+        k: psibar * c.size_share() + lphi2 * c.bn() ** 2 for k, c in (("one", one), ("sing", sing))
+    }
     assert bstar == {"one": 1, "sing": F(9, 2)}
     assert design_R(one, F(4)) == 4 and design_R(sing, F(4)) == 3
     for c in (one, sing):  # `worstMSE_eq_mul_sdpR`
@@ -403,7 +411,8 @@ def test_literal_xi_misranks() -> None:
 
 
 @pytest.mark.parametrize(
-    "nbrs", [[[1], [0, 2], [1, 3], [2]], [[1, 2], [0, 2], [0, 1, 3], [2]], [[1, 2, 3], [0], [0], [0]]]
+    "nbrs",
+    [[[1], [0, 2], [1, 3], [2]], [[1, 2], [0, 2], [0, 1, 3], [2]], [[1, 2, 3], [0], [0], [0]]],
 )
 @pytest.mark.parametrize("lo_hi", [(F(1, 10), F(3)), (F(1), F(1)), (F(1, 3), F(20))])
 def test_theorem_5_3_endpoints(nbrs: list[list[int]], lo_hi: tuple[F, F]) -> None:
@@ -429,7 +438,8 @@ def test_sdp_lower_bound_pair() -> None:
     """`sdp_lower_pair`: on the single edge at xi = 1, a feasible point is X = [[1, x], [x, 1]]
     with |x| <= 1, z = (1/n) Tr(L^T (11^T - X)) = 1 - x and t >= z^2; the objective
     (xi/n^2) Tr(11^T X) + t is at least 15/16, with equality at x = 3/4, t = z^2. The certificate
-    then bounds the singleton design's B* against one cluster (`sdp_certificate_worstMSE_witness`)."""
+    then bounds the singleton design's B* against one cluster
+    (`sdp_certificate_worstMSE_witness`)."""
     n, xi = 2, F(1)
     L = [[F(0), F(1)], [F(1), F(0)]]  # normAdj of the edge (degC = 1)
     best = None
@@ -447,7 +457,7 @@ def test_sdp_lower_bound_pair() -> None:
         assert design_R(c, xi) >= F(15, 16)
 
 
-# ---------------------------------------------------------------------------- Theorem 5.1, Chebyshev branch
+# -------------------------------------------------------------------- Theorem 5.1, Chebyshev branch
 
 
 def std_normal_cdf(x: float) -> float:
@@ -584,23 +594,33 @@ def bn_alpha(inst: Instance, A) -> F:
 @pytest.mark.parametrize("sign", ["R", "L"])
 @pytest.mark.parametrize("lam", [F(0), F(1)])
 def test_theorem_heterogeneous(seed: int, sign: str, lam: F) -> None:
-    """`thm:worst_case_heterogeneous` (`hetVar_bounds`, `hetMSE_bounds`, `hetMSE_rel`)."""
+    """`thm:worst_case_heterogeneous` (`hetVar_bounds`, `exists_dep_bound`, `het_rel`). No bound on
+    the largest range enters, only the sum of the psibar_i."""
     inst = random_instance(seed)
     rng = random.Random(seed + 500)
     L, R, A = het_ranges(inst.n, sign, rng)
     phi = F(1, 2)
-    Psi = max(max(abs(a), abs(b)) for a, b in zip(L, R))
-    S, n = inst.size_share(), inst.n
+    n = inst.n
     rate = phi * min(n, inst.n_max() ** 2)
     lead, ba = het_lead(inst, L, R), bn_alpha(inst, A)
-    err = 68 * Psi * rate * S
+    total = sum((2 * max(abs(a), abs(b)) for a, b in zip(L, R)), F(0))  # sum of psibar_i
+    M = max(sum(inst.dep(i, j) for j in range(n)) for i in range(n))  # dependent units
+    assert max(inst.sizes()) <= M  # `clusterSize_le_of_dep`
+    err = 10 * phi * M * total / n**2
     bstar = lead + lam * phi**2 * ba**2
     # the relative form: gamma = max size * K / n, low = average psibar
     gamma = F(max(inst.sizes()) * inst.K, n)
-    low = sum((2 * max(abs(a), abs(b)) for a, b in zip(L, R)), F(0)) / n
-    assert lead >= low**2 / inst.K  # `hetLead_ge` (Cauchy-Schwarz, line 2861)
-    assert S <= gamma / inst.K  # `sizeShare_le_of_size`
-    kappa = 68 * Psi * gamma * rate / low**2
+    low = total / n
+    assert lead >= low**2 / inst.K  # Cauchy-Schwarz, line 2861
+    assert n * lead >= low**2  # `hetLead_ge_card`
+    kappa = 40 * gamma * rate / low
+    # `exists_dep_bound`: the remainder at a valid dependency bound is at most kappa L
+    if n <= inst.n_max() ** 2:
+        bound = F(n)
+    else:
+        bound = 4 * inst.n_max() ** 2 * gamma * n / inst.K
+    assert M <= bound
+    assert 10 * phi * bound * total / n**2 <= kappa * lead
     # every outcome in the class
     mu = random_in_het_class(inst, L, R, phi, A, rng)
     assert in_het_class(inst, mu, L, R, phi, A)
@@ -608,7 +628,9 @@ def test_theorem_heterogeneous(seed: int, sign: str, lam: F) -> None:
     bias = inst.E(inst.tau_hat(mu)) - inst.gate(mu)
     assert abs(bias) <= phi * ba  # `abs_biasHalf_het_le`
     assert inst.main_var(mu) <= lead  # `mainVar_le_hetLead`
-    assert var <= lead + 64 * Psi * rate * S  # `varHalf_het_le`
+    # `abs_varHalf_sub_mainVar_het_le`
+    assert abs(var - inst.main_var(mu)) <= 8 * phi * M * total / n**2
+    assert var <= lead * (1 + kappa)
     assert var + lam * bias**2 <= bstar + err
     assert var + lam * bias**2 <= bstar * (1 + kappa)
     # the paper's construction
@@ -617,8 +639,10 @@ def test_theorem_heterogeneous(seed: int, sign: str, lam: F) -> None:
     var = inst.var(inst.tau_hat(ws))
     bias = inst.E(inst.tau_hat(ws)) - inst.gate(ws)
     assert abs(bias) == phi * ba  # `biasHalf_hetOutcome`
-    assert inst.main_var(ws) >= lead - 4 * Psi * phi * S  # `mainVar_hetOutcome_ge`
-    assert var >= lead - err  # `varHalf_hetOutcome_ge`
+    # `mainVar_hetOutcome_ge`
+    assert inst.main_var(ws) >= lead - 2 * phi * max(inst.sizes()) * total / n**2
+    assert var >= lead - err  # `hetVar_bounds`
+    assert var >= lead * (1 - kappa)
     assert var + lam * bias**2 >= bstar - err
     assert var + lam * bias**2 >= bstar * (1 - kappa)
 
@@ -645,7 +669,7 @@ def test_heterogeneous_mixed_sign_counterexample() -> None:
 def test_heterogeneous_witness() -> None:
     """`het_witness`: one edge, unit (0, false) with range [0, 1] and alpha = 1/2, unit (0, true)
     with [-1, 2] and alpha = 1, phi = 1/100: L = 5, b_{n,alpha} = 3/4, and the construction's
-    variance lies in [5 - 17/25, 5 + 17/25]."""
+    variance lies in [5 - 3/10, 5 + 3/10]."""
     inst = Instance([[1], [0]], [0, 1])  # unit 0 = (0, false), unit 1 = (0, true)
     L, R, A = [F(0), F(-1)], [F(1), F(2)], [F(1, 2), F(1)]
     phi = F(1, 100)
@@ -653,7 +677,7 @@ def test_heterogeneous_witness() -> None:
     ws = het_outcome(inst, L, R, phi, A, "R")
     var = inst.var(inst.tau_hat(ws))
     assert abs(inst.E(inst.tau_hat(ws)) - inst.gate(ws)) == F(3, 400)
-    assert 5 - F(17, 25) <= var <= 5 + F(17, 25)
+    assert 5 - F(3, 10) <= var <= 5 + F(3, 10)
 
 
 # ---------------------------------------------------------------------------- random outcomes
@@ -738,6 +762,300 @@ def test_theorem_B1_witness_exact() -> None:
     mse = var + bias**2
     bstar = T + phi**2
     assert bstar * (1 - kappa) <= mse <= bstar * (1 + kappa)
+
+
+# ---------------------------------------------------------------------------- Theorem 4.1
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+@pytest.mark.parametrize("ratio", [F(1, 2), F(3), F(10)])
+def test_trace_program_argmin(seed: int, ratio: F) -> None:
+    """`trace_program_argmin_iff`: over all clusterings of at most 5 units, the minimizers of
+    B* = psi S + L b_n^2 are the minimizers of (xi/n^2) Tr(11' MM') + z^2, z = (1/n) Tr(Lap'(11' -
+    MM')), xi = psi/L. The traces are computed from their definitions, not from S and b_n."""
+    nbrs = random_graph(5, 0.5, random.Random(seed + 700))
+    L = F(2)
+    psi = ratio * L
+    bstar, prog = [], []
+    for clus in set_partitions(5):
+        inst = Instance(nbrs, clus)
+        n = inst.n
+        gram = [[int(clus[i] == clus[j]) for j in range(n)] for i in range(n)]
+        lap = [[F(int(j in nbrs[i]), inst.deg_c(i)) for j in range(n)] for i in range(n)]
+        tr1 = sum(gram[i][j] for i in range(n) for j in range(n))
+        z = sum((lap[i][j] * (1 - gram[i][j]) for i in range(n) for j in range(n)), F(0)) / n
+        bstar.append(psi * inst.size_share() + L * inst.bn() ** 2)
+        prog.append(ratio / n**2 * tr1 + z**2)
+    lo_b, lo_p = min(bstar), min(prog)
+    assert [b == lo_b for b in bstar] == [q == lo_p for q in prog]
+
+
+# ---------------------------------------------------------------------------- the critical value
+
+
+@pytest.mark.parametrize("alpha", [0.05, 0.25, 0.5])
+def test_lemmas_B4_B5(alpha: float) -> None:
+    """`chi_mem_Icc` (Lemma B.4) and `chi_strictMono_bias`, `chi_strictMono_scale` (Lemma B.5) on a
+    grid, for alpha <= 1/2."""
+    bs, nus = [0.1, 0.5, 1.0, 2.0], [0.2, 0.5, 1.0, 3.0]
+    tab = {(b, v): chi(alpha, b, v) for b in bs for v in nus}
+    for (b, v), c in tab.items():
+        lo = b + std_normal_quantile(1 - alpha) * v
+        hi = b + std_normal_quantile(1 - alpha / 2) * v
+        assert lo - 1e-9 <= c <= hi + 1e-9
+    for v in nus:
+        assert all(tab[a, v] < tab[b, v] for a, b in itertools.pairwise(bs))
+    for b in bs:
+        assert all(tab[b, u] < tab[b, v] for u, v in itertools.pairwise(nus))
+
+
+def test_lemma_B5_false_above_half() -> None:
+    """`chi_not_mono_scale`: at alpha = 0.9 and b = 1, chi falls as nu rises."""
+    vals = [chi(0.9, 1, nu) for nu in (0.1, 0.5, 1.0)]
+    assert [round(v, 3) for v in vals] == [0.872, 0.368, 0.207]
+
+
+# ---------------------------------------------------------------------------- findings without Lean
+
+
+def edges(m: int) -> Instance:
+    """m disjoint edges, singleton clusters: units 2k and 2k + 1 are partners."""
+    return Instance([[i ^ 1] for i in range(2 * m)], list(range(2 * m)))
+
+
+def test_finding_A_theorem_5_1_above_half() -> None:
+    """Theorem 5.1 at alpha = 0.9: n/2 disjoint edges, range [0, 1], phi = 1, mu_i(d) = d_partner.
+    The bias is -1 and Var = 3/n (enumeration for n = 2, 4, 6). With b = 1 and sigma = 1/10 >= sd,
+    the exact coverage at n = 1000 is below 1 - alpha = 0.1, and it tends to 0."""
+
+    def mu(i: int, d: tuple[bool, ...]) -> F:
+        return F(int(d[i ^ 1]))
+
+    for m in (1, 2, 3):
+        inst = edges(m)
+        T = inst.tau_hat(mu)
+        assert in_class(inst, mu, F(0), F(1), F(1))
+        assert inst.gate(mu) == 1 and inst.E(T) == 0 and inst.var(T) == F(3, inst.n)
+    # an edge contributes 0, -1, -1 or 2 to sum_i (2 D_i - 1) Y_i, each with probability 1/4
+    c = chi(0.9, 1, 0.1)
+    assert c < 0.873
+    covers = []
+    for m in (150, 500):
+        n = 2 * m
+        assert 3 / n <= 0.01  # sd(tau_hat) <= sigma
+        law = [1]  # weights of (sum + m), so an edge adds 1, 0, 0 or 3
+        for _ in range(m):
+            new = [0] * (len(law) + 3)
+            for k, w in enumerate(law):
+                new[k] += 2 * w
+                new[k + 1] += w
+                new[k + 3] += w
+            law = new
+        hit = sum(w for k, w in enumerate(law) if abs(2 * (k - m) / n - 1) <= c)
+        covers.append(float(F(hit, 4**m)))
+    assert covers[1] < min(0.02, covers[0])
+
+
+def mp_chi(alpha, b, nu):
+    """chi(b, nu) in `mpmath` arithmetic at the current precision."""
+    import mpmath as mp
+
+    lo, hi = mp.mpf(0), b + 20 * nu
+    for _ in range(4 * mp.mp.dps):
+        mid = (lo + hi) / 2
+        if mp.ncdf((mid - b) / nu) - mp.ncdf((-mid - b) / nu) >= 1 - alpha:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+def test_finding_A_theorem_5_1_at_half() -> None:
+    """Theorem 5.1 at alpha = 1/2: blocks K_{N,N} with mu_i = h (treated share - 1/2) and one more
+    edge with mu(1, 1) = 1 and 0 otherwise; range [-1, 1], phi = 1, singleton clusters. The moments
+    are enumerated at N = 2 (one block, 6 units). With h = L/sqrt(n), b = |bias|, sigma = 1/sqrt(n),
+    Chebyshev on the block part bounds the coverage by 1/4 + (3/4) Var_main / gap^2."""
+    import mpmath as mp
+
+    h, N = F(1, 3), 2
+    inst = Instance([[2, 3], [2, 3], [0, 1], [0, 1], [5], [4]], list(range(6)))
+    n = inst.n
+
+    def main(i: int, d: tuple[bool, ...]) -> F:
+        if i >= 4:
+            return F(0)
+        return h * (F(sum(d[k] for k in inst.nbrs[i]), N) - F(1, 2))
+
+    def pair(i: int, d: tuple[bool, ...]) -> F:
+        return F(int(d[4] and d[5])) if i >= 4 else F(0)
+
+    def mu(i: int, d: tuple[bool, ...]) -> F:
+        return main(i, d) + pair(i, d)
+
+    assert in_class(inst, mu, F(-1), F(1), F(1))
+    Tm, Tp = inst.tau_hat(main), inst.tau_hat(pair)
+    assert inst.E(Tm) == 0 and inst.var(Tm) == 2 * h**2 * (n - 2) / (n**2 * N)
+    assert sorted(Tp(z) for z in inst.assign) == [F(0)] * 48 + [F(4, n)] * 16
+    assert inst.cov(Tm, Tp) == 0
+    bias = inst.E(inst.tau_hat(mu)) - inst.gate(mu)
+    assert bias == -(h * F(n - 2, n) + F(1, n))
+
+    old = mp.mp.dps
+    try:
+        mp.mp.dps = 60
+        bounds = []
+        for e, deg in ((40, 10**4), (60, 10**6)):  # deg = n^{1/10}
+            m = mp.mpf(10) ** e
+            hh = mp.sqrt(mp.mpf("0.3") * mp.log(m) / m)
+            var_main = 2 * hh**2 * (m - 2) / (m**2 * deg)
+            b, sigma = hh * (m - 2) / m + 1 / m, 1 / mp.sqrt(m)
+            assert var_main + 3 / m**2 <= sigma**2  # sigma is a valid bound, sigma^2 = 1/K
+            gap = 1 / m - (mp_chi(mp.mpf(1) / 2, b, sigma) - b)
+            assert gap > 0
+            bounds.append(mp.mpf(1) / 4 + mp.mpf(3) / 4 * var_main / gap**2)
+        assert bounds[1] < bounds[0] < 0.26
+    finally:
+        mp.mp.dps = old
+
+
+def test_finding_B_theorem_5_2_above_half() -> None:
+    """Theorem 5.2 at alpha = 0.9: disjoint edges, singleton clusters, range [-1, 1],
+    mu_i = phi (D_partner - 1/2), phi = h/sqrt(n) (so epsilon = 0). |bias| = phi b_n, Var =
+    2 phi^2/n, sigma* = 2/sqrt(n), and |I|/|I*| stays above 3 for h = 1."""
+    phi = F(1, 4)
+
+    def mu(i: int, d: tuple[bool, ...]) -> F:
+        return phi * (F(int(d[i ^ 1])) - F(1, 2))
+
+    for m in (1, 2, 3):
+        inst = edges(m)
+        assert in_class(inst, mu, F(-1), F(1), phi)
+        assert inst.E(inst.tau_hat(mu)) - inst.gate(mu) == -phi and inst.bn() == 1
+        assert inst.var(inst.tau_hat(mu)) == 2 * phi**2 / inst.n
+        assert 4 * inst.size_share() == F(4, inst.n)  # sigma*^2 = psibar S
+    # by homogeneity, sqrt(n) chi(phi, sd) = chi(h, h sqrt(2/n)) and sqrt(n) chi* = chi(h, 2)
+    ratio = [chi(0.9, 1, (2 / n) ** 0.5) / chi(0.9, 1, 2) for n in (10**2, 10**4, 10**6)]
+    assert ratio == sorted(ratio) and ratio[1] > 3.4
+    assert chi(0.25, 1, (2 / 10**6) ** 0.5) < chi(0.25, 1, 2)  # no such reversal at alpha <= 1/2
+
+
+def test_finding_C_eq_length1() -> None:
+    """Line 2269 (eq. `eq:length1`) claims |I(beta, nu)| <= |I*| for every model. On a triangle with
+    singleton clusters, range [-1, 1] and phi = 1/2, let mu_i = 1, lowered to 1/2 when both
+    neighbors differ from i. Then the bias is 0, Var = 7/4 > 4/3 = sigma*^2, and the interval is 4
+    to 6 percent longer than I*. On one edge a model can have Var = 17/8 > 2 = sigma*^2 with an
+    interval that is still shorter than I*, so a large variance alone does not refute the line."""
+    inst = Instance([[1, 2], [0, 2], [0, 1]], [0, 1, 2])
+    phi = F(1, 2)
+
+    def mu(i: int, d: tuple[bool, ...]) -> F:
+        return 1 - phi if all(d[j] != d[i] for j in inst.nbrs[i]) else F(1)
+
+    assert in_class(inst, mu, F(-1), F(1), phi)
+    T = inst.tau_hat(mu)
+    assert inst.E(T) - inst.gate(mu) == 0 and inst.bn() == 1
+    assert inst.var(T) == F(7, 4) and 4 * inst.size_share() == F(4, 3)
+    for alpha in (0.05, 0.25, 0.5):
+        ratio = chi(alpha, 0, 1.75**0.5) / chi(alpha, 0.5, (4 / 3) ** 0.5)
+        assert 1.04 < ratio < 1.06
+
+    edge = edges(1)
+
+    def nu(i: int, d: tuple[bool, ...]) -> F:
+        return F(1) if i == 0 or d[0] == d[1] else F(1, 2)
+
+    assert in_class(edge, nu, F(-1), F(1), phi)
+    assert edge.var(edge.tau_hat(nu)) == F(17, 8) and 4 * edge.size_share() == 2
+    assert edge.E(edge.tau_hat(nu)) - edge.gate(nu) == 0
+    assert chi(0.05, 0, (17 / 8) ** 0.5) < chi(0.05, 0.5, 2**0.5)
+
+
+def test_finding_D_hac_negative() -> None:
+    """The appendix variance estimator on a path of 4 units, singleton clusters, constant outcomes
+    Y = 1/2 and treatments (0, 1, 1, 0): X = (-1, 1, 1, -1), tau_hat = 0. Summed over dependent
+    pairs only it is negative; summed over all pairs it is positive. Floating point."""
+    import numpy as np
+
+    inst = Instance([[1], [0, 2], [1, 3], [2]], [0, 1, 2, 3])
+    dep = np.array([[float(inst.dep(i, j)) for j in range(4)] for i in range(4)])
+    assert dep[0, 3] == 0 and dep.sum() == 14
+    w, Q = np.linalg.eigh(dep)
+    kernel = Q @ np.diag(np.maximum(w, 0)) @ Q.T
+    assert np.linalg.eigvalsh(kernel - dep).min() > -1e-12  # K >= I(i ~ j)
+    X = 2 * 0.5 * (2 * np.array([0, 1, 1, 0]) - 1.0)
+    u = X - X.mean()
+    prod = np.outer(u, u) * kernel / 16
+    assert abs((prod * dep).sum() + 0.008512) < 1e-6
+    assert abs(prod.sum() - 0.013292) < 1e-6
+
+
+def test_finding_E_unobserved_graph_bias() -> None:
+    """Remark `rem:unobserved_a` with a point prior: the worst-case bias is phi b_n, not
+    phi b_n^2 (path of 3 units, clusters {0, 1}, {2}: b_n = 1/2)."""
+    inst = Instance([[1], [0, 2], [1]], [0, 0, 1])
+    phi = F(1, 4)
+    ws = worst_outcome(inst, F(0), F(1), phi)
+    assert inst.bn() == F(1, 2)
+    bias = abs(inst.E(inst.tau_hat(ws)) - inst.gate(ws))
+    assert bias == phi * inst.bn() != phi * inst.bn() ** 2
+
+
+def saturation_bias(inst: Instance, mu, q1: F) -> F:
+    """E tau_hat - tau under Assumption `ass:arbitrary_treatments` with q_0 = 1 - q_1."""
+    total = F(0)
+    for z in inst.assign:
+        ps = [q1 if z[inst.clus[i]] else 1 - q1 for i in range(inst.n)]
+        for d in itertools.product([False, True], repeat=inst.n):
+            pr = inst.prob
+            for i in range(inst.n):
+                pr *= ps[i] if d[i] else 1 - ps[i]
+            total += pr * F(2, inst.n) * sum((1 if d[i] else -1) * mu(i, d) for i in range(inst.n))
+    return total - inst.gate(mu)
+
+
+def test_finding_F_saturation_isolated_units() -> None:
+    """Theorem C.5's bias phi {b + 4 q0 q1 (1 - b)} at q1 = 3/4. On an edge in one cluster it holds
+    (3 phi/4). On two units without neighbors every outcome in the class has bias 0, while the
+    formula still gives 3 phi/4."""
+    q1, phi = F(3, 4), F(1, 2)
+    formula = phi * 4 * q1 * (1 - q1)
+    assert formula == F(3, 4) * phi
+    edge = Instance([[1], [0]], [0, 0])
+    ws = worst_outcome(edge, F(0), F(1), phi)
+    assert edge.bn() == 0 and abs(saturation_bias(edge, ws, q1)) == formula
+    alone = Instance([[], []], [0, 0])
+    assert alone.bn() == 0
+    for a, b in itertools.product([F(0), F(1, 3), F(1)], repeat=2):
+        # without neighbors, an outcome in the class is a function of the unit's own treatment
+        assert saturation_bias(alone, lambda i, d, a=a, b=b: a if d[i] else b, q1) == 0
+
+
+def test_finding_G_calibration() -> None:
+    """The insurance application: xi = 0.24/0.27^2 = 3.29. With psibar = (2 max(|psi_L|, |psi_R|))^2
+    a binary outcome has psibar = 4 (xi = 54.9), or 1 after centering at 1/2 (xi = 13.7)."""
+    phi2 = F(27, 100) ** 2
+    assert round(float(F(24, 100) / phi2), 2) == 3.29
+    assert round(float((2 * psi_max(F(0), F(1))) ** 2 / phi2), 1) == 54.9
+    assert round(float((2 * psi_max(F(-1, 2), F(1, 2))) ** 2 / phi2), 1) == 13.7
+
+
+def test_finding_H_vacuous_certificate_and_self_loops() -> None:
+    """(i) On two disjoint edges X = vv', v = (1, 1, -1, -1), is feasible for the relaxation without
+    optional constraints and has objective 0. (ii) Theorem 3.4 needs A_ii = 0: two units with
+    self-loops joined by an edge."""
+    v, nbrs = [1, 1, -1, -1], [[1], [0], [3], [2]]
+    X = [[a * b for b in v] for a in v]
+    assert all(X[i][i] == 1 for i in range(4))
+    assert sum(map(sum, X)) == 0
+    assert sum(1 - X[i][j] for i in range(4) for j in nbrs[i]) == 0  # z = 0
+    loops = [[0, 1], [0, 1]]
+    one, single = Instance(loops, [0, 0]), Instance(loops, [0, 1])
+    psi = lphi2 = F(1)
+    gamma = F(1)
+    assert psi / lphi2 <= one.K * (1 - one.bn() ** 2) / gamma  # the rule of thumb holds
+    b_one = psi * one.size_share() + lphi2 * one.bn() ** 2
+    b_single = psi * single.size_share() + lphi2 * single.bn() ** 2
+    assert (b_one, b_single) == (1, F(3, 4))
 
 
 if __name__ == "__main__":

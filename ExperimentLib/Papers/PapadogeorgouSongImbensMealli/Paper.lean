@@ -21,7 +21,7 @@ Not formalized: Definitions 2–4 and Assumption 2 (no declaration of their own)
 randomization tests of the sharp null, classical), Special Cases 1–8 and 10 (definitions of
 estimands and examples, no claim to prove beyond the definitions here), Special Case 12 (the
 completely randomized `K = 1` weight; checked exactly in `tests/test_exact_papadogeorgou.py`), and
-§6 (the high-speed-rail application).
+§6 and Appendix B (the high-speed-rail application).
 
 Each alias carries a `paper_result` or `paper_witness` tag for the results index
 (`lake exe results_index`, `docs/notes/results-index.md`); the items above are recorded with
@@ -32,6 +32,8 @@ module
 public import ExperimentLib.Papers.PapadogeorgouSongImbensMealli.Witness
 public import ExperimentLib.Papers.PapadogeorgouSongImbensMealli.PlusK
 public import ExperimentLib.Papers.PapadogeorgouSongImbensMealli.WitnessApplied
+public import ExperimentLib.Papers.PapadogeorgouSongImbensMealli.PointMass
+public import ExperimentLib.Papers.PapadogeorgouSongImbensMealli.TermsNeeded
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -53,6 +55,8 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-639"]
   note := "docs/notes/papadogeorgou-proof-check.md"
   folders := ["ExperimentLib/Papers/PapadogeorgouSongImbensMealli"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §2–§4: setting and estimands -/
 
@@ -75,13 +79,17 @@ alias definition6 := Implementable
 /-- The display after Definition 6: `Ȳ_h = ∑_w Ȳ(w) g(w)` for an implementable policy. -/
 @[paper_result "Definition 6" (verdict := asStated)]
 alias def_6_display := barY_of_implied
-/-- The example after Definition 6: overlapping "all treated" and "all control" interventions are
-not implementable. -/
+/-- The example printed just before Definition 6: overlapping "all treated" and "all control"
+interventions are not implementable. -/
 @[paper_result "Example after Definition 6" (verdict := asStated)]
 alias def_6_example := not_implementable_conflict
 /-- Special Case 9: the Bernoulli allocation is implementable. -/
 @[paper_result "Special Case 9" (verdict := asStated)]
 alias special_case_9 := bern_implementable
+/-- Special Case 9: the implementing design is the Bernoulli(`α`) design on all intervention units,
+whose implied law on an intervention set is the product `h_{m,α}`. -/
+@[paper_result "Special Case 9" (verdict := asStated)]
+alias special_case_9_law := pi1_bern
 
 /-! ### §5.1: all-or-none and status-quo estimators -/
 
@@ -109,8 +117,16 @@ alias thm_1_c := cov_hatYa_eq_and_var_sub
 /-- Remark 1: overlapping intervention sets give `π_{mm'}(0, 1) = 0`. -/
 @[paper_result "Remark 1" (verdict := asStated)]
 alias remark_1 := pi2_cst_false_true_eq_zero_of_mem
-/-- Remark 1: under a Bernoulli design the all-`a` events are correlated exactly when the sets
-overlap. -/
+/-- Remark 1: if the two intervention sets are assigned independently, the pair's term in the
+covariance of Theorem 1(c) is zero. -/
+@[paper_result "Remark 1" (verdict := asStated)]
+alias remark_1_indep := cov_term_eq_zero_of_indep
+/-- Remark 1: the Bernoulli design satisfies the independence condition for non-overlapping sets,
+so their term is zero. -/
+@[paper_result "Remark 1" (verdict := asStated)]
+alias remark_1_indep_bernoulli := cov_term_bern_eq_zero
+/-- Beside Remark 1, not a claim of it: under a Bernoulli design the all-`a` events are correlated
+exactly when the sets overlap. This is the pairwise form of Corollary 1's formula for `κ`. -/
 @[paper_result "Remark 1" (verdict := asStated)]
 alias remark_1_bernoulli := corr_iff_overlap
 /-- Proposition 1: `E V̂[Ŷ(a)] ≥ Var Ŷ(a)`. -/
@@ -125,10 +141,15 @@ alias prop_1_cov := E_covLB_le
 /-- Proposition 1: `E V̂(τ̂^aon) ≥ Var τ̂^aon`. -/
 @[paper_result "Proposition 1" (verdict := asStated)]
 alias prop_1_b := var_hatYa_sub_le_E_vhatAon
-/-- The remark after Proposition 1 (and after Proposition 2): with outcomes of one sign the
-trimmed estimator is still conservative. -/
+/-- The remark after Proposition 1: with outcomes of one sign, `V̂[Ŷ(a)]` without its third term is
+still conservative, and its expectation is at most that of `V̂[Ŷ(a)]`. -/
 @[paper_result "Remark after Propositions 1 and 2" (verdict := asStated)]
-alias prop_1_remark := trim_conservative
+alias prop_1_remark := trim_sharper_allOrNone
+/-- The remark after Proposition 2: with outcomes of one sign, the estimator without the second
+within-unit term and the two `λ` terms is still conservative, and its expectation is at most that
+of `V̂(Ŷ_h)`. -/
+@[paper_result "Remark after Propositions 1 and 2" (verdict := asStated)]
+alias prop_2_remark := trim_sharper_stoch
 /-- Remark 2: `Var(τ̂₁^sq − τ₁^sq) = Var Ŷ(0)`. -/
 @[paper_result "Remark 2" (verdict := asStated)]
 alias remark_2_sq1 := Var_tauSq1
@@ -150,7 +171,11 @@ alias cor_1 := hatYa_consistent_bern
 /-- Remark 3, corrected: `N ≤ M d_o` when every intervention unit is connected. -/
 @[paper_result "Remark 3" (verdict := corrected) (severity := minor)]
 alias remark_3 := card_le_mul_dO
-/-- Remark 3 as printed fails without the covering assumption. -/
+/-- Remark 3, corrected: under the same covering assumption, `d_o = o(log M)` gives
+`N = o(M log M)`. -/
+@[paper_result "Remark 3" (verdict := corrected) (severity := minor)]
+alias remark_3_rate := card_isLittleO_of_dO
+/-- Remark 3's bound `d_o ≥ N/M` as printed fails without the covering assumption. -/
 @[paper_result "Remark 3" (verdict := corrected) (severity := minor)]
 alias remark_3_counterexample := dO_lt_ratio_counterexample
 
@@ -165,9 +190,9 @@ alias thm_3_a_contrast := E_hatTau
 /-- Theorem 3(b): `Var Ŷ_h`. -/
 @[paper_result "Theorem 3(b)" (verdict := asStated)]
 alias thm_3_b := var_hatY_eq
-/-- Theorem 3(c): `Var τ̂(α, α')`. -/
+/-- Theorem 3(c): `Var τ̂(α, α')` is the display of Theorem 3(b) at `h_{α'} − h_α`. -/
 @[paper_result "Theorem 3(c)" (verdict := asStated)]
-alias thm_3_c := var_hatY_sub_eq
+alias thm_3_c := var_hatTau_eq
 /-- Proposition 2: `E V̂(Ŷ_h) ≥ Var Ŷ_h`. -/
 @[paper_result "Proposition 2" (verdict := asStated)]
 alias prop_2 := var_hatY_le_E_vhatStoch
@@ -177,10 +202,15 @@ alias prop_3 := var_hatY_sub_le_E_vhat
 /-- The exact bias of the Proposition 3 estimator. -/
 @[paper_result "Proposition 3" (verdict := asStated)]
 alias prop_3_bias := E_vhat
-/-- Proposition 3's terms are all needed: the bias without the `B` terms. -/
+/-- The prose after Proposition 3: all terms of the estimator are needed even with outcomes of one
+sign. In one experiment with `Y ≡ 1`, `Var τ̂ = E V̂ = 4`, and dropping any one of the four pieces
+gives `3`. -/
+@[paper_result "Proposition 3" (verdict := asStated)]
+alias prop_3_terms_needed := TermsNeeded.vhat_terms_needed
+/-- The exact bias of the Proposition 3 estimator without the `B` terms. -/
 @[paper_result "Proposition 3" (verdict := asStated)]
 alias prop_3_noB := E_vhatNoB
-/-- Proposition 3's terms are all needed: the bias without the `D` terms. -/
+/-- The exact bias of the Proposition 3 estimator without the `D` terms. -/
 @[paper_result "Proposition 3" (verdict := asStated)]
 alias prop_3_noD := E_vhatNoD
 /-- Theorem 4, the finite variance bound (with constant 2; the paper's proof step fails). -/
@@ -192,9 +222,21 @@ alias thm_4 := hatY_consistent
 /-- Theorem 4's proof step `∑ |r − 1| h h' ≤ Γ` is false. -/
 @[paper_result "Theorem 4" (verdict := asStated) (severity := moderate)]
 alias thm_4_step_counterexample := gammaMM_bound_counterexample
-/-- The remark after Theorem 4: for a point mass `Γ = r|r − 1|`, not Theorem 2's `|r − 1|`. -/
+/-- The remark after Theorem 4, positivity: for a point mass `Δ = 1/γ`, as the paper says. -/
+@[paper_result "Remark after Theorem 4" (verdict := corrected) (severity := minor)]
+alias thm_4_remark_positivity := deltaM_pt
+/-- The remark after Theorem 4, correlation: for a point mass `Γ = r|r − 1|`, not Theorem 2's
+`|r − 1|`. -/
 @[paper_result "Remark after Theorem 4" (verdict := corrected) (severity := minor)]
 alias thm_4_remark := gamma_pt
+/-- The correlation condition does not revert to Theorem 2's: a sequence where Theorem 2's
+conditions hold and Theorem 4's correlation condition fails for the point mass. -/
+@[paper_result "Remark after Theorem 4" (verdict := corrected) (severity := minor)]
+alias thm_4_remark_counterexample := PointMass.thm2_condition_not_thm4
+/-- The correlation condition does not revert to Theorem 2's: a sequence where Theorem 4's
+conditions hold for the point mass and Theorem 2's correlation condition fails. -/
+@[paper_result "Remark after Theorem 4" (verdict := corrected) (severity := minor)]
+alias thm_4_remark_counterexample_converse := PointMass.thm4_condition_not_thm2
 
 /-! ### §5.3: the `+K` estimand -/
 
@@ -207,9 +249,13 @@ alias thm_5_counterexample := plusK_counterexample
 /-- Theorem 5, corrected, on complete randomization with overlapping intervention sets. -/
 @[paper_witness "Theorem 5"]
 alias witness_thm5 := crd32_unbiased
-/-- Special Case 11: for `K = 1` the printed weights are correct. -/
+/-- Special Case 11: the closed form of the weight for `K = 1`. -/
 @[paper_result "Special Case 11" (verdict := asStated)]
-alias special_case_11 := rhoP_eq_rhoC_one
+alias special_case_11 := rhoP_one_eq
+/-- For `K = 1` the printed weight of Theorem 5 equals the corrected one, so Theorem 5 as printed
+holds for `K = 1`. -/
+@[paper_result "Special Case 11" (verdict := asStated)]
+alias special_case_11_agree := rhoP_eq_rhoC_one
 
 /-! ### Witnesses -/
 
@@ -222,6 +268,18 @@ alias witness_corr := Witness.corr
 /-- The same experiment: `κ = 2`. -/
 @[paper_witness "Corollary 1"]
 alias witness_kappa := Witness.kappa
+/-- Corollary 1 applied to a growing sequence with overlapping sets (`κ_s = M_s`, `d_κ = 1`). -/
+@[paper_witness "Corollary 1"]
+alias witness_hatYa_consistent_bern_applied := PointMass.hatYa_consistent_bern_model
+/-- The corrected rate of Remark 3 applied to the same sequence. -/
+@[paper_witness "Remark 3"]
+alias witness_card_isLittleO_applied := PointMass.card_isLittleO_model
+/-- The counterexample sequence for Theorem 4's remark, with the maximum `Γ*` as the bound. -/
+@[paper_witness "Remark after Theorem 4"]
+alias witness_twins_correlation_fails := PointMass.twins_correlation_fails
+/-- Theorem 4's false proof step on the overlapping experiment. -/
+@[paper_witness "Theorem 4"]
+alias witness_gammaMM_bound_applied := Witness.gammaMM_bound_model
 /-- The Bernoulli(1/3) intervention: Theorem 3 and Proposition 2 apply. -/
 @[paper_witness "Theorem 3(a)" "Theorem 3(b)" "Proposition 2"]
 alias witness_thm3 := Witness.stoch_unbiased_and_conservative
@@ -274,8 +332,8 @@ paper_not_formalized "Special Cases 1–8 and 10"
 exactly in `tests/test_exact_papadogeorgou.py`. -/
 paper_not_formalized "Special Case 12"
 
-/-- The high-speed-rail application and Appendix C (results under the second-degree graph). -/
-paper_not_formalized "§6 application and Appendix C"
+/-- The high-speed-rail application and Appendix B (results under the second-degree graph). -/
+paper_not_formalized "§6 application and Appendix B"
 
 end Paper
 end PSIM

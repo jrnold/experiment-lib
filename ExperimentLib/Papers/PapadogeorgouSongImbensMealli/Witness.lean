@@ -107,6 +107,20 @@ theorem contrast_unbiased_and_conservative (Y : (m : Fin 2) → Loc S m → ℝ)
   have hp' : Pos D S h' := fun m v _ => pi1_ne_zero m v
   ⟨E_hatTau D S h h' Y h_pos hp', var_hatY_sub_le_E_vhat D S h h' Y h_pos hp'⟩
 
+/-- "Treat all" for outcome unit `0` and "treat none" for outcome unit `1`. -/
+noncomputable def hConflict : (m : Fin 2) → Loc S m → ℝ :=
+  fun m => if m = 0 then pt S true m else pt S false m
+
+/-- **Theorem 4's proof step fails here:** the two outcome units share intervention unit `1`, so
+with these interventions `Γ_{01} = 0` while `∑ |r − 1| h h' = 1`. -/
+theorem gammaMM_bound_model :
+    gammaMM D S hConflict 0 1 = 0
+    ∧ (∑ v, ∑ v', |pi2 D S 0 1 v v' / (pi1 D S 0 v * pi1 D S 1 v') - 1| * hConflict 0 v
+        * hConflict 1 v') = 1 :=
+  have h := gammaMM_bound_counterexample D S 0 1 1 (by decide) (by decide) hConflict
+    (by simp [hConflict]) (by simp [hConflict])
+  ⟨h.1, h.2.1⟩
+
 end Witness
 end PSIM
 end ExperimentLib

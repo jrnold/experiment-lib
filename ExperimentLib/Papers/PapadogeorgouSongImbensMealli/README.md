@@ -24,26 +24,26 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Definition 5 | As stated |  | `PSIM.Paper.definition5` |
 | Definition 6 | As stated |  | `PSIM.Paper.definition6`, `PSIM.Paper.def_6_display` |
 | Example after Definition 6 | As stated |  | `PSIM.Paper.def_6_example` |
-| Special Case 9 | As stated |  | `PSIM.Paper.special_case_9` |
+| Special Case 9 | As stated |  | `PSIM.Paper.special_case_9`, `PSIM.Paper.special_case_9_law` |
 | Theorem 1(a) | As stated |  | `PSIM.Paper.thm_1_a`, `PSIM.Paper.thm_1_a_aon`, `PSIM.Paper.thm_1_a_sq1`, `PSIM.Paper.thm_1_a_sq0` |
 | Theorem 1(b) | As stated |  | `PSIM.Paper.thm_1_b`, `PSIM.Paper.thm_1_b_diag` |
 | Theorem 1(c) | As stated |  | `PSIM.Paper.thm_1_c` |
-| Remark 1 | As stated |  | `PSIM.Paper.remark_1`, `PSIM.Paper.remark_1_bernoulli` |
+| Remark 1 | As stated |  | `PSIM.Paper.remark_1`, `PSIM.Paper.remark_1_indep`, `PSIM.Paper.remark_1_indep_bernoulli`, `PSIM.Paper.remark_1_bernoulli` |
 | Proposition 1 | As stated |  | `PSIM.Paper.prop_1_a`, `PSIM.Paper.prop_1_eq`, `PSIM.Paper.prop_1_cov`, `PSIM.Paper.prop_1_b` |
-| Remark after Propositions 1 and 2 | As stated |  | `PSIM.Paper.prop_1_remark` |
+| Remark after Propositions 1 and 2 | As stated |  | `PSIM.Paper.prop_1_remark`, `PSIM.Paper.prop_2_remark` |
 | Remark 2 | As stated |  | `PSIM.Paper.remark_2_sq1`, `PSIM.Paper.remark_2_sq0` |
 | Theorem 2 | As stated |  | `PSIM.Paper.thm_2_finite`, `PSIM.Paper.thm_2` |
 | Corollary 1 | As stated |  | `PSIM.Paper.cor_1_kappa`, `PSIM.Paper.cor_1` |
-| Remark 3 | Corrected | minor | `PSIM.Paper.remark_3`, `PSIM.Paper.remark_3_counterexample` |
+| Remark 3 | Corrected | minor | `PSIM.Paper.remark_3`, `PSIM.Paper.remark_3_rate`, `PSIM.Paper.remark_3_counterexample` |
 | Theorem 3(a) | As stated |  | `PSIM.Paper.thm_3_a`, `PSIM.Paper.thm_3_a_contrast` |
 | Theorem 3(b) | As stated |  | `PSIM.Paper.thm_3_b` |
 | Theorem 3(c) | As stated |  | `PSIM.Paper.thm_3_c` |
 | Proposition 2 | As stated |  | `PSIM.Paper.prop_2` |
-| Proposition 3 | As stated |  | `PSIM.Paper.prop_3`, `PSIM.Paper.prop_3_bias`, `PSIM.Paper.prop_3_noB`, `PSIM.Paper.prop_3_noD` |
+| Proposition 3 | As stated |  | `PSIM.Paper.prop_3`, `PSIM.Paper.prop_3_bias`, `PSIM.Paper.prop_3_terms_needed`, `PSIM.Paper.prop_3_noB`, `PSIM.Paper.prop_3_noD` |
 | Theorem 4 | As stated | moderate | `PSIM.Paper.thm_4_finite`, `PSIM.Paper.thm_4`, `PSIM.Paper.thm_4_step_counterexample` |
-| Remark after Theorem 4 | Corrected | minor | `PSIM.Paper.thm_4_remark` |
+| Remark after Theorem 4 | Corrected | minor | `PSIM.Paper.thm_4_remark_positivity`, `PSIM.Paper.thm_4_remark`, `PSIM.Paper.thm_4_remark_counterexample`, `PSIM.Paper.thm_4_remark_counterexample_converse` |
 | Theorem 5 | Corrected | major | `PSIM.Paper.thm_5_corrected`, `PSIM.Paper.thm_5_counterexample` |
-| Special Case 11 | As stated |  | `PSIM.Paper.special_case_11` |
+| Special Case 11 | As stated |  | `PSIM.Paper.special_case_11`, `PSIM.Paper.special_case_11_agree` |
 
 ### Non-vacuity witnesses
 
@@ -51,6 +51,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `PSIM.Paper.witness_thm1` (Theorem 1(a), Theorem 1(b), Theorem 1(c), Proposition 1): Overlapping intervention sets under Bernoulli(1/2): Theorem 1 and Proposition 1 apply.
 - `PSIM.Paper.witness_corr` (Remark 1): The same experiment: the all-`a` events are correlated.
 - `PSIM.Paper.witness_kappa` (Corollary 1): The same experiment: `κ = 2`.
+- `PSIM.Paper.witness_hatYa_consistent_bern_applied` (Corollary 1): Corollary 1 applied to a growing sequence with overlapping sets (`κ_s = M_s`, `d_κ = 1`).
+- `PSIM.Paper.witness_card_isLittleO_applied` (Remark 3): The corrected rate of Remark 3 applied to the same sequence.
+- `PSIM.Paper.witness_twins_correlation_fails` (Remark after Theorem 4): The counterexample sequence for Theorem 4's remark, with the maximum `Γ*` as the bound.
+- `PSIM.Paper.witness_gammaMM_bound_applied` (Theorem 4): Theorem 4's false proof step on the overlapping experiment.
 - `PSIM.Paper.witness_thm3` (Theorem 3(a), Theorem 3(b), Proposition 2): The Bernoulli(1/3) intervention: Theorem 3 and Proposition 2 apply.
 - `PSIM.Paper.witness_prop3` (Theorem 3(a), Proposition 3): The contrast of Bernoulli(1/3) and Bernoulli(2/3): Theorem 3(a) and Proposition 3 apply.
 - `PSIM.Paper.witness_var_hatYa_eq_applied` (Theorem 1(b)): The hypotheses of `var_hatYa_eq` are satisfiable.
@@ -68,7 +72,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **§3 randomization tests**: Fisher randomization tests of the sharp null of no effect: classical tests on the bipartite exposure, nothing new to prove.
 - **Special Cases 1–8 and 10**: Definitions of estimands and examples (Bernoulli, complete randomization, direct and spillover effects, point masses, target exposures, the implementable CRD policy), with no claim beyond the definitions; the framework covers them through `hatY` and `barY` with the corresponding `h`.
 - **Special Case 12**: The complete-randomization `K = 1` weight, a closed form for `rhoP` at `K = 1`; checked exactly in `tests/test_exact_papadogeorgou.py`.
-- **§6 application and Appendix C**: The high-speed-rail application and Appendix C (results under the second-degree graph).
+- **§6 application and Appendix B**: The high-speed-rail application and Appendix B (results under the second-degree graph).
 
 ## Build and checks
 
@@ -100,9 +104,10 @@ a Lean counterexample and the repair that the formalization proves. The full arg
   where `π_{mm'} = 0`. With two outcome units sharing one unit, `h_m` a point mass at all-treated,
   `h_{m'}` a point mass at none, and `Y ≡ 1`, `Γ_{mm'} = 0` while the left side is `1`. The theorem
   holds with constant 2, `Var Ŷ_h ≤ 2B²(MΔ + κΓ*)/M²`, which needs `h ≥ 0`.
-- **The remark after Theorem 4** says the correlation condition "reverts" to Theorem 2's for
-  point masses. For a point mass, `Γ = r|r − 1|` rather than `|r − 1|`, and the two differ unless
-  `r ∈ {0, 1}`. The conditions coincide up to the factor `r ≤ 1/γ`.
-- **Remark 3's** bound `d_o ≥ N/M` needs every intervention unit to be connected to some outcome
-  unit. With one outcome unit connected only to the first of two intervention units, `d_o = 1`
-  and `M d_o = 1 < 2 = N`.
+- **The remark after Theorem 4** says the theorem's conditions "revert" to Theorem 2's for point
+  masses. The positivity condition does. The correlation condition does not: for a point mass,
+  `Γ = r|r − 1|` rather than `|r − 1|`, the two agree only at `r = 1`, and neither condition implies
+  the other. `PointMass.lean` has a sequence of experiments for each direction.
+- **Remark 3's** bound `d_o ≥ N/M`, and the rate `N = o(M log M)` drawn from it, need every
+  intervention unit to be connected to some outcome unit. With one outcome unit connected only to
+  the first of two intervention units, `d_o = 1` and `M d_o = 1 < 2 = N`.

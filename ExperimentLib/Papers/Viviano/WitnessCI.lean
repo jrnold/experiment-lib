@@ -45,7 +45,7 @@ theorem ciLength_bounds_witness :
       Real.sqrt (1 - 0) * (2 * chi (1 / 4) 0 1)
         ≤ 2 * chi (1 / 4) |(fun _ : Unit => (0 : ℝ)) ()| ((fun _ : Unit => (1 : ℝ)) ()) :=
   ciLength_bounds (by norm_num) (by norm_num) (fun _ => 0) (fun _ => 1) (fun _ => zero_le_one)
-    le_rfl one_pos le_rfl one_pos (fun _ => by simp) (fun _ => by simp) () (by simp) (by simp)
+    le_rfl one_pos le_rfl (fun _ => by simp) (fun _ => by simp) () (by simp) (by simp)
 
 /-- **`ciLength_asymptotic` is not vacuous**: the same design at every `n`, `κₙ = 0`, `A = 1`,
 `ε = 0`. -/
@@ -61,7 +61,7 @@ theorem ciLength_asymptotic_witness :
             ((fun (_ : ℕ) (_ : Unit) => (1 : ℝ)) n m) :=
   ciLength_asymptotic (M := fun _ => Unit) (by norm_num) (by norm_num) _ _
     (fun _ _ => zero_le_one) _ _ (fun _ => 0) (fun _ => le_rfl) (fun _ => one_pos)
-    (fun _ => ⟨le_rfl, one_pos⟩) (fun _ _ => by simp) (fun _ _ => by simp)
+    (fun _ => le_rfl) (fun _ _ => by simp) (fun _ _ => by simp)
     (fun _ => ⟨(), by simp, by simp⟩) (fun η hη => Eventually.of_forall fun _ => by linarith)
 
 /-! ### Theorem 5.2 for the Horvitz–Thompson estimator -/
@@ -81,12 +81,12 @@ theorem ciLength_tauHat_witness :
         ≤ 2 * chi (1 / 4) |biasHalf (id : Fin 1 → Fin 1) μ|
           (Real.sqrt (varHalf (id : Fin 1 → Fin 1) μ)) :=
   ciLength_tauHat (isoGraph 0) id (by norm_num) le_rfl (by norm_num) (by simp) (by norm_num)
-    (by norm_num) (by simp [locRate])
+    (by norm_num)
 
 /-- **`ciLength_tauHat_asymptotic` is not vacuous**: the edgeless sequence with
 `φ̄ₙ = 1/(n + 1)` and `ε = 0` (any `η < 1/17` meets `κ < 1`, since `Ψ = 1`). -/
 theorem ciLength_tauHat_asymptotic_witness :
-    ∀ η > 0, 17 / psiMax 0 1 * (0 + η) < 1 → ∀ᶠ n in atTop,
+    ∀ η > 0, ∀ᶠ n in atTop,
       (∀ μ, InClass (isoGraph n) 0 1 (1 / ((n : ℝ) + 1)) μ →
         2 * chi (1 / 4) |biasHalf (id : Fin (n + 1) → Fin (n + 1)) μ|
             (Real.sqrt (varHalf (id : Fin (n + 1) → Fin (n + 1)) μ))

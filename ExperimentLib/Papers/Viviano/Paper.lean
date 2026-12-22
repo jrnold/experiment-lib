@@ -11,12 +11,15 @@ Source paper attribution (adapted work):
 END ATTRIBUTION -/
 /-
 Index of Viviano, Lei, Imbens, Karrer, Schrijvers & Shi, "Causal clustering: design of cluster
-experiments under network interference" (arXiv:2310.14983v4), by the paper's numbering. Every
-main-text result except Algorithm 1, plus Theorem B.1 and the heterogeneous worst-case theorem
-(`thm:worst_case_heterogeneous`, line 2394), has aliases pointing to the Lean results that
-formalize it in this directory. The Lean statements carry explicit finite-sample errors, and the
-paper's asymptotic forms follow. `docs/notes/viviano-proof-check.md` gives the verdicts and the
-severities.
+experiments under network interference" (arXiv:2310.14983v4). Every main-text result except
+Algorithm 1, Lemmas B.1, B.2, B.4 and B.5, and the appendix theorems on random outcomes and
+heterogeneous ranges have aliases pointing to the Lean results in this directory. The Lean
+statements carry explicit finite-sample errors, and the paper's asymptotic forms follow.
+`docs/notes/viviano-proof-check.md` gives the verdicts and the severities.
+
+Three labels differ from the paper's numbering: "Theorem B.1" is the paper's Theorem C.1
+(`thm:random`), "Theorem worst_case_heterogeneous" is Theorem C.2, and "Approximation certificate"
+is Theorem 4.2.
 
 Each alias carries a `paper_result` or `paper_witness` tag for the results index
 (`lake exe results_index`, `docs/notes/results-index.md`). A witness shows that the hypotheses of
@@ -24,7 +27,8 @@ a result have a model.
 
 Not formalized: Algorithm 1 (spectral clustering plus K-means), a heuristic without a guarantee;
 Theorem B.1 for general outcome laws (Lean's noise law has finite support, hence the verdict
-`conditional`).
+`partialProof`); Lemmas B.3, B.6 and C.6; Theorems C.3, C.4 and C.5; and the variance estimator of
+the appendix.
 -/
 module
 
@@ -66,6 +70,8 @@ open ExperimentLib.ResultsIndex
   arxivVersion := 4
   license := "CC0 1.0"
   formalPapers := .eligible
+  source := .latex
+  review := .rederivation
   linear := ["JRN-625"]
   note := "docs/notes/viviano-proof-check.md"
   folders := ["ExperimentLib/Papers/Viviano"]
@@ -89,8 +95,8 @@ alias lemma_3_1_witness := _root_.ExperimentLib.Witness.Viviano.abs_bias_le_witn
 
 /-! ### Lemmas B.1, B.2 and 3.2, Theorem 3.3: covariance structure, worst-case variance and MSE -/
 
-/-- Summands of non-neighboring clusters are independent: the whole-set dependency-graph condition
-of line 2162, which the paper leaves implicit. -/
+/-- Summands of two non-neighboring units are independent. This is pairwise; the joint
+dependency-graph condition of line 2162 is proved inside `thm_5_1_kolmogorov`. -/
 @[paper_result "Lemma B.1" (verdict := asStated) (severity := nit)]
 alias lemma_B_1_indep := indepFun_summand
 
@@ -141,12 +147,13 @@ alias thm_3_3_finite := worstMSE_bounds
 @[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
 alias thm_3_3 := worstMSE_asymptotic
 
-/-- One outcome attains both the variance and the bias bound (the mirror `−μ*` of the paper's first
-branch). -/
+/-- One outcome attains the bias bound and has leading variance term at least `(2Ψ − φ̄)² S`; when
+`|ψ_L| > ψ_R` the proof uses the mirror `−μ*` of the paper's first branch. -/
 @[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
 alias thm_3_3_attainer := exists_attainer
 
-/-- For `|ψ_L| > ψ_R` the paper's own second branch attains the bound. -/
+/-- For `|ψ_L| > ψ_R` the paper's own second branch attains the bias bound and has leading variance
+term at least `(2Ψ − φ̄)² S`. -/
 @[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
 alias thm_3_3_attainer_left := worstOutcomeL_attains
 
@@ -186,22 +193,33 @@ alias thm_3_4_band_witness := _root_.ExperimentLib.Witness.Viviano.rule_of_thumb
 
 /-! ### Theorem 4.1 and the SDP -/
 
+/-- Over any set of clusterings, a clustering minimizes `B*` if and only if it solves the trace
+program. -/
+@[paper_result "Theorem 4.1" (verdict := asStated) (severity := nit)]
+alias thm_4_1 := trace_program_argmin_iff
+
 /-- Trace reformulation: the quadratic form of the member Gram matrix is the squared cluster sizes.
 -/
-@[paper_result "Theorem 4.1" (verdict := asStated) (severity := minor)]
+@[paper_result "Theorem 4.1" (verdict := asStated) (severity := nit)]
 alias thm_4_1_trace_ones := trace_ones_member
 
 /-- Trace reformulation: the normalized-adjacency trace is the cut share. -/
-@[paper_result "Theorem 4.1" (verdict := asStated) (severity := minor)]
+@[paper_result "Theorem 4.1" (verdict := asStated) (severity := nit)]
 alias thm_4_1_trace_cut := trace_normAdj_cut
 
-/-- The program value of the reformulation. -/
-@[paper_result "Theorem 4.1" (verdict := asStated) (severity := minor)]
+/-- For a fixed clustering, the minimum of the trace program over `(z, t)` is `R_n`. -/
+@[paper_result "Theorem 4.1" (verdict := asStated) (severity := nit)]
 alias thm_4_1_program_value := sdp_program_value
 
-/-- The Gram matrix of any clustering is feasible for the SDP relaxation. -/
+/-- The Gram matrix of a clustering with sizes at most `γ̄ n/K` is feasible for the SDP relaxation,
+meets the optional entry and trace constraints, and has objective `R_n`. -/
 @[paper_result "SDP relaxation" (verdict := asStated)]
-alias sdp_relaxation := memberGram_feasible
+alias sdp_relaxation := memberGram_feasible_optional
+
+/-- Theorem 4.2 as printed, with the minimum of the relaxation values over `K` in the denominator.
+It is relative to the surrogate `B*`, not the true worst-case MSE. -/
+@[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
+alias sdp_certificate_min_K := sdp_certificate_min
 
 /-- The SDP certificate for any single constraint set; it is relative to the surrogate `B*`, not the
 true worst-case MSE. -/
@@ -212,8 +230,7 @@ alias sdp_certificate := sdp_certificate
 @[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
 alias sdp_certificate_worstMSE := sdp_certificate_worstMSE
 
-/-- Under Assumption 4 every member Gram meets `n²/K ≤ Tr ≤ γ̄n²/K`; the paper's minimum over `K` is
-not stated. -/
+/-- Under Assumption 4 every member Gram meets `n²/K ≤ Tr ≤ γ̄n²/K`. -/
 @[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
 alias sdp_trace_bounds := memberGram_trace_bounds
 
@@ -226,26 +243,51 @@ alias sdp_certificate_witness := _root_.ExperimentLib.Witness.Viviano.sdp_certif
 alias sdp_certificate_worstMSE_witness :=
     _root_.ExperimentLib.Witness.Viviano.sdp_certificate_worstMSE_witness
 
+/-- The certificate with a minimum over `K` has a model with `n + 1` disjoint edges. -/
+@[paper_witness "Approximation certificate"]
+alias sdp_certificate_min_K_witness :=
+    _root_.ExperimentLib.Viviano.WitnessEdges.sdp_certificate_min_witness
+
 /-- The trace bounds have a model with `n + 1` disjoint edges. -/
 @[paper_witness "Approximation certificate"]
 alias sdp_trace_bounds_witness :=
     _root_.ExperimentLib.Viviano.WitnessEdges.memberGram_trace_bounds_witness
 
 
+/-! ### Lemmas B.4 and B.5: the critical value -/
+
+/-- `b + q_{1−α}ν ≤ χ(b, ν) ≤ b + q_{1−α/2}ν` for `α ≤ 1/2`. -/
+@[paper_result "Lemma B.4" (verdict := asStated)]
+alias lemma_B_4 := chi_mem_Icc
+
+/-- `χ` is strictly increasing in the bias, for every `α`. -/
+@[paper_result "Lemma B.5" (verdict := corrected) (severity := minor)]
+alias lemma_B_5_bias := chi_strictMono_bias
+
+/-- `χ` is strictly increasing in the standard deviation for `α ≤ 1/2`, a range the lemma omits. -/
+@[paper_result "Lemma B.5" (verdict := corrected) (severity := minor)]
+alias lemma_B_5_scale := chi_strictMono_scale
+
+/-- For `1/2 < α < 1` and any `b > 0`, `χ(b, ·)` is not increasing. -/
+@[paper_result "Lemma B.5" (verdict := corrected) (severity := minor)]
+alias lemma_B_5_scale_false := chi_not_mono_scale
+
+
 /-! ### Theorems 5.1 to 5.3: inference and regret -/
 
 /-- Kolmogorov bound for the standardized estimator via Rinott's bound on the cluster dependency
 graph. -/
-@[paper_result "Theorem 5.1" (verdict := asStated) (severity := minor)]
+@[paper_result "Theorem 5.1" (verdict := corrected) (severity := minor)]
 alias thm_5_1_kolmogorov := kolmogorov_tauHat
 
 /-- The miss probability of the bias-aware interval is at most the larger of the Chebyshev and
 normal branches. -/
-@[paper_result "Theorem 5.1" (verdict := asStated) (severity := minor)]
+@[paper_result "Theorem 5.1" (verdict := corrected) (severity := minor)]
 alias thm_5_1_miss := miss_le_max
 
-/-- Bias-aware CI coverage, for `α < 1/2`, which is the range this proof route needs. -/
-@[paper_result "Theorem 5.1" (verdict := asStated) (severity := minor)]
+/-- Bias-aware CI coverage for `α < 1/2`. The paper states no range for `α`, and the printed
+statement is false for `1/2 ≤ α < 1` (by hand and exact computation, not in Lean). -/
+@[paper_result "Theorem 5.1" (verdict := corrected) (severity := minor)]
 alias thm_5_1 := coverage_liminf
 
 /-- The Kolmogorov bound has a model (isolated units). -/
@@ -267,24 +309,26 @@ alias thm_5_1_coverage_edges_witness :=
     _root_.ExperimentLib.Viviano.WitnessEdges.coverage_liminf_witness
 
 /-- Positive homogeneity `χ(cb, cν) = c·χ(b, ν)`, which repairs the additive step. -/
-@[paper_result "Theorem 5.2" (verdict := asStated) (severity := moderate)]
+@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
 alias thm_5_2_homogeneous := chi_smul
 
 /-- A relative error on the standard deviation gives a multiplicative error on the CI length. -/
-@[paper_result "Theorem 5.2" (verdict := asStated) (severity := moderate)]
+@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
 alias thm_5_2_bounds := ciLength_bounds
 
 /-- CI length of `τ̂`, in multiplicative form. -/
-@[paper_result "Theorem 5.2" (verdict := asStated) (severity := moderate)]
+@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
 alias thm_5_2_tauHat := ciLength_tauHat
 
-/-- Worst-case CI length, asymptotic form; it needs `17(ε + η)/Ψ < 1`, which the paper does not
-impose. -/
-@[paper_result "Theorem 5.2" (verdict := asStated) (severity := moderate)]
+/-- Worst-case CI length, asymptotic form, for `α ≤ 1/2` and any `ε`. The paper states no range for
+`α`, and the printed statement is false for `1/2 < α < 1` (by hand and computation, not in Lean). -/
+@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
 alias thm_5_2 := ciLength_tauHat_asymptotic
 
-/-- The paper's additive `O(ε)` error is vacuous when `σ* → 0`. -/
-@[paper_result "Theorem 5.2" (verdict := asStated) (severity := moderate)]
+/-- Scaling the bias and the standard deviation by a small enough constant makes the interval
+shorter than any `e > 0`. This is the scaling fact behind the objection to the paper's additive
+step, not a refutation of the theorem. -/
+@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
 alias thm_5_2_additive_vacuous := additive_error_vacuous
 
 /-- The CI-length bounds have a model. -/
@@ -372,20 +416,21 @@ alias thm_5_3_witness := _root_.ExperimentLib.Witness.Viviano.sdpR_regret_argmin
 /-! ### Theorem B.1 and the heterogeneous theorem -/
 
 /-- Random outcomes: the bias of `τ̂` is the bias of the mean outcomes. -/
-@[paper_result "Theorem B.1" (verdict := conditional) (severity := minor)]
+@[paper_result "Theorem B.1" (verdict := partialProof) (severity := minor)]
 alias thm_B_1_bias := bias_tauRand
 
 /-- Random outcomes: variance bounds, for finite-support outcome laws and with `g` used only as
-`max g = g(ψ_R)` plus a local Lipschitz bound. -/
-@[paper_result "Theorem B.1" (verdict := conditional) (severity := minor)]
+`max g = g(ψ_R)` plus a local Lipschitz bound. The lower bound is for every law whose means are the
+attaining `μ*`. -/
+@[paper_result "Theorem B.1" (verdict := partialProof) (severity := minor)]
 alias thm_B_1_var := randVar_bounds
 
 /-- Random outcomes: MSE bounds with the explicit relative error, which assume `g(ψ_R) ≥ ψ_R²`. -/
-@[paper_result "Theorem B.1" (verdict := conditional) (severity := minor)]
+@[paper_result "Theorem B.1" (verdict := partialProof) (severity := minor)]
 alias thm_B_1_mse_finite := randMSE_bounds
 
 /-- Random outcomes: the asymptotic MSE, with `ε = 0`. -/
-@[paper_result "Theorem B.1" (verdict := conditional) (severity := minor)]
+@[paper_result "Theorem B.1" (verdict := partialProof) (severity := minor)]
 alias thm_B_1 := randMSE_asymptotic
 
 /-- Theorem B.1 has a model (Bernoulli outcomes with means `μ*`). -/
@@ -398,32 +443,31 @@ alias thm_B_1_asymptotic_witness :=
     _root_.ExperimentLib.Viviano.WitnessRandom.random_asymptotic_witness
 
 /-- Heterogeneous ranges: the per-unit bias bound. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
+@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
 alias thm_het_bias_le := abs_biasHalf_het_le
 
-/-- Heterogeneous ranges: the bias bound is attained. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
+/-- Heterogeneous ranges: the paper's construction has bias exactly `−φ̄ b_{n,α}`; it is in the
+class by `hetOutcome_inClassHet`. -/
+@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
 alias thm_het_bias_attained := biasHalf_hetOutcome
 
-/-- Heterogeneous ranges: variance bounds, with a uniform bound `Ψ` on the ranges. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
+/-- Heterogeneous ranges: worst-case bias and variance at finite `n`, with an error in the sum of
+the `ψ̄ᵢ` and no uniform bound on the ranges. -/
+@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
 alias thm_het_var := hetVar_bounds
 
-/-- Heterogeneous ranges: finite-sample MSE bounds. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
-alias thm_het_mse_finite := hetMSE_bounds
+/-- Heterogeneous ranges: bias, variance and MSE in relative form at finite `n`, with
+`κ = 40γ̄ φ̄ min(n, N_max²)/ψ̲`. -/
+@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
+alias thm_het_mse_rel := het_rel
 
-/-- Heterogeneous ranges: the relative form through `L ≥ ψ̲²/K`. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
-alias thm_het_mse_rel := hetMSE_rel
-
-/-- Heterogeneous ranges: the asymptotic MSE. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
-alias thm_het_mse_asymptotic := hetMSE_asymptotic
+/-- Heterogeneous ranges: the theorem in the paper's asymptotic form, for bias, variance and MSE. -/
+@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
+alias thm_het_mse_asymptotic := het_asymptotic
 
 /-- Without the sign hypothesis the leading term is not attained: two units with ranges `[0, 1]` and
 `[−1, 0]`. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := conditional) (severity := minor)]
+@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
 alias thm_het_mixed_sign := mixed_sign_counterexample
 
 /-- The heterogeneous theorem has a model. -/
@@ -443,6 +487,36 @@ paper_not_formalized "Algorithm 1" (severity := minor)
 satisfying "`g` non-decreasing", but `μ² + σ²` is not non-decreasing for negative `μ`; the proof
 needs only `max_{[ψ_L, ψ_R]} g = g(ψ_R)`. -/
 paper_not_formalized "Theorem B.1 examples of g" (severity := minor)
+
+/-- The central limit step (`thm:CBA_CLT`), for general bounded variables with a dependency graph
+under the rate condition `eq:rate_mmax`. The part Theorem 5.1 needs is proved at finite `n` for `τ̂`
+in `thm_5_1_kolmogorov` and `thm_5_1_miss`; the lemma for general `Xᵢ` is not stated. It has the
+same unstated range for `α`. -/
+paper_not_formalized "Lemma B.3" (severity := minor)
+
+/-- `χ` is Lipschitz in `(b, ν)` with a constant depending on `α`. The paper uses it only for the
+additive step of Theorem 5.2, which positive homogeneity replaces here. The proof was read and not
+found faulty for `α ≤ 1/2`. -/
+paper_not_formalized "Lemma B.6"
+
+/-- Worst-case bias and variance of weighted (trimming) estimators. Read, not formalized. -/
+paper_not_formalized "Theorem C.3"
+
+/-- Worst-case MSE of trimming estimators up to a factor of 4. Read, not formalized. -/
+paper_not_formalized "Theorem C.4"
+
+/-- Saturation designs. The bias formula `φ̄{b_n + 4q₀q₁(1 − b_n)}` counts units without neighbors
+in `1 − b_n`: on a graph with no edges the bias is `0` and the formula gives `4q₀q₁φ̄`. It needs
+every unit to have a neighbor (exact computation, `tests/test_exact_viviano.py`). -/
+paper_not_formalized "Theorem C.5" (severity := minor)
+
+/-- Weak correlation of outcomes under a linear endogenous-effects model. Read, not formalized. -/
+paper_not_formalized "Lemma C.6"
+
+/-- The appendix variance estimator sums `K_ij(X_i − τ̂)(X_j − τ̂)` over dependent pairs only and is
+called "guaranteed to be positive". On a path of four units it is negative (`−0.0085`, numerical
+computation); the sum over all pairs is nonnegative. -/
+paper_not_formalized "HAC variance estimator" (severity := minor)
 
 end Paper
 end Viviano

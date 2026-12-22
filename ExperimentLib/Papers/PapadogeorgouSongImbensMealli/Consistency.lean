@@ -165,7 +165,8 @@ lemma tendsto_pr_of_var (E : ℕ → Exp) (X : ∀ s, ((E s).N → Bool) → ℝ
 /-- **Theorem 2.** Along [a sequence of experiments](hyp:E) with [`|Y_m(a)| ≤ B`](hyp:hB),
 [`0 < γ_s ≤ π_m(a)`](hyp:hγ,hγle), [`γ*_s` bounding `|r − 1|` on correlated pairs](hyp:hγs),
 [`γ_s⁻¹ = o(M_s)`](hyp:hpos) and [`κ_s γ*_s = o(M_s²)`](hyp:hcor), [`Ŷ(a)` is consistent for
-`Ȳ(a)`](goal). (`M_s → ∞` is implied by `γ_s⁻¹ = o(M_s)`, since `γ_s ≤ 1`.) -/
+`Ȳ(a)`](goal). (For non-empty `M_s`, `M_s → ∞` is implied by `γ_s⁻¹ = o(M_s)`, since
+`γ_s ≤ 1`.) -/
 theorem hatYa_consistent (E : ℕ → Exp) (a : Bool) {B : ℝ} (γ γs : ℕ → ℝ)
     (hB : ∀ s m, |(E s).Y m (cst (E s).S m a)| ≤ B) (hγ : ∀ s, 0 < γ s)
     (hγle : ∀ s m, γ s ≤ pi1 (E s).D (E s).S m (cst (E s).S m a))
@@ -441,10 +442,23 @@ theorem gammaMM_bound_counterexample (m m' : M) (n : N) (hn : n ∈ S m)
     simp
 
 omit [Fintype M] [DecidableEq M] in
-/-- **The remark after Theorem 4 is wrong.** For the point mass at `a` the correlation term of
-Theorem 4 is [`Γ_{mm'} = r |r − 1|` with `r = π_{𝒩_m ∪ 𝒩_{m'}}(a)/(π_m(a)π_{m'}(a))`](goal), not
-the `|r − 1|` of Theorem 2 that the paper says it reverts to. The two differ unless `r ∈ {0, 1}`
-or `|r − 1| = 0`. -/
+/-- **The remark after Theorem 4, positivity condition.** For the point mass at `a`, [the expected
+squared weight is `1/π_m(a)`](goal), so `Δ = 1/γ` and Theorem 4's positivity condition is
+Theorem 2's. -/
+theorem deltaM_pt (a : Bool) (m : M) :
+    deltaM D S (pt S a) m = (pi1 D S m (cst S m a))⁻¹ := by
+  unfold deltaM
+  rw [Finset.sum_eq_single (cst S m a) (fun v _ hv => by simp [pt, hv]) (by simp)]
+  by_cases h : pi1 D S m (cst S m a) = 0
+  · simp [h]
+  · simp only [pt, ite_true]; field_simp
+
+omit [Fintype M] [DecidableEq M] in
+/-- **The remark after Theorem 4, correlation term.** For the point mass at `a` the correlation
+term of Theorem 4 is [`Γ_{mm'} = r |r − 1|` with
+`r = π_{𝒩_m ∪ 𝒩_{m'}}(a)/(π_m(a)π_{m'}(a))`](goal), not the `|r − 1|` of Theorem 2. The two agree
+only when `r = 1`. That neither correlation condition implies the other is in
+`PointMass.lean`. -/
 theorem gamma_pt (a : Bool) (m m' : M) :
     gammaMM D S (pt S a) m m'
       = pi2 D S m m' (cst S m a) (cst S m' a)
