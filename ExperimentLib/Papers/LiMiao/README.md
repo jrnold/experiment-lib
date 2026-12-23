@@ -63,6 +63,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - Build: `lake build ExperimentLib.Papers.LiMiao.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Source folders outside this one: `ExperimentLib/Core/Dyadic`.
 - Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.ProductMeasure`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.Probability.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_dyadic.py`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_li_miao_asymptotic.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
