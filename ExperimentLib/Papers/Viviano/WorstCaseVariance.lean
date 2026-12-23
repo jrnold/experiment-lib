@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,32 +10,33 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-Viviano et al., Lemma 3.2 (worst-case variance) and Theorem 3.3 (worst-case MSE), with an
+Viviano et al., v4's Lemma 3.2 (worst-case variance) and v4's Theorem 3.3 (worst-case MSE), with an
 explicit finite-sample error, at the paper's treatment probability `p = 1/2`.
 
 Notation: `n` units, `S = ∑ₖ nₖ²/n²` (`sizeShare`), `Ψ = max(|ψ_L|, |ψ_R|)` (`psiMax`),
-`ψ̄ = (2Ψ)²` (`psiBar`), `N_max = max(1, maxᵢ deg i)` (`nMax`), and Assumption 3's rate
+`ψ̄ = (2Ψ)²` (`psiBar`), `N_max = max(1, maxᵢ deg i)` (`nMax`), and the v4 Assumption 3's rate
 `φ̄ · min(n, N_max²)` (`locRate`).
 
-* `abs_var_sub_mainVar_le` (the decomposition in the proof of Lemma 3.2, lines 1727–1782): for
+* `abs_var_sub_mainVar_le` (the decomposition in the proof of v4's Lemma 3.2, v4 lines 1727–1782):
+for
   any outcome in the class, `Var τ̂` is within `4(2Ψφ̄ + φ̄²)·D/n²` of
   `V₀ = (1/n²) ∑ₖ (∑_{i∈k} (μᵢ(1) + μᵢ(0)))²`, where `D` counts the dependent pairs.
 * `depCount_div_le`: `D/n² ≤ 4 min(n, N_max²) S` (the paper's bound on `∑ᵢ |Bᵢ ∪ Gᵢ|`).
-* **Lemma 3.2, finite sample** (`var_tauHat_le`, `exists_var_tauHat_ge`, `worstVar_bounds`):
+* **v4's Lemma 3.2, finite sample** (`var_tauHat_le`, `exists_var_tauHat_ge`, `worstVar_bounds`):
   every outcome in the class has `Var τ̂ ≤ ψ̄ S (1 + κ)`, and one outcome, the same one that
   attains Lemma 3.1's bias bound, has `Var τ̂ ≥ ψ̄ S (1 − κ)`, with
   `κ = 17 φ̄ min(n, N_max²)/Ψ`. Neither `K → ∞` nor bounded cluster sizes (`γ̄`) is needed:
-  the error is relative to `S` directly, so the paper's step `S ≥ 1/K` (line 1796) is avoided.
-* The paper's line 1792 claims `V₀ = S (ψ̄^{1/2} − φ̄)²` for the attaining outcome; units with
+  the error is relative to `S` directly, so the paper's step `S ≥ 1/K` (v4 line 1796) is avoided.
+* The paper's v4 line 1792 claims `V₀ = S (ψ̄^{1/2} − φ̄)²` for the attaining outcome; units with
   no neighbors make it a strict inequality. `mainVar_worstOutcome_ge` proves the `≥` form and
   `line1792_eq_false` refutes the literal equality on a one-unit graph.
-* **Theorem 3.3, finite sample** (`worstMSE_bounds`): `Var + λ·bias² ≤ B* (1 + κ)` for every
+* **v4's Theorem 3.3, finite sample** (`worstMSE_bounds`): `Var + λ·bias² ≤ B* (1 + κ)` for every
   outcome in the class and `≥ B* (1 − κ)` for one outcome that attains both the bias and the
   variance bound, where `B* = ψ̄ S + λφ̄² b_n²` is `worstMSE`.
-* **Asymptotic forms** (`worstVar_asymptotic`, `worstMSE_asymptotic`): under Assumption 3,
+* **Asymptotic forms** (`worstVar_asymptotic`, `worstMSE_asymptotic`): under v4's Assumption 3,
   `limsup φ̄ₙ min(n, N_max²) ≤ ε` (stated as: for every `η > 0`, eventually `≤ ε + η`), both
   hold with `κ ≤ (17/Ψ)(ε + η)` eventually: the paper's `ψ̄ + O(ε)` and `1 + O(ε)`, with the
-  remainder `O(ε + o(1))` because Assumption 3 is a limsup.
+  remainder `O(ε + o(1))` because v4's Assumption 3 is a limsup.
 -/
 module
 
@@ -56,7 +57,7 @@ variable {U C : Type*} [Fintype U] [DecidableEq U] [Fintype C] [DecidableEq C]
 /-- The paper's [maximum degree `N_max = max(1, maxᵢ |Nᵢ|)`](goal) of [a graph](hyp:G). -/
 def nMax (G : Graph U) : ℕ := max 1 (univ.sup fun i => (G.N i).card)
 
-/-- Assumption 3's [spillover rate `φ̄ · min(n, N_max²)`](goal) for [a graph](hyp:G) and [a
+/-- The v4 Assumption 3's [spillover rate `φ̄ · min(n, N_max²)`](goal) for [a graph](hyp:G) and [a
 spillover bound](hyp:φ). -/
 noncomputable def locRate (G : Graph U) (φ : ℝ) : ℝ :=
   φ * min (Fintype.card U : ℝ) ((nMax G : ℝ) ^ 2)
@@ -71,7 +72,7 @@ noncomputable def depCount (G : Graph U) (clus : U → C) : ℝ :=
   ∑ i, ∑ j, if DepPair G clus i j then (1 : ℝ) else 0
 
 /-- The [within-cluster variance term](goal) `V₀ = (1/n²) ∑ₖ (∑_{i∈k} (μᵢ(1) + μᵢ(0)))²` of the
-proof of Lemma 3.2 for [a clustering](hyp:clus) and [potential outcomes](hyp:μ). -/
+proof of v4's Lemma 3.2 for [a clustering](hyp:clus) and [potential outcomes](hyp:μ). -/
 noncomputable def mainVar (clus : U → C) (μ : U → (U → Bool) → ℝ) : ℝ :=
   (1 / (Fintype.card U : ℝ) ^ 2) *
     ∑ c, clusterTotal clus (fun i => μ i (fun _ => true) + μ i (fun _ => false)) c ^ 2
@@ -127,10 +128,10 @@ lemma sum_sum_same_cluster (s : U → ℝ) :
   · rw [if_pos hij.symm, if_pos hij]
   · rw [if_neg (Ne.symm hij), if_neg hij]
 
-/-- **The covariance decomposition of Lemma 3.2.** For [outcomes in the paper's class](hyp:hμ)
+/-- **The covariance decomposition of v4's Lemma 3.2.** For [outcomes in the paper's class](hyp:hμ)
 with [a nonnegative spillover bound](hyp:hφ), [`|Var τ̂ − V₀| ≤ 4(2Ψφ̄ + φ̄²)·D/n²`](goal), where
 `D` counts the dependent pairs. Pairs that do not depend contribute nothing (Lemma B.1); the
-others are within `2Ψφ̄ + φ̄²` of their no-spillover covariance (Lemma B.2). -/
+others are within `2Ψφ̄ + φ̄²` of their no-spillover covariance (v4's Lemma B.2). -/
 theorem abs_var_sub_mainVar_le {ψL ψR φ : ℝ} (hφ : 0 ≤ φ) {μ : U → (U → Bool) → ℝ}
     (hμ : InClass G ψL ψR φ μ) :
     |varHalf clus μ - mainVar clus μ|
@@ -241,7 +242,7 @@ theorem card_depPair_le {d s : ℕ} (hd : ∀ v, (G.N v).card ≤ d)
     _ ≤ (d + 1) * s * (d + 1) := Nat.mul_le_mul_right _ hB
     _ = (d + 1) ^ 2 * s := by ring
 
-/-- **The paper's count of dependent pairs** (lines 1743–1762): `D ≤ 4 N_max² ∑ₖ nₖ²`. -/
+/-- **The paper's count of dependent pairs** (v4 lines 1743–1762): `D ≤ 4 N_max² ∑ₖ nₖ²`. -/
 theorem depCount_le : depCount G clus ≤ 4 * (nMax G : ℝ) ^ 2 * ∑ c,
     (clusterSize clus c : ℝ) ^ 2 := by
   set a : C → ℝ := fun c => ∑ i, if c ∈ closedClusters G clus i then (1 : ℝ) else 0
@@ -311,7 +312,7 @@ lemma one_le_card_mul_sizeShare (hU : 0 < Fintype.card U) :
 omit [DecidableEq U] in
 lemma sizeShare_nonneg : 0 ≤ sizeShare clus := by unfold sizeShare; positivity
 
-/-- **The dependent-pair share** (line 1771): `D/n² ≤ 4 min(n, N_max²) S`. -/
+/-- **The dependent-pair share** (v4 line 1771): `D/n² ≤ 4 min(n, N_max²) S`. -/
 theorem depCount_div_le (hU : 0 < Fintype.card U) :
     depCount G clus / (Fintype.card U : ℝ) ^ 2
       ≤ 4 * min (Fintype.card U : ℝ) ((nMax G : ℝ) ^ 2) * sizeShare clus := by
@@ -399,7 +400,7 @@ units without. -/ lemma worstOutcome_sum (ψR φ : ℝ) (i : U) :
     nsmul_eq_mul, mul_one, Finset.sum_const_zero, zero_div]
   ring
 
-/-- **Line 1792, corrected.** For the paper's attaining outcome with [`φ̄ ≤ 2ψ_R`](hyp:hφ) and
+/-- **v4 line 1792, corrected.** For the paper's attaining outcome with [`φ̄ ≤ 2ψ_R`](hyp:hφ) and
 [`φ̄ ≥ 0`](hyp:hφ0), [the leading term is at least `S(2ψ_R − φ̄)²`](goal). The paper writes `=`;
 units without neighbors make it `≥`. -/
 theorem mainVar_worstOutcome_ge {ψR φ : ℝ} (hφ0 : 0 ≤ φ) (hφ : φ ≤ 2 * ψR) :
@@ -491,7 +492,8 @@ lemma exists_attainer_pos {ψL ψR φ : ℝ} (hψ : |ψL| ≤ ψR) (hφ0 : 0 ≤
 of the paper's `μ*` (eq. `eq:worst_case`). When `|ψ_L| > |ψ_R|` this proof uses the mirror image
 `−μ*` of the first branch, for convenience; that is a valid alternative to the paper's own second
 branch `ψ_L + φ̄·(treated share)`, which `worstOutcomeL_attains` proves directly. This is the
-sharpness the proof of Theorem 3.3 (line 1851) needs: the *same* outcome serves both. The statement
+sharpness the proof of v4's Theorem 3.3 (v4 line 1851) needs: the *same* outcome serves both. The
+statement
 is about the leading term `V₀`, not `Var τ̂`; `worstVar_bounds` has the variance. -/
 theorem exists_attainer {ψL ψR φ : ℝ} (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL) :
     ∃ μ, InClass G ψL ψR φ μ ∧ |biasHalf clus μ| = φ * G.bn clus ∧
@@ -564,7 +566,8 @@ lemma worstOutcomeL_inClass (ψL ψR φ : ℝ) (hφ0 : 0 ≤ φ) (hφ : φ ≤ �
 /-- **The paper's second branch attains the bias bound and nearly attains the leading term.** When
 [`|ψ_L| > ψ_R`](hyp:hψ) and [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [the outcome `ψ_L + φ̄·(treated
 share)` of eq. `eq:worst_case` is in the class, has bias exactly `φ̄ b_n`, and has leading term at
-least `S(2Ψ − φ̄)²`](goal) (lines 1788–1790, with `≥` for units without neighbors as at line 1792).
+least `S(2Ψ − φ̄)²`](goal) (v4 lines 1788–1790, with `≥` for units without neighbors as at v4 line
+1792).
 -/
 theorem worstOutcomeL_attains {ψL ψR φ : ℝ} (hψ : ψR < |ψL|) (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL) :
     InClass G ψL ψR φ (worstOutcomeL G ψL φ) ∧
@@ -587,9 +590,9 @@ theorem worstOutcomeL_attains {ψL ψR φ : ℝ} (hψ : ψR < |ψL|) (hφ0 : 0 �
     have : φ * ((G.N i).card / G.degC i) ≤ φ := by nlinarith
     linarith
 
-/-! ### Lemma 3.2 -/
+/-! ### v4's Lemma 3.2 -/
 
-/-- **Lemma 3.2, upper bound, finite sample.** For [outcomes in the paper's class](hyp:hμ) with
+/-- **v4's Lemma 3.2, upper bound, finite sample.** For [outcomes in the paper's class](hyp:hμ) with
 [a nonnegative spillover bound](hyp:hφ) on [a nonempty population](hyp:hU), [`Var τ̂ ≤ S(ψ̄ +
 16(2Ψφ̄ + φ̄²) min(n, N_max²))`](goal). -/
 theorem var_tauHat_le {ψL ψR φ : ℝ} (hφ : 0 ≤ φ) (hU : 0 < Fintype.card U)
@@ -607,7 +610,7 @@ theorem var_tauHat_le {ψL ψR φ : ℝ} (hφ : 0 ≤ φ) (hU : 0 < Fintype.card
   have := (abs_le.mp h1).2
   nlinarith
 
-/-- **Lemma 3.2, attainment, finite sample.** For [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ) on [a
+/-- **v4's Lemma 3.2, attainment, finite sample.** For [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ) on [a
 nonempty population](hyp:hU), [some outcome in the class has bias exactly `φ̄ b_n` and
 `Var τ̂ ≥ S((2Ψ − φ̄)² − 16(2Ψφ̄ + φ̄²) min(n, N_max²))`](goal). -/
 theorem exists_var_tauHat_ge {ψL ψR φ : ℝ} (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL)
@@ -635,7 +638,7 @@ lemma one_le_min_card_nMax (hU : 0 < Fintype.card U) :
   have h2 : (1 : ℝ) ≤ nMax G := by exact_mod_cast one_le_nMax G
   exact le_min h1 (by nlinarith)
 
-/-- **Lemma 3.2, finite sample, in the paper's form.** For [`ψ_L < ψ_R`](hyp:hψ), [`0 ≤ φ̄ ≤
+/-- **v4's Lemma 3.2, finite sample, in the paper's form.** For [`ψ_L < ψ_R`](hyp:hψ), [`0 ≤ φ̄ ≤
 ψ_R − ψ_L`](hyp:hφ0,hφ) and [a nonempty population](hyp:hU), with
 `κ = 17 φ̄ min(n, N_max²)/Ψ`: [every outcome in the class has `Var τ̂ ≤ ψ̄ S (1 + κ)`, and one
 outcome, which also attains the bias bound `φ̄ b_n`, has `Var τ̂ ≥ ψ̄ S (1 − κ)`](goal). This is
@@ -674,13 +677,14 @@ theorem worstVar_bounds {ψL ψR φ : ℝ} (hψ : ψL < ψR) (hφ0 : 0 ≤ φ) (
         = sizeShare clus * (psiBar ψL ψR - 68 * Ψ * (φ * m)) := by rw [← hkey]; ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hlow hS
 
-/-! ### Theorem 3.3 -/
+/-! ### v4's Theorem 3.3 -/
 
-/-- **Theorem 3.3, finite sample.** For [`ψ_L < ψ_R`](hyp:hψ), [`0 ≤ φ̄ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ),
+/-- **v4's Theorem 3.3, finite sample.** For [`ψ_L < ψ_R`](hyp:hψ), [`0 ≤ φ̄ ≤ ψ_R −
+ψ_L`](hyp:hφ0,hφ),
 [a nonempty population](hyp:hU) and [a bias weight `λ ≥ 0`](hyp:hλ), with
 `κ = 17 φ̄ min(n, N_max²)/Ψ` and `B* = ψ̄ S + λφ̄² b_n²` (`worstMSE`): [every outcome in the
 class has `Var τ̂ + λ·bias² ≤ B*(1 + κ)`, and one outcome attains `|bias| = φ̄ b_n` and
-`Var τ̂ + λ·bias² ≥ B*(1 − κ)`](goal). The same outcome serves both bounds (line 1851). -/
+`Var τ̂ + λ·bias² ≥ B*(1 − κ)`](goal). The same outcome serves both bounds (v4 line 1851). -/
 theorem worstMSE_bounds {ψL ψR φ lam : ℝ} (hψ : ψL < ψR) (hφ0 : 0 ≤ φ) (hφ : φ ≤ ψR - ψL)
     (hU : 0 < Fintype.card U) (hlam : 0 ≤ lam) :
     (∀ μ, InClass G ψL ψR φ μ →
@@ -711,7 +715,7 @@ theorem worstMSE_bounds {ψL ψR φ lam : ℝ} (hψ : ψL < ψR) (hφ0 : 0 ≤ �
     rw [hW, hsq]
     nlinarith
 
-/-- **Line 1792's equality fails.** On one unit with no neighbors, outcome range `[0, 1]` and
+/-- **v4 line 1792's equality fails.** On one unit with no neighbors, outcome range `[0, 1]` and
 `φ̄ = 1`, the paper's attaining outcome has leading term `4` (`μ(1) + μ(0) = 2ψ_R`), not
 `S(ψ̄^{1/2} − φ̄)² = 1`. -/
 theorem line1792_eq_false :
@@ -748,9 +752,10 @@ section Asymptotic
 variable {U C : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)] [∀ n, Fintype (C n)]
   [∀ n, DecidableEq (C n)]
 
-/-- **Lemma 3.2** (`sup_μ Var τ̂ = S(ψ̄ + O(ε))`, corrected to `O(ε + o(1))`). Along [a sequence
+/-- **v4's Lemma 3.2** (`sup_μ Var τ̂ = S(ψ̄ + O(ε))`, corrected to `O(ε + o(1))`). Along [a
+sequence
 of graphs](hyp:G) and [clusterings](hyp:clus) with [fixed `ψ_L < ψ_R`](hyp:hψ), [spillover bounds
-`0 ≤ φ̄ₙ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ) and [nonempty populations](hyp:hU), suppose [Assumption 3:
+`0 ≤ φ̄ₙ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ) and [nonempty populations](hyp:hU), suppose [v4's Assumption 3:
 `limsup φ̄ₙ min(n, N_max²) ≤ ε`, i.e. for every `η > 0`, eventually `φ̄ₙ min(n, N_max²) ≤ ε +
 η`](hyp:hloc). Then [for every `η > 0`, eventually every outcome in the class has
 `Var τ̂ ≤ ψ̄ Sₙ (1 + (17/Ψ)(ε + η))`, and one outcome, which attains the bias bound, has
@@ -780,7 +785,7 @@ theorem worstVar_asymptotic (G : ∀ n, Graph (U n)) (clus : ∀ n, U n → C n)
   · exact mul_le_mul_of_nonneg_left (by linarith) hP
   · exact mul_le_mul_of_nonneg_left (by linarith) hP
 
-/-- **Theorem 3.3** (`B_n = B*_n (1 + O(ε))`, corrected to `1 + O(ε + o(1))`). Under the
+/-- **v4's Theorem 3.3** (`B_n = B*_n (1 + O(ε))`, corrected to `1 + O(ε + o(1))`). Under the
 hypotheses of `worstVar_asymptotic` and [a bias weight `λ ≥ 0`](hyp:hlam): [for every `η > 0`,
 eventually every outcome in the class has `Var τ̂ + λ·bias² ≤ B*ₙ (1 + (17/Ψ)(ε + η))`, and one
 outcome, attaining `|bias| = φ̄ₙ b_n`, has `Var τ̂ + λ·bias² ≥ B*ₙ (1 − (17/Ψ)(ε + η))`](goal). -/

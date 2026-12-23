@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,46 +11,47 @@ Source paper attribution (adapted work):
 END ATTRIBUTION -/
 /-
 Index of Viviano, Lei, Imbens, Karrer, Schrijvers & Shi, "Causal clustering: design of cluster
-experiments under network interference" (arXiv:2310.14983v4). Every main-text result except
-Algorithm 1, Lemmas B.1, B.2, B.4 and B.5, and the appendix theorems on random outcomes and
-heterogeneous ranges have aliases pointing to the Lean results in this directory. The Lean
+experiments under network interference" (arXiv:2310.14983v5). Labels are v5's numbers. The Lean
 statements carry explicit finite-sample errors, and the paper's asymptotic forms follow.
 `docs/notes/viviano-proof-check.md` gives the verdicts and the severities.
-
-Three labels differ from the paper's numbering: "Theorem B.1" is the paper's Theorem C.1
-(`thm:random`), "Theorem worst_case_heterogeneous" is Theorem C.2, and "Approximation certificate"
-is Theorem 4.2.
 
 Each alias carries a `paper_result` or `paper_witness` tag for the results index
 (`lake exe results_index`, `docs/notes/results-index.md`). A witness shows that the hypotheses of
 a result have a model.
 
-Not formalized: Algorithm 1 (spectral clustering plus K-means), a heuristic without a guarantee;
-Theorem B.1 for general outcome laws (Lean's noise law has finite support, hence the verdict
-`partialProof`); Lemmas B.3, B.6 and C.6; Theorems C.3, C.4 and C.5; and the variance estimator of
-the appendix.
+The library also keeps results of v4 that v5 dropped, untagged because the current paper does not
+state them: v4's Lemma 3.2 and Theorem 3.3 under a vanishing spillover rate (`worstVar_asymptotic`,
+`worstMSE_asymptotic`), Lemma B.2 (`abs_cov_summand_sub_le`), Theorem 5.2
+(`ciLength_tauHat_asymptotic`), random outcomes (`randWorst_tendsto`), and the heterogeneous theorem
+with bias and variance taken separately (`het_asymptotic`). Its outcome class `InClass` contains
+v5's (`InLipClass.toInClass`), so upper bounds proved for it hold for v5's class.
 -/
 module
 
-public import ExperimentLib.Papers.Viviano.Covariance
-public import ExperimentLib.Papers.Viviano.WorstCaseBias
-public import ExperimentLib.Papers.Viviano.WorstCaseVariance
-public import ExperimentLib.Papers.Viviano.RuleOfThumb
-public import ExperimentLib.Papers.Viviano.SDPIdentities
-public import ExperimentLib.Papers.Viviano.SDPCertificate
 public import ExperimentLib.Papers.Viviano.Chi
+public import ExperimentLib.Papers.Viviano.Covariance
 public import ExperimentLib.Papers.Viviano.Coverage
-public import ExperimentLib.Papers.Viviano.CILength
-public import ExperimentLib.Papers.Viviano.Regret
+public import ExperimentLib.Papers.Viviano.GeneralOutcomes
 public import ExperimentLib.Papers.Viviano.Heterogeneous
-public import ExperimentLib.Papers.Viviano.RandomOutcomes
+public import ExperimentLib.Papers.Viviano.HeterogeneousMSE
+public import ExperimentLib.Papers.Viviano.LengthLimit
+public import ExperimentLib.Papers.Viviano.Minimax
+public import ExperimentLib.Papers.Viviano.MinimaxSampling
+public import ExperimentLib.Papers.Viviano.OptimalityGap
+public import ExperimentLib.Papers.Viviano.Regret
+public import ExperimentLib.Papers.Viviano.RuleOfThumb
+public import ExperimentLib.Papers.Viviano.SDPCertificate
+public import ExperimentLib.Papers.Viviano.SDPIdentities
 public import ExperimentLib.Papers.Viviano.Witness
 public import ExperimentLib.Papers.Viviano.WitnessAsymptotic
 public import ExperimentLib.Papers.Viviano.WitnessCI
 public import ExperimentLib.Papers.Viviano.WitnessEdges
 public import ExperimentLib.Papers.Viviano.WitnessHet
+public import ExperimentLib.Papers.Viviano.WitnessMinimax
 public import ExperimentLib.Papers.Viviano.WitnessRandom
 public import ExperimentLib.Papers.Viviano.WitnessRegret
+public import ExperimentLib.Papers.Viviano.WitnessV5
+public import ExperimentLib.Papers.Viviano.WorstCaseBias
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -67,7 +68,7 @@ open ExperimentLib.ResultsIndex
   authors := ["Davide Viviano", "Lihua Lei", "Guido Imbens", "Brian Karrer", "Okke Schrijvers",
     "Liang Shi"]
   arxiv := "2310.14983"
-  arxivVersion := 4
+  arxivVersion := 5
   license := "CC0 1.0"
   formalPapers := .eligible
   source := .latex
@@ -77,446 +78,304 @@ open ExperimentLib.ResultsIndex
   folders := ["ExperimentLib/Papers/Viviano"]
 
 
-/-! ### Lemma 3.1: worst-case bias -/
+/-! ### Section 3: worst-case bias and mean squared error -/
 
-/-- The bias of the difference-in-means estimator is at most `φ̄ b_n` for every outcome in the
-class. -/
+/-- The bias of the difference estimator is at most `φ b_n` for every outcome in the class. -/
 @[paper_result "Lemma 3.1" (verdict := asStated)]
-alias lemma_3_1 := abs_bias_le
+alias lemma_3_1 := abs_bias_le_lip
 
-/-- The bound `φ̄ b_n` is attained by some outcome in the class. -/
+/-- The bound `φ b_n` is attained by an outcome in the class, so the supremum equals it. -/
 @[paper_result "Lemma 3.1" (verdict := asStated)]
-alias lemma_3_1_attained := exists_abs_bias_eq
+alias lemma_3_1_attained := exists_abs_bias_eq_lip
 
-/-- The class of Lemma 3.1 has a model (the single edge, any clustering). -/
-@[paper_witness "Lemma 3.1"]
-alias lemma_3_1_witness := _root_.ExperimentLib.Witness.Viviano.abs_bias_le_witness
+/-- Worst-case objective over `B*` is `1 + O(K_n^{-1/2})`, with no condition on the network and `φ`
+free to stay fixed. -/
+@[paper_result "Theorem 3.2" (verdict := asStated)]
+alias thm_3_2 := worstObj_isBigO
+
+/-- Finite-sample form: the relative error is at most `3 γ̄/√(λK)`. -/
+@[paper_result "Theorem 3.2" (verdict := asStated)]
+alias thm_3_2_finite := abs_worstObj_div_sub_one_le
+
+/-- Theorem 3.2 applies to disjoint edges with `φ = 1`, where the bias does not vanish. -/
+@[paper_witness "Theorem 3.2"]
+alias thm_3_2_witness := _root_.ExperimentLib.Viviano.WitnessV5.worstObj_isBigO_witness
+
+/-- The rule of thumb as printed. -/
+@[paper_result "Corollary 3.1" (verdict := asStated) (severity := remark)]
+alias cor_3_1 := rule_of_thumb_paper
+
+/-- The exact comparison, which keeps a `−ψ̄/n` term: the printed rule is sufficient, not necessary.
+-/
+@[paper_result "Corollary 3.1" (verdict := asStated) (severity := remark)]
+alias cor_3_1_iff := rule_of_thumb_iff
+
+/-- The rule of thumb has a model. -/
+@[paper_witness "Corollary 3.1"]
+alias cor_3_1_witness := _root_.ExperimentLib.Witness.Viviano.rule_of_thumb_paper_witness
+
+/-- The exact comparison has a model. -/
+@[paper_witness "Corollary 3.1"]
+alias cor_3_1_iff_witness := _root_.ExperimentLib.Witness.Viviano.rule_of_thumb_iff_witness
 
 
-/-! ### Lemmas B.1, B.2 and 3.2, Theorem 3.3: covariance structure, worst-case variance and MSE -/
+/-! ### Section 3: choosing the clustering -/
 
-/-- Summands of two non-neighboring units are independent. This is pairwise; the joint
-dependency-graph condition of line 2162 is proved inside `thm_5_1_kolmogorov`. -/
+/-- Among clusterings with `K` nonempty clusters of size at most `γ̄ n/K`, the minimizers of `B*`
+are the solutions of the trace program. -/
+@[paper_result "Theorem 3.3" (verdict := asStated) (severity := nit)]
+alias thm_3_3 := trace_program_admissible
+
+/-- The quadratic form of the member Gram matrix is the sum of squared cluster sizes. -/
+@[paper_result "Theorem 3.3" (verdict := asStated) (severity := nit)]
+alias thm_3_3_trace_ones := trace_ones_member
+
+/-- The normalized-adjacency trace is `b_n`. -/
+@[paper_result "Theorem 3.3" (verdict := asStated) (severity := nit)]
+alias thm_3_3_trace_cut := trace_normAdj_cut
+
+/-- For a fixed clustering, the minimum of the trace program over `(z, t)` is `R_n`. -/
+@[paper_result "Theorem 3.3" (verdict := asStated) (severity := nit)]
+alias thm_3_3_program_value := sdp_program_value
+
+/-- The returned clustering's `B*` is at most `Γ_n` times the smallest `B*` over the searched class,
+with and without the optional constraints. The bound is relative to the surrogate `B*`, not to the
+true worst-case objective. -/
+@[paper_result "Theorem 3.4" (verdict := asStated) (severity := remark)]
+alias thm_3_4 := observable_error_bound
+
+/-- The Gram matrix of an admissible clustering is feasible for the relaxation of Definition 3.1,
+meets the optional constraints, and has objective `R_n`. -/
+@[paper_result "Theorem 3.4" (verdict := asStated) (severity := remark)]
+alias thm_3_4_feasible := memberGram_feasible_optional
+
+/-- The relaxation is a lower bound on `R_n` over the class with `K` clusters. -/
+@[paper_result "Theorem 3.4" (verdict := asStated) (severity := remark)]
+alias thm_3_4_lower_bound := sdpValue_le
+
+/-- Theorem 3.4 has a model: one edge cut by two clusters, with the optional constraints. -/
+@[paper_witness "Theorem 3.4"]
+alias thm_3_4_witness := _root_.ExperimentLib.Viviano.WitnessV5.observable_error_bound_witness
+
+/-- At any state of the branch-and-bound algorithm that meets its stopping rule, the retained
+clustering is within `1 + ε` of the best. -/
+@[paper_result "Corollary 3.2" (verdict := asStated)]
+alias cor_3_2 := branch_and_bound_optimality
+
+/-- The stopping rule is met on one edge with one cluster. -/
+@[paper_witness "Corollary 3.2"]
+alias cor_3_2_witness := _root_.ExperimentLib.Viviano.WitnessV5.branch_and_bound_witness
+
+/-! ### Section 3: comparison with the minimax estimator -/
+
+/-- The minimax objective over `B*` lies between `1 − U_n − O(K_n^{-1/3})` and `1 + O(K_n^{-1/2})`,
+over measurable estimators. -/
+@[paper_result "Theorem 3.5" (verdict := asStated)]
+alias thm_3_5 := minimax_comparison_measurable
+
+/-- The same bounds when the infimum is over every function of the assignments and outcomes. -/
+@[paper_result "Theorem 3.5" (verdict := asStated)]
+alias thm_3_5_all := minimax_comparison
+
+/-- The maximum over `η` in `U_n` is attained. -/
+@[paper_result "Theorem 3.5" (verdict := asStated)]
+alias thm_3_5_max := exists_isMaxOn_spreadGain
+
+/-- Theorem 3.5 applies to complete graphs with singleton clusters. -/
+@[paper_witness "Theorem 3.5"]
+alias thm_3_5_witness :=
+    _root_.ExperimentLib.Viviano.WitnessMinimax.minimax_comparison_measurable_witness
+
+/-- Theorem 3.5 over all estimators applies to the same sequence. -/
+@[paper_witness "Theorem 3.5"]
+alias thm_3_5_all_witness := _root_.ExperimentLib.Viviano.WitnessMinimax.minimax_comparison_witness
+
+/-- If `a_n log n → 0`, the minimax objective over `B*` tends to `1`. The paper prints the numerator
+with an undefined `τ̂^M`; it is read as the minimax objective. -/
+@[paper_result "Corollary 3.3" (verdict := asStated) (severity := nit)]
+alias cor_3_3 := minimax_ratio_tendsto_one_measurable
+
+/-- The same limit over every function of the assignments and outcomes. -/
+@[paper_result "Corollary 3.3" (verdict := asStated) (severity := nit)]
+alias cor_3_3_all := minimax_ratio_tendsto_one
+
+/-- Corollary 3.3 applies to complete graphs with singleton clusters. -/
+@[paper_witness "Corollary 3.3"]
+alias cor_3_3_witness :=
+    _root_.ExperimentLib.Viviano.WitnessMinimax.minimax_ratio_tendsto_one_measurable_witness
+
+/-- Corollary 3.3 over all estimators applies to the same sequence. -/
+@[paper_witness "Corollary 3.3"]
+alias cor_3_3_all_witness :=
+    _root_.ExperimentLib.Viviano.WitnessMinimax.minimax_ratio_tendsto_one_witness
+
+/-- The sampling lemma, with the paper's constant `C = 1 + 16π²`. -/
+@[paper_result "Lemma B.3" (verdict := asStated)]
+alias lemma_B_3 := sampling_lemma
+
+/-! ### Section 4: inference and unknown spillovers -/
+
+/-- Coverage of the bias-aware interval has liminf at least `1 − α` for `α ∈ (0, 1/2)`. It is proved
+for a class that contains v5’s. -/
+@[paper_result "Theorem 4.1" (verdict := asStated)]
+alias thm_4_1 := coverage_liminf
+
+/-- Kolmogorov bound for the standardized estimator, by Rinott’s bound on the cluster dependency
+graph. -/
+@[paper_result "Theorem 4.1" (verdict := asStated)]
+alias thm_4_1_kolmogorov := kolmogorov_tauHat
+
+/-- The miss probability is at most the larger of the Chebyshev and normal branches. -/
+@[paper_result "Theorem 4.1" (verdict := asStated)]
+alias thm_4_1_miss := miss_le_max
+
+/-- Theorem 4.1 applies to disjoint edges with spillovers. -/
+@[paper_witness "Theorem 4.1"]
+alias thm_4_1_edges_witness := _root_.ExperimentLib.Viviano.WitnessEdges.coverage_liminf_witness
+
+/-- Theorem 4.1 applies to isolated units. -/
+@[paper_witness "Theorem 4.1"]
+alias thm_4_1_witness := _root_.ExperimentLib.Viviano.WitnessCI.coverage_liminf_witness
+
+/-- The Kolmogorov bound has a model with spillovers. -/
+@[paper_witness "Theorem 4.1"]
+alias thm_4_1_kolmogorov_witness :=
+    _root_.ExperimentLib.Viviano.WitnessEdges.kolmogorov_tauHat_witness
+
+/-- The worst-case interval length over `2χ(φ b_n, σ_*)` tends to `1` for `0 < α ≤ 1/2`. The theorem
+prints no range for `α` and is false for `1/2 < α < 1` (by hand and computation, not in Lean); its
+proof fixes `α ≤ 1/2`. -/
+@[paper_result "Theorem 4.2" (verdict := corrected) (severity := minor)]
+alias thm_4_2 := worstLen_tendsto
+
+/-- Finite-sample form of the interval-length bounds. -/
+@[paper_result "Theorem 4.2" (verdict := corrected) (severity := minor)]
+alias thm_4_2_finite := worstLen_bounds
+
+/-- For `1/2 < α < 1` and `b > 0`, `χ(b, ·)` is not increasing, although the text after the theorem
+says that `χ` increases in both arguments. -/
+@[paper_result "Theorem 4.2" (verdict := corrected) (severity := minor)]
+alias thm_4_2_scale_false := chi_not_mono_scale
+
+/-- Theorem 4.2 applies to disjoint edges with `φ = 1`. -/
+@[paper_witness "Theorem 4.2"]
+alias thm_4_2_witness := _root_.ExperimentLib.Viviano.WitnessV5.worstLen_tendsto_witness
+
+/-- A clustering minimizes the worst regret over `[ξ_lo, ξ_hi]` if and only if it minimizes the
+larger of the two endpoint regrets. -/
+@[paper_result "Theorem 4.3" (verdict := asStated)]
+alias thm_4_3 := sdpR_regret_argmin_iff
+
+/-- The worst regret is attained at an endpoint. -/
+@[paper_result "Theorem 4.3" (verdict := asStated)]
+alias thm_4_3_worst_regret := worstRegret_eq
+
+/-- The calibration `B* = λφ² R_n(C; ψ̄/(λφ²))`. -/
+@[paper_result "Theorem 4.3" (verdict := asStated)]
+alias thm_4_3_calibration := worstMSE_eq_mul_sdpR
+
+/-- Theorem 4.3 has a model (single edge, `[ξ_lo, ξ_hi] = [1, 2]`). -/
+@[paper_witness "Theorem 4.3"]
+alias thm_4_3_witness := _root_.ExperimentLib.Witness.Viviano.sdpR_regret_argmin_iff_witness
+
+/-- The endpoint theorem has a model. -/
+@[paper_witness "Theorem 4.3"]
+alias thm_4_3_worst_regret_witness := _root_.ExperimentLib.Witness.Viviano.worstRegret_eq_witness
+
+
+/-! ### Appendix B: lemmas -/
+
+/-- Summands of units whose cluster neighborhoods do not meet are independent. -/
 @[paper_result "Lemma B.1" (verdict := asStated) (severity := nit)]
-alias lemma_B_1_indep := indepFun_summand
+alias lemma_B_1 := indepFun_summand
 
-/-- Summands of non-neighboring units are uncorrelated. -/
+/-- Such summands are uncorrelated. -/
 @[paper_result "Lemma B.1" (verdict := asStated) (severity := nit)]
-alias lemma_B_1 := cov_summand_eq_zero
+alias lemma_B_1_cov := cov_summand_eq_zero
 
 /-- Lemma B.1 has a model (two isolated units). -/
 @[paper_witness "Lemma B.1"]
 alias lemma_B_1_witness := _root_.ExperimentLib.Witness.Viviano.cov_summand_eq_zero_witness
 
-/-- The covariance of two summands is within `2Ψφ̄ + φ̄²` of the covariance of their base terms. -/
+/-- `E[H²] ≤ φ²b² + 2mφ²b` for the spillover part `H` of the error. -/
 @[paper_result "Lemma B.2" (verdict := asStated)]
-alias lemma_B_2 := abs_cov_summand_sub_le
+alias lemma_B_2 := E_spillPart_sq_le
 
-/-- Lemma B.2 has a model. -/
-@[paper_witness "Lemma B.2"]
-alias lemma_B_2_witness := _root_.ExperimentLib.Witness.Viviano.abs_cov_summand_sub_le_witness
+/-- `|E[LH]| ≤ 2√ψ̄ mφb` for the linear part `L`. -/
+@[paper_result "Lemma B.2" (verdict := asStated)]
+alias lemma_B_2_cross := abs_E_linPart_mul_spillPart_le
 
-/-- Worst-case variance, finite-sample form with the explicit relative error
-`17 φ̄ min(n, N_max²)/Ψ`. -/
-@[paper_result "Lemma 3.2" (verdict := asStated) (severity := minor)]
-alias lemma_3_2_finite := worstVar_bounds
+/-- `b + q_{1−α}ν ≤ χ(b, ν) ≤ b + q_{1−α/2}ν` for `b, ν ≥ 0` and `α ≤ 1/2`. -/
+@[paper_result "Lemma B.5" (verdict := asStated)]
+alias lemma_B_5 := chi_mem_Icc_of_nonneg
 
-/-- Worst-case variance in the paper's asymptotic form, with the remainder `O(ε + o(1))` because
-Assumption 3 is a limsup. -/
-@[paper_result "Lemma 3.2" (verdict := asStated) (severity := minor)]
-alias lemma_3_2 := worstVar_asymptotic
+/-- `χ` is nondecreasing in each argument for `b, ν ≥ 0` and `α ≤ 1/2`. -/
+@[paper_result "Lemma B.6" (verdict := asStated)]
+alias lemma_B_6 := chi_mono
 
-/-- Line 1792's equality fails for a unit with no neighbors; the proof needs only `≥`. -/
-@[paper_result "Lemma 3.2" (verdict := asStated) (severity := minor)]
-alias lemma_3_2_line_1792_false := line1792_eq_false
-
-/-- The finite-sample Lemma 3.2 has a model. -/
-@[paper_witness "Lemma 3.2"]
-alias lemma_3_2_witness := _root_.ExperimentLib.Witness.Viviano.worstVar_bounds_witness
-
-/-- The asymptotic Lemma 3.2 has a model. -/
-@[paper_witness "Lemma 3.2"]
-alias lemma_3_2_asymptotic_witness :=
-    _root_.ExperimentLib.Witness.ViviAsymptotic.worstVar_asymptotic_witness
-
-/-- Worst-case MSE, finite-sample form with the explicit relative error. -/
-@[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
-alias thm_3_3_finite := worstMSE_bounds
-
-/-- Worst-case MSE in the paper's asymptotic form, with the remainder `O(ε + o(1))`. -/
-@[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
-alias thm_3_3 := worstMSE_asymptotic
-
-/-- One outcome attains the bias bound and has leading variance term at least `(2Ψ − φ̄)² S`; when
-`|ψ_L| > ψ_R` the proof uses the mirror `−μ*` of the paper's first branch. -/
-@[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
-alias thm_3_3_attainer := exists_attainer
-
-/-- For `|ψ_L| > ψ_R` the paper's own second branch attains the bias bound and has leading variance
-term at least `(2Ψ − φ̄)² S`. -/
-@[paper_result "Theorem 3.3" (verdict := asStated) (severity := minor)]
-alias thm_3_3_attainer_left := worstOutcomeL_attains
-
-/-- The finite-sample Theorem 3.3 has a model. -/
-@[paper_witness "Theorem 3.3"]
-alias thm_3_3_witness := _root_.ExperimentLib.Witness.Viviano.worstMSE_bounds_witness
-
-/-- The asymptotic Theorem 3.3 has a model. -/
-@[paper_witness "Theorem 3.3"]
-alias thm_3_3_asymptotic_witness :=
-    _root_.ExperimentLib.Witness.ViviAsymptotic.worstMSE_asymptotic_witness
+/-- The variance is at most `σ² + 2√ψ̄ mB` plus a term in the average cubed degree. -/
+@[paper_result "Lemma B.8" (verdict := asStated)]
+alias lemma_B_8 := varHalf_le_degree
 
 
-/-! ### Theorem 3.4: the rule of thumb -/
+/-! ### Appendix C: unit-specific ranges -/
 
-/-- The exact comparison behind the rule of thumb, keeping the `−ψ̄/n` term; the printed rule is
-sufficient, not necessary. -/
-@[paper_result "Theorem 3.4" (verdict := asStated) (severity := remark)]
-alias thm_3_4_iff := rule_of_thumb_iff
+/-- Worst-case MSE with unit-specific ranges: `1 + O(K_n^{-1/2})` times the printed target. -/
+@[paper_result "Theorem C.1" (verdict := asStated)]
+alias thm_C_1 := hetWorstObj_isBigO
 
-/-- The rule of thumb as printed. -/
-@[paper_result "Theorem 3.4" (verdict := asStated) (severity := remark)]
-alias thm_3_4 := rule_of_thumb_paper
+/-- Finite-sample form: the relative error is at most `3 γ̄ ψ_max/(ψ̲ √(λK))`. -/
+@[paper_result "Theorem C.1" (verdict := asStated)]
+alias thm_C_1_finite := abs_hetWorstObj_div_sub_one_le
 
-/-- The exact rule of thumb has a model. -/
-@[paper_witness "Theorem 3.4"]
-alias thm_3_4_iff_witness := _root_.ExperimentLib.Witness.Viviano.rule_of_thumb_iff_witness
+/-- The bias is at most `φ b_{n,α}`. -/
+@[paper_result "Theorem C.1" (verdict := asStated)]
+alias thm_C_1_bias := abs_biasHalf_hetLip_le
 
-/-- The printed rule of thumb has a model. -/
-@[paper_witness "Theorem 3.4"]
-alias thm_3_4_witness := _root_.ExperimentLib.Witness.Viviano.rule_of_thumb_paper_witness
+/-- Some outcome in the class has bias `φ b_{n,α}` in absolute value, so the supremum equals it. -/
+@[paper_result "Theorem C.1" (verdict := asStated)]
+alias thm_C_1_bias_attained := exists_abs_biasHalf_hetLip_eq
 
-/-- The rule-of-thumb band has a model. -/
-@[paper_witness "Theorem 3.4"]
-alias thm_3_4_band_witness := _root_.ExperimentLib.Witness.Viviano.rule_of_thumb_band_witness
+/-- Why the sign condition is there: for two units in one cluster with ranges `[0, 1]` and `[−1,
+0]`, the variance is at most `1` and the leading term is `4`. One instance, not a sequence. -/
+@[paper_result "Theorem C.1" (verdict := asStated)]
+alias thm_C_1_mixed_sign := mixed_sign_counterexample
+
+/-- Theorem C.1 applies to disjoint edges with two kinds of units. -/
+@[paper_witness "Theorem C.1"]
+alias thm_C_1_witness := _root_.ExperimentLib.Viviano.WitnessV5.hetWorstObj_isBigO_witness
 
 
-/-! ### Theorem 4.1 and the SDP -/
+/-! ### Not formalized -/
 
-/-- Over any set of clusterings, a clustering minimizes `B*` if and only if it solves the trace
-program. -/
-@[paper_result "Theorem 4.1" (verdict := asStated) (severity := nit)]
-alias thm_4_1 := trace_program_argmin_iff
-
-/-- Trace reformulation: the quadratic form of the member Gram matrix is the squared cluster sizes.
+/-- The semidefinite relaxation with K-means rounding is a heuristic; its guarantee is Theorem 3.4.
 -/
-@[paper_result "Theorem 4.1" (verdict := asStated) (severity := nit)]
-alias thm_4_1_trace_ones := trace_ones_member
-
-/-- Trace reformulation: the normalized-adjacency trace is the cut share. -/
-@[paper_result "Theorem 4.1" (verdict := asStated) (severity := nit)]
-alias thm_4_1_trace_cut := trace_normAdj_cut
-
-/-- For a fixed clustering, the minimum of the trace program over `(z, t)` is `R_n`. -/
-@[paper_result "Theorem 4.1" (verdict := asStated) (severity := nit)]
-alias thm_4_1_program_value := sdp_program_value
-
-/-- The Gram matrix of a clustering with sizes at most `γ̄ n/K` is feasible for the SDP relaxation,
-meets the optional entry and trace constraints, and has objective `R_n`. -/
-@[paper_result "SDP relaxation" (verdict := asStated)]
-alias sdp_relaxation := memberGram_feasible_optional
-
-/-- Theorem 4.2 as printed, with the minimum of the relaxation values over `K` in the denominator.
-It is relative to the surrogate `B*`, not the true worst-case MSE. -/
-@[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
-alias sdp_certificate_min_K := sdp_certificate_min
-
-/-- The SDP certificate for any single constraint set; it is relative to the surrogate `B*`, not the
-true worst-case MSE. -/
-@[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
-alias sdp_certificate := sdp_certificate
-
-/-- The certificate stated against the worst-case MSE surrogate `B*`. -/
-@[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
-alias sdp_certificate_worstMSE := sdp_certificate_worstMSE
-
-/-- Under Assumption 4 every member Gram meets `n²/K ≤ Tr ≤ γ̄n²/K`. -/
-@[paper_result "Approximation certificate" (verdict := asStated) (severity := remark)]
-alias sdp_trace_bounds := memberGram_trace_bounds
-
-/-- The certificate has a model (single edge). -/
-@[paper_witness "Approximation certificate"]
-alias sdp_certificate_witness := _root_.ExperimentLib.Witness.Viviano.sdp_certificate_witness
-
-/-- The worst-MSE certificate has a model. -/
-@[paper_witness "Approximation certificate"]
-alias sdp_certificate_worstMSE_witness :=
-    _root_.ExperimentLib.Witness.Viviano.sdp_certificate_worstMSE_witness
-
-/-- The certificate with a minimum over `K` has a model with `n + 1` disjoint edges. -/
-@[paper_witness "Approximation certificate"]
-alias sdp_certificate_min_K_witness :=
-    _root_.ExperimentLib.Viviano.WitnessEdges.sdp_certificate_min_witness
-
-/-- The trace bounds have a model with `n + 1` disjoint edges. -/
-@[paper_witness "Approximation certificate"]
-alias sdp_trace_bounds_witness :=
-    _root_.ExperimentLib.Viviano.WitnessEdges.memberGram_trace_bounds_witness
-
-
-/-! ### Lemmas B.4 and B.5: the critical value -/
-
-/-- `b + q_{1−α}ν ≤ χ(b, ν) ≤ b + q_{1−α/2}ν` for `α ≤ 1/2`. -/
-@[paper_result "Lemma B.4" (verdict := asStated)]
-alias lemma_B_4 := chi_mem_Icc
-
-/-- `χ` is strictly increasing in the bias, for every `α`. -/
-@[paper_result "Lemma B.5" (verdict := corrected) (severity := minor)]
-alias lemma_B_5_bias := chi_strictMono_bias
-
-/-- `χ` is strictly increasing in the standard deviation for `α ≤ 1/2`, a range the lemma omits. -/
-@[paper_result "Lemma B.5" (verdict := corrected) (severity := minor)]
-alias lemma_B_5_scale := chi_strictMono_scale
-
-/-- For `1/2 < α < 1` and any `b > 0`, `χ(b, ·)` is not increasing. -/
-@[paper_result "Lemma B.5" (verdict := corrected) (severity := minor)]
-alias lemma_B_5_scale_false := chi_not_mono_scale
-
-
-/-! ### Theorems 5.1 to 5.3: inference and regret -/
-
-/-- Kolmogorov bound for the standardized estimator via Rinott's bound on the cluster dependency
-graph. -/
-@[paper_result "Theorem 5.1" (verdict := corrected) (severity := minor)]
-alias thm_5_1_kolmogorov := kolmogorov_tauHat
-
-/-- The miss probability of the bias-aware interval is at most the larger of the Chebyshev and
-normal branches. -/
-@[paper_result "Theorem 5.1" (verdict := corrected) (severity := minor)]
-alias thm_5_1_miss := miss_le_max
-
-/-- Bias-aware CI coverage for `α < 1/2`. The paper states no range for `α`, and the printed
-statement is false for `1/2 ≤ α < 1` (by hand and exact computation, not in Lean). -/
-@[paper_result "Theorem 5.1" (verdict := corrected) (severity := minor)]
-alias thm_5_1 := coverage_liminf
-
-/-- The Kolmogorov bound has a model (isolated units). -/
-@[paper_witness "Theorem 5.1"]
-alias thm_5_1_kolmogorov_witness := _root_.ExperimentLib.Viviano.WitnessCI.kolmogorov_tauHat_witness
-
-/-- The coverage statement has a model (isolated units). -/
-@[paper_witness "Theorem 5.1"]
-alias thm_5_1_coverage_witness := _root_.ExperimentLib.Viviano.WitnessCI.coverage_liminf_witness
-
-/-- The Kolmogorov bound has a model with spillovers that matter. -/
-@[paper_witness "Theorem 5.1"]
-alias thm_5_1_kolmogorov_edges_witness :=
-    _root_.ExperimentLib.Viviano.WitnessEdges.kolmogorov_tauHat_witness
-
-/-- The coverage statement has a model with spillovers that matter. -/
-@[paper_witness "Theorem 5.1"]
-alias thm_5_1_coverage_edges_witness :=
-    _root_.ExperimentLib.Viviano.WitnessEdges.coverage_liminf_witness
-
-/-- Positive homogeneity `χ(cb, cν) = c·χ(b, ν)`, which repairs the additive step. -/
-@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
-alias thm_5_2_homogeneous := chi_smul
-
-/-- A relative error on the standard deviation gives a multiplicative error on the CI length. -/
-@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
-alias thm_5_2_bounds := ciLength_bounds
-
-/-- CI length of `τ̂`, in multiplicative form. -/
-@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
-alias thm_5_2_tauHat := ciLength_tauHat
-
-/-- Worst-case CI length, asymptotic form, for `α ≤ 1/2` and any `ε`. The paper states no range for
-`α`, and the printed statement is false for `1/2 < α < 1` (by hand and computation, not in Lean). -/
-@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
-alias thm_5_2 := ciLength_tauHat_asymptotic
-
-/-- Scaling the bias and the standard deviation by a small enough constant makes the interval
-shorter than any `e > 0`. This is the scaling fact behind the objection to the paper's additive
-step, not a refutation of the theorem. -/
-@[paper_result "Theorem 5.2" (verdict := corrected) (severity := moderate)]
-alias thm_5_2_additive_vacuous := additive_error_vacuous
-
-/-- The CI-length bounds have a model. -/
-@[paper_witness "Theorem 5.2"]
-alias thm_5_2_bounds_witness := _root_.ExperimentLib.Viviano.WitnessCI.ciLength_bounds_witness
-
-/-- The CI length of `τ̂` has a model. -/
-@[paper_witness "Theorem 5.2"]
-alias thm_5_2_tauHat_witness := _root_.ExperimentLib.Viviano.WitnessCI.ciLength_tauHat_witness
-
-/-- The asymptotic CI length has a model. -/
-@[paper_witness "Theorem 5.2"]
-alias thm_5_2_tauHat_asymptotic_witness :=
-    _root_.ExperimentLib.Viviano.WitnessCI.ciLength_tauHat_asymptotic_witness
-
-/-- The CI length of `τ̂` has a model with spillovers that matter. -/
-@[paper_witness "Theorem 5.2"]
-alias thm_5_2_tauHat_edges_witness :=
-    _root_.ExperimentLib.Viviano.WitnessEdges.ciLength_tauHat_witness
-
-/-- The asymptotic CI length has a model with spillovers that matter. -/
-@[paper_witness "Theorem 5.2"]
-alias thm_5_2_asymptotic_edges_witness :=
-    _root_.ExperimentLib.Viviano.WitnessEdges.ciLength_tauHat_asymptotic_witness
-
-/-- The regret ratio on an interval of `ξ` is at most its larger endpoint value. -/
-@[paper_result "Theorem 5.3" (verdict := asStated) (severity := minor)]
-alias thm_5_3_ratio_le_max := regretRatio_le_max
-
-/-- The same bound under line 1082's inverted `ξ`: the endpoints swap. -/
-@[paper_result "Theorem 5.3" (verdict := asStated) (severity := minor)]
-alias thm_5_3_ratio_le_max_literal := regretRatio_le_max_literal
-
-/-- The worst-case regret is attained at an endpoint. -/
-@[paper_result "Theorem 5.3" (verdict := asStated) (severity := minor)]
-alias thm_5_3_worst_regret := worstRegret_eq
-
-/-- The regret-minimizing choice is characterized by the endpoint comparison. -/
-@[paper_result "Theorem 5.3" (verdict := asStated) (severity := minor)]
-alias thm_5_3_argmin_iff := regret_argmin_iff
-
-/-- The calibration `B* = λφ̄² R_n(C; ψ̄/(λφ̄²))`, giving `ξ = (λφ̄²/ψ̄)⁻¹`. -/
-@[paper_result "Theorem 5.3" (verdict := asStated) (severity := minor)]
-alias thm_5_3_calibration := worstMSE_eq_mul_sdpR
-
-/-- Regret endpoints, for finite `ξ̄`. -/
-@[paper_result "Theorem 5.3" (verdict := asStated) (severity := minor)]
-alias thm_5_3 := sdpR_regret_argmin_iff
-
-/-- The case `ξ̄ = ∞` (`φ̄ = 0`), with no argmin-iff statement. -/
-@[paper_result "Theorem 5.3" (verdict := asStated) (severity := minor)]
-alias thm_5_3_infinite := worstRegret_Ici_eq
-
-/-- Line 1082's inverted `ξ` would misrank clusterings on a single edge. -/
-@[paper_result "Theorem 5.3" (verdict := asStated) (severity := minor)]
-alias thm_5_3_literal_xi_misranks := _root_.ExperimentLib.Witness.Viviano.literal_xi_misranks
-
-/-- The endpoint theorem has a model. -/
-@[paper_witness "Theorem 5.3"]
-alias thm_5_3_worst_regret_witness := _root_.ExperimentLib.Witness.Viviano.worstRegret_eq_witness
-
-/-- The argmin characterization has a model. -/
-@[paper_witness "Theorem 5.3"]
-alias thm_5_3_argmin_witness := _root_.ExperimentLib.Witness.Viviano.regret_argmin_iff_witness
-
-/-- The literal-`ξ` bound has a model. -/
-@[paper_witness "Theorem 5.3"]
-alias thm_5_3_literal_witness :=
-    _root_.ExperimentLib.Witness.Viviano.regretRatio_le_max_literal_witness
-
-/-- The regret ratio has the stated limit on a model. -/
-@[paper_witness "Theorem 5.3"]
-alias thm_5_3_tendsto_witness :=
-    _root_.ExperimentLib.Witness.Viviano.regretRatio_tendsto_atTop_witness
-
-/-- The `ξ̄ = ∞` case has a model. -/
-@[paper_witness "Theorem 5.3"]
-alias thm_5_3_infinite_witness := _root_.ExperimentLib.Witness.Viviano.worstRegret_Ici_eq_witness
-
-/-- Theorem 5.3 has a model (single edge, `[ξ_lo, ξ_hi] = [1, 2]`). -/
-@[paper_witness "Theorem 5.3"]
-alias thm_5_3_witness := _root_.ExperimentLib.Witness.Viviano.sdpR_regret_argmin_iff_witness
-
-
-/-! ### Theorem B.1 and the heterogeneous theorem -/
-
-/-- Random outcomes: the bias of `τ̂` is the bias of the mean outcomes. -/
-@[paper_result "Theorem B.1" (verdict := partialProof) (severity := minor)]
-alias thm_B_1_bias := bias_tauRand
-
-/-- Random outcomes: variance bounds, for finite-support outcome laws and with `g` used only as
-`max g = g(ψ_R)` plus a local Lipschitz bound. The lower bound is for every law whose means are the
-attaining `μ*`. -/
-@[paper_result "Theorem B.1" (verdict := partialProof) (severity := minor)]
-alias thm_B_1_var := randVar_bounds
-
-/-- Random outcomes: MSE bounds with the explicit relative error, which assume `g(ψ_R) ≥ ψ_R²`. -/
-@[paper_result "Theorem B.1" (verdict := partialProof) (severity := minor)]
-alias thm_B_1_mse_finite := randMSE_bounds
-
-/-- Random outcomes: the asymptotic MSE, with `ε = 0`. -/
-@[paper_result "Theorem B.1" (verdict := partialProof) (severity := minor)]
-alias thm_B_1 := randMSE_asymptotic
-
-/-- Theorem B.1 has a model (Bernoulli outcomes with means `μ*`). -/
-@[paper_witness "Theorem B.1"]
-alias thm_B_1_witness := _root_.ExperimentLib.Viviano.WitnessRandom.random_witness
-
-/-- The asymptotic Theorem B.1 has a model. -/
-@[paper_witness "Theorem B.1"]
-alias thm_B_1_asymptotic_witness :=
-    _root_.ExperimentLib.Viviano.WitnessRandom.random_asymptotic_witness
-
-/-- Heterogeneous ranges: the per-unit bias bound. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
-alias thm_het_bias_le := abs_biasHalf_het_le
-
-/-- Heterogeneous ranges: the paper's construction has bias exactly `−φ̄ b_{n,α}`; it is in the
-class by `hetOutcome_inClassHet`. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
-alias thm_het_bias_attained := biasHalf_hetOutcome
-
-/-- Heterogeneous ranges: worst-case bias and variance at finite `n`, with an error in the sum of
-the `ψ̄ᵢ` and no uniform bound on the ranges. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
-alias thm_het_var := hetVar_bounds
-
-/-- Heterogeneous ranges: bias, variance and MSE in relative form at finite `n`, with
-`κ = 40γ̄ φ̄ min(n, N_max²)/ψ̲`. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
-alias thm_het_mse_rel := het_rel
-
-/-- Heterogeneous ranges: the theorem in the paper's asymptotic form, for bias, variance and MSE. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
-alias thm_het_mse_asymptotic := het_asymptotic
-
-/-- Without the sign hypothesis the leading term is not attained: two units with ranges `[0, 1]` and
-`[−1, 0]`. -/
-@[paper_result "Theorem worst_case_heterogeneous" (verdict := asStated) (severity := minor)]
-alias thm_het_mixed_sign := mixed_sign_counterexample
-
-/-- The heterogeneous theorem has a model. -/
-@[paper_witness "Theorem worst_case_heterogeneous"]
-alias thm_het_witness := _root_.ExperimentLib.Viviano.WitnessHet.het_witness
-
-/-- The asymptotic heterogeneous theorem has a model. -/
-@[paper_witness "Theorem worst_case_heterogeneous"]
-alias thm_het_asymptotic_witness := _root_.ExperimentLib.Viviano.WitnessHet.het_asymptotic_witness
-
-/-- Algorithm 1 (spectral clustering plus K-means) is a heuristic without a guarantee. It can
-return fewer than `K` nonempty clusters, so its output may not be in the feasible class; nothing in
-the paper depends on its output being optimal. -/
-paper_not_formalized "Algorithm 1" (severity := minor)
-
-/-- The `g` examples of Theorem B.1 (line 2340) are illustrations. Gaussian outcomes are listed as
-satisfying "`g` non-decreasing", but `μ² + σ²` is not non-decreasing for negative `μ`; the proof
-needs only `max_{[ψ_L, ψ_R]} g = g(ψ_R)`. -/
-paper_not_formalized "Theorem B.1 examples of g" (severity := minor)
-
-/-- The central limit step (`thm:CBA_CLT`), for general bounded variables with a dependency graph
-under the rate condition `eq:rate_mmax`. The part Theorem 5.1 needs is proved at finite `n` for `τ̂`
-in `thm_5_1_kolmogorov` and `thm_5_1_miss`; the lemma for general `Xᵢ` is not stated. It has the
-same unstated range for `α`. -/
-paper_not_formalized "Lemma B.3" (severity := minor)
-
-/-- `χ` is Lipschitz in `(b, ν)` with a constant depending on `α`. The paper uses it only for the
-additive step of Theorem 5.2, which positive homogeneity replaces here. The proof was read and not
-found faulty for `α ≤ 1/2`. -/
-paper_not_formalized "Lemma B.6"
-
-/-- Worst-case bias and variance of weighted (trimming) estimators. Read, not formalized. -/
-paper_not_formalized "Theorem C.3"
-
-/-- Worst-case MSE of trimming estimators up to a factor of 4. Read, not formalized. -/
-paper_not_formalized "Theorem C.4"
-
-/-- Saturation designs. The bias formula `φ̄{b_n + 4q₀q₁(1 − b_n)}` counts units without neighbors
-in `1 − b_n`: on a graph with no edges the bias is `0` and the formula gives `4q₀q₁φ̄`. It needs
-every unit to have a neighbor (exact computation, `tests/test_exact_viviano.py`). -/
-paper_not_formalized "Theorem C.5" (severity := minor)
-
-/-- Weak correlation of outcomes under a linear endogenous-effects model. Read, not formalized. -/
-paper_not_formalized "Lemma C.6"
-
-/-- The appendix variance estimator sums `K_ij(X_i − τ̂)(X_j − τ̂)` over dependent pairs only and is
-called "guaranteed to be positive". On a path of four units it is negative (`−0.0085`, numerical
-computation); the sum over all pairs is nonnegative. -/
-paper_not_formalized "HAC variance estimator" (severity := minor)
+paper_not_formalized "Algorithm 1"
+
+/-- The central limit step for general bounded variables with a dependency graph. The part Theorem
+4.1 needs is proved for `τ̂` at finite `n` (`thm_4_1_kolmogorov`, `thm_4_1_miss`); the lemma for
+general `Xᵢ` is not stated. Read and found correct. -/
+paper_not_formalized "Lemma B.4" (severity := nit)
+
+/-- `χ` is Lipschitz with a constant that depends on `α`. The paper uses it for Theorem 4.2, which
+Lean proves from the positive homogeneity of `χ` instead. Read and found correct. -/
+paper_not_formalized "Lemma B.7"
+
+/-- Worst-case MSE of trimming estimators, up to the constant `4/19`. Read and found correct; the
+sharp constant is at most `1/4` (an explicit sequence, by computation). -/
+paper_not_formalized "Theorem C.2" (severity := remark)
+
+/-- Saturation designs. Read and found correct: v5 counts only units with neighbors in the extra
+bias term, which v4 did not. -/
+paper_not_formalized "Theorem C.3" (severity := remark)
+
+/-- The conservative variance estimator and the interval built on it. Read and found correct: v5’s
+estimator is positive, while v4’s could be negative. -/
+paper_not_formalized "Theorem C.4" (severity := remark)
+
+/-- Worst-case MSE of the standardized difference in means. Read and found correct; the convention
+for an empty arm (estimate `0`) appears only in the proof. -/
+paper_not_formalized "Theorem C.5" (severity := nit)
 
 end Paper
 end Viviano

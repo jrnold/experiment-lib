@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,7 +11,7 @@ Source paper attribution (adapted work):
 END ATTRIBUTION -/
 /-
 Viviano et al., Appendix B.1: the covariance structure of the Horvitz–Thompson summands
-(Lemma B.1, "zero covariances", and Lemma B.2, "non-zero covariances"), at the paper's
+(Lemma B.1, "zero covariances", and v4's Lemma B.2, "non-zero covariances"), at the paper's
 treatment probability `p = 1/2`.
 
 The paper's summand is `Yᵢ(2Dᵢ − 1)` (`summand`), so `τ̂ = (2/n) ∑ᵢ Yᵢ(2Dᵢ − 1)`
@@ -21,7 +21,7 @@ The paper's summand is `Yᵢ(2Dᵢ − 1)` (`summand`), so `τ̂ = (2/n) ∑ᵢ 
 * Lemma B.1 (`indepFun_summand`, `cov_summand_eq_zero`): summands whose cluster sets are disjoint
   are independent, hence uncorrelated. The paper states the condition as `j ∉ Bᵢ ∪ Gᵢ`, and its
   footnote shows this is `Bᵢ ∩ Bⱼ = ∅`, i.e. `Cᵢ ∩ Cⱼ = ∅`.
-* Lemma B.2 (`abs_cov_summand_sub_le`): the covariance is `¼(μᵢ(1) + μᵢ(0))(μⱼ(1) + μⱼ(0))` for
+* v4's Lemma B.2 (`abs_cov_summand_sub_le`): the covariance is `¼(μᵢ(1) + μᵢ(0))(μⱼ(1) + μⱼ(0))` for
   units in the same cluster and `0` otherwise, up to `2Ψφ̄ + φ̄²` with `Ψ = max(|ψ_L|, |ψ_R|)`.
   The paper's `O(φ̄ₙ)` is uniform; here the constant is explicit.
 
@@ -288,7 +288,7 @@ lemma cov_baseTerm (μ : U → (U → Bool) → ℝ) (i j : U) :
     · rw [hw _ (Finset.mem_singleton_self _)]
 
 omit [Fintype U] in
-/-- **Lemma B.2 (non-zero covariances).** For [outcomes in the paper's class](hyp:hμ) with [a
+/-- **v4's Lemma B.2 (non-zero covariances).** For [outcomes in the paper's class](hyp:hμ) with [a
 nonnegative spillover bound](hyp:hφ), under the cluster design with `p = 1/2`, [the covariance of
 two summands is `¼(μᵢ(1) + μᵢ(0))(μⱼ(1) + μⱼ(0))` if they share a cluster and `0` otherwise, up
 to `2Ψφ̄ + φ̄²`](goal), where `Ψ = max(|ψ_L|, |ψ_R|)`. The paper writes the error as a uniform

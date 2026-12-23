@@ -4,7 +4,9 @@
 # ///
 """Exact-enumeration mirror of `ExperimentLib/Papers/Viviano/`.
 
-Viviano, Lei, Imbens, Karrer, Schrijvers & Shi (arXiv:2310.14983v4), "Causal clustering".
+Viviano, Lei, Imbens, Karrer, Schrijvers & Shi (arXiv:2310.14983), "Causal clustering". The last
+section checks results of v5. Earlier sections use v4's numbering and v4's outcome class, which
+contains v5's; v5 drops v4's Lemma 3.2, Lemma B.2, Theorem B.1 and Assumption 3.
 Every design check enumerates all 2^K cluster coin flips at p = 1/2 and computes in exact rational
 arithmetic (`fractions.Fraction`). The exceptions are the checks that involve `chi` or the normal
 quantile, which are floats or `mpmath` numbers (the design moments are still exact), and the HAC
@@ -31,6 +33,7 @@ the end of the file.
 from __future__ import annotations
 
 import itertools
+import math
 import random
 from fractions import Fraction as F
 
@@ -1060,3 +1063,223 @@ def test_finding_H_vacuous_certificate_and_self_loops() -> None:
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+# ---------------------------------------------------------------------------- arXiv v5
+#
+# v5 replaces the one-sided spillover condition by a Lipschitz condition in the share of treated
+# neighbors, so mu_i(d, .) depends on the neighbors only through the number treated.
+
+
+def random_in_lip_class(inst: Instance, L, R, w, rng: random.Random):
+    """A random outcome that is w_i-Lipschitz in the treated share, in [L_i, R_i] (needs
+    R_i - L_i >= 2 w_i). Lean `InLipClass`, `InLipClassHet`."""
+    table: dict[tuple[int, bool], list[F]] = {}
+    for i in range(inst.n):
+        for own in (False, True):
+            v = L[i] + w[i] + (R[i] - L[i] - 2 * w[i]) * F(rng.randint(0, 8), 8)
+            vals = [v]
+            for _ in inst.nbrs[i]:
+                vals.append(vals[-1] + w[i] / inst.deg_c(i) * F(rng.randint(-4, 4), 4))
+            table[(i, own)] = vals
+
+    def mu(i: int, d: tuple[bool, ...]) -> F:
+        return table[(i, d[i])][sum(1 for k in inst.nbrs[i] if d[k])]
+
+    return mu
+
+
+def cut_share(inst: Instance, i: int) -> F:
+    """The paper's e_i (Lean `cutShare`)."""
+    return F(sum(1 for j in inst.nbrs[i] if inst.clus[j] != inst.clus[i]), inst.deg_c(i))
+
+
+def lip_worst(inst: Instance, R, w):
+    """The least favorable outcome of Theorems 3.2 and C.1 (Lean `lipWorst`, `hetLipWorst`)."""
+
+    def mu(i: int, d: tuple[bool, ...]) -> F:
+        u = F(sum(1 for k in inst.nbrs[i] if d[k] != d[i]), inst.deg_c(i))
+        e = cut_share(inst, i)
+        return R[i] - w[i] * (min(u, e) if d[i] else max(e - u, F(0)))
+
+    return mu
+
+
+def spill_part(inst: Instance, mu):
+    """H = (2/n) sum_i (2 D_i - 1)(mu_i(D) - mu_i(D_i 1)) (Lean `spillPart`)."""
+
+    def f(z: tuple[bool, ...]) -> F:
+        d = inst.lift(z)
+        return F(2, inst.n) * sum(
+            (1 if d[i] else -1) * (mu(i, d) - mu(i, (d[i],) * inst.n)) for i in range(inst.n)
+        )
+
+    return f
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+@pytest.mark.parametrize("lam", [F(1), F(3)])
+@pytest.mark.parametrize("het", [False, True])
+def test_v5_theorems_3_2_and_C1(seed: int, lam: F, het: bool) -> None:
+    """`mse_le`, `exists_var_ge`, `E_spillPart_sq_le`, `abs_E_linPart_mul_spillPart_le`,
+    `varHalf_le_degree` and their versions with unit-specific ranges, at a spillover bound that is
+    not small."""
+    inst = random_instance(seed)
+    n = inst.n
+    rng = random.Random(seed + 900)
+    if het:
+        R = [F(rng.randint(2, 5)) for _ in range(n)]
+        L = [-r * F(rng.randint(0, 2), 2) for r in R]
+        A = [F(rng.randint(1, 4), 4) for _ in range(n)]
+    else:
+        L, R, A = [F(-1)] * n, [F(1)] * n, [F(1)] * n
+    phi = F(1)
+    w = [phi * a for a in A]
+    ba = bn_alpha(inst, A)
+    m = F(max(inst.sizes()), n)
+    top = max(2 * max(abs(a), abs(b)) for a, b in zip(L, R))
+    lead = het_lead(inst, L, R)
+    target = lead + lam * phi**2 * ba**2
+    for mu in (random_in_lip_class(inst, L, R, w, rng), lip_worst(inst, R, w)):
+        tau = inst.tau_hat(mu)
+        var, bias = inst.var(tau), inst.E(tau) - inst.gate(mu)
+        spill = spill_part(inst, mu)
+        assert abs(bias) <= phi * ba
+        assert inst.E(lambda z: spill(z) ** 2) <= phi**2 * ba**2 + 2 * m * phi**2 * ba
+        cross = inst.E(lambda z: (tau(z) - inst.gate(mu) - spill(z)) * spill(z))
+        assert abs(cross) <= 2 * top * m * phi * ba
+        assert var + lam * bias**2 <= target + 6 * top * m * phi * ba
+        if not het:  # Lemma B.8, squared to stay in exact arithmetic
+            cube = F(sum(len(inst.nbrs[i]) ** 3 for i in range(n)), n)
+            rest = var - lead - 2 * top * m * phi * ba
+            assert rest <= 0 or rest**2 <= (m * phi**2) ** 2 * ba * cube
+    worst = lip_worst(inst, R, w)
+    tau = inst.tau_hat(worst)
+    assert abs(inst.E(tau) - inst.gate(worst)) == phi * ba  # Lemma 3.1 and Theorem C.1, bias
+    assert inst.var(tau) >= lead - 2 * top * m * phi * ba
+
+
+def test_v5_theorem_4_2_above_half() -> None:
+    """Theorem 4.2 prints no range for alpha. On n/2 edges with singleton clusters, range [-1, 1]
+    and phi_n = 1/sqrt(n), mu_i = phi_n (d_partner - 1/2) is in the class with |bias| = phi_n and
+    Var = 2 phi_n^2/n, and its interval alone is over 2.8 times |I*| at alpha = 0.9."""
+    for n in (2, 4, 6):  # the moments, with phi = 1
+        inst = Instance([[i ^ 1] for i in range(n)], list(range(n)))
+
+        def mu(i: int, d: tuple[bool, ...]) -> F:
+            return F(int(d[i ^ 1])) - F(1, 2)
+
+        tau = inst.tau_hat(mu)
+        assert abs(inst.E(tau) - inst.gate(mu)) == 1 and inst.bn() == 1
+        assert inst.var(tau) == F(2, n)
+    for n in (100, 10_000):
+        phi = n**-0.5
+        ratio = chi(0.9, phi, phi * (2 / n) ** 0.5) / chi(0.9, phi, 2 * n**-0.5)
+        assert ratio > 2.8
+    # phi = c/sqrt(n) gives the limit c/chi(c, 2), above 1 iff Phi(c) > 3/2 - alpha
+    for alpha in (0.51, 0.6, 0.75, 0.9):
+        assert 10 / chi(alpha, 10, 2) > 1
+    assert 1 / chi(0.6, 1, 2) < 1  # c = 1 is not enough here
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_v5_optimality_gap(seed: int) -> None:
+    """Corollary 3.2 (`branch_and_bound_optimality`): with valid lower bounds v_K, a clustering
+    that meets the stopping rule is within 1 + eps of the best admissible one. Also `div_le_sdpR`,
+    R_n >= xi/K."""
+    rng = random.Random(seed)
+    n, xi, gamma = 5, F(rng.randint(1, 6), 2), F(3, 2)
+    nb = random_graph(n, 0.5, rng)
+    best: dict[int, F] = {}
+    for K in (2, 3):
+        vals = []
+        for clus in itertools.product(range(K), repeat=n):
+            sizes = [clus.count(k) for k in range(K)]
+            if min(sizes) == 0 or max(sizes) > gamma * n / K:
+                continue
+            inst = Instance(nb, list(clus))
+            r = xi * inst.size_share() + inst.bn() ** 2
+            assert r >= xi / K
+            vals.append(r)
+        best[K] = min(vals)
+        for eps in (F(1, 10), F(1, 2)):
+            v = [(1 - F(rng.randint(0, 3), 10)) * best[k] for k in best]  # valid lower bounds
+            opt = min(best.values())
+            assert all(r / opt <= 1 + eps for r in vals if r <= (1 + eps) * min(v))
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_v5_minimax_gap(seed: int) -> None:
+    """Theorem 3.5's U_n and Corollary 3.3's Hoeffding step (`exists_isMaxOn_spreadGain`,
+    `one_sub_spreadProb_le`): 0 <= U_n < 1, and 1 - p_eta <= n exp(-eta^2 / (2 a_n))."""
+    rng = random.Random(seed)
+    n, lam, phi, psibar = 6, F(rng.randint(1, 4)), F(1, 2), F(4)
+    inst = Instance(random_graph(n, 0.6, rng), [i if i < 4 else rng.randrange(4) for i in range(n)])
+    outside = [[j for j in inst.nbrs[i] if inst.clus[j] != inst.clus[i]] for i in range(n)]
+    share = [
+        F(sum(inst.clus[j] == k for j in out), len(out)) for out in outside if out for k in range(4)
+    ]
+    a = max(share, default=F(0))
+    # the smallest opposite-treatment share, per assignment
+    low = []
+    for z in itertools.product((0, 1), repeat=4):
+        d = [z[c] for c in inst.clus]
+        low.append(
+            min((F(sum(d[j] != d[i] for j in o), len(o)) for i, o in enumerate(outside) if o),
+                default=F(1, 2))
+        )  # fmt: skip
+
+    def p(eta: F) -> F:
+        return F(sum(x >= (1 - eta) / 2 for x in low), len(low))
+
+    # the gain can only peak at a jump of p, that is at eta = 1 - 2 * share, or at 0
+    grid = {F(0), F(1)} | {1 - 2 * x for x in low if x <= F(1, 2)}
+    gain = {e: (1 - e) ** 2 * p(e) / (p(e) + lam * (1 - p(e))) for e in grid}
+    best = max(gain.values())
+    assert all(
+        (1 - e) ** 2 * p(e) / (p(e) + lam * (1 - p(e))) <= best for e in (F(k, 40) for k in range(41))
+    )
+    bias = lam * phi**2 * inst.bn() ** 2
+    gap = bias / (psibar * inst.size_share() + bias) * (1 - best)
+    assert 0 <= gap < 1
+    if a > 0:
+        assert all(1 - p(e) <= n * math.exp(-float(e * e / (2 * a))) + 1e-12 for e in grid)
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_v5_two_point_models(seed: int) -> None:
+    """The construction behind Theorem 3.5 (`twoPoint_inLipClass`): both models are in the class,
+    and they give the same observed outcomes at every assignment in E_eta."""
+    rng = random.Random(seed)
+    n, psiR = 5, F(1)
+    phi, eta = F(rng.randint(1, 4), 2), F(rng.randint(0, 4), 4)
+    clus = [i if i < 3 else rng.randrange(3) for i in range(n)]
+    inst = Instance(random_graph(n, 0.6, rng), clus)
+    x = [(rng.randint(0, 1), rng.randint(0, 1)) for _ in range(3)]
+    h = [(1 - eta) / 2 * cut_share(inst, i) for i in range(n)]
+
+    def opp(i: int, d: tuple[bool, ...]) -> F:
+        return F(sum(d[j] != d[i] for j in inst.nbrs[i]), inst.deg_c(i))
+
+    def model(s: int):
+        def mu(i: int, d: tuple[bool, ...]) -> F:
+            base = (psiR - phi * h[i]) * (2 * x[clus[i]][int(d[i])] - 1)
+            return base + s * (2 * int(d[i]) - 1) * phi * max(h[i] - opp(i, d), F(0))
+
+        return mu
+
+    plus, minus = model(1), model(-1)
+    for i in range(n):
+        for mu in (plus, minus):
+            by_arm: dict[bool, dict[F, F]] = {False: {}, True: {}}
+            for d in itertools.product((False, True), repeat=n):
+                y = mu(i, d)
+                assert abs(y) <= psiR
+                assert by_arm[d[i]].setdefault(opp(i, d), y) == y
+            for arm in by_arm.values():
+                for (u, y), (v, w) in itertools.combinations(arm.items(), 2):
+                    assert abs(y - w) <= phi * abs(u - v)
+    for z in itertools.product((False, True), repeat=3):
+        d = inst.lift(z)
+        if all(opp(i, d) >= h[i] for i in range(n)):  # the event E_eta
+            assert all(plus(i, d) == minus(i, d) for i in range(n))

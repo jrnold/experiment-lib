@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,8 +10,8 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-Non-vacuity witnesses for `Regret.lean` (Theorem 5.3) and `SDPCertificate.lean` (the
-approximation certificate), plus a counterexample to the literal calibration of line 1082.
+Non-vacuity witnesses for `Regret.lean` (Theorem 4.3) and `SDPCertificate.lean` (the
+approximation certificate), plus a counterexample to the literal calibration of v4 line 1082.
 
 * Abstract regret: the class `{ξ + 1, 2ξ}` on `[1, 2]` (`a = (1, 2)`, `c = (1, 0)`) satisfies the
   hypotheses of `worstRegret_eq`, `regret_argmin_iff`, `regretRatio_le_max_literal`,
@@ -133,7 +133,8 @@ theorem sdp_certificate_worstMSE_witness :
   sdp_certificate_worstMSE pairGraph oneClus 1 1 (15 / 16) zero_le_one one_pos (fun _ => True)
     (fun X z t h _ => by rw [div_one]; exact sdp_lower_pair X z t h) (by norm_num) id trivial
 
-/-- **What the typo at line 1082 would do if read literally.** Line 1082 inverts `ξ` (lines 735
+/-- **What the typo at v4 line 1082 would do if read literally.** v4 line 1082 inverts `ξ` (v4
+lines 735
 and 1086 have it right). On the single edge with `ψ̄ = 1` and `λφ̄² = 4`, the surrogate `B*`
 prefers one cluster to each unit alone, but the design objective `R_n` at the inverted weight
 `ξ = λφ̄²/ψ̄ = 4` prefers each unit alone. -/

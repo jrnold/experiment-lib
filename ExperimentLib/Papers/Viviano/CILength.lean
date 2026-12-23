@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,11 +10,11 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-Viviano et al., Theorem 5.2 (worst-case length of the bias-aware CI), with the multiplicative
-repair of the proof check (`docs/notes/viviano-proof-check.md`, lines 2269 and 2274).
+Viviano et al., v4's Theorem 5.2 (worst-case length of the bias-aware CI), with the multiplicative
+repair of the proof check (`docs/notes/viviano-v4.md`, v4 lines 2269 and 2274).
 
 The interval is `I(b, ν) = [τ̂ ± χ(b, ν)]`, of length `2χ(b, ν)`, and the target is
-`|I*| = 2χ(φ̄ b_n, σ*)` with `σ*² = ψ̄ ∑ n_k²/n²`. The paper's proof (line 2274) writes
+`|I*| = 2χ(φ̄ b_n, σ*)` with `σ*² = ψ̄ ∑ n_k²/n²`. The paper's proof (v4 line 2274) writes
 `σ*√(1 + O(ε)) = σ* + O(ε)` and applies a Lipschitz bound. That equation is true, but it gives
 only an *additive* `O(ε)` error, and the multiplicative claim does not follow from it: `σ* → 0`
 (it is of order `K_n^{-1/2}`), so an additive `O(ε)` can be larger than `|I*|` itself.
@@ -26,7 +26,7 @@ statement directly:
   has `|β| = b*` and `ν ≥ σ*√(1 − κ)`, then every length is at most `√(1 + κ)·|I*|` and that
   model's length is at least `√(1 − κ)·|I*|`.
 * `ciLength_asymptotic`: along a sequence with `κₙ ≤ A(ε + η)` eventually for every `η > 0`
-  (what Lemma 3.2 delivers under Assumption 3), the worst-case length is
+  (what v4's Lemma 3.2 delivers under v4's Assumption 3), the worst-case length is
   `|I*|·(1 + O(ε + o(1)))` in this two-sided sense.
 -/
 module
@@ -45,7 +45,7 @@ section Proofs
 
 variable {α : ℝ}
 
-/-- **Theorem 5.2, finite form.** Fix [a level `0 < α ≤ 1/2`](hyp:hα0,hα), [a family of outcome
+/-- **v4's Theorem 5.2, finite form.** Fix [a level `0 < α ≤ 1/2`](hyp:hα0,hα), [a family of outcome
 models with bias `β` and standard deviation `ν ≥ 0`](hyp:β,ν,hν0), [a worst-case bias
 `b* ≥ 0`](hyp:hbs) and [a worst-case standard deviation `σ* > 0`](hyp:hσ), and [a relative
 variance error `κ ≥ 0`](hyp:hκ0). If [every model has `|β| ≤ b*`](hyp:hβ) and [`ν ≤
@@ -94,7 +94,7 @@ theorem ciLength_bounds (hα0 : 0 < α) (hα : α ≤ 1 / 2) {M : Type*} (β ν 
 deviation](hyp:b,ν) and [any tolerance `e > 0`](hyp:he), [rescaling both by a small enough `c > 0`
 makes `|I*| = 2χ(cb, cν)` smaller than `e`](goal). This is a scaling fact about `χ`, not a
 refutation: the paper's `σ*√(1 + O(ε)) = σ* + O(ε)` is true. What fails is the step from that
-additive error to `|I*|(1 + O(ε))`, since `σ* → 0` in Theorem 5.2 and an additive `O(ε)` can
+additive error to `|I*|(1 + O(ε))`, since `σ* → 0` in v4's Theorem 5.2 and an additive `O(ε)` can
 exceed `|I*|` itself. -/
 theorem additive_error_vacuous (b ν : ℝ) {e : ℝ} (he : 0 < e) :
     ∃ c : ℝ, 0 < c ∧ 2 * chi α (c * b) (c * ν) < e := by
@@ -106,11 +106,11 @@ theorem additive_error_vacuous (b ν : ℝ) {e : ℝ} (he : 0 < e) :
   have : x / (x + 1) < 1 := (div_lt_one (by linarith)).mpr (by linarith)
   nlinarith
 
-/-- **Theorem 5.2, asymptotic form.** Along [a sequence of model families](hyp:M,β,ν) with
+/-- **v4's Theorem 5.2, asymptotic form.** Along [a sequence of model families](hyp:M,β,ν) with
 [worst-case bias and standard deviation `b*ₙ ≥ 0`, `σ*ₙ > 0`](hyp:hbs,hσ) and [relative variance
 errors `κₙ ≥ 0`](hyp:hκ) satisfying the finite bounds of `ciLength_bounds` ([upper bounds for
 every model](hyp:hβ,hν), [an attaining model](hyp:hatt)), suppose [`κₙ ≤ A(ε + η)` eventually for
-every `η > 0`](hyp:hrate), as Lemma 3.2 gives under Assumption 3. Then [for every `η > 0`,
+every `η > 0`](hyp:hrate), as v4's Lemma 3.2 gives under v4's Assumption 3. Then [for every `η > 0`,
 eventually every interval has length at most `√(1 + A(ε + η))·|I*ₙ|` and some model's interval
 has length at least `√(1 − A(ε + η))·|I*ₙ|`](goal): the worst-case length is
 `|I*ₙ|(1 + O(ε + o(1)))`, multiplicatively. -/
@@ -163,7 +163,7 @@ lemma sqrt_le_sqrt_mul {V P κ : ℝ} (hP : 0 ≤ P) (h : V ≤ P * κ) :
     Real.sqrt V ≤ Real.sqrt P * Real.sqrt κ := by
   rw [← Real.sqrt_mul hP]; exact Real.sqrt_le_sqrt h
 
-/-- **Theorem 5.2 for the Horvitz–Thompson estimator, finite `n`.** For [`ψ_L < ψ_R`](hyp:hψ),
+/-- **v4's Theorem 5.2 for the Horvitz–Thompson estimator, finite `n`.** For [`ψ_L < ψ_R`](hyp:hψ),
 [`0 ≤ φ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [a nonempty population](hyp:hU) and [a
 level `0 < α ≤ 1/2`](hyp:hα0,hα), with `κ = 17·locRate/Ψ`, [every outcome model in the class has
 oracle CI length `2χ(|β|, sd τ̂)` at most `√(1 + κ)` times `|I*| = 2χ(φ b_n, √(ψ̄ S))`, and some
@@ -195,15 +195,15 @@ theorem ciLength_tauHat (G : Graph U) (clus : U → C) {ψL ψR φ : ℝ} (hψ :
 variable {U C : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)] [∀ n, Fintype (C n)]
   [∀ n, DecidableEq (C n)]
 
-/-- **Theorem 5.2 for the Horvitz–Thompson estimator, asymptotic form.** Along a sequence with
+/-- **v4's Theorem 5.2 for the Horvitz–Thompson estimator, asymptotic form.** Along a sequence with
 [`ψ_L < ψ_R`](hyp:hψ), [`0 ≤ φₙ ≤ ψ_R − ψ_L`](hyp:hφ0,hφ), [nonempty populations](hyp:hU),
 [`locRate(Gₙ, φₙ) ≤ ε + o(1)`](hyp:hloc) and [a level `0 < α ≤ 1/2`](hyp:hα0,hα), [for every
 `η > 0`, with `κ = 17(ε + η)/Ψ`, eventually every oracle length is at most `√(1 + κ)·|Iₙ*|` and some
 is at least `√(1 − κ)·|Iₙ*|`](goal): `|I| = |I*|(1 + O(ε) + o(1))` in multiplicative form. As in
-the paper (line 410), `ε` is not restricted; for `κ ≥ 1` the lower bound reads `0 ≤ |I|`.
+the paper (v4 line 410), `ε` is not restricted; for `κ ≥ 1` the lower bound reads `0 ≤ |I|`.
 
 The range `α ≤ 1/2` is not in the printed theorem, and the theorem is false for `1/2 < α < 1`
-(`docs/notes/viviano-proof-check.md`, finding B): there `χ(b, ν)` can fall as `ν` rises. -/
+(`docs/notes/viviano-v4.md`, v4 finding B): there `χ(b, ν)` can fall as `ν` rises. -/
 theorem ciLength_tauHat_asymptotic (G : ∀ n, Graph (U n)) (clus : ∀ n, U n → C n)
     {ψL ψR ε : ℝ} (φ : ℕ → ℝ) (hψ : ψL < ψR) (hφ0 : ∀ n, 0 ≤ φ n)
     (hφ : ∀ n, φ n ≤ ψR - ψL) (hU : ∀ n, 0 < Fintype.card (U n))
