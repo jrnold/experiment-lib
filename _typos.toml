@@ -31,6 +31,10 @@ extend-ignore-re = [
   # (arXiv:2501.09844)
   "bias_yhat",
   "lambda_matrics",
+  # The same, for Li & Wager (arXiv:2007.13302)
+  "lemma:Eij_expectaions",
+  # Verbatim quote of Li & Miao (arXiv:2505.20780)
+  "mis-specified exposure mapping",
   # The LaTeX environment, in verbatim displays
   "\\{multline\\*?\\}",
 ]

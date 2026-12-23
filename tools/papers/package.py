@@ -351,7 +351,7 @@ def main() -> int:
         tests = sorted(
             str(t.relative_to(ROOT))
             for t in (ROOT / "tests").glob("test_exact_*.py")
-            if re.search(rf"\b{re.escape(p['key'])}\b|{re.escape(p['folders'][0])}", t.read_text())
+            if re.search(rf"\b{re.escape(p['key'])}\b|{re.escape(p['folders'][0])}\b", t.read_text())
         )
         readme = folder / "README.md"
         old = readme.read_text() if readme.exists() else ""

@@ -11,7 +11,7 @@ Source paper attribution (adapted work):
 END ATTRIBUTION -/
 /-
 M29: arXiv:2402.12653, "Unbiased estimation for total treatment effect under interference using
-aggregated dyadic data". See `docs/notes/dyadic-proof-check.md`.
+aggregated dyadic data". See `docs/notes/deng-li-proof-check.md`.
 
 The paper's model is `z_ij = α_ij + β_ij W_i + γ_ij W_j + ζ_ij W_i W_j` for `i ≠ j` (eq. (7),
 `linPair`; every pair outcome has this form, `exists_linPair`). `β, γ, ζ` are

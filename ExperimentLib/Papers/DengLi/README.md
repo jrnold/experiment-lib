@@ -15,7 +15,7 @@
 
 ## Main Results
 
-Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts and severities are defined in [`docs/notes/results-index.md`](../../../docs/notes/results-index.md); the full argument for each is in [`docs/notes/dyadic-proof-check.md`](../../../docs/notes/dyadic-proof-check.md).
+Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts and severities are defined in [`docs/notes/results-index.md`](../../../docs/notes/results-index.md); the full argument for each is in [`docs/notes/deng-li-proof-check.md`](../../../docs/notes/deng-li-proof-check.md).
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - Build: `lake build ExperimentLib.Papers.DengLi.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Source folders outside this one: `ExperimentLib/Core/Dyadic`.
 - Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Core.Design.ClusterUnitDesign`.
-- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_deng_li_lu.py`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_dyadic.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ self-pairs hold as stated, and so do Propositions 3.3 and 3.4 and Theorem 3.2 fo
 enrollment. The points below are places where the printed statements and the formal versions
 differ, chiefly in the cluster-enrollment results. Each one comes with a Lean counterexample and,
 where one exists, the repair that the formalization proves. The full argument is in
-[`docs/notes/dyadic-proof-check.md`](../../../docs/notes/dyadic-proof-check.md).
+[`docs/notes/deng-li-proof-check.md`](../../../docs/notes/deng-li-proof-check.md).
 
 - **Theorem 3.3** (enrolling whole clusters) has an expectation and a bias that contradict each
   other unless `π = 1/2`, `σ̄ = 0` or `I = 0`, and the expectation holds only with the right

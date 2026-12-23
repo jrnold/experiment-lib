@@ -15,7 +15,7 @@ interference using aggregated dyadic data" (arXiv:2402.12653v1), by the paper's 
 numbered result and the remarks with Lean content have an alias pointing to the Lean result that
 formalizes it, in `DengLiDyadic.lean` here or in `Core/Dyadic/` (paper-independent). Where the
 printed statement is wrong, the alias names the counterexample and the repair.
-`docs/notes/dyadic-proof-check.md` ("paper A") gives the verdicts.
+`docs/notes/deng-li-proof-check.md` ("paper A") gives the verdicts.
 
 Not formalized:
 * Paper A's statement that two-stage enrollment costs no statistical power, and its use of the
@@ -47,7 +47,7 @@ open ExperimentLib.ResultsIndex
   license := "CC BY 4.0"
   formalPapers := .eligible
   linear := ["JRN-594"]
-  note := "docs/notes/dyadic-proof-check.md"
+  note := "docs/notes/deng-li-proof-check.md"
   folders := ["ExperimentLib/Papers/DengLi", "ExperimentLib/Core/Dyadic"]
 
 /-! ### §3.1: the full population -/
