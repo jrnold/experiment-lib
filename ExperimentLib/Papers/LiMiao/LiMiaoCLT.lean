@@ -332,7 +332,7 @@ open Causalean.Mathlib.Probability.SteinMethod (depSum tendsto_zero_of_pow_tends
 
 /-- **Theorem 4 for `τ̂_HT`, with Assumption 4 in cube form.** Take populations `U n` with
 [probabilities in `[c, 1 − c]`](hyp:hc,hcp,hcq) (and so [in `(0, 1)`](hyp:hp0,hp1)), [outcomes
-bounded by `K`](hyp:hK) (Assumption 2), [every counterfactual degree at most `d_∞(n)`](hyp:hd),
+bounded by `K`](hyp:hK) (Assumption 3), [every counterfactual degree at most `d_∞(n)`](hyp:hd),
 [positive variance](hyp:hσ) and [`d_∞³/(n² sd(τ̂_HT)³) → 0`](hyp:hrate), the cube of Assumption 4.
 Then [the CDF of `(τ̂_HT − τ)/sd(τ̂_HT)` converges pointwise to `Φ`](goal). -/
 theorem pairHTb_clt_of_cube_rate {U : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)]

@@ -17,19 +17,19 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Assumption 3 | As stated |  | `LiWager.Paper.assumption_3_respects_graph` |
+| Assumption 3 | As stated |  | `LiWager.Paper.assumption_3`, `LiWager.Paper.assumption_3_respects_graph` |
 | Eq. HT_unb | As stated |  | `LiWager.Paper.eq_ht_unbiased` |
 | Proposition 1 | Partial |  | `LiWager.Paper.prop_1_direct`, `LiWager.Paper.prop_1_direct_min`, `LiWager.Paper.prop_1_indirect` |
-| Lemma 2 | Partial | minor | `LiWager.Paper.lemma_2_decomposition`, `LiWager.Paper.lemma_2_index_swap`, `LiWager.Paper.lemma_2_ht`, `LiWager.Paper.lemma_2_ht_prob` |
+| Lemma 2 | Partial | nit | `LiWager.Paper.lemma_2_decomposition`, `LiWager.Paper.lemma_2_index_swap`, `LiWager.Paper.lemma_2_ht`, `LiWager.Paper.lemma_2_ht_prob` |
 | Proposition 3 | As stated |  | `LiWager.Paper.prop_3_sq`, `LiWager.Paper.prop_3` |
-| Theorem 4 | Conditional | minor | `LiWager.Paper.thm_4_ht`, `LiWager.Paper.thm_4_bridge`, `LiWager.Paper.thm_4_psi` |
+| Theorem 4 | Partial | minor | `LiWager.Paper.thm_4_ht`, `LiWager.Paper.thm_4_bridge`, `LiWager.Paper.thm_4_psi` |
 | Theorem 4: variance comparison | As stated |  | `LiWager.Paper.thm_4_hajek_var`, `LiWager.Paper.thm_4_hajek_le_ht` |
 | §4.1 | As stated |  | `LiWager.Paper.sec_4_1_split`, `LiWager.Paper.sec_4_1_ind_unbiased`, `LiWager.Paper.sec_4_1_tot_unbiased`, `LiWager.Paper.sec_4_1_anon`, `LiWager.Paper.sec_4_1_derivative` |
-| Proposition 5 | Corrected | moderate | `LiWager.Paper.prop_5_relabel`, `LiWager.Paper.prop_5_linear_variance`, `LiWager.Paper.prop_5_decomposition`, `LiWager.Paper.prop_5_counterexample`, `LiWager.Paper.prop_5_complete_limit`, `LiWager.Paper.prop_5_limit_ne` |
+| Proposition 5 | False (counterexample) | moderate | `LiWager.Paper.prop_5_relabel`, `LiWager.Paper.prop_5_linear_variance`, `LiWager.Paper.prop_5_decomposition`, `LiWager.Paper.prop_5_counterexample`, `LiWager.Paper.prop_5_complete_limit`, `LiWager.Paper.prop_5_total_limit`, `LiWager.Paper.prop_5_limit_ne` |
 | Eq. CS_bound | As stated |  | `LiWager.Paper.eq_cs_bound` |
-| Example 1 | As stated |  | `LiWager.Paper.example_1` |
-| Example 2 | Corrected | minor | `LiWager.Paper.example_2_counterexample`, `LiWager.Paper.example_2_bound` |
-| Proposition 32 | Partial | nit | `LiWager.Paper.prop_32_identity` |
+| Example 1 | As stated |  | `LiWager.Paper.example_1`, `LiWager.Paper.example_1_graph` |
+| Example 2 | Corrected | minor | `LiWager.Paper.example_2_counterexample`, `LiWager.Paper.example_2_repair`, `LiWager.Paper.example_2_bound` |
+| Proposition 32 | Not formalized | nit | `LiWager.Paper.prop_32_identity` |
 | Lemma 24 | As stated |  | `LiWager.Paper.lemma_24` |
 
 ### Non-vacuity witnesses
@@ -37,13 +37,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LiWager.Paper.lemma_2_witness` (Lemma 2): Non-vacuity: Lemma 2 (HT) on `K₃`.
 - `LiWager.Paper.thm_4_witness` (Theorem 4): Non-vacuity: Theorem 4 (HT) on `Kₙ`, `π = 1/2`, limit `N(0, 1)`.
 - `LiWager.Paper.witness_prop_5` (Proposition 5): The hypotheses of `lw_unbiased_rate_complete_tendsto` are satisfiable.
-- `LiWager.Paper.example_2_witness` (Example 2): Non-vacuity: Example 2's repaired bound on two cells.
+- `LiWager.Paper.example_2_repair_witness` (Example 2): Non-vacuity: the repaired bound for `G ≡ 1/2` on `[0, 1]`.
+- `LiWager.Paper.example_2_witness` (Example 2): Non-vacuity: the step-graphon bound on two cells.
 
 ### Not formalized
 
 - **Eq. CLT_DIR_POP**: The population-level CLT (eq. `CLT_DIR_POP`) and the graphon form of `V` in Theorem 4: random graphons and the identification of the variance limit.
-- **Theorem 4 (Hájek)** (nit): Theorem 4 for Hájek: a ratio estimator; the linearization with coefficient `Rᵢ − R̄ + Qᵢ` is worked out in the note but not formalized; centering at `E[R]` is a presentational nit (an `O_p(1/n)` change to the estimator). The appendix's last display writes `E[Q²]` for `(EQ)²`.
-- **Theorem 6**: The CLT for the PC-balancing estimator of the indirect effect in sparse rank-`r` graphons: random-matrix concentration, eigenvector perturbation and Ross's local-dependence Stein CLT.
+- **Theorem 4 (Hájek)** (nit): Theorem 4 for Hájek: a ratio estimator; the linearization with coefficient `Rᵢ − R̄ + Qᵢ` is worked out in the note but not formalized; centering at `E[R]` is a presentational nit (an `O_p(1/n)` change to the estimator). Two final displays of the appendix write `E[Q²]` for `(EQ)²`.
+- **Theorem 6**: The CLT for the PC-balancing estimator of the indirect effect in sparse rank-`r` graphons: random-matrix concentration, eigenvector perturbation and Ross's local-dependence Stein CLT. The main tools exist upstream (the note's "Upstream search"); assembling them is not done.
 - **Corollary 7**: The PC-balancing estimator is asymptotically normal around the total effect (from Theorem 6).
 - **Lemma 8**: Closeness of the estimated and population eigenvectors (random matrices).
 - **Proposition 9**: The second term in the proof of Theorem 6 is `τ_IND + O_p(Bρₙ)` (random graphs).
@@ -60,58 +61,50 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Lemma 20**: Decompositions of sums over index tuples, used for Theorem 6's moment bounds.
 - **Lemma 21**: Cross terms vanish in expectation for i.i.d. node and edge variables.
 - **Lemma 22**: A Bernstein-type moment bound.
-- **Lemma 23**: Spectral closeness of the graphon and its empirical kernel matrix (random matrices).
+- **Lemma 23**: Moments and tail of `G(U₁, U₂)`, and `E\|G − Gₙ/ρₙ\|^m`, under the Bernstein condition.
 - **Lemma 25**: Operator-norm bounds on the adjacency matrix (random matrices).
 - **Lemma 26**: Closeness of the empirical eigenvalues and eigenvectors to the graphon's (random matrices).
-- **Lemma 27**: Eigenvector alignment for distinct eigenvalues (random matrices).
+- **Lemma 27**: Rates of the eigenvalues of `E`, `E[E \| U]` and the kernel matrix, and their gaps.
 - **Lemma 28**: `‖E(ψ̂ᴿₖ − ψₖ)‖ = O_p(nρₙ)` (random matrices).
 - **Lemma 29**: The rotation identity `∑ₖ β̂ₖψ̂ₖᵢ = ∑ₖ β̂ᴿₖψ̂ᴿₖᵢ` and the rates of `β̂ₖ` (random matrices).
-- **Lemma 30**: `F` (the thinned graph) is close to `E` in mean square (random graphs).
-- **Theorem 31**: Ross's Stein-method CLT under local dependence, cited.
+- **Lemma 30**: `F = E + Δ`, `Δ = (ρₙG − 1)1{ρₙG > 1}`, is close to `E` in mean square (random graphs).
+- **Theorem 31**: Ross's Stein-method CLT under local dependence, cited. PaperLib has it for `σ = 1` and fourth moments: `ProbabilityTheory.wassersteinEDist_one_localDependence_variance_le`.
 - **Example 3**: The star graphon: `ηE[Q²] → (Eφ)²` as `η → 0`, checked by hand and numerically.
 - **Procedure 1** (nit): PC balancing; eq. `PC_oracle` writes `β̃_l` for `β̃_k`.
-- **§5 sensitivity analysis** (nit): The sensitivity analysis of Duflo et al.: "standard error 0.99" and `V₀ = 4 × 473 × 0.99²` are typos for `0.099`; the other numbers are checked in Python.
+- **§5 sensitivity analysis** (nit): The sensitivity analysis of Duflo et al.: "standard error 0.99" and `V₀ = 4 × 473 × 0.99²` are typos for `0.099`, the test writes `Φ(1 − α/2)` for `Φ⁻¹(1 − α/2)`, and eq. `dir_recap` centers at `τ̄_DIR` where `σ₀²` belongs to `τ_DIR`; the other numbers are checked in Python.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.LiWager.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Experimentation.DesignBased.ProductVariance`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.GraphSum`, `ExperimentLib.Core.Model.DirectIndirectBernoulli`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Examples`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.HTCLT`, `ExperimentLib.Statistics.DesignBased.CenteredCoins`, `ExperimentLib.Statistics.DesignBased.FlipBounds`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Experimentation.DesignBased.ProductVariance`, `Causalean.Stat.FiniteDesign.Chebyshev`, `ExperimentLib.Core.GraphSum`, `ExperimentLib.Core.Model.DirectIndirectBernoulli`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Examples`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.HTCLT`, `ExperimentLib.Statistics.DesignBased.CenteredCoins`, `ExperimentLib.Statistics.DesignBased.FlipBounds`, `ExperimentLib.Statistics.DesignBased.Variance`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_li_wager.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The direct-effect half of the paper holds up: the unbiasedness of the Horvitz-Thompson estimator,
-Lemma 2 for that estimator, Proposition 3, and the variance comparison in Theorem 4 hold as stated.
-The points below are places where the printed statements and the formal versions differ. Each one
-comes with a Lean counterexample and, where one exists, the repair that the formalization proves.
-The full argument is in [`docs/notes/li-wager-proof-check.md`](../../../docs/notes/li-wager-proof-check.md).
+The unbiasedness of the Horvitz-Thompson (HT) estimator, Proposition 3, the §4.1 identities, the
+variance comparison in Theorem 4, eq. `CS_bound`, Example 1, and Lemma 24 hold as stated. The points
+below are places where the printed statements or proofs and the formal versions differ. The full
+argument, and what each point rests on, is in
+[`docs/notes/li-wager-proof-check.md`](../../../docs/notes/li-wager-proof-check.md).
 
-- **Proposition 5's** limiting constant differs from the formal one, while its rate `nρₙ²` is
-  right. The proof writes `τ̂ᵁ_IND ≈ (1/(nπ(1 − π)))∑ᵢ bᵢ(Mᵢ − πNᵢ)` and treats the weight on
-  `Wᵢ − π` as `bᵢNᵢ`. Swapping the double sum gives `∑ᵢ Aᵢ(Wᵢ − π)` with `Aᵢ = ∑_{j ∈ Nᵢ} bⱼ`,
-  and the exact variance of the leading term is `∑ᵢ Aᵢ²/(n²π(1 − π))`. The displayed `ν` also
-  omits a factor `1/(π(1 − π))`. On the complete graph `Kₙ` with `Yᵢ ≡ c`, `Var/(nρₙ²)` tends to
-  `c²/(π(1 − π))`, while the paper's `ν` is `c²`. The corrected constant is
-  `ν* = E[(E[b(U′)G(U, U′) | U])²]/(π(1 − π))`. The paper's weight is right when `b` is constant
-  on each neighborhood, as in its stochastic-block-model discussion. The claim for `Var(τ̂ᵁ_TOT)`
-  carries the same correction.
-- **Example 2's** bound needs `φ` to be sign-definite. The display bounds `Q(u)` term by term
-  using `g(v) ≥ a₀(v)ā₀`, which is valid when `φ(v) ≥ 0`. With two cells of mass `1/2` in one
-  community, `a₀ = (1, 0)`, `a = (0, 1)`, and `φ = (1, −1)`, one has `½E[Q²] = 1/2`, but both
-  terms of the bound are `0`. Lean proves the bound for `φ ≥ 0` on every step graphon.
-- **Theorem 4** is formalized for the Horvitz-Thompson estimator, conditional on the graph, with
-  the limiting variance as a hypothesis. In the dense case `ρₙ = 1`, the limit `Q` written with
-  the graphon `G` matches the finite-`n` coefficient, which uses `min(1, ρₙG)`, only if
-  `G ≤ 1`. The Hájek half and the graphon identification of the variance are not formalized, and
-  the appendix's last display has `E[Q²]` for `(EQ)²`.
-- **Lemma 2's** Hájek line centers at `E[R]`, which is undefined conditionally on the graph; the
-  natural centering is the sample mean `R̄`. The `O_p(δ)` statement still holds as written,
-  because the change in the estimator is `O_p(1/n)`.
-- **Not formalized.** The graphon layer, Theorem 6 and its supporting results, and Procedure 1 are
-  outside the formalization, since they need random graphs, eigenvector perturbation, and a Stein
-  central limit theorem for local dependence.
-- Small typos: the sensitivity analysis has `0.99` where `0.099` is needed (with `0.099` the
-  interval `(0.015, 0.464)` is right); eq. `PC_oracle` has `β̃_l` for `β̃_k`; Proposition 13's `ξⱼ`
-  uses `fᵢ` for `fⱼ`; Lemma 17 has `EᵢₖEᵢⱼ` for `EᵢₖEⱼₖ`; eq. `taylor2` is missing a `½`;
-  Proposition 32's proof drops a factor `π(1 − π)` in one line; and Example 2's last factor has
-  `U_i ∈ I_j` for `I_k`.
+- **Proposition 5's** limiting constant is wrong, while its rate `nρₙ²` is right. The proof treats
+  the weight on `Wᵢ − π` as `bᵢNᵢ`; swapping the double sum gives the neighbor sum
+  `Aᵢ = ∑_{j ∈ Nᵢ} bⱼ`, and the displayed `ν` omits a factor `1/(π(1 − π))`. On the complete graph
+  with `Yᵢ ≡ c`, both `Var(τ̂ᵁ_IND)/(nρₙ²)` and `Var(τ̂ᵁ_TOT)/(nρₙ²)` tend to `c²/(π(1 − π))`, while
+  the paper's `ν` is `c²` (Lean). The corrected constant
+  `ν* = E[(E[b(U′)G(U, U′) | U])²]/(π(1 − π))` is derived by hand only.
+- **Example 2's** bound needs `φ` to have one sign. With two cells of mass `1/2` in one community,
+  `a₀ = (1, 0)`, `a = (0, 1)`, and `φ = (1, −1)`, one has `½E[Q²] = 1/2`, but both terms of the
+  bound are `0`. Lean proves the bound for `φ ≥ 0` or `φ ≤ 0`, for types in any probability space.
+- **Theorem 4** is formalized for HT, conditional on the graph, with the convergence of the variance
+  as a hypothesis; the paper proves that step, so this is a partial proof. The paper's proof bounds
+  the degree-fluctuation term by order `1/(n²ρₙ²)`, which is false in a dense graph with unequal
+  expected degrees, where the term is of order `1/n` (computed, and derived by hand). The conclusion
+  is unaffected.
+- **Lemma 2** is formalized for HT. One inequality in the paper's proof is false and has a termwise
+  repair. The Hájek line centers at `E[R]`, which is undefined conditionally on the outcome
+  functions; the `O_p(δ)` statement still holds.
+- **Not formalized.** The Hájek half of Theorem 4, the population CLT, Theorem 6 and its supporting
+  results, and Procedure 1. Several of the tools they need are in PaperLib or this library; a sparse
+  graph sampled from a graphon with latent types was not found.
+- Typos are listed in findings 6 to 8 of the note.

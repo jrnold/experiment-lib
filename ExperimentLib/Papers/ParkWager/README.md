@@ -18,38 +18,42 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | §2.1 | As stated |  | `ParkWager.Paper.sec_2_1_ht`, `ParkWager.Paper.sec_2_1_ht_unbiased` |
-| Definition 2 | As stated |  | `ParkWager.Paper.def_2`, `ParkWager.Paper.def_2_fractional` |
-| Remark after Definition 3 | Partial |  | `ParkWager.Paper.def_3_edge_density` |
-| Lemma 2 | Partial | nit | `ParkWager.Paper.lemma_2_diag`, `ParkWager.Paper.lemma_2_loop_bias` |
+| §2.1 class ℱ | As stated | remark | `ParkWager.Paper.sec_2_1_classF`, `ParkWager.Paper.sec_2_1_classF_order_two` |
+| Definition 2 | As stated |  | `ParkWager.Paper.def_2`, `ParkWager.Paper.def_2_display`, `ParkWager.Paper.def_2_step`, `ParkWager.Paper.def_2_fractional` |
+| Definition 3 | As stated |  | `ParkWager.Paper.def_3` |
+| Remark after Definition 3 | As stated |  | `ParkWager.Paper.def_3_edge_density` |
+| Lemma 2 | Not formalized | nit | `ParkWager.Paper.lemma_2_diag`, `ParkWager.Paper.lemma_2_loop_bias` |
 | §3.1.2 half graph | Partial | remark | `ParkWager.Paper.lemma_2_half_graph`, `ParkWager.Paper.half_graph_fails_cond_3b` |
 | Lemma 4 | As stated | remark | `ParkWager.Paper.lemma_4_finite`, `ParkWager.Paper.lemma_4`, `ParkWager.Paper.lemma_4_breaks_cond_3b` |
 | Remark after Condition 3 | As stated |  | `ParkWager.Paper.cond_3a_dense` |
-| Theorem 1 (HT) | Conditional | remark | `ParkWager.Paper.thm_1_ht`, `ParkWager.Paper.thm_1_clt_step`, `ParkWager.Paper.thm_1_remainder_rate`, `ParkWager.Paper.thm_1_lyapunov_rate`, `ParkWager.Paper.thm_1_consistency` |
-| Lemma 7 (HT) | As stated | remark | `ParkWager.Paper.lemma_7_decomp`, `ParkWager.Paper.lemma_7_remainder` |
-| §2.1 class ℱ | As stated | remark | `ParkWager.Paper.lemma_7_taylor` |
-| §4.2 | As stated |  | `ParkWager.Paper.sec_4_2_comparison`, `ParkWager.Paper.sec_4_2_no_interference`, `ParkWager.Paper.sec_4_2_ht_can_win` |
-| Lemma 10 | As stated |  | `ParkWager.Paper.lemma_10_a`, `ParkWager.Paper.lemma_10_d`, `ParkWager.Paper.lemma_10_e` |
+| Remark after Condition 3: Condition 2(a) | As stated |  | `ParkWager.Paper.cond_2a_dense` |
+| Theorem 1 (HT) | Partial | remark | `ParkWager.Paper.thm_1_ht`, `ParkWager.Paper.thm_1_clt_step`, `ParkWager.Paper.thm_1_remainder_rate`, `ParkWager.Paper.thm_1_lyapunov_rate`, `ParkWager.Paper.thm_1_consistency` |
+| Lemma 7 (HT) | Partial | remark | `ParkWager.Paper.lemma_7_decomp`, `ParkWager.Paper.lemma_7_remainder`, `ParkWager.Paper.lemma_7_taylor` |
+| §4.2 | As stated |  | `ParkWager.Paper.sec_4_2_comparison`, `ParkWager.Paper.sec_4_2_no_interference`, `ParkWager.Paper.sec_4_2_ht_can_win`, `ParkWager.Paper.sec_4_2_finite` |
+| Lemma 10 | As stated |  | `ParkWager.Paper.lemma_10`, `ParkWager.Paper.lemma_10_a`, `ParkWager.Paper.lemma_10_d`, `ParkWager.Paper.lemma_10_e` |
 | Eq. (useful) | As stated |  | `ParkWager.Paper.eq_useful` |
-| Lemma 15 | Partial |  | `ParkWager.Paper.lemma_15_d3`, `ParkWager.Paper.lemma_15_d3_bound` |
+| Lemma 15 | Not formalized |  | `ParkWager.Paper.lemma_15_d3`, `ParkWager.Paper.lemma_15_d3_bound` |
 | Lemma 16 | As stated |  | `ParkWager.Paper.lemma_16_ht`, `ParkWager.Paper.lemma_16_hajek` |
 
 ### Non-vacuity witnesses
 
-- `ParkWager.Paper.witness_def_3_edge_density` (Remark after Definition 3): The hypotheses of Remark after Definition 3 are satisfiable.
-- `ParkWager.Paper.witness_lemma_4` (Lemma 4): The hypotheses of Lemma 4 are satisfiable.
+- `ParkWager.Paper.witness_def_3` (Definition 3): A sequence that converges in the sense of Definition 3: `Kₙ` with one vertex isolated.
+- `ParkWager.Paper.witness_def_3_edge_density` (Remark after Definition 3): The remark after Definition 3 applies to `Kₙ` with one vertex isolated.
+- `ParkWager.Paper.witness_half_graph` (§3.1.2 half graph): The half graphs therefore fail Condition 3 as a whole.
+- `ParkWager.Paper.witness_lemma_4` (Lemma 4): Lemma 4 applies to `Kₙ` with the edges at one vertex deleted.
 - `ParkWager.Paper.thm_1_witness` (Theorem 1 (HT)): Non-vacuity: Theorem 1 (HT) on `Kₙ`, `π = 1/2`, limit `N(0, 1)`.
-- `ParkWager.Paper.witness_lemma_10_a` (Lemma 10): The hypotheses of Lemma 10 are satisfiable.
+- `ParkWager.Paper.witness_lemma_10` (Lemma 10): Lemma 10 applies to `Kₙ` with `ρₙ = 1`.
+- `ParkWager.Paper.witness_lemma_10_a` (Lemma 10): The hypotheses of the step for Lemma 10(a) are satisfiable.
 
 ### Not formalized
 
 - **Definition 1**: Convergence under SUTVA: `L¹` convergence of step functions.
-- **Definition 4**: Convergence of `(Gₙ, vₙ)`: needs measure-preserving relabelings of `[0, 1]`. Used through its consequence, the variance hypothesis of `thm_1_ht`.
+- **Definition 4**: Joint convergence of `(Gₙ, vₙ)` under one relabeling. Definition 3 covers the graph part; no formalized result uses the joint form.
 - **Lemma 1**: `G(n, L, ρₙ)` converges almost surely: random graphons.
 - **Remark after Lemma 1**: The Erdős–Rényi special case of Lemma 1.
 - **Lemma 3**: Random thinning converges almost surely.
-- **Remark after Condition 3: Condition 2(a)**: Dense case, Condition 2(a): a statement about the kernel `L`.
 - **Theorem 1: identification of the variance**: The identification `V = V^HT_{L,ℓ,π}` in Theorem 1 (graphons, cut distance, the coupling).
-- **Theorem 1 (Hájek)** (nit): Theorem 1 for Hájek: a ratio estimator, undefined when one arm is empty.
+- **Theorem 1 (Hájek)** (remark): Theorem 1 for Hájek: a ratio estimator, undefined when one arm is empty.
 - **Proposition 5**: Li & Wager's Theorem 4, cited.
 - **Lemma 6**: The coupling of `(Gₙ, vₙ)` with `(Lₙ, ℓₙ)`.
 - **Corollary 8**: The conditional CLT for almost every `(Lₙ, ℓₙ)`.
@@ -58,12 +62,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Lemma 12** (nit): Degree moments of `Lₙ`; the proof writes `E[deg]^k` for `E[deg^k]`.
 - **Lemma 13**: `Lₙ` satisfies Condition 3 almost surely.
 - **Lemma 14**: The Hájek linearization.
-- **§5 simulations** (nit): The simulations; the limiting variances are checked in Python, and HT's `0.19958` is printed as 0.199.
+- **§5 simulations** (nit): The simulations; the limiting variances are checked in Python, and HT's `0.19958` is printed as 0.199, which may be a Monte Carlo value.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.ParkWager.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.IndepSummandsCLT`, `Causalean.Experimentation.DesignBased.Slutsky`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.GraphExamples`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Degrees`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Examples`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.HTCLT`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.LinearStat`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Setting`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.IndepSummandsCLT`, `Causalean.Experimentation.DesignBased.Slutsky`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.GraphExamples`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Degrees`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Examples`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.HTCLT`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.LinearStat`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Regularity`, `ExperimentLib.Statistics.DesignBased.AnonymousInterference.Setting`, `ExperimentLib.Statistics.DesignBased.Variance`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_park_wager.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
@@ -71,28 +75,36 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 The paper is sound as far as it was checked, and no numbered result is false. The main finding
 concerns the architecture of Theorem 1's proof. The paper proves the CLT by coupling the
 deterministic population with Li & Wager's random graph and borrowing their superpopulation CLT.
-A direct, design-based route also works, and Lean proves Theorem 1 for the Horvitz-Thompson
-estimator in that form. The other points below are small. The full argument is in
+A direct, design-based route also works for the Horvitz-Thompson estimator, up to the identification
+of the variance. The other points below are small. The full argument is in
 [`docs/notes/park-wager-convergent-interference-proof-check.md`](../../../docs/notes/park-wager-convergent-interference-proof-check.md).
 
-- **Theorem 1 (HT)** has a direct proof that uses only Conditions 1(a) and 3 and the class `ℱ`
-  up to second derivatives. It linearizes `τ̂_HT − τ̄` with the Lemma 7 coefficient `ψᵢ`, bounds the
-  remainder by Efron–Stein (`4M₁/(nρₙ)` under Condition 3), and applies Lyapunov's CLT to the
-  summands `ψᵢ(Wᵢ − π)`. It needs one more input, that `π(1 − π)(1/n)∑ᵢ ψᵢ²` converges, and then
-  gives `√n(τ̂ − τ̄) ⇒ N(0, V)`. The graphon part of the paper identifies that limit as
-  `V^HT_{L,ℓ,π}`; the identification and the Hájek half are not formalized. Lemma 7 for HT holds
-  with fewer conditions and an explicit rate.
-- **Lemma 2's** construction `Gₙ(i, j) = L(i/n, j/n)` puts `L(i/n, i/n)` on the diagonal when
-  `L(u, u) = 1`, and self-loops bias HT. With `L ≡ 1` and `fᵢ(w, x) = x`, `τ̄ = 0` but
-  `E[τ̂_HT] = 1/n`. After scaling by `√n` the bias vanishes, so the CLT survives in this example,
-  but the construction should zero the diagonal, as the half-graph example does with `1{u ≠ v}`.
+- **Theorem 1 (HT)** is partial. Lean linearizes `τ̂_HT − τ̄` with the Lemma 7 coefficient `ψᵢ`,
+  bounds the remainder by Efron–Stein (`4M₁/(nρₙ)` under Condition 3), and applies Lyapunov's CLT to
+  the summands `ψᵢ(Wᵢ − π)`. This uses only Conditions 1(a) and 3 and two derivatives of the outcome
+  functions. It assumes that `π(1 − π)(1/n)∑ᵢ ψᵢ²` converges to some `V`, which the paper proves from
+  the graph limit, and then gives `√n(τ̂ − τ̄) ⇒ N(0, V)`. That `V = V^HT_{L,ℓ,π}`, and the Hájek half,
+  are not formalized.
+- **Lemma 7 (HT)** is proved for a deterministic population, with an explicit rate. The display for the
+  random graph `Lₙ` is not.
+- **Proved for the paper's own objects:** the class `ℱ` with its third-derivative bound, the cut norm
+  of an integrable function on `[0, 1]²` (Definition 2), graph convergence up to relabeling
+  (Definition 3) and the edge-density remark after it, Lemma 4 for any integrable limit, the
+  comparison of `V^HT` and `V^HAJ` in §4.2 for a kernel satisfying Condition 2, and Lemma 10 (a) to
+  (e) from Conditions 1 and 3.
+- **Lemma 2's** construction `Gₙ(i, j) = L(i/n, j/n)` puts `L(i/n, i/n)` on the diagonal, so it makes
+  self-loops when `L(u, u) = 1`. With `L ≡ 1` and `fᵢ(w, x) = x`, the displayed estimand is
+  `τ̄ = 0` but `E[τ̂_HT] = 1/n`. After scaling by `√n` the difference vanishes, so the CLT survives in
+  this example, but the construction should zero the diagonal, as the half-graph example does with
+  `1{u ≠ v}`. The convergence claims of Lemma 2 are not formalized.
 - **Condition 3(b)** does not follow from cut-norm convergence. Lemma 4 allows `o(n²ρₙ)`
   arbitrary edits, and deleting the `n − 1` edges at one vertex of `Kₙ` keeps `‖Bₙ − 1‖_□ → 0`
   but leaves an isolated vertex. The half graph has a vertex of degree 1. The paper says that all
   three simulation settings violate Conditions 2(b) and 3(b).
 - **The Hájek estimator** is undefined when every unit lands in one arm, which has probability
   `πⁿ + (1 − π)ⁿ`. The CLT is unaffected under any convention, and the Lean version uses `0`.
-- **The class `ℱ`** bounds derivatives up to order 3, but the proof and the paper's own
-  linearization use only order 2.
-- Small typos: the simulation's HT variance is printed as `0.199` while `2395/12000 = 0.19958`
-  rounds to `0.200`, and the proof of Lemma 12 writes `E[deg_{Lₙ}(i)]^k` where `E[deg^k]` is meant.
+- **The class `ℱ`** bounds derivatives up to order 3. The direct proof needs only order 2; the Li and
+  Wager linearization that the paper cites uses order 3.
+- Small points: the simulation's HT variance is printed as `0.199` while `2395/12000 = 0.19958`
+  rounds to `0.200` (it may be a Monte Carlo value), and the proof of Lemma 12 writes
+  `E[deg_{Lₙ}(i)]^k` where `E[deg^k]` is meant.

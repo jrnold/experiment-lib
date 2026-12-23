@@ -1,6 +1,7 @@
 /-
-Park & Wager (arXiv:2603.25032v2), Appendix D: the factorization and bound for `D₃` in Lemma
-`coupling_lemma_Haj` (`d3_eq`, `d3_bound`). The linear statistic `centeredLin` and its moments are
+Park & Wager (arXiv:2603.25032v2), Appendix D: two steps in the bound on `D₃` in Lemma
+`coupling_lemma_Haj`: the factorization (`d3_eq`) and the bound on its coefficient factor
+(`d3_bound`). The linear statistic `centeredLin` and its moments are
 in `Statistics/DesignBased/AnonymousInterference/LinearStat.lean`.
 -/
 module
@@ -20,7 +21,7 @@ namespace ParkWager
 variable {U : Type*} [Fintype U] [DecidableEq U]
 
 omit [DecidableEq U] in
-/-- **Lemma D₃, factorization.**
+/-- **`D₃`, factorization.**
 `(1/n) ∑ᵢ ((1/n) ∑ⱼ cⱼ)(Wᵢ − π) = ((1/n) ∑ⱼ cⱼ)((1/n) ∑ᵢ (Wᵢ − π))`. -/
 theorem d3_eq (π : ℝ) (c : U → ℝ) (z : U → Bool) :
     (1 / (Fintype.card U : ℝ)) * ∑ i, ((1 / (Fintype.card U : ℝ)) * ∑ j, c j) * (treatInd i z - π)
@@ -30,7 +31,8 @@ theorem d3_eq (π : ℝ) (c : U → ℝ) (z : U → Bool) :
   ring
 
 omit [DecidableEq U] in
-/-- **Lemma D₃, bound.** With `aⱼ = ℓ(j, 1, π) − v(j, 1, π)` and `bⱼ = ℓ(j, 0, π) − v(j, 0, π)`,
+/-- **`D₃`, bound on the coefficient factor.** With `aⱼ = ℓ(j, 1, π) − v(j, 1, π)` and
+`bⱼ = ℓ(j, 0, π) − v(j, 0, π)`,
 `|(1/n) ∑ⱼ (aⱼ/π + bⱼ/(1 − π))| ≤ ‖a‖₁/π + ‖b‖₁/(1 − π)`, where `‖a‖₁ = (1/n) ∑ⱼ |aⱼ|` is the
 `L¹` norm of the step function. -/
 theorem d3_bound (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (a b : U → ℝ) :

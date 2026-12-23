@@ -11,7 +11,7 @@ Source paper attribution (adapted work):
    authors is implied. See ExperimentLib/Papers/Harshaw/README.md.
 END ATTRIBUTION -/
 /-
-B12: Thm 5.2 (consistency of the variance estimator), corrected rate.
+B12: Thm 5.3 (consistency of the variance estimator), corrected rate.
 
 The estimator is §5.1's `V̂` with the zero rule (`varHatZ`, B8), with the closed-form
 coefficients of App. B.1 (Cramer's rule off the diagonal, the corrected 2×2 solution on it:
@@ -26,15 +26,16 @@ coefficients of App. B.1 (Cramer's rule off the diagonal, the corrected 2×2 sol
   `L = M² ((d_out/(p(1−p)))² + A)`, by Causalean's pair-counting bound `var_edge_sum_le`.
 - `varHat_mse_le` (paper's Δ): `E[(n V̂ − n Var τ̂)²] ≤
   16 κ³ M⁴ (d_div³ d_out⁷/(q⁴ n) + d_div³ d_out³/(4 Δ² n))`.
-- `varHat_consistent` (**Thm 5.2, corrected**): if `d_div³ d_out⁷ = o(n)` and
+- `varHat_consistent` (**Thm 5.3, corrected**): if `d_div³ d_out⁷ = o(n)` and
   `d_div³ d_out³ / (Δ² n) → 0`, the MSE tends to zero and `n V̂ − n Var τ̂ → 0` in probability.
 
 **Correction.** The paper states the rate `O((d_div³ d_out⁷ + 1/Δ²)/n)` and hence the condition
 `Δ = ω(n^{-1/2})`. Its own proof (App. B.3, last display) gives
 `(4C/n)(d_div d_out)³ M⁴ ((d_out/p(1−p))⁴ + 1/Δ²)`: the dependency-count factor `(d_div d_out)³`
-multiplies the `1/Δ²` term too, and is dropped in the final step. The correct rate (proved here)
-is `O((d_div³ d_out⁷ + d_div³ d_out³/Δ²)/n)`, so the `Δ` condition must be
-`d_div³ d_out³/(Δ² n) → 0`; it reduces to the printed one only when the degrees are bounded.
+multiplies the `1/Δ²` term too, and is dropped in the final step. An upper bound
+(proved here) is `O((d_div³ d_out⁷ + d_div³ d_out³/Δ²)/n)`, and the `Δ` condition is taken to be
+`d_div³ d_out³/(Δ² n) → 0`. This suffices and is not sharp: `VarSharp.lean` weakens it. With bounded
+degrees it is the printed one.
 We also only need `Δ` to bound the determinants of pairs with `Cov(xᵢ, xⱼ) ≠ 0` (the others
 are zeroed by the zero rule), not all pairs.
 -/
@@ -235,7 +236,7 @@ lemma Cov_xc_ne_zero_iff (hp0' : 0 < p) (hp1' : p < 1) (G : BGraph O D) (clus : 
   exact ⟨fun h h0 => h (by rw [h0, mul_zero]), fun h h0 =>
     h ((mul_eq_zero.1 h0).resolve_left hpq.ne')⟩
 
-/-- **Thm 5.2, finite-sample form.** Under an independent cluster design with `0 < p < 1`,
+/-- **Thm 5.3, finite-sample form.** Under an independent cluster design with `0 < p < 1`,
 `|y| ≤ M`, clusters of size `≤ κ`, degrees `≤ d_div`, `≤ d_out`, and coefficients that solve the
 normal equations on every pair with `Cov(xᵢ, xⱼ) ≠ 0` and satisfy `|a|+|b|+|c| ≤ A` there,
 `E[(n V̂ − n Var τ̂)²] ≤ 8 L² (κ d_div d_out)³ / n` with `L = M² ((d_out/(p(1−p)))² + A)`. -/
@@ -351,7 +352,7 @@ section Asymptotic
 variable {O D C : ℕ → Type*} [∀ n, Fintype (O n)] [∀ n, DecidableEq (O n)]
   [∀ n, Fintype (D n)] [∀ n, DecidableEq (D n)] [∀ n, Fintype (C n)] [∀ n, DecidableEq (C n)]
 
-/-- **Thm 5.2, finite-sample rate (corrected).** Under Assumptions 1–2 and non-degenerate
+/-- **Thm 5.3, finite-sample rate (corrected).** Under Assumptions 1–2 and non-degenerate
 exposures with `det Σᵢᵢ ≥ Δₙ > 0` and `det Σᵢⱼ ≥ Δₙ` for every pair with `Cov(xᵢ, xⱼ) ≠ 0`,
 for every experiment with at least one outcome unit, `E[(n V̂ − n Var τ̂)²] ≤ 16 κ³ M⁴ (d_div³
 d_out⁷/(q⁴ n) + d_div³ d_out³/(4 Δ² n))`. -/
@@ -442,7 +443,7 @@ theorem varHat_mse_le (S : BipSeq O D C)
         ((κ : ℝ) * dD n * dO n) ^ 3 / Fintype.card (O n) := by gcongr
     _ = _ := by field_simp; ring
 
-/-- **Thm 5.2 (consistency of the variance estimator), corrected.** Under the hypotheses of
+/-- **Thm 5.3 (consistency of the variance estimator), corrected.** Under the hypotheses of
 `varHat_mse_le`, if [there is eventually at least one outcome unit](hyp:hn),
 [`d_div³ d_out⁷ / n → 0`](hyp:h1) and [`d_div³ d_out³ / (Δ² n) → 0`](hyp:h2), then [the mean
 squared error of the normalized estimator `n V̂` for `n Var τ̂` tends to zero, and

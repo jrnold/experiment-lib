@@ -1,13 +1,14 @@
 /-
 Park & Wager (arXiv:2603.25032v2): claims made in passing, without proof.
 
-* After Definition 3: cut-norm convergence gives `‖Aₙ‖₁/ρₙ → ‖L‖₁`. Here for step kernels on the
-  `n × n` grid: `edgeDensity_tendsto` (the passage from step kernels to the limit `L` is the
-  definition of convergence of step kernels and is not repeated).
+* After Definition 3: cut-norm convergence gives `‖Aₙ‖₁/ρₙ → ‖L‖₁`. `edgeDensity_tendsto` is the
+  form with matrices `Lₙ` on the grid; `graphTendsto_edgeDensity` (`Kernel.lean`) is the paper's
+  claim, for a limit kernel on `[0, 1]²`.
 * After Condition 3: in the dense case `ρₙ = 1`, Condition 3(a) holds automatically
   (`sum_deg_pow_four_le`: `∑ᵢ degᵢ⁴ ≤ n⁵`).
 * Lemma 10(a) (`interpret`): if `log ρₙ / log n > α` eventually, then `ρₙ ≥ n^α` eventually
-  (`interpret_a`). Condition 1(b) supplies such an `α > −1` by the definition of `liminf`.
+  (`interpret_a`). `interpret_of_conditions` (`DegreeProfile.lean`) derives such an `α > −1` from
+  Condition 1(b) and proves the whole lemma.
 -/
 module
 

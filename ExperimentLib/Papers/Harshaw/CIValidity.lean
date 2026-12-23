@@ -11,14 +11,14 @@ Source paper attribution (adapted work):
    authors is implied. See ExperimentLib/Papers/Harshaw/README.md.
 END ATTRIBUTION -/
 /-
-B13: Cor 5.3 (asymptotic validity of the Wald interval), corrected hypotheses.
+B13: Cor 5.4 (asymptotic validity of the Wald interval) and Lemma B.5.
 
 The interval is `τ̂ ± z √V̂` with `Φ(z) = 1 − α/2`, `V̂` the estimator of B12 (`BipSeq.vhat`:
 §5.1's zero-rule estimator with App. B.1's closed-form coefficients). `√` is `Real.sqrt`, which
 is `0` on negative inputs, so the interval is always defined (the paper leaves negative `V̂`
 undefined).
 
-`ci_valid`: under the hypotheses of Thm 4.3 (`erl_clt`) and Thm 5.2 (`varHat_consistent`),
+`ci_valid`: under the hypotheses of Thm 4.3 (`erl_clt`) and `Δ = ω(n^{-1/2})`,
 `Pr[τ ∈ τ̂ ± z √V̂] → 1 − α` (exact limit, as printed).
 - Lower bound: `conservative_wald_liminf_of_feasible_studentized_cdf` (Causalean), fed by
   `erl_clt` and `Pr[V̂ < (1−η) Var τ̂] → 0`, which follows from `n V̂ − n Var τ̂ → 0` in
@@ -26,17 +26,22 @@ undefined).
 - Upper bound (`ci_limsup`): `Pr[V̂ > (1+η) Var τ̂] → 0` likewise, so coverage is eventually at
   most `2Φ(z√(1+η)) − 1 + o(1)`; let `η → 0`.
 
-**Corrections to the printed hypotheses.**
+**How the hypotheses compare with the printed ones.**
 1. The printed growth condition `d_out⁴ d_div¹⁰ = o(n)` has the degrees transposed relative to
-   Thm 4.3 (`d_div⁴ d_out¹⁰ = o(n)`), which the proof invokes; we assume Thm 4.3's condition.
-   (It implies Thm 5.2's `d_div³ d_out⁷ = o(n)`; the transposed one implies neither.)
-2. `Δ = ω(n^{-1/2})` is replaced by Thm 5.2's corrected condition `d_div³ d_out³/(Δ² n) → 0`
-   (see B12).
-3. Assumption 3 (`n Var τ̂ ≥ c > 0`) is used, as the printed "Assumptions 1–5" includes it.
+   Thm 4.3 (`d_div⁴ d_out¹⁰ = o(n)`), which the proof invokes; we assume Thm 4.3's condition. It
+   implies Thm 5.3's `d_div³ d_out⁷ = o(n)`; the transposed one implies neither. Whether the
+   corollary also holds under the transposed condition is not settled here.
+2. `Δ = ω(n^{-1/2})` is assumed as printed. Thm 5.3 is false under that condition alone, but
+   `d_div⁴ d_out¹⁰ = o(n)` also gives `(d_div d_out)⁴ = O(n)`, and with it the sharper bound of
+   `VarSharp.lean` suffices (`varHat_consistent_omega`).
+3. Assumption 3 (`n Var τ̂ ≥ c > 0` eventually) is used, as in the paper.
+
+`var_div_vhat_tendsto` is Lemma B.5 in the printed direction, `Var τ̂/V̂ → 1` in probability.
 -/
 module
 
 public import ExperimentLib.Papers.Harshaw.CLTLimit
+public import ExperimentLib.Papers.Harshaw.VarSharp
 public import Causalean.Experimentation.DesignBased.WaldCoverage
 
 @[expose] public section
@@ -102,6 +107,75 @@ lemma vhat_ratio (S : BipSeq O D C) (c : ℝ) (hc : 0 < c)
     left
     nlinarith
 
+/-- **Lemma B.5, the ratio step.** If [`n Var τ̂ ≥ c > 0` eventually](hyp:hc,hfloor) and
+[`n V̂ − n Var τ̂ → 0` in probability](hyp:hcons), then [`Var τ̂/V̂ → 1` in
+probability](goal). -/
+lemma var_div_vhat_of_consistent (S : BipSeq O D C) (c : ℝ) (hc : 0 < c)
+    (hfloor : ∀ᶠ n in atTop, c ≤ (Fintype.card (O n) : ℝ) * S.V n)
+    (hcons : FiniteDesign.TendstoInProb (fun n => S.P n)
+      (fun n z => (Fintype.card (O n) : ℝ) * S.vhat n z)
+      (fun n => (Fintype.card (O n) : ℝ) * S.V n)) :
+    FiniteDesign.TendstoInProb (fun n => S.P n) (fun n z => S.V n / S.vhat n z)
+      (fun _ => 1) := by
+  classical
+  intro ε hε
+  set η : ℝ := min (1 / 2) (ε / 4) with hη
+  have hη0 : 0 < η := lt_min (by norm_num) (by linarith)
+  have hη1 : η ≤ 1 / 2 := min_le_left _ _
+  have hη2 : η ≤ ε / 4 := min_le_right _ _
+  refine squeeze_zero' (Eventually.of_forall fun n => (S.P n).Pr_nonneg _) ?_
+    (hcons (η * c) (mul_pos hη0 hc))
+  filter_upwards [hfloor] with n hf
+  have hN : (0 : ℝ) < Fintype.card (O n) := by exact_mod_cast card_pos_of_floor S hc hf
+  have hV : 0 < S.V n := by
+    by_contra h
+    push Not at h
+    linarith [mul_nonpos_of_nonneg_of_nonpos hN.le h]
+  refine (S.P n).Pr_mono _ _ fun z hz => ?_
+  by_contra hlt
+  push Not at hlt
+  have hd : |S.vhat n z - S.V n| < η * S.V n := by
+    have h1 : (Fintype.card (O n) : ℝ) * |S.vhat n z - S.V n| <
+        Fintype.card (O n) * (η * S.V n) := by
+      calc _ = |(Fintype.card (O n) : ℝ) * S.vhat n z - Fintype.card (O n) * S.V n| := by
+            rw [← mul_sub, abs_mul, abs_of_pos hN]
+        _ < η * c := hlt
+        _ ≤ η * (Fintype.card (O n) * S.V n) := mul_le_mul_of_nonneg_left hf hη0.le
+        _ = _ := by ring
+    exact lt_of_mul_lt_mul_left h1 hN.le
+  have hv : S.V n / 2 < S.vhat n z := by
+    have := (abs_lt.1 hd).1
+    nlinarith
+  have hv0 : 0 < S.vhat n z := by linarith
+  have hratio : |S.V n / S.vhat n z - 1| < ε := by
+    rw [div_sub_one hv0.ne', abs_div, abs_of_pos hv0, div_lt_iff₀ hv0, abs_sub_comm]
+    refine hd.trans_le ?_
+    calc η * S.V n ≤ ε / 4 * S.V n := mul_le_mul_of_nonneg_right hη2 hV.le
+      _ ≤ ε * S.vhat n z := by nlinarith
+  exact absurd hz (not_le.2 hratio)
+
+/-- **Lemma B.5, as printed in its conclusion.** Under [Assumptions 1 to
+4](hyp:hq,hpq,hM,hκ,hc,hfloor,hΔ,hΔdiag,hΔoff), [`d_div³ d_out⁷ = o(n)`](hyp:h1) (the condition of
+Thm 5.3; the lemma prints the transposed `d_out³ d_div⁷`), [`Δ = ω(n^{-1/2})`](hyp:hΔn), and the
+added condition [`d_div⁴ d_out⁴ = O(n)`](hyp:hB), [`Var τ̂/V̂ → 1` in probability](goal). -/
+theorem var_div_vhat_tendsto (S : BipSeq O D C)
+    (q : ℝ) (hq : 0 < q) (hpq : ∀ n, q ≤ S.p n * (1 - S.p n))
+    (M : ℝ) (hM : ∀ n k z, |S.Y n k z| ≤ M)
+    (κ : ℕ) (hκ : ∀ n c, (univ.filter fun j => S.clus n j = c).card ≤ κ)
+    (dD dO : ℕ → ℕ) (hD : ∀ n j, (S.G n).divdeg j ≤ dD n)
+    (hO : ∀ n i, (S.G n).outdeg i ≤ dO n)
+    (c : ℝ) (hc : 0 < c) (hfloor : ∀ᶠ n in atTop, c ≤ (Fintype.card (O n) : ℝ) * S.V n)
+    (Δ : ℕ → ℝ) (hΔ : ∀ n, 0 < Δ n) (hΔdiag : ∀ n i, Δ n ≤ detDiag (S.P n) (S.X n) i)
+    (hΔoff : ∀ n i j, i ≠ j → (S.P n).Cov (S.X n i) (S.X n j) ≠ 0 →
+      Δ n ≤ detSigma (S.P n) (S.X n) i j)
+    (h1 : Tendsto (fun n => (dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 7 / Fintype.card (O n)) atTop (𝓝 0))
+    (hΔn : Tendsto (fun n => Δ n * Real.sqrt (Fintype.card (O n))) atTop atTop)
+    (B : ℝ) (hB : ∀ᶠ n in atTop, (dD n : ℝ) ^ 4 * (dO n : ℝ) ^ 4 / Fintype.card (O n) ≤ B) :
+    FiniteDesign.TendstoInProb (fun n => S.P n) (fun n z => S.V n / S.vhat n z)
+      (fun _ => 1) :=
+  var_div_vhat_of_consistent S c hc hfloor
+    (varHat_consistent_omega S q hq hpq M hM κ hκ dD dO hD hO Δ hΔ hΔdiag hΔoff h1 hΔn B hB).2
+
 /-- **Coverage upper bound.** If the studentized ERL statistic is asymptotically standard normal
 and `Pr[V̂ > (1+η) Var τ̂] → 0` for every `η > 0`, the Wald interval's coverage has limsup at most
 `1 − α`, in the form: for every `a > 1 − α`, coverage is eventually below `a`. -/
@@ -159,7 +233,7 @@ lemma ci_eventually_lt (S : BipSeq O D C) (hVpos : ∀ n, 0 < S.V n)
     rw [abs_div, abs_of_pos hsV, div_le_iff₀ hsV]; exact hle
   exact abs_le.1 this
 
-/-- **Cor 5.3, with the variance floor at every `n`.** See `ci_valid`. -/
+/-- **Cor 5.4, with the variance floor at every `n`.** See `ci_valid`. -/
 theorem ci_valid_of_forall (S : BipSeq O D C)
     (q : ℝ) (hq : 0 < q) (hpq : ∀ n, q ≤ S.p n * (1 - S.p n))
     (M : ℝ) (hM0 : 0 ≤ M) (hM : ∀ n k z, |S.Y n k z| ≤ M)
@@ -172,8 +246,7 @@ theorem ci_valid_of_forall (S : BipSeq O D C)
     (Δ : ℕ → ℝ) (hΔ : ∀ n, 0 < Δ n) (hΔdiag : ∀ n i, Δ n ≤ detDiag (S.P n) (S.X n) i)
     (hΔoff : ∀ n i j, i ≠ j → (S.P n).Cov (S.X n i) (S.X n j) ≠ 0 →
       Δ n ≤ detSigma (S.P n) (S.X n) i j)
-    (hΔgrowth : Tendsto (fun n => (dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 3 /
-      (Δ n ^ 2 * Fintype.card (O n))) atTop (𝓝 0))
+    (hΔn : Tendsto (fun n => Δ n * Real.sqrt (Fintype.card (O n))) atTop atTop)
     (α z : ℝ) (hz0 : 0 ≤ z) (hz : stdNormalCdf z = 1 - α / 2) :
     Tendsto (fun n => (S.P n).Pr
       (fun ω => |S.tau n - S.est n ω| ≤ z * Real.sqrt (S.vhat n ω))) atTop (𝓝 (1 - α)) := by
@@ -191,8 +264,15 @@ theorem ci_valid_of_forall (S : BipSeq O D C)
   have h1 : Tendsto (fun n => (dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 7 / Fintype.card (O n))
       atTop (𝓝 0) :=
     squeeze_zero (fun n => by positivity) (fun n => growth_mono S dD dO hD hO n (hn n)) hgrowth
-  have hcons := (varHat_consistent S q hq hpq M hM κ hκ dD dO hD hO Δ hΔ hΔdiag hΔoff
-    (Eventually.of_forall hn) h1 hΔgrowth).2
+  have hB : ∀ᶠ n in atTop, (dD n : ℝ) ^ 4 * (dO n : ℝ) ^ 4 / Fintype.card (O n) ≤ 1 := by
+    filter_upwards [hgrowth.eventually (gt_mem_nhds one_pos)] with n h1n
+    refine le_trans ?_ h1n.le
+    obtain ⟨i⟩ := Fintype.card_pos_iff.1 (hn n)
+    have h2 : (1 : ℝ) ≤ dO n := by exact_mod_cast (S.G n).one_le_outdeg i |>.trans (hO n i)
+    have : (dO n : ℝ) ^ 4 ≤ (dO n : ℝ) ^ 10 := pow_le_pow_right₀ h2 (by norm_num)
+    gcongr
+  have hcons := (varHat_consistent_omega S q hq hpq M hM κ hκ dD dO hD hO Δ hΔ hΔdiag hΔoff
+    h1 hΔn 1 hB).2
   have hratio := vhat_ratio S c hc hfloor hcons
   -- Lower bound: Causalean's feasible Wald coverage theorem.
   have hlow : 1 - α ≤ liminf (fun n => (S.P n).Pr
@@ -209,13 +289,14 @@ theorem ci_valid_of_forall (S : BipSeq O D C)
   · exact eventually_lt_of_lt_liminf (lt_of_lt_of_le ha hlow) hbdd
   · exact ci_eventually_lt S hVpos hclt (fun η hη => (hratio η hη).2) α z hz0 hz a ha
 
-/-- **Cor 5.3 (asymptotic validity of the Wald interval), corrected hypotheses.** Under
+/-- **Cor 5.4 (asymptotic validity of the Wald interval).** Under
 [Assumptions 1–3](hyp:hq,hpq,hM0,hM,hκ,hc,hfloor), [the growth condition of Thm 4.3,
 `d_div⁴ d_out¹⁰ = o(n)`](hyp:hgrowth) (the printed `d_out⁴ d_div¹⁰` is transposed),
 [non-degenerate exposures with determinants at least `Δₙ > 0` on correlated
-pairs](hyp:hΔ,hΔdiag,hΔoff) and [`d_div³ d_out³/(Δ² n) → 0`](hyp:hΔgrowth) (in place of
-`Δ = ω(n^{-1/2})`), with [`z ≥ 0`, `Φ(z) = 1 − α/2`](hyp:hz0,hz), [the coverage of `τ̂ ± z √V̂`
-tends to `1 − α`](goal). -/ theorem ci_valid (S : BipSeq O D C)
+pairs](hyp:hΔ,hΔdiag,hΔoff) and [`Δ = ω(n^{-1/2})`](hyp:hΔn), with
+[`z ≥ 0`, `Φ(z) = 1 − α/2`](hyp:hz0,hz), [the coverage of `τ̂ ± z √V̂`
+tends to `1 − α`](goal). -/
+theorem ci_valid (S : BipSeq O D C)
     (q : ℝ) (hq : 0 < q) (hpq : ∀ n, q ≤ S.p n * (1 - S.p n))
     (M : ℝ) (hM0 : 0 ≤ M) (hM : ∀ n k z, |S.Y n k z| ≤ M)
     (κ : ℕ) (hκ : ∀ n c, (univ.filter fun j => S.clus n j = c).card ≤ κ)
@@ -227,8 +308,7 @@ tends to `1 − α`](goal). -/ theorem ci_valid (S : BipSeq O D C)
     (Δ : ℕ → ℝ) (hΔ : ∀ n, 0 < Δ n) (hΔdiag : ∀ n i, Δ n ≤ detDiag (S.P n) (S.X n) i)
     (hΔoff : ∀ n i j, i ≠ j → (S.P n).Cov (S.X n i) (S.X n j) ≠ 0 →
       Δ n ≤ detSigma (S.P n) (S.X n) i j)
-    (hΔgrowth : Tendsto (fun n => (dD n : ℝ) ^ 3 * (dO n : ℝ) ^ 3 /
-      (Δ n ^ 2 * Fintype.card (O n))) atTop (𝓝 0))
+    (hΔn : Tendsto (fun n => Δ n * Real.sqrt (Fintype.card (O n))) atTop atTop)
     (α z : ℝ) (hz0 : 0 ≤ z) (hz : stdNormalCdf z = 1 - α / 2) :
     Tendsto (fun n => (S.P n).Pr
       (fun ω => |S.tau n - S.est n ω| ≤ z * Real.sqrt (S.vhat n ω))) atTop (𝓝 (1 - α)) := by
@@ -238,7 +318,7 @@ tends to `1 − α`](goal). -/ theorem ci_valid (S : BipSeq O D C)
     (fun n => dO (n + N₀)) (fun n => hD (n + N₀)) (fun n => hO (n + N₀)) c hc
     (fun n => hN₀ (n + N₀) (by omega)) (hgrowth.comp (tendsto_add_atTop_nat N₀))
     (fun n => Δ (n + N₀)) (fun n => hΔ (n + N₀)) (fun n => hΔdiag (n + N₀))
-    (fun n => hΔoff (n + N₀)) (hΔgrowth.comp (tendsto_add_atTop_nat N₀)) α z hz0 hz
+    (fun n => hΔoff (n + N₀)) (hΔn.comp (tendsto_add_atTop_nat N₀)) α z hz0 hz
   exact (tendsto_add_atTop_iff_nat N₀).1 h
 
 end Asymptotic

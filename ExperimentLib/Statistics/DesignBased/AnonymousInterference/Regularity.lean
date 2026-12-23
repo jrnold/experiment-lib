@@ -7,7 +7,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 
 Park and Wager's class `ℱ` ([parkwager2026], eq. (`tech_potential`)): outcome functions
 `f : {0, 1} × [0, 1] → ℝ` whose derivatives in the exposure `x` are bounded by `C`. Only the orders
-`0, 1, 2` are used (`ClassF`); the paper's third-derivative bound never is.
+`0, 1, 2` are used (`ClassF`); the paper's third-derivative bound is not needed here.
 
 ## Main definitions
 

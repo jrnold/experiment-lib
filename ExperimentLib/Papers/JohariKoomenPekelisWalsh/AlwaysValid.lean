@@ -17,7 +17,8 @@ Results:
   p-value `inf {α : T(α) ≤ n, δ(α) = 1}` of a sequential test is always valid.
 * `pTest_isSequentialTest`: **Theorem 1(2)**, the test `T̃(α) = inf {n : p_n ≤ α}` recovered from
   an always valid p-value. `pTest_seqPValue_le`, `le_pTest_seqPValue` and `seqPValue_pTest`
-  are the two round trips; the paper's `T̃ = T` needs `T(·)` right-continuous in `α`.
+  are the two round trips; the paper's `T̃ = T` needs `T(·)` right-continuous in `α`
+  (`pTest_seqPValue_eq`, `pTest_rightContinuous`).
   `seqPValue_pTest_le` is the minimality claim of the remark after Theorem 1.
 * `threshold_isSequentialTest`, `seqPValue_threshold`: the test that stops when a nonnegative
   supermartingale reaches `1/α` (the mSPRT, eqs. (8)–(9)) is a sequential test, and its
@@ -102,16 +103,54 @@ theorem supermartingale_confSeq (P : Θ → Measure Ω) [∀ θ, IsProbabilityMe
 
 /-! ### Theorem 1: sequential tests and always valid p-values -/
 
-/-- A family of decision rules `(T(α), δ(α))`, `α ∈ (0,1)`, nested for every sample point and of
-size `α`. The paper asks for almost-sure nesting; `seqPValue_anytime_ae` covers nesting off a
-null set, and `Counterexamples.not_isAnytimeValid_of_ae_nesting` shows that nesting of each pair off
-a pair-dependent null set is not enough. Stopping-time measurability is a separate hypothesis of
-`seqPValue_isAlwaysValid`. -/
-structure IsSequentialTest (μ : Measure Ω) (T : ℝ → Ω → WithTop ℕ) (δ : ℝ → Ω → Bool) :
-    Prop where
+/-- **Section 3, sequential test.** A family of decision rules `(T(α), δ(α))`, `α ∈ (0,1)`:
+`T(α)` is a (possibly infinite) stopping time, `δ(α)` is measurable with respect to the past at
+`T(α)`, and `δ(α) = 0` almost surely where `T(α) = ∞`. The rules are nested in `α` and of size
+at most `α`.
+
+Nesting is asked at every sample point, where the paper asks for almost-sure nesting.
+`seqPValue_anytime_ae` covers nesting off one null set, and
+`Counterexamples.not_isAnytimeValid_of_ae_nesting` shows that nesting of each pair off a
+pair-dependent null set is not enough for Theorem 1(1). -/
+structure IsSequentialTest (𝒢 : Filtration ℕ m0) (μ : Measure Ω) (T : ℝ → Ω → WithTop ℕ)
+    (δ : ℝ → Ω → Bool) : Prop where
+  isStoppingTime : ∀ α, 0 < α → α < 1 → IsStoppingTime 𝒢 (T α)
+  measurable_past : ∀ α (h0 : 0 < α) (h1 : α < 1),
+    MeasurableSet[(isStoppingTime α h0 h1).measurableSpace] {ω | δ α ω = true}
+  δ_eq_false : ∀ α, 0 < α → α < 1 → ∀ᵐ ω ∂μ, T α ω = ⊤ → δ α ω = false
   T_anti : ∀ ω α β, 0 < α → α ≤ β → β < 1 → T β ω ≤ T α ω
   δ_mono : ∀ ω α β, 0 < α → α ≤ β → β < 1 → δ α ω = true → δ β ω = true
   typeI : ∀ α, 0 < α → α < 1 → μ {ω | δ α ω = true} ≤ ENNReal.ofReal α
+
+/-- The event `{T(α) ≤ n, δ(α) = 1}` that a sequential test has rejected by time `n` belongs to
+`𝒢 n`. -/
+lemma IsSequentialTest.measurableSet_rejected {T : ℝ → Ω → WithTop ℕ} {δ : ℝ → Ω → Bool}
+    (h : IsSequentialTest 𝒢 μ T δ) {α : ℝ} (h0 : 0 < α) (h1 : α < 1) (n : ℕ) :
+    MeasurableSet[𝒢 n] {ω | T α ω ≤ n ∧ δ α ω = true} := by
+  have h2 := (((h.isStoppingTime α h0 h1).measurableSet _).1 (h.measurable_past α h0 h1)).2 n
+  convert h2 using 1
+  ext ω
+  exact and_comm
+
+/-- If the test rejects exactly when it stops, `δ = 1{T < ∞}`, then `δ` is measurable with
+respect to the past at `T`. -/
+lemma measurableSet_past_of_iff {T : Ω → WithTop ℕ} (hT : IsStoppingTime 𝒢 T) {δ : Ω → Bool}
+    (hδ : ∀ ω, δ ω = true ↔ T ω ≠ ⊤) : MeasurableSet[hT.measurableSpace] {ω | δ ω = true} := by
+  have hn : ∀ n : ℕ, MeasurableSet[𝒢 n] ({ω | δ ω = true} ∩ {ω | T ω ≤ n}) := by
+    intro n
+    convert hT.measurableSet_le n using 1
+    ext ω
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, hδ]
+    exact ⟨And.right, fun h => ⟨ne_top_of_le_ne_top WithTop.coe_ne_top h, h⟩⟩
+  refine (hT.measurableSet _).2 ⟨?_, hn⟩
+  have hU : {ω | δ ω = true} = ⋃ n : ℕ, ({ω | δ ω = true} ∩ {ω | T ω ≤ n}) := by
+    ext ω
+    simp only [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq, exists_and_left]
+    refine ⟨fun h => ⟨h, ?_⟩, And.left⟩
+    obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.1 ((hδ ω).1 h)
+    exact ⟨n, hn.symm.le⟩
+  rw [hU]
+  exact MeasurableSet.iUnion fun n => le_iSup (fun t => (𝒢 t : MeasurableSpace Ω)) n _ (hn n)
 
 /-- The p-value of a sequential test, **Theorem 1(1)**:
 `p_n = inf {α ∈ (0,1) : T(α) ≤ n, δ(α) = 1}`, with `inf ∅ = 1`. -/
@@ -200,7 +239,7 @@ theorem seqPValue_anytime_ae [IsProbabilityMeasure μ] {T : ℝ → Ω → WithT
 `s ∈ [0,1]`, `μ{∃ n, p_n ≤ s} ≤ s`. The bound holds at every random time
 (`IsAnytimeValid.at_randomTime`), stopping time or not. -/
 theorem seqPValue_anytime [IsProbabilityMeasure μ] {T : ℝ → Ω → WithTop ℕ} {δ : ℝ → Ω → Bool}
-    (h : IsSequentialTest μ T δ) : IsAnytimeValid μ (seqPValue T δ) :=
+    (h : IsSequentialTest 𝒢 μ T δ) : IsAnytimeValid μ (seqPValue T δ) :=
   seqPValue_anytime_ae (Filter.Eventually.of_forall h.δ_mono) h.typeI
 
 /-- Measurability of the test p-value. For a surely nested family, `{p_n < s}` is the union over
@@ -208,7 +247,7 @@ rational `q ∈ (0, s)` of the rejection events `{T(q) ≤ n, δ(q) = 1}`. -/
 lemma measurable_seqPValue {Ω' : Type*} [MeasurableSpace Ω'] {T : ℝ → Ω' → WithTop ℕ}
     {δ : ℝ → Ω' → Bool} (hT : ∀ ω α β, 0 < α → α ≤ β → β < 1 → T β ω ≤ T α ω)
     (hδ : ∀ ω α β, 0 < α → α ≤ β → β < 1 → δ α ω = true → δ β ω = true) (n : ℕ)
-    (hmeas : ∀ α : ℝ, MeasurableSet {ω | T α ω ≤ n ∧ δ α ω = true}) :
+    (hmeas : ∀ α : ℝ, 0 < α → α < 1 → MeasurableSet {ω | T α ω ≤ n ∧ δ α ω = true}) :
     Measurable (seqPValue T δ n) := by
   refine measurable_of_Iio fun s => ?_
   by_cases hs1 : 1 < s
@@ -241,7 +280,7 @@ lemma measurable_seqPValue {Ω' : Type*} [MeasurableSpace Ω'] {T : ℝ → Ω' 
         ext ω
         simp only [Set.mem_ofPred_eq, hq, true_and]
       rw [hset]
-      exact hmeas q
+      exact hmeas q hq.1 (lt_of_lt_of_le hq.2 hs1')
     · have hset : {ω | (0 < (q : ℝ) ∧ (q : ℝ) < s) ∧ T (q : ℝ) ω ≤ n ∧ δ (q : ℝ) ω = true} =
           ∅ := by
         ext ω
@@ -250,16 +289,14 @@ lemma measurable_seqPValue {Ω' : Type*} [MeasurableSpace Ω'] {T : ℝ → Ω' 
       exact MeasurableSet.empty
 
 /-- **Theorem 1(1).** The p-value `p_n = inf {α : T(α) ≤ n, δ(α) = 1}` of a sequential test is
-an always valid p-value process (Definition 1). The hypothesis `hmeas` says that each `T(α)` is a
-stopping time and each `δ(α)` is measurable with respect to the past at `T(α)`: the rejection
-event `{T(α) ≤ n, δ(α) = 1}` belongs to `𝒢 n`. -/
+an always valid p-value process (Definition 1). -/
 theorem seqPValue_isAlwaysValid [IsProbabilityMeasure μ] {T : ℝ → Ω → WithTop ℕ}
-    {δ : ℝ → Ω → Bool} (h : IsSequentialTest μ T δ)
-    (hmeas : ∀ (α : ℝ) (n : ℕ), MeasurableSet[𝒢 n] {ω | T α ω ≤ n ∧ δ α ω = true}) :
+    {δ : ℝ → Ω → Bool} (h : IsSequentialTest 𝒢 μ T δ) :
     IsAlwaysValidPValue 𝒢 μ (seqPValue T δ) :=
   isAlwaysValidPValue_iff.2
     ⟨fun n ω => ⟨seqPValue_nonneg T δ n ω, seqPValue_le_one T δ n ω⟩,
-      fun n => @measurable_seqPValue Ω (𝒢 n) T δ h.T_anti h.δ_mono n fun α => hmeas α n,
+      fun n => @measurable_seqPValue Ω (𝒢 n) T δ h.T_anti h.δ_mono n fun _ h0 h1 =>
+        h.measurableSet_rejected h0 h1 n,
       seqPValue_anytime h⟩
 
 /-- The stopping rule of **Theorem 1(2)**, eq. (4): `T̃(α) = inf {n : p_n ≤ α}`. -/
@@ -271,13 +308,17 @@ noncomputable def pDecision (p : ℕ → Ω → ℝ) (α : ℝ) (ω : Ω) : Bool
   decide (pTest p α ω ≠ ⊤)
 
 /-- **Theorem 1(2).** From an always valid p-value process, `(T̃(α), δ̃(α))` is a sequential
-test: `T̃(α)` is a stopping time, the rules are nested, `δ̃(α) = 0` exactly when `T̃(α) = ∞`,
-and the size is at most `α`. -/
+test, and `δ̃(α) = 0` exactly when `T̃(α) = ∞`. `T̃(α)` is a stopping time for every real `α`. -/
 theorem pTest_isSequentialTest {p : ℕ → Ω → ℝ} (hp : IsAlwaysValidPValue 𝒢 μ p) :
-    (∀ α, IsStoppingTime 𝒢 (pTest p α)) ∧ IsSequentialTest μ (pTest p) (pDecision p) ∧
+    (∀ α, IsStoppingTime 𝒢 (pTest p α)) ∧ IsSequentialTest 𝒢 μ (pTest p) (pDecision p) ∧
       (∀ α ω, pDecision p α ω = false ↔ pTest p α ω = ⊤) := by
   have hany := (isAlwaysValidPValue_iff.1 hp).2.2
-  refine ⟨fun α => hp.adapted.isStoppingTime_hittingAfter measurableSet_Iic, ⟨?_, ?_, ?_⟩, ?_⟩
+  have hst : ∀ α, IsStoppingTime 𝒢 (pTest p α) := fun α =>
+    hp.adapted.isStoppingTime_hittingAfter measurableSet_Iic
+  refine ⟨hst, ⟨fun α _ _ => hst α, fun α _ _ => measurableSet_past_of_iff (hst α) fun ω => ?_,
+    fun α _ _ => Eventually.of_forall fun ω hω => ?_, ?_, ?_, ?_⟩, ?_⟩
+  · simp [pDecision]
+  · simp [pDecision, hω]
   · intro ω α β _ hαβ _
     exact hittingAfter_apply_anti p 0 ω (Set.Iic_subset_Iic.2 hαβ)
   · intro ω α β _ hαβ _ h
@@ -325,6 +366,43 @@ theorem le_pTest_seqPValue {T : ℝ → Ω → WithTop ℕ} {δ : ℝ → Ω →
       exists_of_seqPValue_lt hα'.le (lt_of_le_of_lt hmem hαα')
     exact le_trans (hT ω x α' hx0 hxα'.le hα') hTx
 
+/-- **Theorem 1(2), last claim, under right-continuity.** Take a nested test that never gives up,
+`δ(α) = 0` only where `T(α) = ∞`. If at this sample point `T(·)` is right-continuous at `α` (for
+every `n < T(α)` some `α' ∈ (α, 1)` has `T(α') > n`), the recovered rule is the original one:
+`T̃(α) = T(α)`. -/
+theorem pTest_seqPValue_eq {T : ℝ → Ω → WithTop ℕ} {δ : ℝ → Ω → Bool}
+    (hT : ∀ ω α β, 0 < α → α ≤ β → β < 1 → T β ω ≤ T α ω) {α : ℝ} {ω : Ω}
+    (hα0 : 0 < α) (hα1 : α < 1) (hgive : δ α ω = false → T α ω = ⊤)
+    (hright : ∀ n : ℕ, (n : WithTop ℕ) < T α ω → ∃ α', α < α' ∧ α' < 1 ∧ n < T α' ω) :
+    pTest (seqPValue T δ) α ω = T α ω := by
+  refine le_antisymm ?_ ?_
+  · cases hδ : δ α ω with
+    | true => exact pTest_seqPValue_le hα0 hα1 hδ
+    | false => rw [hgive hδ]; exact le_top
+  · by_contra hcon
+    rw [not_le] at hcon
+    obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.1 (ne_top_of_lt hcon)
+    rw [← hn] at hcon
+    obtain ⟨α', h1, h2, h3⟩ := hright n hcon
+    have h4 := le_pTest_seqPValue (δ := δ) hT h1 h2 ω
+    rw [← hn] at h4
+    exact absurd h3 (not_lt.2 h4)
+
+/-- The stopping rules of Theorem 1(2) are right-continuous in `α` when the p-value is
+nonincreasing in `n`: if `T̃(α) > n` then `T̃(α') > n` for some `α' > α`. -/
+theorem pTest_rightContinuous {p : ℕ → Ω → ℝ} {ω : Ω} (hanti : Antitone fun n => p n ω) {α : ℝ}
+    (hα1 : α < 1) {n : ℕ} (hn : (n : WithTop ℕ) < pTest p α ω) :
+    ∃ α', α < α' ∧ α' < 1 ∧ n < pTest p α' ω := by
+  have h1 : α < p n ω := by
+    by_contra hcon
+    exact absurd (hittingAfter_le_of_mem (Nat.zero_le n) (not_lt.1 hcon)) (not_le.2 hn)
+  obtain ⟨β, hβ1, hβ2⟩ := exists_between (lt_min h1 hα1)
+  refine ⟨β, hβ1, hβ2.trans_le (min_le_right _ _), ?_⟩
+  by_contra hcon
+  obtain ⟨j, hj, hpj⟩ := hittingAfter_le_iff.1 (not_lt.1 hcon)
+  have h2 : p n ω ≤ β := (hanti hj.2).trans hpj
+  exact absurd (hβ2.trans_le (min_le_left _ _)) (not_lt.2 h2)
+
 /-- **Minimality of the Theorem 1(1) p-value** (the remark after Theorem 1). If a test is
 derived from a `[0,1]`-valued process `p` by eqs. (4)–(5), the Theorem 1(1) p-value of that test
 is at most `p`: among the p-value processes that represent a given test it is the smallest. -/
@@ -353,10 +431,10 @@ theorem seqPValue_pTest_le {p : ℕ → Ω → ℝ} (h01 : ∀ n ω, p n ω ∈ 
         max_le (by linarith) ((min_le_left _ _).trans (by linarith [(h01 n ω).1]))
 
 /-- **The round trip p-value → test → p-value is the identity** on nonincreasing `[0,1]`-valued
-processes: `inf {α ∈ (0,1) : T̃(α) ≤ n, δ̃(α) = 1} = p_n`. With `le_pTest_seqPValue` and
-`pTest_seqPValue_le` this is the paper's correspondence between monotone always valid p-values
-and sequential tests that never give up, which is one-to-one on tests with `T(·)`
-right-continuous in `α`. -/
+processes: `inf {α ∈ (0,1) : T̃(α) ≤ n, δ̃(α) = 1} = p_n`. So the map from monotone p-values to
+tests is injective. With `pTest_seqPValue_eq` and `pTest_rightContinuous` its image is the tests
+that never give up and have `T(·)` right-continuous in `α`; the paper claims all tests that never
+give up. -/
 theorem seqPValue_pTest {p : ℕ → Ω → ℝ} (h01 : ∀ n ω, p n ω ∈ Set.Icc (0 : ℝ) 1)
     (hanti : ∀ ω, Antitone fun n => p n ω) (n : ℕ) (ω : Ω) :
     seqPValue (pTest p) (pDecision p) n ω = p n ω := by
@@ -393,6 +471,30 @@ theorem seqPValue_pTest {p : ℕ → Ω → ℝ} (h01 : ∀ n ω, p n ω ∈ Set
     · exact (h01 n ω).2
     · exact (hmem x).1 hx
 
+/-- **The correspondence of the remark after Theorem 1, repaired.** Eqs. (4) and (5) and
+Theorem 1(1) are inverse maps between the `[0,1]`-valued processes nonincreasing in `n` and the
+nested tests that never give up (`δ(α) = 0` only where `T(α) = ∞`) and whose `T(·)` is
+right-continuous in `α`. First part: the test of such a process is right-continuous and gives the
+process back. Second part: the stopping rule `T(α)` of such a test is recovered from its p-value at
+every `α ∈ (0,1)`; that `δ(α) = 1{T(α) < ∞}` almost surely is then part of the definition of a
+sequential test, and is not restated here. The paper leaves out right-continuity, and without it the
+map is not onto (`Counterexamples.rt_not_represented`). -/
+theorem pTest_seqPValue_correspondence :
+    (∀ p : ℕ → Ω → ℝ, (∀ n ω, p n ω ∈ Set.Icc (0 : ℝ) 1) → (∀ ω, Antitone fun n => p n ω) →
+      (∀ n ω, seqPValue (pTest p) (pDecision p) n ω = p n ω) ∧
+        ∀ ω α (n : ℕ), α < 1 → (n : WithTop ℕ) < pTest p α ω →
+          ∃ α', α < α' ∧ α' < 1 ∧ n < pTest p α' ω) ∧
+    ∀ (T : ℝ → Ω → WithTop ℕ) (δ : ℝ → Ω → Bool),
+      (∀ ω α β, 0 < α → α ≤ β → β < 1 → T β ω ≤ T α ω) →
+      (∀ ω α, 0 < α → α < 1 → δ α ω = false → T α ω = ⊤) →
+      (∀ ω α (n : ℕ), 0 < α → α < 1 → (n : WithTop ℕ) < T α ω →
+        ∃ α', α < α' ∧ α' < 1 ∧ n < T α' ω) →
+      ∀ ω α, 0 < α → α < 1 → pTest (seqPValue T δ) α ω = T α ω :=
+  ⟨fun _ h01 hanti => ⟨fun n ω => seqPValue_pTest h01 hanti n ω,
+      fun ω _ _ hα1 hn => pTest_rightContinuous (hanti ω) hα1 hn⟩,
+    fun _ _ hT hgive hright ω α h0 h1 =>
+      pTest_seqPValue_eq hT h0 h1 (hgive ω α h0 h1) fun n hn => hright ω α n h0 h1 hn⟩
+
 /-! ### Threshold tests: the mSPRT as a sequential test -/
 
 /-- The stopping rule that waits for `f` to reach `1/α`: `T(α) = inf {n : f n ≥ 1/α}`. With `f`
@@ -428,14 +530,20 @@ lemma thresholdδ_eq_true_iff (f : ℕ → Ω → ℝ) (α : ℝ) (ω : Ω) :
       (hittingAfter_le_of_mem (i := j) (Nat.zero_le j) hj)
 
 /-- **The mSPRT is a sequential test.** For a nonnegative supermartingale `f` with `E f 0 ≤ 1`,
-the threshold rules are nested and have size at most `α` (Ville's inequality). -/
+the threshold rules are stopping times, nested, and of size at most `α` (Ville's inequality). -/
 theorem threshold_isSequentialTest [IsProbabilityMeasure μ] {f : ℕ → Ω → ℝ}
     (hsup : Supermartingale f 𝒢 μ) (hnn : 0 ≤ f) (h0 : μ[f 0] ≤ 1) :
-    IsSequentialTest μ (thresholdT f) (thresholdδ f) := by
+    IsSequentialTest 𝒢 μ (thresholdT f) (thresholdδ f) := by
   have hanti : ∀ ω α β, 0 < α → α ≤ β → thresholdT f β ω ≤ thresholdT f α ω :=
     fun ω α β hα hαβ => hittingAfter_apply_anti f 0 ω
       (Set.Ici_subset_Ici.2 (one_div_le_one_div_of_le hα hαβ))
-  refine ⟨fun ω α β hα hαβ _ => hanti ω α β hα hαβ, ?_, ?_⟩
+  have hst : ∀ α, IsStoppingTime 𝒢 (thresholdT f α) := fun α =>
+    hsup.stronglyAdapted.adapted.isStoppingTime_hittingAfter measurableSet_Ici
+  refine ⟨fun α _ _ => hst α, fun α _ _ => measurableSet_past_of_iff (hst α) fun ω => ?_,
+    fun α _ _ => Eventually.of_forall fun ω hω => ?_,
+    fun ω α β hα hαβ _ => hanti ω α β hα hαβ, ?_, ?_⟩
+  · simp [thresholdδ]
+  · simp [thresholdδ, hω]
   · intro ω α β hα hαβ _ h
     simp only [thresholdδ, decide_eq_true_eq] at h ⊢
     exact ne_top_of_le_ne_top h (hanti ω α β hα hαβ)

@@ -185,8 +185,8 @@ lemma Var_erl (Y : O → Ω → ℝ) :
   exact Finset.sum_congr rfl fun j _ => by ring
 
 /-- **Thm 5.1 (unbiased variance estimator).** Under linear responses, positive exposure
-variances (implied by Assumption 5), and coefficients that solve every pair's normal
-equations (which exist uniquely under Assumption 5), `E[V̂] = Var(τ̂)`. -/
+variances (implied by Assumption 4), and coefficients that solve every pair's normal
+equations (which exist uniquely under Assumption 4), `E[V̂] = Var(τ̂)`. -/
 theorem varHat_unbiased (a b c : O → O → ℝ)
     (hS : ∀ i j, Solves P X i j (a i j) (b i j) (c i j)) (hV : ∀ i, P.Var (X i) ≠ 0) :
     P.E (varHat P X (linY X α β) a b c) = P.Var (erl P X (linY X α β)) := by
@@ -231,7 +231,7 @@ noncomputable def detSigma (i j : O) : ℝ :=
     + 2 * P.Cov (X i) (X j) * P.Cov (prod X i j) (X j) * P.Cov (prod X i j) (X i)
 
 omit [Fintype O] in
-/-- **Assumption 5 gives the hypothesis of Thm 5.1, off the diagonal.** If `det Σᵢⱼ ≠ 0`,
+/-- **Assumption 4 gives the hypothesis of Thm 5.1, off the diagonal.** If `det Σᵢⱼ ≠ 0`,
 the Cramer's-rule coefficients of App. B.1 solve the normal equations. -/
 theorem solves_of_det (i j : O) (h0 : detSigma P X i j ≠ 0) :
     Solves P X i j
@@ -249,7 +249,7 @@ theorem solves_of_det (i j : O) (h0 : detSigma P X i j ≠ 0) :
   · exact r3
 
 omit [Fintype O] in
-/-- **Assumption 5 on the diagonal.** If `det Σᵢᵢ = Var xᵢ Var xᵢ² − Cov(xᵢ, xᵢ²)² ≠ 0`, the
+/-- **Assumption 4 on the diagonal.** If `det Σᵢᵢ = Var xᵢ Var xᵢ² − Cov(xᵢ, xᵢ²)² ≠ 0`, the
 corrected coefficients `a = Var xᵢ/det`, `b = −Cov(xᵢ, xᵢ²)/det`, `c = 0` solve the system. -/
 theorem solves_diag_of_det (i : O)
     (h0 : P.Var (X i) * P.Var (prod X i i) - P.Cov (X i) (prod X i i) ^ 2 ≠ 0) :

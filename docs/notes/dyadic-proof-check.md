@@ -26,15 +26,20 @@ original check of 2026-12-03 read the papers is unrecorded.
 **Method.**
 
 - Every claim in the table was derived by hand, checked by exact enumeration, and then proved in
-  Lean.
+  Lean, unless its row or finding says otherwise. Each finding names what it rests on.
+- **Review (2026-12-22, applied 2026-12-23).** An independent reviewer re-derived the findings from
+  the LaTeX, and a second one back-translated the Lean. Their corrections are in this version: the
+  degree bound behind Theorems 5 and 6 and the three counterexamples of Section 4 are now in Lean,
+  the claim about nonnegative effects is a new finding (8.7), and the Hájek gap in v1's proof of
+  Theorem 4 is recorded as suspected (8.6).
 - **Lean (M29).** Paper-independent: `ExperimentLib/Core/Dyadic/Dyadic.lean` (pair outcomes, estimators,
   expectations, the identity, partial enrollment), `DyadicWeights.lean` (which unit-level weights
   are unbiased, for any design), `DyadicVariance.lean` (exact variance and plug-in estimators).
   Paper-specific: `DengLiDyadic.lean` (paper A) and `LiMiaoDyadic.lean` (paper B). Vacuity
-  witnesses: `Core/Dyadic/Witness.lean`. The namespace is `ClusterSel.Dyadic` (witnesses:
-  `ClusterSel.Witness.Dyadic`). No `sorry`; `#print axioms` on every theorem and lemma of the six
+  witnesses: `Core/Dyadic/Witness.lean`. The namespace is `ExperimentLib.Dyadic` (witnesses:
+  `ExperimentLib.Witness.Dyadic`). No `sorry`; `#print axioms` on every theorem and lemma of the six
   files gives only `propext`, `Classical.choice` and `Quot.sound`.
-- **Numerical checks.** `tests/test_exact_dyadic.py` (132 tests, all in `fractions.Fraction`).
+- **Numerical checks.** `tests/test_exact_dyadic.py` (all in `fractions.Fraction`).
   Designs are probability tables over all assignments of 2 to 6 units.
 
 **Setup.** `Y_ij(z_i, z_j)` is the interaction from `i` to `j`, for `i ≠ j`. Per unit,
@@ -51,20 +56,21 @@ find it in the texts listed above.
 
 | Claim | Origin | Status | Lean |
 |---|---|---|---|
-| Theorem 1(i): received-only and sent-only contrasts are never unbiased for all outcomes | theirs | **True** for independent assignment, `n ≥ 2`. One exception among all designs: everyone or no one is treated | `not_exists_recvHT_sentHT_unbiased`, `recvHT_exists_weights_iff`, `recvHT_sentHT_unbiased_oneArm` |
+| Theorem 1(i): received-only and sent-only contrasts are never unbiased for all outcomes | theirs | **True** for independent assignment, `n ≥ 2`. Among all designs with probabilities in (0, 1) it fails only when no pair is ever split: everyone or no one is treated | `not_exists_recvHT_sentHT_unbiased`, `recvHT_exists_weights_iff`, `sentHT_exists_weights_iff`, `recvHT_sentHT_unbiased_oneArm` |
 | Theorem 1(ii): the contrast on received + sent is unbiased for all outcomes iff `p_i = a_i = b_i = 1/2` | theirs | **True** for independent assignment and `n ≥ 3`. **False** at `n = 2` and for dependent designs | `sumHT_unbiased_iff_half`; `sumHT_unbiased_iff_two`, `exists_sumHT_unbiased_two_ne_half`; `sumHT_unbiased_iff_fails_crUnits`, `sumHT_unbiased_iff_of_mixed` |
 | Theorem 2(i): the pair HT estimator is unbiased | theirs | **True** for Bernoulli (any `p_i`) and complete randomization (at least two units per arm), and for any design with positive pair probabilities | `E_pairHTb_eq_tauP`, `E_pairHT_crUnits_eq_tauP`, `E_pairHT` |
-| Section 7: the estimator with unit outcomes `Y_ii(z_i)` is unbiased | theirs (stated without proof) | **True** | `lm_mixHT` |
+| Section 7: the estimator with unit outcomes `Y_ii(z_i)` is unbiased | the estimator is theirs; the paper claims only that "large-sample properties follow", and unbiasedness is our reading | **True**; the large-sample properties are not formalized | `lm_mixHT` |
 | eq. (6): variance of the pair HT estimator | theirs | **True** for any `p_i` (last product inside the sum over `k`) | `lm_variance`; decomposition `var_pairHTb_hoeffding` (ours) |
 | Theorem 2(ii): `τ̂_HT − τ = O_p(r_n)` | theirs | **True** for `τ̂_HT` under Bernoulli assignment, with `Var ≤ 32K² r_n²`; Hájek and complete randomization not checked in Lean (the Hájek proof has a slip, finding 8.2) | `lm_var_le`, `lm_var_le_rateSq`, `Pr_pairHTb_dev_ge_le_rateSq` |
 | Theorem 3: rate `(max_b d₂(b)/n)^{1/2}` when `p_i` is bounded away from 0 and 1 | theirs | **True** for `τ̂_HT` under Bernoulli assignment, `Var ≤ (32K²/c²) max_b d₂(b)/n` | `var_pairHTb_le_sqDeg`, `Pr_pairHTb_dev_ge_le_sqDeg` |
 | Theorem 4: CLT for `τ̂_HT` under Assumption 4 | theirs | **True** for Bernoulli assignment | `pairHTb_clt`, `pairHTb_clt_of_cube_rate` |
 | Theorem 5: bias of `σ̂²` | theirs: asymptotic in the text, asserted exactly in v1's proof | **True**, and exact at every `n` | `E_varHat_sub_var_eq`, `bias_varHat` |
-| Theorem 5: `max_b (n/d₂(b)) (σ̂² − σ² − bias) = o_p(1)` | theirs | **False** at the printed scale; true at `n/max_b d₂(b)` given the paper's variance bound | `Pr_varHat_dev_ge_le`, `tendsto_Pr_varHat_dev_ge`; counterexample in Python |
+| Theorem 5: `max_b (n/d₂(b)) (σ̂² − σ² − bias) = o_p(1)` | theirs | **False** at the printed scale; true at `n/max_b d₂(b)` under the paper's assumptions, with the interaction graph taken as the support of the outcomes | `varHat_printed_scale_counterexample`; `var_varHat_le`, `tendsto_Pr_varHat_dev_ge_of_balance` |
 | Theorem 6: `σ̂²(Δ)` is conservative | theirs: asymptotic in the text, in expectation in v1's proof | **True in expectation at every `n`**, with a weaker condition on `Δ` (ours) | `var_pairHTb_le_E_varHatAdj`, `varHatAdj_conservative`, `varHatAdj_zero_conservative` |
-| Theorem 6: `Pr(σ̂²(Δ) ≥ σ²) → 1` | theirs | **False** (limit `0.386` on the complete graph); what the proof gives is `Pr(s_n(σ̂²(Δ) − σ²) ≤ −ε) → 0` | `Pr_varHatAdj_le_var_sub_le`, `tendsto_Pr_varHatAdj_le_var_sub`; counterexample in Python |
+| Theorem 6: `Pr(σ̂²(Δ) ≥ σ²) → 1` | theirs | **False** (limit `2(1 − Φ(√3/2)) ≈ 0.386` on the complete graph); true up to `o_p(max_b d₂(b)/n)`, for every `Δ ≥ max_b d_∞(b)` | `varHatAdj_conservative_counterexample`; `var_varHatAdj_le`, `tendsto_Pr_varHatAdj_le_var_sub_of_balance` |
 | v1 supplement, proof of Theorem 6: lower bound `n⁻² ∑ T_ij²` | theirs | **False**, half of it is right; conservativeness in expectation stands | `supplement_lower_bound_counterexample`, `varHatAdj_excess_ge` |
 | Section 4: `σ̂²` is not guaranteed to be conservative | theirs | **True**, with a case where `E σ̂² = 0` | `varHat_anticonservative_witness`, `varHat_negative_witness` |
+| Section 4: if all pair effects are nonnegative, the bias is nonnegative and `σ̂²` is asymptotically conservative | theirs | The bias claim is **true** at every `n`. "Asymptotically conservative", in the sense Theorem 6 gives it, is **false** (limit `2(1 − Φ(1)) ≈ 0.317` on the complete graph); true up to `o_p(max_b d₂(b)/n)` | `varHat_conservative_of_nonneg`; `varHat_nonneg_conservative_counterexample`; `tendsto_Pr_varHat_le_var_sub_of_nonneg` |
 | Section 4: `E d̂_∞ ≥ max_z d_∞(z)` | theirs | **True**, and at least the sum of a unit's two degrees | `lm_dHat_ge` |
 | Received + sent − `(2p − 1) Î` is the pair HT estimator on every assignment | ours | **True**, for any `p_i` with the coefficient `p_i + p_j − 1` | `sumHT_sub_interHT_common`, `sumHT_sub_interHT_eq_pairHT` |
 | Partial enrollment does not bias the pair estimator: enrolled pairs alone, weighted by their pair enrollment probability, are unbiased for the population's `τ` | ours | **True** for any enrollment design that enrolls every pair with positive probability | `E_pairEnroll` |
@@ -476,7 +482,10 @@ results:
       In general, however, dyadic effects may have mixed signs, so the bias need not be non-negative and $\hat{\sigma}^2$ is not guaranteed to be conservative.
     inherits: ["Assumption 1"]
     depends_on: ["Theorem 5"]
-    readings: []
+    readings:
+      - choice: "The sense of asymptotically conservative."
+        reading: "Pr(sigmahat^2 >= sigma^2) -> 1."
+        evidence: "Theorem 6 states conservativeness in this form, with the words 'that is'."
 
   # v2 lines 469-472
   - label: "Equation (8)"
@@ -702,7 +711,7 @@ P(z_i = z_j = 0)(1/b_i + 1/b_j) = 1        P(z_i = 0, z_j = 1)(1/a_j − 1/b_i) 
   `P(z_i = z_j = 1) = (n − 2)/(4(n − 1))`. So:
   - with `a = b = 1/2` the mean is `τ (n − 2)/(n − 1)`, and the estimator is then the difference in
     means (`contrast_half_eq_dm`), so the paper's version and the one in
-    `user-randomization-spillover.md` shrink by the same factor;
+    `user-randomization-spillover.md` (a file of the `jrnold/projects` monorepo) shrink by the same factor;
   - with `a = b = (n − 2)/(2(n − 1))` it is unbiased for all outcomes.
 
   The theorem is stated for any design with positive treatment probabilities, so both directions
@@ -779,7 +788,22 @@ is enough (`varHatAdj_conservative`), and the excess is then at least `n⁻² �
 So `E d̂_∞` is at least the largest *sum* of a unit's two degrees (`lm_dHat_ge`), up to twice what
 Theorem 6 asks for. That fits the wide intervals the paper reports for `σ̂²(d̂_∞)`.
 
+Two gaps between the theorems and their use, both remarks and not errors:
+
+- No theorem covers a random `Δ`, and a mean above `d_∞` does not give `Pr(d̂_∞ ≥ d_∞) → 1`. Take
+  a ring with outcomes in both arms, plus one hub with `L = n^{1/4}` partners who have only control
+  outcomes. Assumption 5 holds, and whenever the hub is treated `d̂_∞` stays bounded while
+  `d_∞(0) ≥ L`. (By hand; one instance with `n = 11` is enumerated in Python.) The paper says only
+  "conservative in expectation".
+- The application pairs the Hájek point estimate with the HT variance estimators, and no result
+  covers that pairing. By hand, at a common `p`, the linearized Hájek estimator has the HT variance
+  minus `3c²/(n p q)`, with `c = q μ₁ + p μ₀` and `μ_b` the per-unit mean of arm `b`. So the HT
+  variance is the larger one there.
+
 ## 7. What this means for the project
+
+These points refer to `user-randomization-spillover.md` and `clustersel.user_spillover`, which are in
+the `jrnold/projects` monorepo and not in this repository.
 
 - `user-randomization-spillover.md` says the identity between the corrected sum and the pair
   estimator was not in the parts of the papers it read. After reading all the available text, that
@@ -802,17 +826,18 @@ Theorem 6 asks for. That fits the wide intervals the paper reports for `σ̂²(d
 
 **Summary.** I checked the rates, the central limit theorem and the limits in the variance results
 against v1's supplement and proved the parts that concern `τ̂_HT` under Bernoulli assignment.
-Theorems 2(ii), 3 and 4 hold there, with explicit constants. Theorems 5 and 6 are wrong as printed
-in their limits: Theorem 5 normalizes by the wrong degree, and Theorem 6's `Pr(σ̂²(Δ) ≥ σ²) → 1`
-fails on the complete graph. The proofs support weaker statements, which I proved in "limit as a
-hypothesis" form: Chebyshev at every `n`, then convergence whenever the scaled variance of the
-variance estimator tends to zero.
+Theorems 2(ii), 3 and 4 hold there, with explicit constants. Three limit claims of Section 4 are
+wrong as printed, each with a counterexample in Lean that meets every assumption: Theorem 5
+normalizes by the wrong degree, Theorem 6's `Pr(σ̂²(Δ) ≥ σ²) → 1` fails on the complete graph, and
+so does "asymptotically conservative" for nonnegative effects. At the scale `n/max_b d₂(b)`, and
+with conservativeness up to `o_p(max_b d₂(b)/n)`, all three hold under the paper's own assumptions,
+also in Lean.
 
 **Lean.** `LiMiaoRate.lean` (Theorems 2(ii) and 3), `LiMiaoCLT.lean` (Theorem 4),
-`LiMiaoVarianceLimits.lean` (Theorems 5 and 6), witnesses in `WitnessAsymptotic.lean` and
-`WitnessMatching.lean`, all in
-`ExperimentLib/Papers/LiMiao/`. **Python:** `tests/test_exact_li_miao_asymptotic.py`
-(106 tests, `fractions.Fraction`).
+`LiMiaoVarianceLimits.lean` (Theorems 5 and 6 by Chebyshev), `LiMiaoVarianceBound.lean` (the degree
+bounds and the corrected limits), `LiMiaoCounterexamples.lean`, witnesses in
+`WitnessAsymptotic.lean` and `WitnessMatching.lean`, all in `ExperimentLib/Papers/LiMiao/`.
+**Python:** `tests/test_exact_li_miao_asymptotic.py` (142 tests, `fractions.Fraction`).
 
 | Result | Status | Lean |
 |---|---|---|
@@ -820,10 +845,11 @@ variance estimator tends to zero.
 | Theorem 2(ii), Hájek; complete randomization | Not formalized; proof slip (8.2) | none |
 | Theorem 3, `τ̂_HT`, Bernoulli | True, `Var ≤ (32K²/c²) max_b d₂(b)/n` | `var_pairHTb_le_sqDeg`, `Pr_pairHTb_dev_ge_le_sqDeg` |
 | Theorem 4, `τ̂_HT`, Bernoulli | True | `pairHTb_clt`, `pairHTb_clt_of_cube_rate` |
-| Theorem 5, limit | False at the printed scale (8.4) | `Pr_varHat_dev_ge_le`, `tendsto_Pr_varHat_dev_ge` |
-| Theorem 6, limit | False as printed (8.5) | `Pr_varHatAdj_le_var_sub_le`, `tendsto_Pr_varHatAdj_le_var_sub` |
+| Theorem 5, limit | False at the printed scale, true at `n/max_b d₂(b)` (8.4) | `varHat_printed_scale_counterexample`, `tendsto_Pr_varHat_dev_ge_of_balance` |
+| Theorem 6, limit | False as printed, true up to `o_p(max_b d₂(b)/n)` (8.5) | `varHatAdj_conservative_counterexample`, `tendsto_Pr_varHatAdj_le_var_sub_of_balance` |
+| Section 4, nonnegative effects | False as printed, true up to `o_p(max_b d₂(b)/n)` (8.7) | `varHat_nonneg_conservative_counterexample`, `tendsto_Pr_varHat_le_var_sub_of_nonneg` |
 | Witnesses, Theorems 2(ii) to 4 | complete graph, outcome `1`, `p = 1/2` | `witness_allOnes_sqDeg`, `witness_pairHTb_clt` |
-| Witnesses, limits of Theorems 5 and 6 at `n/max_b d₂(b)` | perfect matching, outcome `1`, `p = 1/2` | `witness_tendsto_Pr_varHat_dev_ge`, `witness_tendsto_Pr_varHatAdj` |
+| Witnesses, the three limits at `n/max_b d₂(b)` | perfect matching, outcome `1`, `p = 1/2` | `witness_tendsto_Pr_varHat_dev_ge`, `witness_tendsto_Pr_varHatAdj`, `witness_tendsto_Pr_varHat_of_nonneg` |
 
 **8.1. Theorems 2(ii) and 3 (severity: none for `τ̂_HT`).** From the exact variance of Section 6 and
 Cauchy–Schwarz on the support of `S_ij(b)`, `n Var(τ̂_HT) ≤ 8K² (d₂(1)/P₁ + d₂(0)/P₀ + d₁(1)/P₁²
@@ -834,64 +860,102 @@ Chebyshev then gives `O_p(r_n)`. When `p_i ∈ [c, 1 − c]`, `d₁ ≤ d₂` gi
 **8.2. The Hájek part of Theorem 2(ii) (severity: minor).** v1's proof writes `Var(n̂₁) = ∑ q_i`
 for the estimated number of treated units. With weights `1/p_i` it is `∑ q_i/p_i`. The two agree in
 order only when `P₁` is bounded below, and Theorem 2(ii) is stated for `P₁ → 0`. The Hájek
-estimator is also undefined when `n̂₁ = 0`, so the result needs `n P₁ → ∞`. The library has no
-Hájek estimator and no variance under complete randomization, so I did not formalize this part.
+estimator is also undefined when `n̂₁ = 0`, so the printed argument needs `n P₁ → ∞`. Given that,
+the rate survives: `μ₁(n̂₁/n − 1) = O_p(d₁/(n P₁)^{1/2})` and `d₁² ≤ d₂`. This finding rests on a
+hand derivation. The library has no Hájek estimator for pairs and no variance of a pair statistic
+under complete randomization, so I did not formalize this part.
 
 **8.3. Theorem 3's proof (severity: nit).** The proof writes the rate as
-`max{d₁(b), d₂(b)^{1/2}}`; the first entry should be `d₁(b)^{1/2}`. The statement is right.
+`max{d₁(b), d₂(b)^{1/2}}`; the first entry should be `d₁(b)^{1/2}`. The slip is harmless:
+`d₁ ≤ d₂^{1/2}`, so the printed maximum is still `d₂^{1/2}`. (By hand.)
 
 **8.4. Theorem 5 (severity: moderate).** The theorem says `max_b (n/d₂(b)) (σ̂² − σ² − bias)`
 tends to zero in probability, which scales by the *smaller* degree. At that scale the claim fails.
-Take a perfect matching, `p = 1/2`, `Y_ij(1,1) = 1` on every matched pair and `Y_ij(0,0) = 1` on
-only `m` of them, with `m → ∞` and `m = o(√n)` (say `m = n^{1/4}`). Assumption 5 holds and
-`d₂(0) = 2m/n`. There are no triads, so `σ̂² = 64 W/n²`, where `W` counts the pairs with both
-units treated plus the control pairs with both in control:
-`W = Bin(n/2 − m, 1/4) + Bin(m, 1/2)`, independent. By `bias_varHat` the error is
-`σ̂² − E σ̂²`, so the scaled error is `32 (W − E W)/m`.
 
-- **Checked.** The test verifies `σ̂² = 64 W/n²` by enumerating the design at small `n`, and
-  computes `Pr(|scaled error| ≤ 8)` exactly from the two binomial laws at `n = 2⁸, 2¹², 2¹⁶`
-  (`m = 4, 8, 16`): `0.239`, `0.101`, `0.046`. Each 16-fold increase in `n` cuts it by more than
-  40%, and the probability at threshold `1` is smaller still. So the scaled error does not
-  concentrate at `0` along these `n`.
-- **Argued, not checked.** That the probability tends to `0` for all large `n`: `W − E W` has
-  standard deviation of order `√n` and a local limit (Lindeberg) bound gives
-  `Pr(|W − E W| ≤ c m) = O(m/√n) → 0`. The test covers three values of `n`, not the limit.
-- **The corrected scale.** v1's proof bounds `Var(σ̂²)` by a multiple of
-  `max_b d₂(b) d_∞(b)²/n³`, which gives `(n/max_b d₂(b))² Var(σ̂²) → 0` under Assumption 5.
-  I did not formalize that bound. Python spot-checks the scaled variance at the corrected scale on
-  the complete graph (`Var(σ̂²)` and `Var(σ̂²(Δ))` stay bounded, the scale is about `1/n`) and on
-  the matching (exactly `C²/(8N)`).
-- **Lean.** The Chebyshev form at every `n`, and the limit for any scale `s_n` with
-  `s_n² Var(σ̂²) → 0` (`tendsto_Pr_varHat_dev_ge`). `witness_tendsto_Pr_varHat_dev_ge` shows that hypothesis
-  is satisfiable at the corrected scale: on a perfect matching with every pair at outcome `1`,
-  `σ̂²` is a multiple of a sum of independent indicators, and `N² Var(σ̂²) ≤ 64²/(2N)`. On the
-  complete graph the hypothesis is checked only in Python.
+- **Counterexample (Lean, `varHat_printed_scale_counterexample`).** Take a perfect matching on
+  `n = 2(k + 1)²` units, `p = 1/2`, outcome `1` on every matched pair under treatment, and `−1` on
+  `k + 1` of the pairs under control. Assumption 5 holds, `d₂(1) = 1`, and `d₂(0) = 1/(k + 1)`, so
+  the printed scale is `n(k + 1)`. The signs make `σ̂² = (8/n) τ̂_HT` on every assignment, so the
+  scaled error is `8(k + 1)(τ̂_HT − τ)`. Since `sd(τ̂_HT) ≥ 1/(k + 1)`, it is at least the
+  standardized `τ̂_HT` in absolute value, which is asymptotically normal by Theorem 4. So
+  `Pr(|scaled error| ≥ ε)` does not tend to `0` for any `ε > 0`.
+- **A second example (exact computation).** With control outcomes `+1` on `m` pairs, `σ̂² = 64 W/n²`
+  with `W = Bin(n/2 − m, 1/4) + Bin(m, 1/2)`. The test verifies this by enumeration and computes
+  `Pr(|scaled error| ≤ 8)` exactly at `n = 2⁸, 2¹², 2¹⁶` (`m = 4, 8, 16`): `0.239`, `0.101`,
+  `0.046`. By hand, `(W − E W)/√n` tends in law to `N(0, 3/32)` and `m/√n → 0`, so here the scaled
+  error leaves every bounded interval.
+- **The corrected scale (Lean).** `var_varHat_le`: with `p_i ∈ [c, 1 − c]` and outcomes bounded by
+  `K`, `Var(σ̂²) ≤ (128 K⁴/(c⁸ n³)) ∑_b (2 d_∞(b))² d₂(b)`. This is v1's bound with a constant, by
+  another route. v1 sums covariances. Here one unit's assignment changes arm `b` of `n² σ̂²` by at
+  most a constant times `d_∞(b) |N_u(b)|`, and the Efron–Stein inequality sums the squares. Under
+  Assumption 5 the bound gives `(n/max_b d₂(b))² Var(σ̂²) → 0`, and Chebyshev and the exact bias
+  give the limit (`tendsto_Pr_varHat_dev_ge_of_balance`).
+- **v1's proof** also drops the `½` on `T_ij²` in its displays (Section 6).
 
 **8.5. Theorem 6 (severity: moderate).** The theorem says `Pr(σ̂²(Δ) ≥ σ²) → 1` when
-`Δ ≥ d_∞`. Take the complete graph on `n` units, `p = 1/2`, `Y_ij(1,1) = Y_ij(0,0) = 1` and
-`Δ = n − 1`. Every assumption holds. `σ̂²(Δ)` depends only on the number treated `t`, and
-`σ̂²(Δ) ≥ σ²` iff `|t − n/2| ≥ ½ √(n(3n − 4)/(4n − 5))`. With `t ~ Bin(n, 1/2)` the probability
-tends to `2(1 − Φ(√3/2)) ≈ 0.386`, not 1. The expected excess is `8(n − 1)/n`, bounded, while `σ²`
-grows like `16n`. v1's proof shows only that `n(σ̂²(Δ) − σ²)/max_b d₂(b)` is not below `−ε` in the
-limit: conservative up to `o_p(d₂/n)`. Here `σ̂²(Δ)/σ² → 1`, so the intervals are still
-asymptotically valid; the statement as printed is wrong. Lean has
-`Pr(σ̂²(Δ) ≤ σ² − ε) ≤ Var(σ̂²(Δ))/ε²` at every `n` and the limit for any scale with
-`s_n² Var(σ̂²(Δ)) → 0`. A Lean proof of the counterexample needs a lower bound on a binomial tail
-that Chebyshev cannot give, so it is in Python only. The test checks the threshold identity
-`σ̂²(Δ) − σ² = 8((16n − 20)u² − 3n² + 4n)/n²` with `u = t − n/2` for `n < 60`, and that the
-exact probability is within `0.3/√n` of `0.38648` for `n` from 100 to 6000 (within `0.005` at
-6000). `witness_tendsto_Pr_varHatAdj` shows the hypothesis of `tendsto_Pr_varHatAdj_le_var_sub` is satisfiable at
-the corrected scale `n/max_b d₂(b)`, on the same matching with `Δ = 1 = d_∞`.
+`Δ ≥ max_b d_∞(b)`.
 
-**8.6. Theorem 4 (severity: none).** v2 states the CLT for Bernoulli assignment; v1 also claimed
-complete randomization through the Hájek estimator, and v2 dropped it. Assumption 4,
+- **Counterexample (Lean, `varHatAdj_conservative_counterexample`).** Take the complete graph on `n`
+  units, `p = 1/2`, `Y_ij(1,1) = Y_ij(0,0) = 1`, and `Δ = n − 1`. Every assumption holds. With `T`
+  the standardized `τ̂_HT`, on every assignment
+
+  ```
+  σ̂²(n − 1) − σ² = 8 {(4n − 5) T² − (3n − 4)}/n,
+  ```
+
+  so `σ̂²(Δ) ≥ σ²` iff `T² ≥ (3n − 4)/(4n − 5)`. By Theorem 4 the probability tends to
+  `2(1 − Φ(√3/2)) ≈ 0.386`, not 1. The exact binomial probability is within `0.005` of that at
+  `n = 6000` (Python).
+- **What holds (Lean, `tendsto_Pr_varHatAdj_le_var_sub_of_balance`).** Under the paper's
+  assumptions, `Pr{(n/max_b d₂(b)) (σ̂²(Δ_n) − σ²) ≤ −ε} → 0` for every `ε > 0`: conservative up to
+  `o_p(max_b d₂(b)/n)`.
+- **An unstated condition in the proof, not needed.** v1's proof also uses an upper bound on `Δ`,
+  `Δ = o((n max_b d₂(b))^{1/2})`, which neither version states. The conclusion does not need it.
+  `σ̂²(Δ)` is nondecreasing in `Δ` on every assignment (`varHatAdj_mono`), so the variance has to be
+  bounded only at `Δ = max_b d_∞(b)`, and the result covers every larger `Δ_n`.
+- **What it means for intervals.** In the counterexample the expected excess is `8(n − 1)/n` while
+  `σ²` grows like `16n`, so `σ̂²(Δ)/σ² → 1` and the intervals are asymptotically valid. In general,
+  conservativeness up to `o_p(max_b d₂(b)/n)` protects coverage only when `σ²` is of order
+  `max_b d₂(b)/n`, which the paper does not assume. (By hand.)
+
+**8.6. Theorem 4 (severity: none).** v2 states the CLT for Bernoulli assignment. v1 claimed it for
+`τ̂_HT` and the Hájek estimator under both designs (its proof for complete randomization couples
+`τ̂_HT` with Bernoulli sampling, and the two estimators coincide there); v2 dropped complete
+randomization. Assumption 4,
 `d_∞ n^{−2/3}/σ → 0`, is exactly the cube condition `d_∞³/(n² σ³) → 0` that the dependency-graph
 bound needs (`pairHTb_clt_of_cube_rate`). The dependency neighbourhood of a pair uses both in- and
 out-partners, so `d_∞` must count both, which the paper's `N_i` does. I used PaperLib's
 dependency-graph Stein bound (Rinott) where the paper uses Ross; both give the same rate. The
 witness is the complete graph with outcome `1` and `p = 1/2`, where
 `Var(τ̂_HT) = 16(n − 1)²/n` and the rate is `1/(64√n)`.
+
+- **Suspected, not verified: a gap in v1's Hájek argument.** With `x_b = μ̂_b − μ_b` and
+  `y_b = n/n̂_b − 1`, the Hájek error is `x₁ − x₀ + μ₁ y₁ − μ₀ y₀ + x₁ y₁ − x₀ y₀`. The terms
+  `μ_b y_b` can be of the same order as `σ`, so the step "delta method" needs joint normality of the
+  arm totals and the arm counts, and v1 shows only marginal normality. I have this from reading the
+  proof. I have no counterexample to the conclusion, which looks true (add the unit terms
+  `μ_b (Z_i/p_i − 1)/n` to the dependency graph), and v2's supplement, which may argue differently,
+  is not available. So the severity stays `none`.
+- **Convention.** Under Bernoulli assignment `n̂₁ = 0` has positive probability, so
+  `var(τ̂_HÁ)` in Assumption 4 needs a value for `0/0`. The paper gives none. (Remark.)
+
+**8.7. Section 4, nonnegative effects (severity: moderate).** Before the statement that `σ̂²` is not
+guaranteed to be conservative, the paper says that when all pair effects are nonnegative the bias is
+nonnegative "and `σ̂²` is asymptotically conservative". Theorem 6 gives that phrase its meaning:
+`Pr(σ̂² ≥ σ²) → 1`.
+
+- **Counterexample (Lean, `varHat_nonneg_conservative_counterexample`).** On the complete graph of 8.5
+  every effect is `0 ≥ 0`, and on every assignment `σ̂² − σ² = 16(3n − 5)(T² − 1)/n`. So
+  `Pr(σ̂² ≥ σ²) = Pr(T² ≥ 1) → 2(1 − Φ(1)) ≈ 0.317`. The exact binomial probabilities up to
+  `n = 6000` agree (Python). In this example `σ̂² − σ²` is `O_p(1)` while `σ²` grows like `16n`, so
+  `σ̂²/σ² → 1` and interval coverage is unaffected (by hand).
+- **What holds (Lean).** The bias is nonnegative, so `E σ̂² ≥ σ²` at every `n`
+  (`varHat_conservative_of_nonneg`), and `Pr{(n/max_b d₂(b)) (σ̂² − σ²) ≤ −ε} → 0` under the
+  assumptions of Theorem 5 (`tendsto_Pr_varHat_le_var_sub_of_nonneg`).
+- **Severity.** The defect, the counterexample and the repair are those of Theorem 6, so it gets the
+  same severity. The reviewer proposed `minor`, with the label kept `asStated` for its second
+  sentence. The label's statement in the outline contains both sentences, and one of them is false,
+  so the verdict is `corrected`.
 
 ## Severities
 
@@ -902,26 +966,471 @@ with it. Results not listed have severity `none`. Definitions of the levels are 
 
 | Result | Verdict | Severity | Why |
 |---|---|---|---|
-| Theorem 1(i) | conditional | minor | Stated for every design with positive treatment probabilities; true for independent assignment, with one degenerate exception (everyone or no one is treated). |
-| Theorem 1(ii) | conditional | moderate | The "iff" fails with two units and for dependent designs (both directions), as does the sentence after it. The result for independent assignment with `n ≥ 3`, the paper's setting, stands. |
+| Theorem 1(i) | conditional | remark | Stated for every design with positive treatment probabilities; true whenever some pair is split with positive probability, so for independent assignment. The exception is degenerate: everyone or no one is treated, so one arm is always empty. |
+| Theorem 1(ii) | corrected | moderate | The "iff" fails with two units and for dependent designs (both directions), as does the sentence after it. The result for independent assignment with `n ≥ 3`, the paper's setting, stands. |
 | Equation (6) | asStated | nit | The last product is printed outside the sum over `k`; it belongs inside. |
 | Theorem 2(ii) | partialProof | minor | Proved for `τ̂_HT` under Bernoulli assignment. The Hájek part's proof uses `Var(n̂₁) = ∑ q_i` for `∑ q_i/p_i`, which matters when `P₁ → 0`, and needs `n P₁ → ∞` (finding 8.2). |
 | Theorem 3 | partialProof | nit | Proved for `τ̂_HT` under Bernoulli assignment. The proof's `max{d₁, d₂^{1/2}}` should read `max{d₁^{1/2}, d₂^{1/2}}`. |
-| Theorem 4 | partialProof | none | Proved for `τ̂_HT` under Bernoulli assignment, the setting of v2. |
+| Theorem 4 | partialProof | none | Proved for `τ̂_HT` under Bernoulli assignment. The Hájek half is not formalized; a gap in v1's argument for it is suspected, not verified (finding 8.6). |
+| Section 7, unit outcomes | partialProof | none | Only unbiasedness is proved; the paper claims large-sample properties, without details. |
+| Section 4, σ̂² not conservative | corrected | moderate | "Not guaranteed to be conservative" holds. The sentence before it, that nonnegative effects make `σ̂²` asymptotically conservative, is false in the sense of Theorem 6 (limit `0.317`, finding 8.7); it holds in expectation and up to `o_p(max_b d₂(b)/n)`. |
 | Theorem 5 | corrected | moderate | The limit is scaled by `max_b n/d₂(b)`; it fails at that scale (matching counterexample, finding 8.4) and holds at `n/max_b d₂(b)`. The exact bias holds at every `n`; the v1 supplement also drops the factor `1/2` on `T_ij²`. |
-| Theorem 6 | corrected | moderate | `Pr(σ̂²(Δ) ≥ σ²) → 1` is false (limit `0.386` on the complete graph, finding 8.5); the proof gives conservativeness up to `o_p(d₂/n)`, and it holds in expectation at every `n` with a weaker condition on `Δ`. The v1 supplement's lower bound on the excess is off by a factor `2`. |
+| Theorem 6 | corrected | moderate | `Pr(σ̂²(Δ) ≥ σ²) → 1` is false (limit `0.386` on the complete graph, finding 8.5); conservativeness holds up to `o_p(max_b d₂(b)/n)`, and in expectation at every `n` with a weaker condition on `Δ`. The v1 supplement's lower bound on the excess is off by a factor `2`. |
 
 ## Not formalized or not checked
 
-- Asymptotics of paper B: the Hájek estimator's rates and CLT, Theorem 2(ii) under complete
-  randomization, the degree bounds on `Var(σ̂²)` and `Var(σ̂²(Δ))` behind Theorems 5 and 6, the
-  two counterexamples to Theorems 5 and 6 (Python only, they need anti-concentration), and the
-  cluster-randomization results of the supplement.
-- The Hájek estimator, the variance under complete randomization, and the relative-difference
-  estimators of paper B's application.
-- The claim in paper B's Section 2 that the unit-level contrasts are inconsistent (v1) or have
-  non-vanishing bias (v2) along sequences of outcomes.
+- Asymptotics of paper B: the Hájek estimator's rates and CLT (Theorems 2(ii), 3 and 4), Theorems
+  2(ii) and 3 under complete randomization, the large-sample properties of the estimator with unit
+  outcomes (Section 7), and the cluster-randomization results of the supplement.
+- The variance bound under complete randomization, and the relative-difference estimators of paper
+  B's application.
+- The claim in paper B's Section 2 that the unit-level contrasts are inconsistent or have
+  non-vanishing bias along sequences of outcomes (both versions).
+- By hand only: findings 8.2, 8.3 and 8.6, the two remarks on `d̂_∞` and on the application in
+  Section 6, and the remark on coverage in 8.5.
 - Simulations and applications. v2's revised supplement.
+
+## Assumption ledger
+
+Hypotheses the Lean carries that the paper does not state, or states differently.
+
+| Result | Hypothesis | Why it is needed | Status |
+|---|---|---|---|
+| all | outcomes are real, and `0` codes "no interaction" (`†`) | a pair outcome needs a value in sums | the paper allows this encoding when outcomes are nonnegative and says the results are the same under either; an interaction with outcome exactly `0` is not counted in a degree. The limit theorems (`thm_5_tendsto`, `thm_6_tendsto`, `sec_4_nonneg_tendsto`) allow signed outcomes, so they assume Assumption 5 for the degrees of the support graph, which can be smaller than the paper's |
+| Theorem 1(i) | independent assignment and `n ≥ 2` (`thm_1_i`), or some pair split with positive probability (`thm_1_i_recv_iff`, `thm_1_i_sent_iff`) | the claim fails when everyone or no one is treated | extra; the exception is degenerate |
+| Theorem 1(ii) | independent assignment and `n ≥ 3` | the claim fails at `n = 2` and for dependent designs | extra (a finding, Section 5) |
+| Theorem 1(ii), two units | weights are any reals, with `1/0 = 0` | none; more general | the paper's weights are in `(0, 1)` |
+| Theorem 2(i), complete randomization | at least two units per arm | positive pair probabilities | stated in the paper (after eq. (4)) |
+| Theorems 2(ii), 3 | `r_n > 0`, `max_b d₂(b) > 0` in the tail bounds | Chebyshev at a positive threshold | regularity: otherwise there are no outcomes and `τ̂_HT = τ = 0` |
+| Theorem 4 | Assumption 4 with `σ_HT` only | the Hájek half is not formalized | weaker than the paper's condition |
+| Theorem 4 | a value for `0/0` in the Hájek estimator | `n̂₁ = 0` has positive probability | not in the Lean; missing from the paper (remark, 8.6) |
+| Theorems 5, 6, Section 4 | nonempty populations; `d_∞(b)/√d₂(b)` read as `0` when arm `b` has no outcomes | Assumption 5 divides by `d₂(b)` | regularity; it also covers populations with an empty arm of outcomes, such as a new feature |
+| Theorem 6 | no upper bound on `Δ_n` | v1's proof uses one | not assumed: monotonicity in `Δ` removes it (8.5) |
+| Theorems 5, 6 (`thm_5_chebyshev`, `thm_6_chebyshev`) | none beyond the setting | the variance of the variance estimator stays in the bound | side results; the tagged limits bound it by degrees |
+
+## Upstream search
+
+Runs of `scripts/find-upstream.py`; logs in `~/data/experiment-lib/logs/upstream-search/`:
+`2026-12-22-limiao-rereview.txt` (the reviewer) and `2026-12-23-limiao-fixes.txt`.
+
+- **Present:**
+  - The Efron–Stein inequality on finite product designs: `efronStein`
+    (`ExperimentLib/Core/Probability/Hoeffding.lean`), used for `Var_le_sum_sq_of_coord`. PaperLib
+    has it for product measures (`Probability/Concentration/ProductEfronStein.lean`,
+    `MomentEfronStein.lean`), and TauCeti in `Probability/Concentration/EfronStein.lean`; the
+    repo's version is already stated for `FiniteDesign`.
+  - Rinott's bound for dependency graphs, used for Theorem 4 through
+    `ExperimentLib/Core/Probability/GrowingDegreeCLT.lean`. The counterexamples to Theorems 5 and 6
+    and to Section 4 use Theorem 4 itself, so no separate binomial limit theorem is needed.
+  - The normal distribution function, its symmetry and continuity: PaperLib `stdNormalCDF`.
+  - Chebyshev for finite designs: Causalean `Stat/FiniteDesign/Chebyshev.lean`.
+- **Partial:**
+  - A variance bound from bounded coordinate changes: PaperLib
+    `Probability/Concentration/BoundedDifferences.lean` (McDiarmid) gives tail bounds, not the
+    variance bound `∑_u c_u²`. `Var_le_sum_sq_of_coord` is a short corollary of `efronStein`.
+  - The variance under complete randomization: `Var_crdOn_linear`
+    (`ExperimentLib/Statistics/DesignBased/CompleteRandomization.lean`) covers linear statistics.
+    The pair estimator is quadratic in the assignment. `Var_crd_qstat`
+    (`ExperimentLib/Papers/YuAiroldiBorgsChayes/GeneralVariance.lean`) covers quadratic statistics
+    and would have to move out of `Papers/` to be used here.
+  - The Hájek estimator: `hajekMean` (`ExperimentLib/Core/Exposure/ExposureHajek.lean`) and
+    `ExperimentLib/Results/Hajek/` are for unit outcomes, and Causalean
+    `Experimentation/DesignBased/InProb.lean` has the ratio step (`tendstoInProb_div_one`). None
+    covers sums over pairs.
+- **Absent:** estimators for dyadic data outside `ExperimentLib` (term `dyadic`; the matches in the
+  other libraries are for dyadic rationals and dyadic cubes).
+
+## Statement grades
+
+Graded by `docs/proof-check-guide.md`, section 2. A fresh-context reviewer graded the aliases of
+2026-12-22. The entries for the aliases added or re-pointed on 2026-12-23 (`thm_1_i_recv_iff`,
+`thm_1_i_sent_iff`, `thm_5_var`, `thm_5_tendsto`, `thm_5_counterexample`, `thm_6_tendsto`,
+`thm_6_counterexample`, and the three `sec_4_nonneg` aliases) were written by the agent that wrote
+the Lean. A separate reader then read the Lean of the new and changed statements, compared it
+with the outline's quotations (2026-12-23), and agreed with every grade.
+
+```yaml
+- alias: "thm_1_i"
+  label: "Theorem 1(i)"
+  grade: "extra hypothesis"
+  back_translation: |
+    Let there be n >= 2 units with treatment probabilities p_i in (0,1), assigned independently
+    (z_i ~ Bernoulli(p_i)). Then there are no real weight vectors a, b such that the
+    received-only contrast (1/n) sum_i (z_i/a_i - (1-z_i)/b_i) sum_{j != i} Y_ji(z_j,z_i) has
+    expectation tau(Y) = (1/n) sum_{i != j} {Y_ij(1,1) - Y_ij(0,0)} for every pair outcome Y;
+    and there are none for the sent-only contrast either.
+- alias: "thm_1_i_recv_iff"
+  label: "Theorem 1(i)"
+  grade: "extra hypothesis"
+  back_translation: |
+    Take any assignment design in which every unit has treatment probability in (0,1). Real weights
+    a, b making the received-only contrast unbiased for tau(Y) for every pair outcome Y exist if and
+    only if Pr(z_i = 1, z_j = 0) = 0 for all i != j. (So the printed claim holds exactly when some
+    pair is split with positive probability.)
+- alias: "thm_1_i_sent_iff"
+  label: "Theorem 1(i)"
+  grade: "extra hypothesis"
+  back_translation: |
+    The same equivalence for the sent-only contrast.
+- alias: "thm_1_i_one_arm"
+  label: "Theorem 1(i)"
+  grade: "side result"
+  back_translation: |
+    Let p in (0,1) and let everyone be treated with probability p and no one otherwise (every
+    unit has P(z_i = 1) = p). Then for every Y both the received-only and the sent-only contrast
+    with a_i = p, b_i = 1 - p have expectation tau(Y). (An exception showing that positivity
+    alone does not give (i). That it is the only such design is not part of this statement.)
+- alias: "thm_1_ii"
+  label: "Theorem 1(ii)"
+  grade: "repair"
+  back_translation: |
+    Let n >= 3, p_i in (0,1), independent Bernoulli(p_i) assignment, and a, b real weight
+    vectors. The contrast on received plus sent is unbiased for tau(Y) for every pair outcome Y
+    if and only if p_i = a_i = b_i = 1/2 for every i.
+- alias: "thm_1_ii_two_iff"
+  label: "Theorem 1(ii)"
+  grade: "repair"
+  back_translation: |
+    Two units, independent Bernoulli assignment with p_1, p_2 in (0,1), a, b real. The contrast
+    on received plus sent is unbiased for every Y if and only if p_1 + p_2 = 1, a_1 = b_2, a_2 =
+    b_1, and 1/a_1 + 1/a_2 = 1/(p_1 p_2), where Lean reads 1/0 = 0, so weight vectors with a
+    zero entry (read as a zero weight) are among the solutions.
+- alias: "thm_1_ii_two_units"
+  label: "Theorem 1(ii)"
+  grade: "counterexample"
+  back_translation: |
+    There are p_1, p_2 in (0,1) with p_1 != 1/2 such that, with two independently assigned
+    units, the contrast on received plus sent with all weights a_i = b_i = 21/50 is unbiased for
+    tau(Y) for every Y. (The proof takes p = (3/10, 7/10).)
+- alias: "thm_1_ii_dependent"
+  label: "Theorem 1(ii)"
+  grade: "counterexample"
+  back_translation: |
+    Let n = 2m >= 4 and assign treatment by complete randomization of exactly m units. For any
+    Y: every unit has P(z_i = 1) = 1/2; with all weights 1/2 the contrast on received plus sent
+    has mean ((n-2)/(n-1)) tau(Y); with all weights (n-2)/(2(n-1)) its mean is tau(Y). (Since
+    (n-2)/(2(n-1)) != 1/2, the "only if" fails; the "if" fails for any Y with tau(Y) != 0.)
+- alias: "thm_2_i_bernoulli"
+  label: "Theorem 2(i)"
+  grade: "matched"
+  back_translation: |
+    For any p_i in (0,1) and any Y, under independent Bernoulli assignment, E[tauhat] = tau(Y),
+    where tauhat = (1/n) sum_{i != j} (z_i z_j/(p_i p_j) - (1-z_i)(1-z_j)/(q_i q_j))
+    Y_ij(z_i,z_j) and q_i = 1 - p_i.
+- alias: "thm_2_i_complete"
+  label: "Theorem 2(i)"
+  grade: "matched"
+  back_translation: |
+    Under complete randomization of m of n units with 2 <= m <= n - 2, the estimator with pair
+    probabilities m(m-1)/(n(n-1)) for both treated and (n-m)(n-m-1)/(n(n-1)) for both in control
+    has expectation tau(Y) for every Y.
+- alias: "thm_2_ii_var"
+  label: "Theorem 2(ii)"
+  grade: "weaker"
+  back_translation: |
+    Independent Bernoulli assignment, |Y_ij(b,b)| <= K, 0 < P_1 <= p_i and 0 < P_0 <= q_i. Let
+    N_i(b) = #{j != i : Y_ij(b,b) != 0 or Y_ji(b,b) != 0}, d_1(b) and d_2(b) the means over i of
+    N_i(b) and N_i(b)^2. Then Var(tauhat) <= (8K^2/n) {d_2(1)/P_1 + d_2(0)/P_0 + d_1(1)/P_1^2 +
+    d_1(0)/P_0^2}.
+- alias: "thm_2_ii_var_rate"
+  label: "Theorem 2(ii)"
+  grade: "weaker"
+  back_translation: |
+    Same hypotheses and degrees. With r^2 = max{d_1(1)/P_1^2, d_2(1)/P_1, d_1(0)/P_0^2,
+    d_2(0)/P_0}/n, Var(tauhat) <= 32 K^2 r^2.
+- alias: "thm_2_ii"
+  label: "Theorem 2(ii)"
+  grade: "weaker"
+  back_translation: |
+    Same hypotheses, r^2 > 0 and M > 0. Then Pr(|tauhat - tau(Y)| >= M r) <= 32 K^2/M^2: a bound
+    at every n, for the Horvitz-Thompson estimator under Bernoulli assignment only.
+- alias: "thm_3_var"
+  label: "Theorem 3"
+  grade: "weaker"
+  back_translation: |
+    Independent Bernoulli assignment, at least one unit, |Y_ij(b,b)| <= K, c <= p_i and c <= q_i
+    with c > 0. Then Var(tauhat) <= (32 K^2/c^2) max_b d_2(b)/n.
+- alias: "thm_3"
+  label: "Theorem 3"
+  grade: "weaker"
+  back_translation: |
+    Same hypotheses, M > 0 and max_b d_2(b) > 0. Then Pr(|tauhat - tau(Y)| >= M (max_b
+    d_2(b)/n)^{1/2}) <= 32 K^2/(c^2 M^2).
+- alias: "thm_4"
+  label: "Theorem 4"
+  grade: "weaker"
+  back_translation: |
+    For a sequence of nonempty finite populations of size N_n with independent Bernoulli
+    assignment, c <= p_{n,i}, q_{n,i} for a fixed positive c, |Y_{n,ij}(b,b)| <= K, integers d_n
+    bounding every N_{n,i}(b), positive sigma_n^2 = Var(tauhat_n), and d_n N_n^{-2/3}/sigma_n
+    tends to 0: for every real x, Pr{(tauhat_n - tau(Y_n))/sigma_n <= x} tends to Phi(x).
+    (Horvitz-Thompson estimator only.)
+- alias: "thm_4_cube"
+  label: "Theorem 4"
+  grade: "weaker"
+  back_translation: |
+    The same statement with the rate condition written d_n^3/(N_n^2 sigma_n^3) tends to 0, which
+    is equivalent to the one in thm_4.
+- alias: "sec_7_unit_outcomes"
+  label: "Section 7, unit outcomes"
+  grade: "weaker"
+  back_translation: |
+    Independent Bernoulli assignment, p_i in (0,1), any pair outcome Y and unit outcomes
+    s_i(z_i): E[tauhat + (1/n) sum_i (z_i/p_i - (1-z_i)/q_i) s_i(z_i)] = tau(Y) + (1/n) sum_i
+    {s_i(1) - s_i(0)}. Unbiasedness only; no rate or limit distribution.
+- alias: "eq_6"
+  label: "Equation (6)"
+  grade: "matched"
+  back_translation: |
+    Independent Bernoulli assignment, p_i in (0,1). With S_ij(b) = Y_ij(b,b) + Y_ji(b,b) and
+    T_ij = S_ij(1) - S_ij(0): Var(tauhat) = n^-2 sum_{i != j} [ (1/2){S_ij(1)^2/(p_i p_j) +
+    S_ij(0)^2/(q_i q_j) - T_ij^2} + sum_{k != i,j} {S_ij(1) S_ik(1)/p_i + S_ij(0) S_ik(0)/q_i -
+    T_ij T_ik} ].
+- alias: "thm_5"
+  label: "Theorem 5"
+  grade: "side result"
+  back_translation: |
+    Independent Bernoulli assignment, p_i in (0,1), any Y: the plug-in estimator sigmahat^2
+    satisfies, exactly at every n, E[sigmahat^2] - Var(tauhat) = n^-2 sum_{i != j} [ T_ij^2/2 +
+    sum_{k != i,j} T_ij T_ik ]. An identity for the mean; no convergence statement.
+- alias: "thm_5_chebyshev"
+  label: "Theorem 5"
+  grade: "side result"
+  back_translation: |
+    For every s >= 0 and eps > 0: Pr{|s (sigmahat^2 - Var(tauhat) - bias)| >= eps} <= s^2
+    Var(sigmahat^2)/eps^2, with bias the expression in thm_5. Var(sigmahat^2) is not bounded.
+- alias: "thm_5_var"
+  label: "Theorem 5"
+  grade: "side result"
+  back_translation: |
+    A nonempty finite population, independent Bernoulli assignment with p_i in [c, 1 - c],
+    c positive, outcomes bounded by K in absolute value, and numbers L_b >= N_i(b) for every i. Then Var(sigmahat^2) <=
+    (128 K^4/(c^8 n^3)) sum_b (2 L_b)^2 d_2(b), with d_2(b) the mean of N_i(b)^2.
+- alias: "thm_5_tendsto"
+  label: "Theorem 5"
+  grade: "repair"
+  back_translation: |
+    Take populations of nonempty finite size n, independent Bernoulli assignment with p_i in [c, 1 - c]
+    for a fixed positive c, outcomes bounded by K in absolute value,
+    and max_b {d_inf(b)/d_2(b)^(1/2)}/n^(1/2) tending to 0,
+    an arm with no outcomes counting as 0. Then for
+    every eps > 0, Pr{|(n/max_b d_2(b)) (sigmahat^2 - Var(tauhat) - bias)| >= eps} -> 0, with bias
+    the expression in thm_5. (The scale has the larger mean squared degree; the paper prints
+    max_b n/d_2(b).)
+- alias: "thm_5_counterexample"
+  label: "Theorem 5"
+  grade: "counterexample"
+  back_translation: |
+    For k = 0, 1, 2, ... there are pair outcomes on 2(k+1)^2 units, bounded by 1, such that the left
+    side of Assumption 5 tends to 0 and, with every p_i = 1/2, for every eps > 0 the probability
+    Pr{|max(n/d_2(1), n/d_2(0)) (sigmahat^2 - Var(tauhat) - bias)| >= eps} does not tend to 0.
+    (Outcomes: a perfect matching with 1 under treatment and -1 on k + 1 pairs under control.)
+- alias: "thm_6"
+  label: "Theorem 6"
+  grade: "repair"
+  back_translation: |
+    Independent Bernoulli assignment, at least one unit, and a number D >= N_i(b) for every i
+    and b. Then Var(tauhat) <= E[sigmahat^2(D)], sigmahat^2(D) being the adjusted estimator of
+    Equation (8). In expectation, at every n.
+- alias: "thm_6_conservative"
+  label: "Theorem 6"
+  grade: "repair"
+  back_translation: |
+    Let D_i(b) = #{j != i : S_ij(b) != 0} and D >= 0 with D_i(1) D_i(0) <= D^2 for every i. Then
+    Var(tauhat) <= E[sigmahat^2(D)] under Bernoulli assignment. In expectation.
+- alias: "thm_6_zero"
+  label: "Theorem 6"
+  grade: "side result"
+  back_translation: |
+    If S_ij(0) = Y_ij(0,0) + Y_ji(0,0) = 0 for all i != j, then Var(tauhat) <= E[sigmahat^2(0)].
+    In expectation. (sigmahat^2(0) is not sigmahat^2: its triple terms carry q_i and p_i.)
+- alias: "thm_6_supplement_counterexample"
+  label: "Theorem 6"
+  grade: "side result"
+  back_translation: |
+    Four units, p_i = 1/2, Y_{i,i+1}(1,1) = 1 for i in {0,2}, Y_{i,i+1}(0,0) = 1 for i in {1,3},
+    all else 0. Every N_i(b) = 1; n^-2 sum over ordered pairs i != j of T_ij^2 = 1/2;
+    E[sigmahat^2(1)] - Var(tauhat) = 1/4. So the intermediate inequality "excess >= n^-2 sum_{i
+    != j} T_ij^2" fails, while conservativeness in expectation holds here.
+- alias: "thm_6_chebyshev"
+  label: "Theorem 6"
+  grade: "side result"
+  back_translation: |
+    With D >= N_i(b) for all i, b and eps > 0: Pr{sigmahat^2(D) <= Var(tauhat) - eps} <=
+    Var(sigmahat^2(D))/eps^2. Var(sigmahat^2(D)) is not bounded.
+- alias: "thm_6_tendsto"
+  label: "Theorem 6"
+  grade: "repair"
+  back_translation: |
+    Take populations of nonempty finite size n, independent Bernoulli assignment with p_i in [c, 1 - c]
+    for a fixed positive c, outcomes bounded by K in absolute value,
+    and max_b {d_inf(b)/d_2(b)^(1/2)}/n^(1/2) tending to 0,
+    an arm with no outcomes counting as 0. Let Delta_n
+    be any numbers with Delta_n >= N_i(b) for every i and b. Then for every eps > 0,
+    Pr{(n/max_b d_2(b)) (sigmahat^2(Delta_n) - Var(tauhat)) <= -eps} tends to 0. No upper bound on Delta_n.
+- alias: "thm_6_counterexample"
+  label: "Theorem 6"
+  grade: "counterexample"
+  back_translation: |
+    On n + 2 units with outcome 1 on every ordered pair under every assignment and p_i = 1/2: outcomes
+    are bounded by 1, N_i(b) = n + 1 for every i and b, the left side of Assumption 5 tends to 0, and
+    Pr{sigmahat^2(n + 1) >= Var(tauhat)} -> 2(1 - Phi(sqrt(3)/2)) < 1.
+- alias: "sec_4_nonneg_counterexample"
+  label: "Section 4, σ̂² not conservative"
+  grade: "counterexample"
+  back_translation: |
+    On n + 2 units with outcome 1 on every ordered pair under every assignment and p_i = 1/2: outcomes
+    are bounded by 1, every tau_ij = Y_ij(1,1) - Y_ij(0,0) >= 0, the left side of Assumption 5 tends to
+    0, and Pr{sigmahat^2 >= Var(tauhat)} -> 2(1 - Phi(1)) < 1.
+- alias: "sec_4_nonneg_tendsto"
+  label: "Section 4, σ̂² not conservative"
+  grade: "repair"
+  back_translation: |
+    Take populations of nonempty finite size n, independent Bernoulli assignment with p_i in [c, 1 - c]
+    for a fixed positive c, outcomes bounded by K in absolute value,
+    and max_b {d_inf(b)/d_2(b)^(1/2)}/n^(1/2) tending to 0,
+    an arm with no outcomes counting as 0, and
+    tau_ij nonnegative for
+    all i != j. Then for every eps > 0, Pr{(n/max_b d_2(b)) (sigmahat^2 - Var(tauhat)) <= -eps} tends to 0.
+- alias: "sec_4_nonneg"
+  label: "Section 4, σ̂² not conservative"
+  grade: "repair"
+  back_translation: |
+    Independent Bernoulli assignment, p_i in (0,1), and T_ij = tau_ij + tau_ji >= 0 for all i != j.
+    Then Var(tauhat) <= E[sigmahat^2], at every n.
+- alias: "sec_4_anticonservative"
+  label: "Section 4, σ̂² not conservative"
+  grade: "weaker"
+  back_translation: |
+    One example: four units, p_i = 1/2, Y_{i,i+1}(1,1) = (-1)^i, all else 0. Var(tauhat) = 1/4
+    and E[sigmahat^2] = 0, so sigmahat^2 is not conservative in expectation here. Nothing about
+    nonnegative effects or about large n.
+- alias: "sec_4_negative"
+  label: "Section 4, σ̂² not conservative"
+  grade: "side result"
+  back_translation: |
+    In the same four-unit example, sigmahat^2 = -4 at the assignment that treats every unit.
+- alias: "sec_4_dHat"
+  label: "Section 4, plug-in degree"
+  grade: "matched"
+  back_translation: |
+    Independent Bernoulli assignment, at least one unit. Let dhat_i(z) = sum_{j != i}
+    1{Y_ij(z_i,z_j) != 0 or Y_ji(z_j,z_i) != 0} {z_i z_j/(p_i p_j) + (1-z_i)(1-z_j)/(q_i q_j)}
+    and dhat = max_i dhat_i. Then N_i(1) + N_i(0) <= E[dhat] for every unit i.
+```
+
+## Proof sketches
+
+How the Lean proof of each formalized label goes, and where it leaves the paper's.
+
+```yaml
+- label: "Theorem 1(i)"
+  sketch: |
+    The expectation of each contrast is linear in the pair outcomes, so unbiasedness for every
+    outcome means matching the coefficient of each `Y_ij(s,t)` (`recvHT_unbiased_iff`,
+    `sentHT_unbiased_iff`). This turns into a condition on the design: weights exist if and only if no
+    pair is ever split between the arms (`recvHT_exists_weights_iff`, `sentHT_exists_weights_iff`).
+    Independent assignment splits every pair with positive probability
+    (`not_exists_recvHT_sentHT_unbiased`). Without independence the printed statement has one exception:
+    if everyone is treated with probability `p` and no one otherwise, the weights `a_i = p`,
+    `b_i = 1 - p` are unbiased (`recvHT_sentHT_unbiased_oneArm`). The paper's proof discards this case
+    with `a_i = 1`, which should be `a_i = p`.
+- label: "Theorem 1(ii)"
+  sketch: |
+    Matching coefficients (`sumHT_unbiased_iff`) gives four equations for every pair of units.
+    When every pair is split with positive probability and there are three units, the two mixed
+    equations force all weights to one constant `c`, every unit to be treated with probability 1/2,
+    and every pair to be treated together with probability `c/2` (`sumHT_unbiased_iff_of_mixed`);
+    independence then gives `c = 1/2`. With two units the equations have a two-parameter family of
+    solutions (`sumHT_unbiased_iff_two`), including `p = (0.3, 0.7)` with all weights 0.42. Under
+    complete randomization of half the units, weights 1/2 have mean `tau (n-2)/(n-1)` and weights
+    `(n-2)/(2(n-1))` are unbiased, so both directions need independence.
+- label: "Theorem 2(i)"
+  sketch: |
+    `E_pairHT` uses only that each pair's indicators are divided by their own positive
+    probabilities, after reading each term's expectation off the four cells of the pair. For
+    independent assignment the cell probabilities are `p_i p_j` and `q_i q_j`
+    (`E_pairHT_bernoulli`). For complete randomization the both-control probability follows from the
+    marginals and the both-treated cell (`cell_crUnits`), with at least two units in each arm.
+- label: "Theorem 2(ii)"
+  sketch: |
+    Only the Horvitz-Thompson estimator under independent assignment is proved. The exact variance
+    splits into one squared main effect per unit plus one squared product coefficient per pair
+    (`var_pairHTb_hoeffding`). Cauchy-Schwarz over each unit's partners bounds the first by
+    `d_i(b)^2 / P_b` and the second by `d_i(b) / P_b^2`, which gives `Var <= 32 K^2 r_n^2`
+    (`lm_var_le_rateSq`). Chebyshev then gives a tail bound with an explicit constant. The paper
+    bounds the same variance covariance by covariance and also covers complete randomization and the
+    Hájek estimator.
+- label: "Theorem 3"
+  sketch: |
+    Apply the variance bound behind Theorem 2(ii) with `P_1 = P_0 = c`. Degrees are whole numbers,
+    so `d_1(b) <= d_2(b)` (`avgDeg_le_sqDeg`), and `c <= 1` absorbs `1/c` into `1/c^2`, giving
+    `Var <= (32 K^2 / c^2) max_b d_2(b) / n`. Chebyshev gives the rate. Only the Horvitz-Thompson
+    estimator under independent assignment is covered.
+- label: "Theorem 4"
+  sketch: |
+    Write the error as the mean of centered pair terms `R_ij`, which vanish on pairs with no outcome
+    in either regime and read only `z_i` and `z_j`. Two observed pairs are adjacent when they share a
+    unit, so the dependency neighbourhoods have at most `8 d_inf` members and there are at most
+    `2 n d_inf` pairs. The growing-degree dependency-graph central limit theorem
+    (`design_cdf_clt_of_depGraph_growing`) then needs two rates, both of which follow from
+    `d_inf^3 / (n^2 sigma^3) -> 0`, the cube of Assumption 4. The paper applies Ross's Stein bound
+    and also treats the Hájek estimator, which is not covered here.
+- label: "Equation (6)"
+  sketch: |
+    Decompose the estimator's error into centered coins and products of two centered coins
+    (`pairHTb_sub_tauP`). These are orthogonal (`E_chaos_sq`), which gives the variance as sums of
+    squares (`var_pairHTb_hoeffding`). Expanding the square of each unit's main effect and regrouping
+    gives the paper's display (`var_pairHTb`), with the last product inside the sum over `k`.
+- label: "Theorem 5"
+  sketch: |
+    Each plug-in term is an inverse-probability-weighted pair or triple indicator, so its expectation
+    is immediate (`E_varHat`), and subtracting the variance display leaves exactly the printed bias at
+    every `n` (`bias_varHat`). For the fluctuation, write each arm of the estimator as a sum over
+    centres of a square of a weighted sum over partners (`varHatGen_eq`). Changing one unit changes it by
+    at most a constant times the largest degree times the unit's own degree (`abs_starForm_sub_le`), and
+    the Efron-Stein inequality gives `Var(sigma-hat^2) <= C sum_b d_inf(b)^2 d_2(b) / n^3`
+    (`var_varHat_le`). The paper bounds the covariances one by one. Under Assumption 5 this vanishes at
+    the scale `n / max_b d_2(b)`, and Chebyshev finishes. The step that fails in print is the last one:
+    the bound does not support the larger scale `max_b n / d_2(b)`. On a perfect matching with few
+    control outcomes, signed so that `sigma-hat^2 = (8/n) tau-hat` (`varHat_sparseY`), the error at that
+    scale is at least the standardized estimator, which Theorem 4 makes asymptotically normal.
+- label: "Theorem 6"
+  sketch: |
+    The exact excess `E sigma-hat^2(Delta) - sigma^2` is half the squared pair effects plus `Delta`
+    times the squared outcomes minus the cross-arm products of pairs sharing a unit
+    (`bias_varHatAdj`). Cauchy-Schwarz on the two supports (`cross_le`) absorbs the cross products
+    when `Delta^2 >= d_i(1) d_i(0)`, so the estimator is conservative in expectation at every `n`.
+    The degree bound of Theorem 5 extends to `sigma-hat^2(Delta)` (`var_varHatAdj_le`), so Chebyshev
+    gives `sigma-hat^2(Delta) >= sigma^2 - o_p(max_b d_2(b)/n)` at `Delta = max_b d_inf(b)`, and
+    monotonicity in `Delta` (`varHatAdj_mono`) gives it for every larger value. The printed proof stops at
+    the same place and reads it as `Pr(sigma-hat^2(Delta) >= sigma^2) -> 1`, which drops the `-epsilon`.
+    On the complete graph with constant outcomes the estimator exceeds the variance if and only if the
+    squared standardized estimator is at least `(3n-4)/(4n-5)` (`varHatAdj_allOnes_sub_var`), so by
+    Theorem 4 the limit is about 0.386. The supplement's lower bound on the excess is twice too large,
+    shown on a four-unit ring.
+- label: "Section 4, σ̂² not conservative"
+  sketch: |
+    With nonnegative effects every term of the exact bias is nonnegative, which gives conservativeness
+    in expectation (`varHat_conservative_of_nonneg`), and Theorem 5 at the corrected scale turns it into
+    `sigma-hat^2 >= sigma^2 - o_p(max_b d_2(b)/n)`. Nothing stronger follows: on the complete graph with
+    constant outcomes the bias is zero and `sigma-hat^2 >= sigma^2` if and only if the standardized
+    estimator is at least 1 in absolute value (`varHat_allOnes_sub_var`), which has limiting probability
+    about 0.317. For mixed signs, take four units on a ring with `p = 1/2`, no control outcomes, and
+    treated pair sums that alternate in sign, so every unit's effects cancel. The variance is 1/4 and the
+    bias formula gives `E sigma-hat^2 = 0`. With everyone treated the estimator is -4.
+- label: "Section 4, plug-in degree"
+  sketch: |
+    Each unit's inverse-probability-weighted degree has expectation `|N_i(1)| + |N_i(0)|`
+    (`E_degHat`), since each observed partner is divided by the probability of seeing it. The maximum
+    over units is at least each unit's value on every assignment, so its expectation is at least the
+    largest sum of a unit's two degrees. This is Jensen's inequality for the maximum.
+- label: "Section 7, unit outcomes"
+  sketch: |
+    Split the expectation into the pair estimator, which is unbiased by Theorem 2(i), and a
+    Horvitz-Thompson contrast of each unit's own outcome, whose mean is the unit-level effect
+    (`E_contrast_own`).
+```
 
 ## Files
 
@@ -930,5 +1439,5 @@ with it. Results not listed have severity `none`. Definitions of the levels are 
 - `ExperimentLib/Papers/LiMiao/LiMiaoDyadic.lean`
 - `tests/test_exact_dyadic.py`
 - Asymptotics (JRN-670): `ExperimentLib/Papers/LiMiao/LiMiaoRate.lean`, `LiMiaoCLT.lean`,
-  `LiMiaoVarianceLimits.lean`, `WitnessAsymptotic.lean`, `WitnessMatching.lean`;
-  `tests/test_exact_li_miao_asymptotic.py`
+  `LiMiaoVarianceLimits.lean`, `LiMiaoVarianceBound.lean`, `LiMiaoCounterexamples.lean`,
+  `WitnessAsymptotic.lean`, `WitnessMatching.lean`; `tests/test_exact_li_miao_asymptotic.py`

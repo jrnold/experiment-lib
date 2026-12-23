@@ -20,8 +20,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 3, sequential test | As stated |  | `JohariKoomenPekelisWalsh.Paper.sec_3_sequential_test` |
 | Definition 1 | As stated | remark | `JohariKoomenPekelisWalsh.Paper.def_1`, `JohariKoomenPekelisWalsh.Paper.def_1_iff`, `JohariKoomenPekelisWalsh.Paper.def_1_random_time`, `JohariKoomenPekelisWalsh.Paper.def_1_limit` |
 | Theorem 1(1) | As stated | remark | `JohariKoomenPekelisWalsh.Paper.thm_1_1`, `JohariKoomenPekelisWalsh.Paper.thm_1_1_anytime`, `JohariKoomenPekelisWalsh.Paper.thm_1_1_ae`, `JohariKoomenPekelisWalsh.Paper.thm_1_1_pairwise_ae` |
-| Theorem 1(2) | Corrected | minor | `JohariKoomenPekelisWalsh.Paper.thm_1_2`, `JohariKoomenPekelisWalsh.Paper.thm_1_2_counterexample`, `JohariKoomenPekelisWalsh.Paper.thm_1_2_le`, `JohariKoomenPekelisWalsh.Paper.thm_1_2_ge`, `JohariKoomenPekelisWalsh.Paper.thm_1_2_msprt` |
-| Remark after Theorem 1 | As stated | remark | `JohariKoomenPekelisWalsh.Paper.remark_thm_1_monotone`, `JohariKoomenPekelisWalsh.Paper.remark_thm_1_minimal`, `JohariKoomenPekelisWalsh.Paper.remark_thm_1_correspondence` |
+| Theorem 1(2) | Corrected | minor | `JohariKoomenPekelisWalsh.Paper.thm_1_2`, `JohariKoomenPekelisWalsh.Paper.thm_1_2_counterexample`, `JohariKoomenPekelisWalsh.Paper.thm_1_2_le`, `JohariKoomenPekelisWalsh.Paper.thm_1_2_ge`, `JohariKoomenPekelisWalsh.Paper.thm_1_2_right_continuous`, `JohariKoomenPekelisWalsh.Paper.thm_1_2_msprt` |
+| Remark after Theorem 1 | Corrected | minor | `JohariKoomenPekelisWalsh.Paper.remark_thm_1_monotone`, `JohariKoomenPekelisWalsh.Paper.remark_thm_1_minimal`, `JohariKoomenPekelisWalsh.Paper.remark_thm_1_correspondence`, `JohariKoomenPekelisWalsh.Paper.remark_thm_1_not_onto`, `JohariKoomenPekelisWalsh.Paper.remark_thm_1_repaired` |
 | Definition 2 | As stated |  | `JohariKoomenPekelisWalsh.Paper.def_2` |
 | Proposition 1 | As stated |  | `JohariKoomenPekelisWalsh.Paper.prop_1`, `JohariKoomenPekelisWalsh.Paper.prop_1_stopping`, `JohariKoomenPekelisWalsh.Paper.prop_1_uniform`, `JohariKoomenPekelisWalsh.Paper.prop_1_supermartingale` |
 | Section 5.2, martingale inequality | As stated |  | `JohariKoomenPekelisWalsh.Paper.sec_5_2_ville`, `JohariKoomenPekelisWalsh.Paper.sec_5_2_ville_finite`, `JohariKoomenPekelisWalsh.Paper.sec_5_2_ville_prob` |
@@ -29,12 +29,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Equation (8) | As stated |  | `JohariKoomenPekelisWalsh.Paper.eq_8`, `JohariKoomenPekelisWalsh.Paper.eq_8_test`, `JohariKoomenPekelisWalsh.Paper.eq_8_size`, `JohariKoomenPekelisWalsh.Paper.eq_8_size_abstract`, `JohariKoomenPekelisWalsh.Paper.eq_8_pvalue`, `JohariKoomenPekelisWalsh.Paper.eq_8_pvalue_valid`, `JohariKoomenPekelisWalsh.Paper.eq_8_mpvalue` |
 | Equation (9) | As stated |  | `JohariKoomenPekelisWalsh.Paper.eq_9` |
 | Section 5.2, power one | Partial |  | `JohariKoomenPekelisWalsh.Paper.sec_5_2_power_one`, `JohariKoomenPekelisWalsh.Paper.sec_5_2_power_one_measure`, `JohariKoomenPekelisWalsh.Paper.sec_5_2_power_one_growth` |
-| Equation (10) | Partial |  | `JohariKoomenPekelisWalsh.Paper.eq_10_info`, `JohariKoomenPekelisWalsh.Paper.eq_10_info_normal`, `JohariKoomenPekelisWalsh.Paper.eq_10_kl` |
+| Equation (10) | Not formalized |  | `JohariKoomenPekelisWalsh.Paper.eq_10_info`, `JohariKoomenPekelisWalsh.Paper.eq_10_info_normal`, `JohariKoomenPekelisWalsh.Paper.eq_10_kl` |
 | Section 5.4, normal mixture mSPRT | As stated | remark | `JohariKoomenPekelisWalsh.Paper.normal_lr`, `JohariKoomenPekelisWalsh.Paper.normal_closed_form`, `JohariKoomenPekelisWalsh.Paper.normal_complete_square`, `JohariKoomenPekelisWalsh.Paper.normal_lr_martingale`, `JohariKoomenPekelisWalsh.Paper.normal_martingale`, `JohariKoomenPekelisWalsh.Paper.normal_size`, `JohariKoomenPekelisWalsh.Paper.normal_pvalue`, `JohariKoomenPekelisWalsh.Paper.normal_boundary`, `JohariKoomenPekelisWalsh.Paper.normal_conf_seq`, `JohariKoomenPekelisWalsh.Paper.normal_conf_seq_interval`, `JohariKoomenPekelisWalsh.Paper.normal_conf_seq_set`, `JohariKoomenPekelisWalsh.Paper.normal_conf_seq_valid` |
 | Section 6.1, two-stream normal p-values | As stated |  | `JohariKoomenPekelisWalsh.Paper.sec_6_1_lr`, `JohariKoomenPekelisWalsh.Paper.sec_6_1_diff`, `JohariKoomenPekelisWalsh.Paper.sec_6_1_size`, `JohariKoomenPekelisWalsh.Paper.sec_6_1_conf_seq` |
 | Equation (22) | As stated | nit | `JohariKoomenPekelisWalsh.Paper.eq_22` |
 | Proposition 2 | Conditional |  | `JohariKoomenPekelisWalsh.Paper.prop_2` |
-| Proposition 3 | Partial |  | `JohariKoomenPekelisWalsh.Paper.prop_3_change_of_measure` |
+| Proposition 3 | As stated |  | `JohariKoomenPekelisWalsh.Paper.prop_3`, `JohariKoomenPekelisWalsh.Paper.prop_3_events`, `JohariKoomenPekelisWalsh.Paper.prop_3_likelihood_ratio`, `JohariKoomenPekelisWalsh.Paper.prop_3_change_of_measure` |
 | Theorem 3 | Not formalized | moderate | `JohariKoomenPekelisWalsh.Paper.thm_3_first_order`, `JohariKoomenPekelisWalsh.Paper.thm_3_printed_sign` |
 | Equation (12) | Partial |  | `JohariKoomenPekelisWalsh.Paper.eq_12_integrand`, `JohariKoomenPekelisWalsh.Paper.eq_12_min`, `JohariKoomenPekelisWalsh.Paper.eq_12` |
 | Proposition 4 | Not formalized | moderate | `JohariKoomenPekelisWalsh.Paper.prop_4_run_length` |
@@ -42,14 +42,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 7.1, FDR | As stated | nit | `JohariKoomenPekelisWalsh.Paper.sec_7_1_fdp`, `JohariKoomenPekelisWalsh.Paper.sec_7_1_fdr` |
 | Section 7.2, BH procedures | As stated |  | `JohariKoomenPekelisWalsh.Paper.sec_7_2_count`, `JohariKoomenPekelisWalsh.Paper.sec_7_2_rejections`, `JohariKoomenPekelisWalsh.Paper.sec_7_2_card` |
 | Theorem 4 | Conditional | moderate | `JohariKoomenPekelisWalsh.Paper.thm_4`, `JohariKoomenPekelisWalsh.Paper.thm_4_deterministic`, `JohariKoomenPekelisWalsh.Paper.thm_4_leave_out_zero`, `JohariKoomenPekelisWalsh.Paper.thm_4_leave_out_one`, `JohariKoomenPekelisWalsh.Paper.thm_4_fcp` |
-| Definition 4 | Corrected | nit | `JohariKoomenPekelisWalsh.Paper.def_4` |
-| Theorem 5 | Partial | remark | `JohariKoomenPekelisWalsh.Paper.thm_5`, `JohariKoomenPekelisWalsh.Paper.thm_5_general`, `JohariKoomenPekelisWalsh.Paper.thm_5_empty`, `JohariKoomenPekelisWalsh.Paper.thm_5_fixed_count`, `JohariKoomenPekelisWalsh.Paper.thm_5_leave_one_out` |
-| Definition 5 | As stated |  | `JohariKoomenPekelisWalsh.Paper.def_5` |
-| Theorem 6 | Corrected | moderate | `JohariKoomenPekelisWalsh.Paper.thm_6`, `JohariKoomenPekelisWalsh.Paper.thm_6_cond` |
+| Definition 4 | Corrected | nit | `JohariKoomenPekelisWalsh.Paper.def_4`, `JohariKoomenPekelisWalsh.Paper.def_4_first_eq`, `JohariKoomenPekelisWalsh.Paper.def_4_first_gt`, `JohariKoomenPekelisWalsh.Paper.def_4_hit`, `JohariKoomenPekelisWalsh.Paper.def_4_at_T` |
+| Theorem 5 | Corrected | minor | `JohariKoomenPekelisWalsh.Paper.thm_5`, `JohariKoomenPekelisWalsh.Paper.thm_5_counterexample`, `JohariKoomenPekelisWalsh.Paper.thm_5_monotone`, `JohariKoomenPekelisWalsh.Paper.thm_5_general`, `JohariKoomenPekelisWalsh.Paper.thm_5_empty`, `JohariKoomenPekelisWalsh.Paper.thm_5_fixed_count`, `JohariKoomenPekelisWalsh.Paper.thm_5_leave_one_out` |
+| Definition 5 | As stated |  | `JohariKoomenPekelisWalsh.Paper.def_5`, `JohariKoomenPekelisWalsh.Paper.def_5_count`, `JohariKoomenPekelisWalsh.Paper.def_5_at_T` |
+| Theorem 6 | Corrected | moderate | `JohariKoomenPekelisWalsh.Paper.thm_6`, `JohariKoomenPekelisWalsh.Paper.thm_6_counterexample`, `JohariKoomenPekelisWalsh.Paper.thm_6_monotone`, `JohariKoomenPekelisWalsh.Paper.thm_6_cond` |
 | Proposition 7 | As stated |  | `JohariKoomenPekelisWalsh.Paper.prop_7`, `JohariKoomenPekelisWalsh.Paper.prop_7_count` |
 | Proposition 8 | As stated | nit | `JohariKoomenPekelisWalsh.Paper.prop_8`, `JohariKoomenPekelisWalsh.Paper.prop_8_step_up`, `JohariKoomenPekelisWalsh.Paper.prop_8_bucket`, `JohariKoomenPekelisWalsh.Paper.prop_8_per_hypothesis` |
 | Lemma 4 | As stated | remark | `JohariKoomenPekelisWalsh.Paper.lemma_4`, `JohariKoomenPekelisWalsh.Paper.lemma_4_abel`, `JohariKoomenPekelisWalsh.Paper.lemma_4_attained` |
-| Example 1 | Corrected | minor | `JohariKoomenPekelisWalsh.Paper.example_1_printed`, `JohariKoomenPekelisWalsh.Paper.example_1_fdr`, `JohariKoomenPekelisWalsh.Paper.example_1_cells` |
+| Example 1 | False (counterexample) | minor | `JohariKoomenPekelisWalsh.Paper.example_1_not_fdr`, `JohariKoomenPekelisWalsh.Paper.example_1_printed`, `JohariKoomenPekelisWalsh.Paper.example_1_fdr`, `JohariKoomenPekelisWalsh.Paper.example_1_cells` |
 
 ### Non-vacuity witnesses
 
@@ -63,7 +63,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `JohariKoomenPekelisWalsh.Paper.witness_def_1_iff_applied` (Definition 1): The hypotheses of Definition 1 (`def_1_iff`) are satisfiable.
 - `JohariKoomenPekelisWalsh.Paper.witness_def_1_random_time_applied` (Definition 1): The hypotheses of Definition 1 (`def_1_random_time`) are satisfiable.
 - `JohariKoomenPekelisWalsh.Paper.witness_def_1_limit_applied` (Definition 1): The hypotheses of Definition 1 (`def_1_limit`) are satisfiable.
-- `JohariKoomenPekelisWalsh.Paper.witness_thm_1_1_applied` (Theorem 1(1)): The hypotheses of Theorem 1(1) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_thm_1_1_applied` (Theorem 1(1), Section 3, sequential test): The hypotheses of Theorem 1(1) are satisfiable.
 - `JohariKoomenPekelisWalsh.Paper.witness_thm_1_2_applied` (Theorem 1(2)): The hypotheses of Theorem 1(2) are satisfiable.
 - `JohariKoomenPekelisWalsh.Paper.witness_remark_thm_1_minimal_applied` (Remark after Theorem 1): The hypotheses of Remark after Theorem 1 (`remark_thm_1_minimal`) are satisfiable.
 - `JohariKoomenPekelisWalsh.Paper.witness_remark_thm_1_correspondence_applied` (Remark after Theorem 1): The hypotheses of Remark after Theorem 1 (`remark_thm_1_correspondence`) are satisfiable.
@@ -87,8 +87,11 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `JohariKoomenPekelisWalsh.Paper.witness_thm_4_leave_out_zero_applied` (Theorem 4): The hypotheses of Theorem 4 (`thm_4_leave_out_zero`) are satisfiable.
 - `JohariKoomenPekelisWalsh.Paper.witness_thm_4_leave_out_one_applied` (Theorem 4): The hypotheses of Theorem 4 (`thm_4_leave_out_one`) are satisfiable.
 - `JohariKoomenPekelisWalsh.Paper.witness_thm_5_leave_one_out_applied` (Theorem 5): The hypotheses of Theorem 5 (`thm_5_leave_one_out`) are satisfiable.
-- `JohariKoomenPekelisWalsh.Paper.witness_def_4_applied` (Definition 4): The hypotheses of Definition 4 are satisfiable.
-- `JohariKoomenPekelisWalsh.Paper.witness_def_5_applied` (Definition 5): The hypotheses of Definition 5 are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_thm_5_applied` (Theorem 5): The hypotheses of Theorem 5 (`thm_5_empty`, `thm_5_monotone`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_thm_6_applied` (Theorem 6): The hypotheses of Theorem 6 (`thm_6_monotone`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_def_4_applied` (Definition 4): The hypotheses of Definition 4 (`def_4_at_T`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_def_5_applied` (Definition 5): The hypotheses of Definition 5 (`def_5_at_T`) are satisfiable.
+- `JohariKoomenPekelisWalsh.Paper.witness_prop_3_applied` (Proposition 3): The hypotheses of Proposition 3 are satisfiable: likelihood-ratio tests for normal data.
 - `JohariKoomenPekelisWalsh.Paper.witness_lemma_4_applied` (Lemma 4): The hypotheses of Lemma 4 (`lemma_4`) are satisfiable.
 - `JohariKoomenPekelisWalsh.Paper.witness_lemma_4_abel_applied` (Lemma 4): The hypotheses of Lemma 4 (`lemma_4_abel`) are satisfiable.
 
@@ -97,14 +100,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Equation (1)**: The definition of a fixed-horizon p-value; Definition 1 at a deterministic time.
 - **Equation (2)**: The definition of a fixed-horizon confidence interval; Definition 2 at a deterministic time.
 - **Definition 3**: Relative efficiency. It takes the infimum over `θ`; see Theorem 2.
-- **Theorem 2** (major): Asymptotic, on cited results. False as printed: Definition 3 takes the infimum over `θ`, but for Bernoulli data with `M = (4/log 2) log(1/α)` the rule that also stops once rejection by `M` is impossible has the same power everywhere and about half the run-length near the null (hand proof and exact enumeration). The proof bounds the ratio at one `θ₁`, which gives the supremum over `θ`.
+- **Theorem 2** (major): Asymptotic, on cited results. False as printed: Definition 3 takes the infimum over `θ`, but for Bernoulli data with `M = (4/log 2) log(1/α)` the rule that also stops once rejection by `M` is impossible has the same power everywhere and about half the run-length near the null (hand proof and exact enumeration). For normal data a competitor with an extra early boundary is about twice as fast at an effect size `θ` that grows as `α → 0`, `θ²` of order `log(1/α)` (hand derivation and numerical check). Definition 3 allows that because its infimum over `θ` is inside the limit; nothing is claimed for normal data at a fixed `θ`. The proof bounds the ratio at one `θ₁`, which gives the supremum over `θ`.
 - **Equation (11)**: The objective minimized by the optimal mixture; eq. (12) is its normal case.
 - **Lemma 1** (minor): Exponential convergence of `T^H(α)`, assembled from cited lemmas. As printed one `λ` serves every `ε`, which is false: for normal data `P(T^H(α) < (1 − ε) log(1/α)/I)` is `α^{(1 − √(1 − ε))² + o(1)}`, so `λ` must shrink with `ε` (hand proof, Python mirror). Lemma 2's proof fixes `ε` first, so it needs only `λ(ε)`.
-- **Lemma 2** (moderate): Asymptotic. The proof gives an error of order `εM`, not `o(1)`: enough for Proposition 4, not for Theorem 3.
+- **Lemma 2** (moderate): Asymptotic. The proof gives an error of order `εM`, not `o(1)`: enough for Proposition 4, not for Theorem 3. For unit normal data an asymptotic derivation, not a rigorous proof, gives a true error of order one, tending to `−2g(a)/a` with `a² = 2 log(1/α)/M` and `g` the prior density (numerical check).
 - **Lemma 3** (moderate): Asymptotic, and false in its stated regime. With `n = log(1/α)` the average type II error of the fixed-horizon test tends to `2Φ(√2) − 1 ≈ 0.84`, while the printed right side tends to `0` and the corrected one is about `1.13`; the asymptotic needs `n/log(1/α) → ∞`, and likewise `M/log(1/α) → ∞` for the mSPRT, which `M = O(log(1/α))` excludes. Also the quantities called average power are average type II errors, `Φ` should be `1 − Φ`, and the constant lacks `φ(0)` (numerical checks).
 - **Equation (20)**: Cited from Lai & Siegmund (1979).
-- **Proposition 5** (moderate): The two-stream version of Theorem 2, proved by reduction to it. Theorem 2's proof bounds the ratio at one `θ₁`, the supremum over `θ`, so the infimum that the definition takes is not proved here either. The Bernoulli counterexample to Theorem 2 does not carry over to normal data, and whether the statement holds is open.
-- **Section 6.1, binary data**: Binary data: a normal approximation with plug-in variance, valid only approximately.
+- **Proposition 5** (moderate): The two-stream version of Theorem 2, proved by reduction to it. False with the printed infimum over `θ`: the normal-data competitor of Theorem 2, applied to the differences `Y − X`, is about twice as fast at an effect size that grows as `α → 0`, `θ²` of order `log(1/α)` (hand derivation and numerical check). Nothing is claimed at a fixed `θ`.
+- **Section 6.1, binary data** (moderate): Binary data: a normal approximation with plug-in variance, said to be approximately always valid for small `α`. It is not for normal mixing and equal success probabilities `1/2` as `α → 0`: paths whose two sample means are near `0` and `1` have a tiny plug-in variance, and at `α_n = 1/Λ_n` their probability divided by `α_n` tends to infinity (hand derivation and exact computation). At `n = 1` the variance can be `0`, where the paper states no convention.
 - **Appendix C.2, q-values**: Bonferroni and BH q-values; thresholding them at `α` reproduces the rejections (Python mirror).
 
 ## Build and checks
@@ -118,43 +121,51 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 The always valid layer holds as stated: Ville's inequality, the mixture likelihood ratio of
 eq. (7), the mSPRT of eqs. (8) and (9), always valid p-values and confidence sequences
 (Proposition 1), Theorem 1(1), and Propositions 7 and 8 (Bonferroni and BH-G at any stopping time).
-The errors are in the efficiency results of Section 5 and the appendices, plus a few slips in the
-multiple-testing section. Most of the efficiency results rest on cited limit theorems that the
-library does not have, so they are checked by hand and in the Python mirror but not formalized. The
-full argument is in
+Proposition 3 is also proved as stated. The errors are in the other efficiency results of Section 5
+and the appendices, in Theorems 5 and 6, and in the binary-data rule of Section 6.1. Most of the
+efficiency results rest on cited limit theorems that this library does not prove, so they are
+checked by hand and in the Python mirror but not formalized. The full argument, with the basis of
+each finding, is in
 [`docs/notes/johari-koomen-pekelis-walsh-proof-check.md`](../../../docs/notes/johari-koomen-pekelis-walsh-proof-check.md).
 
 - **Theorem 2** (relative efficiency tends to one) is false with Definition 3's infimum over
   `θ` (major). For Bernoulli data, a rule that also stops once rejection by the horizon is
-  impossible has the same power everywhere and about 0.43 times the run-length near the null.
-  The paper's proof gives only "no uniform improvement". Checked by hand and by exact enumeration,
-  not in Lean. Proposition 5 is proved by reduction to Theorem 2, so its infimum reading is
-  unproved; for normal data the question is open.
+  impossible has the same power everywhere and about 0.43 times the run-length near the null. For
+  normal data, a rule with an extra early boundary is about twice as fast at an effect size that
+  grows as `α → 0`; nothing is claimed at a fixed effect size. The second rule also makes
+  **Proposition 5** false (moderate). The paper's proof gives only "no uniform improvement". Checked
+  by hand, by exact enumeration (Bernoulli), and in floats (normal), not in Lean.
 - **Proposition 4** is false when `M = c log(1/α)` (moderate): the run-length ratio stays above a
   positive constant, because the proof's `o(1)` steps need `M/log(1/α) → ∞`. Lemma 3, which the
-  proof uses, is false in its stated regime and has several slips. The exact steps are in Lean
+  proof uses, is false in its stated regime and has several slips. One exact step is in Lean
   (`relRunLength_ge_typeII`); the limits are not.
-- **Theorem 3** needs Lemma 2 with an `o(1)` error, but the proof gives `O(εM)` (moderate). Its
-  conjugate first-order condition prints the wrong sign: the corrected relation is
-  `conjugate_firstOrder`, and `conjugate_printed_sign` shows the printed one forces
-  `∂q/∂γ₂ · E[wθ] = 0`.
-- **Theorems 4 and 6** hold, but the proofs claim a maximum over the p-value `ρ` is attained at
-  `0` or `1`, which is false even for independent p-values. A pointwise bound repairs both
-  (`fcp_le`, `fcr_le_of_cond`). Theorem 4 also needs independence of the p-values, which the
-  printed statement omits, so the verdict is conditional. Theorem 6's conditions print `r` where
-  the proof uses `r − 1` (`fcr_sequential`); whether the printed form holds was not checked.
+- **Lemma 2** claims an error of `o(1)`, and an asymptotic derivation with a numerical check gives an
+  error of order one (moderate). **Theorem 3** uses the lemma to `o(1)`. Its conjugate first-order
+  condition prints the wrong sign: the corrected relation is `conjugate_firstOrder`, and
+  `conjugate_printed_sign` shows the printed one forces `∂q/∂γ₂ · E[wθ] = 0`.
+- **Theorem 6** is false with the `r` printed in its conditions (moderate): with two experiments
+  the FCR can be `9/16` at `α = 1/2` (`Counterexamples.thm6_printed_fails`). It is proved with the
+  `r − 1` that the proof uses (`fcr_sequential`, `fcr_hitting`).
+- **Theorem 5** is false for always valid p-values that are not monotone in `n` (minor), because its
+  events are first hitting times (`Counterexamples.thm5_hitting_fails`). It is proved with the events
+  read at the stopping time (`bhi_fdr_sequential'`), and with the printed events for nonincreasing
+  p-values (`bhi_fdr_hitting`), which the paper's own p-values are.
+- **Theorems 4 and 6**: the proofs claim that a maximum over the p-value `ρ` is attained at `0` or
+  `1`, which is false even for independent p-values. A pointwise bound repairs both (`fcp_le`,
+  `fcr_le_of_cond`). Theorem 4 also needs independence of the p-values, which the printed statement
+  omits, so the verdict is conditional.
+- **Section 6.1's rule for binary data** is not approximately valid as `α → 0` (moderate), because its
+  plug-in variance is near zero on paths that are not rare enough. Checked by hand and numerically.
 - **Theorem 1(2)**: the last sentence, that the round trip returns the original test, fails at
-  jumps (`seqPValue_roundtrip_ne`). It holds where `α ↦ T(α)` is right-continuous, as for the
-  mSPRT.
-- **Example 1's FDR formula** is wrong: the printed value exceeds one at `α = 9/10`
-  (`printed_example_fdr_gt_one`). The exact value is `9α/8 − 3α²/16`, which exceeds `α` only for
-  `α < 2/3` (`lt_example_fdr_iff`). The example still shows that BH-I does not commute with
-  always validity.
-- **Theorem 5** is proved with its stopping-time events read at `T` (`bhi_fdr_sequential'`). The
-  paper's events agree with these only when the p-values are nonincreasing. **Definition 4**
-  counts the other experiments only, as `hitCountZero` does, though the printed definition
-  includes `i`.
-- **Smaller points.** Proposition 6 needs `4σ²` where `2σ²` is printed (`twoStream_info`), and
-  Lemma 1's `λ` cannot be uniform in `ε`. Theorem 1(1) needs the nesting of Section 3 off one
-  null set (`seqPValue_anytime_ae`, `not_isAnytimeValid_of_ae_nesting`). Definition 1 leaves `p_∞`
-  undefined.
+  jumps (`seqPValue_roundtrip_ne`), so the correspondence in the remark after the theorem is not onto
+  (`rt_not_represented`). Both hold for tests with `α ↦ T(α)` right-continuous
+  (`pTest_seqPValue_correspondence`).
+- **Example 1's FDR formula** is wrong: the printed value exceeds one at `α = 9/10`, so it is not an
+  FDR (`printed_example_ne_fdr`). Exact enumeration in the mirror gives `9α/8 − 3α²/16`, which
+  exceeds `α` only for `α < 2/3` (`lt_example_fdr_iff`). The example still shows that BH-I does not
+  commute with always validity.
+- **Smaller points.** Definition 4 is stated with the count of the other experiments only, though the
+  printed definition includes `i`. Proposition 6 needs `4σ²` where `2σ²` is printed
+  (`twoStream_info`), and Lemma 1's `λ` cannot be uniform in `ε`. Theorem 1(1) needs the nesting of
+  Section 3 off one null set (`seqPValue_anytime_ae`, `not_isAnytimeValid_of_ae_nesting`).
+  Definition 1 leaves `p_∞` undefined.

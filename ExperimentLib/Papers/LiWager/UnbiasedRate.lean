@@ -10,8 +10,9 @@ the display drops a factor `1/(π(1 − π))`. The exact variance of the linear 
 
 Counterexamples: on the path `0 – 1 – 2` the three candidate values differ
 (`lw_unbiased_rate_counterexample`); on the complete graph `Kₙ` (graphon `G ≡ 1`, `ρₙ = 1`) with
-constant outcomes `Yᵢ ≡ c`, `Var(τ̂ᵁ_IND)/n → c²/(π(1 − π))`, while the paper's `ν` is `c²`
-(`lw_unbiased_rate_complete_tendsto`).
+constant outcomes `Yᵢ ≡ c`, `Var(τ̂ᵁ_IND)/n` and `Var(τ̂ᵁ_TOT)/n` tend to `c²/(π(1 − π))`, while
+the paper's `ν` is `c²` (`lw_unbiased_rate_complete_tendsto`,
+`lw_unbiased_rate_complete_total_tendsto`). A corrected limit for general outcomes is not proved.
 -/
 module
 
@@ -28,7 +29,7 @@ namespace ExperimentLib
 
 variable {U : Type*} [Fintype U] [DecidableEq U]
 
-/-! ### Proposition `prop:unbiased_rate`, corrected -/
+/-! ### Proposition `prop:unbiased_rate`: the leading term and the counterexamples -/
 
 /-- The [neighbor sum](goal) `Aᵢ = ∑_{j ∈ Nᵢ} bⱼ` of [unit weights](hyp:b) at [unit
 `i`](hyp:i) in [a graph](hyp:G). -/
@@ -90,22 +91,30 @@ theorem lw_uInd_decomp (G : Graph U) (π : ℝ) (hπ0 : π ≠ 0) (hπ1 : 1 - π
   unfold anonOutcome treatInd
   cases z i <;> simp <;> ring
 
-/-- **Proposition `prop:unbiased_rate`, corrected: the variance of the linear term.** Under
+/-- The variance of a linear form in the centered coins: under Bernoulli(`π`), `0 < π < 1`, for
+fixed weights `a`, `Var((1/(nπ(1 − π))) ∑ᵢ aᵢ(Wᵢ − π)) = ∑ᵢ aᵢ²/(n²π(1 − π))`. -/
+lemma lw_var_linForm (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (a : U → ℝ) :
+    (bernC π hπ0.le hπ1.le).Var (fun z => 1 / ((Fintype.card U : ℝ) * (π * (1 - π)))
+        * ∑ i, a i * (treatInd i z - π))
+      = (∑ i, a i ^ 2) / ((Fintype.card U : ℝ) ^ 2 * (π * (1 - π))) := by
+  set D := bernC (U := U) π hπ0.le hπ1.le with hD
+  have hpq : π * (1 - π) ≠ 0 := (mul_pos hπ0 (by linarith)).ne'
+  rw [FiniteDesign.Var_eq, D.E_const_mul, E_linForm, mul_zero,
+    D.E_congr (fun z => mul_pow (1 / ((Fintype.card U : ℝ) * (π * (1 - π))))
+      (∑ i, a i * (treatInd i z - π)) 2), D.E_const_mul, E_linForm_sq]
+  by_cases hn : (Fintype.card U : ℝ) = 0
+  · simp [hn]
+  · field_simp
+    ring
+
+/-- **The variance of the leading term in `prop:unbiased_rate`.** Under
 Bernoulli(`π`), `0 < π < 1`, for any weights `b`,
 `Var((1/(nπ(1 − π))) ∑ᵢ Aᵢ(Wᵢ − π)) = ∑ᵢ Aᵢ²/(n²π(1 − π))`, `Aᵢ = ∑_{j ∈ Nᵢ} bⱼ`. -/
 theorem lw_var_linear_term (G : Graph U) (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (b : U → ℝ) :
     (bernC π hπ0.le hπ1.le).Var (fun z => 1 / ((Fintype.card U : ℝ) * (π * (1 - π)))
         * ∑ i, nbrSum G b i * (treatInd i z - π))
-      = (∑ i, nbrSum G b i ^ 2) / ((Fintype.card U : ℝ) ^ 2 * (π * (1 - π))) := by
-  set D := bernC (U := U) π hπ0.le hπ1.le with hD
-  have hpq : π * (1 - π) ≠ 0 := (mul_pos hπ0 (by linarith)).ne'
-  rw [FiniteDesign.Var_eq, D.E_const_mul, E_linForm, mul_zero,
-    D.E_congr (fun z => mul_pow (1 / ((Fintype.card U : ℝ) * (π * (1 - π))))
-      (∑ i, nbrSum G b i * (treatInd i z - π)) 2), D.E_const_mul, E_linForm_sq]
-  by_cases hn : (Fintype.card U : ℝ) = 0
-  · simp [hn]
-  · field_simp
-    ring
+      = (∑ i, nbrSum G b i ^ 2) / ((Fintype.card U : ℝ) ^ 2 * (π * (1 - π))) :=
+  lw_var_linForm π hπ0 hπ1 (nbrSum G b)
 
 /-- **The variance of `τ̂ᵁ_IND` with outcomes `Yᵢ ≡ bᵢ`** (no effects at all, `τ̄_IND = 0`), where
 the linear term is the whole estimator: `∑ᵢ Aᵢ²/(n²π(1 − π))`. -/
@@ -115,6 +124,24 @@ theorem lw_var_uInd_const (G : Graph U) (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 
   rw [← lw_var_linear_term G π hπ0 hπ1 b]
   refine FiniteDesign.Var_congr _ fun z => ?_
   rw [uIndEst_eq_dev G π hπ0.ne' (sub_ne_zero.mpr hπ1.ne'), lw_sum_mul_nbrDev]
+
+/-- **The variance of `τ̂ᵁ_TOT` with outcomes `Yᵢ ≡ bᵢ`**: `∑ᵢ (Aᵢ + bᵢ)²/(n²π(1 − π))`. The
+direct (HT) part adds `bᵢ` to the weight `Aᵢ` on `Wᵢ − π`. -/
+theorem lw_var_uTot_const (G : Graph U) (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (b : U → ℝ) :
+    (bernC π hπ0.le hπ1.le).Var (uTotEst G π (fun i _ => b i))
+      = (∑ i, (nbrSum G b i + b i) ^ 2) / ((Fintype.card U : ℝ) ^ 2 * (π * (1 - π))) := by
+  rw [← lw_var_linForm π hπ0 hπ1 (fun i => nbrSum G b i + b i)]
+  refine FiniteDesign.Var_congr _ fun z => ?_
+  have hp : π ≠ 0 := hπ0.ne'
+  have hq : 1 - π ≠ 0 := sub_ne_zero.mpr hπ1.ne'
+  rw [lw_uTot_eq_ht_add_uInd, uIndEst_eq_dev G π hp hq, lw_sum_mul_nbrDev, htEst_const_eq]
+  have h : ∀ i, b i * (treatInd i z / π - (1 - treatInd i z) / (1 - π))
+      = 1 / (π * (1 - π)) * (b i * (treatInd i z - π)) := fun i => by
+    field_simp
+    ring
+  simp only [h, ← Finset.mul_sum, add_mul, Finset.sum_add_distrib]
+  simp only [one_div, mul_inv]
+  ring
 
 /-- The [path `0 – 1 – 2`](goal). -/
 def lwPath3 : Graph (Fin 3) where
@@ -208,8 +235,27 @@ theorem lw_unbiased_rate_complete_tendsto (π : ℝ) (hπ0 : 0 < π) (hπ1 : π 
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   field_simp
 
+/-- **Proposition 5's limit for `τ̂ᵁ_TOT` is wrong too.** On `Kₙ` (`ρₙ = 1`) with
+[`0 < π < 1`](hyp:hπ0,hπ1) and outcomes `Yᵢ ≡ c` for [a constant](hyp:c), [`Var(τ̂ᵁ_TOT)/(nρₙ²)
+→ c²/(π(1 − π))`](goal) (it equals the limit for every `n ≥ 1`), while the paper's `ν` is `c²`. -/
+theorem lw_unbiased_rate_complete_total_tendsto (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (c : ℝ) :
+    Filter.Tendsto (fun n : ℕ => (bernC (U := Fin n) π hπ0.le hπ1.le).Var
+        (uTotEst (lwComplete (Fin n)) π (fun _ _ => c)) / ((n : ℝ) * 1 ^ 2))
+      Filter.atTop (nhds (c ^ 2 / (π * (1 - π)))) := by
+  have hpq : 0 < π * (1 - π) := mul_pos hπ0 (by linarith)
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+  have hA : ∀ i : Fin n, nbrSum (lwComplete (Fin n)) (fun _ => c) i + c = c * (n : ℝ) := by
+    intro i
+    simp [nbrSum, lwComplete, Finset.card_erase_of_mem, Nat.cast_sub hn]
+    ring
+  rw [lw_var_uTot_const _ π hπ0 hπ1 (fun _ => c)]
+  simp only [hA, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  field_simp
+
 /-- The limit `c²/(π(1 − π))` is not the paper's `ν = c²` unless [`c = 0`](hyp:hc), since
-[`π(1 − π) ≤ 1/4`](goal). -/
+`0 < π(1 − π) < 1`: [the two differ](goal). -/
 theorem lw_unbiased_rate_ne (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (c : ℝ) (hc : c ≠ 0) :
     c ^ 2 / (π * (1 - π)) ≠ c ^ 2 := by
   have hpq : 0 < π * (1 - π) := mul_pos hπ0 (by linarith)

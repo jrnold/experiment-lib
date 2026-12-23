@@ -1,13 +1,14 @@
 # Proof check: Johari, Koomen, Pekelis & Walsh, "Always Valid Inference: Continuous Monitoring of A/B Tests" (arXiv:1512.04922)
 
 Lean: `ExperimentLib/Papers/JohariKoomenPekelisWalsh/` (namespace
-`ExperimentLib.JohariKoomenPekelisWalsh`). Sorry-free; `#print axioms` on all 109 aliases in
+`ExperimentLib.JohariKoomenPekelisWalsh`). Sorry-free; `#print axioms` on all 161 aliases in
 `Paper.lean` shows only `propext`, `Classical.choice`, and `Quot.sound`. Built by the
 `ExperimentLib.Papers.JohariKoomenPekelisWalsh.+` glob in `lakefile.toml`. `Paper.lean`
 indexes the numbered results by the paper's numbering. Python mirror:
 `tests/test_exact_johari_koomen_pekelis_walsh.py` (exact `Fraction` enumeration of Bernoulli mSPRT
-path spaces, the step-up procedures, Example 1, and small FCR examples; floats and numerical
-integration for the normal mixture and the asymptotic lemmas; 59 tests pass).
+path spaces, the step-up procedures, Example 1, small FCR examples, and the counterexamples to
+Theorems 5 and 6; floats and numerical integration for the normal mixture, the binary plug-in rule,
+and the asymptotic lemmas; 80 tests pass).
 
 Source: arXiv v3 (16 July 2019, the latest), LaTeX source in
 `~/data/experiment-lib/papers/1512.04922/src/`. `journal-or.tex` inputs the sections,
@@ -30,43 +31,53 @@ the two `Operations-Research-template*.tex` files are not input and are not quot
 
 ## Summary
 
-The always valid layer of the paper is correct, apart from the last sentence of Theorem 1(2).
-Ville's inequality makes any nonnegative
-supermartingale with mean at most one into a test of size `α` at threshold `1/α`. The mixture
-likelihood ratio of eq. (7) is a nonnegative martingale with mean one for any exponential family
-and any mixing distribution, so the mSPRT of eqs. (8)–(9) has size at most `α`, its p-value
+The always valid layer of the paper is correct, apart from the last sentence of Theorem 1(2) and
+the correspondence drawn from it. Ville's inequality makes any nonnegative supermartingale with
+mean at most one into a test of size `α` at threshold `1/α`. The mixture likelihood ratio of eq.
+(7) is a nonnegative martingale with mean one for any exponential family and any mixing
+distribution, so the mSPRT of eqs. (8)–(9) has size at most `α`, its p-value
 `1/max(1, max_{k ≤ n} Λ_k)` is always valid, and inverting it gives always valid confidence
-sequences (Proposition 1). For the normal mixture all of this holds in closed form, with power
-one. Theorem 1(1), Propositions 7 and 8 (Bonferroni and BH-G at any stopping time), and Theorem 5
-(with its events read at `T`) are proved as stated, and Theorems 4 and 6 are proved with the
-readings below.
+sequences (Proposition 1). For the normal mixture all of this holds in closed form, with power one.
+Theorem 1(1), Proposition 3, and Propositions 7 and 8 (Bonferroni and BH-G at any stopping time)
+are proved as stated. Theorem 4 is proved with an independence hypothesis that its statement leaves
+out, and Theorems 5 and 6 are false as printed and proved after a repair.
 
-The errors are in the efficiency results of Section 5 and Appendices A and B, plus slips
-elsewhere. I found one major error, five moderate ones, several minor ones, and some nits:
+The other errors are in the efficiency results of Section 5 and Appendices A and B. I found one
+major error, seven moderate ones, several minor ones, and some nits. Each finding says what it
+rests on.
 
 1. **Theorem 2 is false with Definition 3's infimum over `θ` (major).** For Bernoulli data the
    rule that also stops once rejection by `M` is impossible has the same power everywhere and
-   about 0.43 times the run-length near the null. The proof bounds the ratio at one `θ₁`, which
-   gives only "no uniform improvement".
-2. **Proposition 5 inherits that gap (moderate).** It is proved by reduction to Theorem 2, so its
-   infimum reading is unproved; for normal data the question is open.
+   about 0.43 times the run-length near the null. For normal data a rule with an extra early
+   boundary is about twice as fast at an effect size that grows as `α → 0`; nothing is claimed for
+   normal data at a fixed effect size. The proof bounds the ratio at one `θ₁`, which gives only "no
+   uniform improvement".
+2. **Proposition 5 is false in the same way (moderate).** The normal-data rule applies to the
+   differences of the two streams.
 3. **Proposition 4 is false when `M = c log(1/α)` (moderate).** The ratio of average run-lengths
    stays above a positive constant; the proof's `o(1)` steps need `M/log(1/α) → ∞`.
 4. **Lemma 3 is false in its stated regime (moderate),** and also mislabels type II error as
    power, prints `Φ` for `1 − Φ`, and drops `φ(0)`.
-5. **Lemma 2's proof gives an error of order `εM`, not `o(1)`; Theorem 3 needs `o(1)`
-   (moderate).** Theorem 3's conjugate display also has the wrong sign (minor).
+5. **Lemma 2's error is of order one, not `o(1)` (moderate).** This is an asymptotic derivation
+   with a numerical check. Theorem 3 uses the lemma to `o(1)`. Theorem 3's conjugate display also
+   has the wrong sign (minor).
 6. **The proofs of Theorems 4 and 6 claim that a maximum over `ρ` is attained at `ρ = 0` or
-   `ρ = 1`. It is not, even for independent p-values (moderate).** Both theorems survive by a
-   pointwise bound.
-7. **Minor:** Theorem 6's conditions print `r` where the proof uses `r − 1`; Theorem 1(2)'s round
-   trip fails at jumps; Example 1's FDR formula is wrong (the printed value exceeds one); in
-   Proposition 6, `b` needs `4σ²`; Lemma 1's `λ` cannot be uniform in `ε`.
-8. **Nits** in eq. (7), eq. (22), §7.1, Definition 4, and several proof displays.
+   `ρ = 1`. It is not, even for independent p-values (moderate).** A pointwise bound repairs the
+   step.
+7. **Theorem 6 is false with the printed `r` in conditions (16) and (17) (moderate).** With `m = 2`
+   the FCR can be `5α/4 − α²/4`. The proof uses `r − 1`, and with that count the theorem is proved.
+8. **The binary-data rule of Section 6.1 is not approximately valid for small `α` (moderate).**
+   Its plug-in variance is near zero on paths that are not rare enough.
+9. **Minor:** Theorem 5 is false for always valid p-values that are not monotone in `n`; Theorem
+   1(2)'s round trip fails at jumps, so the correspondence in the remark after it is not onto;
+   Example 1's FDR formula is wrong (the printed value exceeds one); in Proposition 6, `b` needs
+   `4σ²`; Lemma 1's `λ` cannot be uniform in `ε`.
+10. **Nits** in eq. (7), eq. (22), §7.1, Definition 4, the example after Theorem 5, and several
+    proof displays.
 
 Remarks: Definition 1 leaves `p_∞` undefined; Theorem 1(1) needs the nesting of Section 3 off one
-null set; Theorem 5's proof needs the BH count nondecreasing in `n`; Lemma 4's proof makes a
-false but unneeded boundedness claim; v3 does not print the normal-mixture closed form.
+null set; Lemma 4's proof makes a false but unneeded boundedness claim; v3 does not print the
+normal-mixture closed form.
 
 ## Paper outline
 
@@ -671,7 +682,7 @@ results:
     readings:
       - choice: "The events are written with first hitting times of the BH count, which need not be monotone."
         reading: "The count at time T itself; the same event when the p-values are nonincreasing in n."
-        evidence: "The proof needs the sets between T_r and T_r^+ to be disjoint and to cover every value of T."
+        evidence: "The proof needs the sets between T_r and T_r^+ to be disjoint and to cover every value of T. Read literally the theorem is false for p-values that are not monotone (note, finding 13)."
       - choice: "I is defined by a strict inequality over null hypotheses."
         reading: "Every true null outside I has the conditional sum at most 1."
         evidence: "It is the complement of the printed condition (14)."
@@ -723,7 +734,7 @@ results:
     readings:
       - choice: "Conditions (16) and (17) are printed with r, the proof uses r - 1."
         reading: "The count of the other selected experiments is r - 1."
-        evidence: "The proof of Theorem 6 and condition (14) of Theorem 5 use r - 1 (note, finding 8)."
+        evidence: "The proof of Theorem 6 and condition (14) of Theorem 5 use r - 1. With r as printed the theorem is false (note, finding 8)."
   - label: "Proposition 7"
     kind: "result"
     source: "own"
@@ -812,23 +823,27 @@ symbols:
 - Always valid p-values are adapted `[0,1]`-valued processes on a filtered probability space, and
   Definition 1's bound is required on `{T < ∞}` at every stopping time (`IsAlwaysValidPValue`).
   It is equivalent to `P(∃ n, p_n ≤ s) ≤ s` (`isAlwaysValidPValue_iff`). A sequential test is a
-  family `(T(α), δ(α))`, `α ∈ (0,1)`, nested at every sample point, with size at most `α`
-  (`IsSequentialTest`). Stopping-time measurability is a separate hypothesis, and
-  `seqPValue_anytime_ae` takes the nesting off one null set.
-- Ville's inequality is derived from Mathlib's optional stopping theorem (now `Probability/Martingale/Ville.lean`, which uses PaperLib's `Supermartingale.mul_measure_exists_ge_le`). Mixtures
-  of nonnegative mean-one martingales are martingales by Fubini, for any probability measure `H`
+  family `(T(α), δ(α))`, `α ∈ (0,1)`, of stopping times and decisions measurable with respect to
+  the past at `T(α)`, with `δ(α) = 0` a.s. where `T(α) = ∞`, nested at every sample point, and with
+  size at most `α` (`IsSequentialTest`). `seqPValue_anytime_ae` takes the nesting off one null set.
+- Ville's inequality is derived from Mathlib's optional stopping theorem (now
+  `Probability/Martingale/Ville.lean`, which uses PaperLib's
+  `Supermartingale.mul_measure_exists_ge_le`). Mixtures of nonnegative mean-one martingales are martingales by Fubini, for any probability measure `H`
   on the parameters (`mixture_martingale`).
 - Exponential families have densities `f₀(x) exp(θx − ψ(θ))` with respect to a reference measure,
   on any parameter set where they normalize; the data are iid under `θ₀` (`IsIIDExpFam`). Normal
   data are `IsIIDNormal`, and two streams are `IsTwoStreamNormal`.
 - Multiple testing works with the vector of p-values at a stopping time. The step-up procedure
   takes thresholds `c_k` (`stepUpR`, `stepUpRej`), with `c_k = αk/m` for BH-I and
-  `c_k = αk/(m H_m)` for BH-G, and the FDR is `E[FDP; T < ∞]`. Theorem 5's condition (14) and
-  Theorem 6's conditions (16)–(17) are hypotheses. In Theorem 4 non-coverage is a set of pairs
+  `c_k = αk/(m H_m)` for BH-G, and the FDR is `E[FDP; T < ∞]`. Definitions 4 and 5 are stated with
+  the paper's first hitting times (`HittingTimes.lean`). Theorem 5's condition (14) and Theorem
+  6's conditions (16)–(17) are hypotheses. The main theorems read their events at `T`, which is the
+  repair, and `bhi_fdr_hitting` and `fcr_hitting` give the hitting-time form for p-values
+  nonincreasing in `n`. In Theorem 4 non-coverage is a set of pairs
   `(i, r)`, "the level-`(1 − αr/m)` interval of `i` misses", nested in `r`, with probability at
   most `αr/m`, and independent of the other experiments' p-values.
-- Section 5 and Appendices A and B are formalized only in their exact steps: the information
-  number, the change of measure behind Proposition 3, `ρ ≥ 1 − ν` for truncated tests, the
+- Section 5 and Appendices A and B are formalized only in Proposition 3 (`Conservative.lean`) and
+  in exact steps of the other results: the information number, `ρ ≥ 1 − ν` for truncated tests, the
   minimization behind eq. (12), the conjugate first-order conditions of Theorem 3, and
   Proposition 2 from eq. (10) taken as hypotheses (`Efficiency.lean`).
 
@@ -839,45 +854,48 @@ symbols:
 | §3 | sequential test | definition | `IsSequentialTest` |
 | Definition 1 | always valid p-value | correct (remark: `p_∞`) | `IsAlwaysValidPValue`, `isAlwaysValidPValue_iff`, `IsAnytimeValid.at_randomTime`, `IsAnytimeValid.iInf_le` |
 | Theorem 1(1) | `inf {α : T(α) ≤ n, δ(α) = 1}` is always valid | correct (remark: nesting) | `seqPValue_isAlwaysValid`, `seqPValue_anytime`, `seqPValue_anytime_ae`; `Counterexamples.not_isAnytimeValid_of_ae_nesting` |
-| Theorem 1(2) | `(T̃, δ̃)` is a sequential test; round trip | corrected (finding 9) | `pTest_isSequentialTest`, `Counterexamples.seqPValue_roundtrip_ne`, `pTest_seqPValue_le`, `le_pTest_seqPValue`, `pTest_mPValue` |
-| Remark after Theorem 1 | monotone, minimal, one-to-one | correct (remark) | `seqPValue_anti`, `seqPValue_pTest_le`, `seqPValue_pTest` |
+| Theorem 1(2) | `(T̃, δ̃)` is a sequential test; round trip | corrected (finding 9) | `pTest_isSequentialTest`, `Counterexamples.seqPValue_roundtrip_ne`, `pTest_seqPValue_eq`, `pTest_seqPValue_le`, `le_pTest_seqPValue`, `pTest_mPValue` |
+| Remark after Theorem 1 | monotone, minimal, one-to-one | corrected: not onto (finding 9) | `seqPValue_anti`, `seqPValue_pTest_le`, `seqPValue_pTest`, `Counterexamples.rt_not_represented`, `pTest_seqPValue_correspondence` |
 | Definition 2, Proposition 1 | always valid CIs by inversion | correct | `IsAlwaysValidCI`, `confSeq_isAlwaysValidCI`, `confSeq_coverage_stopping`, `confSeq_coverage_uniform`, `supermartingale_confSeq` |
 | §5.2 | "standard martingale techniques" | correct (Ville) | `ville`, `ville_finite`, `ville_prob` |
 | Eq. (7) | mixture likelihood ratio, a martingale | correct (nit) | `expFam_lr_prod`, `expFam_lr_prod_support`, `expFam_ratio_pow`, `expLR_martingale`, `expFam_mixture_martingale`, `mixture_martingale`, `prodProc_martingale` |
 | Eqs. (8)–(9) | mSPRT has size `α`; its p-value | correct | `thresholdT`, `thresholdδ`, `threshold_isSequentialTest`, `expFam_msprt_typeI`, `mixture_typeI`, `seqPValue_threshold`, `expFam_pValue_isAlwaysValid`, `mPValue_isAlwaysValid` |
 | §5.2 | power one | partial: normal mixture | `normalMixLR_power_one`, `normalMixLR_power_one_measure`, `exists_nat_normalMixLR_ge` |
-| Eq. (10) | `T^H(α)/log(1/α) → I⁻¹` (cited) | partial: `I` only | `expFamInfo`, `expFamInfo_normal_mean`, `normal_kl` |
+| Eq. (10) | `T^H(α)/log(1/α) → I⁻¹` (cited) | not formalized; `I` only | `expFamInfo`, `expFamInfo_normal_mean`, `normal_kl` |
 | §5.4 | normal mixture in closed form | correct (not printed in v3) | `normal_mixture_closed_form`, `normalMixLR_martingale`, `normalMixLR_typeI`, `normalPValue_isAlwaysValid`, `one_div_le_normalMixLR_iff`, `normal_confSeq_closedForm`, `normal_confSeq_alwaysValid` |
 | §6.1 | two-stream normal p-values | correct | `twoSample_lr`, `IsTwoStreamNormal.diff`, `twoStream_typeI`, `twoStream_confSeq` |
 | Eq. (22) | two-stream statistic | correct (nit) | `twoSample_lr_prod` |
 | Proposition 2 | aggressive users | conditional on eq. (10) | `tendsto_runLength_power` |
-| Proposition 3 | conservative users | partial: exact step | `withDensity_le_mul_add` |
-| Definition 3, Theorem 2 | relative efficiency `→ 1` | false (finding 1) | not formalized; Python enumeration |
-| Eq. (11), Theorem 3 | optimal mixing distribution | gap, sign (findings 5, 6) | `conjugate_firstOrder`, `conjugate_printed_sign` |
+| Proposition 3 | conservative users | correct | `tendsto_power_zero_of_rules`, `tendsto_power_zero`, `IsIIDExpFam.measure_eq_withDensity`, `withDensity_le_mul_add` |
+| §6.1, binary data | plug-in mSPRT approximately valid for small `α` | false (finding 14) | not formalized; Python |
+| Definition 3, Theorem 2 | relative efficiency `→ 1` | false (finding 1) | not formalized; Python enumeration (Bernoulli) and bounds (normal) |
+| Eq. (11), Theorem 3 | optimal mixing distribution | gap, sign (findings 5, 6) | not formalized; algebra only: `conjugate_firstOrder`, `conjugate_printed_sign` |
 | Eq. (12) | `γ*²` for normal data | correct | `neg_inv_info_mul_log_pdf`, `mixObjective_min`, `mixture_ratio_eq` |
 | Proposition 4 | `E ρ*/E ρ_f → 0` | false (finding 3) | `relRunLength_ge_typeII`, `withDensity_le_mul_add`; Python bounds |
-| Proposition 5 | two-stream efficiency | gap (finding 2) | not formalized |
+| Proposition 5 | two-stream efficiency | false (finding 2) | not formalized; Python bounds |
 | Proposition 6 | two-stream `γ*²` | `b` needs `4σ²` (finding 11) | `twoStream_info` |
 | Lemma 1 | exponential convergence | quantifiers (finding 12) | not formalized; Python |
-| Lemma 2 | `Mρ` to `o(1)` | proof gives `O(εM)` (finding 5) | not formalized |
+| Lemma 2 | `Mρ` to `o(1)` | error of order one (finding 5, asymptotic derivation) | not formalized; Python |
 | Lemma 3 | average power asymptotics | false (finding 4) | not formalized; Python |
 | Eq. (20) | Lai & Siegmund (1979, eq. 67) | cited | not formalized |
 | §7.1 | FDR | correct (nit) | `fdp`, `stepUpFDR` |
 | §7.2 | BH-I, BH-G | definitions | `stepUpR`, `stepUpRej`, `stepUp_card` |
 | Theorem 4 | fixed-horizon FCR `≤ α(1 + j/m)` | conditional: proved with independence of the p-values, which the printed statement leaves out; false proof step (finding 7) | `fcr_fixed_horizon`, `fcp_le`, `stepUpRej_update_zero`, `stepUpRej_update_one`, `fcp` |
-| Definition 4 | leave-one-out stopping times | corrected to the others-only count (nit) | `hitCountZero` |
-| Theorem 5 | BH-I FDR at stopping times | partial: proved with the events read at `T`; the paper's stopping-time events agree only when the p-values are nonincreasing (remark) | `bhi_fdr_sequential'`, `bhi_fdr_sequential`, `bhi_fdr_of_cond`, `bhi_fdr_fixed_count`, `stepUpR_update_zero_iff` |
-| Definition 5 | counts with `p^i ∈ {0, 1}` | definition | `selCountEvent` |
-| Theorem 6 | sequential FCR | corrected to `r − 1`, the printed `r` is unchecked; false proof step (findings 7, 8) | `fcr_sequential`, `fcr_le_of_cond` |
+| Definition 4 | leave-one-out stopping times | corrected to the others-only count (nit) | `looWindow`, `firstEq`, `firstGt`, `hitBy`, `looWindow_eq_hitCountZero` |
+| Theorem 5 | BH-I FDR at stopping times | corrected: false with hitting times when the p-values are not monotone, proved with the events read at `T` (finding 13) | `bhi_fdr_sequential'`, `Counterexamples.thm5_hitting_fails`, `bhi_fdr_hitting`, `bhi_fdr_sequential`, `bhi_fdr_of_cond`, `bhi_fdr_fixed_count`, `stepUpR_update_zero_iff` |
+| Definition 5 | counts with `p^i ∈ {0, 1}` | definition | `othersWindow`, `othersCount`, `othersWindow_eq_selCountEvent` |
+| Theorem 6 | sequential FCR | corrected: false with the printed `r`, proved with `r − 1` (findings 7, 8) | `fcr_sequential`, `Counterexamples.thm6_printed_fails`, `fcr_hitting`, `fcr_le_of_cond` |
 | Proposition 7 | Bonferroni at any stopping time | correct | `bonferroni_fwer_le`, `bonferroni_fwer` |
 | Proposition 8 | BH-G at any stopping time | correct (nits in proof) | `bhg_fdr`, `stepUp_fdr`, `stepUp_bucket_bound`, `hitBucket_sum_le` |
 | Lemma 4 | the `H_m` bound | correct (remark) | `sum_sub_div_le_harmonic`, `sum_sub_div_eq_abel`, `sum_linear_sub_div_eq_harmonic` |
-| Example 1 | BH-I does not commute | corrected (finding 10) | `printed_example_fdr_gt_one`, `lt_example_fdr_iff`, `example_fdr_cell_sum` |
+| Example 1 | BH-I does not commute | printed FDR false (finding 10) | `printed_example_ne_fdr`, `printed_example_fdr_gt_one`, `lt_example_fdr_iff`, `example_fdr_cell_sum` |
 
 Non-vacuity: `Counterexamples.rt_isSequentialTest` (the Theorem 1(2) coin test is a sequential
 test that never gives up), `Counterexamples.ae_nested`, `exists_isIIDNormal`,
 `exists_isTwoStreamNormal`, `exists_isIIDExpFam`, and `expFam_normal_norm` (the normal family is
-normalized at every `θ`).
+normalized at every `θ`). `WitnessApplied.lean` applies the theorems to concrete instances,
+including Proposition 3 to likelihood-ratio tests (`tendsto_power_zero_model`), and Theorems 5 and 6
+and Definitions 4 and 5 to monotone p-values.
 
 ## Findings
 
@@ -910,18 +928,44 @@ and 0.5 at `p = 0.55` for `M = 128, 256, 512`, and 0.446, 0.442, and 0.438 at th
 The proof (`journal_supp_optimality.tex` l.5) says it suffices to find one `θ₁` at which no
 feasible rule with at least the mSPRT's power is faster to first order. That shows the supremum
 over `θ` of the ratio is at least `1 − o(1)`, the "no uniform improvement" reading, and the
-counterexample is consistent with it. For normal data curtailment never triggers, since
-rejection by `M` stays possible on every path, so this counterexample does not apply; I suspect,
-from a large-deviation heuristic, that the infimum reading may hold for normal data, but I have
-not shown it. Not formalized (asymptotic, on cited results); verified by hand and by enumeration.
+counterexample is consistent with it.
 
-### 2. Proposition 5 inherits Theorem 2's gap (moderate)
+For normal data curtailment never triggers, since rejection by `M` stays possible on every path, but
+another competitor works. Take `N(θ, 1)` data, null `0`, `H = N(0, τ²)`, `L = log(1/α)`, `M = cL`,
+and `0 < η < 1/(2τ²)`. The mSPRT rejects at `n` when `|x̄_n| ≥ r_n`, with
+`r_n² = 2(1 + nτ²)(L + log(1 + nτ²)/2)/(n²τ²)`. The competitor rejects at the first `n ≤ M` with
+`|x̄_n| ≥ r_n` or `|x̄_n| ≥ √(2(1 + η)L/n)`, and otherwise stops at `M` without rejecting.
+
+- Power: it rejects on every path on which the truncated mSPRT does, so its power is at least as
+  high at every `θ`.
+- Size: the truncated mSPRT has size at most `α P_mix(T^H ≤ M)`, where `P_mix` draws `θ` from `H`.
+  By eq. (10) that probability tends to `P(θ² > 2/c) < 1`, which leaves slack of order `α`. The
+  extra boundary adds at most `M α^{1+η} = o(α)`. So the size is at most `α` for small `α`.
+- Speed: at `θ² = 2L(1 + 1/(2τ²))` the competitor stops at `n = 1` with probability tending to one,
+  since `θ² > 2(1 + η)L`, and the mSPRT continues past `n = 1` with probability tending to one, since
+  `θ² < r_1² ∼ 2L(1 + 1/τ²)`. So the run-length ratio at that `θ` is at most `1/2 + o(1)`.
+
+So `limsup φ(M, α) ≤ 1/2` for normal data. **The effect size in this witness grows as `α → 0`, with
+`θ²` of order `log(1/α)`.** Definition 3 allows that, because its infimum over `θ` sits inside the
+limit. Nothing is claimed for normal data at a fixed effect size, where the ratio may well tend to
+one.
+
+Basis: the Bernoulli counterexample is a hand proof with exact enumeration at finite `M`. The
+normal one is a hand derivation that uses the cited eq. (10) for the size, with the bounds evaluated
+in floats in the mirror (`τ = c = 1`, `η = 0.2`, `L = 500, 1000, 4000`). Neither is in Lean.
+
+### 2. Proposition 5 is false in the same way (moderate)
 
 Appendix B (`journal_supp_abtests.tex` l.7–17) defines two-stream efficiency with the infimum over
 `θ ≠ θ₀` and `μ`, and proves Proposition 5 by "The result follows by Theorem 2". Fixing `μ` is a
-sound reduction to one-sample normal data with variance `2σ²`, but Theorem 2's proof gives only the
-supremum reading, so the infimum reading of Proposition 5 is unproved. Finding 1 does not carry
-over to normal data, so whether Proposition 5 holds is open. Not formalized.
+sound reduction to one-sample normal data with variance `2σ²`, and it carries finding 1 over. Apply
+the normal competitor of finding 1 to `D_i = Y_i − X_i ∼ N(θ, 2σ²)`, rescaled to unit variance. The
+rule depends on the data through the differences only, so its size and power do not depend on `μ`,
+and `limsup φ^H(M, α) ≤ 1/2`. As in finding 1, the effect size grows with `log(1/α)`, and nothing is
+claimed at a fixed one. The "no uniform improvement" reading is what the proof supports.
+
+Basis: hand derivation (finding 1's, with its cited step); not in Lean. An earlier version of this
+note called the proposition open.
 
 ### 3. Proposition 4 is false when `M = c log(1/α)` (moderate)
 
@@ -932,16 +976,23 @@ Proposition 4 (`journal_optimality_revised.tex` l.206–210) takes `G = N(0, τ�
 reject, so `ρ(θ) ≥ 1 − ν(θ)` (`relRunLength_ge_typeII`). By a change of measure
 (`withDensity_le_mul_add` with `c = α^{−1/2}`), any size-`α` test on `M` observations has power at
 most `√α + P_θ(log ℓ_M > L/2)`, which tends to `1{θ² > 1/c}`. So `E_G ρ* ≥ P_G(θ² ≤ 1/c) − o(1)`.
-The two-sided `z`-test on `2M` observations already has at least that average power, so
-`n* ≤ 2M` and `E_G ρ_f ≤ 2`. The ratio stays above `P_G(θ² ≤ 1/c)/2 > 0`. The mirror checks the
+By eq. (10) the mSPRT's power tends to `1{θ² > 2/c}` for almost every `θ`, and that of the two-sided
+`z`-test on `2M` observations tends to `1{θ² > 1/c}`. The second has the larger average under `G`,
+so for small `α` `n* ≤ 2M` and `E_G ρ_f ≤ 2`. The ratio stays above `P_G(θ² ≤ 1/c)/2 > 0`. The mirror checks the
 finite-`α` bounds (ratio above 0.15 for `c = 0.5, 1, 4` and `α` from `10⁻⁶` to `10⁻³⁰⁰`).
 
 The proof (`journal_supp_optimality.tex` l.133–175) uses
 `P_G(Ā) ∼ (2√2/τ)(L/M)^{1/2} = o(1)` and `E_G(1_A θ⁻²) L = o(M)`, both of which need
 `M/L → ∞`: the aggressive regime of Proposition 2, where `ρ → 0` at every `θ` anyway. It also
 needs `ρ_f` bounded below, where it writes `ρ_f = O(1)`, and Term 1's factor `4` (l.150) should be
-`2`, as in eq. (12). I did not check whether the mSPRT still beats the fixed-horizon test by a
-constant factor in this regime. Formalized: the two exact steps; the limit is not.
+`2`, as in eq. (12).
+
+The mSPRT still beats the fixed-horizon test by a constant factor here. A fixed-horizon test on `n`
+observations has power tending to `1{θ² > 2L/n}`, so matching the average power gives `n*/M → 1` and
+`E_G ρ_f → 1`, while `E_G ρ* → P_G(θ² < 2/c) + E_G[1{θ² ≥ 2/c}(2/c)/θ²] < 1`.
+
+Basis: hand derivation, using the cited eq. (10) for the mSPRT's limits, with the finite-`α` bounds
+checked in floats. Lean has the two exact steps only.
 
 ### 4. Lemma 3 is false in its stated regime (moderate)
 
@@ -966,9 +1017,11 @@ fixed-horizon test tends to `2Φ(√2) − 1 ≈ 0.843` (0.813, 0.831, 0.839, an
 corrected one is `2√2 φ(0) ≈ 1.13`, more than one. For the mSPRT with `M = cL`, eq. (10) gives
 `P_θ(T^H(α) > M) → 1{θ² < 2/c}`, so the average type II error tends to `2Φ(√(2/c)/τ) − 1`, again
 not the claimed form; and `M = O(L)` excludes `M/L → ∞`. The lemma is used only in Proposition
-4's proof, which carries the same regime error. Not formalized.
+4's proof, which carries the same regime error.
 
-### 5. Lemma 2's error is `O(εM)`, not `o(1)`; Theorem 3 needs `o(1)` (moderate)
+Basis: hand derivation and numerical integration; not in Lean.
+
+### 5. Lemma 2's error is of order one, not `o(1)`; Theorem 3 needs `o(1)` (moderate)
 
 Lemma 2 (`journal_supp_optimality.tex` l.43–75) claims
 `Mρ(M, α) = E_G{1_A E_θ T^H(α)} + M P_G(Ā) + o(1)`. The proof fixes `ε`
@@ -982,10 +1035,26 @@ Theorem 3 (`journal_optimality_revised.tex` l.178–189) chooses `γ` to minimiz
 `γ`-dependent part of `Mρ`, the term `−I(θ, θ₀)⁻¹ log h_γ(θ)` of eq. (20), which is `O(1)`. So it
 needs Lemma 2 to `o(1)`. Read literally, "up to `o(1)` terms" in `E_G ρ_γ` makes the claim empty,
 since `γ` changes `E_G ρ_γ` only by `O(1/M)` (the remark after the theorem says as much); the proof
-(`journal_supp_optimality.tex` l.128) works with `Mρ`. I
-suspect the true error in Lemma 2 is `O(1)`, from `θ` near the boundary of `A`, where `T^H(α)` and
-`M` differ by `O(√M)` on a `G`-set of mass `O(M^{−1/2})`. Whether that error depends on `γ` I have
-not checked, so Theorem 3's conclusion may or may not survive. Not formalized beyond finding 6.
+(`journal_supp_optimality.tex` l.128) works with `Mρ`.
+
+The true error is of order one. For any data and prior the difference between the two sides, without
+the `o(1)`, is exactly
+
+`Mρ(M, α) − (E_G{1_A E_θ T} + M P_G(Ā)) = −E_G[1_A E_θ(T − M)^+ + 1_{Ā} E_θ(M − T)^+]`,
+
+which is negative. Take `N(θ, 1)` data, null `0`, a normal mixture, and `G` with a continuous
+density `g` symmetric about `0`, and let `a² = 2L/M` be fixed, so that `A = {|θ| ≥ a}`. Put
+`θ = a + u/√M`. Then `(T − M)/√M` is approximately `(2/a)(−u − Z)` with `Z` standard normal, and
+integrating over `u` at both ends `±a` gives the limit `−2g(a)/a`. For `G = N(0, 1)` and `a = 1` that
+is −0.484. A lattice computation gives −0.515, −0.507, −0.500, and −0.495 at
+`M = 50, 100, 200, 400`; the mirror repeats `M = 100, 200`.
+
+The leading term does not involve `H`, and changing `γ` moves the boundary by `O(1)`, which should
+change the error by `o(1)`. So Theorem 3's minimizer may well survive. That is a heuristic, not a
+proof.
+
+Basis: the identity is exact; the limit is an asymptotic derivation, not a rigorous proof, supported
+by the lattice computation. Not in Lean.
 
 ### 6. Theorem 3's conjugate display has the wrong sign (minor, within Theorem 3)
 
@@ -1003,6 +1072,9 @@ coefficient `−1`, since
 `P_G(A) = 2Φ(−b)` and `E_G[1_A θ⁻²] = (2/τ²)(φ(b)/b − Φ(−b))`, so the minimizer of
 `a log γ² + p/γ²` is `τ²Φ(−b)/(φ(b)/b − Φ(−b))` (`mixture_ratio_eq`; the integrals by integration by
 parts and numerically).
+
+Basis: Lean for the algebra of the first-order conditions. That the printed sign is wrong needs a
+weight with `E[wθ] ≠ 0`, which is checked numerically.
 
 ### 7. Theorems 4 and 6: the maximum over `ρ` is not attained at an endpoint (moderate)
 
@@ -1025,13 +1097,32 @@ non-coverage events of experiment `i` are independent of the other experiments' 
 statement says only "BH-I", which Section 7.2 introduces for independent data. The Lean statement
 assumes it.
 
-### 8. Theorem 6's conditions print `r` where the proof uses `r − 1` (minor)
+Basis: exact enumeration for the false maximum; Lean for the repaired bounds.
+
+### 8. Theorem 6 is false with the printed `r` (moderate)
 
 Conditions (16)–(17) (`journal_multiple.tex` l.131–132) use
 `(T_r)^{−i,J}_v ≤ T < (T_r^+)^{−i,J}_v`, "`r` experiments other than `i` are selected". The proof
 (`journal_supp_multiple.tex` l.173–186) uses `(T_{r−1})^{−i,J}_v`, as does condition (14) of
-Theorem 5. `fcr_sequential` states the conditions with `r − 1`. I did not check whether the
-theorem holds with the printed conditions.
+Theorem 5.
+
+With `r` as printed the theorem is false. Take `m = 2` and `J = ∅`. Experiment 1 is null, with
+`p^1_n = U₁` for all `n`, which is also the p-value `g^1` of its true parameter. Experiment 2 is
+non-null, with `p^2 = (1, 0, 0, …)` and true-parameter p-value `g^2_n = U₂`. The two streams are
+independent and every p-value is nonincreasing in `n`. Stop at the first time if `U₁ ≤ α/2`, and at
+the second otherwise. Only one other experiment exists, so each printed sum has the single term
+`r = 1`. It is a probability, so (16) holds, and (17) is empty for `J = ∅`. The FCR is
+`5α/4 − α²/4 > α` for every `α ∈ (0, 1)`. With `r − 1` the sum for experiment 1 is `3/2`, so the
+corrected condition excludes this stopping time.
+
+`Counterexamples.thm6_printed_fails` proves a finite version, with `U₁` and `U₂` uniform on
+`{1/4, 1/2, 3/4, 1}` and `α = 1/2`, where the FCR is `9/16`. `fcr_sequential` proves the theorem with
+`r − 1` and the events of (16)–(17) read at `T`, and `fcr_hitting` proves it with `r − 1` and the
+printed hitting times when the p-values are nonincreasing in `n`. Both changes are needed for
+p-values in general: finding 13 is about the second.
+
+Basis: Lean at `α = 1/2`; exact computation in the mirror at `α = 1/20, 1/10, 1/2, 9/10`; the
+formula for every `α` by hand.
 
 ### 9. Theorem 1(2): the round trip fails at jumps (minor)
 
@@ -1042,26 +1133,40 @@ part (1) and `T = ∞` whenever `δ = 0`, then `(T̃(α), δ̃(α)) = (T(α), δ
 (`rt_isSequentialTest`). Its p-value is `1/2` on heads at `n = 1`, so `T̃(1/2) = 1` on heads while
 `T(1/2) = ∞`. Repair: `δ(α) = 1` gives `T̃(α) ≤ T(α)`, and `T(α′) ≤ T̃(α)` for `α < α′ < 1`
 (`pTest_seqPValue_le`, `le_pTest_seqPValue`), so `T̃ = T` wherever `α ↦ T(α)` is right-continuous.
-For the mSPRT the round trip is exact because its threshold is not strict (`pTest_mPValue`). The
-remark after the theorem (l.42) then gives a one-to-one correspondence between monotone always
-valid p-values and tests that never give up; it is onto the right-continuous tests only.
+For the mSPRT the round trip is exact because its threshold is not strict (`pTest_mPValue`).
+`pTest_seqPValue_eq` states the repair as an equality.
+
+The remark after the theorem (l.42) then claims a one-to-one correspondence between monotone always
+valid p-values and the tests that never give up. The map from p-values to tests is one-to-one
+(`seqPValue_pTest`), but it is not onto: no process nonincreasing in `n` gives the coin test
+(`Counterexamples.rt_not_represented`). With right-continuity of `T(·)` added it is a one-to-one
+correspondence (`pTest_seqPValue_correspondence`).
+
+Basis: Lean.
 
 ### 10. Example 1's FDR formula is wrong (minor)
 
 Example 1 (`journal_supp_multiple.tex` l.88–90) claims that BH at its stopping time has FDR
 `α + (α/16)(2 − 9α + 45α²) > α` for all `α ∈ (0,1)`. The printed value exceeds one at `α = 9/10`
-(`printed_example_fdr_gt_one`). Exact enumeration (mirror, and by hand) gives `P(T = 1) = 3α/4` and
+(`printed_example_fdr_gt_one`), so it is not the FDR of BH-I for any p-values and any stopping rule
+(`printed_example_ne_fdr`). Exact enumeration (mirror, and by hand) gives `P(T = 1) = 3α/4` and
 `FDR = 9α/8 − 3α²/16` (`example_fdr_cell_sum` adds the cells), which exceeds `α` only when
 `α < 2/3` (`lt_example_fdr_iff`). The example still shows that BH-I does not commute with
 always validity. Also "`p_{2,n} = 0` for `n ≥ 2`" should be `p_{4,n}` (the non-null), and
 "`p_{1,1} ∼ U(0,1)`" should be `p_{i,1}`, independent for `i ≤ 3` (nits).
+
+Basis: Lean for the falsity of the printed value at `α = 9/10`, and for the arithmetic of the
+corrected one. That `9α/8 − 3α²/16` is the example's FDR rests on exact enumeration and a hand
+calculation; Lean does not define the example's experiment.
 
 ### 11. Proposition 6: `b` needs `4σ²` (minor)
 
 Proposition 6 (`journal_supp_abtests.tex` l.20–25) prints `b = (2σ² log(1/α)/(Mτ²))^{1/2}`. The
 pair differences have variance `2σ²`, so `I(θ, 0) = θ²/(4σ²)` (`twoStream_info`; the mirror checks
 the KL divergence numerically) and `b = (4σ² log(1/α)/(Mτ²))^{1/2}` with `M` counting pairs. The
-proof, "immediate from Theorem 3", also inherits finding 5. Not formalized beyond `I`.
+proof, "immediate from Theorem 3", also inherits finding 5.
+
+Basis: Lean for `I`; the correction to `b` is a hand consequence.
 
 ### 12. Lemma 1's `λ` cannot be uniform in `ε` (minor)
 
@@ -1075,7 +1180,78 @@ with `ε = 1/10` and `λ = 1/100`, finds `log(P/α^λ)` equal to 5.2, 70, and 73
 `log(1/α) = 10³, 10⁴, 10⁵`, and the exponent at `10⁵` within `10⁻⁴` of `(1 − √0.9)² ≈ 0.00263`.
 Swapping the quantifiers repairs it; Lemma 2's proof fixes `ε` first and needs only `λ(ε)`.
 
-### 13. Nits
+Basis: hand derivation and floats; not in Lean.
+
+### 13. Theorem 5 is false for p-values that are not monotone (minor)
+
+Theorem 5 (`journal_multiple.tex` l.84–92) states condition (14) through the first hitting times
+`(T_{r−1})^{−i}_0 ≤ T < (T^+_{r−1})^{−i}_0`. Its proof (`journal_supp_multiple.tex` l.62–64) says that
+these sets are disjoint and cover every value of `T`. They are disjoint, but they cover every value
+only if the BH count is nondecreasing in `n`, as it is for nonincreasing p-values. Definition 1 does
+not ask for that, and the theorem is about any independent always valid p-values.
+
+Counterexample with `m = 2`: the null has `p_n = U`, uniform and constant in `n`, and the non-null
+has p-values `0, 1, 0, 0, …`. Stop at the second time if `U ≤ α/2`, and at the third otherwise. When
+the null's p-value is set to `0`, the other hypothesis is rejected at the first time, not at the
+second, and again at the third, so its count reaches `1` at once and never exceeds it. Hence
+`(T_1)_0^{−1} ≤ T < (T_1^+)_0^{−1}` always and `(T_0)_0^{−1} ≤ T < (T_0^+)_0^{−1}` never. The sum in
+(14) is `1`, `I` is empty, and the printed bound is `α/2`. The null is rejected alone when
+`U ≤ α/2` and together with the other when `α/2 < U ≤ α`, so the FDR is
+`α/2 + α/4 = 3α/4 > α/2`. In this example the FDR stays below `α`, so it refutes the bound
+`α m₀/m` and not the closing claim that BH-I controls the FDR at `α` when `I` is empty.
+
+A second example has seven hypotheses, three of them null: FDR `9α/14 − 3α²/49` against the printed
+`3α/7`. It too stays below `α`. I have no example in which `I` is empty and the FDR exceeds `α`.
+
+This is minor because the paper's own p-values, those of Theorem 1(1), are nonincreasing. The repair
+is to read the events at `T`: "`r − 1` other hypotheses are rejected at `T` when `p^i` is set to
+`0`". `bhi_fdr_sequential'` proves the theorem in that form, with no independence, and
+`bhi_fdr_hitting` proves it with the printed events for nonincreasing p-values. Theorem 6's
+conditions use the same hitting times.
+
+Basis: Lean for `m = 2` at `α = 1/2` with a four-point null (`Counterexamples.thm5_hitting_fails`,
+FDR `3/8` against `1/4`); exact computation in the mirror for both examples at several `α`; the
+formulas for every `α` by hand.
+
+### 14. The binary-data rule of Section 6.1 is not approximately valid for small `α` (moderate)
+
+For binary data Section 6.1 (`journal_abtests.tex`) computes the mSPRT from a normal density for the
+difference of the sample means, with the variance `v = x̄(1 − x̄) + ȳ(1 − ȳ)` plugged in, and says
+that "for `α` small, simulation shows that these p-values are approximately always valid". With
+`H = N(0, τ²)` the statistic is
+`Λ_n = √(v/(v + nτ²)) exp(n²τ²(ȳ − x̄)²/(2v(v + nτ²)))`. Let both success probabilities equal `p`, so
+the null holds.
+
+- **Nondegenerate outcomes.** If `x̄_n = 1/n` and `ȳ_n = 1 − 1/n` then `v = 2(n − 1)/n² > 0` and
+  `log Λ_n ∼ n²/4`. At `p = 1/2` this outcome has probability `n² 4^{−n}`. At the levels
+  `α_n = 1/Λ_n → 0` the type I error divided by `α_n` is therefore at least
+  `n² 4^{−n} Λ_n → ∞`. This does not depend on any convention.
+- **Zero variance.** At `n = 1` the plug-in variance is `0` whatever the data, and the two
+  observations differ with probability `2p(1 − p)`. Read as a limit, the statistic is then infinite,
+  and the rule rejects with that probability at every `α`. The paper states no convention for
+  `v = 0`, so the finding does not rest on this case.
+- **Size of the effect.** With `τ = 1`, `p = 1/2`, and the zero-variance outcomes left out, the type I
+  error by `n = 150` is 2.2, 3.8, 25, 83, and 2,072 times `α` at
+  `α = 0.05, 10⁻², 10⁻³, 10⁻⁴, 10⁻⁶`.
+- **Burn-in.** Ignoring the first 19 pairs brings the error below `α` at `α = 0.05` and `0.01`
+  (ratios 0.39 and 0.60), but the ratio is again 34 at `10⁻⁶`. Any fixed burn-in fails as `α → 0`,
+  because the outcome above exists at every `n`, and so does any burn-in of at most `c log(1/α)`
+  pairs. At `n = cL` with `L = log(1/α)`, outcomes near `x̄ = 1/2 − δ` and `ȳ = 1/2 + δ` have
+  `log Λ_n ≈ n u/(1 − u)` with `u = 4δ²`, and probability `exp(−n K(u)(1 + o(1)))` with
+  `K(u) = 2 ∑_k u^k/(2k(2k − 1)) < u/(1 − u)`. Choosing `δ` so that `Λ_n` just exceeds `1/α` leaves a
+  probability of larger order than `α`. A smaller `τ`
+  also delays the problem: with `τ = 0.1` the ratio exceeds one from about `α = 10⁻³` without a
+  burn-in.
+
+This is moderate because the rule is the one the paper gives practitioners for conversion data. The
+claim it contradicts is the approximate validity as `α` becomes small, not the behavior at one
+moderate `α` with a burn-in. The paper's simulation settings are not given in enough detail for me to
+say why it did not show this.
+
+Basis: hand derivation, with enumeration of the counts in floats (the mirror repeats it to
+`n = 40`). Not in Lean.
+
+### 15. Nits
 
 - Eq. (7): the printed `(f_θ(S_n)/f_θ₀(S_n))^n` reads `0/0` when the sample mean is outside the
   support, as for Bernoulli data; the exponential form is meant (`expFam_lr_prod_support`).
@@ -1085,7 +1261,17 @@ Swapping the quantifiers repairs it; Lemma 2's proof fixes `ε` first and needs 
 - Definition 4 (`journal_multiple.tex` l.71) defines `(S^BH_n)^{−i}_0` as the BH-I rejections with
   `p^i_n = 0`, which include `i`. The proof of Theorem 5 (`journal_supp_multiple.tex` l.69–72) and
   the example after the theorem (`journal_multiple.tex` l.94–99, "1 if `r = x`") count only the
-  other experiments, and so does `hitCountZero`.
+  other experiments, and so does `looWindow`.
+- The example after Theorem 5 (`journal_multiple.tex` l.94–99) takes `T_x`, the first time that `x`
+  hypotheses are rejected, and equates the probability of `(T_{r−1})_0^{−i} ≤ T_x < (T_{r−1}^+)_0^{−i}`
+  given `T_r^i ≤ T_x < ∞` with the probability given `T_x < ∞` alone, saying it "is 1 if `r = x`". That
+  holds for the first probability only: when `i` is not rejected at `T_x`, the number of others
+  rejected need not be `x − 1`. The conclusion for this stopping time holds
+  (`bhi_fdr_fixed_count`).
+- The same paragraph promises a proof and simulations, in Appendix C, for a stopping time at which
+  `I` is not empty. Appendix C has Example 1 but no such proof or simulations.
+- Definition 5's text says "at least `r`" for the first of its two times, and its formula has
+  `= r`.
 - Proposition 8's proof (`journal_supp_multiple.tex` l.46–47) writes `T ≤ ∞` for `T < ∞`, and its
   display uses the BH-I thresholds `kα/m`; BH-G follows on replacing `α` by `α/H_m`, as in
   Benjamini & Yekutieli (2001).
@@ -1100,31 +1286,1225 @@ Swapping the quantifiers repairs it; Lemma 2's proof fixes `ε` first and needs 
   `δ` nested). With a separate null set for each pair `α ≤ β` it fails: on Lebesgue `[0,1]`, with
   `δ(α)(ω) = 1` iff `ω = 100α`, every test has size `0`, yet `P(p_1 ≤ 1/1000) ≥ 1/10`
   (`not_isAnytimeValid_of_ae_nesting`).
-- **Theorem 5** is stated with the stopping-time events `(T_{r−1})^{−i}_0 ≤ T < (T^+_{r−1})^{−i}_0`.
-  The proof's claim that the sets `{T_r ≤ T < T_r^+}` are disjoint and cover every value of `T`
-  (`journal_supp_multiple.tex` l.62–64) needs the BH count nondecreasing in `n`, which holds for
-  nonincreasing p-values such as
-  those of Theorem 1(1). Lean states the theorem with the events at `T`, which agree with the
-  paper's in that case, and once condition (14) is assumed the proof needs no independence.
-- **Lemma 4**'s proof (`journal_supp_multiple.tex` l.32–35) says the functions in `𝓕` are bounded; `f(x) = (1 − x)^{−1/2}/2` is
-  in `𝓕` and unbounded, but boundedness is not needed. The constraint `0 ≤ F_j ≤ kα/m` has `j` for
+- **Lemma 4**'s proof (`journal_supp_multiple.tex` l.32–35) says the functions in `𝓕` are bounded;
+  `f(x) = (1 − x)^{−1/2}/2` is in `𝓕` and unbounded, but boundedness is not needed. The constraint `0 ≤ F_j ≤ kα/m` has `j` for
   `k`. The density assumption is also unnecessary: the discrete form (`sum_sub_div_le_harmonic`) covers any
   super-uniform distribution, atoms included.
 - **§5.4**: v3 does not print the normal-mixture closed form
   `Λ_n = √(σ²/(σ² + nτ²)) exp(n²τ²(s_n − θ₀)²/(2σ²(σ² + nτ²)))` or the confidence-sequence radius
   `(2σ²(σ² + nτ²)/(n²τ²)) log(√((σ² + nτ²)/σ²)/α)`; both are proved in Lean.
 
+## Assumption ledger
+
+| Result | Hypothesis | Why it is needed | Status |
+|---|---|---|---|
+| Section 3, sequential test; Theorem 1(1) | `T(·)` and `δ(·)` are nested at every sample point (`IsSequentialTest`) | measurability of `p_n` as an infimum over levels | regularity: the paper says "a.s."; the bound itself is proved with one null set for the family (`seqPValue_anytime_ae`) and fails with one null set per pair of levels |
+| Theorem 1(2), round trip; remark after Theorem 1 | `T(·)` is right-continuous at `α` | the round trip fails at jumps | omitted by the paper (finding 9) |
+| Remark after Theorem 1 | p-values in `[0, 1]` and nonincreasing at every sample point | the infimum over levels in `(0, 1)` | the first is Definition 1's setting; the second is the paper's "monotone" |
+| Definition 2 | none on measurability of the random sets | the bound is stated for outer measure | dropped, so more general than the paper |
+| Eq. (7), density form | `f₀(x_i) ≠ 0` and `f₀(x̄) ≠ 0` | the printed ratio is `0/0` otherwise | regularity the expression presupposes (nit in finding 15) |
+| Eqs. (7) and (8), exponential family | `f₀` and `ψ` measurable, `f₀ ≥ 0`, every density in the mixing set integrates to one | Fubini for the mixture | implied by the setting |
+| Normal mixture, two streams | `σ² ≠ 0`, `τ² ≠ 0` | divisions | implied by the setting |
+| Proposition 2 | `T_k/L_k → c` in probability and in mean, for integrable `T_k ≥ 0` | the limits of run-length and power | cited result taken as a hypothesis (eq. (10), Pollak & Siegmund 1975); witness `witness_prop_2_applied` |
+| Proposition 3 | `X₁` integrable under `θ` | the strong law | implied by the paper's fourth moment (Section 5.2) |
+| Proposition 3 | `T ≤ M` almost surely under `θ`; `f₀` measurable and nonnegative; `0 < α` | feasibility and the product density | implied by the setting |
+| Theorem 4 | the event that the interval of `i` misses is independent of the other experiments' p-values | the conditional probabilities given a miss | omitted by the printed statement (finding 7) |
+| Theorem 4 | the miss events are nested in the level and have probability at most `αr/m` | nested `1 − s` intervals | implied by the setting |
+| Theorem 5 | condition (14) with its events read at `T` | the sets must cover every value of `T` | repair (finding 13); equal to the printed events for nonincreasing p-values |
+| Theorem 5, hitting-time form | p-values nonincreasing in `n` | the same | omitted by the paper (finding 13) |
+| Theorem 6 | conditions (16)–(17) with `r − 1`, read at `T` | the theorem is false with `r` | repair (findings 8 and 13) |
+| Theorem 6, hitting-time form | `p` and `g` nonincreasing in `n` | the events at `T` equal the printed ones | omitted by the paper |
+| Theorems 5 and 6, Propositions 7 and 8 | `0 ≤ α ≤ 1` | thresholds are levels | implied by the setting |
+
+Independence of the p-values, which Theorems 5 and 6 state, is not assumed in Lean: conditions
+(14), (16), and (17) carry what the proofs use.
+
 ## Not formalized
 
 - Eqs. (1)–(2), the fixed-horizon definitions; Definitions 1 and 2 at a deterministic time cover
   them.
-- Definition 3, Theorem 2, Theorem 3 as a limit, Lemmas 1–3, Propositions 2–6 as limits, eq. (10)
-  as a limit, eq. (11), and eq. (20). They rest on cited limit theorems that the library does not
-  have: Pollak & Siegmund (1975), Lai & Siegmund (1977, 1979), Lai & Wang (1994), and Hoeffding
-  (1960). The exact steps are in `Efficiency.lean`. Findings 1–6, 11, and 12 about these results
-  were checked by hand, and all but finding 2 also in the mirror.
+- Definition 3, Theorem 2, Theorem 3 as a limit, Lemmas 1–3, Propositions 4–6 as limits, eq. (10)
+  as a limit, eq. (11), and eq. (20). They rest on cited limit theorems: Pollak & Siegmund (1975),
+  Lai & Siegmund (1977, 1979), Lai & Wang (1994), and Hoeffding (1960). "Upstream search" says what
+  was looked for. The exact steps are in `Efficiency.lean`. Findings 1–6, 11, and 12 about these
+  results were checked by hand and numerically in the mirror, where finding 2 is covered by the
+  one-sample test of finding 1.
 - Power one for a general exponential family (Robbins & Siegmund 1974); only the normal mixture is
   proved.
-- The binary-data normal approximation of §6.1 and the empirical Sections 5.6 and 6.2.
+- The two Gaussian integrals behind eq. (12); they were checked by integration by parts and
+  numerically.
+- The binary-data normal approximation of §6.1 (finding 14) and the empirical Sections 5.6 and 6.2.
+- Example 1's experiment and its FDR, which are enumerated in the mirror.
 - The q-values of Appendix C.2; the mirror checks that thresholding them at `α` reproduces the
   Bonferroni, BH-I, and BH-G rejections.
+
+## Upstream search
+
+Searched with `scripts/find-upstream.py`; the terms are listed at the top of the log,
+`~/data/experiment-lib/logs/upstream-search/2026-12-23-johari-koomen-pekelis-walsh.txt`. PaperLib
+paths are relative to `.lake/packages/PaperLib/PaperLib/`. The statements read are those of
+`div_toReal_klDiv_le_toReal_lintegral` and Statlib's change of measure; the other files outside this
+library were identified by their module docstrings.
+
+| Ingredient | Verdict | Evidence |
+|---|---|---|
+| Ville's inequality | present, used | PaperLib `Supermartingale.mul_measure_exists_ge_le` (`Statistics/Sequential/Ville.lean`) |
+| Mixtures of martingales | present | PaperLib `Probability/Martingale/MixtureSelfNormalized.lean`; LMLExplore `Probability/Martingale/Mixture.lean`; the form used is this library's `Probability/Martingale/Mixture.lean` |
+| Strong law of large numbers (power one, Proposition 3) | present, used | Mathlib `ProbabilityTheory.strong_law_ae_real` |
+| Change of measure `P₁(A) ≤ c P₀(A) + P₁(ℓ > c)` (Proposition 3) | present in another form | Statlib `Testing/ChangeMeasure.lean` bounds `∫ f dμ − μ{c < llr}` by `e^c` times the integral under the other measure, for finite log likelihood ratios. `withDensity_le_mul_add` is the short version for an extended nonnegative density, which is the form that the product likelihood ratio has |
+| Density of an iid sample (Proposition 3) | present in another form | TauCeti `MeasureTheory/Measure/PiWithDensity.lean` and cslib-frontier `Foundations/MeasureTheory/Constructions/PiWithDensity.lean`, for product measures. `measure_eq_withDensity_prod` states it for events in the data filtration of a common sample space |
+| Hoeffding's (1960) lower bound on expected sample size (Theorem 2's proof) | partial | PaperLib `ProbabilityTheory.div_toReal_klDiv_le_toReal_lintegral` (`Statistics/Sequential/InformationBound.lean`) is the first-order bound by the Kullback–Leibler divergence. Hoeffding's sharper form for a third distribution was not found: "sample size lower bound" has no match |
+| Wald's identity | present | PaperLib `Statistics/Sequential/WaldIdentity.lean`; Statlib `Testing/Sequential/Wald.lean`; this library's `Probability/StoppingRule/Wald.lean` |
+| Limit of the mSPRT's expected sample size, eqs. (10) and (20) (Pollak & Siegmund; Lai & Siegmund) | partial | PaperLib `Statistics/Sequential/LordenOvershoot.lean` has the first-order limit for a random walk crossing a constant boundary. No version for a mixture statistic or a curved boundary was found with "Pollak\|Siegmund", "nonlinear renewal\|renewal theory", or "expected sample size"; the matches are renewal theory for fixed walks, CUSUM, and the Robbins–Siegmund theorem |
+| BH under arbitrary dependence (Proposition 8) | partial | LMLExplore `EValues/MultipleTesting/BenjaminiYekutieli.lean` treats e-values, not p-values at a stopping time |
+| False coverage rate (Theorems 4 and 6) | partial | LMLExplore `EValues/MultipleTesting/FalseCoverageRate.lean` is for e-values; this library's `Statistics/Selective/FCR.lean` starts from coverage conditional on selection, a different hypothesis |
+
+## Statement grades
+
+Back-translated from the Lean by a reviewer (2026-12-22), who had not seen the paper, and then
+graded against the outline. The agent that applied the review fixes (2026-12-23) wrote the entries
+for the aliases that are new or changed since then:
+`sec_3_sequential_test`, `thm_1_1`, `thm_1_2_right_continuous`, `remark_thm_1_not_onto`,
+`remark_thm_1_repaired`, `prop_3`, `prop_3_events`, `prop_3_likelihood_ratio`, `def_4`,
+`def_4_first_eq`, `def_4_first_gt`, `def_4_hit`, `def_4_at_T`, `thm_5_counterexample`,
+`thm_5_monotone`, `def_5`, `def_5_count`, `def_5_at_T`, `thm_6_counterexample`, `thm_6_monotone`,
+and `example_1_not_fdr`. It also regraded, with unchanged statements,
+`remark_thm_1_correspondence`, `prop_3_change_of_measure`, `thm_5`, `thm_5_general`,
+`thm_5_empty`, `example_1_printed`, `example_1_fdr`, and `example_1_cells`. In the entries for
+`thm_1_1_anytime`, `thm_1_2`, and `eq_8_test` it updated the definition of a sequential test.
+
+```yaml
+- alias: "sec_3_sequential_test"
+  label: "Section 3, sequential test"
+  grade: "regularity"
+  back_translation: |
+    Definition. A sequential test for (G, mu) is a pair (T, delta), T: R -> Omega -> N u {inf}, delta: R -> Omega -> {0,1}, such that for every a in (0,1): T(a) is a G-stopping time; {delta(a) = 1} is measurable with respect to the past at T(a); delta(a) = 0 for almost every w with T(a)(w) = infinity; and mu{delta(a) = 1} <= a. For every w and 0 < a <= b < 1, T(b) <= T(a), and delta(a) = 1 implies delta(b) = 1.
+    Nesting is asked at every outcome, where the paper asks it almost surely.
+- alias: "def_1"
+  label: "Definition 1"
+  grade: "matched"
+  back_translation: |
+    Definition. p is an always valid p-value process for (G, mu) iff AV(p): [0,1]-valued everywhere, adapted, and mu{T finite, p_T <= s} <= s for all stopping times T and s in [0,1].
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+- alias: "def_1_iff"
+  label: "Definition 1"
+  grade: "side result"
+  back_translation: |
+    For any measure mu, filtration G and process p: AV(p) iff (p_n(w) in [0,1] everywhere, p adapted, and AT(p)).
+    Notation:
+    - AT(p): for all s in [0,1], mu{exists n: p_n <= s} <= s.
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+- alias: "def_1_random_time"
+  label: "Definition 1"
+  grade: "side result"
+  back_translation: |
+    If AT(p), then for every function T: Omega -> N u {inf} (no measurability or stopping property) and s in [0,1], mu{exists n: T = n and p_n <= s} <= s.
+    Notation:
+    - AT(p): for all s in [0,1], mu{exists n: p_n <= s} <= s.
+- alias: "def_1_limit"
+  label: "Definition 1"
+  grade: "side result"
+  back_translation: |
+    If mu is a probability measure and AT(p), then for every s >= 0, mu{inf_n p_n <= s} <= s.
+    Notation:
+    - AT(p): for all s in [0,1], mu{exists n: p_n <= s} <= s.
+- alias: "thm_1_1"
+  label: "Theorem 1(1)"
+  grade: "regularity"
+  back_translation: |
+    Let mu be a probability measure and SeqTest(T, delta) for (G, mu). Then AV(seqP(T, delta)).
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - SeqTest(T, delta): for a in (0,1), T(a) is a G-stopping time, {delta(a) = 1} is measurable with respect to the past at T(a), and delta(a) = 0 almost surely where T(a) = infinity; for every outcome and 0 < a <= b < 1, T(b) <= T(a) and delta(a) = 1 implies delta(b) = 1; and mu{delta(a) = 1} <= a for a in (0,1).
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+- alias: "thm_1_1_anytime"
+  label: "Theorem 1(1)"
+  grade: "side result"
+  back_translation: |
+    If mu is a probability measure and SeqTest(T, delta), then AT(seqP(T, delta)).
+    Notation:
+    - AT(p): for all s in [0,1], mu{exists n: p_n <= s} <= s.
+    - SeqTest(T, delta): for a in (0,1), T(a) is a G-stopping time, {delta(a) = 1} is measurable with respect to the past at T(a), and delta(a) = 0 almost surely where T(a) = infinity; for every outcome and 0 < a <= b < 1, T(b) <= T(a) and delta(a) = 1 implies delta(b) = 1; and mu{delta(a) = 1} <= a for a in (0,1).
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+- alias: "thm_1_1_ae"
+  label: "Theorem 1(1)"
+  grade: "side result"
+  back_translation: |
+    Let mu be a probability measure. Suppose for a.e. w, simultaneously for all 0 < a <= b < 1, delta(a)=1 implies delta(b)=1; and mu{delta(a)=1} <= a for a in (0,1). Then, for arbitrary T, AT(seqP(T, delta)).
+    Notation:
+    - AT(p): for all s in [0,1], mu{exists n: p_n <= s} <= s.
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+- alias: "thm_1_1_pairwise_ae"
+  label: "Theorem 1(1)"
+  grade: "side result"
+  back_translation: |
+    On Omega = R with Lebesgue measure restricted to [0,1], let T(a)(w) = 1 if w = 100a else infinity, delta(a)(w) = [w = 100a]. Then seqP(T, delta) is NOT anytime valid.
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+- alias: "thm_1_2"
+  label: "Theorem 1(2)"
+  grade: "matched"
+  back_translation: |
+    If AV(p), then: (i) for every real a, pT(p)(a) is a G-stopping time; (ii) SeqTest(pT(p), pD(p)) holds under mu; (iii) for all a, w, pD(p)(a)(w)=0 iff pT(p)(a)(w)=infinity.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - SeqTest(T, delta): for a in (0,1), T(a) is a G-stopping time, {delta(a) = 1} is measurable with respect to the past at T(a), and delta(a) = 0 almost surely where T(a) = infinity; for every outcome and 0 < a <= b < 1, T(b) <= T(a) and delta(a) = 1 implies delta(b) = 1; and mu{delta(a) = 1} <= a for a in (0,1).
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none); pD(p)(a) = 1 iff pT(p)(a) is finite.
+- alias: "thm_1_2_counterexample"
+  label: "Theorem 1(2)"
+  grade: "counterexample"
+  back_translation: |
+    On Omega = {heads, tails}, let T(a)(w) = 1 if w = heads and a > 1/2, else infinity, delta(a)(w) = [w = heads and a > 1/2]. Then at a = 1/2, w = heads: pT(seqP(T,delta))(1/2) != T(1/2) and pD(seqP(T,delta))(1/2) != delta(1/2).
+    The hypotheses (a sequential test under the fair coin with delta = 0 implying T = infinity) are proved separately in the lemma Counterexamples.rt_isSequentialTest.
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none); pD(p)(a) = 1 iff pT(p)(a) is finite.
+- alias: "thm_1_2_le"
+  label: "Theorem 1(2)"
+  grade: "repair"
+  back_translation: |
+    For arbitrary T, delta, any a in (0,1) and w: if delta(a)(w)=1 then pT(seqP(T,delta))(a)(w) <= T(a)(w).
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none); pD(p)(a) = 1 iff pT(p)(a) is finite.
+- alias: "thm_1_2_ge"
+  label: "Theorem 1(2)"
+  grade: "repair"
+  back_translation: |
+    Suppose T(b)(w) <= T(a)(w) for all w and 0 < a <= b < 1. Then for any a < a' < 1 and w, T(a')(w) <= pT(seqP(T,delta))(a)(w).
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none); pD(p)(a) = 1 iff pT(p)(a) is finite.
+- alias: "thm_1_2_right_continuous"
+  label: "Theorem 1(2)"
+  grade: "repair"
+  back_translation: |
+    Suppose T(b)(w') <= T(a)(w') for all w' and 0 < a <= b < 1. Fix a in (0,1) and w such that delta(a)(w) = 0 implies T(a)(w) = infinity, and such that for every natural n < T(a)(w) there is a' in (a, 1) with n < T(a')(w). Then pT(seqP(T,delta))(a)(w) = T(a)(w).
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none); pD(p)(a) = 1 iff pT(p)(a) is finite.
+- alias: "thm_1_2_msprt"
+  label: "Theorem 1(2)"
+  grade: "side result"
+  back_translation: |
+    For any process f (no martingale or sign condition), a in (0,1), w: pT(mP(f))(a)(w) = thrT(f)(a)(w) and pD(mP(f))(a)(w) = thrD(f)(a)(w).
+    Notation:
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none); pD(p)(a) = 1 iff pT(p)(a) is finite.
+    - thrT(f)(a) = first n >= 0 with f_n >= 1/a; thrD(f)(a) = 1 iff thrT(f)(a) is finite.
+    - mP(f)_n = 1/max(1, max_{k<=n} f_k).
+- alias: "remark_thm_1_monotone"
+  label: "Remark after Theorem 1"
+  grade: "matched"
+  back_translation: |
+    For arbitrary T, delta and w, the process in n, seqP(T,delta)_n(w) is nonincreasing.
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+- alias: "remark_thm_1_minimal"
+  label: "Remark after Theorem 1"
+  grade: "matched"
+  back_translation: |
+    For any p with p_n(w) in [0,1] everywhere, and all n, w: seqP(pT(p), pD(p))_n(w) <= p_n(w).
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none); pD(p)(a) = 1 iff pT(p)(a) is finite.
+- alias: "remark_thm_1_correspondence"
+  label: "Remark after Theorem 1"
+  grade: "side result"
+  back_translation: |
+    If p_n(w) is in [0,1] and nonincreasing in n for every w, then seqP(pT(p), pD(p))_n(w) = p_n(w) for all n, w.
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none); pD(p)(a) = 1 iff pT(p)(a) is finite.
+- alias: "remark_thm_1_not_onto"
+  label: "Remark after Theorem 1"
+  grade: "counterexample"
+  back_translation: |
+    Let T0(a)(w) = 1 if w = heads and a > 1/2, and infinity otherwise. For every p: N -> {heads, tails} -> R nonincreasing in n for each w, it is not the case that pT(p)(a)(heads) = T0(a)(heads) for all a in (0,1).
+    That T0, with delta0 = 1 exactly where T0 is finite, is a sequential test for a fair coin that never gives up is the separate lemma Counterexamples.rt_isSequentialTest.
+    Notation:
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none).
+- alias: "remark_thm_1_repaired"
+  label: "Remark after Theorem 1"
+  grade: "repair"
+  back_translation: |
+    Two statements about functions on a set, with no measure.
+    (i) If p_n(w) is in [0,1] and nonincreasing in n for every w, then seqP(pT(p), pD(p)) = p everywhere, and for every w, a < 1 and natural n < pT(p)(a)(w) there is a' in (a,1) with n < pT(p)(a')(w).
+    (ii) If for every w and 0 < a <= b < 1, T(b)(w) <= T(a)(w); delta(a)(w) = 0 implies T(a)(w) = infinity for a in (0,1); and for a in (0,1) and natural n < T(a)(w) there is a' in (a,1) with n < T(a')(w); then pT(seqP(T, delta))(a)(w) = T(a)(w) for all w and a in (0,1).
+    That the two maps respect validity is Theorem 1.
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+    - pT(p)(a) = first n >= 0 with p_n <= a (infinity if none); pD(p)(a) = 1 iff pT(p)(a) is finite.
+- alias: "def_2"
+  label: "Definition 2"
+  grade: "regularity"
+  back_translation: |
+    Definition. For measures P_theta (theta in an arbitrary set), random sets CI_n(w) of parameters and real a: CI is always valid at a iff for every theta and every G-stopping time T, P_theta{exists n: T = n and theta not in CI_n} <= a (negative a truncates to 0).
+- alias: "prop_1"
+  label: "Proposition 1"
+  grade: "matched"
+  back_translation: |
+    If for every theta, AV(p^theta) under P_theta, and a in [0,1], then CI_n(w) = {theta: a < p^theta_n(w)} is always valid at a in the sense of def_2.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+- alias: "prop_1_stopping"
+  label: "Proposition 1"
+  grade: "matched"
+  back_translation: |
+    Same hypotheses; for one theta and one stopping time T: P_theta{exists n: T = n and theta not in {theta': a < p^theta'_n}} <= a.
+- alias: "prop_1_uniform"
+  label: "Proposition 1"
+  grade: "matched"
+  back_translation: |
+    Same hypotheses; for every theta: P_theta{exists n: p^theta_n <= a} <= a, i.e. the sets cover theta at all times simultaneously with probability at least 1 - a.
+- alias: "prop_1_supermartingale"
+  label: "Proposition 1"
+  grade: "side result"
+  back_translation: |
+    For probability measures P_theta, processes M^theta that are nonnegative P_theta-supermartingales with E M^theta_0 <= 1, a
+    > 0 and any theta: P_theta{exists n: max_{k<=n} M^theta_k
+    >= 1/a} <= a.
+- alias: "sec_5_2_ville"
+  label: "Section 5.2, martingale inequality"
+  grade: "matched"
+  back_translation: |
+    For a finite measure mu, a nonnegative supermartingale f and eps >= 0: eps * mu{exists n: f_n >= eps} <= E f_0.
+- alias: "sec_5_2_ville_finite"
+  label: "Section 5.2, martingale inequality"
+  grade: "side result"
+  back_translation: |
+    Under the same hypotheses, for every n: eps * mu{max_{k<=n} f_k
+    >= eps} <= E f_0.
+- alias: "sec_5_2_ville_prob"
+  label: "Section 5.2, martingale inequality"
+  grade: "matched"
+  back_translation: |
+    For a finite measure mu (not necessarily a probability), a nonnegative supermartingale f with E f_0 <= 1, and c
+    > 0: mu{exists n: f_n >= c} <= 1/c.
+- alias: "eq_7_lr"
+  label: "Equation (7)"
+  grade: "regularity"
+  back_translation: |
+    For any functions f0, psi, reals th, th0, n >= 1 and points x_0..x_{n-1} with f0(x_i) != 0 and f0(xbar) != 0 (xbar their mean): prod_{i<n} f_th(x_i)/f_th0(x_i) = (f_th(xbar)/f_th0(xbar))^n.
+    Notation:
+    - f_th(x) = f0(x) exp(th x - psi(th)); E(n, s, th) = exp(n((th - th0)s - (psi(th) - psi(th0)))).
+- alias: "eq_7_support"
+  label: "Equation (7)"
+  grade: "side result"
+  back_translation: |
+    With f0 = 1 on {0,1} and 0 elsewhere, psi = 0: prod over x in {0,1} of f_1(x)/f_0(x) equals e, while (f_1(1/2)/f_0(1/2))^2 equals 0.
+- alias: "eq_7_exp_form"
+  label: "Equation (7)"
+  grade: "side result"
+  back_translation: |
+    If f0(s) != 0 then (f_th(s)/f_th0(s))^n = E(n, s, th) for every natural n.
+    Notation:
+    - f_th(x) = f0(x) exp(th x - psi(th)); E(n, s, th) = exp(n((th - th0)s - (psi(th) - psi(th0)))).
+- alias: "eq_7_lr_martingale"
+  label: "Equation (7)"
+  grade: "side result"
+  back_translation: |
+    Let mu be a probability measure, X_i measurable, independent, each with law having density f_th0 w.r.t. nu; f0 measurable and >= 0; and integral f_th d nu = 1 for the given th. Then the process in n, E(n, S_n, th) is a martingale for the data filtration under mu.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - f_th(x) = f0(x) exp(th x - psi(th)); E(n, s, th) = exp(n((th - th0)s - (psi(th) - psi(th0)))).
+- alias: "eq_7_martingale"
+  label: "Equation (7)"
+  grade: "side result"
+  back_translation: |
+    Same data, psi measurable, Theta a set of reals with integral f_th d nu = 1 for all th in Theta, H a probability measure on Theta. Then Lambda_n = integral_Theta E(n, S_n, th) dH(th) is a martingale under mu and E Lambda_0 = 1.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - f_th(x) = f0(x) exp(th x - psi(th)); E(n, s, th) = exp(n((th - th0)s - (psi(th) - psi(th0)))).
+- alias: "eq_7_mixture"
+  label: "Equation (7)"
+  grade: "side result"
+  back_translation: |
+    Let M^th (th in a measurable space) be nonnegative martingales under a probability measure mu, jointly measurable in (th, w) w.r.t. (param sigma-field x G_n), with E M^th_0 = 1; H a probability measure on the parameters. Then integral M^th_n dH(th) is a martingale and its time-0 expectation is 1.
+- alias: "eq_7_product"
+  label: "Equation (7)"
+  grade: "side result"
+  back_translation: |
+    Under a probability measure mu, let Y_{n+1} be G_{n+1}-measurable, integrable, independent of G_n, with mean 1, for every n >= 0. Then prod_{i=1}^n Y_i (empty product 1) is a G-martingale.
+- alias: "eq_8"
+  label: "Equation (8)"
+  grade: "matched"
+  back_translation: |
+    Definition. For any process f and real a: T(a) = first n >= 0 with f_n >= 1/a, infinity if none.
+- alias: "eq_8_test"
+  label: "Equation (8)"
+  grade: "matched"
+  back_translation: |
+    For a probability measure mu and a nonnegative supermartingale f with E f_0 <= 1: SeqTest(thrT(f), thrD(f)).
+    Notation:
+    - SeqTest(T, delta): for a in (0,1), T(a) is a G-stopping time, {delta(a) = 1} is measurable with respect to the past at T(a), and delta(a) = 0 almost surely where T(a) = infinity; for every outcome and 0 < a <= b < 1, T(b) <= T(a) and delta(a) = 1 implies delta(b) = 1; and mu{delta(a) = 1} <= a for a in (0,1).
+    - thrT(f)(a) = first n >= 0 with f_n >= 1/a; thrD(f)(a) = 1 iff thrT(f)(a) is finite.
+- alias: "eq_8_size"
+  label: "Equation (8)"
+  grade: "regularity"
+  back_translation: |
+    With the data and hypotheses of eq_7_martingale and a > 0: mu{exists n >= 0: integral_Theta E(n, S_n, th) dH(th) >= 1/a} <= a.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - f_th(x) = f0(x) exp(th x - psi(th)); E(n, s, th) = exp(n((th - th0)s - (psi(th) - psi(th0)))).
+- alias: "eq_8_size_abstract"
+  label: "Equation (8)"
+  grade: "side result"
+  back_translation: |
+    With the hypotheses of eq_7_mixture and a > 0: mu{exists n: integral M^th_n dH(th) >= 1/a} <= a.
+- alias: "eq_8_pvalue"
+  label: "Equation (8)"
+  grade: "side result"
+  back_translation: |
+    For any process f, n, w: seqP(thrT(f), thrD(f))_n(w) = mP(f)_n(w) = 1/max(1, max_{k<=n} f_k(w)).
+    Notation:
+    - seqP(T, delta)_n = inf of {1} and {a in (0,1): T(a) <= n and delta(a) = 1}.
+    - thrT(f)(a) = first n >= 0 with f_n >= 1/a; thrD(f)(a) = 1 iff thrT(f)(a) is finite.
+    - mP(f)_n = 1/max(1, max_{k<=n} f_k).
+- alias: "eq_8_pvalue_valid"
+  label: "Equation (8)"
+  grade: "side result"
+  back_translation: |
+    With the data and hypotheses of eq_7_martingale (no a): mP(Lambda) is AV for the data filtration under mu, where Lambda is the exponential-family mixture.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - mP(f)_n = 1/max(1, max_{k<=n} f_k).
+    - f_th(x) = f0(x) exp(th x - psi(th)); E(n, s, th) = exp(n((th - th0)s - (psi(th) - psi(th0)))).
+- alias: "eq_8_mpvalue"
+  label: "Equation (8)"
+  grade: "side result"
+  back_translation: |
+    For a probability measure mu and a nonnegative supermartingale f with E f_0 <= 1: AV(mP(f)).
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - mP(f)_n = 1/max(1, max_{k<=n} f_k).
+- alias: "eq_9"
+  label: "Equation (9)"
+  grade: "matched"
+  back_translation: |
+    Definition. delta(a)(w) = 1 iff thrT(f)(a)(w) is finite.
+    Notation:
+    - thrT(f)(a) = first n >= 0 with f_n >= 1/a; thrD(f)(a) = 1 iff thrT(f)(a) is finite.
+- alias: "sec_5_2_power_one"
+  label: "Section 5.2, power one"
+  grade: "weaker"
+  back_translation: |
+    Data IID_N(theta, v) under mu with v != 0, mixing variance t != 0, theta != th0, a > 0. Then mu-a.e. w there is n with L(v, t, th0, n, S_n(w)) >= 1/a.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - IID_N(theta, v): X_0, X_1, ... measurable, independent, each N(theta, v).
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+- alias: "sec_5_2_power_one_measure"
+  label: "Section 5.2, power one"
+  grade: "weaker"
+  back_translation: |
+    Same, mu a probability measure: mu{exists n: L(v, t, th0, n, S_n) >= 1/a} = 1.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+- alias: "sec_5_2_power_one_growth"
+  label: "Section 5.2, power one"
+  grade: "side result"
+  back_translation: |
+    For reals v, t, a > 0, any th0 and d > 0, there is N such that for all n >= N and all s with |s - th0| >= d: L(v, t, th0, n, s) >= 1/a.
+    Notation:
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+- alias: "eq_10_info"
+  label: "Equation (10)"
+  grade: "substitute"
+  back_translation: |
+    Definition. For arbitrary functions psi, dpsi: I(th, th0) = (th - th0) dpsi(th) - (psi(th) - psi(th0)).
+- alias: "eq_10_info_normal"
+  label: "Equation (10)"
+  grade: "substitute"
+  back_translation: |
+    For v != 0 and reals m, m0: with psi(e) = v e^2/2 and dpsi(e) = v e, I(m/v, m0/v) = (m - m0)^2/(2v).
+- alias: "eq_10_kl"
+  label: "Equation (10)"
+  grade: "substitute"
+  back_translation: |
+    For v != 0 (a variance) and reals th, th0: integral of log(N(th,v) density / N(th0,v) density at x) dN(th, v)(x) = (th - th0)^2/(2v).
+- alias: "normal_lr"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "matched"
+  back_translation: |
+    For v != 0, any th, th0, n >= 1 and x_0..x_{n-1}: prod_{i<n} phi_{th,v}(x_i)/phi_{th0,v}(x_i) = LR(v, th0, n, xbar, th).
+    Notation:
+    - LR(v, th0, n, s, th) = exp(n((th - th0)s - (th^2 - th0^2)/2)/v).
+    - phi_{th,v} is the N(th, v) density.
+- alias: "normal_closed_form"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "matched"
+  back_translation: |
+    For variances v, t != 0, any th0, n, s: integral LR(v, th0, n, s, th) dN(th0, t)(th) = L(v, t, th0, n, s).
+    Notation:
+    - LR(v, th0, n, s, th) = exp(n((th - th0)s - (th^2 - th0^2)/2)/v).
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+- alias: "normal_complete_square"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    For v, t != 0, any th0, n, s, th: LR(v,th0,n,s,th) * phi_{th0,t}(th) = L(v,t,th0,n,s) * phi_{m_n, w_n}(th), with m_n = th0 + n t (s - th0)/(v + n t) and w_n = t v/(v + n t).
+    Notation:
+    - LR(v, th0, n, s, th) = exp(n((th - th0)s - (th^2 - th0^2)/2)/v).
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+    - phi_{th,v} is the N(th, v) density.
+- alias: "normal_lr_martingale"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    For a probability measure mu, data IID_N(th0, v), v != 0 and any th: the process in n, LR(v, th0, n, S_n, th) is a martingale for the data filtration.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - IID_N(theta, v): X_0, X_1, ... measurable, independent, each N(theta, v).
+    - LR(v, th0, n, s, th) = exp(n((th - th0)s - (th^2 - th0^2)/2)/v).
+- alias: "normal_martingale"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    Same data, v, t != 0: the process in n, L(v,t,th0,n,S_n) is a martingale and its time-0 expectation is 1.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+- alias: "normal_size"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    Probability measure mu, data IID_N(th0, v), v, t != 0, a > 0: mu{exists n: L(v,t,th0,n,S_n) >= 1/a} <= a.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - IID_N(theta, v): X_0, X_1, ... measurable, independent, each N(theta, v).
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+- alias: "normal_pvalue"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    Probability measure mu, data IID_N(th0, v), v, t != 0: mP(L(v,t,th0,.,S)) is AV for the data filtration.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - mP(f)_n = 1/max(1, max_{k<=n} f_k).
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - IID_N(theta, v): X_0, X_1, ... measurable, independent, each N(theta, v).
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+- alias: "normal_boundary"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    For reals v, t, a > 0, any th0, s and n >= 1: 1/a <= L(v,t,th0,n,s) iff r_n(v,t,a) <= (s - th0)^2.
+    Notation:
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+    - r_n(v, t, a) = (2v(v + n t)/(n^2 t)) log(sqrt((v + n t)/v)/a).
+- alias: "normal_conf_seq"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    Probability measure mu, data IID_N(th, v), v, t != 0, a > 0: mu{exists n >= 1: (S_n - th)^2 >= r_n(v,t,a)} <= a.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - IID_N(theta, v): X_0, X_1, ... measurable, independent, each N(theta, v).
+    - r_n(v, t, a) = (2v(v + n t)/(n^2 t)) log(sqrt((v + n t)/v)/a).
+- alias: "normal_conf_seq_interval"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    Same hypotheses: mu{exists n >= 1: |S_n - th| >= sqrt(r_n(v,t,a))} <= a.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - r_n(v, t, a) = (2v(v + n t)/(n^2 t)) log(sqrt((v + n t)/v)/a).
+- alias: "normal_conf_seq_set"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    Deterministic. For reals v, t > 0, a in (0,1), any sequence X, n, w, th: th belongs to {th': a < mP(k -
+    > L(v,t,th',k,S_k))_n(w)} iff (S_k(w) - th)^2 < r_k(v,t,a) for all 1 <= k <= n.
+    Notation:
+    - mP(f)_n = 1/max(1, max_{k<=n} f_k).
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+    - r_n(v, t, a) = (2v(v + n t)/(n^2 t)) log(sqrt((v + n t)/v)/a).
+- alias: "normal_conf_seq_valid"
+  label: "Section 5.4, normal mixture mSPRT"
+  grade: "side result"
+  back_translation: |
+    Let P_th be probability measures, X measurable, with IID_N(th, v) under P_th for every real th; v, t != 0; a in [0,1]; th real; T a stopping time of the data filtration. Then P_th{exists n: T = n and th not in {th': a < mP(L(v,t,th',.,S))_n}} <= a.
+    Notation:
+    - mP(f)_n = 1/max(1, max_{k<=n} f_k).
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - IID_N(theta, v): X_0, X_1, ... measurable, independent, each N(theta, v).
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+- alias: "sec_6_1_lr"
+  label: "Section 6.1, two-stream normal p-values"
+  grade: "matched"
+  back_translation: |
+    For v != 0, reals mu, th, th0, x, y: [phi_{mu-th/2,v}(x) phi_{mu+th/2,v}(y)] / [phi_{mu-th0/2,v}(x) phi_{mu+th0/2,v}(y)] = phi_{th,2v}(y-x)/phi_{th0,2v}(y-x).
+    Notation:
+    - phi_{th,v} is the N(th, v) density.
+- alias: "sec_6_1_diff"
+  label: "Section 6.1, two-stream normal p-values"
+  grade: "side result"
+  back_translation: |
+    Suppose X_i, Y_i measurable, the pairs (X_i, Y_i) independent across i, X_i independent of Y_i, X_i ~ N(m0, v), Y_i ~ N(m1, v). Then D_i = Y_i - X_i satisfies IID_N(m1 - m0, 2v).
+    Notation:
+    - IID_N(theta, v): X_0, X_1, ... measurable, independent, each N(theta, v).
+- alias: "sec_6_1_size"
+  label: "Section 6.1, two-stream normal p-values"
+  grade: "matched"
+  back_translation: |
+    Under the two-stream model with m0 = m1 = m (any m), mu a probability measure, v, t != 0, a > 0: mu{exists n: L(2v, t, 0, n, Dbar_n) >= 1/a} <= a, Dbar_n the mean of D_1..D_n.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - L(v, t, th0, n, s) = sqrt(v/(v + n t)) exp(n^2 t (s - th0)^2/(2v(v + n t))).
+- alias: "sec_6_1_conf_seq"
+  label: "Section 6.1, two-stream normal p-values"
+  grade: "side result"
+  back_translation: |
+    Two-stream model (any m0, m1), mu a probability measure, v, t != 0, a > 0: mu{exists n >= 1: |Dbar_n - (m1 - m0)| >= sqrt(r_n(2v, t, a))} <= a.
+    Notation:
+    - S_n = (X_1 + ... + X_n)/n (S_0 = 0); the data filtration is generated by X_0, ..., X_n.
+    - r_n(v, t, a) = (2v(v + n t)/(n^2 t)) log(sqrt((v + n t)/v)/a).
+- alias: "eq_22"
+  label: "Equation (22)"
+  grade: "matched"
+  back_translation: |
+    For v != 0, reals mu, th, th0, sequences x, y and n >= 1: prod_{i<n} of the pair likelihood ratio of sec_6_1_lr = LR(2v, th0, n, mean_{i<n}(y_i - x_i), th).
+    Notation:
+    - LR(v, th0, n, s, th) = exp(n((th - th0)s - (th^2 - th0^2)/2)/v).
+- alias: "prop_2"
+  label: "Proposition 2"
+  grade: "cited hypothesis"
+  back_translation: |
+    mu a probability measure. Let T_k >= 0 be integrable real random variables (arbitrary), L_k > 0, M_k > 0 with M_k/L_k -> infinity, E T_k / L_k -> c, and for every eps > 0, mu{|T_k/L_k - c| > eps} -> 0. Then E min(T_k, M_k)/M_k -> 0 and mu{T_k <= M_k} -
+    > 1.
+- alias: "prop_3"
+  label: "Proposition 3"
+  grade: "regularity"
+  back_translation: |
+    X_0, X_1, ... are iid with density f_th0 w.r.t. nu under mu0, and iid with density f_th under the probability measure mu1; f0 is measurable and nonnegative, and X_0 is mu1-integrable. Let a_k > 0 with a_k tends to 0, M_k natural with M_k tends to infinity, and M_k/log(1/a_k) tends to 0. For each k let T_k be a stopping time of the data filtration, delta_k a decision measurable with respect to the past at T_k, T_k <= M_k mu1-almost surely, and mu0{delta_k = 1} <= a_k. Then mu1{delta_k = 1} tends to 0.
+    Notation:
+    - f_th(x) = f0(x) exp(th x - psi(th)); the data filtration at n is generated by X_0, ..., X_n.
+- alias: "prop_3_events"
+  label: "Proposition 3"
+  grade: "side result"
+  back_translation: |
+    The same iid model, a_k and M_k. If A_k is an event generated by X_0, ..., X_{M_k} with mu0(A_k) <= a_k for every k, then mu1(A_k) tends to 0.
+- alias: "prop_3_likelihood_ratio"
+  label: "Proposition 3"
+  grade: "side result"
+  back_translation: |
+    X_0, X_1, ... iid with density f_th0 w.r.t. nu under mu0 and with density f_th under mu1; f0 measurable and nonnegative. For every event A generated by X_0, ..., X_n, mu1(A) is the integral over A of prod_{i=0}^{n} exp((th - th0) X_i - (psi(th) - psi(th0))) d mu0.
+    Notation:
+    - f_th(x) = f0(x) exp(th x - psi(th)).
+- alias: "prop_3_change_of_measure"
+  label: "Proposition 3"
+  grade: "side result"
+  back_translation: |
+    For any measure m0, measurable density l >= 0 (extended), measurable A and c in [0, infinity]: (l m0)(A) <= c m0(A) + (l m0){l
+    > c}.
+- alias: "thm_3_first_order"
+  label: "Theorem 3"
+  grade: "substitute"
+  back_translation: |
+    Pure real algebra: if W (q1/q) + Wt = 0 and W (q2/q) - Wpsi = 0 then q1 Wpsi = -(q2 Wt).
+- alias: "thm_3_printed_sign"
+  label: "Theorem 3"
+  grade: "substitute"
+  back_translation: |
+    Under the same two equations, if also q1 Wpsi = q2 Wt, then q2 Wt = 0.
+- alias: "eq_12_integrand"
+  label: "Equation (12)"
+  grade: "side result"
+  back_translation: |
+    For a variance g2 != 0 and th != 0: -(th^2/2)^{-1} log phi_{0,g2}(th) = th^{-2} log g2 + 1/g2 + th^{-2} log(2 pi).
+    Notation:
+    - phi_{th,v} is the N(th, v) density.
+- alias: "eq_12_min"
+  label: "Equation (12)"
+  grade: "weaker"
+  back_translation: |
+    For a, p, g2 > 0: a log(p/a) + p/(p/a) <= a log g2 + p/g2.
+- alias: "eq_12"
+  label: "Equation (12)"
+  grade: "side result"
+  back_translation: |
+    For reals t != 0, Phib, phib, b with phib/b - Phib != 0: 2 Phib / ((2/t)(phib/b - Phib)) = t (Phib/(phib/b - Phib)).
+- alias: "prop_4_run_length"
+  label: "Proposition 4"
+  grade: "substitute"
+  back_translation: |
+    mu a probability measure, M >= 1, tau: Omega -> N measurable with tau <= M, rej measurable with tau = M off rej. Then 1 - mu(rej) <= E tau / M.
+- alias: "prop_6_info"
+  label: "Proposition 6"
+  grade: "substitute"
+  back_translation: |
+    For v != 0 and real th: integral log(phi_{th,2v}/phi_{0,2v}) dN(th, 2v) = th^2/(4v).
+    Notation:
+    - phi_{th,v} is the N(th, v) density.
+- alias: "sec_7_1_fdp"
+  label: "Section 7.1, FDR"
+  grade: "matched"
+  back_translation: |
+    Definition. FDP(N0, S) = |N0 n S| / max(|S|, 1) for finite sets of the m hypotheses.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "sec_7_1_fdr"
+  label: "Section 7.1, FDR"
+  grade: "side result"
+  back_translation: |
+    Definition. FDR(c, N0, p, T) = lower integral over mu of 1{T finite} FDP(N0, S(c, p_T)).
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "sec_7_2_count"
+  label: "Section 7.2, BH procedures"
+  grade: "matched"
+  back_translation: |
+    Definition. R(c,q) = the largest k in {0..m} with #{i: q_i <= c_k}
+    >= k, for arbitrary thresholds c and values q.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "sec_7_2_rejections"
+  label: "Section 7.2, BH procedures"
+  grade: "matched"
+  back_translation: |
+    Definition. S(c,q) = {i: q_i <= c_{R(c,q)}}.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "sec_7_2_card"
+  label: "Section 7.2, BH procedures"
+  grade: "side result"
+  back_translation: |
+    If c is nondecreasing on N then |S(c,q)| = R(c,q).
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "thm_4"
+  label: "Theorem 4"
+  grade: "extra hypothesis"
+  back_translation: |
+    Probability measure mu, m >= 1, a >= 0. P_j measurable with P_j <= 1; measurable events N(i,r) nondecreasing in r; J a fixed set; mu N(i,r) <= a r/m for r in 1..m; and for every i, r and measurable B in R^m, N(i,r) is independent of {(P with coordinate i set to 0) in B}. With c_k = a k/m and q = P: integral of FCP(w) with nc = {(i,r): w in N(i,r)} <= a (1 + |J|/m).
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FCP = #{i in J u S: (i, k_i) in nc}/max(|J u S|, 1), k_i = R if i is rejected and R+1 otherwise; FCR_D = integral over D of FCP with nc = {(i,r): w in N(i,r)}.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_4_deterministic"
+  label: "Theorem 4"
+  grade: "side result"
+  back_translation: |
+    c nondecreasing and >= 0, q_i <= 1, nc upward closed in r. Then FCP(q, nc) <= sum_{i not in J} t0(i) + sum_{i in J} (t0(i) + t1(i)), where tv(i) = sum_{r=1}^m r^{-1} 1{|J u S(c, q with q_i := v)| = r and (i,r) in nc}.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FCP = #{i in J u S: (i, k_i) in nc}/max(|J u S|, 1), k_i = R if i is rejected and R+1 otherwise; FCR_D = integral over D of FCP with nc = {(i,r): w in N(i,r)}.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_4_leave_out_zero"
+  label: "Theorem 4"
+  grade: "side result"
+  back_translation: |
+    c nondecreasing and >= 0; if i is in S(c,q) then replacing q_i by 0 leaves both R and S unchanged.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "thm_4_leave_out_one"
+  label: "Theorem 4"
+  grade: "side result"
+  back_translation: |
+    If q_i <= 1 and i is not in S(c,q) (any c), then replacing q_i by 1 leaves both R and S unchanged.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "thm_4_fcp"
+  label: "Theorem 4"
+  grade: "side result"
+  back_translation: |
+    Definition. FCP(c, J, q, nc) = #{i in J u S(c,q): (i, k_i) in nc} / max(|J u S(c,q)|, 1), k_i = R if rejected, R+1 otherwise.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FCP = #{i in J u S: (i, k_i) in nc}/max(|J u S|, 1), k_i = R if i is rejected and R+1 otherwise; FCR_D = integral over D of FCP with nc = {(i,r): w in N(i,r)}.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "def_4"
+  label: "Definition 4"
+  grade: "repair"
+  back_translation: |
+    Definition. For thresholds c, processes p^1..p^m, a random time T, an index i and r: the event {inf{n: N_n = r} <= T, T < inf{n: N_n exceeds r}, T finite}, where N_n is the number of hypotheses other than i in S(c, p_n with coordinate i set to 0).
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "def_4_first_eq"
+  label: "Definition 4"
+  grade: "side result"
+  back_translation: |
+    Definition. For a process N of natural numbers and r: the first n >= 0 with N_n = r, infinity if there is none.
+- alias: "def_4_first_gt"
+  label: "Definition 4"
+  grade: "side result"
+  back_translation: |
+    Definition. For a process N of natural numbers and r: the first n >= 0 with N_n > r, infinity if there is none.
+- alias: "def_4_hit"
+  label: "Definition 4"
+  grade: "side result"
+  back_translation: |
+    Definition. For a real process p, a random time T and real t: the event {inf{n: p_n <= t} <= T, T finite}.
+- alias: "def_4_at_T"
+  label: "Definition 4"
+  grade: "side result"
+  back_translation: |
+    If c is nondecreasing and nonnegative, every p^j is nonincreasing in n at every outcome, and r >= 1, then the event of def_4 with r - 1 equals {T finite and R(c, p_T with coordinate i set to 0) = r}.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "thm_5"
+  label: "Theorem 5"
+  grade: "repair"
+  back_translation: |
+    Finite measure mu, m >= 1; all p_j adapted; p_i AV for i in N0; I subset of N0; T a stopping time; a in [0,1]; c_k = a k/m. Assume for every i in N0 \ I: sum_{r=1}^m P(B(i,r) | {T finite, p^i_T <= a r/m}) <= 1, B(i,r) = {T finite and R(c, p_T with coordinate i set to 0) = r}. Then FDR(c, N0, p, T) <= a (|N0|/m + |I| (H_m - 1)/m).
+    The events B(i,r) are read at time T, not through first hitting times of the count.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - H_m = 1 + 1/2 + ... + 1/m.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_5_counterexample"
+  label: "Theorem 5"
+  grade: "counterexample"
+  back_translation: |
+    On four equally likely points with U in {1/4, 1/2, 3/4, 1}, m = 2 and a = 1/2, let p^1_n = U for all n and p^2_n = 1 if n = 1 and 0 otherwise, and let T = 1 if U = 1/4 and T = 2 otherwise. Then p^1 is always valid, both processes are adapted, they are independent, T is a stopping time, sum_{r=1}^2 P(L(1, r-1) | H_1(a r/2)) <= 1 with L the event of def_4, and (1/2)(1/2) < FDR(c, {1}, p, T), c_k = a k/2.
+    Notation:
+    - H_i(t) = {inf{n: p^i_n <= t} <= T, T finite}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_5_monotone"
+  label: "Theorem 5"
+  grade: "repair"
+  back_translation: |
+    Finite measure mu, m >= 1; all p^j adapted and nonincreasing in n at every outcome; p^i AV for i in N0; I a subset of N0; T a stopping time; a in [0,1]; c_k = a k/m. If for every i in N0 outside I, sum_{r=1}^m P(L(i, r-1) | H_i(a r/m)) <= 1, with L(i, r) the event of def_4, then FDR(c, N0, p, T) <= a (|N0|/m + |I| (H_m - 1)/m).
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - H_i(t) = {inf{n: p^i_n <= t} <= T, T finite}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+    - H_m = 1 + 1/2 + ... + 1/m.
+- alias: "thm_5_general"
+  label: "Theorem 5"
+  grade: "repair"
+  back_translation: |
+    Same hypotheses, with I any set of hypotheses: FDR <= |N0 \ I| a/m + |N0 n I| a H_m/m.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - H_m = 1 + 1/2 + ... + 1/m.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_5_empty"
+  label: "Theorem 5"
+  grade: "repair"
+  back_translation: |
+    Same setting; if the conditional-sum condition holds for every i in N0, then FDR <= a.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_5_fixed_count"
+  label: "Theorem 5"
+  grade: "side result"
+  back_translation: |
+    Same setting without the condition; if there is x with R(c, p_n(w)) = x whenever T(w) = n, then FDR <= a.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_5_leave_one_out"
+  label: "Theorem 5"
+  grade: "side result"
+  back_translation: |
+    c nondecreasing and >= 0; if q_i <= c_r then R(c, q with q_i := 0) = r iff R(c,q) = r.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "def_5"
+  label: "Definition 5"
+  grade: "matched"
+  back_translation: |
+    Definition. For thresholds c, a set J, processes p^1..p^m, a random time T, an index i, a real v and r: the event {inf{n: N_n = r} <= T, T < inf{n: N_n exceeds r}, T finite}, where N_n is the number of indices other than i in J u S(c, p_n with coordinate i set to v).
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "def_5_count"
+  label: "Definition 5"
+  grade: "matched"
+  back_translation: |
+    Definition. N_n = |(J u S(c, p_n with coordinate i set to v)) minus {i}|.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "def_5_at_T"
+  label: "Definition 5"
+  grade: "side result"
+  back_translation: |
+    If c is nondecreasing and nonnegative, every p^j is nonincreasing in n at every outcome, r >= 1, and either v = 0 or i is in J, then the event of def_5 with r - 1 equals {T finite and |J u S(c, p_T with coordinate i set to v)| = r}.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "thm_6"
+  label: "Theorem 6"
+  grade: "repair"
+  back_translation: |
+    Finite measure mu, m >= 1; p_j adapted with p_j <= 1; g_i AV processes; T a stopping time; a in [0,1]; c_k = a k/m; D = {T finite}; q = p_T; N(i,r) = {T finite, g^i_T <= a r/m}. Assume for every i: sum_{r=1}^m P(A(i,0,r) | N(i,r)) <= 1, and for every i in J: sum_{r=1}^m P(A(i,1,r) | N(i,r)) <= 1. Then FCR_D <= a (1 + |J|/m).
+    The events A(i,v,r) are read at time T (not through first hitting times), N(i,r) is read at T, and r counts the whole selected set including i.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - A(i,v,r) = D n {|J u S(c, q with q_i := v)| = r}.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_6_counterexample"
+  label: "Theorem 6"
+  grade: "counterexample"
+  back_translation: |
+    On 16 equally likely points, with U1 and U2 independent and uniform on {1/4, 1/2, 3/4, 1}, m = 2, J empty and a = 1/2, let p^1 = g^1 = U1 for all n, p^2 = 1 at n = 0 and 0 afterwards, g^2 = U2 for all n, and T = 0 if U1 = 1/4 and T = 1 otherwise. Then g^1 and g^2 are always valid, p^1 and p^2 are adapted, [0,1]-valued and nonincreasing in n, (p^1, g^1) is independent of (p^2, g^2), T is a stopping time, for each i and v in {0, 1} sum_{r=1}^2 P(W(i, v, r) | G_i(a r/2)) <= 1, and 1/2 < FCR on {T finite}, with c_k = a k/2, where experiment i misses at level k when g^i_T <= a k/2.
+    Notation:
+    - N^{i,v}_n = |(J u S(c, p_n with coordinate i set to v)) minus {i}|; W(i,v,r) = {inf{n: N^{i,v}_n = r} <= T < inf{n: N^{i,v}_n exceeds r}, T finite}.
+    - G_i(t) = {inf{n: g^i_n <= t} <= T, T finite}.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_6_monotone"
+  label: "Theorem 6"
+  grade: "repair"
+  back_translation: |
+    Finite measure mu, m >= 1; p^j adapted, at most 1, and nonincreasing in n; g^i AV and nonincreasing in n; T a stopping time; a in [0,1]; c_k = a k/m. If for every i, sum_{r=1}^m P(W(i, 0, r-1) | G_i(a r/m)) <= 1, and for every i in J the same with W(i, 1, r-1), then FCR on {T finite} <= a (1 + |J|/m), where experiment i misses at level k when g^i_T <= a k/m.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - N^{i,v}_n = |(J u S(c, p_n with coordinate i set to v)) minus {i}|; W(i,v,r) = {inf{n: N^{i,v}_n = r} <= T < inf{n: N^{i,v}_n exceeds r}, T finite}.
+    - G_i(t) = {inf{n: g^i_n <= t} <= T, T finite}.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "thm_6_cond"
+  label: "Theorem 6"
+  grade: "side result"
+  back_translation: |
+    Finite measure mu, m >= 1, a >= 0; any set D; random q with q_i <= 1; events N(i,r) nondecreasing in r with D n N(i,r) measurable; A(i,0,r), A(i,1,r) measurable; mu(D n N(i,r)) <= a r/m for r in 1..m; sum_r P(A(i,0,r) | D n N(i,r)) <= 1 for all i and sum_r P(A(i,1,r) | D n N(i,r)) <= 1 for i in J; c_k = a k/m. Then FCR_D <= a (1 + |J|/m).
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - A(i,v,r) = D n {|J u S(c, q with q_i := v)| = r}.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "prop_7"
+  label: "Proposition 7"
+  grade: "matched"
+  back_translation: |
+    p_i AV for i in N0 (of m hypotheses), T a stopping time, a in [0,1]: mu{exists n: T = n and some i in N0 has p^i_n <= a/m} <= a.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+- alias: "prop_7_count"
+  label: "Proposition 7"
+  grade: "matched"
+  back_translation: |
+    Same hypotheses: that probability is <= |N0| a/m.
+- alias: "prop_8"
+  label: "Proposition 8"
+  grade: "matched"
+  back_translation: |
+    Finite measure mu, m >= 1, p_i AV for i in N0 (others arbitrary), T a stopping time, a in [0,1], thresholds c_k = a k/(m H_m): FDR(c, N0, p, T) <= a. No dependence assumption.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - H_m = 1 + 1/2 + ... + 1/m.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "prop_8_step_up"
+  label: "Proposition 8"
+  grade: "matched"
+  back_translation: |
+    Same setting with thresholds c_k = b k, b >= 0, b m <= 1: FDR <= |N0| b H_m.
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+    - H_m = 1 + 1/2 + ... + 1/m.
+    - P(E | F) = mu(F n E)/mu(F), 0 when mu(F) = 0.
+- alias: "prop_8_bucket"
+  label: "Proposition 8"
+  grade: "side result"
+  back_translation: |
+    c nondecreasing, i in S(c,q): 1/R(c,q) <= sum_{j=0}^{m-1} (j+1)^{-1} 1{q_i in B_j}, with B_0 = (-inf, c_1] and B_j = (c_j, c_{j+1}].
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+- alias: "prop_8_per_hypothesis"
+  label: "Proposition 8"
+  grade: "side result"
+  back_translation: |
+    Finite measure mu, p AV, T a stopping time, b >= 0, b m <= 1: sum_{j<m} (j+1)^{-1} mu{T finite, p_T in B_j} <= b H_m, with c_k = b k.
+    Notation:
+    - AV(p): p is an always valid p-value process for (G, mu): [0,1]-valued everywhere, adapted to G, and mu{T finite, p_T <= s} <= s for every G-stopping time T and s in [0,1].
+    - H_m = 1 + 1/2 + ... + 1/m.
+- alias: "lemma_4"
+  label: "Lemma 4"
+  grade: "matched"
+  back_translation: |
+    For real F on N with F(0) = 0 and F(j+1) <= b (j+1) for all j < m (b any real): sum_{j<m} (F(j+1) - F(j))/(j+1) <= b H_m.
+    Notation:
+    - H_m = 1 + 1/2 + ... + 1/m.
+- alias: "lemma_4_abel"
+  label: "Lemma 4"
+  grade: "side result"
+  back_translation: |
+    F(0) = 0: sum_{j<m} (F(j+1)-F(j))/(j+1) = sum_{j<m} F(j+1)/((j+1)(j+2)) + F(m)/(m+1).
+- alias: "lemma_4_attained"
+  label: "Lemma 4"
+  grade: "matched"
+  back_translation: |
+    For any b, m: sum_{j<m} (b(j+1) - b j)/(j+1) = b H_m.
+    Notation:
+    - H_m = 1 + 1/2 + ... + 1/m.
+- alias: "example_1_not_fdr"
+  label: "Example 1"
+  grade: "counterexample"
+  back_translation: |
+    For any probability measure, any set N0 of the 4 hypotheses, any processes p^1..p^4 and any random time T, FDR(c, N0, p, T) with c_k = (9/10) k/4 is not equal to 9/10 + ((9/10)/16)(2 - 9(9/10) + 45 (9/10)^2).
+    Notation:
+    - For thresholds c_k and q in R^m, R(c,q) = max{k in 0..m: k <= #{i: q_i <= c_k}} and S(c,q) = {i: q_i <= c_R}.
+    - FDP(N0, S) = |N0 n S|/max(|S|, 1); FDR(c, N0, p, T) = lower integral of 1{T finite} FDP(N0, S(c, p_T)) d mu.
+- alias: "example_1_printed"
+  label: "Example 1"
+  grade: "side result"
+  back_translation: |
+    The number 9/10 + ((9/10)/16)(2 - 9(9/10) + 45 (9/10)^2) is greater than 1.
+- alias: "example_1_fdr"
+  label: "Example 1"
+  grade: "side result"
+  back_translation: |
+    For a > 0: a < 9a/8 - 3a^2/16 iff a < 2/3.
+- alias: "example_1_cells"
+  label: "Example 1"
+  grade: "side result"
+  back_translation: |
+    Polynomial identity in c: 3c + (3/4)(16c^3) + (2/3)(9c^2(1-4c)) + (1/2)(6c^2(1-4c) + 3c(1-4c)^2) = 9(4c)/8 - 3(4c)^2/16.
+```
+
+## Proof sketches
+
+Written by the re-derivation reviewer (2026-12-22). The agent that applied the review fixes rewrote
+the sketches for Section 3's sequential test, Theorem 1(1), Theorem 1(2), the remark after Theorem 1,
+equation (10), Proposition 3, Definitions 4 and 5, Theorems 5 and 6, and Example 1.
+
+```yaml
+- label: "Section 3, sequential test"
+  sketch: |
+    `IsSequentialTest` is a definition: for each level `α` in `(0,1)` a stopping time `T α` and a
+    decision `δ α` measurable with respect to the past at `T α`, zero almost surely where `T α` is
+    infinite, with `T` nonincreasing and `δ` nondecreasing in `α` at every outcome, and rejection
+    probability at most `α`. `pTest_isSequentialTest` and `threshold_isSequentialTest` supply
+    instances.
+- label: "Definition 1"
+  sketch: |
+    The definition bounds `P(T < ∞, p_T ≤ s)` at every stopping time. `isAlwaysValidPValue_iff`
+    shows this is the same as `P(∃ n, p_n ≤ s) ≤ s`: the forward direction applies the definition
+    at the first time `p` drops to `s` (`hittingAfter`), and the converse is set inclusion
+    (`IsAnytimeValid.at_randomTime`). `IsAnytimeValid.iInf_le` extends the bound to `inf_n p_n ≤
+    s` by bounding at `s + ε` and letting `ε` go to zero.
+- label: "Theorem 1(1)"
+  sketch: |
+    If `p_n ≤ s` then for every `ε > 0` some level below `s + ε` has rejected, so by nesting of
+    `δ` the test at level `s + ε` rejects; its size gives `s + ε`, and `ε` goes to zero
+    (`seqPValue_anytime_ae`, one null set for all levels). For adaptedness, `{T(α) ≤ n, δ(α) = 1}`
+    is known at time `n` because `δ(α)` is measurable at `T(α)`, and `{p_n < s}` is a union of
+    such events over rational levels (`measurable_seqPValue`). `isAlwaysValidPValue_iff` turns the
+    uniform bound into always validity. `Counterexamples.not_isAnytimeValid_of_ae_nesting` shows
+    that a separate null set for each pair of levels is not enough.
+- label: "Theorem 1(2)"
+  sketch: |
+    The test is the first time `p` reaches `α` (`hittingAfter`), a stopping time whose size is the
+    uniform-in-time bound. The printed round trip fails: for a fair coin that rejects on heads
+    only if `α > 1/2`, the p-value is `1/2` on heads, so the recovered test rejects at level `1/2`
+    while the original does not (`Counterexamples.seqPValue_roundtrip_ne`). The recovered time
+    lies between `T(α′)` and `T(α)` for `α′ > α` (`pTest_seqPValue_le`, `le_pTest_seqPValue`), so
+    the two agree where `T(·)` is right-continuous (`pTest_seqPValue_eq`). The round trip is exact
+    for a threshold test with a non-strict threshold (`pTest_mPValue`).
+- label: "Remark after Theorem 1"
+  sketch: |
+    The derived p-value is an infimum over a set that grows with `n`, so it is nonincreasing. If
+    another p-value yields the same tests, rejection by time `n` at a level forces the derived
+    p-value below that level, which gives minimality (`seqPValue_pTest_le`). A nonincreasing
+    p-value is recovered from its test, using levels just above `p_n` (`seqPValue_pTest`), so the
+    map to tests is one-to-one. It is not onto: the time at which a nonincreasing process first
+    falls to `α` is right-continuous in `α` (`pTest_rightContinuous`), and the coin test of
+    Theorem 1(2) jumps at `1/2` (`Counterexamples.rt_not_represented`). Adding right-continuity
+    gives the correspondence (`pTest_seqPValue_correspondence`).
+- label: "Definition 2"
+  sketch: |
+    `IsAlwaysValidCI` is the definition: at every parameter and stopping time, the probability
+    that the interval at that time excludes the parameter is at most `α`.
+- label: "Proposition 1"
+  sketch: |
+    Non-coverage at `T` means `p^θ_T ≤ α`, so the bound is Definition 1 at level `α`
+    (`confSeq_coverage_stopping`). Coverage at all times at once uses the uniform form of always
+    validity (`confSeq_coverage_uniform`). The supermartingale version applies `ville_prob`.
+- label: "Section 5.2, martingale inequality"
+  sketch: |
+    The aliases are the library's Ville inequality for nonnegative supermartingales, in
+    finite-horizon, infinite-horizon, and probability forms (`ville_finite`, `ville`,
+    `ville_prob`).
+- label: "Equation (7)"
+  sketch: |
+    Each density ratio is `exp((θ − θ₀)x − (ψ(θ) − ψ(θ₀)))` where `f₀(x) ≠ 0`, so the product
+    depends on the data through the sample mean (`expFam_lr_prod`); `expFam_lr_prod_support` shows
+    the printed power of a density ratio fails when the mean is off the support. The ratio process
+    is a product of independent factors of mean one, hence a martingale (`expLR_martingale`), and
+    integrating over the mixing law keeps it a martingale with mean one (`mixture_martingale`).
+- label: "Equation (8)"
+  sketch: |
+    The test stops at the first time the mixture ratio reaches `1/α`; larger `α` gives an earlier
+    time, and `ville_prob` bounds the size by `α`. Its p-value is one over the running maximum of
+    the ratio, truncated at one (`seqPValue_threshold`), which is always valid for any nonnegative
+    supermartingale with initial mean at most one (`mPValue_isAlwaysValid`).
+- label: "Equation (9)"
+  sketch: |
+    `thresholdδ` is the definition of the decision: reject if the threshold is ever reached.
+- label: "Section 5.2, power one"
+  sketch: |
+    Only the normal mixture is proved. By the strong law (`IsIIDNormal.tendsto_sampleMean`) the
+    sample mean tends to the true value, and the closed-form statistic then exceeds `1/α`, using
+    `x ≤ exp x` for an explicit lower bound (`exists_nat_normalMixLR_ge`). General exponential
+    families are not covered.
+- label: "Equation (10)"
+  sketch: |
+    Not formalized: the run-length limit that eq. (10) states is cited and not proved.
+    `expFamInfo` defines the information number with the derivative of `ψ` passed as an argument.
+    For normal data algebra gives `(m − m₀)²/(2v)`, and `normal_kl` shows that it equals the
+    expected log likelihood ratio by integrating a linear function under the Gaussian.
+- label: "Section 5.4, normal mixture mSPRT"
+  sketch: |
+    The mixture integral is a Gaussian integral with a closed form (`normal_mixture_closed_form`),
+    so the statistic is a mixture martingale and Ville bounds the size. Solving `Λ_n ≥ 1/α` for
+    the sample mean gives the radius (`one_div_le_normalMixLR_iff`), which yields the confidence
+    sequence; `mem_normal_confSeq_iff` writes the sequence of Proposition 1 as the intersection of
+    these intervals over past times.
+- label: "Section 6.1, two-stream normal p-values"
+  sketch: |
+    At a fixed average mean the pair likelihood ratio equals that of the difference, which is
+    normal with mean `θ` and variance `2σ²` (`twoSample_lr`). The differences form an i.i.d.
+    normal sequence (`IsTwoStreamNormal.diff`), so size and confidence sequence follow from the
+    one-sample normal results, uniformly in the average mean.
+- label: "Equation (22)"
+  sketch: |
+    The product over pairs of the two-stream likelihood ratio equals the product of normal ratios
+    for the differences, so the statistic depends on the data only through the mean difference
+    (`twoSample_lr_prod`).
+- label: "Proposition 2"
+  sketch: |
+    Convergence in probability of `T/log(1/α)` is assumed rather than cited. The truncated
+    run-length over `M` is at most `(E T / L)(L / M)`, which vanishes when `M/L` diverges. Power
+    tends to one because `{T > M}` eventually lies in the event that `T/L` is more than one from
+    its limit (`tendsto_runLength_power`).
+- label: "Proposition 3"
+  sketch: |
+    On events determined by the first `M` observations the law under `θ` has the product
+    likelihood ratio `ℓ_M` as its density (`IsIIDExpFam.measure_eq_withDensity`). Splitting on
+    whether `ℓ_M` exceeds `c` gives `P_θ(A) ≤ cα + P_θ(ℓ_M > c)` (`withDensity_le_mul_add`). By
+    the strong law `log ℓ_M` is about `M` times the information number, so with `log c` slightly
+    larger than that the second term tends to zero, and the first does because `M/log(1/α) → 0`
+    (`tendsto_power_zero`). For a decision rule with `T ≤ M` the rejection event is determined by
+    the first `M` observations up to a null set (`tendsto_power_zero_of_rules`).
+- label: "Theorem 3"
+  sketch: |
+    Only algebra on the first-order conditions is proved. From the two stationarity equations the
+    corrected ratio carries a minus sign (`conjugate_firstOrder`), and the printed ratio then
+    forces `∂q/∂γ₂ · E[wθ] = 0` (`conjugate_printed_sign`), so it fails whenever that product is
+    nonzero, as for an asymmetric weight. The limit is not proved.
+- label: "Equation (12)"
+  sketch: |
+    For a normal mixing density, `−I(θ,0)⁻¹ log h_γ(θ)` is computed directly
+    (`neg_inv_info_mul_log_pdf`). The resulting objective `a log γ² + p/γ²` is minimized at `p/a`
+    by `log x ≤ x − 1` (`mixObjective_min`), and `mixture_ratio_eq` rewrites that ratio in the
+    printed form. The two Gaussian integrals are not proved in Lean.
+- label: "Proposition 4"
+  sketch: |
+    Only one inequality is proved: a truncated test that stops early only to reject has run-length
+    `M` on non-rejection, so relative run-length is at least the type II error
+    (`relRunLength_ge_typeII`).
+- label: "Proposition 6"
+  sketch: |
+    Only the two-stream information number is proved, `θ²/(4σ²)`, from the normal formula with
+    variance `2σ²` (`twoStream_info`); the printed constant uses half that variance.
+- label: "Section 7.1, FDR"
+  sketch: |
+    `fdp` and `stepUpFDR` are definitions, with denominator `max(|S|, 1)` and expectation over `{T
+    < ∞}`.
+- label: "Section 7.2, BH procedures"
+  sketch: |
+    The step-up count is the largest `k` with at least `k` values at or below the `k`th threshold.
+    For monotone thresholds the rejection set has exactly that many elements, because the count at
+    the chosen threshold would otherwise qualify a larger `k` (`stepUp_card`).
+- label: "Theorem 4"
+  sketch: |
+    A pointwise bound replaces the paper's maximum over `ρ`: the step-up set equals the one with
+    `p_i` set to 0 if `i` is rejected and to 1 if not (`stepUpRej_update_zero`,
+    `stepUpRej_update_one`), and non-coverage events are nested in the level (`fcp_le`).
+    Integrating, independence of the miss event from the other p-values makes each conditional
+    probability at most the unconditional one, and the selection-count events for different `r`
+    are disjoint (`fcr_fixed_horizon`). Independence is a hypothesis the statement in the paper
+    does not mention.
+- label: "Definition 4"
+  sketch: |
+    `looWindow` is the event that `T` is finite, that the first time exactly `r` hypotheses other
+    than `i` are rejected with `p_i` set to 0 is at most `T`, and that the first time more than
+    `r` are is after `T`. For p-values nonincreasing in `n` the count is nondecreasing, so the
+    event says that the count at `T` is `r`, and with `r − 1` it is the event that `r` hypotheses
+    are rejected at `T`, `i` included (`looWindow_eq_hitCountZero`).
+- label: "Theorem 5"
+  sketch: |
+    The printed bound fails for p-values that are not monotone. With one uniform null and one
+    non-null whose p-values are `0, 1, 0, …`, the hitting-time events satisfy condition (14) at a
+    stopping time where the FDR is `3/8` against a bound of `1/4`
+    (`Counterexamples.thm5_hitting_fails`). With the events read at `T`, leaving out a null
+    outside `I` turns `1/R` into `1/r` on `{p_i ≤ c_r, count = r}`, and `P(p_i ≤ c_r) ≤ αr/m` with
+    conditional probabilities summing to at most one gives `α/m` each
+    (`sum_inv_mul_measure_inter_le`). Nulls in `I` use the bucket bound of BH under arbitrary
+    dependence, giving `α H_m/m` (`stepUp_bucket_bound`, `hitBucket_sum_le`). For nonincreasing
+    p-values the two kinds of event agree (`bhi_fdr_hitting`). No independence is used.
+- label: "Definition 5"
+  sketch: |
+    `othersWindow` is the event of Definition 4 for the count of experiments other than `i` in `J`
+    or in the step-up set with `p_i` replaced by `v`. For nonincreasing p-values, with `v = 0` or
+    `i ∈ J`, the event with `r − 1` says that `r` experiments are selected at `T`, `i` included
+    (`othersWindow_eq_selCountEvent`).
+- label: "Theorem 6"
+  sketch: |
+    With the printed `r` the theorem is false. For `m = 2` and `J` empty each printed sum is one
+    probability, so the conditions hold at every stopping time, and one null, one non-null, and a
+    time chosen from the null's p-value give FCR `9/16` at `α = 1/2`
+    (`Counterexamples.thm6_printed_fails`). For the repair, the pointwise bound of Theorem 4
+    splits the false coverage proportion into terms with `p_i` set to 0 and, for `i ∈ J`, to 1.
+    The conditional sums, with `r − 1` others and events read at `T`, and always validity of the
+    true-parameter p-values give `α/m` per term (`fcr_le_of_cond`, `fcr_sequential`).
+    `fcr_hitting` replaces the events at `T` by the hitting-time events for nonincreasing
+    p-values.
+- label: "Proposition 7"
+  sketch: |
+    A false rejection at `T` is a union over nulls of `{p^i_T ≤ α/m}`, each of probability at most
+    `α/m` by always validity (`bonferroni_fwer`, `bonferroni_fwer_le`).
+- label: "Proposition 8"
+  sketch: |
+    For a rejected `i`, `1/R` is at most the sum over threshold buckets of `1{p_i in bucket
+    j}/(j+1)` (`stepUp_bucket_bound`). At the stopping time the bucket probabilities are
+    increments of a function bounded by `βk`, and summation by parts gives `β H_m` per null
+    (`hitBucket_sum_le`, `sum_sub_div_le_harmonic`). Taking `β = α/(m H_m)` gives the result under
+    any dependence.
+- label: "Lemma 4"
+  sketch: |
+    Summation by parts rewrites `∑ (F_k − F_{k−1})/k` as `∑ F_k/(k(k+1)) + F_m/(m+1)`
+    (`sum_sub_div_eq_abel`), and `F_k ≤ βk` gives the harmonic bound. The discrete form needs no
+    density.
+- label: "Example 1"
+  sketch: |
+    An FDR is at most one (`stepUpFDR_le_one`), and the printed value at `α = 9/10` exceeds one,
+    so it is not the FDR of BH-I in any experiment (`printed_example_ne_fdr`). The other aliases
+    are arithmetic: the cell values found by hand add to `9α/8 − 3α²/16`, which exceeds `α` if and
+    only if `α < 2/3`. That this is the FDR of the example is checked by exact enumeration in the
+    Python mirror, not in Lean.
+```
+
+## Verification
+
+- **Lean.** `scripts/lake-locked.sh build ExperimentLib.Papers.JohariKoomenPekelisWalsh.Paper` passes.
+  `scripts/axcheck.sh JohariKoomenPekelisWalsh` passes on 161 aliases: standard axioms only, none
+  flagged vacuous, no sequence label without a witness.
+- **Mirror.** 80 tests pass. Theorems 5 and 6, Example 1, and the Bernoulli counterexample to Theorem
+  2 at small horizons use exact arithmetic. The normal counterexample to Theorem 2, Lemma 2, and the
+  binary rule use floats.
+- **Review.** A re-derivation from the LaTeX and a separate back-translation of the Lean, both by
+  agents (2026-12-22). The findings they added (1 for normal data, 2, 8, 13, and 14, and the size of
+  the error in 5) were rederived by the agent that applied the fixes, and most were
+  checked again separately (the binary rule, Lemma 2's limit, and Theorems 2, 5, and 6). A separate
+  reader checked the statements of the Lean added in that step, and their grades, against the outline.
+- **Not checked.** The cited limit theorems were not read. The figures and
+  simulations of Sections 5.6 and 6.2 were not reproduced. The boundary attributed to Robbins (1970) in Section 5.6 looks
+  as if it lacks a square root inside the logarithm; it is only suspected, since that source was not
+  read, and the printed boundary is conservative.

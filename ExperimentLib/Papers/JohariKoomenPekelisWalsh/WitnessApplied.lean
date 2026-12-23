@@ -18,6 +18,8 @@ public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.Witness
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.FCR
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.Efficiency
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.PowerOne
+public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.HittingTimes
+public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.Conservative
 
 @[expose] public section
 
@@ -107,7 +109,7 @@ theorem ville_prob_model : μN 0 {ω | ∃ n, 2 ≤ Λ 0 n ω} ≤ ENNReal.ofRea
 /-- **Equations (8) and (9) applied**: the threshold rule on the mixture martingale is a
 sequential test. -/
 theorem threshold_isSequentialTest_model :
-    IsSequentialTest (μN 0) (thresholdT (Λ 0)) (thresholdδ (Λ 0)) :=
+    IsSequentialTest 𝒢N (μN 0) (thresholdT (Λ 0)) (thresholdδ (Λ 0)) :=
   threshold_isSequentialTest hmart.1.supermartingale hΛnn hmart.2.le
 
 /-! ### Theorem 1 and Definition 2 -/
@@ -115,25 +117,15 @@ theorem threshold_isSequentialTest_model :
 /-- **Theorem 1(2) applied** to the normal-mixture p-value. -/
 theorem pTest_isSequentialTest_model :
     (∀ α, IsStoppingTime 𝒢N (pTest (pN 0) α)) ∧
-      IsSequentialTest (μN 0) (pTest (pN 0)) (pDecision (pN 0)) ∧
+      IsSequentialTest 𝒢N (μN 0) (pTest (pN 0)) (pDecision (pN 0)) ∧
       (∀ α ω, pDecision (pN 0) α ω = false ↔ pTest (pN 0) α ω = ⊤) :=
   pTest_isSequentialTest normalPValue_model
-
-lemma hmeas_pTest (α : ℝ) (n : ℕ) :
-    MeasurableSet[𝒢N n] {ω | pTest (pN 0) α ω ≤ n ∧ pDecision (pN 0) α ω = true} := by
-  have h := (pTest_isSequentialTest_model.1 α).measurableSet_le n
-  convert h using 1
-  ext ω
-  simp only [Set.mem_ofPred_eq]
-  refine ⟨And.left, fun hle => ⟨hle, ?_⟩⟩
-  unfold pDecision
-  simpa using ne_top_of_le_ne_top (WithTop.coe_ne_top) hle
 
 /-- **Theorem 1(1) applied** to the sequential test of Theorem 1(2) built from the normal-mixture
 p-value. -/
 theorem seqPValue_isAlwaysValid_model :
     IsAlwaysValidPValue 𝒢N (μN 0) (seqPValue (pTest (pN 0)) (pDecision (pN 0))) :=
-  seqPValue_isAlwaysValid pTest_isSequentialTest_model.2.1 hmeas_pTest
+  seqPValue_isAlwaysValid pTest_isSequentialTest_model.2.1
 
 /-- **The remark after Theorem 1, minimality, applied.** -/
 theorem seqPValue_pTest_le_model (n : ℕ) (ω : ℕ → ℝ) :
@@ -249,6 +241,54 @@ theorem tendsto_runLength_power_model :
     (fun _ => integrable_const _) (fun _ => by positivity) (fun _ => by positivity)
     hML_run hmean_run hprob_run
 
+/-! ### Proposition 3 -/
+
+/-- `N(1, 1)` data as the exponential family `φ(x) exp(θx − θ²/2)` at `θ = 1`. -/
+lemma hE1 : IsIIDExpFam (μN 1) X volume (gaussianPDFReal 0 1) (fun θ => θ ^ 2 / 2) 1 :=
+  ⟨(hN 1).meas, (hN 1).indep, fun i => by
+    rw [(hN 1).law, gaussianReal_of_var_ne_zero 1 one_ne_zero, gaussianPDF_def]
+    simp_rw [expFam_normal]⟩
+
+/-- The levels `α_k = exp(−(k + 1)²)`. -/
+noncomputable abbrev αP (k : ℕ) : ℝ := Real.exp (-((k : ℝ) + 1) ^ 2)
+
+/-- The likelihood ratio of `θ = 1` against `θ₀ = 0`. -/
+noncomputable abbrev LR (n : ℕ) (ω : ℕ → ℝ) : ℝ :=
+  expLR (fun θ => θ ^ 2 / 2) 0 n (sampleMean X n ω) 1
+
+lemma hLR : Martingale LR (dataFiltration X hE.meas) μE :=
+  expLR_martingale hE (measurable_gaussianPDFReal 0 1) (gaussianPDFReal_nonneg 0 1)
+    (expFam_normal_norm 1)
+
+/-- **Proposition 3 applied**: unit-variance normal data, `θ₀ = 0`, `θ = 1`, horizon `M_k = k`,
+levels `α_k = exp(−(k + 1)²)`, and the likelihood-ratio tests that reject when the ratio after `k`
+observations is at least `1/α_k`. Their power tends to zero. -/
+theorem tendsto_power_zero_model :
+    Tendsto (fun k => μN 1 {ω | 1 / αP k ≤ LR k ω}) atTop (𝓝 0) := by
+  have hint : Integrable (X 0) (μN 1) := by
+    have h : Integrable id ((μN 1).map (X 0)) := by
+      rw [(hN 1).law]
+      exact (memLp_id_gaussianReal 1).integrable le_rfl
+    exact (integrable_map_measure aestronglyMeasurable_id ((hN 1).meas 0).aemeasurable).1 h
+  have hlog : ∀ k : ℕ, Real.log (1 / αP k) = ((k : ℝ) + 1) ^ 2 := fun k => by
+    rw [one_div, Real.log_inv, Real.log_exp, neg_neg]
+  refine tendsto_power_zero hE hE1 (measurable_gaussianPDFReal 0 1) (gaussianPDFReal_nonneg 0 1)
+    hint (α := αP) (M := id) (fun _ => Real.exp_pos _) ?_ tendsto_id ?_ _ (fun k => ?_) fun k => ?_
+  · refine Real.tendsto_exp_neg_atTop_nhds_zero.comp ?_
+    exact (tendsto_pow_atTop two_ne_zero).comp
+      (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+  · simp only [hlog, id]
+    refine squeeze_zero (fun k => by positivity) (fun k => ?_)
+      tendsto_one_div_add_atTop_nhds_zero_nat
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  · exact (hLR.stronglyAdapted k).measurable measurableSet_Ici
+  · refine (measure_mono fun ω hω => ⟨k, hω⟩ : _ ≤ μE {ω | ∃ n, 1 / αP k ≤ LR n ω}).trans ?_
+    have h := Probability.Martingale.ville_prob hLR.supermartingale
+      (fun n ω => (expLR_pos _ _ _ _ _).le) (by simp [LR, expLR]) (c := 1 / αP k)
+      (one_div_pos.2 (Real.exp_pos _))
+    rwa [one_div_one_div] at h
+
 /-! ### Multiple testing (§7), one hypothesis -/
 
 /-- The step-up levels `c_k = k`. -/
@@ -311,6 +351,62 @@ theorem stepUpR_update_zero_iff_model :
     stepUpR cId (Function.update (fun _ : Fin 1 => (0 : ℝ)) 0 0) = 0 ↔
       stepUpR cId (fun _ : Fin 1 => (0 : ℝ)) = 0 :=
   stepUpR_update_zero_iff cId_mono cId_nonneg _ 0 (by simp)
+
+/-- **Theorem 5 applied**, with the events at `T` and with the hitting-time events: one null
+hypothesis, the normal-mixture p-value, `T = 0`, `α = 1/2`. With one hypothesis the condition is a
+single conditional probability. -/
+theorem bhi_fdr_model :
+    stepUpFDR (μN 0) (fun k => 1 / 2 / ((1 : ℕ) : ℝ) * k) univ (fun _ : Fin 1 => pN 0)
+        (fun _ => ((0 : ℕ) : WithTop ℕ)) ≤ ENNReal.ofReal (1 / 2) ∧
+      stepUpFDR (μN 0) (fun k => 1 / 2 / ((1 : ℕ) : ℝ) * k) univ (fun _ : Fin 1 => pN 0)
+        (fun _ => ((0 : ℕ) : WithTop ℕ)) ≤
+      ENNReal.ofReal (1 / 2 * (((univ : Finset (Fin 1)).card : ℝ) / ((1 : ℕ) : ℝ) +
+        ((∅ : Finset (Fin 1)).card : ℝ) * (harm 1 - 1) / ((1 : ℕ) : ℝ))) := by
+  constructor
+  · refine bhi_fdr_of_cond one_pos (fun _ => pN 0) univ (fun _ => normalPValue_model.adapted)
+      (fun _ _ => normalPValue_model) _ (isStoppingTime_const 𝒢N 0) (by norm_num) (by norm_num)
+      fun i _ => ?_
+    rw [Icc_self, sum_singleton]
+    exact prob_le_one
+  · refine bhi_fdr_hitting one_pos (fun _ => pN 0) univ ∅ (empty_subset _)
+      (fun _ => normalPValue_model.adapted) (fun _ _ => normalPValue_model)
+      (fun _ ω => mPValue_anti _ ω) _ (isStoppingTime_const 𝒢N 0) (by norm_num) (by norm_num)
+      fun i _ => ?_
+    rw [Icc_self, sum_singleton]
+    exact prob_le_one
+
+/-- **Theorem 6 applied** with the hitting-time events: one experiment, `J = {0}`, the
+normal-mixture p-value both as reported and for the true parameter, `T = 0`, `α = 1/2`. -/
+theorem fcr_hitting_model :
+    fcrOn (μN 0) (fun k => 1 / 2 / ((1 : ℕ) : ℝ) * k) univ
+        {ω : ℕ → ℝ | (fun _ => ((0 : ℕ) : WithTop ℕ)) ω ≠ ⊤}
+        (fun ω (_ : Fin 1) => stoppedValue (pN 0) (fun _ => ((0 : ℕ) : WithTop ℕ)) ω)
+        (fun _ r => hitLe (pN 0) (fun _ => ((0 : ℕ) : WithTop ℕ)) (1 / 2 / ((1 : ℕ) : ℝ) * r)) ≤
+      ENNReal.ofReal (1 / 2 * (1 + ((univ : Finset (Fin 1)).card : ℝ) / ((1 : ℕ) : ℝ))) := by
+  refine fcr_hitting one_pos (fun _ => pN 0) (fun _ => pN 0) univ
+    (fun _ => normalPValue_model.adapted) (fun _ n ω => (normalPValue_model.mem_Icc n ω).2)
+    (fun _ => normalPValue_model) (fun _ ω => mPValue_anti _ ω) (fun _ ω => mPValue_anti _ ω) _
+    (isStoppingTime_const 𝒢N 0) (by norm_num) (by norm_num) (fun i => ?_) fun i _ => ?_
+  · rw [Icc_self, sum_singleton]
+    exact prob_le_one
+  · rw [Icc_self, sum_singleton]
+    exact prob_le_one
+
+/-- **Definition 4 applied**, the hitting-time event: for the normal-mixture p-value stopped at
+`T = 0`, the event that no other experiment is rejected is the event at `T` that one is rejected
+in all. -/
+theorem looWindow_model :
+    looWindow cId (fun _ : Fin 1 => pN 0) (fun _ => ((0 : ℕ) : WithTop ℕ)) 0 (1 - 1) =
+      hitCountZero cId (fun _ : Fin 1 => pN 0) (fun _ => ((0 : ℕ) : WithTop ℕ)) 0 1 :=
+  looWindow_eq_hitCountZero cId_mono cId_nonneg (fun _ ω => mPValue_anti _ ω) _ 0 le_rfl
+
+/-- **Definition 5 applied**, the hitting-time event, in the same model. -/
+theorem othersWindow_model :
+    othersWindow cId ∅ (fun _ : Fin 1 => pN 0) (fun _ => ((0 : ℕ) : WithTop ℕ)) 0 0 (1 - 1) =
+      selCountEvent cId ∅ {ω | (fun _ => ((0 : ℕ) : WithTop ℕ)) ω ≠ ⊤}
+        (fun ω (_ : Fin 1) => stoppedValue (pN 0) (fun _ => ((0 : ℕ) : WithTop ℕ)) ω) 0 0 1 :=
+  othersWindow_eq_selCountEvent cId_mono cId_nonneg ∅ (fun _ ω => mPValue_anti _ ω) _ 0
+    (Or.inl rfl) le_rfl
 
 /-- **Definition 4 applied**: its event is measurable for the normal-mixture p-value stopped at
 `T = 0`. -/

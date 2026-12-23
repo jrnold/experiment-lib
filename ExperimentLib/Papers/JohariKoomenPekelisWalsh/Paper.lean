@@ -8,11 +8,12 @@ Propositions 1–8, Lemmas 1–4, Definitions 1–5) and equations run (1)–(22
 `docs/notes/johari-koomen-pekelis-walsh-proof-check.md` gives the verdicts.
 
 Not formalized:
-* Theorem 2 with Definition 3, Theorem 3, Proposition 4, Propositions 5–6 and Lemmas 1–3: the
-  first-order efficiency results. They rest on cited limit theorems (Pollak & Siegmund 1975,
+* Theorem 2 with Definition 3, Theorem 3, Propositions 4–6 and Lemmas 1–3: the first-order
+  efficiency results. They rest on cited limit theorems (Pollak & Siegmund 1975,
   Lai & Siegmund 1977 and 1979, Hoeffding 1960) that the library does not have. The exact pieces
   are in `Efficiency.lean`, and the note records the errors found by hand.
-* Eq. (10) as a limit, and eq. (20) (both cited). Proposition 2 is proved from eq. (10).
+* Eq. (10) as a limit, and eq. (20) (both cited). Proposition 2 is proved from eq. (10), and
+  Proposition 3 in full (`Conservative.lean`).
 * Power one for a general exponential family (only the normal mixture is proved).
 * The binary-data approximation of §6.1 and the empirical Sections 5.6 and 6.2.
 * The q-values of Appendix C.2 (checked in the Python mirror).
@@ -20,6 +21,7 @@ Not formalized:
 module
 
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.Counterexamples
+public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.MultipleCounterexamples
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.FCR
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.Efficiency
 public import ExperimentLib.Papers.JohariKoomenPekelisWalsh.PowerOne
@@ -46,13 +48,16 @@ open ExperimentLib.ResultsIndex
   license := "arXiv non-exclusive distribution license 1.0"
   formalPapers := .ineligible
   linear := ["JRN-673"]
+  source := .latex
+  review := .rederivation
   note := "docs/notes/johari-koomen-pekelis-walsh-proof-check.md"
   folders := ["ExperimentLib/Papers/JohariKoomenPekelisWalsh"]
 
 /-! ### §3–4: sequential tests, always valid p-values and confidence intervals -/
 
-/-- §3: a sequential test is a family `(T(α), δ(α))`, `α ∈ (0,1)`, nested in `α` and of size
-`α`. -/
+/-- §3: a sequential test is a family `(T(α), δ(α))`, `α ∈ (0,1)`, of stopping times and
+decisions measurable at `T(α)`, with `δ(α) = 0` a.s. where `T(α) = ∞`, nested in `α` and of size at
+most `α`. Nesting is asked at every sample point (the paper: almost surely). -/
 @[paper_result "Section 3, sequential test" (verdict := asStated)]
 alias sec_3_sequential_test := IsSequentialTest
 
@@ -76,12 +81,14 @@ alias thm_1_1 := seqPValue_isAlwaysValid
 /-- Theorem 1(1), validity: `P(∃ n, p_n ≤ s) ≤ s`. -/
 @[paper_result "Theorem 1(1)" (verdict := asStated) (severity := remark)]
 alias thm_1_1_anytime := seqPValue_anytime
-/-- Theorem 1(1) with almost-sure nesting, read as nesting of the whole family off one null
-set. Only `δ` needs to be nested. -/
+/-- Theorem 1(1), the bound `P(∃ n, p_n ≤ s) ≤ s` alone, with almost-sure nesting read as nesting
+of the whole family off one null set. Only `δ` needs to be nested. Adaptedness of `p_n` is not
+claimed here. -/
 @[paper_result "Theorem 1(1)" (verdict := asStated) (severity := remark)]
 alias thm_1_1_ae := seqPValue_anytime_ae
-/-- Theorem 1(1) fails if each pair `α ≤ β` is nested off its own null set: sizes `0`, yet
-`P(p_1 ≤ 1/1000) ≥ 1/10`. -/
+/-- The bound of Theorem 1(1) fails for a family whose pairs `α ≤ β` are each nested off their own
+null set: the p-value of the family with `T(α) = 1`, `δ(α) = 1` iff `ω = 100α` on Lebesgue `[0,1]`
+is not anytime valid. -/
 @[paper_result "Theorem 1(1)" (verdict := asStated) (severity := remark)]
 alias thm_1_1_pairwise_ae := Counterexamples.not_isAnytimeValid_of_ae_nesting
 
@@ -95,24 +102,36 @@ alias thm_1_2_counterexample := Counterexamples.seqPValue_roundtrip_ne
 /-- Theorem 1(2), repaired: `δ(α) = 1` gives `T̃(α) ≤ T(α)`. -/
 @[paper_result "Theorem 1(2)" (verdict := corrected) (severity := minor)]
 alias thm_1_2_le := pTest_seqPValue_le
-/-- Theorem 1(2), repaired: `T(α') ≤ T̃(α)` for `α < α' < 1`, so `T̃ = T` where `T(·)` is
-right-continuous. -/
+/-- Theorem 1(2), repaired: `T(α') ≤ T̃(α)` for `α < α' < 1`. -/
 @[paper_result "Theorem 1(2)" (verdict := corrected) (severity := minor)]
 alias thm_1_2_ge := le_pTest_seqPValue
+/-- Theorem 1(2), repaired: for a test that never gives up, `T̃(α) = T(α)` where `T(·)` is
+right-continuous at `α`. -/
+@[paper_result "Theorem 1(2)" (verdict := corrected) (severity := minor)]
+alias thm_1_2_right_continuous := pTest_seqPValue_eq
 /-- Theorem 1(2) for the mSPRT: the round trip is exact, because the threshold is not strict. -/
 @[paper_result "Theorem 1(2)" (verdict := corrected) (severity := minor)]
 alias thm_1_2_msprt := pTest_mPValue
 
 /-- Remark after Theorem 1: the Theorem 1(1) p-value is nonincreasing in `n`. -/
-@[paper_result "Remark after Theorem 1" (verdict := asStated) (severity := remark)]
+@[paper_result "Remark after Theorem 1" (verdict := corrected) (severity := minor)]
 alias remark_thm_1_monotone := seqPValue_anti
-/-- Remark after Theorem 1: it is the smallest p-value process representing its test. -/
-@[paper_result "Remark after Theorem 1" (verdict := asStated) (severity := remark)]
+/-- Remark after Theorem 1, minimality: if a test comes from a `[0,1]`-valued process `p` by eqs.
+(4) and (5), its Theorem 1(1) p-value is at most `p`. -/
+@[paper_result "Remark after Theorem 1" (verdict := corrected) (severity := minor)]
 alias remark_thm_1_minimal := seqPValue_pTest_le
 /-- Remark after Theorem 1: p-value to test to p-value is the identity on nonincreasing
-processes. The correspondence is onto the tests with `T(·)` right-continuous only. -/
-@[paper_result "Remark after Theorem 1" (verdict := asStated) (severity := remark)]
+processes, so the map to tests is one-to-one. -/
+@[paper_result "Remark after Theorem 1" (verdict := corrected) (severity := minor)]
 alias remark_thm_1_correspondence := seqPValue_pTest
+/-- Remark after Theorem 1: the map is not onto the tests that never give up. No process
+nonincreasing in `n` gives the coin test of Theorem 1(2)'s counterexample. -/
+@[paper_result "Remark after Theorem 1" (verdict := corrected) (severity := minor)]
+alias remark_thm_1_not_onto := Counterexamples.rt_not_represented
+/-- Remark after Theorem 1, repaired: a one-to-one correspondence between nonincreasing
+`[0,1]`-valued processes and nested tests that never give up and have `T(·)` right-continuous. -/
+@[paper_result "Remark after Theorem 1" (verdict := corrected) (severity := minor)]
+alias remark_thm_1_repaired := pTest_seqPValue_correspondence
 
 /-- Definition 2: `P_θ(T < ∞, θ ∉ CI_T) ≤ α` for every `θ` and stopping time `T`. -/
 @[paper_result "Definition 2" (verdict := asStated)]
@@ -126,7 +145,8 @@ alias prop_1_stopping := confSeq_coverage_stopping
 /-- Proposition 1, uniform in time: `P_θ(∃ n, θ ∉ CI_n) ≤ α`. -/
 @[paper_result "Proposition 1" (verdict := asStated)]
 alias prop_1_uniform := confSeq_coverage_uniform
-/-- Proposition 1 for nonnegative supermartingales `M^θ` with `E M^θ_0 ≤ 1`. -/
+/-- Proposition 1 for nonnegative supermartingales `M^θ` with `E M^θ_0 ≤ 1`: the probability that
+the running maximum of `M^θ` ever reaches `1/α` is at most `α`. -/
 @[paper_result "Proposition 1" (verdict := asStated)]
 alias prop_1_supermartingale := supermartingale_confSeq
 
@@ -147,8 +167,8 @@ alias sec_5_2_ville_prob := Probability.Martingale.ville_prob
 `(f_θ(s_n)/f_θ₀(s_n))^n`, when `f₀(s_n) ≠ 0`. -/
 @[paper_result "Equation (7)" (verdict := asStated) (severity := nit)]
 alias eq_7_lr := expFam_lr_prod
-/-- Eq. (7): the printed form reads `0/0` when the sample mean is outside the support, as for
-Bernoulli data. -/
+/-- Eq. (7): the printed form reads `0/0` when the sample mean is outside the support. Shown for
+a base function `1{x ∈ {0, 1}}` with `ψ = 0`, which is not a normalized Bernoulli family. -/
 @[paper_result "Equation (7)" (verdict := asStated) (severity := nit)]
 alias eq_7_support := expFam_lr_prod_support
 /-- Eq. (7): off that case the integrand is `exp(n((θ − θ₀)s − (ψ(θ) − ψ(θ₀))))`. -/
@@ -202,20 +222,21 @@ alias sec_5_2_power_one := normalMixLR_power_one
 /-- Power one as a probability, `P_θ(T(α) < ∞) = 1`. -/
 @[paper_result "Section 5.2, power one" (verdict := partialProof)]
 alias sec_5_2_power_one_measure := normalMixLR_power_one_measure
-/-- Power one: the statistic exceeds `1/α` past an explicit `N` once the sample mean stays
-`d > 0` away from `θ₀`. -/
+/-- Power one, the deterministic step: for `d > 0` some `N` has `Λ_n ≥ 1/α` for every `n ≥ N` at
+which the sample mean is at least `d` away from `θ₀`. -/
 @[paper_result "Section 5.2, power one" (verdict := partialProof)]
 alias sec_5_2_power_one_growth := exists_nat_normalMixLR_ge
 
-/-- Eq. (10): the information number `I(θ, θ₀) = (θ − θ₀)ψ'(θ) − (ψ(θ) − ψ(θ₀))`. The limit
-`T^H(α)/log(1/α) → I⁻¹` is cited from Pollak & Siegmund (1975) and not formalized. -/
-@[paper_result "Equation (10)" (verdict := partialProof)]
+/-- Eq. (10): the information number `I(θ, θ₀) = (θ − θ₀)ψ'(θ) − (ψ(θ) − ψ(θ₀))`, with `ψ'`
+supplied as an argument. The limit `T^H(α)/log(1/α) → I⁻¹`, which is what eq. (10) asserts, is cited
+from Pollak & Siegmund (1975) and not formalized. -/
+@[paper_result "Equation (10)" (verdict := notFormalized)]
 alias eq_10_info := expFamInfo
 /-- Eq. (10): `I = (m − m₀)²/(2v)` for `N(·, v)` data. -/
-@[paper_result "Equation (10)" (verdict := partialProof)]
+@[paper_result "Equation (10)" (verdict := notFormalized)]
 alias eq_10_info_normal := expFamInfo_normal_mean
 /-- Eq. (10): `I(θ, θ₀)` is the expected log likelihood ratio, for normal data. -/
-@[paper_result "Equation (10)" (verdict := partialProof)]
+@[paper_result "Equation (10)" (verdict := notFormalized)]
 alias eq_10_kl := normal_kl
 
 /-! ### §5.4–5.5 and §6: the normal mixture -/
@@ -277,8 +298,9 @@ alias sec_6_1_size := twoStream_typeI
 /-- §6.1: the two-stream confidence sequence for `μ₁ − μ₀`. -/
 @[paper_result "Section 6.1, two-stream normal p-values" (verdict := asStated)]
 alias sec_6_1_conf_seq := twoStream_confSeq
-/-- Eq. (22): the two-stream statistic depends on the data through the mean difference, with
-variance `2σ²`. The text says the test rejects when it "exceeds `α`"; `α⁻¹` is meant. -/
+/-- Eq. (22): the likelihood ratio of `n` pairs is the printed ratio of normal densities of the
+mean difference with variance `2σ²`, for each `θ` (the integrand of the mixture). The text says the
+test rejects when the statistic "exceeds `α`"; `α⁻¹` is meant. -/
 @[paper_result "Equation (22)" (verdict := asStated) (severity := nit)]
 alias eq_22 := twoSample_lr_prod
 
@@ -289,9 +311,21 @@ relative run-length tends to `0` and the power to `1`. -/
 @[paper_result "Proposition 2" (verdict := conditional)]
 alias prop_2 := tendsto_runLength_power
 
-/-- Proposition 3, the exact step: `P₁(A) ≤ c P₀(A) + P₁(ℓ > c)` for a likelihood ratio `ℓ`, so
-a size-`α` test has power at most `cα + P_θ(ℓ_M > c)`. The limit is not formalized. -/
-@[paper_result "Proposition 3" (verdict := partialProof)]
+/-- Proposition 3: for decision rules with `T ≤ M` and size at most `α`, if `α → 0`, `M → ∞` and
+`M/log(1/α) → 0` then the power at each `θ` tends to `0`, for iid data from an exponential family
+with finite mean under `θ` (the paper assumes a fourth moment). -/
+@[paper_result "Proposition 3" (verdict := asStated)]
+alias prop_3 := tendsto_power_zero_of_rules
+/-- Proposition 3 for rejection events that depend on the first `M` observations. -/
+@[paper_result "Proposition 3" (verdict := asStated)]
+alias prop_3_events := tendsto_power_zero
+/-- Proposition 3: on such events the law under `θ` has the product likelihood ratio as its
+density against the law under `θ₀`. -/
+@[paper_result "Proposition 3" (verdict := asStated)]
+alias prop_3_likelihood_ratio := IsIIDExpFam.measure_eq_withDensity
+/-- Proposition 3, the inequality its proof here uses: if `P₁` has density `ℓ` against `P₀` then
+`P₁(A) ≤ c P₀(A) + P₁(ℓ > c)`. -/
+@[paper_result "Proposition 3" (verdict := asStated)]
 alias prop_3_change_of_measure := withDensity_le_mul_add
 
 /-- Theorem 3, conjugate display: the first-order conditions give
@@ -316,14 +350,16 @@ alias eq_12_min := mixObjective_min
 @[paper_result "Equation (12)" (verdict := partialProof)]
 alias eq_12 := mixture_ratio_eq
 
-/-- Proposition 4 is false as printed. A truncated test that stops early only to reject has
-relative run-length at least its type II error, so the ratio cannot tend to `0` when
-`M = c log(1/α)`, where the average power stays below one. Not formalized beyond this step. -/
+/-- Proposition 4, one exact step of the hand proof that it is false as printed: a truncated test
+that stops early only to reject has relative run-length at least its type II error. By hand, the
+ratio then cannot tend to `0` when `M = c log(1/α)`, where the average power stays below one. The
+refutation itself is not formalized. -/
 @[paper_result "Proposition 4" (verdict := notFormalized) (severity := moderate)]
 alias prop_4_run_length := relRunLength_ge_typeII
 
-/-- Proposition 6: the differences have variance `2σ²`, so `I(θ, 0) = θ²/(4σ²)` and `b` should
-be `(4σ² log(1/α)/(Mτ²))^{1/2}`; the paper prints `2σ²`. The proposition is not formalized. -/
+/-- Proposition 6, the information number only: `N(θ, 2σ²)` differences have
+`I(θ, 0) = θ²/(4σ²)`. By hand, `b` should then be `(4σ² log(1/α)/(Mτ²))^{1/2}`; the paper prints
+`2σ²`. The proposition is not formalized. -/
 @[paper_result "Proposition 6" (verdict := notFormalized) (severity := minor)]
 alias prop_6_info := twoStream_info
 
@@ -371,43 +407,79 @@ alias thm_4_leave_out_one := stepUpRej_update_one
 @[paper_result "Theorem 4" (verdict := conditional) (severity := moderate)]
 alias thm_4_fcp := fcp
 
-/-- Definition 4: the event that the modified procedure on the hypotheses other than `i` rejects
-`r − 1` of them at `T`. The text defines `(S^BH)^{−i}_0` as the BH-I rejections with `p^i = 0`,
-which include `i`; the proof and the example after Theorem 5 count only the others. -/
+/-- Definition 4: the event `(T_r)_0^{−i} ≤ T < (T_r^+)_0^{−i}`, `T < ∞`, with the first times
+that the modified procedure on the hypotheses other than `i` rejects exactly `r` and more than `r`
+of them. The text defines `(S^BH)^{−i}_0` as the BH-I rejections with `p^i = 0`, which include `i`;
+the proof and the example after Theorem 5 count only the others, as here. -/
 @[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
-alias def_4 := hitCountZero
+alias def_4 := looWindow
+/-- Definition 4: `T_r`, the first time that a count equals `r`. -/
+@[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
+alias def_4_first_eq := firstEq
+/-- Definition 4: `T_r^+`, the first time that a count exceeds `r`. -/
+@[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
+alias def_4_first_gt := firstGt
+/-- Definition 4: the event `{T_r^i ≤ T < ∞}`, with `T_r^i` the first time that `p^i ≤ αr/m`. -/
+@[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
+alias def_4_hit := hitBy
+/-- Definition 4: for p-values nonincreasing in `n` the event with `r − 1` is the event, read at
+`T`, that `r` hypotheses are rejected when `p^i` is set to `0`. -/
+@[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
+alias def_4_at_T := looWindow_eq_hitCountZero
 
-/-- Theorem 5: `FDR ≤ α(m₀/m + |I| ∑_{k=2}^m k⁻¹/m)`, where the true nulls outside `I` satisfy
-`∑_r P((R_T)_0^{−i} = r − 1 | T < ∞, p^i_T ≤ αr/m) ≤ 1`. Stated with the events at `T`; the
-paper's stopping-time events are the same when the p-values are nonincreasing in `n`. -/
-@[paper_result "Theorem 5" (verdict := partialProof) (severity := remark)]
+/-- Theorem 5, repaired by reading its events at `T`: `FDR ≤ α(m₀/m + |I| ∑_{k=2}^m k⁻¹/m)`, where
+the true nulls outside `I` satisfy `∑_r P((R_T)_0^{−i} = r − 1 | T < ∞, p^i_T ≤ αr/m) ≤ 1`. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := minor)]
 alias thm_5 := bhi_fdr_sequential'
-/-- Theorem 5 for any set `I`: `FDR ≤ |N₀ \ I| α/m + |N₀ ∩ I| α H_m/m`. No independence is
-used. -/
-@[paper_result "Theorem 5" (verdict := partialProof) (severity := remark)]
+/-- Theorem 5 is false with the first hitting times of Definition 4: two independent
+p-values, of which the true null's is always valid, `α = 1/2`, the condition holds for the one true
+null, the printed bound is `1/4`, and the FDR is `3/8`. The other p-value is not monotone in `n`. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := minor)]
+alias thm_5_counterexample := Counterexamples.thm5_hitting_fails
+/-- Theorem 5 with the printed hitting-time events, for p-values nonincreasing in `n`. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := minor)]
+alias thm_5_monotone := bhi_fdr_hitting
+/-- Theorem 5 with events at `T`, for any set `I`:
+`FDR ≤ |N₀ \ I| α/m + |N₀ ∩ I| α H_m/m`. No independence is used. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := minor)]
 alias thm_5_general := bhi_fdr_sequential
-/-- Theorem 5, last sentence: with `I = ∅`, BH-I controls the FDR at `α`. -/
-@[paper_result "Theorem 5" (verdict := partialProof) (severity := remark)]
+/-- Theorem 5, last sentence, with events at `T`: with `I = ∅`, BH-I controls the FDR at `α`. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := minor)]
 alias thm_5_empty := bhi_fdr_of_cond
-/-- Theorem 5, the example after it: at a stopping time with a fixed number `x` of rejections
-the condition holds, and BH-I controls the FDR. -/
-@[paper_result "Theorem 5" (verdict := partialProof) (severity := remark)]
+/-- Theorem 5, the example after it: at a stopping time at which the number of rejections is
+always the same `x`, BH-I controls the FDR at `α`. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := minor)]
 alias thm_5_fixed_count := bhi_fdr_fixed_count
 /-- Theorem 5, leave one out: if `p_i ≤ c_r`, the count is `r` iff it is `r` with `p_i := 0`. -/
-@[paper_result "Theorem 5" (verdict := partialProof) (severity := remark)]
+@[paper_result "Theorem 5" (verdict := corrected) (severity := minor)]
 alias thm_5_leave_one_out := stepUpR_update_zero_iff
 
-/-- Definition 5: the event that `r` experiments would be selected if the p-value of `i` were
-`v ∈ {0, 1}`. -/
+/-- Definition 5: the event `(T_r)_v^{−i,J} ≤ T < (T_r^+)_v^{−i,J}`, `T < ∞`, with the first times
+that exactly `r` and more than `r` experiments other than `i` are selected when `p^i` is set to
+`v ∈ {0, 1}`. (The paper's gloss says "at least `r`" for the first; its formula has `= r`.) -/
 @[paper_result "Definition 5" (verdict := asStated)]
-alias def_5 := selCountEvent
+alias def_5 := othersWindow
+/-- Definition 5: `|((S_n)_v^{−i} ∪ J) \ i|`. -/
+@[paper_result "Definition 5" (verdict := asStated)]
+alias def_5_count := othersCount
+/-- Definition 5: for p-values nonincreasing in `n`, and `v = 0` or `i ∈ J`, the event with `r − 1`
+is the event, read at `T`, that `r` experiments are selected, `i` included. -/
+@[paper_result "Definition 5" (verdict := asStated)]
+alias def_5_at_T := othersWindow_eq_selCountEvent
 
-/-- Theorem 6: at a stopping time satisfying the conditional-sum conditions, the corrected
-intervals have `FCR ≤ α(1 + j/m)`. Conditions (16)–(17) are taken with the count of the other
-selected experiments equal to `r − 1`, as in the proof and in (14); the paper prints `r`. The
-proof repeats Theorem 4's false step about the maximum over `ρ`. -/
+/-- Theorem 6, repaired: at a stopping time satisfying the conditional-sum conditions, the
+corrected intervals have `FCR ≤ α(1 + j/m)`. Conditions (16)–(17) are taken with their events read
+at `T` and with `r − 1` other experiments selected, as in the proof and in (14); the paper prints
+`r`. The proof repeats Theorem 4's false step about the maximum over `ρ`. -/
 @[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
 alias thm_6 := fcr_sequential
+/-- Theorem 6 is false with the printed `r`: `m = 2`, `J = ∅`, `α = 1/2`, independent experiments,
+p-values nonincreasing in `n`, conditions (16)–(17) hold, and the FCR is `9/16`. -/
+@[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
+alias thm_6_counterexample := Counterexamples.thm6_printed_fails
+/-- Theorem 6 with hitting-time events and `r − 1`, for p-values nonincreasing in `n`. -/
+@[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
+alias thm_6_monotone := fcr_hitting
 /-- Theorem 6 on a general event, from which Theorem 4 also follows. -/
 @[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
 alias thm_6_cond := fcr_le_of_cond
@@ -447,15 +519,19 @@ alias lemma_4_abel := sum_sub_div_eq_abel
 @[paper_result "Lemma 4" (verdict := asStated) (severity := remark)]
 alias lemma_4_attained := sum_linear_sub_div_eq_harmonic
 
-/-- Example 1: the printed FDR `α + (α/16)(2 − 9α + 45α²)` exceeds `1` at `α = 9/10`. -/
-@[paper_result "Example 1" (verdict := corrected) (severity := minor)]
+/-- Example 1: the printed FDR `α + (α/16)(2 − 9α + 45α²)` is false at `α = 9/10`. It exceeds `1`
+there, so it is not the FDR of BH-I for any p-values and any stopping rule. -/
+@[paper_result "Example 1" (verdict := falseCounterexample) (severity := minor)]
+alias example_1_not_fdr := printed_example_ne_fdr
+/-- Example 1, arithmetic only: the printed value at `α = 9/10` exceeds `1`. -/
+@[paper_result "Example 1" (verdict := falseCounterexample) (severity := minor)]
 alias example_1_printed := printed_example_fdr_gt_one
-/-- Example 1: the FDR is `9α/8 − 3α²/16` (exact enumeration in the Python mirror), which
-exceeds `α` iff `α < 2/3`, not for all `α ∈ (0,1)`. -/
-@[paper_result "Example 1" (verdict := corrected) (severity := minor)]
+/-- Example 1, arithmetic only: `9α/8 − 3α²/16 > α` iff `α < 2/3`. That this is the example's FDR
+comes from exact enumeration in the Python mirror, not from Lean. -/
+@[paper_result "Example 1" (verdict := falseCounterexample) (severity := minor)]
 alias example_1_fdr := lt_example_fdr_iff
-/-- Example 1: the cell probabilities add up to that value. -/
-@[paper_result "Example 1" (verdict := corrected) (severity := minor)]
+/-- Example 1, arithmetic only: the sum of the cell contributions found by hand is that value. -/
+@[paper_result "Example 1" (verdict := falseCounterexample) (severity := minor)]
 alias example_1_cells := example_fdr_cell_sum
 
 /-! ### Non-vacuity -/
@@ -498,7 +574,7 @@ alias witness_def_1_random_time_applied := WitnessApplied.at_randomTime_model
 alias witness_def_1_limit_applied := WitnessApplied.iInf_le_model
 
 /-- The hypotheses of Theorem 1(1) are satisfiable. -/
-@[paper_witness "Theorem 1(1)"]
+@[paper_witness "Theorem 1(1)" "Section 3, sequential test"]
 alias witness_thm_1_1_applied := WitnessApplied.seqPValue_isAlwaysValid_model
 
 /-- The hypotheses of Theorem 1(2) are satisfiable. -/
@@ -594,13 +670,25 @@ alias witness_thm_4_leave_out_one_applied := WitnessApplied.stepUpRej_update_one
 @[paper_witness "Theorem 5"]
 alias witness_thm_5_leave_one_out_applied := WitnessApplied.stepUpR_update_zero_iff_model
 
-/-- The hypotheses of Definition 4 are satisfiable. -/
-@[paper_witness "Definition 4"]
-alias witness_def_4_applied := WitnessApplied.measurableSet_hitCountZero_model
+/-- The hypotheses of Theorem 5 (`thm_5_empty`, `thm_5_monotone`) are satisfiable. -/
+@[paper_witness "Theorem 5"]
+alias witness_thm_5_applied := WitnessApplied.bhi_fdr_model
 
-/-- The hypotheses of Definition 5 are satisfiable. -/
+/-- The hypotheses of Theorem 6 (`thm_6_monotone`) are satisfiable. -/
+@[paper_witness "Theorem 6"]
+alias witness_thm_6_applied := WitnessApplied.fcr_hitting_model
+
+/-- The hypotheses of Definition 4 (`def_4_at_T`) are satisfiable. -/
+@[paper_witness "Definition 4"]
+alias witness_def_4_applied := WitnessApplied.looWindow_model
+
+/-- The hypotheses of Definition 5 (`def_5_at_T`) are satisfiable. -/
 @[paper_witness "Definition 5"]
-alias witness_def_5_applied := WitnessApplied.measurableSet_selCountEvent_model
+alias witness_def_5_applied := WitnessApplied.othersWindow_model
+
+/-- The hypotheses of Proposition 3 are satisfiable: likelihood-ratio tests for normal data. -/
+@[paper_witness "Proposition 3"]
+alias witness_prop_3_applied := WitnessApplied.tendsto_power_zero_model
 
 /-- The hypotheses of Lemma 4 (`lemma_4`) are satisfiable. -/
 @[paper_witness "Lemma 4"]
@@ -625,8 +713,11 @@ paper_not_formalized "Definition 3"
 /-- Asymptotic, on cited results. False as printed: Definition 3 takes the infimum over `θ`,
 but for Bernoulli data with `M = (4/log 2) log(1/α)` the rule that also stops once rejection by
 `M` is impossible has the same power everywhere and about half the run-length near the null
-(hand proof and exact enumeration). The proof bounds the ratio at one `θ₁`, which gives the
-supremum over `θ`. -/
+(hand proof and exact enumeration). For normal data a competitor with an extra early boundary is
+about twice as fast at an effect size `θ` that grows as `α → 0`, `θ²` of order `log(1/α)` (hand
+derivation and numerical check). Definition 3 allows that because its infimum over `θ` is inside
+the limit; nothing is claimed for normal data at a fixed `θ`. The proof bounds the ratio at one
+`θ₁`, which gives the supremum over `θ`. -/
 paper_not_formalized "Theorem 2" (severity := major)
 
 /-- The objective minimized by the optimal mixture; eq. (12) is its normal case. -/
@@ -639,7 +730,9 @@ proof fixes `ε` first, so it needs only `λ(ε)`. -/
 paper_not_formalized "Lemma 1" (severity := minor)
 
 /-- Asymptotic. The proof gives an error of order `εM`, not `o(1)`: enough for Proposition 4,
-not for Theorem 3. -/
+not for Theorem 3. For unit normal data an asymptotic derivation, not a rigorous proof, gives a
+true error of order one, tending to `−2g(a)/a` with `a² = 2 log(1/α)/M` and `g` the prior density
+(numerical check). -/
 paper_not_formalized "Lemma 2" (severity := moderate)
 
 /-- Asymptotic, and false in its stated regime. With `n = log(1/α)` the average type II error of
@@ -653,14 +746,18 @@ paper_not_formalized "Lemma 3" (severity := moderate)
 /-- Cited from Lai & Siegmund (1979). -/
 paper_not_formalized "Equation (20)"
 
-/-- The two-stream version of Theorem 2, proved by reduction to it. Theorem 2's proof bounds the
-ratio at one `θ₁`, the supremum over `θ`, so the infimum that the definition takes is not proved
-here either. The Bernoulli counterexample to Theorem 2 does not carry over to normal data, and
-whether the statement holds is open. -/
+/-- The two-stream version of Theorem 2, proved by reduction to it. False with the printed
+infimum over `θ`: the normal-data competitor of Theorem 2, applied to the differences `Y − X`, is
+about twice as fast at an effect size that grows as `α → 0`, `θ²` of order `log(1/α)` (hand
+derivation and numerical check). Nothing is claimed at a fixed `θ`. -/
 paper_not_formalized "Proposition 5" (severity := moderate)
 
-/-- Binary data: a normal approximation with plug-in variance, valid only approximately. -/
-paper_not_formalized "Section 6.1, binary data"
+/-- Binary data: a normal approximation with plug-in variance, said to be approximately always
+valid for small `α`. It is not for normal mixing and equal success probabilities `1/2` as `α → 0`:
+paths whose two sample means are near `0` and `1` have a tiny plug-in variance, and at
+`α_n = 1/Λ_n` their probability divided by `α_n` tends to infinity (hand derivation and exact
+computation). At `n = 1` the variance can be `0`, where the paper states no convention. -/
+paper_not_formalized "Section 6.1, binary data" (severity := moderate)
 
 /-- Bonferroni and BH q-values; thresholding them at `α` reproduces the rejections (Python
 mirror). -/
