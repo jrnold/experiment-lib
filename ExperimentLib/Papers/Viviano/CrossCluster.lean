@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,11 +10,11 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-M14: Viviano et al.'s worst-case variance (Lemma 3.2) is a leading term, not a
+M14: Viviano et al.'s worst-case variance (v4's Lemma 3.2) is a leading term, not a
 finite-sample bound, once spillovers across cluster boundaries are not small.
 
-Lemma 3.2 says the worst-case variance of the Horvitz–Thompson estimator is
-`(1/n²) ∑ₖ nₖ² (ψ̄ + O(ε))` with `ε ≥ φ̄ min{n, N²max}` (Assumption 3, "local
+v4's Lemma 3.2 says the worst-case variance of the Horvitz–Thompson estimator is
+`(1/n²) ∑ₖ nₖ² (ψ̄ + O(ε))` with `ε ≥ φ̄ min{n, N²max}` (v4's Assumption 3, "local
 asymptotics"). Under Leung's cross-cluster interference (arXiv:2310.18836) the
 spillover size does not shrink, so `ε` is not small. Here two adjacent units,
 each its own cluster, carry outcomes inside the paper's class (Assumption 2 with
@@ -76,7 +76,7 @@ lemma tauHat_pair (z : Fin 2 → Bool) :
   rcases Bool.eq_false_or_eq_true (z 0) with h0 | h0 <;>
     rcases Bool.eq_false_or_eq_true (z 1) with h1 | h1 <;> simp [h0, h1] <;> norm_num
 
-/-- **Lemma 3.2's leading term is exceeded.** The outcomes are in the paper's class
+/-- **The v4 Lemma 3.2's leading term is exceeded.** The outcomes are in the paper's class
 (with `φ̄ ≤ ψ_R − ψ_L`, as Assumption 2 requires), yet the Horvitz–Thompson variance
 under Bernoulli(1/2) cluster assignment is twice `ψ̄ ∑ₖ nₖ²/n²`, where
 `ψ̄ = (2 max{|ψ_L|, |ψ_R|})²`. -/

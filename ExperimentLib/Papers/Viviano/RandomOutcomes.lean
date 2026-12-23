@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,15 +10,15 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-Viviano et al., Theorem `thm:random` (§ "Random outcomes", line 2345; proof in Appendix
-`app:proof:thm:random`, lines 2721–2825): random potential outcomes.
+Viviano et al., Theorem `thm:random` (§ "Random outcomes", v4 line 2345; proof in Appendix
+`app:proof:thm:random`, v4 lines 2721–2825): random potential outcomes.
 
 **Model.** Outcomes `Yᵢ(d)(ω)` are random through a noise draw `ω` from a finite law `N`
 (`FiniteDesign E`), drawn independently of the cluster assignment: the joint law is
 `mixDesign (design 1/2) (fun _ => N)` (`jointDesign`), as `Papers/CortezEichhornYu/Noise.lean` adds
 observation noise. The estimator is the Horvitz–Thompson `τ̂` on the realized outcomes
-(`tauRand`). The noise law has finite support, so Gaussian outcomes are not covered literally;
-only the first two moments enter.
+(`tauRand`). The noise law here has finite support. Only the first two moments enter, and
+`GeneralOutcomes.lean` uses that to extend the theorem to every square-integrable outcome law.
 
 **Assumptions** (`RandomClass`):
 * `ass:first_order_random` + `ass:exposure_restriction` on the means: `μᵢ(d) = E[Yᵢ(d)]` is in the
@@ -40,11 +40,11 @@ only the first two moments enter.
   `κ = ((18Ψ + L_g)·locRate + δ g(ψ_R))/Ψ²`.
 * MSE (`randMSE_bounds`) with target `T + λφ̄² b_n²` (the paper's `B*(C, 1) + (4g(ψ_R) − ψ̄)/n` at
   `λ = 1`).
-* Asymptotic form with `ε = 0` (`randMSE_asymptotic`): if `locRate → 0` (Assumption 3 with
+* Asymptotic form with `ε = 0` (`randMSE_asymptotic`): if `locRate → 0` (v4's Assumption 3 with
   `ε = 0`) and `δₙ → 0`, then for every `η > 0` eventually the bounds hold with `κ ≤ c η`.
 
-The lower bound is stated for every noise model whose means are `μ*`, not as the existence of one:
-whether such a model exists depends on `g`. The witness (`WitnessRandom.lean`) builds one.
+The lower bound is stated for every noise model whose means are `μ*`. `GeneralOutcomes.lean` proves
+that one exists when `x² ≤ g(x)` on `[ψ_L, ψ_R]`, and states the theorem as a supremum.
 -/
 module
 
@@ -128,7 +128,7 @@ lemma E_noise_tauRand (N : FiniteDesign E) (Y : U → (U → Bool) → E → ℝ
   exact Finset.sum_congr rfl fun i _ => by rw [FiniteDesign.E_const_mul]; rfl
 
 omit [DecidableEq U] in
-/-- **The bias is unchanged** (line 2728): [`E τ̂ − τ` equals the bias of `τ̂` on the
+/-- **The bias is unchanged** (v4 line 2728): [`E τ̂ − τ` equals the bias of `τ̂` on the
 means](goal), for [any noise law](hyp:N) and [random outcomes](hyp:Y). -/
 theorem bias_tauRand (N : FiniteDesign E) (Y : U → (U → Bool) → E → ℝ) :
     (jointDesign C N).E (tauRand clus Y) - gate (meanOut N Y) = biasHalf clus (meanOut N Y) := by
@@ -255,7 +255,8 @@ lemma E_sq_mean_ge {ψL ψR φ : ℝ} {μ : U → (U → Bool) → ℝ} (hμ : I
 
 /-! ### Variance bounds -/
 
-/-- `V₀ + (4/n²)∑ᵢ (g(ψ_R) − (μᵢ(1)² + μᵢ(0)²)/2) ≤ ψ̄ S + (4g(ψ_R) − ψ̄)/n` (lines 2797–2815). -/
+/-- `V₀ + (4/n²)∑ᵢ (g(ψ_R) − (μᵢ(1)² + μᵢ(0)²)/2) ≤ ψ̄ S + (4g(ψ_R) − ψ̄)/n` (v4 lines 2797–2815).
+-/
 lemma mainVar_add_noise_le {ψL ψR φ : ℝ} {μ : U → (U → Bool) → ℝ} (hμ : InClass G ψL ψR φ μ)
     (gR : ℝ) (hU : 0 < Fintype.card U) :
     mainVar clus μ + 4 / (Fintype.card U : ℝ) ^ 2
@@ -637,7 +638,8 @@ variable {U C E : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n
 /-- **Theorem `thm:random`, asymptotic form.** Along [a sequence of graphs and
 clusterings](hyp:G,clus) with a fixed [outcome range](hyp:hψ,hsign) and [second-moment
 function](hyp:hgmax,hgR,hLip,hLg), [spillover bounds](hyp:hφ0,hφ) and [correlation bounds
-`δₙ ≥ 0`](hyp:hδ), suppose [Assumption 3 with `ε = 0`](hyp:hloc) and [`δₙ → 0`](hyp:hδlim). Then
+`δₙ ≥ 0`](hyp:hδ), suppose [v4's Assumption 3 with `ε = 0`](hyp:hloc) and [`δₙ → 0`](hyp:hδlim).
+Then
 [for every `η > 0`, eventually every model in the class has `Var τ̂ + λ bias² ≤ Bₙ(1 + cη)`
 and every model in the class with means `μ*` has `|bias| = φ̄ₙ b_n` and
 `Var τ̂ + λ bias² ≥ Bₙ(1 − cη)`](goal), where `Bₙ = ψ̄ S + (4g(ψ_R) − ψ̄)/n + λφ̄ₙ² b_n²` and

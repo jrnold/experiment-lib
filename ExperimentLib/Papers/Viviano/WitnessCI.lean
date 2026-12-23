@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,13 +10,13 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-Vacuity sweep for Viviano et al.'s bias-aware CI results: Theorem 5.2 (`ciLength_bounds`,
-`ciLength_asymptotic`, `ciLength_tauHat`, `ciLength_tauHat_asymptotic`) and Theorem 5.1
+Vacuity sweep for Viviano et al.'s bias-aware CI results: v4's Theorem 5.2 (`ciLength_bounds`,
+`ciLength_asymptotic`, `ciLength_tauHat`, `ciLength_tauHat_asymptotic`) and Theorem 4.1
 (`coverage_liminf`, with its finite pieces `kolmogorov_tauHat` and `miss_le_max`).
 
 The model for the Horvitz–Thompson results: `n + 1` units with no edges, each its own cluster,
-outcome range `[0, 1]`. For Theorem 5.2 the spillover bound is `φ̄ₙ = 1/(n + 1)` (as in
-`WitnessAsymptotic`). For Theorem 5.1 the outcomes are `Yᵢ = Dᵢ` (no spillovers, `φ = 0`), so
+outcome range `[0, 1]`. For v4's Theorem 5.2 the spillover bound is `φ̄ₙ = 1/(n + 1)` (as in
+`WitnessAsymptotic`). For Theorem 4.1 the outcomes are `Yᵢ = Dᵢ` (no spillovers, `φ = 0`), so
 `τ̂` is unbiased with variance at most `4/(n + 1)`; then `b̄ₙ = 0`, `σ̄ₙ² = 4/(n + 1)`, `γ̄ = 1`,
 `K_n = n + 1 → ∞`, `N_max = 1` and `N_max⁸/K_n → 0`, so every hypothesis holds with a
 non-degenerate estimator and the paper's scale `σ̄ₙ² ≍ 1/K_n`.
@@ -35,7 +35,7 @@ namespace ExperimentLib.Viviano.WitnessCI
 
 open ExperimentLib.Witness.ViviAsymptotic
 
-/-! ### The abstract Theorem 5.2 -/
+/-! ### The abstract form of v4's Theorem 5.2 -/
 
 /-- **`ciLength_bounds` is not vacuous**: one design with zero bias, unit standard deviation
 and `κ = 0`. -/
@@ -64,7 +64,7 @@ theorem ciLength_asymptotic_witness :
     (fun _ => le_rfl) (fun _ _ => by simp) (fun _ _ => by simp)
     (fun _ => ⟨(), by simp, by simp⟩) (fun η hη => Eventually.of_forall fun _ => by linarith)
 
-/-! ### Theorem 5.2 for the Horvitz–Thompson estimator -/
+/-! ### v4's Theorem 5.2 for the Horvitz–Thompson estimator -/
 
 /-- **`ciLength_tauHat` is not vacuous**: one unit, no edges, `φ = 0`, so `κ = 0`. -/
 theorem ciLength_tauHat_witness :
@@ -104,7 +104,7 @@ theorem ciLength_tauHat_asymptotic_witness :
     (fun n => by rw [Fintype.card_fin]; exact Nat.succ_pos n) isoGraph_loc (by norm_num)
     (by norm_num)
 
-/-! ### Theorem 5.1 -/
+/-! ### Theorem 4.1 -/
 
 /-- The [direct-effect-only outcomes `Yᵢ = Dᵢ`](goal) on [`n + 1` units](hyp:n). -/
 def directOutcome (n : ℕ) : Fin (n + 1) → (Fin (n + 1) → Bool) → ℝ :=
@@ -148,7 +148,7 @@ lemma bias_directOutcome (n : ℕ) :
     (by norm_num) (by norm_num) _ (directOutcome_inClass n)
   rwa [zero_mul] at h
 
-/-- **`coverage_liminf` (Theorem 5.1) is not vacuous.** On the edgeless sequence with singleton
+/-- **`coverage_liminf` (Theorem 4.1) is not vacuous.** On the edgeless sequence with singleton
 clusters and `Yᵢ = Dᵢ`, every hypothesis holds with `γ̄ = 1`, `b̄ₙ = 0`, `σ̄ₙ² = 4/(n + 1)`,
 `η = 4` and `α = 1/4`. -/
 theorem coverage_liminf_witness :
@@ -159,11 +159,9 @@ theorem coverage_liminf_witness :
     rw [Fintype.card_fin]; push_cast; ring
   refine coverage_liminf (U := fun n => Fin (n + 1)) (C := fun n => Fin (n + 1)) isoGraph
     (fun _ => id) (fun _ => 0) directOutcome directOutcome_inClass (γ := 1) zero_le_one
-    (fun n c => ?_) ?_ ?_ (fun _ => 0) sigmaBar bias_directOutcome sd_le_sigmaBar
+    (fun n c => ?_) ?_ (fun _ => 0) sigmaBar bias_directOutcome sd_le_sigmaBar
     (η := 4) (by norm_num) (Eventually.of_forall fun n => ?_) (by norm_num) (by norm_num)
   · rw [clusterSize_id, hcard]; field_simp; norm_num
-  · simp only [hcard]
-    exact tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop
   · simp only [hcard, nMax_isoGraph, Nat.cast_one, one_pow]
     exact tendsto_one_div_add_atTop_nhds_zero_nat
   · simp only [hcard, sigmaBar]

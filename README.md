@@ -13,8 +13,8 @@ and tagged with a verdict saying what the formalization established about the pr
 Finding errors in papers is a by-product: the general results each paper needs go into a reusable
 base of theorems that later papers build on.
 
-The library covers 82 papers and 1,880 of their numbered results. 1,253 of these are formalized:
-824 are proved as stated, and 250 are shown false as printed (219 of them with a corrected
+The library covers 82 papers and 1,880 of their numbered results. 1,255 of these are formalized:
+829 are proved as stated, and 248 are shown false as printed (217 of them with a corrected
 statement proved). The rest are proved under extra hypotheses, in part, or as special cases.
 
 **Browse the results:** <https://jrnold.github.io/experiment-lib/>. The page lists every paper

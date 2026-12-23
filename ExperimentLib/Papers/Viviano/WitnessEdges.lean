@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,12 +19,12 @@ pair), and `N_max = 1`. With `φ̄ > 0` the error `κ = 17 φ̄ min(n, N_max²)/
 the bias argument `φ̄ b_n` of `χ` is positive.
 
 * `kolmogorov_tauHat_witness`: Rinott's bound applied (one edge, `φ̄ = 1/100`, `k = 2`).
-* `ciLength_tauHat_witness`: Theorem 5.2 at finite `n` (one edge, `φ̄ = 1/100`, `κ = 17/100`),
+* `ciLength_tauHat_witness`: v4's Theorem 5.2 at finite `n` (one edge, `φ̄ = 1/100`, `κ = 17/100`),
   which goes through `ciLength_bounds`.
-* `ciLength_tauHat_asymptotic_witness`: Theorem 5.2 along the edge sequence, `φ̄ₙ = 1/(n + 1)`.
+* `ciLength_tauHat_asymptotic_witness`: v4's Theorem 5.2 along the edge sequence, `φ̄ₙ = 1/(n + 1)`.
 * `memberGram_trace_bounds_witness`: the SDP trace constraints hold with `γ̄ = 1`.
-* `sdp_certificate_min_witness`: Theorem 4.2 with the minimum over `K` applies.
-* `coverage_liminf_witness`: Theorem 5.1 along the edge sequence with the paper's attaining
+* `sdp_certificate_min_witness`: Theorem 3.4 with the minimum over `K` applies.
+* `coverage_liminf_witness`: Theorem 4.1 along the edge sequence with the paper's attaining
   outcome, `b̄ₙ = φ̄ₙ = 1/(n + 1) > 0` and `σ̄ₙ² = ψ̄ S (1 + 17 φ̄ₙ)`.
 -/
 module
@@ -143,7 +143,7 @@ theorem kolmogorov_tauHat_witness :
   exact ⟨μ, hμ, hν, fun s => kolmogorov_tauHat (edgeGraph 0) id hμ hν
     (fun _ => (Finset.card_le_univ _).trans (by simp)) s⟩
 
-/-- **`ciLength_tauHat` (Theorem 5.2, finite `n`) with `κ > 0`.** One edge, singleton clusters,
+/-- **`ciLength_tauHat` (v4's Theorem 5.2, finite `n`) with `κ > 0`.** One edge, singleton clusters,
 `φ̄ = 1/100`: here `κ = 17/100` and the bias argument of `χ` is `φ̄ b_n = 1/100`
 (`edge_params`). -/
 theorem ciLength_tauHat_witness :
@@ -169,7 +169,7 @@ lemma phi_nonneg (n : ℕ) : 0 ≤ 1 / ((n : ℝ) + 1) := by positivity
 lemma phi_le (n : ℕ) : 1 / ((n : ℝ) + 1) ≤ 1 - 0 := by
   rw [div_le_iff₀ (by positivity)]; have : (0 : ℝ) ≤ n := n.cast_nonneg; linarith
 
-/-- Assumption 3 holds on the edge sequence with `ε = 0`. -/
+/-- v4's Assumption 3 holds on the edge sequence with `ε = 0`. -/
 lemma edge_loc :
     ∀ η > 0, ∀ᶠ n in atTop, locRate (edgeGraph n) (1 / ((n : ℝ) + 1)) ≤ 0 + η := by
   intro η hη
@@ -177,7 +177,8 @@ lemma edge_loc :
     with n hn
   rw [locRate_edge]; linarith
 
-/-- **`ciLength_tauHat_asymptotic` (Theorem 5.2) on the edge sequence**, where `b_n = 1` and the
+/-- **`ciLength_tauHat_asymptotic` (v4's Theorem 5.2) on the edge sequence**, where `b_n = 1` and
+the
 bias argument `φ̄ₙ b_n = 1/(n + 1)` is positive. -/
 theorem ciLength_tauHat_asymptotic_witness :
     ∀ η > 0, ∀ᶠ n in atTop,
@@ -197,11 +198,12 @@ theorem ciLength_tauHat_asymptotic_witness :
     (fun n => 1 / ((n : ℝ) + 1)) (by norm_num) phi_nonneg phi_le card_EU_pos edge_loc
     (by norm_num) (by norm_num)
 
-/-- The comparison standard deviation `σ̄ₙ = √(ψ̄ S (1 + 17 φ̄ₙ))`, Lemma 3.2's upper bound. -/
+/-- The comparison standard deviation `σ̄ₙ = √(ψ̄ S (1 + 17 φ̄ₙ))`, the v4 Lemma 3.2's upper bound.
+-/
 noncomputable def sigmaBar (n : ℕ) : ℝ :=
   Real.sqrt (4 * (1 / (((n : ℝ) + 1) * 2)) * (1 + 17 * (1 / ((n : ℝ) + 1))))
 
-/-- **`coverage_liminf` (Theorem 5.1) on the edge sequence.** The outcome is the paper's
+/-- **`coverage_liminf` (Theorem 4.1) on the edge sequence.** The outcome is the paper's
 attaining `μ*` with `φ̄ₙ = 1/(n + 1)`, so the bias is `φ̄ₙ b_n = 1/(n + 1) ≠ 0`; every hypothesis
 holds with `γ̄ = 1`, `K_n = 2(n + 1)`, `N_max = 1`, `b̄ₙ = 1/(n + 1)`,
 `σ̄ₙ² = ψ̄ S (1 + 17 φ̄ₙ)`, `η = 4` and `α = 1/4`. -/
@@ -219,7 +221,7 @@ theorem coverage_liminf_witness :
     rw [card_EU]; linarith
   refine coverage_liminf (U := EU) (C := EU) edgeGraph (fun _ => id)
     (fun n => 1 / ((n : ℝ) + 1)) (fun n => worstOutcome (edgeGraph n) 1 (1 / ((n : ℝ) + 1))) hμ
-    (γ := 1) zero_le_one (fun n c => ?_) hKt ?_ (fun n => 1 / ((n : ℝ) + 1)) sigmaBar
+    (γ := 1) zero_le_one (fun n c => ?_) ?_ (fun n => 1 / ((n : ℝ) + 1)) sigmaBar
     (fun n => ?_) (fun n => ?_) (η := 4) (by norm_num) (Eventually.of_forall fun n => ?_)
     (by norm_num) (by norm_num)
   · rw [clusterSize_id, one_mul, div_self (by rw [card_EU]; positivity)]; norm_num

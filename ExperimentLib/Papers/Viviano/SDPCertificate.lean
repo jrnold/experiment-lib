@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -20,15 +20,15 @@ clustering's Gram matrix `MMᵀ`, with `z = b_n` and `t = b_n²`, is feasible an
 `R_n(C; ξ)` for every clustering, and `Γ = R_n(C★; ξ)/v` bounds the ratio of the returned
 clustering's objective to that of every clustering (`sdp_certificate`).
 
-* `trace_program_argmin_iff` is Theorem 4.1: over any set of clusterings, the minimizers of `B*` are
+* `trace_program_argmin_iff` is Theorem 3.3: over any set of clusterings, the minimizers of `B*` are
   the clusterings that solve the trace program.
 * `memberGram_feasible_optional` adds the optional constraints of eq. `eq:SDP`.
-* `sdp_certificate_min` is Theorem 4.2 with the minimum over `K` in its denominator.
+* `sdp_certificate_min` is Theorem 3.4 with the minimum over `K` in its denominator.
 
 What the certificate bounds (the proof check's interpretation point 3):
 * It is relative to the **surrogate** `B* = ψ̄ ∑ n_k²/n² + λφ̄² b_n²` (`worstMSE`), through
   `B* = λφ̄² R_n` (`sdp_certificate_worstMSE`), not to the true worst-case MSE `B_n`, which
-  equals `B*` only up to the factor `1 + O(ε)` of Theorem 3.3.
+  equals `B*` only up to the factor `1 + O(ε)` of v4's Theorem 3.3.
 * Without the optional constraints (`P = True`) it covers **every** clustering, with any number
   of clusters and any cluster type, not only the `K`-cluster class `𝔉`. With optional
   constraints `P` it covers the clusterings whose Gram matrix satisfies `P`
@@ -90,7 +90,7 @@ theorem memberGram_feasible (ξ : ℝ) :
 
 omit [DecidableEq U] in
 /-- **The member Gram meets the paper's trace constraints.** For [a clustering into `K`
-labels](hyp:hC) with [cluster sizes at most `γ̄ n/K`](hyp:hsize) (Assumption 4), [`n²/K ≤
+labels](hyp:hC) with [cluster sizes at most `γ̄ n/K`](hyp:hsize) (Assumption 3), [`n²/K ≤
 Tr(11ᵀMMᵀ) ≤ γ̄ n²/K`](goal): the optional constraints of eq. `eq:SDP` hold at every feasible
 clustering, so `sdp_certificate` applies with `P` these trace bounds. -/
 theorem memberGram_trace_bounds {γ : ℝ} (hC : 0 < Fintype.card C)
@@ -117,7 +117,8 @@ theorem memberGram_trace_bounds {γ : ℝ} (hC : 0 < Fintype.card C)
       _ = γ * (Fintype.card U : ℝ) ^ 2 / Fintype.card C := by
           rw [← Finset.sum_mul, hsum]; ring
 
-/-- **Every clustering is feasible for the SDP with its optional constraints** (lines 813 to 830).
+/-- **Every clustering is feasible for the SDP with its optional constraints** (v4 lines 813 to
+830).
 For [a clustering into `K` labels](hyp:hC) with [cluster sizes at most `γ̄ n/K`](hyp:hsize), [the
 Gram matrix `MMᵀ` with `z = b_n`, `t = b_n²` is feasible, has entries in `[0, 1]`, satisfies
 `n²/K ≤ Tr(11ᵀMMᵀ) = ∑ₖ nₖ² ≤ γ̄ n²/K`, and has objective `R_n(C; ξ)`](goal), for any [variance
@@ -138,7 +139,7 @@ theorem memberGram_feasible_optional (ξ : ℝ) {γ : ℝ} (hC : 0 < Fintype.car
     (memberGram_trace_bounds clus hC hsize).1, (memberGram_trace_bounds clus hC hsize).2,
     (memberGram_feasible G clus ξ).2⟩
 
-/-- The [constraints of the trace program](goal) of Theorem 4.1 for [a graph](hyp:G) and [a
+/-- The [constraints of the trace program](goal) of Theorem 3.3 for [a graph](hyp:G) and [a
 clustering](hyp:clus): [`z`](hyp:z) is `(1/n) Tr(Lᵀ(11ᵀ − MMᵀ))`, and with [`t`](hyp:t) it
 satisfies `[[t, z], [z, 1]] ⪰ 0`. -/
 def traceFeasible (z t : ℝ) : Prop :=
@@ -146,7 +147,7 @@ def traceFeasible (z t : ℝ) : Prop :=
       Matrix.trace ((normAdj G)ᵀ * (onesMat U - memberMat clus * (memberMat clus)ᵀ)) ∧
     (!![t, z; z, 1] : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef
 
-/-- **Theorem 4.1: the trace program and the design problem have the same minimizers.** Take [any
+/-- **Theorem 3.3: the trace program and the design problem have the same minimizers.** Take [any
 set of clusterings `𝔉`](hyp:F) (the paper's `𝔠_K` is one) and [a clustering `cs`](hyp:cs), in the
 paper a member of `𝔉`. With [`L = λφ̄² > 0`](hyp:hL) and `ξ = ψ̄/L`, [`cs` has the smallest `B*`
 over `𝔉` if and only if, with some `(z, t)`, it is feasible for the trace program and has the
@@ -209,7 +210,7 @@ theorem sdp_certificate_worstMSE (ψ L v : ℝ) (hψ : 0 ≤ ψ) (hL : 0 < L)
     mul_div_mul_left _ _ hL.ne']
   exact sdp_certificate G clus (ψ / L) v (div_nonneg hψ hL.le) P hv hv0 clusStar hP
 
-/-- **Theorem 4.2 with its minimum over `K`.** Let [`𝒦` be the finite nonempty set of cluster
+/-- **Theorem 3.4 with its minimum over `K`.** Let [`𝒦` be the finite nonempty set of cluster
 numbers](hyp:hKs) of Algorithm 1 and, for each `K ∈ 𝒦`, let [`v K` be a lower bound on the SDP with
 the constraints that depend on `K`](hyp:hv): `0 ≤ X_ij ≤ 1` and `n²/K ≤ Tr(11ᵀX) ≤ γ̄ n²/K`. Suppose
 [every `v K` is positive](hyp:hv0), [`ψ̄ ≥ 0`](hyp:hψ) and [`λφ̄² > 0`](hyp:hL), and put `ξ =

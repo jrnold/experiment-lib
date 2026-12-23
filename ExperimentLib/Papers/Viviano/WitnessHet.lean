@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,8 @@ range `[0, 1]` and weight `α = 1/2`. Both satisfy `|ψ_L| ≤ |ψ_R|`, `ψ̄ᵢ
 * `het_witness`: at `n = 0` and `φ̄ = 1/100`, `hetVar_bounds` with `M = 2` gives `|bias| ≤ 3/400`
   and `Var τ̂ ≤ 5 + 3/10` for every outcome, and `|bias| = 3/400` and `Var τ̂ ≥ 5 − 3/10` for the
   paper's construction.
-* `het_asymptotic_witness`: with `φ̄ₙ = 1/(n + 1)` (Assumption 3 with `ε = 0`), `γ̄ = 1`, `ψ̲ = 3`
+* `het_asymptotic_witness`: with `φ̄ₙ = 1/(n + 1)` (v4's Assumption 3 with `ε = 0`), `γ̄ = 1`, `ψ̲
+= 3`
   and `λ = 1`, the asymptotic statement holds with `κ = 40η/3`.
 -/
 module

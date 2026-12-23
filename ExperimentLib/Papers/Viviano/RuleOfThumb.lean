@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,7 +10,7 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-M5: Viviano et al.'s Theorem 3.4 (rule of thumb), and its exact "if and only if" version.
+M5: Viviano et al.'s Corollary 3.1 (rule of thumb), and its exact "if and only if" version.
 
 The approximate worst-case MSE of eq. (8) is `B*(C) = ψ̄ ∑_k n_k²/n² + λφ̄² b_n(C)²`. For the
 Bernoulli design (every unit its own cluster) with every unit having a neighbor it is
@@ -109,7 +109,7 @@ theorem rule_of_thumb_iff (ψ L : ℝ) (hψ : 0 < ψ) (hN : ∀ i, (G.N i).Nonem
   · intro h; exact nonneg_of_mul_nonneg_right (by linarith) hψ
   · intro h; exact mul_nonneg hψ.le h
 
-/-- **Rule of thumb, as stated by Viviano et al. (Theorem 3.4).** With [ψ̄ > 0](hyp:hψ),
+/-- **Rule of thumb, as stated by Viviano et al. (Corollary 3.1).** With [ψ̄ > 0](hyp:hψ),
 [λφ̄² > 0](hyp:hL), [every unit having a neighbor](hyp:hN) and [`K = |C|` ≥ 1](hyp:hC), if
 `(λφ̄²/ψ̄)⁻¹ ≤ K(1 − b_n²)/γ` then the Bernoulli design is at least as bad as the cluster
 design. -/
