@@ -19,16 +19,18 @@ printed statement is false, the alias names the counterexample and, where there 
 repair. `docs/notes/thiyageswaran-mccormick-brennan-proof-check.md` gives the verdicts and the
 severities.
 
-Not formalized:
-* Proposition 5 (undefined function classes, a Donsker sketch for dependent data).
-* The concentration half of Theorem 1 and Corollary 1 (unspecified constants, cited theorems).
+Proved in part:
+* Theorem 1 and Corollary 1: the constant `c` may depend on the degree or cluster bounds, so the
+  printed dependence on `d_max` and `s_max` is not established; the cluster forms assume clusters
+  of bounded size. The paper's own proof, through cited concentration theorems, is not followed.
+* Proposition 5: only for a finite set of thresholds, where it is trivial.
 -/
 module
 
-public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.CycleUnit
-public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.Cluster
-public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.Selection
+public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.CycleVariance
+public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.Proposition5
 public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.WitnessApplied
+public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.WitnessTheorem1
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -75,11 +77,11 @@ alias eq_4 := gate_linOutcome
 @[paper_result "Eq. (7)" (verdict := asStated)]
 alias eq_7 := htH
 
-/-- Eq. (9): the MSE-optimal threshold minimizes `Bias² + Var` over the candidates. -/
+/-- Eq. (9): the MSE-optimal threshold minimizes `Bias² + Var` of `τ̂_h` over the candidates. -/
 @[paper_result "Eq. (9)" (verdict := asStated)]
 alias eq_9 := IsMSEOptimal
 
-/-! ### §2.1: the power-cycle toy results -/
+/-! ### §2.1 and Appendix A.7: the power-cycle toy results -/
 
 /-- Proposition 1: the printed "absolute bias" `γ(ρ_l − 1)` is the signed bias; the absolute
 bias is `|γ|(1 − ρ_l)`. -/
@@ -96,18 +98,68 @@ alias prop_1_counterexample := prop1_counterexample
 
 /-- Proposition 2 is false: the printed bound is identically `0` at `k = 1`, `h = 1/2`,
 `α = 0`, `β = −1`, `γ = 2`, while the variance is positive for every `n ≥ 3`. -/
-@[paper_result "Proposition 2" (verdict := falseCounterexample) (severity := moderate)]
+@[paper_result "Proposition 2" (verdict := corrected) (severity := moderate)]
 alias prop_2_counterexample := prop2_counterexample
+
+/-- Proposition 2, corrected: with `d = 2k` and `h = l/d`,
+`Var(τ̂_h) ≤ 4(d+1)²(|α|+|β|+|γ|)²/(n p^{dh})`. -/
+@[paper_result "Proposition 2" (verdict := corrected) (severity := moderate)]
+alias prop_2_corrected := cycleVar_le
+
+/-- Proposition 2 as an order in `n` only: with the other parameters fixed and a nonzero bracket,
+the variance is `O` of the absolute value of the printed bound (the bracket can be negative). -/
+@[paper_result "Proposition 2" (verdict := corrected) (severity := moderate)]
+alias prop_2_of_bracket_ne_zero := cycleVar_isBigO_prop2Bound
+
+/-- The order in `n` of Proposition 2 applied on the cycle at `h = 1/2`, `α = 1`, `β = γ = 0`. -/
+@[paper_witness "Proposition 2"]
+alias witness_prop2_order_applied := WitnessApplied.prop2_order_applied
 
 /-- Proposition 3 is false: with clusters of three on the 6-cycle at `h = 1/2` the bias is
 `−γ/3`, not `2γ(h − 1) = −γ`. -/
-@[paper_result "Proposition 3" (verdict := falseCounterexample) (severity := moderate)]
+@[paper_result "Proposition 3" (verdict := corrected) (severity := moderate)]
 alias prop_3_counterexample := prop3_counterexample
+
+/-- Proposition 3, corrected: the bias at `h = l/(2k)` is `−γ t(t+1)/(2k(2k+1))` with
+`t = min(k, 2k − l)`, for every `k ≥ 1`, `l ≤ 2k` and number of clusters `m ≥ 2`. -/
+@[paper_result "Proposition 3" (verdict := corrected) (severity := moderate)]
+alias prop_3_corrected := clusterCycleBias_eq
+
+/-- Proposition 3, corrected, for `h ≥ 1/2`: the bias is `−γ(1 − h)(d(1 − h) + 1)/(d + 1)`. -/
+@[paper_result "Proposition 3" (verdict := corrected) (severity := moderate)]
+alias prop_3_corrected_of_half_le := clusterCycleBias_eq_of_half_le
+
+/-- Proposition 3: for `h ≥ 1/2`, `2γ(h − 1)` is at least twice the bias in absolute value. -/
+@[paper_result "Proposition 3" (verdict := corrected) (severity := moderate)]
+alias prop_3_factor_two := two_mul_abs_clusterCycleBias_le
+
+/-- Proposition 3: for `1/2 ≤ h < 1` and `γ ≠ 0` the printed value differs from the bias by at
+least `|γ|(1 − h)`, whatever the number of clusters. -/
+@[paper_result "Proposition 3" (verdict := corrected) (severity := moderate)]
+alias prop_3_not_approx := prop3_not_approx
 
 /-- Proposition 4's display is false at `h = 0`: its left side is a positive multiple of `1/n`
 and its right side is `0`. This refutes the display's arithmetic, not a design variance. -/
-@[paper_result "Proposition 4" (verdict := falseCounterexample) (severity := minor)]
+@[paper_result "Proposition 4" (verdict := corrected) (severity := moderate)]
 alias prop_4_counterexample := prop4_counterexample
+
+/-- Proposition 4's formula omits `α`: at `β = γ = 0` it is zero, while the variance is positive
+when `α ≠ 0`. -/
+@[paper_result "Proposition 4" (verdict := corrected) (severity := moderate)]
+alias prop_4_variance_counterexample := prop4_variance_counterexample
+
+/-- Proposition 4, corrected: `Var(τ̂_h) ≤ 4(2d+1)(|α|+|β|+|γ|)²/(n p²)`, linear in the degree. -/
+@[paper_result "Proposition 4" (verdict := corrected) (severity := moderate)]
+alias prop_4_corrected := clusterCycleVar_le
+
+/-- Proposition 4's display holds as an order in `n`, with `d` and the other parameters fixed, for
+`0 < h ≤ 1` and `β ≠ 0`, unless `h = 1` and `γ = −β`. -/
+@[paper_result "Proposition 4" (verdict := corrected) (severity := moderate)]
+alias prop_4_display := prop4_display_isTheta
+
+/-- The display of Proposition 4 applied at `d = 2`, `p = h = 1/2`, `β = 1`, `γ = 0`. -/
+@[paper_witness "Proposition 4"]
+alias witness_prop4_display_applied := WitnessApplied.prop4_display_applied
 
 /-! ### §4: assumptions and threshold selection -/
 
@@ -145,6 +197,24 @@ version fails in the mirror test. -/
 @[paper_result "Theorem 1" (verdict := partialProof) (severity := moderate)]
 alias thm_1_step_4_fails := step_slope_counterexample
 
+/-- Theorem 1, both inequalities with `≥ Δ/2`, under unit-level Bernoulli randomization; the
+constant `c` may depend on `d_max`. -/
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := moderate)]
+alias thm_1_unit := theorem1_unit
+
+/-- Theorem 1, both inequalities with `≥ Δ/2`, under cluster-level Bernoulli randomization, for
+clusters of bounded size; the constant `c` may depend on `s_max` and the cluster size. -/
+@[paper_result "Theorem 1" (verdict := partialProof) (severity := moderate)]
+alias thm_1_cluster := theorem1_cluster
+
+/-- Theorem 1 applied to two units joined by an edge, so its hypotheses can hold together. -/
+@[paper_witness "Theorem 1"]
+alias thm_1_unit_applied := WitnessTheorem1.theorem1_unit_applied
+
+/-- The cluster-level form of Theorem 1 applied to the same instance, each unit its own cluster. -/
+@[paper_witness "Theorem 1"]
+alias thm_1_cluster_applied := WitnessTheorem1.theorem1_cluster_applied
+
 /-- Corollary 1, first inequality with `≥ Δ/2`, centered at the true criterion `M**`. -/
 @[paper_result "Corollary 1" (verdict := partialProof) (severity := moderate)]
 alias cor_1_union_bound := cor1_selection_error_le
@@ -161,10 +231,37 @@ alias cor_1_sq_bias := abs_sq_sub_sq_le_deltaTilde
 @[paper_result "Corollary 1" (verdict := partialProof) (severity := moderate)]
 alias cor_1_triangle := event_subset_of_close
 
-/-- Proposition 5 is not formalized: its function classes and "double prediction" are not
-defined, the proof is a Donsker sketch for dependent data, and with a finite `H` the supremum is
-over an empty set once `δ` is below the spacing of `H`. -/
-paper_not_formalized "Proposition 5" (severity := remark)
+/-- Corollary 1, both inequalities with `≥ Δ/2`, under unit-level Bernoulli randomization; the
+constant `c` may depend on `d_max`. -/
+@[paper_result "Corollary 1" (verdict := partialProof) (severity := moderate)]
+alias cor_1_unit := corollary1_unit
+
+/-- Corollary 1, both inequalities with `≥ Δ/2`, under cluster-level Bernoulli randomization, for
+clusters of bounded size; the constant `c` may depend on `s_max` and the cluster size. -/
+@[paper_result "Corollary 1" (verdict := partialProof) (severity := moderate)]
+alias cor_1_cluster := corollary1_cluster
+
+/-- Corollary 1 applied to two units joined by an edge, with `δ = 0`, so its hypotheses can hold
+together. -/
+@[paper_witness "Corollary 1"]
+alias cor_1_unit_applied := WitnessTheorem1.corollary1_unit_applied
+
+/-- The cluster-level form of Corollary 1 applied to the same instance, each unit its own cluster.
+-/
+@[paper_witness "Corollary 1"]
+alias cor_1_cluster_applied := WitnessTheorem1.corollary1_cluster_applied
+
+/-! ### Appendix: Proposition 5 -/
+
+/-- Proposition 5 for a finite set of thresholds, for any criteria: the supremum is over an empty
+set for small `δ` and is read as `0`. The paper's function classes and "double prediction" are not
+defined, and its proof is a Donsker sketch; neither is formalized. -/
+@[paper_result "Proposition 5" (verdict := partialProof) (severity := remark)]
+alias prop_5_finite := prop5_finite
+
+/-- The range of the supremum in Proposition 5 is empty for small `δ` when `H` is finite. -/
+@[paper_result "Proposition 5" (verdict := partialProof) (severity := remark)]
+alias prop_5_range := prop5_range_empty
 
 end Paper
 end TMB

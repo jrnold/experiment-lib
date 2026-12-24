@@ -89,9 +89,6 @@ lemma expo_powerCycle (hn : 2 * k + 1 ≤ n) (z : Fin n → Bool) (i : Fin n) :
   unfold expo nbrCount Graph.deg
   rw [card_powerCycle_N hn]
 
-lemma cnt_le (hn : 2 * k + 1 ≤ n) (z : Fin n → Bool) (i : Fin n) : cnt n k z i ≤ 2 * k := by
-  rw [← card_powerCycle_N hn i]; exact card_filter_le _ _
-
 /-- The fair-coin law of `(zᵢ, cnt)` in the power cycle. -/
 lemma fair_E_cnt (hn : 2 * k + 1 ≤ n) (i : Fin n) (F : Bool → ℕ → ℝ) :
     (fair n).E (fun z => F (z i) (cnt n k z i))

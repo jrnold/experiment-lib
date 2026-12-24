@@ -17,6 +17,12 @@ enumerating all assignments of a small graph with ``fractions.Fraction``:
   ``2 gamma (h - 1)`` in absolute value.
 * Proposition 4: the printed display ``(3d + 1 - 2dh)[...]/(n p^2) = Theta(beta^2 h^2/(n p^{2h}))``
   fails at ``h = 0``, and the true variance is not proportional to the printed left side.
+* The bounds proved in Lean hold on small cases: ``n Var <= 4 (d + 1)^2 B^2 / p^{dh}`` under unit
+  randomization and ``n Var <= 4 (2d + 1) B^2 / p^2`` under cluster randomization, with
+  ``B = |alpha| + |beta| + |gamma|``; the bias formula for every ``l``; and at
+  ``beta = gamma = 0``, ``alpha != 0`` the cluster variance is positive.
+* Under cluster randomization the slope ``gamma*`` of the outcome on the exposure alone absorbs
+  the direct effect: on the 6-cycle with two clusters ``gamma* = gamma + beta``.
 * Theorem 1: the proof's step from ``(b_hat - b_star)^2 > x`` to ``(gamma_hat - gamma_star)^2 > x``
   fails (with ``beta = 0`` the regression slope is exact but the bias estimate is not), the
   appendix's ``b_star`` (uniform average over possible exposures) is not the HT bias, and the
@@ -28,6 +34,7 @@ import itertools
 from fractions import Fraction as F
 from math import comb
 
+import numpy as np
 import pytest
 
 # ---------------------------------------------------------------------------------------------
@@ -246,6 +253,115 @@ def test_prop3_printed_at_least_twice():
             assert 2 * abs(exact) <= abs(printed)
     # the k = 1, h = 1/2 instance proved in Lean
     assert prop3_exact(1, 1, 1) == F(-1, 3)
+
+
+PARAMS = [(1, 0, 0), (0, 1, 0), (0, 0, 1), (0, -1, 2), (1, -2, 3), (-1, 1, 1)]
+
+
+@pytest.mark.parametrize("k,m", [(1, 2), (1, 3), (1, 4), (2, 2), (2, 3), (3, 2)])
+def test_cluster_general_forms(k, m):
+    # Lean clusterCycleBias_eq (every l), clusterCycleVar_le, prop4_variance_counterexample
+    n, d = m * (2 * k + 1), 2 * k
+    for l in range(d + 1):
+        s = cluster_cycle(n, k, F(l, d))
+        t = min(k, d - l)
+        for par in PARAMS:
+            assert bias(s, *par) == -F(par[2] * t * (t + 1), d * (d + 1))
+            nv = n * variance(s, *par)
+            assert nv <= 4 * (2 * d + 1) * sum(map(abs, par)) ** 2 * 4
+            if par == (1, 0, 0):
+                assert nv > 0
+
+
+@pytest.mark.parametrize("n,k", [(3, 1), (4, 1), (7, 1), (5, 2), (6, 2), (8, 2), (7, 3)])
+def test_prop2_corrected_bound(n, k):
+    # Lean cycleVar_le
+    d = 2 * k
+    for l in range(d + 1):
+        s = unit_cycle(n, k, F(l, d))
+        for par in PARAMS:
+            bound = 4 * (d + 1) ** 2 * sum(map(abs, par)) ** 2 * 2**l
+            assert n * variance(s, *par) <= bound
+
+
+def test_cluster_slope_absorbs_direct_effect():
+    # 6-cycle, two clusters of three: gamma* = gamma + beta, so M* differs from the true MSE
+    # although the outcomes are linear.
+    s = cluster_cycle(6, 1, F(1, 2))
+
+    def slope_star(beta, gamma):
+        Y = linear_Y(s, 0, beta, gamma)
+
+        def avg(X):
+            return s.mean(lambda z: sum(X(z, i) for i in range(6)) / F(6))
+
+        cov = avg(lambda z, i: s.e(z, i) * Y(z, i)) - avg(s.e) * avg(Y)
+        return cov / (avg(lambda z, i: s.e(z, i) ** 2) - avg(s.e) ** 2)
+
+    for beta, gamma in [(1, 0), (0, 1), (2, 3), (-1, F(1, 2))]:
+        assert slope_star(beta, gamma) == gamma + beta
+
+    def mse(beta, gamma):
+        return bias(s, 0, beta, gamma) ** 2 + variance(s, 0, beta, gamma)
+
+    assert mse(1, slope_star(1, 1)) != mse(1, 1)
+
+
+def cluster_selection(m, k, alpha, beta, gamma, ls):
+    """True MSE and estimated MSE (Appendix A.1, section 3) of every threshold ``l / (2k)``, for
+    every assignment of ``m`` clusters of ``2k + 1`` units. Floating point."""
+    size, d = 2 * k + 1, 2 * k
+    n = m * size
+    coins = np.array(list(itertools.product([0, 1], repeat=m)))
+    Z = coins[:, np.arange(n) // size].astype(float)
+    E = sum(np.roll(Z, s, axis=1) for s in range(-k, k + 1) if s) / d
+    Y = alpha + beta * Z + gamma * E
+    N = len(Z)
+    Ec = E - E.mean(1, keepdims=True)
+    sxx = (Ec**2).sum(1)
+    varies = sxx > 1e-12
+    slope = np.where(varies, (Ec * Y).sum(1) / np.where(varies, sxx, 1), 0)
+
+    def inv(p):
+        return np.where(p > 0, 1 / np.where(p > 0, p, 1), 0)
+
+    def form(X, M, V):
+        return np.einsum("ti,ij,tj->t", X, M, V)
+
+    true, est = [], []
+    off = 1 - np.eye(n)
+    for l in ls:
+        h = l / d
+        A = ((Z == 1) & (E >= h - 1e-9)).astype(float)
+        B = ((Z == 0) & (E <= 1 - h + 1e-9)).astype(float)
+        p1, p0 = A.mean(0), B.mean(0)
+        T = ((A / p1 - B / p0) * Y).mean(1)
+        true.append((T.mean() - beta - gamma) ** 2 + T.var())
+        W = ((1 - E) * A / p1 + E * B / p0).mean(1)
+        p11, p00, p10 = A.T @ A / N, B.T @ B / N, A.T @ B / N
+        AY, BY = A * Y, B * Y
+        v = (AY**2 / p1 * (1 / p1 - 1)).sum(1) + (BY**2 / p0 * (1 / p0 - 1)).sum(1)
+        v += form(AY, off * (1 / np.outer(p1, p1) - inv(p11)) * (p11 > 0), AY)
+        v += form(BY, off * (1 / np.outer(p0, p0) - inv(p00)) * (p00 > 0), BY)
+        v -= 2 * form(AY, (1 / np.outer(p1, p0) - inv(p10)) * (p10 > 0), BY)
+        zero = (p10 == 0).astype(float)
+        v += (AY * Y / p1) @ zero.sum(1) + (BY * Y / p0) @ zero.sum(0)
+        est.append((slope * W) ** 2 + v / n**2)
+    return np.array(true), np.array(est)
+
+
+def test_cluster_rule_picks_non_optimal_threshold():
+    # Finding 8: linear outcomes, 13 clusters of three; h = 1 is optimal, and the estimated MSE
+    # prefers h = 1/2 with probability about 0.93.
+    true, est = cluster_selection(13, 1, 0.4, -1, 1, [1, 2])
+    assert true[1] < true[0] - 0.03
+    assert (est[0] < est[1] - 1e-9).mean() > 0.9
+    # the float code agrees with the exact enumeration
+    small, _ = cluster_selection(3, 1, 0.4, -1, 1, [1, 2])
+    for l, t in zip([1, 2], small, strict=True):
+        s = cluster_cycle(9, 1, F(l, 2))
+        exact = bias(s, F(2, 5), -1, 1) ** 2 + variance(s, F(2, 5), -1, 1)
+        assert abs(t - float(exact)) < 1e-9
 
 
 # ---------------------------------------------------------------------------------------------
