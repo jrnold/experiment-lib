@@ -17,37 +17,45 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Section 2.1, variance of the difference | As stated |  | `DengKnoblichLu.Paper.sec_2_1_var`, `DengKnoblichLu.Paper.sec_2_1_cov_mean` |
+| Equation (1) | As stated | minor | `DengKnoblichLu.Paper.eq_1`, `DengKnoblichLu.Paper.eq_1_continuous` |
+| Section 2.1, variance of the difference | As stated |  | `DengKnoblichLu.Paper.sec_2_1_var`, `DengKnoblichLu.Paper.sec_2_1_cov_mean`, `DengKnoblichLu.Paper.sec_2_1_var_diff`, `DengKnoblichLu.Paper.sec_2_1_unbiased`, `DengKnoblichLu.Paper.sec_2_1_clt` |
 | Equation (2) | Corrected | minor | `DengKnoblichLu.Paper.eq_2_fieller`, `DengKnoblichLu.Paper.eq_2_quad`, `DengKnoblichLu.Paper.eq_2_Q_nonneg`, `DengKnoblichLu.Paper.eq_2_printed_shift`, `DengKnoblichLu.Paper.eq_2_printed_ne`, `DengKnoblichLu.Paper.eq_2_printed_g` |
 | Equation (3) | As stated |  | `DengKnoblichLu.Paper.eq_3`, `DengKnoblichLu.Paper.eq_3_exact`, `DengKnoblichLu.Paper.eq_3_mean` |
-| Equation (4) | As stated |  | `DengKnoblichLu.Paper.eq_4_var`, `DengKnoblichLu.Paper.eq_4_var_mean`, `DengKnoblichLu.Paper.eq_4_ratio_clt`, `DengKnoblichLu.Paper.eq_4_pct_clt`, `DengKnoblichLu.Paper.eq_4_consistent` |
-| Section 2.2, bias correction | Corrected | nit | `DengKnoblichLu.Paper.sec_2_2_bias_text`, `DengKnoblichLu.Paper.sec_2_2_bias_ne`, `DengKnoblichLu.Paper.sec_2_2_second_order` |
-| Algorithm 1 | Corrected | moderate | `DengKnoblichLu.Paper.alg_1_vest`, `DengKnoblichLu.Paper.alg_1_bc` |
-| Equation (5) | As stated | remark | `DengKnoblichLu.Paper.eq_5_algebra`, `DengKnoblichLu.Paper.eq_5`, `DengKnoblichLu.Paper.eq_5_sigma_zero`, `DengKnoblichLu.Paper.eq_5_tau_zero` |
+| Equation (4) | As stated |  | `DengKnoblichLu.Paper.eq_4_var`, `DengKnoblichLu.Paper.eq_4_var_mean`, `DengKnoblichLu.Paper.eq_4_ratio_clt`, `DengKnoblichLu.Paper.eq_4_pct_clt`, `DengKnoblichLu.Paper.eq_4_consistent`, `DengKnoblichLu.Paper.eq_4_coverage` |
+| Section 2.2, bias correction | Corrected | moderate | `DengKnoblichLu.Paper.sec_2_2_bias_text`, `DengKnoblichLu.Paper.sec_2_2_bias_ne`, `DengKnoblichLu.Paper.sec_2_2_second_order`, `DengKnoblichLu.Paper.sec_2_2_second_order_mean`, `DengKnoblichLu.Paper.sec_2_2_bias_example` |
+| Algorithm 1 | Corrected | moderate | `DengKnoblichLu.Paper.alg_1_vest`, `DengKnoblichLu.Paper.alg_1_bc`, `DengKnoblichLu.Paper.alg_1_bias_example`, `DengKnoblichLu.Paper.alg_1_coverage` |
+| Equation (5) | As stated | remark | `DengKnoblichLu.Paper.eq_5_algebra`, `DengKnoblichLu.Paper.eq_5_two_level`, `DengKnoblichLu.Paper.eq_5_cov`, `DengKnoblichLu.Paper.eq_5`, `DengKnoblichLu.Paper.eq_5_sigma_zero`, `DengKnoblichLu.Paper.eq_5_tau_zero` |
 | Section 3.2, ratio representation | As stated |  | `DengKnoblichLu.Paper.sec_3_2_ratio` |
 | Equation (6) | As stated |  | `DengKnoblichLu.Paper.eq_6`, `DengKnoblichLu.Paper.eq_6_const_size` |
 | Section 3.3, weighted and unweighted means | Corrected | minor | `DengKnoblichLu.Paper.sec_3_3_iff`, `DengKnoblichLu.Paper.sec_3_3_counterexample` |
-| Section 4.2, outer confidence interval | As stated | remark | `DengKnoblichLu.Paper.sec_4_2_duality`, `DengKnoblichLu.Paper.sec_4_2_outer`, `DengKnoblichLu.Paper.sec_4_2_event` |
+| Equation (7) | As stated |  | `DengKnoblichLu.Paper.eq_7_iid`, `DengKnoblichLu.Paper.eq_7_clustered` |
+| Section 4.2, outer confidence interval | Partial | remark | `DengKnoblichLu.Paper.sec_4_2_duality`, `DengKnoblichLu.Paper.sec_4_2_outer`, `DengKnoblichLu.Paper.sec_4_2_event`, `DengKnoblichLu.Paper.sec_4_2_ranks`, `DengKnoblichLu.Paper.sec_4_2_coverage_iid`, `DengKnoblichLu.Paper.sec_4_2_coverage_clustered` |
+| Section 4.2, pre-adjustment step 5 | Corrected | minor | `DengKnoblichLu.Paper.step_5_repaired`, `DengKnoblichLu.Paper.step_5_printed` |
 | Section 5.2, data augmentation | As stated |  | `DengKnoblichLu.Paper.sec_5_2_augment`, `DengKnoblichLu.Paper.sec_5_2_cov` |
-| Equation (8) | As stated | remark | `DengKnoblichLu.Paper.eq_8_unbiased`, `DengKnoblichLu.Paper.eq_8_cov`, `DengKnoblichLu.Paper.eq_8_crossover`, `DengKnoblichLu.Paper.eq_8_crossover_var`, `DengKnoblichLu.Paper.eq_8_equal_var` |
+| Equation (8) | As stated | minor | `DengKnoblichLu.Paper.eq_8_gls`, `DengKnoblichLu.Paper.eq_8_mle`, `DengKnoblichLu.Paper.eq_8_unbiased`, `DengKnoblichLu.Paper.eq_8_cov`, `DengKnoblichLu.Paper.eq_8_crossover_gls`, `DengKnoblichLu.Paper.eq_8_crossover_estimator`, `DengKnoblichLu.Paper.eq_8_crossover`, `DengKnoblichLu.Paper.eq_8_crossover_var`, `DengKnoblichLu.Paper.eq_8_equal_var`, `DengKnoblichLu.Paper.eq_8_common_cov` |
 
 ### Non-vacuity witnesses
 
+- `DengKnoblichLu.Paper.witness_delta_univariate_applied` (Equation (1)): The hypotheses of `delta_univariate` are satisfiable.
+- `DengKnoblichLu.Paper.witness_diff_means_clt_applied` (Section 2.1, variance of the difference): The hypotheses of `diff_means_clt` are satisfiable.
 - `DengKnoblichLu.Paper.witness_cov_mean_mean_iid_applied` (Section 2.1, variance of the difference): The hypotheses of `cov_mean_mean_iid` are satisfiable.
 - `DengKnoblichLu.Paper.witness_ratioW_mean_applied` (Equation (3)): The hypotheses of `ratioW_mean` are satisfiable.
 - `DengKnoblichLu.Paper.witness_ratio_clt_applied` (Equation (4)): The hypotheses of `ratio_clt` are satisfiable.
 - `DengKnoblichLu.Paper.witness_E_second_order_term_applied` (Algorithm 1): The hypotheses of `E_second_order_term` are satisfiable.
+- `DengKnoblichLu.Paper.witness_second_order_mean_applied` (Section 2.2, bias correction): The hypotheses of `E_second_order_term` are satisfiable.
+- `DengKnoblichLu.Paper.witness_donner_two_level_applied` (Equation (5)): The hypotheses of `donner_two_level` are satisfiable.
 - `DengKnoblichLu.Paper.witness_clusterMean_eq_ratio_applied` (Section 3.2, ratio representation): The hypotheses of `clusterMean_eq_ratio` are satisfiable.
 - `DengKnoblichLu.Paper.witness_cluster_clt_applied` (Equation (6)): The hypotheses of `cluster_clt` are satisfiable.
+- `DengKnoblichLu.Paper.witness_quantile_clt_iid_applied` (Equation (7)): The hypotheses of `quantile_clt_iid`, and through it of `quantile_clt_clustered`, are satisfiable.
+- `DengKnoblichLu.Paper.witness_outerCI_coverage_iid_applied` (Section 4.2, outer confidence interval): The hypotheses of `outerCI_coverage_iid` are satisfiable.
+- `DengKnoblichLu.Paper.witness_outerCI_coverage_clustered_applied` (Section 4.2, outer confidence interval): The hypotheses of `outerCI_coverage_clustered` are satisfiable.
+- `DengKnoblichLu.Paper.witness_step_5_applied` (Section 4.2, pre-adjustment step 5): The hypotheses of `outerCI_coverage_clustered` are satisfiable.
 
 ### Not formalized
 
-- **Equation (1)**: Eq. (1), the univariate Delta method, is textbook; the case the paper uses, a ratio of means, is `ratio_clt`.
-- **Section 2.1, confidence interval** (nit): §2.1's interval `Δ̂ ± z_α V̂ar(Δ̂)` should use `z_{α/2}` and the standard error.
-- **Section 2.2, Edgeworth expansion** (minor): §2.2's Edgeworth CDF prints the coefficient `6n^{-1/2}κ` for `κ/(6√n)`; checked numerically against the exact law of a mean of exponentials.
-- **Equation (7)**: Eq. (7), the quantile CLT (iid and clustered), is cited, not proved; it needs a Bahadur representation the library lacks.
-- **Section 4.2, pre-adjustment step 5** (nit): §4.2's pre-adjustment step 5 writes `n(p ± z σ)` for `n(p ± z σ/√n)`.
-- **Simulations**: The simulations of Sections 2.3, 3.3, 4.3 and 5.3 (Tables 1–5) are empirical.
+- **Section 2.1, confidence interval** (minor): §2.1's interval `Δ̂ ± z_α V̂ar(Δ̂)` should use `z_{α/2}` and the standard error; as printed its half-width is too small by a factor of order `√n`.
+- **Section 2.2, Edgeworth expansion** (moderate): §2.2's Edgeworth CDF prints the coefficient `6n^{-1/2}κ` for `κ/(6√n)`, omits the curvature of `y/x`, so that it is not the ratio's expansion, and puts the quantiles of the standardized statistic into the interval without inverting it. Checked numerically, not in Lean.
+- **Simulations** (nit): The simulations of Sections 2.3, 3.3, 4.3 and 5.3 (Tables 1–5) are empirical. Table 4's variance for the mixed effect model is ten times smaller than Table 3's standard error implies.
 
 ## Build and checks
 
@@ -56,32 +64,34 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The Delta-method variance formulas of Deng, Knoblich, and Lu (2018) hold: the ratio and
-percent-change variances (eqs. 3, 4, and 6), Algorithm 1's variance, Donner's formula (5), the
-outer-interval reduction, and the GLS formulas. Lean proves the ratio and percent-change CLTs from
-Mathlib's CLT, strong law, and Slutsky theorem (`ratio_clt`, `pct_change_clt`), and the same
-theorem with clusters as the iid unit gives `cluster_clt`. The errors are one moderate sign error,
-a few minor formula errors, and nits. The full note is
+The main formulas of Deng, Knoblich, and Lu (2018) hold: the ratio and percent-change variances
+(eqs. 3, 4, and 6), Algorithm 1's variance, Donner's formula (5), the quantile limit (7), the outer
+interval, and the GLS formulas (8). Lean proves the ratio and percent-change CLTs (`ratio_clt`,
+`pct_change_clt`), the coverage of eq. (4) with estimated variances (`eq4_interval_coverage`), eq. (5)
+from the two-level model (`donner_two_level`), and the quantile CLT for iid and clustered data
+(`quantile_clt_iid`, `quantile_clt_clustered`), by the duality between order statistics and counts. The
+full note is
 [`docs/notes/deng-knoblich-lu-proof-check.md`](../../../docs/notes/deng-knoblich-lu-proof-check.md).
 
-- **Algorithm 1's bias correction** has the wrong sign (moderate). `bc` estimates the bias of `Ȳ/X̄`
-  (the mean of the second-order term, `E_second_order_term`), so `pest = Ȳ/X̄ − 1 + bc` doubles the
-  bias and should subtract `bc`. This is checked by exact enumeration and Monte Carlo, and is not a
-  separate Lean theorem.
-- **Fieller's interval (eq. 2)** for the percent change puts the `− 1` inside the factor `1/(1 −
-  g)`, shifting the centre by `g/(1 − g)` (minor; `printed_center_sub`, `printed_center_ne`). Its
-  `g` is printed as `n s_x² t²/x̄²` and should be `t² s_x²/(n x̄²)` (`printed_g_eq`).
-- **The Edgeworth coefficient** is printed as `6 n^{-1/2} κ` and should be `κ/(6√n)` (minor).
-  This is checked numerically against the exact Gamma law and is not formalized. A suspected
-  further gap, that the ratio's own `n^{-1/2}` term also has a curvature contribution, is
-  unverified.
-- **Section 3.3's "if and only if"** is false in the "only if" direction (minor). The weighted and
-  plain means agree exactly when sizes and means are uncorrelated across clusters
-  (`weighted_eq_unweighted_iff`); sizes `(1, 2, 3)` with means `(0, 1, 0)` give `1/3` both ways
-  (`weighted_eq_unweighted_counterexample`). The "if" direction, which the paper uses, holds.
-- **The in-text bias correction** divides by `(n x̄)²` where Algorithm 1 divides by `n x̄²` (nit;
-  `bias_text_eq`, `bias_text_ne_alg`). Three notational slips remain in §2.1, §4.2 step 5, and
-  Algorithm 1's `vest`.
-- Not formalized: the quantile CLT (eq. 7, which needs a Bahadur representation), the Edgeworth
-  expansion, the bias of `Ȳ/X̄` itself, consistency of the plug-in variances, and the simulations.
-  For the outer interval only the exact reduction is proved (`outerCI_event_eq`).
+There are two moderate errors, eight minor errors, and several nits.
+
+- **The bias correction has the wrong sign** (moderate). `bc` estimates the bias of `Ȳ/X̄`, and the paper
+  adds it. In a two-point example the bias is `1/24` without correction, `17/216` with Algorithm 1's, and
+  `1/216` with `bc` subtracted (`pestAlg_bias_example`). This concerns the point estimate: in simulation,
+  subtracting `bc` lowers the coverage of the interval at small `n`.
+- **The Edgeworth interval** (moderate; checked numerically, not in Lean) has a coefficient 36 times too
+  large, omits the curvature of `y/x`, and puts the quantiles into the interval without inverting the
+  statistic.
+- **Fieller's interval (eq. 2)** puts the `− 1` inside the factor `1/(1 − g)` (`printed_center_sub`,
+  `printed_center_ne`), and prints `g` with `n` for `1/n` (`printed_g_eq`) (both minor).
+- **Other minor errors**: the in-text bias correction's extra `1/n` (`bias_text_eq`); Section 2.1's
+  interval, which uses the variance for the standard error; step 5 of the pre-adjusted outer interval,
+  which drops a `1/√n` (`printed_ranks_example`); the "only if" of Section 3.3
+  (`weighted_eq_unweighted_counterexample`); `Σ_X = diag(Σ, Σ)`, which random assignment does not
+  imply (`crossover_common_cov_fails`); and "any continuous transformation" in Section 1.2
+  (`delta_continuous_counterexample`).
+- **Partial**: the pre-adjusted outer interval is proved for any consistent variance estimate
+  (`outerCI_coverage_clustered`). That the paper's plug-in is consistent is not proved, and neither is
+  the post-adjusted interval.
+- Not formalized: the Edgeworth expansion, the interval of Section 2.1, the bias of `Ȳ/X̄` in general,
+  and the simulations.

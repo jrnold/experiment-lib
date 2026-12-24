@@ -9,14 +9,17 @@ M36 (continued): variance and asymptotic normality of the Differences-in-Neighbo
 * **Theorem `dn-variance` at fixed `p`** (`var_dn_le`): `Var(DN) ≤ (d + 1)⁴ κ⁴ Y²/N`. Two terms
   are uncorrelated unless their closed neighborhoods meet, and each term meets at most
   `(d + 1)²` others. The paper's bound is `O(Y²/N (d⁴ + d³/(p(1−p)) + d/(p(1−p))²))`; at fixed
-  `p` the order in `d` and `N` is the same, the dependence on `p` is cruder here.
-* The proof's claim that terms of units sharing no neighbor are uncorrelated is false: two
-  adjacent units with no common neighbor have `Cov = 3` at `p = 1/2`
-  (`cov_adjacent_counterexample`). The count `|Mᵢ| ≤ d²` becomes `(d + 1)²` (`card_depSet_le`).
+  `p` the order in `d` and `N` is the same, the dependence on `p` is cruder here
+  (`var_dn_le_sq` in `VarianceBounds.lean` improves it).
+* The main-text sketch's claim that terms of units sharing no neighbor are uncorrelated is false:
+  two adjacent units with no common neighbor have `Cov = 3` at `p = 1/2`
+  (`cov_adjacent_counterexample`). The appendix proof treats adjacent pairs separately and is not
+  affected. `card_depSet_le` bounds the units with meeting closed neighborhoods by `(d + 1)²`; the
+  paper's count of at most `d²` other units is sharper.
 * **Asymptotic normality** (`dn_clt`, not stated in the paper): for a sequence of graphs with
   `N = n + 1` units, fixed `p`, bounded outcomes, degrees `dₙ` with `(dₙ + 1)¹⁴/N → 0`, and
   `sd(√N · DN) ≥ σ_min > 0`, `(DN − E DN)/sd(DN) ⇒ N(0, 1)`. The proof is the growing-degree
-  dependency-graph CLT of `Deps/GrowingDegreeCLT.lean`.
+  dependency-graph CLT of `Core/Probability/GrowingDegreeCLT.lean`.
 -/
 module
 
@@ -258,16 +261,16 @@ theorem var_dn_le (G : Graph U) (y : U → (U → Bool) → ℝ) (hy : NbrInterf
       _ = ((d : ℝ) + 1) ^ 4 * kp p ^ 4 * Y ^ 2 / (Fintype.card U : ℝ) := by
           rw [hB]; field_simp
 
-/-! #### The paper's dependency claim -/
+/-! #### The main-text sketch's dependency claim -/
 
 lemma edge2_N0 : edge2.N 0 = {1} := by decide
 
 lemma edge2_N1 : edge2.N 1 = {0} := by decide
 
-/-- **The variance proof's dependency claim fails.** The proof of Theorem `dn-variance` says two
-terms are uncorrelated when `i` and `j` share no neighbor. On one edge (`N₀ ∩ N₁ = ∅`) with
-`yᵢ = zᵢ` and `p = 1/2`, `Cov(term₀, term₁) = 3`. The correct condition is that the closed
-neighborhoods `{i} ∪ Nᵢ` and `{j} ∪ Nⱼ` are disjoint (`cov_dnTerm_eq_zero`). -/
+/-- **The variance sketch's dependency claim fails.** The main-text sketch of Theorem
+`dn-variance` says two terms are uncorrelated when `i` and `j` share no neighbor. On one edge
+(`N₀ ∩ N₁ = ∅`) with `yᵢ = zᵢ` and `p = 1/2`, `Cov(term₀, term₁) = 3`. The correct condition is
+that the closed neighborhoods `{i} ∪ Nᵢ` and `{j} ∪ Nⱼ` are disjoint (`cov_dnTerm_eq_zero`). -/
 theorem cov_adjacent_counterexample :
     edge2.N 0 ∩ edge2.N 1 = ∅ ∧
       (bern (Fin 2) (1 / 2) (by norm_num) (by norm_num)).Cov

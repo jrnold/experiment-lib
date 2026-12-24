@@ -38,6 +38,9 @@ extend-ignore-re = [
   # Verbatim quotes of Ogburn et al. (arXiv:1705.08527)
   "asymptotically neglible",
   "variance esitmation",
+  # Verbatim quotes of Peng, Ye & Zheng (arXiv:2503.02271)
+  "z_iz_j",
+  "assum:second-order-finite-difference",
   # Verbatim quote of Bibaut et al. (arXiv:2402.17637)
   "eigenvector assoicated",
   # Verbatim quote of Deng et al. (arXiv:2112.13299)

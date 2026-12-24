@@ -19,71 +19,87 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | :--- | :--- | :--- | :--- |
 | Equation (1) | As stated |  | `DengLuChen.Paper.eq_1` |
 | Example 1 | As stated |  | `DengLuChen.Paper.example_1` |
-| Theorem 1 | Partial | minor | `DengLuChen.Paper.thm_1`, `DengLuChen.Paper.thm_1_cond` |
-| Equation (2) | Partial | minor | `DengLuChen.Paper.eq_2`, `DengLuChen.Paper.eq_2_general` |
-| Equation (3) | As stated |  | `DengLuChen.Paper.eq_3` |
+| Theorem 1 | As stated | minor | `DengLuChen.Paper.thm_1`, `DengLuChen.Paper.thm_1_cond` |
+| Equation (2) | As stated | minor | `DengLuChen.Paper.eq_2` |
+| Equation (3) | As stated |  | `DengLuChen.Paper.eq_3`, `DengLuChen.Paper.eq_3_path` |
 | Equation (4) | As stated |  | `DengLuChen.Paper.eq_4` |
 | Section 3.2, FDR bound | As stated |  | `DengLuChen.Paper.sec_3_2_fdr` |
-| Equation (5) | Partial | minor | `DengLuChen.Paper.eq_5` |
-| Equation (6) | As stated |  | `DengLuChen.Paper.eq_6` |
+| Equation (5) | As stated | minor | `DengLuChen.Paper.eq_5` |
+| Equation (6) | As stated |  | `DengLuChen.Paper.eq_6`, `DengLuChen.Paper.eq_6_density` |
 | Equation (7) | As stated |  | `DengLuChen.Paper.eq_7` |
 | Equation (8) | As stated |  | `DengLuChen.Paper.eq_8` |
 | Section 4, Important Remark | As stated | remark | `DengLuChen.Paper.sec_4_remark` |
 | Example 2 | As stated |  | `DengLuChen.Paper.example_2` |
 | Example 3 | As stated |  | `DengLuChen.Paper.example_3` |
+| Section 5, independent replications | Corrected | minor | `DengLuChen.Paper.sec_5_replications`, `DengLuChen.Paper.sec_5_replications_counterexample` |
 | Equation (10) | Corrected | minor | `DengLuChen.Paper.eq_10`, `DengLuChen.Paper.eq_10_counterexample` |
 | Section 6, composite boundary | As stated |  | `DengLuChen.Paper.sec_6_composite`, `DengLuChen.Paper.sec_6_composite_order` |
+| Section 6, LIL boundary | Corrected | minor | `DengLuChen.Paper.sec_6_lil_counterexample`, `DengLuChen.Paper.sec_6_lil`, `DengLuChen.Paper.sec_6_lil_boundary` |
 | Equation (11) | Corrected | minor | `DengLuChen.Paper.eq_11`, `DengLuChen.Paper.eq_11_printed`, `DengLuChen.Paper.eq_11_counterexample` |
 
 ### Non-vacuity witnesses
 
-- `DengLuChen.Paper.witness_calib` (Theorem 1): On two flips with a `3/4`-coin under `H₁`, stopping at the first heads is a stopping time and `P(BF_τ = 3/2 \| H₁) = 3/4 = (3/2) · 1/2`.
-- `DengLuChen.Paper.witness_postOdds_applied` (Equation (1)): Eq. (1) on the coin model: prior `ρ = 1/2` and heads first give posterior odds `3/2`.
-- `DengLuChen.Paper.witness_calib_applied` (Theorem 1, Section 4, Important Remark): The hypotheses of `calib` are satisfiable.
-- `DengLuChen.Paper.witness_post_atom_applied` (Equation (2)): The hypotheses of `post_atom` are satisfiable.
-- `DengLuChen.Paper.witness_fdr_bound_applied` (Section 3.2, FDR bound): The hypotheses of `fdr_bound` are satisfiable.
-- `DengLuChen.Paper.witness_calib_atom_applied` (Equation (5)): The hypotheses of `calib_atom` are satisfiable.
-- `DengLuChen.Paper.witness_calib_fixed_applied` (Equation (6)): The hypotheses of `calib_fixed` are satisfiable.
-- `DengLuChen.Paper.witness_calib_time_applied` (Equation (7), Equation (8)): The hypotheses of `calib_time` are satisfiable.
-- `DengLuChen.Paper.witness_hitTime_isStoppingTime_applied` (Example 1): The hypotheses of `hitTime_isStoppingTime` are satisfiable.
+- `DengLuChen.Paper.witness_thm_1` (Theorem 1): Theorem 1's likelihood-ratio form on the normal model.
+- `DengLuChen.Paper.witness_posterior` (Theorem 1): Theorem 1 on the normal model, with prior odds 1:1.
+- `DengLuChen.Paper.witness_calib` (Theorem 1): On two flips, `P(BF_τ = 3/2 \| H₁) = 3/4 = (3/2) · 1/2`, by direct enumeration.
+- `DengLuChen.Paper.witness_bayes_rule` (Equation (1)): Eq. (1) on the normal model after 100 observations.
+- `DengLuChen.Paper.witness_posterior_odds` (Equation (2)): Eq. (2) on the normal model, with prior odds 1:1.
+- `DengLuChen.Paper.witness_normal` (Equation (3)): Eq. (3): the two normal models exist, and `BF_t` is their Bayes factor.
+- `DengLuChen.Paper.witness_composite` (Equation (4)): Eq. (4) with prior `N(0, 1)` and 100 observations.
+- `DengLuChen.Paper.witness_fdr` (Section 3.2, FDR bound): The FDR bound on the normal model at `K = 9`: at most `1/10`.
+- `DengLuChen.Paper.witness_atom` (Equation (5)): Eq. (5) on two flips at `K = 3/2`, where the `H₀` probability is `1/2`.
+- `DengLuChen.Paper.witness_atom_fixed` (Equation (6)): Eq. (6) on two flips at `t = 1`, `K = 3/2`, where the `H₀` probability is `1/2`.
+- `DengLuChen.Paper.witness_density` (Equation (6)): The density form of the Bayes factor for one normal observation.
+- `DengLuChen.Paper.witness_atom_time` (Equation (7)): Eq. (7) on two flips at `t = 1`, `K = 3/2`, where the `H₀` probability is `1/2`.
+- `DengLuChen.Paper.witness_atom_ratio` (Equation (8)): Eq. (8) on two flips at `t = 1`, `K = 3/2`.
+- `DengLuChen.Paper.witness_change_of_measure` (Section 4, Important Remark): The change of measure on the normal model, for the event `BF_τ ≥ 9`.
+- `DengLuChen.Paper.witness_firstTime` (Example 1): Example 1 on two flips: the capped first time is `1` after heads and `2` after tails.
+- `DengLuChen.Paper.witness_replications` (Section 5, independent replications): The product rule for two replications of `N(0, 1)` against `N(1, 1)`.
+- `DengLuChen.Paper.witness_boundary_order` (Section 6, composite boundary): The order of the composite boundary at prior variance 1 and `K = 9`.
+- `DengLuChen.Paper.witness_lil` (Section 6, LIL boundary): Independent `N(0, 1)` observations exist, and `C = 2` fails for them.
+- `DengLuChen.Paper.witness_bayes_boundary` (Section 6, LIL boundary): The lower bound applies to the alternative `μ = ±1`, whose boundary at `K = 9` is `√n/2 + log 18/√n`.
 
 ### Not formalized
 
-- **Equation (12)**: The definition of `N_E`, the pooled `σ` and `μ = E δ`; `z_formula` uses them.
+- **Equation (12)** (nit): The definition `μ := E δ = (τ_T − τ_C)/σ`; no claim beyond it. With `Δ` control minus treatment, as printed, the sign is reversed (a nit in the note).
 - **Equation (13)**: E-step posterior odds `φ(δ; 0, 1/N_E + V²)/φ(δ; 0, 1/N_E) · p/(1 − p)`; correct (checked by hand).
-- **Equation (14)**: M-step moment update `V² = WAvg(δ²) − WAvg(1/N_E)`, from `E δ² = V² + 1/N_E` under `H₁`; correct (checked by hand).
+- **Equation (14)** (remark): Update `V² = WAvg(δ²) − WAvg(1/N_E)`, from `E δ² = V² + 1/N_E` under `H₁`. A correct moment equation (checked by hand); it is the exact M-step only when all the `N_E` are equal.
 - **Equation (9)**: NHST rejection region `\|√n x̄\| > C₁`; a definition.
-- **Example 4**: Continuous testing until a win: a multiple-testing caveat, no mathematical claim.
+- **Example 4**: Continuous testing until a win: a multiple-testing caveat. The advice that follows it, to multiply the likelihood ratios of replications, is `sec_5_replications`.
 - **Table 1**: Simulation output.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.DengLuChen.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Sequential.LikelihoodRatio`, `ExperimentLib.Statistics.Sequential.NormalMartingale`, `ExperimentLib.Statistics.Sequential.NormalMixture`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_deng_lu_chen.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-Theorem 1 is true, and more general than the paper's proof shows: for any stopping time, the
-Bayes factor is the likelihood ratio on the stopped sigma-field, so stopping when the posterior odds
-reach `K` keeps the false discovery rate at most `1/(1 + K)`, with no i.i.d. assumption. The bad
-practices of Section 5 fail as the paper says, with Lean counterexamples. The findings are one
-proof gap and two display errors, all minor. The full argument is in
+Theorem 1 is true, and Lean proves it for any data, continuous or dependent, and any stopping time
+that is finite almost surely: the posterior probability of `H1` given the posterior odds at `tau` is
+`PostOdds/(1 + PostOdds)`. Rejecting when the odds reach `K` keeps the false discovery rate at most
+`1/(1 + K)`. Two of the three bad practices of Section 5 have Lean counterexamples; the third
+(Example 4) is a caveat and is not formalized. The findings are one proof gap and four errors in side
+statements, all minor. The full argument is in
 [`docs/notes/deng-lu-chen-proof-check.md`](../../../docs/notes/deng-lu-chen-proof-check.md).
 
-- **The proof of Theorem 1** conditions on events `{PostOdds_tau = K}` of positive probability.
-  For the paper's normal-data examples these events have probability zero, so the proof as written
-  covers only atoms. The likelihood-ratio form on the stopped sigma-field repairs it in one line.
-  Lean proves it on any finite sample space (`thm_1`, `thm_1_cond`), not for continuous data or
-  unbounded stopping times.
-- **The Bayesian boundary in eq. (10)** is one-sided. For `delta > 0`, `BF > K` iff
-  `sqrt(N) xbar` exceeds a threshold, with no absolute value. The printed form rejects at large
-  negative `xbar`, where `BF -> 0` (`eq_10_counterexample`).
+- **The proof of Theorem 1** conditions on events `{PostOdds_tau = K}` of positive probability, which
+  need not exist for continuous data. Applying the same change of measure to every event seen at `tau`
+  proves the theorem (`thm_1`, `thm_1_cond`, `eq_2`).
+- **The Bayesian boundary in eq. (10)** is one-sided. For `delta > 0`, `BF > K` iff `sqrt(N) xbar`
+  exceeds a threshold, with no absolute value (`eq_10`, `eq_10_counterexample`).
 - **Eq. (11)** has a spurious `sigma`: `Z = delta sqrt(N_E)`, and the printed form is `Z/sigma`
-  (`eq_11_printed`, `eq_11_counterexample`). Appendix B uses the correct form.
+  (`eq_11_printed`, `eq_11_counterexample`).
+- **The law of the iterated logarithm (Section 6)** has the constant `sqrt 2`, so
+  `C sqrt(log log n)` is not crossed infinitely often "for any `C`" (`sec_6_lil_counterexample`,
+  `sec_6_lil`). A valid Bayes boundary is at least of that order (`sec_6_lil_boundary`). That it need
+  not be larger, as the paper says it must, rests on a hand argument and numerics, not on Lean.
+- **Multiplying the likelihood ratios of replications (Section 5)** is right for a point alternative
+  (`sec_5_replications`) and wrong for a composite one with a shared effect: `1/2` against `1/sqrt 3`
+  in the smallest example (`sec_5_replications_counterexample`).
 
-Nits: "rejecting `H1`" for "rejecting `H0`" (twice), "BF > 1/K" for "BF > K", and a sign slip in
-Appendix A. The remaining rows hold as stated, including the FDR bound (`sec_3_2_fdr`) and the
-composite boundary of Section 6 (`sec_6_composite`), which is proved as an exact threshold with
-bounds of order `log N`, not as a limit. Not formalized: Theorem 1 for continuous data and
-unbounded stopping times, eqs. (12) to (14) and the EM algorithm of Appendix B (checked by hand),
-and the simulations.
+Files: `General.lean` (Theorem 1 and its equations), `Optional.lean` and `Examples.lean` (finite path
+spaces and the two-flip examples), `Normal.lean` and `Sequential.lean` (normal data and replications),
+`IteratedLog.lean`, and `WitnessApplied.lean`. Not formalized: eqs. (12) to (14) and the EM algorithm
+of Appendix B (checked by hand), and the simulations.
