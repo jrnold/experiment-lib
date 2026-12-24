@@ -2,8 +2,8 @@
 Park & Wager (arXiv:2604.24017v2), Theorems 1 and 5: the Neyman Jackknife is conservative in
 expectation, and it needs `s_eff > 0`.
 
-* Theorem 5 ("Main"): `nj_decomp` (eq. (decomp)), `nj_conservative_of_poincare` (any Poincaré
-  constant `λ > 0`), `nj_conservative` (`0 < s_eff`).
+* Theorem 5 ("Main"): `nj_decomp`, `E_njVar_decomp` (eq. (decomp)),
+  `nj_conservative_of_poincare` (any Poincaré constant `λ > 0`), `nj_conservative` (`0 < s_eff`).
 * Theorem 1: `var_le_E_njVar_bool`, Theorem 5 with `𝒳 = {0, 1}`.
 * The paper allows `s_eff ∈ [0, m]`: `nj_seff_zero_counterexample` (`s_eff = 0`, `V̂ = 0 < Var
   f`, and every summand is `0`).
@@ -37,6 +37,21 @@ theorem nj_decomp (f : (∀ i, α i) → ℝ) (g : Finset ι → (∀ i, α i) �
   rw [E_njSum]
   exact E_sq_sub_eq_add (jointDesign R) maskOut (fun y => f y.2) (fun x => g x.1 x.2)
     (fibreConst_proxy g hg)
+
+/-- **Eq. (decomp), as printed**: for [a computable proxy](hyp:hg), [`E V̂ = (m/s) E(f − c)² + (m/s)
+E(g − c)²`](goal) with `c = E[f(W) | S, W_{−S}]`, for [any value `s`](hyp:s) in the factor `m/s`
+(the paper's is `s_eff = m λ`, for which `m/s_eff = 1/λ`). -/
+theorem E_njVar_decomp (s : ℝ) (f : (∀ i, α i) → ℝ) (g : Finset ι → (∀ i, α i) → ℝ)
+    (hg : Computable g) :
+    D.E (njVar R s f g)
+      = (Fintype.card ι / s) * (jointDesign R).E (fun x =>
+          (f x.2 - fibreE (jointDesign R) maskOut (fun y => f y.2) x) ^ 2)
+        + (Fintype.card ι / s) * (jointDesign R).E (fun x =>
+          (g x.1 x.2 - fibreE (jointDesign R) maskOut (fun y => f y.2) x) ^ 2) := by
+  unfold njVar
+  rw [FiniteDesign.E_const_mul, nj_decomp R f g hg, mul_add]
+  congr 2
+  exact FiniteDesign.E_congr _ fun x => by ring
 
 /-- **Theorem 5 ("Main"), any Poincaré constant.** For [a positive](hyp:hpos) [Poincaré constant
 `λ` of Gibbs rerandomization](hyp:hlam) and [a computable proxy](hyp:hg), [`Var f(W) ≤ E[(1/λ)

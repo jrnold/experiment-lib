@@ -20,50 +20,63 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Equation (1) | As stated |  | `DengXuKohaviWalker.Paper.eq_1_unbiased` |
 | Section 2.1, variance of the delta | As stated |  | `DengXuKohaviWalker.Paper.sec_2_1_var` |
 | Section 3.1.1, variance decomposition | As stated |  | `DengXuKohaviWalker.Paper.sec_3_1_1_display`, `DengXuKohaviWalker.Paper.sec_3_1_1_total` |
-| Equation (2) | As stated |  | `DengXuKohaviWalker.Paper.eq_2_unbiased`, `DengXuKohaviWalker.Paper.eq_2_var`, `DengXuKohaviWalker.Paper.eq_2_var_prop` |
+| Equation (2) | As stated |  | `DengXuKohaviWalker.Paper.eq_2_unbiased`, `DengXuKohaviWalker.Paper.eq_2_compare`, `DengXuKohaviWalker.Paper.eq_2_var`, `DengXuKohaviWalker.Paper.eq_2_var_prop` |
 | Equation (3) | As stated |  | `DengXuKohaviWalker.Paper.eq_3_unbiased` |
 | Section 3.2.1, variance display | As stated |  | `DengXuKohaviWalker.Paper.sec_3_2_1_var`, `DengXuKohaviWalker.Paper.sec_3_2_1_expand`, `DengXuKohaviWalker.Paper.sec_3_2_1_helps` |
 | Equation (4) | As stated |  | `DengXuKohaviWalker.Paper.eq_4`, `DengXuKohaviWalker.Paper.eq_4_unique` |
 | Equation (5) | As stated |  | `DengXuKohaviWalker.Paper.eq_5`, `DengXuKohaviWalker.Paper.eq_5_single` |
 | Equation (6) | As stated |  | `DengXuKohaviWalker.Paper.eq_6`, `DengXuKohaviWalker.Paper.eq_6_pythagoras` |
 | Equation (7) | As stated |  | `DengXuKohaviWalker.Paper.eq_7`, `DengXuKohaviWalker.Paper.eq_7_var` |
-| Section 3.2.2, variance factor 1 − ρ² | Corrected | minor | `DengXuKohaviWalker.Paper.sec_3_2_2_counterexample`, `DengXuKohaviWalker.Paper.sec_3_2_2_repair`, `DengXuKohaviWalker.Paper.sec_3_2_2_theta`, `DengXuKohaviWalker.Paper.sec_3_2_2_equal` |
+| Section 3.2.2, variance factor 1 − ρ² | Corrected | minor | `DengXuKohaviWalker.Paper.sec_3_2_2_counterexample`, `DengXuKohaviWalker.Paper.sec_3_2_2_unbalanced`, `DengXuKohaviWalker.Paper.sec_3_2_2_repair`, `DengXuKohaviWalker.Paper.sec_3_2_2_theta`, `DengXuKohaviWalker.Paper.sec_3_2_2_equal`, `DengXuKohaviWalker.Paper.sec_3_2_2_balanced` |
 | Appendix A | As stated | remark | `DengXuKohaviWalker.Paper.app_a`, `DengXuKohaviWalker.Paper.app_a_ols`, `DengXuKohaviWalker.Paper.app_a_binary` |
 | Section 4.3, covariates unaffected by treatment | As stated |  | `DengXuKohaviWalker.Paper.sec_4_3_bias` |
 | Equation (8) | Partial | remark | `DengXuKohaviWalker.Paper.eq_8` |
 
+### Non-vacuity witnesses
+
+- `DengXuKohaviWalker.Paper.witness_one_sample` (Equation (3), Section 3.2.1, variance display, Equation (4), Equation (5), Equation (6)): `n` draws with a standard normal covariate and `Y = 2X`.
+- `DengXuKohaviWalker.Paper.witness_two_arm` (Equation (1), Section 2.1, variance of the delta, Equation (7), Section 3.2.2, variance factor 1 − ρ², Section 4.3, covariates unaffected by treatment): Two arms of any positive sizes with a standard normal covariate, `Y₁ = 5X`, and `Y₀ = X`.
+- `DengXuKohaviWalker.Paper.witness_strata` (Section 3.1.1, variance decomposition, Equation (2)): Two equally likely strata with different means and one draw from each.
+
 ### Not formalized
 
-- **Section 3.1.2, post-stratification** (remark): §3.1.2: post-stratification "enjoys the same variance reduction" as eq. (2). With random stratum counts the estimator is undefined when a stratum is empty and its variance exceeds `∑ₖ wₖσₖ²/n` at every finite `n`; the claim holds only asymptotically (the paper cites Asmussen and Glynn for that). Checked by exact enumeration in `tests/test_exact_deng_xu_kohavi_walker.py`.
+- **Section 3.1.2, post-stratification** (remark): §3.1.2: post-stratification "enjoys the same variance reduction" as eq. (2). With random stratum counts the estimator is undefined when a stratum is empty. Given non-empty strata its variance differs from `∑ₖ wₖσₖ²/n` in general: it was larger in the equal-weight example checked, and is smaller in one with unequal weights. The claim holds only asymptotically (the paper cites Asmussen and Glynn for that). Both examples are enumerated exactly in `tests/test_exact_deng_xu_kohavi_walker.py`; nothing is proved in Lean.
 - **Section 3.2.1, R² display**: The `1 − R²` display for several control variates (a matrix statement).
 - **Section 4.2, missing pre-experiment data**: §4.2: setting missing covariates to a constant and adding a presence indicator; the paper gives the idea, not a statement.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.DengXuKohaviWalker.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.DesignBased.Conditional`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.Reweight`, `ExperimentLib.Statistics.Regression.ControlVariate`, `ExperimentLib.Statistics.Regression.ControlVariateSampling`.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.ForMathlib.Probability.Moments.VarianceSum`, `ExperimentLib.Statistics.DesignBased.Conditional`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.Reweight`, `ExperimentLib.Statistics.Regression.ControlVariate`, `ExperimentLib.Statistics.Regression.ControlVariateSampling`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_deng_xu_kohavi_walker.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The mathematics of CUPED holds as stated: unbiasedness of the control-variate mean and delta, the
-optimal `theta` (eq. 4), the `1 - rho^2` factor for one sample (eq. 5), the optimality of `E(Y | X)`
-(eq. 6), and the stratification identities. The printed statements and the formal ones differ in one
-minor place, the two-sample variance factor of Section 3.2.2, apart from a dropped `1/n` in the
-printed Eq. (5). The full argument is in
+Equations (1) to (7), Section 3.1.1, and Section 4.3 are proved for integrable or square-integrable
+variables on any probability space (`Population.lean`, `PopulationStrata.lean`), with samples of
+pairwise independent observations; `Witness.lean` applies them to concrete samples. They hold as
+stated: unbiasedness of the control-variate mean and delta, the optimal `theta` (eq. 4), the
+`1 - rho^2` factor for one sample (eq. 5), the optimality of `E(Y | X)` (eq. 6), and the
+stratification identities. The one error found is minor, in the two-sample variance factor of
+Section 3.2.2. The full argument is in
 [`docs/notes/deng-xu-kohavi-walker-proof-check.md`](../../../docs/notes/deng-xu-kohavi-walker-proof-check.md).
 
-- **The two-sample factor `1 - rho^2`** (Section 3.2.2) is exact only when treatment leaves
-  `var Y` and `cov(Y, X)` unchanged, for example under an additive effect. With a common `theta`,
-  the minimum variance is `var(Delta)(1 - rho_Delta^2)`, where `rho_Delta` is the correlation of the
-  outcome delta with the covariate delta. A multiplicative effect gives a counterexample: both arms
-  have `rho^2 = 1`, yet `var(Delta_cv) >= 1/2` for every common `theta`
-  (`sec_3_2_2_counterexample`; the repair is `sec_3_2_2_repair`). The paper flags the issue in
-  words, so the conclusion survives.
-- **Post-stratification (Section 3.1.2)** matches eq. (2) only asymptotically, and Appendix A's
-  identity needs per-arm coefficients where Section 3.2.2 asks for a pooled `theta`. Both are
-  remarks, checked by exact enumeration in Python only. Eq. (8) is partial because Appendix B's
-  linearization is asymptotic and only its exact final step is formalized.
+- **The two-sample factor `1 - rho^2`** (Section 3.2.2) is not exact in general. With a common
+  `theta`, the minimum variance is `var(Delta)(1 - rho_Delta^2)`, where `rho_Delta` is the
+  correlation of the outcome delta with the covariate delta (`sec_3_2_2_repair`). The printed factor
+  is exact with a per-arm `rho` when treatment leaves the second moments of `(Y, X)` unchanged
+  (`sec_3_2_2_equal`), and with within-arm moments averaged over the arms when the arms have equal
+  sizes (`sec_3_2_2_balanced`). Otherwise it can fail for the per-arm `rho`
+  (`sec_3_2_2_counterexample`) and, with unbalanced arms, for the pooled `rho` too
+  (`sec_3_2_2_unbalanced`). In that last example the pooled `theta`, which the paper suggests, raises
+  the variance from `34/9` to `584/45`. The paper flags the issue in words and expects a negligible
+  effect, which is reasonable when treatment barely changes the second moments.
+- **Post-stratification (Section 3.1.2)** has eq. (2)'s variance only asymptotically; at a finite `n`
+  its variance can be larger or smaller. This is a remark, checked by exact enumeration in Python.
+- **Appendix A's identity** holds in every sample, but for a delta it needs per-arm coefficients, where
+  Section 3.2.2 asks for one `theta`. A remark; the example is in Python.
+- **Eq. (8)** is partial: Appendix B's linearization is asymptotic, and only the exact steps after it
+  are formalized.
 
 Not formalized: the `1 - R^2` display for several control variates, post-stratification with random
 counts, Section 4.2, and the Taylor step and CLT of Appendix B.

@@ -1,5 +1,5 @@
 /-
-M22: Hu, Li & Wager (2022), §4 Example 3: household exposure under a two-stage design. See
+Hu, Li & Wager (2022), §4 Example 3: household exposure under a two-stage design. See
 `docs/notes/hu-li-wager-proof-check.md`.
 
 Units live in clusters (households); a unit is *exposed* when some other member of its cluster is
@@ -16,9 +16,13 @@ treated, and has four potential outcomes `Y11` (treated and exposed), `Y10` (tre
   unit per cluster (`twoStage_atMostOne`) and each unit with probability `(R/K)/m`
   (`twoStage_marg`), so the paper's display (`exam3_targets2`) holds with `ρ = R/K`:
   `ade_aie_twoStage_expoOutcome`.
-* The final display is right, but the printed intermediate line of the AIE derivation has the
-  wrong coefficient on `τ_SPILL,0`: `(m − 1)P(Cᵢ = 1) + P(Wᵢ = 0, Cᵢ = 1)`, which equals the
-  correct `(m − 1)(1 − ρ + ρ/m)` only when `ρ = 1/2` (`printed_spill_coef_eq_iff`).
+* The final display is right. The line before it in Appendix B has a typo in the coefficient on
+  `τ_SPILL,0`: it prints `P(Cᵢ = 1)` where `P(Cᵢ = 0)` belongs. Under the paper's design the
+  corrected coefficient is the one in the display, and the printed one equals it only when
+  `ρ = 1/2` (`twoStage_spill_coef`; the algebra is `printed_spill_coef_eq_iff`).
+* Large clusters: `τ_ADE − (ρ τ_SELF,1 + (1 − ρ) τ_SELF,0)` and `τ_AIE/(m − 1) − (1 − ρ) τ_SPILL,0`
+  are `ρ/m` times a fixed contrast (`twoStage_large_cluster`). The paper's sentence prints `τ_ADE`
+  for `τ_AIE/(m − 1)`; read literally it fails (`twoStage_large_cluster_counterexample`).
 -/
 module
 
@@ -260,6 +264,45 @@ theorem aie_expoOutcome_eq (hD : AtMostOnePerCluster clus D)
   simp only [mul_add, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib]
   ring
 
+variable (clus) in
+/-- [Unit `i`'s cluster is treated](goal) (the paper's `Cᵢ = 1`): `i` or another member of its
+cluster is treated under [an assignment](hyp:z). In the two-stage design a cluster is chosen at the
+first stage exactly when one of its members ends up treated. -/
+def clusTreated (i : U) (z : U → Bool) : Bool := z i || nbrTreated clus i z
+
+/-- On the support of an at-most-one design a treated unit has no treated cluster-mate. -/
+lemma nbrTreated_eq_false_of_treated (hD : AtMostOnePerCluster clus D) {z : U → Bool}
+    (hz : D.p z ≠ 0) {i : U} (hi : z i = true) : nbrTreated clus i z = false := by
+  simp only [nbrTreated, decide_eq_false_iff_not]
+  rintro ⟨k, hk, hzk⟩
+  exact ((mem_sibs clus).mp hk).1 (hD z hz k i ((mem_sibs clus).mp hk).2 hzk hi)
+
+/-- `P(Cᵢ = 1) = mq`. -/
+lemma E_clusTreated (hD : AtMostOnePerCluster clus D)
+    (hq : ∀ k, D.E (fun z => if z k then (1 : ℝ) else 0) = q)
+    (hsize : ∀ i, (univ.filter fun k => clus k = clus i).card = m) (i : U) :
+    D.E (fun z => if clusTreated clus i z then (1 : ℝ) else 0) = (m : ℝ) * q := by
+  have h : ∀ z, D.p z ≠ 0 → (if clusTreated clus i z then (1 : ℝ) else 0)
+      = (if z i then (1 : ℝ) else 0) + (if nbrTreated clus i z then (1 : ℝ) else 0) := by
+    intro z hz
+    cases hi : z i
+    · simp [clusTreated, hi]
+    · simp [clusTreated, hi, nbrTreated_eq_false_of_treated hD hz hi]
+  rw [E_congr_support D h, FiniteDesign.E_add, hq, E_nbrInd hD hq hsize i]
+  ring
+
+/-- `P(Wᵢ = 0, Cᵢ = 1) = (m − 1)q`. -/
+lemma E_untreated_clusTreated (hD : AtMostOnePerCluster clus D)
+    (hq : ∀ k, D.E (fun z => if z k then (1 : ℝ) else 0) = q)
+    (hsize : ∀ i, (univ.filter fun k => clus k = clus i).card = m) (i : U) :
+    D.E (fun z => if z i = false ∧ clusTreated clus i z = true then (1 : ℝ) else 0)
+      = ((m : ℝ) - 1) * q := by
+  rw [← E_nbrInd hD hq hsize i]
+  refine E_congr_support D fun z hz => ?_
+  cases hi : z i
+  · simp [clusTreated, hi]
+  · simp [nbrTreated_eq_false_of_treated hD hz hi]
+
 end General
 
 /-! ### The paper's two-stage design -/
@@ -355,11 +398,62 @@ theorem ade_aie_twoStage_expoOutcome (R : ℕ) (hR : R ≤ Fintype.card C) (m : 
     field_simp
     ring
 
+/-- **Example 3 for large clusters**, with the exact error. Under the two-stage design,
+`τ_ADE` differs from `ρ τ_SELF,1 + (1 − ρ) τ_SELF,0` by `(ρ/m)(τ_SELF,0 − τ_SELF,1)`, and
+`τ_AIE/(m − 1)` differs from `(1 − ρ) τ_SPILL,0` by `(ρ/m)(τ_SPILL,1 + τ_SPILL,0)`. The paper's
+sentence prints `τ_ADE` where `τ_AIE/(m − 1)` belongs. -/
+theorem twoStage_large_cluster (R : ℕ) (hR : R ≤ Fintype.card C) (m : ℕ) (hm1 : 1 < m)
+    (hm : ∀ c, Fintype.card {k // clus k = c} = m) (Y11 Y10 Y01 Y00 : U → ℝ) :
+    let D := twoStageDesign clus R hR (fun c => by rw [hm c]; exact zero_lt_one.trans hm1)
+    let ρ : ℝ := (R : ℝ) / (Fintype.card C : ℝ)
+    let self1 := (1 / (Fintype.card U : ℝ)) * ∑ i, (Y11 i - Y01 i)
+    let self0 := (1 / (Fintype.card U : ℝ)) * ∑ i, (Y10 i - Y00 i)
+    let spill1 := (1 / (Fintype.card U : ℝ)) * ∑ i, (Y11 i - Y10 i)
+    let spill0 := (1 / (Fintype.card U : ℝ)) * ∑ i, (Y01 i - Y00 i)
+    ade D (expoOutcome clus Y11 Y10 Y01 Y00) - (ρ * self1 + (1 - ρ) * self0)
+        = ρ / m * (self0 - self1)
+      ∧ aie D (expoOutcome clus Y11 Y10 Y01 Y00) / ((m : ℝ) - 1) - (1 - ρ) * spill0
+        = ρ / m * (spill1 + spill0) := by
+  intro D ρ self1 self0 spill1 spill0
+  obtain ⟨h1, h2⟩ := ade_aie_twoStage_expoOutcome clus R hR m (zero_lt_one.trans hm1) hm
+    Y11 Y10 Y01 Y00
+  have hm' : (m : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hm1.ne')
+  have h1' : ade D (expoOutcome clus Y11 Y10 Y01 Y00)
+      = (ρ - ρ / m) * self1 + (1 - ρ + ρ / m) * self0 := h1
+  have h2' : aie D (expoOutcome clus Y11 Y10 Y01 Y00)
+      = ((m : ℝ) - 1) * (ρ / m * spill1 + (1 - ρ + ρ / m) * spill0) := h2
+  refine ⟨?_, ?_⟩
+  · rw [h1']; ring
+  · rw [h2', mul_div_cancel_left₀ _ hm']; ring
+
+/-- **The large-cluster sentence as printed fails.** If treatment raises a unit's own outcome from
+0 to 1 and nothing spills over, then `τ_ADE = 1` for every cluster size and every `ρ`, while
+`τ_SPILL,0` times the control probability is `0`. -/
+theorem twoStage_large_cluster_counterexample [Nonempty U] (R : ℕ) (hR : R ≤ Fintype.card C)
+    (m : ℕ) (hm1 : 0 < m) (hm : ∀ c, Fintype.card {k // clus k = c} = m) :
+    let D := twoStageDesign clus R hR (fun c => by rw [hm c]; exact hm1)
+    let ρ : ℝ := (R : ℝ) / (Fintype.card C : ℝ)
+    let Y1 : U → ℝ := fun _ => 1
+    let Y0 : U → ℝ := fun _ => 0
+    ade D (expoOutcome clus Y1 Y1 Y0 Y0) = 1
+      ∧ (1 - ρ) * ((1 / (Fintype.card U : ℝ)) * ∑ i, (Y0 i - Y0 i)) = 0 := by
+  intro D ρ Y1 Y0
+  have hn : (Fintype.card U : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  have hs : (1 / (Fintype.card U : ℝ)) * ∑ i, (Y1 i - Y0 i) = 1 := by
+    simp [Y1, Y0, hn]
+  have h1 : ade D (expoOutcome clus Y1 Y1 Y0 Y0)
+      = (ρ - ρ / m) * ((1 / (Fintype.card U : ℝ)) * ∑ i, (Y1 i - Y0 i))
+        + (1 - ρ + ρ / m) * ((1 / (Fintype.card U : ℝ)) * ∑ i, (Y1 i - Y0 i)) :=
+    (ade_aie_twoStage_expoOutcome clus R hR m hm1 hm Y1 Y1 Y0 Y0).1
+  refine ⟨?_, by simp⟩
+  rw [h1, hs]
+  ring
+
 end TwoStage
 
-/-- **The printed intermediate line of the AIE derivation is wrong.** Its coefficient on
-`τ_SPILL,0`, `(m − 1)P(Cᵢ = 1) + P(Wᵢ = 0, Cᵢ = 1) = (m − 1)ρ + ρ(m − 1)/m`, equals the correct
-`(m − 1)(1 − ρ + ρ/m)` (for clusters of size `m ≠ 1`) only when `ρ = 1/2`. -/
+/-- The algebra behind `twoStage_spill_coef`: with `P(Cᵢ = 1) = ρ` and
+`P(Wᵢ = 0, Cᵢ = 1) = ρ(m − 1)/m`, the printed coefficient `(m − 1)ρ + ρ(m − 1)/m` equals
+`(m − 1)(1 − ρ + ρ/m)` (for `m ≠ 1`) only when `ρ = 1/2`. -/
 theorem printed_spill_coef_eq_iff (m ρ : ℝ) (hm : m ≠ 0) (hm1 : m ≠ 1) :
     (m - 1) * ρ + ρ * (m - 1) / m = (m - 1) * (1 - ρ + ρ / m) ↔ ρ = 1 / 2 := by
   have h1 : m - 1 ≠ 0 := sub_ne_zero.mpr hm1
@@ -376,6 +470,47 @@ theorem printed_spill_coef_eq_iff (m ρ : ℝ) (hm : m ≠ 0) (hm1 : m ≠ 1) :
   · rintro rfl
     rw [← sub_eq_zero, key]
     ring
+
+/-- **Example 3, the line before the final display of `τ_AIE`** (Appendix B), under the two-stage
+design with clusters of size `m > 1`. For every unit `i`, the coefficient on `τ_SPILL,0` with
+`P(Cᵢ = 0)`, `(m − 1)P(Cᵢ = 0) + P(Wᵢ = 0, Cᵢ = 1)`, is the `(m − 1)(1 − ρ + ρ/m)` of the
+display. The printed one, with `P(Cᵢ = 1)` in place of `P(Cᵢ = 0)`, equals it only when
+`ρ = 1/2`. -/
+theorem twoStage_spill_coef {U C : Type*} [Fintype U] [DecidableEq U] [Fintype C] [DecidableEq C]
+    (clus : U → C) (R : ℕ) (hR : R ≤ Fintype.card C) (m : ℕ) (hm1 : 1 < m)
+    (hm : ∀ c, Fintype.card {k // clus k = c} = m) (i : U) :
+    let D := twoStageDesign clus R hR (fun c => by rw [hm c]; exact zero_lt_one.trans hm1)
+    let ρ : ℝ := (R : ℝ) / (Fintype.card C : ℝ)
+    let pC1 := D.E (fun z => if clusTreated clus i z then (1 : ℝ) else 0)
+    let pC0 := D.E (fun z => if clusTreated clus i z then (0 : ℝ) else 1)
+    let pW0C1 := D.E (fun z => if z i = false ∧ clusTreated clus i z = true then (1 : ℝ) else 0)
+    ((m : ℝ) - 1) * pC0 + pW0C1 = ((m : ℝ) - 1) * (1 - ρ + ρ / m)
+      ∧ (((m : ℝ) - 1) * pC1 + pW0C1 = ((m : ℝ) - 1) * (1 - ρ + ρ / m) ↔ ρ = 1 / 2) := by
+  intro D ρ pC1 pC0 pW0C1
+  have hm0' : 0 < m := zero_lt_one.trans hm1
+  have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast hm0'.ne'
+  have hsize : ∀ i, (univ.filter fun k => clus k = clus i).card = m := fun i => by
+    rw [← Fintype.card_subtype]; exact hm (clus i)
+  have hq : ∀ k, D.E (fun z => if z k then (1 : ℝ) else 0) = ρ / m := fun k => by
+    rw [twoStage_marg, hm (clus k)]; ring
+  have hD : AtMostOnePerCluster clus D :=
+    twoStage_atMostOne clus R hR (fun c => by rw [hm c]; exact hm0')
+  have h1 : pC1 = ρ := by
+    rw [show pC1 = (m : ℝ) * (ρ / m) from E_clusTreated hD hq hsize i]
+    field_simp
+  have h0 : pC0 = 1 - ρ := by
+    have h : ∀ z, (if clusTreated clus i z then (0 : ℝ) else 1)
+        = 1 - (if clusTreated clus i z then (1 : ℝ) else 0) := fun z => by
+      split_ifs <;> simp
+    have h' : pC0 = 1 - pC1 := by
+      change D.E _ = 1 - D.E _
+      rw [FiniteDesign.E_congr D h, FiniteDesign.E_sub, FiniteDesign.E_const]
+    rw [h', h1]
+  have h01 : pW0C1 = ((m : ℝ) - 1) * (ρ / m) := E_untreated_clusTreated hD hq hsize i
+  refine ⟨?_, ?_⟩
+  · rw [h0, h01]; ring
+  · rw [h1, h01, ← printed_spill_coef_eq_iff (m : ℝ) ρ hm0 (by exact_mod_cast hm1.ne'),
+      show ((m : ℝ) - 1) * (ρ / m) = ρ * ((m : ℝ) - 1) / m by ring]
 
 end ExperimentLib
 

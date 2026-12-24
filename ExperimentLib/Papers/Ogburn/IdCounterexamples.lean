@@ -1,16 +1,18 @@
 /-
 Ogburn et al., counterexamples to the identification statements.
 
-* `pooled_counterexample`: with (A1) and positivity but a treatment and outcome equation that
-  depend on the unit (the paper allows this through the degree `Kᵢ` when `W` does not record it),
-  treat-everyone has `E[Ȳ*] = 2` while the common-`m` formula of eqs. (2), (3) and §4.1 gives
-  `5/3`. The per-unit formula is right (`pooled_counterexample_unit`).
+* `degree_pooled_counterexample`: a network model (A6) on three units, two of them tied, with
+  i.i.d. errors, (A1) and positivity, in which `f_X` and `f_Y` depend on the degree `Kᵢ`, as the
+  text after eq. (1) allows, and `W` does not record it. Treat-everyone has `E[Ȳ*] = 7/3` while the
+  common-`m` formula of eqs. (2), (3) and §4.1 gives `2`.
+* `pooled_counterexample`: the same failure in two units with unit-specific equations and no
+  network (`2` against `5/3`); the per-unit formula is right (`pooled_counterexample_unit`).
 * `gFormula_ne_of_shared_latent`: a latent trait shared by treatment and outcome (no (A1)) makes the
   g-formula give `1` where `E[Y*] = 1/2`. (A1) is needed; this is not a paper error.
 -/
 module
 
-public import ExperimentLib.Papers.Ogburn.Identification
+public import ExperimentLib.Papers.Ogburn.NetSEM
 
 @[expose] public section
 
@@ -71,6 +73,127 @@ theorem pooled_counterexample_unit :
   simp [hJoint, mReg, qJoint, FiniteDesign.Pr, FiniteDesign.E, FiniteDesign.ind, coinUnit,
     Yobs, ceF, ceV, ceVs, ceW, liftA, Fintype.sum_prod_type, Fintype.sum_bool]
   norm_num
+
+/-! #### The failure inside the network model -/
+
+/-- [Units `0` and `1` share a tie; unit `2` has none](goal). -/
+def tiePlusOne : Graph (Fin 3) where
+  N i := Finset.univ.filter fun j => (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0)
+  symm i j := by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; tauto
+  irrefl i := by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
+
+/-- The [model](goal): no covariates, `Vᵢ = Xᵢ`. Units with an alter (`Kᵢ = 2`) are treated by a
+fair coin and have effect `3`; the unit without one (`Kᵢ = 1`) is always treated and has effect
+`1`. -/
+noncomputable def degreeSEM : NetSEM tiePlusOne Unit Bool Unit Unit Bool Bool Unit where
+  fC _ _ := ()
+  sC _ _ := ()
+  sC_local _ _ _ _ := rfl
+  fX k _ e := if k = 2 then e else true
+  sX i x := x i
+  sX_local i _ _ h := h i (tiePlusOne.mem_cnbhd_self i)
+  fY k v _ _ := if v then (if k = 2 then 3 else 1) else 0
+
+/-- [All errors independent](goal): fair coins for the treatments, nothing random elsewhere. -/
+noncomputable def degreePre : FiniteDesign ((Fin 3 → Unit) × (Fin 3 → Bool) × Unit) :=
+  prodLaw (prodDesign fun _ => pointMass) (prodLaw (prodDesign fun _ => coin) pointMass)
+
+/-- The [joint law of all errors](goal); (A1) holds because it is a product. -/
+noncomputable def degreeLaw :
+    FiniteDesign (((Fin 3 → Unit) × (Fin 3 → Bool) × Unit) × (Fin 3 → Unit)) :=
+  prodLaw degreePre (prodDesign fun _ => pointMass)
+
+lemma closedDeg_tiePlusOne : ∀ i, closedDeg tiePlusOne i = if i = 2 then 1 else 2 := by
+  decide
+
+lemma closedDeg_two : closedDeg tiePlusOne 2 = 1 := by decide
+
+/-- [The observed cells](goal): `P(Vᵢ = v) = 1/2` for the tied units, and `V₂ = 1`. -/
+lemma hJoint_degree (i : Fin 3) (v : Bool) (w : Unit) :
+    hJoint degreeLaw (liftA fun i a => degreeSEM.V a i) (liftA fun i a => degreeSEM.W a i) i v w
+      = if i = 2 then (if v then 1 else 0) else 1 / 2 := by
+  have h : hJoint degreeLaw (liftA fun i a => degreeSEM.V a i)
+      (liftA fun i a => degreeSEM.W a i) i v w
+      = coin.E fun b => if (if i = 2 then true else b) = v then 1 else 0 := by
+    unfold hJoint FiniteDesign.Pr
+    rw [degreeLaw, degreePre, E_prodLaw, E_prodLaw]
+    rw [← FiniteDesign.E_prod_apply (fun _ : Fin 3 => coin) i
+      fun b => if (if i = 2 then true else b) = v then 1 else 0]
+    simp only [E_prodLaw]
+    rw [FiniteDesign.E_congr _ (Y := fun _ => (prodDesign fun _ : Fin 3 => coin).E
+      fun x => if (if i = 2 then true else x i) = v then 1 else 0), FiniteDesign.E_const]
+    intro c
+    refine FiniteDesign.E_congr _ fun x => ?_
+    rw [FiniteDesign.E_congr _ (Y := fun _ => if (if i = 2 then true else x i) = v then 1 else 0),
+      FiniteDesign.E_const]
+    intro z
+    rw [FiniteDesign.E_congr _ (Y := fun _ => if (if i = 2 then true else x i) = v then 1 else 0),
+      FiniteDesign.E_const]
+    intro y
+    have hk := closedDeg_tiePlusOne i
+    by_cases hi : i = 2 <;>
+      simp [FiniteDesign.ind, liftA, NetSEM.V, NetSEM.X, degreeSEM, hk, hi, closedDeg_two]
+  rw [h]
+  by_cases hi : i = 2 <;> cases v <;> simp [FiniteDesign.E, coin, hi]
+
+/-- [The cells under treat-everyone](goal): `V*ᵢ = 1` surely. -/
+lemma hJoint_degree_star (i : Fin 3) (v : Bool) (w : Unit) :
+    hJoint degreeLaw (liftA (degreeSEM.staticIntervention fun _ => true))
+      (liftA fun i a => degreeSEM.W a i) i v w = if v then 1 else 0 := by
+  unfold hJoint FiniteDesign.Pr
+  rw [degreeLaw.E_congr (Y := fun _ => if v then 1 else 0), FiniteDesign.E_const]
+  intro ω
+  cases v <;> simp [FiniteDesign.ind, liftA, NetSEM.staticIntervention, degreeSEM]
+
+/-- [The outcome means](goal): `μᵢ(v) = Kᵢ`-specific effect times `v`. -/
+lemma muY_degree (i : Fin 3) (v : Bool) (w : Unit) :
+    muY (prodDesign fun _ : Fin 3 => pointMass) degreeSEM.F i v w
+      = if v then (if i = 2 then 1 else 3) else 0 := by
+  unfold muY
+  rw [FiniteDesign.E_congr _ (Y := fun _ => if v then (if i = 2 then 1 else 3) else 0),
+    FiniteDesign.E_const]
+  intro e
+  have hk := closedDeg_tiePlusOne i
+  by_cases hi : i = 2 <;> simp [NetSEM.F, degreeSEM, hk, hi, closedDeg_two]
+
+/-- **Eqs. (2), (3) and the §4.1 display fail with a common `m` when `f_Y` depends on `Kᵢ`.** In
+[a network model on three units with i.i.d. errors](hyp:degreeSEM,degreeLaw) whose equations depend
+on the degree, which `W` does not record, [(A1) holds in block form, every unit satisfies positivity
+for treat-everyone, `E[Ȳ*] = 7/3`, and the formula with one regression `m` gives `2`](goal). -/
+theorem degree_pooled_counterexample :
+    BlockIndep degreeLaw degreePre (prodDesign fun _ => pointMass) ∧
+      Positivity degreeLaw (liftA fun i a => degreeSEM.V a i)
+        (liftA (degreeSEM.staticIntervention fun _ => true))
+        (liftA fun i a => degreeSEM.W a i) ∧
+      degreeLaw.E (fun ω => (1 / (Fintype.card (Fin 3) : ℝ)) * ∑ i, Ycf degreeSEM.F
+        (degreeSEM.staticIntervention fun _ => true)
+        (fun i a => degreeSEM.W a i) i ω) = 7 / 3 ∧
+      psiPool degreeLaw (Yobs degreeSEM.F (fun i a => degreeSEM.V a i) fun i a => degreeSEM.W a i)
+        (liftA fun i a => degreeSEM.V a i)
+        (liftA (degreeSEM.staticIntervention fun _ => true))
+        (liftA fun i a => degreeSEM.W a i) = 2 := by
+  have hb : BlockIndep degreeLaw degreePre (prodDesign fun _ => pointMass) :=
+    prodLaw_blockIndep _ _
+  refine ⟨hb, ?_, ?_, ?_⟩
+  · intro i v w _ hv
+    rw [hJoint_degree]
+    cases v
+    · refine absurd ?_ hv
+      unfold FiniteDesign.Pr
+      rw [degreeLaw.E_congr (Y := fun _ => (0 : ℝ)), FiniteDesign.E_const]
+      intro ω
+      simp [FiniteDesign.ind, liftA, NetSEM.staticIntervention, degreeSEM]
+    · by_cases hi : i = 2 <;> simp [hi]
+  · rw [degreeLaw.E_congr (Y := fun _ => (7 / 3 : ℝ)), FiniteDesign.E_const]
+    intro ω
+    have hk := closedDeg_tiePlusOne
+    simp [Fin.sum_univ_three, Ycf, NetSEM.F, NetSEM.staticIntervention, degreeSEM,
+      hk]
+    norm_num
+  · unfold psiPool mPool qBar hBar
+    simp only [qJoint_Yobs degreeLaw degreePre _ hb, hJoint_degree, hJoint_degree_star, muY_degree]
+    simp [Fin.sum_univ_three]
+    norm_num
 
 /-- A [law in which the outcome error equals the treatment error](goal): `P(a, b) = 1/2` if
 `a = b`. It violates (A1). -/

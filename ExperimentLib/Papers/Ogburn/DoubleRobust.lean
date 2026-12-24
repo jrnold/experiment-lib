@@ -4,7 +4,8 @@ Ogburn et al., eq. (5) and §3.3: the influence function and the clever covariat
 `eif` is the sample-average estimating function of eq. (5) at a working regression `m'`, a weight
 `H` and a value `ψ`. `E_eif` computes its mean with no model assumption, which gives double
 robustness in each argument (`eif_doubleRobust_h`, `eif_doubleRobust_m`), and
-`psiPool_eq_causal` identifies the root with the causal parameter under homogeneity.
+`psiPool_eq_causal` identifies the centre `ψ_pool` with the causal parameter under homogeneity.
+That `D_n` is an influence function, and how efficient it is, is not formalized.
 
 TMLE step 1 prints the weight `h̄*(V*ᵢ, Wᵢ)/h̄(Vᵢ, Wᵢ)`, evaluated at the intervened summary in the
 numerator. Eq. (5) uses `h̄*(Vᵢ, Wᵢ)/h̄(Vᵢ, Wᵢ)`. `printedClever_counterexample` shows the printed
@@ -45,7 +46,7 @@ noncomputable def cleverPool (V Vs : ι → Ω → 𝒱) (W : ι → Ω → 𝒲
   hBar P Vs W v w / hBar P V W v w
 
 /-- **The mean of the estimating function.** For [any working regression `m'`](hyp:m'), [any
-weight `H`](hyp:H) and [any `ψ`](hyp:ψ), [`E[D] = ∑_{v,w} h̄*(v, w) m'(v, w) − ψ·[n ≠ 0] +
+weight `H`](hyp:H) and [any `ψ`](hyp:ψ), [`E[D] = ∑_{v,w} h̄*(v, w) m'(v, w) − ψ +
 ∑_{v,w} H(v, w)(q̄(v, w) − h̄(v, w) m'(v, w))`](goal) (no structural model is used). -/
 lemma E_eif [Nonempty ι] (Y : ι → Ω → ℝ) (V Vs : ι → Ω → 𝒱) (W : ι → Ω → 𝒲)
     (m' H : 𝒱 → 𝒲 → ℝ) (ψ : ℝ) :
@@ -172,8 +173,8 @@ theorem printedClever_counterexample :
 end PrintedCounterexample
 
 /-- **`ψ_pool` is the causal parameter under homogeneity.** Under [(A1)](hyp:h),
-[homogeneity](hyp:hhom) and [pooled positivity](hyp:hpos), [the root of the mean estimating
-equation is `E[Ȳ*]`](goal). -/
+[homogeneity](hyp:hhom) and [pooled positivity](hyp:hpos), [`ψ_pool`, the centre
+at which `eif_doubleRobust_h` and `eif_doubleRobust_m` give mean zero, is `E[Ȳ*]`](goal). -/
 theorem psiPool_eq_causal {ΩA ΩY : Type*} [Fintype ΩA] [Fintype ΩY]
     (P : FiniteDesign (ΩA × ΩY)) (PA : FiniteDesign ΩA) (PY : FiniteDesign ΩY)
     {ι 𝒱 𝒲 : Type*} [Fintype ι] [Fintype 𝒱] [Fintype 𝒲] [DecidableEq 𝒱] [DecidableEq 𝒲]

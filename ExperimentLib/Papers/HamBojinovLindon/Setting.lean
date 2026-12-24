@@ -319,8 +319,9 @@ theorem appB_amgm_slip :
       (p0 * y1 + p1 * y0) ^ 2 / (p1 * p0) = 9 := by
   norm_num
 
-/-- The correct AM–GM: `(p₀Y(1) + p₁Y(0))²/(p₁p₀) ≤ Y(1)²/p₁ + Y(0)²/p₀` for `p₁ + p₀ = 1`,
-`p₁ ∈ (0, 1)`; the gap is `(Y(1) − Y(0))²`. -/
+/-- `(p₀Y(1) + p₁Y(0))²/(p₁p₀) + (Y(1) − Y(0))² = Y(1)²/p₁ + Y(0)²/p₀` for `p₁ ∈ (0, 1)`,
+`p₀ = 1 − p₁`. Dropping the square gives the variance bound that Appendix B's AM–GM step is
+after. -/
 lemma amgm_correct {p y1 y0 : ℝ} (hp : 0 < p) (hq : p < 1) :
     ((1 - p) * y1 + p * y0) ^ 2 / (p * (1 - p)) + (y1 - y0) ^ 2 =
       y1 ^ 2 / p + y0 ^ 2 / (1 - p) := by

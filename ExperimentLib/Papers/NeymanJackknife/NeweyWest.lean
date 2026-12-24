@@ -396,8 +396,9 @@ theorem nw_relation_counterexample {α : Fin 4 → Type*} [∀ i, Fintype (α i)
 /-! ### Asymptotic equivalence -/
 
 /-- **After Proposition 10.** For [positive `s`, `n`](hyp:hs) with [`M/s → 0`](hyp:hMs) and
-[`s/n → 0`](hyp:hsn), [`((s + 2M)/s)(n/(n − s − 2M))² → 1`](goal): `V̂` and `V̂_NW` are
-asymptotically equivalent when `M ≪ s ≪ n`. -/
+[`s/n → 0`](hyp:hsn), [`((s + 2M)/s)(n/(n − s − 2M))² → 1`](goal): the factor
+between `V̂` and `V̂_NW` in Proposition 10 tends to `1` when `M ≪ s ≪ n`. Only the scalar factor is
+treated. -/
 theorem nwFactor_tendsto_one {s M n : ℕ → ℝ} (hs : ∀ k, s k ≠ 0) (hn : ∀ k, n k ≠ 0)
     (hMs : Tendsto (fun k => M k / s k) atTop (𝓝 0))
     (hsn : Tendsto (fun k => s k / n k) atTop (𝓝 0)) :

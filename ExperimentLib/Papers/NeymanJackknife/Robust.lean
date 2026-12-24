@@ -5,8 +5,8 @@ Park & Wager (arXiv:2604.24017v2), §S5: robustness to approximate measurability
 * Lemma S5, finite form: `robust_finite`. For any `G(S, W)` (not necessarily computable from
   `(S, W_{−S})`) and any Poincaré constant `λ` of Gibbs rerandomization, `√E(f − G)² ≥ √(λ Var f) −
   √E(G − E[G | S, W_{−S}])²`. `robust_finite_sq` squares it.
-* Lemma S5 as printed (asymptotic): `robust_asymptotic`. If `ε/(λ Var f) → 0` then `λ⁻¹ E(f −
-  G)² ≥ (1 − o(1)) Var f`, stated for sequences of the finite quantities.
+* Lemma S5 as printed (asymptotic): `robust_asymptotic`, for a sequence of problems with spectral
+  gaps `λₘ > 0`. If `ε = o(λ Var f)` then `λ⁻¹ E(f − G)² ≥ (1 − o(1)) Var f`.
 * `pairE_le`, `gibbsE_le_of_local`: a pointwise bound on `F(S, W, W')` over pairs that agree off
   `S` bounds its Gibbs expectation by `∑_A Pr(S = A) B_A`.
 * Prop S7 (time series), finite core for any product design and any partition:
@@ -16,6 +16,7 @@ Park & Wager (arXiv:2604.24017v2), §S5: robustness to approximate measurability
 module
 
 public import ExperimentLib.Papers.NeymanJackknife.BiasVariance
+public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Chebyshev
@@ -143,28 +144,26 @@ theorem robust_finite_sq (lam : ℝ)
 
 end General
 
-/-- **Lemma S5 (asymptotic form).** For sequences with [`λₘ > 0`](hyp:hlam), [`Var fₘ > 0`](hyp:hV),
-and [the finite bound `√aₘ ≥ √(λₘ Vₘ) − √εₘ`](hyp:hfin) of
-`robust_finite` (`aₘ = E(fₘ − Gₘ)²`), if [`εₘ/(λₘ Vₘ) → 0`](hyp:hlim) then [for every `δ > 0`,
-eventually `λₘ⁻¹ aₘ ≥ (1 − δ) Vₘ`](goal): `λ⁻¹ E(f − f^{(−S)})² ≥ (1 − o(1)) Var f`. -/
-theorem robust_asymptotic (lam V e a : ℕ → ℝ) (hlam : ∀ m, 0 < lam m) (hV : ∀ m, 0 < V m)
+/-- The limit step of Lemma S5, for real sequences: if [`√aₘ ≥ √(λₘ Vₘ) − √εₘ`](hyp:hfin) with
+[`λₘ > 0`](hyp:hlam), [`Vₘ ≥ 0`](hyp:hV), [`aₘ ≥ 0`](hyp:ha0) and [`εₘ = o(λₘ Vₘ)`](hyp:hlim),
+then [for every `δ > 0`, eventually `λₘ⁻¹ aₘ ≥ (1 − δ) Vₘ`](goal). -/
+lemma one_sub_mul_le_of_sqrt_sub_le (lam V e a : ℕ → ℝ) (hlam : ∀ m, 0 < lam m)
+    (hV : ∀ m, 0 ≤ V m) (ha0 : ∀ m, 0 ≤ a m)
     (hfin : ∀ m, Real.sqrt (lam m * V m) - Real.sqrt (e m) ≤ Real.sqrt (a m))
-    (hlim : Tendsto (fun m => e m / (lam m * V m)) atTop (𝓝 0)) :
+    (hlim : e =o[atTop] fun m => lam m * V m) :
     ∀ δ > 0, ∀ᶠ m in atTop, (1 - δ) * V m ≤ (1 / lam m) * a m := by
   intro δ hδ
   set η : ℝ := min δ 1 / 2 with hη
   have hη0 : 0 < η := by positivity
   have hη1 : η ≤ 1 / 2 := by rw [hη]; linarith [min_le_right δ 1]
   have hηδ : 2 * η ≤ δ := by rw [hη]; linarith [min_le_left δ 1]
-  have hev : ∀ᶠ m in atTop, e m / (lam m * V m) < η ^ 2 :=
-    (tendsto_order.mp hlim).2 _ (by positivity)
-  filter_upwards [hev] with m hm
-  have hLV : 0 < lam m * V m := mul_pos (hlam m) (hV m)
-  have hsLV : 0 < Real.sqrt (lam m * V m) := Real.sqrt_pos.mpr hLV
+  filter_upwards [hlim.bound (show 0 < η ^ 2 by positivity)] with m hm
+  have hLV : 0 ≤ lam m * V m := mul_nonneg (hlam m).le (hV m)
   -- `√εₘ ≤ η √(λₘ Vₘ)`
   have hse : Real.sqrt (e m) ≤ η * Real.sqrt (lam m * V m) := by
     have : e m ≤ η ^ 2 * (lam m * V m) := by
-      rw [div_lt_iff₀ hLV] at hm; linarith
+      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hLV] at hm
+      exact (le_abs_self _).trans hm
     calc Real.sqrt (e m) ≤ Real.sqrt (η ^ 2 * (lam m * V m)) := Real.sqrt_le_sqrt this
       _ = η * Real.sqrt (lam m * V m) := by
         rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hη0.le]
@@ -175,17 +174,35 @@ theorem robust_asymptotic (lam V e a : ℕ → ℝ) (hlam : ∀ m, 0 < lam m) (h
     positivity
   have ha : (1 - η) ^ 2 * (lam m * V m) ≤ a m := by
     have h2 := pow_le_pow_left₀ hnn hsa 2
-    rw [mul_pow, Real.sq_sqrt hLV.le] at h2
-    have ha0 : 0 ≤ a m := by
-      by_contra hneg
-      rw [Real.sqrt_eq_zero'.mpr (not_le.mp hneg).le] at hsa
-      nlinarith
-    rwa [Real.sq_sqrt ha0] at h2
+    rw [mul_pow, Real.sq_sqrt hLV, Real.sq_sqrt (ha0 m)] at h2
+    exact h2
   have hcoef : 1 - δ ≤ (1 - η) ^ 2 := by nlinarith
   rw [one_div, le_inv_mul_iff₀ (hlam m)]
   calc lam m * ((1 - δ) * V m) = (1 - δ) * (lam m * V m) := by ring
-    _ ≤ (1 - η) ^ 2 * (lam m * V m) := mul_le_mul_of_nonneg_right hcoef hLV.le
+    _ ≤ (1 - η) ^ 2 * (lam m * V m) := mul_le_mul_of_nonneg_right hcoef hLV
     _ ≤ a m := ha
+
+/-- **Lemma S5 (asymptotic form).** Take a sequence of problems, the `m`-th with [a design on a
+finite product space](hyp:D), [a subset-sampling rule](hyp:R) whose Gibbs rerandomization has
+[spectral gap `λₘ > 0`](hyp:hlam), [an estimator `fₘ`](hyp:f) and [any function `Gₘ(S,
+W)`](hyp:G) as proxy. If [`E(Gₘ − E[Gₘ | S, W_{−S}])² = o(λₘ Var fₘ)`](hyp:hlim), then [for every
+`δ > 0`, eventually `λₘ⁻¹ E(fₘ − Gₘ)² ≥ (1 − δ) Var fₘ`](goal), that is `λ⁻¹ E(f − f^{(−S)})² ≥
+(1 − o(1)) Var f`. -/
+theorem robust_asymptotic {ι : ℕ → Type*} [∀ m, Fintype (ι m)] [∀ m, DecidableEq (ι m)]
+    {α : ∀ m, ι m → Type*} [∀ m i, Fintype (α m i)] [∀ m i, DecidableEq (α m i)]
+    (D : ∀ m, FiniteDesign (∀ i, α m i)) (R : ∀ m, SubsetRule (D m))
+    (f : ∀ m, (∀ i, α m i) → ℝ) (G : ∀ m, Finset (ι m) → (∀ i, α m i) → ℝ)
+    (hlam : ∀ m, 0 < poincareGap (D m) (gibbsKernel (R m)))
+    (hlim : (fun m => (jointDesign (R m)).E (fun x =>
+        (G m x.1 x.2 - fibreE (jointDesign (R m)) maskOut (fun y => G m y.1 y.2) x) ^ 2))
+      =o[atTop] fun m => poincareGap (D m) (gibbsKernel (R m)) * (D m).Var (f m)) :
+    ∀ δ > 0, ∀ᶠ m in atTop, (1 - δ) * (D m).Var (f m)
+      ≤ (1 / poincareGap (D m) (gibbsKernel (R m)))
+        * (jointDesign (R m)).E (fun x => (f m x.2 - G m x.1 x.2) ^ 2) :=
+  one_sub_mul_le_of_sqrt_sub_le _ _ _ _ hlam (fun _ => FiniteDesign.Var_nonneg _ _)
+    (fun m => (jointDesign (R m)).E_nonneg fun _ => sq_nonneg _)
+    (fun m => robust_finite (R m) _
+      (isPoincareConst_poincareGap (D m) _ (gibbsKernel_nonneg (R m))) (f m) (G m)) hlim
 
 /-! ### Bounding the measurability error -/
 

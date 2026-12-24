@@ -16,6 +16,9 @@ partition (eq. (two_stage_NJ)), Lemma 12 (`bias_var_delete`) and Corollary 13
 * Corollary 13: `nu_le_card`, `nuStar_le_NStar`, `boundary` (`∂_P`), `sum_nu_sub_one_le`,
   `bounded_deg_bv` (explicit constants; no `Nᵢ ≠ ∅` needed), and for `Nᵢ ⊆ B₂(i)` in a graph of
   maximum degree `Δ`, `NStar_hStar_le_ball2` (`N_⋆, h_⋆ ≤ 1 + Δ + Δ²`).
+* Shared with the versions on arbitrary measurable spaces (`BiasGeneral.lean`, which `Paper.lean`
+  cites): `heteroVec_eq` and `bounded_deg_arith`, the arithmetic behind `heteroP_eq` and
+  `bounded_deg_bv`.
 -/
 module
 
@@ -181,33 +184,48 @@ lemma sum_compl_eq_mul (x : U → ℝ) (S : Finset U) :
     simp [this]
   · field_simp
 
-/-- **Lemma 12, the two forms of `H_P`.** [`∑ₖ (τ̄_{−k} − τ)² = n⁻² ∑ₖ (∑_{i ∈ D_k} (τᵢ −
-τ̄_{−k}))²`](goal). -/
-theorem heteroP_eq (N : U → Finset ι) (pt : ι → κ) (ψ : U → (∀ i, α i) → ℝ) :
-    heteroP D N pt ψ
+/-- [`∑ₖ (t̄_{−k} − t̄)²`](goal) for [unit means `t`](hyp:t): `H_P` as a function of the `τᵢ`. -/
+noncomputable def heteroVec (N : U → Finset ι) (pt : ι → κ) (t : U → ℝ) : ℝ :=
+  ∑ k, ((1 / ((Fintype.card U : ℝ) - (halo N (part pt k)).card))
+      * ∑ i ∈ (halo N (part pt k))ᶜ, t i - (1 / (Fintype.card U : ℝ)) * ∑ i, t i) ^ 2
+
+/-- **The two forms of `H_P`**, for [any unit means](hyp:t): [`∑ₖ (t̄_{−k} − t̄)² = n⁻² ∑ₖ
+(∑_{i ∈ D_k} (tᵢ − t̄_{−k}))²`](goal). -/
+theorem heteroVec_eq (N : U → Finset ι) (pt : ι → κ) (t : U → ℝ) :
+    heteroVec N pt t
       = (1 / (Fintype.card U : ℝ) ^ 2)
-        * ∑ k, (∑ i ∈ halo N (part pt k), (tauI D ψ i - tauDrop D N pt ψ k)) ^ 2 := by
-  unfold heteroP
-  rw [Finset.mul_sum]
+        * ∑ k, (∑ i ∈ halo N (part pt k), (t i
+          - (1 / ((Fintype.card U : ℝ) - (halo N (part pt k)).card))
+            * ∑ i ∈ (halo N (part pt k))ᶜ, t i)) ^ 2 := by
+  unfold heteroVec
+  conv_rhs => rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   set Dk := halo N (part pt k)
-  set tb := tauDrop D N pt ψ k
-  have hc : ∑ i ∈ Dkᶜ, tauI D ψ i = ((Fintype.card U : ℝ) - Dk.card) * tb :=
+  set tb : ℝ := (1 / ((Fintype.card U : ℝ) - Dk.card)) * ∑ i ∈ Dkᶜ, t i with htbdef
+  have hc : ∑ i ∈ Dkᶜ, t i = ((Fintype.card U : ℝ) - Dk.card) * tb :=
     sum_compl_eq_mul _ Dk
-  have hs : ∑ i, tauI D ψ i = ∑ i ∈ Dk, tauI D ψ i + ∑ i ∈ Dkᶜ, tauI D ψ i :=
-    (Finset.sum_add_sum_compl Dk _).symm
-  rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, tauAll, hs, hc]
+  have hs : ∑ i, t i = ∑ i ∈ Dk, t i + ∑ i ∈ Dkᶜ, t i :=
+    (Finset.sum_add_sum_compl Dk t).symm
+  have hd1 : ∑ i ∈ Dk, (t i - tb) = ∑ i ∈ Dk, t i - Dk.card * tb := by
+    rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+  rw [hd1, hs, hc]
   rcases eq_or_ne (Fintype.card U : ℝ) 0 with h0 | h0
   · have hd : (Dk.card : ℝ) = 0 := by
       have := Finset.card_le_univ Dk
       have h0' : Fintype.card U = 0 := by exact_mod_cast h0
       simp only [Nat.cast_eq_zero]; omega
-    have htb : tb = 0 := by
-      have : tb = 1 / ((Fintype.card U : ℝ) - Dk.card) * ∑ i ∈ Dkᶜ, tauI D ψ i := rfl
-      rw [this, h0, hd]; simp
+    have htb : tb = 0 := by rw [htbdef, h0, hd]; simp
     simp [h0, htb]
   · field_simp
     ring
+
+/-- **Lemma 12, the two forms of `H_P`.** [`∑ₖ (τ̄_{−k} − τ)² = n⁻² ∑ₖ (∑_{i ∈ D_k} (τᵢ −
+τ̄_{−k}))²`](goal). -/
+theorem heteroP_eq (N : U → Finset ι) (pt : ι → κ) (ψ : U → (∀ i, α i) → ℝ) :
+    heteroP D N pt ψ
+      = (1 / (Fintype.card U : ℝ) ^ 2)
+        * ∑ k, (∑ i ∈ halo N (part pt k), (tauI D ψ i - tauDrop D N pt ψ k)) ^ 2 :=
+  heteroVec_eq N pt (tauI D ψ)
 
 end Notation
 
@@ -800,23 +818,25 @@ lemma sum_nu_sub_one_le (N : U → Finset ι) (pt : ι → κ) :
           (Finset.le_sup (f := fun i : U => nu N pt i) (Finset.mem_univ i))
     _ = nuStar N pt * (boundary N pt).card := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
 
-/-- **Corollary 13 (bounded_deg_bv), explicit constants.** Under [a product design](hyp:D), if
-[each `ψᵢ` depends only on `W_{Nᵢ}`](hyp:hψ), [`|ψᵢ| ≤ C`](hyp:hC), [`N_⋆ ≤ b`](hyp:hN), [`h_⋆ ≤
-b`](hyp:hh), [`d_⋆ ≤ c₁ n/K`](hyp:hd) and [`n − d_⋆ ≥ c₂ n` with `c₂ > 0`](hyp:hnd), then [`0 ≤
-E V̂ − Var τ̂ − H_P ≤ C² b² |∂_P|/n² + (C² b c₁²/c₂)/(nK)` and `Var V̂ ≤ (8 C² b³ c₁/c₂²) E
-V̂/(nK)`](goal). -/
-theorem bounded_deg_bv [Nonempty U] (D : ∀ i, FiniteDesign (α i)) (N : U → Finset ι)
-    (pt : ι → κ) (ψ : U → (∀ i, α i) → ℝ) (hψ : ∀ i, DependsOn (N i) (ψ i)) (C : ℝ)
-    (hC : ∀ i w, |ψ i w| ≤ C) (b c₁ c₂ : ℝ) (hc₂ : 0 < c₂) (hN : (NStar N : ℝ) ≤ b)
+omit [DecidableEq U] in
+/-- **The arithmetic of Corollary 13.** Given the two bounds of Lemma 12 on [the excess
+`gap`](hyp:hup) and on [the variance `VV`](hyp:hv) of an estimator with [mean `EV ≥ 0`](hyp:hEV),
+the conditions of Corollary 13 give [its two bounds](goal). -/
+lemma bounded_deg_arith [Nonempty U] (N : U → Finset ι) (pt : ι → κ) (C : ℝ) {gap VV EV : ℝ}
+    (hEV : 0 ≤ EV)
+    (hup : gap ≤ C ^ 2 * hStar N / (Fintype.card U : ℝ) ^ 2 * (∑ i, ((nu N pt i - 1 : ℕ) : ℝ)
+        + ∑ k, ((halo N (part pt k)).card : ℝ) ^ 2
+            / ((Fintype.card U : ℝ) - (halo N (part pt k)).card)))
+    (hv : (∀ k, (halo N (part pt k)).card < Fintype.card U) →
+      VV ≤ 8 * C ^ 2 * hStar N * ((NStar N : ℝ) * nuStar N pt * dStar N pt
+          / ((Fintype.card U : ℝ) - dStar N pt) ^ 2) * EV)
+    (b c₁ c₂ : ℝ) (hc₂ : 0 < c₂) (hN : (NStar N : ℝ) ≤ b)
     (hh : (hStar N : ℝ) ≤ b)
     (hd : (dStar N pt : ℝ) ≤ c₁ * Fintype.card U / Fintype.card κ)
     (hnd : c₂ * Fintype.card U ≤ (Fintype.card U : ℝ) - dStar N pt) :
-    0 ≤ (prodDesign D).E (vHatParts N pt ψ) - (prodDesign D).Var (tauHat ψ) - heteroP D N pt ψ
-    ∧ (prodDesign D).E (vHatParts N pt ψ) - (prodDesign D).Var (tauHat ψ) - heteroP D N pt ψ
-      ≤ C ^ 2 * b ^ 2 * (boundary N pt).card / (Fintype.card U : ℝ) ^ 2
+    gap ≤ C ^ 2 * b ^ 2 * (boundary N pt).card / (Fintype.card U : ℝ) ^ 2
         + C ^ 2 * b * c₁ ^ 2 / c₂ / ((Fintype.card U : ℝ) * Fintype.card κ)
-    ∧ (prodDesign D).Var (vHatParts N pt ψ)
-      ≤ 8 * C ^ 2 * b ^ 3 * c₁ / c₂ ^ 2 * (prodDesign D).E (vHatParts N pt ψ)
+    ∧ VV ≤ 8 * C ^ 2 * b ^ 3 * c₁ / c₂ ^ 2 * EV
           / ((Fintype.card U : ℝ) * Fintype.card κ) := by
   set n : ℝ := (Fintype.card U : ℝ) with hn_def
   set K : ℝ := (Fintype.card κ : ℝ) with hK_def
@@ -834,10 +854,7 @@ theorem bounded_deg_bv [Nonempty U] (D : ∀ i, FiniteDesign (α i)) (N : U → 
   have hν : (nuStar N pt : ℝ) ≤ b :=
     (by exact_mod_cast nuStar_le_NStar N pt : (nuStar N pt : ℝ) ≤ NStar N).trans hN
   have hc1 : 0 ≤ c₁ * n / K := hds0.trans hd
-  have hEV : 0 ≤ (prodDesign D).E (vHatParts N pt ψ) :=
-    (prodDesign D).E_nonneg fun w => Finset.sum_nonneg fun _ _ => sq_nonneg _
-  obtain ⟨hlo, hup⟩ := bias_var_delete_bias D N pt ψ hψ C hC
-  refine ⟨hlo, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · -- the bias
     set S1 : ℝ := ∑ i, ((nu N pt i - 1 : ℕ) : ℝ)
     set S2 : ℝ := ∑ k, ((halo N (part pt k)).card : ℝ) ^ 2 / (n - (halo N (part pt k)).card)
@@ -870,22 +887,45 @@ theorem bounded_deg_bv [Nonempty U] (D : ∀ i, FiniteDesign (α i)) (N : U → 
           · simp [hK]; ring
           · field_simp
   · -- the variance
-    have hv := bias_var_delete_var D N pt ψ hψ C hC hlt
+    have hv := hv hlt
     have hfac : (hStar N : ℝ) * ((NStar N : ℝ) * nuStar N pt * ds / (n - ds) ^ 2)
         ≤ b * (b * b * (c₁ * n / K) / (c₂ * n) ^ 2) := by
       refine mul_le_mul hh (div_le_div₀ (mul_nonneg (mul_nonneg hb hb) hc1) ?_ (by positivity)
         (pow_le_pow_left₀ (mul_pos hc₂ hn).le hnd 2)) (by positivity) hb
       exact mul_le_mul (mul_le_mul hN hν (Nat.cast_nonneg _) hb) hd hds0 (by positivity)
     calc _ ≤ 8 * C ^ 2 * hStar N * ((NStar N : ℝ) * nuStar N pt * ds / (n - ds) ^ 2)
-          * (prodDesign D).E (vHatParts N pt ψ) := hv
+          * EV := hv
       _ ≤ 8 * C ^ 2 * (b * (b * b * (c₁ * n / K) / (c₂ * n) ^ 2))
-          * (prodDesign D).E (vHatParts N pt ψ) := by
+          * EV := by
           rw [mul_assoc (8 * C ^ 2)]
           exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfac (by positivity)) hEV
       _ = _ := by
           rcases eq_or_ne K 0 with hK | hK
           · simp [hK]
           · field_simp
+
+/-- **Corollary 13 (bounded_deg_bv), explicit constants.** Under [a product design](hyp:D), if
+[each `ψᵢ` depends only on `W_{Nᵢ}`](hyp:hψ), [`|ψᵢ| ≤ C`](hyp:hC), [`N_⋆ ≤ b`](hyp:hN), [`h_⋆ ≤
+b`](hyp:hh), [`d_⋆ ≤ c₁ n/K`](hyp:hd) and [`n − d_⋆ ≥ c₂ n` with `c₂ > 0`](hyp:hnd), then [`0 ≤
+E V̂ − Var τ̂ − H_P ≤ C² b² |∂_P|/n² + (C² b c₁²/c₂)/(nK)` and `Var V̂ ≤ (8 C² b³ c₁/c₂²) E
+V̂/(nK)`](goal). -/
+theorem bounded_deg_bv [Nonempty U] (D : ∀ i, FiniteDesign (α i)) (N : U → Finset ι)
+    (pt : ι → κ) (ψ : U → (∀ i, α i) → ℝ) (hψ : ∀ i, DependsOn (N i) (ψ i)) (C : ℝ)
+    (hC : ∀ i w, |ψ i w| ≤ C) (b c₁ c₂ : ℝ) (hc₂ : 0 < c₂) (hN : (NStar N : ℝ) ≤ b)
+    (hh : (hStar N : ℝ) ≤ b)
+    (hd : (dStar N pt : ℝ) ≤ c₁ * Fintype.card U / Fintype.card κ)
+    (hnd : c₂ * Fintype.card U ≤ (Fintype.card U : ℝ) - dStar N pt) :
+    0 ≤ (prodDesign D).E (vHatParts N pt ψ) - (prodDesign D).Var (tauHat ψ) - heteroP D N pt ψ
+    ∧ (prodDesign D).E (vHatParts N pt ψ) - (prodDesign D).Var (tauHat ψ) - heteroP D N pt ψ
+      ≤ C ^ 2 * b ^ 2 * (boundary N pt).card / (Fintype.card U : ℝ) ^ 2
+        + C ^ 2 * b * c₁ ^ 2 / c₂ / ((Fintype.card U : ℝ) * Fintype.card κ)
+    ∧ (prodDesign D).Var (vHatParts N pt ψ)
+      ≤ 8 * C ^ 2 * b ^ 3 * c₁ / c₂ ^ 2 * (prodDesign D).E (vHatParts N pt ψ)
+          / ((Fintype.card U : ℝ) * Fintype.card κ) := by
+  obtain ⟨hlo, hup⟩ := bias_var_delete_bias D N pt ψ hψ C hC
+  exact ⟨hlo, bounded_deg_arith N pt C ((prodDesign D).E_nonneg fun w =>
+    Finset.sum_nonneg fun _ _ => sq_nonneg _) hup (bias_var_delete_var D N pt ψ hψ C hC)
+    b c₁ c₂ hc₂ hN hh hd hnd⟩
 
 end Corollary
 

@@ -11,6 +11,7 @@ prediction `Ŷ ≡ 1/2`, bounded by `K ≡ 1/2`.
 module
 
 public import ExperimentLib.Papers.HamBojinovLindon.GammaCounterexamples
+public import ExperimentLib.Papers.HamBojinovLindon.Kummer
 
 @[expose] public section
 
@@ -44,6 +45,22 @@ theorem measure_exists_VFun_ge_or_neg_le_model :
           (-((∑ j ∈ range n, mirrorDesign.tau j ω) / n)))} ≤ ENNReal.ofReal (1 / 2) :=
   SeqDesign.measure_exists_VFun_ge_or_neg_le one_pos two_pos mirrorDesign_bounded
     (by norm_num)
+
+/-- Eq. (13) for the mirror design, with `m = 2` and `λ = 1/2`. -/
+theorem fanProc_supermartingale_model :
+    Supermartingale (mirrorDesign.fanProc 2 (1 / 2)) coinFilt coinP :=
+  SeqDesign.fanProc_supermartingale two_pos mirrorDesign_bounded (by norm_num) (by norm_num)
+
+/-- Theorem 3.2 (corrected, as an interval) for the mirror design, with `δ = 1`, `m = 2` and
+`α = 1/2`. -/
+theorem measure_gammaMix_interval_model :
+    ENNReal.ofReal (1 - 1 / 2) ≤ coinP {ω | ∀ n : ℕ, 0 < n →
+      sInf {c | VFun 1 2 (∑ j ∈ range n, mirrorDesign.tauHat j ω) (mirrorDesign.S n ω) n c <
+          2 / (1 / 2)} ≤ (∑ j ∈ range n, mirrorDesign.tau j ω) / n ∧
+        (∑ j ∈ range n, mirrorDesign.tau j ω) / n ≤
+          -sInf {c | VFun 1 2 (-∑ j ∈ range n, mirrorDesign.tauHat j ω) (mirrorDesign.S n ω) n c <
+            2 / (1 / 2)}} :=
+  SeqDesign.measure_gammaMix_interval one_pos two_pos mirrorDesign_bounded (by norm_num)
 
 /-- Eq. (9) for the fair-coin design and the proxy `Ŷ ≡ 1/2`. -/
 theorem shift_tauHat_model (n : ℕ) (ω : ℕ → Bool) :

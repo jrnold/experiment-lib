@@ -17,6 +17,10 @@ Users are draws from a finite superpopulation `D`. Each carries a triggering sta
 `S` (`true` means the user would trigger if assigned to treatment), potential outcomes `Y₁, Y₀`,
 and a covariate `X`. `comp S` is the indicator of the trigger-complement (`S = 0`).
 
+These are the finite-population versions, which `tests/test_exact_deng_yuan_triggering.py` mirrors
+by enumeration and `Optimality.lean` uses. The versions tagged in `Paper.lean` hold on any
+probability space and are in `General.lean` and `Balancing.lean`.
+
 CUPED recap (§2), for any estimator `t` and augmentation `t₀` on a finite probability space:
 - `cupedBasic_unbiased`, `cupedBasic_var`, `cupedBasic_lt_iff`: eq. (1) and the display after it.
 - `cuped_E`, `cuped_unbiased`, `cuped_mse`: `E(t − θt₀) = E t − θ E t₀`, so the estimator is
@@ -37,7 +41,7 @@ Population identities (§2.1):
   `e/(1 − e)` of the balancing approach are a constant multiple of `w`, and (3) does not change
   when the weights are rescaled.
 - `soft_both`: the footnote to eq. (3). Soft weights on both arms leave
-  `E[w S (Y₁ − Y₀)]`, which is not zero.
+  `E[w S (Y₁ − Y₀)]`, which need not be zero.
 - `total_variance`: the law of total variance of §3.1.
 
 Exact finite-sample statements, for independent arms of `nt` and `nc` draws (`expDesign`):
@@ -45,8 +49,9 @@ Exact finite-sample statements, for independent arms of `nt` and `nc` draws (`ex
   `nt⁻¹ ∑_T (1 − Dᵢ)Yᵢ − nc⁻¹ ∑_C wᵢYᵢ` has mean exactly zero at every sample size.
 - `trgHT_E`, `trgHT_unbiased`: `Δ(Y) − θ ·` (that augmentation) is exactly unbiased for the ITT
   effect for every fixed `θ`.
-The paper's self-normalized form (3) is mean zero only asymptotically (the paper says so); the
-finite-sample bias is checked by exact enumeration in `tests/test_exact_deng_yuan_triggering.py`.
+The paper's self-normalized form (3) is mean zero only asymptotically in general (the paper says
+so); `General.lean` proves the limit. Its finite-sample bias on one population is checked by exact
+enumeration in `tests/test_exact_deng_yuan_triggering.py`.
 -/
 module
 
@@ -183,7 +188,7 @@ theorem itt_eq_dilute (h : Excl S Y₁ Y₀) (hp : D.E (trig S) ≠ 0) :
 
 /-- **Footnote to eq. (3).** With the same soft weight `w` in both arms, the difference of the
 weighted means of `Y₁` and `Y₀` is `E[w 1{S = 1}(Y₁ − Y₀)]`: it carries the treatment effect of
-the triggered users and is not a mean-zero augmentation. -/
+the triggered users, so it need not be a mean-zero augmentation. -/
 theorem soft_both (h : Excl S Y₁ Y₀) (w : Ω → ℝ) :
     D.E (fun z => w z * Y₁ z) - D.E (fun z => w z * Y₀ z) =
       D.E (fun z => w z * trig S z * (Y₁ z - Y₀ z)) := by
@@ -292,9 +297,10 @@ theorem augPop_scale (c : ℝ) (hc : c ≠ 0) (w : Ω → ℝ) :
   rw [h1, D.E_const_mul, mul_div_mul_left _ _ hc]
 
 /-- **§2.1.1, balancing approach.** With assignment probability `π`, `a = P(S = 0, X = v)` and
-`b = P(X = v)`, the propensity score of `T0` within `T0 ∪ C` is
-`e = πa/(πa + (1 − π)b)`, and its odds are `e/(1 − e) = (π/(1 − π)) (a/b)`: a constant
-multiple of the prediction weight `w(v) = a/b`. -/
+`b = P(X = v)`, Bayes' rule gives the propensity score of `T0` within `T0 ∪ C` as
+`e = πa/(πa + (1 − π)b)`. This is the algebra after that step: the odds of such an `e` are
+`e/(1 − e) = (π/(1 − π)) (a/b)`, a constant multiple of the prediction weight `w(v) = a/b`.
+`odds_propScore` derives the odds from the definition of the propensity score. -/
 theorem propensity_odds (π a b : ℝ) (hπ : π ≠ 1) (hb : b ≠ 0)
     (hden : π * a + (1 - π) * b ≠ 0) :
     (π * a / (π * a + (1 - π) * b)) / (1 - π * a / (π * a + (1 - π) * b)) =
@@ -305,8 +311,8 @@ theorem propensity_odds (π a b : ℝ) (hπ : π ≠ 1) (hb : b ≠ 0)
   rw [h2]
   field_simp
 
-/-- **Theorem 1 for the balancing weights.** Any nonzero multiple of the prediction weights,
-in particular the propensity odds `e(X)/(1 − e(X))`, gives the same population value zero. -/
+/-- **Theorem 1 for rescaled weights, population form.** Any nonzero constant multiple of the
+prediction weights gives the same population value zero. -/
 theorem augPop_const_mul_wPred_eq_zero (hE : Excl S Y₁ Y₀) (hPI : WeakPI D S X Y₀) (c : ℝ)
     (hc : c ≠ 0) :
     augPop D S Y₁ Y₀ (fun z => c * wPred D S X (X z)) = 0 :=
@@ -393,8 +399,9 @@ theorem trgHT_E (hnt : 0 < nt) (hnc : 0 < nc) (w : Ω → ℝ) (θ : ℝ) :
         θ * (D.E (fun z => comp S z * Y₁ z) - D.E (fun z => w z * Y₀ z)) :=
   E_deltaCV D hnt hnc Y₁ Y₀ _ _ θ
 
-/-- **Eq. (4), exact unbiasedness.** With the prediction weights, `Δ(Y) − θτ̂₀` is unbiased for
-the ITT effect for every fixed `θ` and every sample size. -/
+/-- **Eq. (4), exact unbiasedness for the unnormalized augmentation.** With the prediction weights
+and `τ̂₀` the unnormalized augmentation `augHT`, not eq. (3), `Δ(Y) − θτ̂₀` is unbiased for the ITT
+effect for every fixed `θ` and every sample size. -/
 theorem trgHT_unbiased (hnt : 0 < nt) (hnc : 0 < nc) (hE : Excl S Y₁ Y₀)
     (hPI : WeakPI D S X Y₀) (θ : ℝ) :
     (expDesign D nt nc).E

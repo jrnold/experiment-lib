@@ -11,24 +11,30 @@ verdicts.
 Not formalized:
 * Theorem 4.1, Lemma 4.2, Theorems 4.3, 5.1 and 5.2: asymptotic confidence sequences in the sense
   of Definition 4.1. Their proofs rest on a strong approximation of martingales by Gaussian sums
-  (Strassen 1967, via Waudby-Smith et al. 2021) and on martingale strong laws, which Mathlib does
-  not have. The exact pieces are proved: the Gaussian-mixture closed form and eq. (14)
-  (`Gaussian.lean`), the reduction of Theorem 5.1 to shifted outcomes (`Setting.lean`), the
+  (Strassen 1967, via Waudby-Smith et al. 2021), which no library searched has. The exact pieces
+  are proved: the Gaussian mixture and eq. (14) with its coverage (`Gaussian.lean`,
+  `GaussianCoverage.lean`), the reduction of Theorem 5.1 to shifted outcomes (`Setting.lean`), the
   panel counterexample to the stacking step (`Panel.lean`), and the repaired Step 3 of
   Theorem 4.1, relative consistency of `S_t` (`RelativeConsistency.lean`).
 * Definition 4.1, Assumptions 4.1 to 4.4, 5.1 and 5.2, Definition 4.2: the asymptotic framework.
 * Examples 4.1, 5.1, A.1 and C.1: simulations.
-* Kummer's function `₁F₁` and the incomplete gamma function `Γ(δ, δ)`, which Mathlib lacks:
-  Theorem 3.2's `V_t` is kept as the gamma-mixture integral (`VFun`), whose integrand is proved
-  equal to Euler's integral for `₁F₁` (`VFun_eq_kummer`).
 
-Fan, Grama & Liu's inequality, the only cited inequality the exact results need, is proved
-(`Fan.lean`), not assumed.
+Two errors outside the numbered theorems are shown in Lean and refute neither Theorem 4.1 nor
+Theorem 5.1: eq. (15) is false as printed (`StrongApprox.lean`), and the covariates affected by
+earlier treatment that Section 5.1 allows break positivity (`PostTreatment.lean`).
+
+Theorem 3.2's `V_t` is defined as the gamma-mixture integral (`VFun`); `Kummer.lean` proves that it
+equals the printed formula with Kummer's `₁F₁` and `Γ(δ, δ)`, both from PaperLib. Fan, Grama &
+Liu's inequality, the only cited inequality the exact results need, is proved, not assumed.
 -/
 module
 
 public import ExperimentLib.Papers.HamBojinovLindon.GammaCounterexamples
 public import ExperimentLib.Papers.HamBojinovLindon.Gaussian
+public import ExperimentLib.Papers.HamBojinovLindon.GaussianCoverage
+public import ExperimentLib.Papers.HamBojinovLindon.Kummer
+public import ExperimentLib.Papers.HamBojinovLindon.StrongApprox
+public import ExperimentLib.Papers.HamBojinovLindon.PostTreatment
 public import ExperimentLib.Papers.HamBojinovLindon.Eta
 public import ExperimentLib.Papers.HamBojinovLindon.Panel
 public import ExperimentLib.Papers.HamBojinovLindon.RelativeConsistency
@@ -57,6 +63,8 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-674"]
   note := "docs/notes/ham-bojinov-lindon-proof-check.md"
   folders := ["ExperimentLib/Papers/HamBojinovLindon"]
+  source := .latex
+  review := .rederivation
 
 /-! ### Section 2: setting, the IPW estimator and Theorem 2.1 -/
 
@@ -109,7 +117,8 @@ alias thm_2_1_bound := SeqDesign.condVar_tauHat_le
 `σ² = 10` and the variance is `9`. -/
 @[paper_result "Theorem 2.1" (verdict := asStated) (severity := minor)]
 alias thm_2_1_appB_slip := SeqDesign.appB_amgm_slip
-/-- With `a = Y(1)`, `b = Y(0)` the AM–GM step gives `σ²`. -/
+/-- `(p₀Y(1) + p₁Y(0))²/(p₁p₀) + (Y(1) − Y(0))² = σ²`: with `a = Y(1)`, `b = Y(0)` the AM–GM step
+gives the bound `σ²`. -/
 @[paper_result "Theorem 2.1" (verdict := asStated) (severity := minor)]
 alias thm_2_1_amgm := SeqDesign.amgm_correct
 
@@ -121,10 +130,12 @@ alias assumption_2_2 := SeqDesign.Bounded
 with `m = M/p_min`. -/
 @[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor)]
 alias assumption_2_2_sup := SeqDesign.bounded_of_paper
-/-- Under the `limsup` bound Theorem C.1 misses with probability `1/2 > α`. -/
+/-- Under the `limsup` bound Theorem C.1 misses with probability above `α`, for `α < 1/2` (at least
+`1/2` in the proof). -/
 @[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor)]
 alias assumption_2_2_limsup_C1 := fanWidth_limsup_counterexample
-/-- Under the `limsup` bound Theorem 3.2 misses with probability `1/2 > α`. -/
+/-- Under the `limsup` bound the lower side of the corrected Theorem 3.2 misses with probability
+above `α`, for `α < 1/2` (at least `1/2` in the proof). -/
 @[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor)]
 alias assumption_2_2_limsup_3_2 := gammaMixture_limsup_counterexample
 
@@ -135,50 +146,71 @@ alias assumption_2_2_limsup_3_2 := gammaMixture_limsup_counterexample
 @[paper_result "Lemma 3.1" (verdict := specialization)]
 alias lemma_3_1 := Probability.Martingale.ville_prob
 
-/-- Eq. (13): `exp(λA_t + B_t(λ + log(1 − λ)))` is a supermartingale for `λ ∈ [0, 1)` (via Fan's
-inequality); the printed `A_t` sums `τ̂_{t|t−1} − τ_t` over `j`. -/
-@[paper_result "Equation (13)" (verdict := asStated) (severity := nit)]
+/-- Eq. (13) corrected: with `|τ̂| ≤ m` at every time, `exp(λA_t + B_t(λ + log(1 − λ)))` is a
+supermartingale for `λ ∈ [0, 1)` (via Fan's inequality). The printed `A_t` also sums
+`τ̂_{t|t−1} − τ_t` over `j`. -/
+@[paper_result "Equation (13)" (verdict := corrected) (severity := minor)]
 alias eq_13 := SeqDesign.fanProc_supermartingale
+/-- Eq. (13) fails under Assumption 2.2's `limsup` bound: for every `λ ∈ (0, 1)` there is a
+fair-coin design with outcomes bounded by `1` after `t = 1` whose process is not a
+supermartingale (`E M_1 ≥ e²/2 > 1 = M_0`). -/
+@[paper_result "Equation (13)" (verdict := corrected) (severity := minor)]
+alias eq_13_limsup := fanProc_limsup_counterexample
 
 /-- Theorem 3.2 corrected: with `V_t(c) = ∫ f(λ) exp(λ(Σ τ̂ − tc)/m + ψ(λ)S_t/m²) dλ`, the truth is
 rejected from below or above (negated outcomes) at some `t` with probability at most `α`. As
-printed, `L_t` is an infimum over the rejection set and `U_t` mirrors by `τ ↦ 1 − τ`. -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+printed, `L_t` is an infimum over the rejection set, so the interval is the whole line; under the
+intended reading `inf{V_t < 2/α}`, the printed mirror `U_t = 1 − L_t` misses. -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2 := SeqDesign.measure_exists_VFun_ge_or_neg_le
+/-- Theorem 3.2 corrected, as an interval: with probability at least `1 − α`, for all `t ≥ 1`,
+`inf{c : V_t(c) < 2/α} ≤ τ̄_t ≤ −inf{c : V⁻_t(c) < 2/α}`, `V⁻_t` computed from `−τ̂`. -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
+alias thm_3_2_interval := SeqDesign.measure_gammaMix_interval
 /-- Theorem 3.2, lower side: `P(∃ t ≥ 1, V_t(τ̄_t) ≥ 2/α) ≤ α/2`. -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_lower := SeqDesign.measure_exists_VFun_ge_le
-/-- Theorem 3.2 as printed fails: on every path, `{c : V_t(c) ≥ 2/α}` is unbounded below (the
-printed `L_t = −∞`), and the mirrored `1 − inf{c : V_t(c) < 2/α}` is below `τ̄_t = 2`. -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+/-- Theorem 3.2 as literally printed is vacuous: for every design and `t ≥ 1`,
+`{c : V_t(c) ≥ 2/α}` is unbounded below, so `L_t = −∞`, `U_t = +∞`, and the whole line covers. -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
+alias thm_3_2_literal_vacuous := not_bddBelow_VFun_ge
+/-- Theorem 3.2 fails under the intended reading `L_t = inf{c : V_t(c) < 2/α}`: with
+`Y(1) ≡ 1`, `Y(0) ≡ −1` and `p ≡ 1/2`, at some `t` the printed mirror `U_t = 1 − L_t` is below
+`τ̄_t = 2` on every path. -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_mirror_counterexample := mirrorDesign_upper_limit_fails
-/-- The deterministic core of the mirror counterexample (`δ = 1`, `m = 2`, `t = ⌈500/α⌉`). -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+/-- The deterministic core of the mirror counterexample (`δ = 1`, `m = 2`, some `t ≥ 1`). -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_mirror_core := Vmir_counterexample
-/-- Under Assumption 2.2's `limsup` bound even the corrected sequence misses with probability
-`1/2 > α`. -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+/-- Under Assumption 2.2's `limsup` bound even the corrected sequence misses, on its lower side,
+with probability above `α`, for `α < 1/2`. -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_limsup := gammaMixture_limsup_counterexample
-/-- Appendix D: the gamma mixture of the Fan supermartingales is a supermartingale starting at
-`1`. -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+/-- Appendix D: the gamma mixture of the Fan supermartingales is a supermartingale (its initial
+value `1` is `SeqDesign.gammaMix_zero`). -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_supermartingale := SeqDesign.gammaMix_supermartingale
 /-- Appendix D: at `t ≥ 1` the mixture equals `V_t(τ̄_t)`. -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_mixture_eq := SeqDesign.gammaMix_eq_VFun
 /-- Appendix D: Fubini for a mixture of supermartingales. -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_fubini := Probability.Martingale.mixture_supermartingale
 /-- Appendix D: the truncated gamma density integrates to `1` on `(0, 1)` for every `δ > 0`
 (the printed `δ ≥ 0` includes `δ = 0`, where it is undefined). -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_density := integral_gammaDensity
-/-- Appendix D's integrand identity: `V_t` is `(δ^δe^{−δ}/γ(δ,δ)) ∫ e^{λ(A+B+δ)}(1 − λ)^{B+δ−1}`,
-whose integral is `₁F₁(1; B + δ + 1; A + B + δ)/(B + δ)`. -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+/-- Theorem 3.2's formula: for `δ > 0` the mixture `V_t(c)` equals
+`(δ^δe^{−δ}/(Γ(δ) − Γ(δ, δ))) (1/(B + δ)) ₁F₁(1; B + δ + 1; A + B + δ)`, with PaperLib's
+`Complex.kummerM` and `Real.upperIncompleteGamma`. -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
+alias thm_3_2_formula := VFun_eq_kummerM
+/-- Appendix D's integrand identity:
+`V_t = (δ^δe^{−δ}/γ(δ,δ)) ∫ e^{λ(A+B+δ)}(1 − λ)^{B+δ−1} dλ` over `(0, 1)`. -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_kummer := VFun_eq_kummer
-/-- `V_t(c)` is antitone in `c`, so `{c : V_t(c) < 2/α}` is an up-set bounded below by `L'_t`. -/
-@[paper_result "Theorem 3.2" (verdict := corrected) (severity := moderate)]
+/-- `V_t(c)` is antitone in `c`, so `{c : V_t(c) < 2/α}` is an up-set. -/
+@[paper_result "Theorem 3.2" (verdict := corrected) (severity := major)]
 alias thm_3_2_antitone := VFun_antitone
 
 /-! ### Appendix C: the closed-form exact confidence sequence -/
@@ -194,7 +226,7 @@ alias thm_C1_sum := SeqDesign.measure_fanWidth_le_abs_devSum_le
 @[paper_result "Theorem C.1" (verdict := corrected) (severity := minor)]
 alias thm_C1_upper := SeqDesign.measure_fanWidth_le_devSum_le
 /-- Theorem C.1 fails under Assumption 2.2 as printed: outcomes bounded by `1` after `t = 1`,
-`p ≡ 1/2`, and the sequence misses at `t = 1` with probability `1/2 > α`. -/
+`p ≡ 1/2`, and the sequence misses with probability above `α`, for `α < 1/2`. -/
 @[paper_result "Theorem C.1" (verdict := corrected) (severity := minor)]
 alias thm_C1_limsup := fanWidth_limsup_counterexample
 /-- Fan, Grama & Liu's inequality `exp(λκ + κ²ψ(λ)) ≤ 1 + λκ` for `κ ≥ −1`, proved. -/
@@ -220,8 +252,8 @@ half-width. -/
 @[paper_result "Theorem 4.1" (verdict := notFormalized) (severity := moderate)]
 alias thm_4_1_boundary := gauss_boundary_iff
 /-- Theorem 4.1, substitute: Step 3 repaired. Under the outcome bound, almost surely, if
-`S̃_t → ∞` (Assumption 4.1) then `(S_t − S̃_t)/S̃_t → 0`, from PaperLib's Lai–Wei growth estimate
-for bounded martingale differences with a predictable multiplier. -/
+`S̃_t → ∞` (Assumption 4.1) then `(S_t − S̃_t)/S̃_t → 0`, from the Lai–Wei growth estimate in
+`Probability/Martingale/SublinearGrowth` (copied from PaperLib v4.36.0). -/
 @[paper_result "Theorem 4.1" (verdict := notFormalized) (severity := moderate)]
 alias thm_4_1_step_3_repair := SeqDesign.ae_tendsto_S_sub_Stilde_div
 /-- Theorem 4.1, substitute: the rate behind the repair, `S_t − S̃_t = O((1 + S̃_t)^{3/4})`
@@ -229,9 +261,26 @@ almost surely. -/
 @[paper_result "Theorem 4.1" (verdict := notFormalized) (severity := moderate)]
 alias thm_4_1_step_3_rate := SeqDesign.ae_isBigO_S_sub_Stilde
 
-/-- Eq. (14): `M_t < 1/α` iff `|L_t/t| < √(((tσ̄²η² + 1)/(t²η²)) log((tσ̄²η² + 1)/α²))`. -/
+/-- Eq. (14): for standard Gaussian `Z_t` independent of the past and predictable `σ_t`, the events
+"`M_t < 1/α` for all `t ≥ 1`" and "`|(1/t)Σσ_jZ_j|` is inside the printed half-width for all
+`t ≥ 1`" are the same and have probability at least `1 − α`. -/
+@[paper_result "Equation (14)" (verdict := asStated)]
+alias eq_14_coverage := gauss_mixture_coverage
+/-- The algebra in eq. (14): `M_t < 1/α` iff
+`(L_t/t)² < ((tσ̄²η² + 1)/(t²η²)) log((tσ̄²η² + 1)/α²)`. -/
 @[paper_result "Equation (14)" (verdict := asStated)]
 alias eq_14 := gauss_boundary_iff
+/-- Eq. (14), Step 1: `M_t(λ) = exp(Σ(λσ_jZ_j − λ²σ_j²/2))` is a martingale. -/
+@[paper_result "Equation (14)" (verdict := asStated)]
+alias eq_14_martingale := gaussExp_martingale
+
+/-- Eq. (15) is false as printed: it uses the bound `σ_{j|j−1}` of eq. (7) where Strassen's theorem
+gives the true conditional standard deviation. With `p ≡ 1/2`, `Y(1) ≡ 1`, `Y(0) ≡ −1`, every
+`u_j` is `0` and `σ_{j|j−1} = 2`, and the approximation fails for every i.i.d. standard Gaussian
+sequence. A step of Theorem 4.1's proof; Theorem 4.1 itself is not refuted. The remark before the
+display, that the bound only widens the sequence, gives the repair. -/
+@[paper_result "Equation (15)" (verdict := falseCounterexample) (severity := minor)]
+alias eq_15_counterexample := strongApprox_counterexample
 
 /-- Theorem 4.3 is asymptotic; substitute: stacking needs within-period independence. With one
 coin for two units, `Var(τ̂_1 + τ̂_2) = 16 > 8 = σ²_1 + σ²_2`. -/
@@ -240,11 +289,13 @@ alias thm_4_3_coupled := panel_coupled_var
 /-- Theorem 4.3, substitute: with independent coins the variance is `8 = σ²_1 + σ²_2`. -/
 @[paper_result "Theorem 4.3" (verdict := notFormalized) (severity := moderate)]
 alias thm_4_3_independent := panel_indep_var
-/-- Theorem 4.3, substitute: in the stacked filtration the coupled design's propensity for unit 2
-is `1`, so positivity fails. -/
+/-- Theorem 4.3, substitute: with one coin both units get the same assignment, so unit 2's
+propensity given unit 1's treatment is `P(both treated)/P(unit 1 treated) = 1`; positivity fails
+in the stacked order. -/
 @[paper_result "Theorem 4.3" (verdict := notFormalized) (severity := moderate)]
 alias thm_4_3_positivity := panel_coupled_stacked_propensity
-/-- Theorem 4.3, substitute: the coupled design's sum is still unbiased. -/
+/-- Theorem 4.3, substitute: under the coupled design `E(τ̂_1 + τ̂_2) = 0`, which is `τ_1 + τ_2`
+there, so the sum is still unbiased. -/
 @[paper_result "Theorem 4.3" (verdict := notFormalized) (severity := moderate)]
 alias thm_4_3_mean := panel_coupled_mean
 
@@ -258,26 +309,42 @@ alias eq_9 := SeqDesign.shift_tauHat
 @[paper_result "Equation (10)" (verdict := asStated)]
 alias eq_10 := SeqDesign.shift_sigmaHatSq
 
-/-- Eq. (12): `Var(τ̂^X ∣ F) ≤ γ² = (Y(1) − Ŷ)²/p + (Y(0) − Ŷ)²/(1 − p)`, Theorem 2.1 for the
-shifted outcomes (Appendix B). -/
+/-- Eq. (12) defines `γ² = (Y(1) − Ŷ)²/p + (Y(0) − Ŷ)²/(1 − p)`; Assumption 5.1 states
+`Var(τ̂^X ∣ F) ≤ γ²`, which is Theorem 2.1 for the shifted outcomes (Appendix B). -/
 @[paper_result "Equation (12)" (verdict := asStated)]
 alias eq_12 := SeqDesign.condVar_proxy_le
 
 /-- Theorem 5.1 is asymptotic; substitute: subtracting a predictable proxy leaves `τ_t` unchanged
-and `τ̂^X` conditionally unbiased, so Theorem 4.1 applies to `Y − Ŷ`. -/
-@[paper_result "Theorem 5.1" (verdict := notFormalized)]
+and `τ̂^X` conditionally unbiased; the asymptotic sequence (Theorem 4.1 applied to `Y − Ŷ`) is
+not proved. Section 5.1 also allows covariates affected by earlier treatment inside `F_{X,t−1}`;
+then positivity can fail. -/
+@[paper_result "Theorem 5.1" (verdict := notFormalized) (severity := minor)]
 alias thm_5_1_unbiased := SeqDesign.condExp_proxy
 /-- Theorem 5.1, substitute: the shifted design has the same effect. -/
-@[paper_result "Theorem 5.1" (verdict := notFormalized)]
+@[paper_result "Theorem 5.1" (verdict := notFormalized) (severity := minor)]
 alias thm_5_1_effect := SeqDesign.shift_tau
+/-- Theorem 5.1, substitute: with fair coins and the post-treatment covariate `X_{t+1} = W_t`,
+which Section 5.1 allows, `P(W_t = 1 ∣ F_{X,t−1})` is `0` or `1`, so Assumption 2.1 fails. The
+theorem assumes positivity and is not refuted; the claim that such covariates do no harm is. -/
+@[paper_result "Theorem 5.1" (verdict := notFormalized) (severity := minor)]
+alias thm_5_1_post_treatment := postTreatment_positivity_fails
+/-- Theorem 5.1, substitute: in the same example with `Y ≡ 0`, the design probability `1/2` and the
+proxy `Ŷ_t = X_{t+1}`, a function of `X_{1:T}`, the estimator (9) has mean `−1` while
+`τ_t = 0`. -/
+@[paper_result "Theorem 5.1" (verdict := notFormalized) (severity := minor)]
+alias thm_5_1_post_treatment_bias := postTreatment_proxy_biased
 
 /-! ### Appendix F: choosing `η` -/
 
 /-- Appendix F: the printed derivative `f'(x) = −log((tx + 1)/α²)/(t²x²) + 1/(tx)` is right. -/
 @[paper_result "Appendix F" (verdict := corrected) (severity := minor)]
 alias app_F_deriv := hasDerivAt_etaObj
-/-- Appendix F corrected: `f'(x) = 0` iff `(tx + 1)e^{−(tx+1)} = α²e^{−1}`, so
-`η* = √((−W_{−1}(−α²e^{−1}) − 1)/t*)`. -/
+/-- Appendix F corrected: for `0 < α < 1`, `x* = (−W_{−1}(−α²e^{−1}) − 1)/t` is positive, critical,
+and the unique minimizer of `f` on `x > 0`, so `η* = √x*`; `W_{−1}` is PaperLib's
+`Real.lambertWNeg`. -/
+@[paper_result "Appendix F" (verdict := corrected) (severity := minor)]
+alias app_F_lambertW := etaObj_lambertW_isMin
+/-- Appendix F corrected: `f'(x) = 0` iff `(tx + 1)e^{−(tx+1)} = α²e^{−1}`. -/
 @[paper_result "Appendix F" (verdict := corrected) (severity := minor)]
 alias app_F_critical := etaObj_crit_iff
 /-- Appendix F prints `α²e` for `α²e^{−1}`; at a solution of the printed equation
@@ -317,6 +384,15 @@ alias witness_condExp_tauHat_applied := WitnessApplied.condExp_tauHat_model
 @[paper_witness "Theorem 3.2"]
 alias witness_measure_exists_VFun_ge_or_neg_le_applied :=
   WitnessApplied.measure_exists_VFun_ge_or_neg_le_model
+/-- The hypotheses of `SeqDesign.measure_gammaMix_interval` are satisfiable. -/
+@[paper_witness "Theorem 3.2"]
+alias witness_measure_gammaMix_interval_applied := WitnessApplied.measure_gammaMix_interval_model
+/-- The hypotheses of `SeqDesign.fanProc_supermartingale` are satisfiable. -/
+@[paper_witness "Equation (13)"]
+alias witness_fanProc_supermartingale_applied := WitnessApplied.fanProc_supermartingale_model
+/-- The hypotheses of `gauss_mixture_coverage` hold for i.i.d. standard Gaussians on `ℕ → ℝ`. -/
+@[paper_witness "Equation (14)"]
+alias witness_gauss_mixture_coverage_applied := gauss_mixture_coverage_model
 /-- The hypotheses of `SeqDesign.shift_tauHat` are satisfiable. -/
 @[paper_witness "Equation (9)"]
 alias witness_shift_tauHat_applied := WitnessApplied.shift_tauHat_model
@@ -339,12 +415,8 @@ paper_not_formalized "Equation (2)"
 /-- The nonlinear outcome model of the Section 6 simulation. -/
 paper_not_formalized "Equation (11)"
 
-/-- Strassen's strong approximation (cited), a step of Theorem 4.1's proof. It is printed with the
-bound `σ_{j|j−1}` where the theorem gives the true conditional standard deviation; the text after
-it notes that the bound only widens the sequence. -/
-paper_not_formalized "Equation (15)"
-
-/-- A step of Theorem 4.1's proof: eqs. (14) and (15) combined. -/
+/-- A step of Theorem 4.1's proof: eqs. (14) and (15) combined. It inherits eq. (15), which is false
+as printed. -/
 paper_not_formalized "Equation (16)"
 
 /-- A step of Theorem 4.1's proof: the sequence with the true average variance `σ̄²_t`. -/
@@ -362,9 +434,9 @@ paper_not_formalized "Equation (6)"
 `S̃_t/t → σ*²` needs `σ*² > 0`. -/
 paper_not_formalized "Assumption 4.1" (severity := nit)
 
-/-- Simulation. Its i.i.d. Gaussian outcomes violate Assumption 2.2 (their `limsup` is
-infinite). -/
-paper_not_formalized "Example 4.1" (severity := remark)
+/-- Simulation. `Y_t` is introduced as a 0/1 engagement indicator but simulated as `N(25, 10²)`;
+i.i.d. Gaussian outcomes also violate Assumption 2.2 (their `limsup` is infinite). -/
+paper_not_formalized "Example 4.1" (severity := nit)
 
 /-- A definition. The text says Theorem 3.2 formalizes a growing `N`; Lemma 4.2 does. -/
 paper_not_formalized "Definition 4.2" (severity := nit)
@@ -393,8 +465,9 @@ paper_not_formalized "Assumption 5.1"
 /-- Assumption 4.4 for the proxy outcomes. -/
 paper_not_formalized "Assumption 5.2"
 
-/-- Theorem 4.3 with proxy outcomes; asymptotic, with the same stacking gap. Its rate omits the
-`1/n` that Theorem 4.3 has. -/
+/-- Theorem 4.3 with proxy outcomes; asymptotic, with the same stacking gap, and with
+the post-treatment covariate problem of Theorem 5.1. Its rate omits the `1/n` that Theorem 4.3
+has. -/
 paper_not_formalized "Theorem 5.2" (severity := moderate)
 
 /-- Simulation. The caption of Figure 3 says the effect diminishes to zero, but `μ = 20` is

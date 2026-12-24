@@ -1,5 +1,5 @@
 /-
-M22: Hu, Li & Wager, "Average direct and indirect causal effects under interference",
+Hu, Li & Wager, "Average direct and indirect causal effects under interference",
 Biometrika 109(4):1165–1172, 2022 (arXiv:2104.03802). See
 `docs/notes/hu-li-wager-proof-check.md`.
 
@@ -16,17 +16,23 @@ and 2 and Appendix A are in `Core/Model/DirectIndirectBernoulli.lean` (other pap
   Theorem 2 `E_htAIE_eq_aie_of_respectsGraph` (the HT estimator of the AIE is unbiased under the
   network condition (A.2)); `E_htAIE_eq_aie_complete` (no graph needed); the condition is needed:
   `htAIE_biased_of_missing_edge`.
+* Remark 1: `exists_unbiased_ade_aie` (in a Bernoulli design both effects have an unbiased
+  estimator that uses only the assignment and the observed outcomes).
 * §3: `hhDE_bernoulli` (Hudgens–Halloran's direct effect is the ADE under Bernoulli designs);
-  `hh_crd_counterexample` (not under complete randomization: HH ≠ 0 with no direct effects);
-  the printed `τ_IE(π, π')` compares `E_π` with itself (`ieContrast_self`); normalizing the AIE
-  as `τ_AMR` does breaks Theorem 1 (`amr_normalization_counterexample`).
+  `hh_crd_counterexample` (not under complete randomization: HH ≠ 0 although no unit's own
+  treatment affects it); `hhIE_bernoulli` (the conditional-mean indirect effect of two Bernoulli
+  trials is `τ_IE(π, π')`, with the second expectation under `π'`); the printed display has `E_π`
+  twice, and read literally is zero (`ieContrast_self`); normalizing the AIE as `τ_AMR` does
+  breaks Theorem 1 (`amr_normalization_counterexample`).
 * Remark 2: `remark_aie` (`τ_AIE = (n − 1)/√(nπ(1 − π))`); the printed `√n` is wrong
-  (`remark_aie_counterexample`: `n = 4`, `π = 1/2` gives `3`, not `2`).
+  (`remark_aie_counterexample`: `n = 4`, `π = 1/2` gives `3`, not `2`), but `τ_AIE` does diverge
+  at the rate `√n` (`remark_aie_tendsto`).
 -/
 module
 
 public import ExperimentLib.Core.Model.DirectIndirectBernoulli
 public import ExperimentLib.Core.Design.OneOfTwo
+public import Mathlib.Analysis.SpecificLimits.Basic
 @[expose] public section
 
 open scoped BigOperators
@@ -73,6 +79,22 @@ theorem htAIE_biased_of_missing_edge (π : Fin 2 → ℝ) (hp0 : ∀ i, 0 ≤ π
       FiniteDesign.E_const]
     norm_num
 
+/-- **Remark 1.** In a Bernoulli design with probabilities in `(0, 1)`, both `τ_ADE` and `τ_AIE`
+admit an unbiased estimator: a function of the assignment and the observed outcomes `Yⱼ(W)` whose
+mean is the effect for every outcome schedule. The witnesses are the Horvitz–Thompson estimators
+of Appendix A, the second one on the complete graph. -/
+theorem exists_unbiased_ade_aie (π : U → ℝ) (hp0 : ∀ i, 0 ≤ π i) (hp1 : ∀ i, π i ≤ 1)
+    (hp0' : ∀ i, π i ≠ 0) (hp1' : ∀ i, (1 : ℝ) - π i ≠ 0) :
+    ∃ Tade Taie : (U → Bool) → (U → ℝ) → ℝ, ∀ y : U → (U → Bool) → ℝ,
+      (bernoulliDesign π hp0 hp1).E (fun z => Tade z (fun j => y j z))
+          = ade (bernoulliDesign π hp0 hp1) y
+        ∧ (bernoulliDesign π hp0 hp1).E (fun z => Taie z (fun j => y j z))
+          = aie (bernoulliDesign π hp0 hp1) y :=
+  ⟨fun z o => Causalean.Experimentation.UnknownInterference.htEst π (fun j _ => o j) z,
+    fun z o => htAIE π (fun _ _ => True) (fun j _ => o j) z,
+    fun y => ⟨hlw_ht_ade_unbiased y π hp0 hp1 hp0' hp1',
+      E_htAIE_eq_aie_complete y π hp0 hp1 hp0' hp1'⟩⟩
+
 /-! ### §3: the Hudgens–Halloran direct effect -/
 
 /-- The [arm mean](goal) `E[X | Wᵢ = b]` under [a design](hyp:D), as a ratio of
@@ -110,16 +132,18 @@ affects its outcome. -/
 def hhCexOutcome : Fin 2 → (Fin 2 → Bool) → ℝ :=
   fun j z => if j = 0 then (if z 1 then 1 else 0) else 0
 
-/-- **§3: under complete randomization `τ_HH,DE` can be nonzero with no direct effects**:
-`τ_ADE = 0` but `τ_HH,DE = −1/2`. -/
+/-- **§3: under complete randomization `τ_HH,DE` can be nonzero with no direct effects**: no
+unit's own treatment changes its outcome at any assignment, so `τ_ADE = 0`, but
+`τ_HH,DE = −1/2`. -/
 theorem hh_crd_counterexample :
-    ade oneOfTwo hhCexOutcome = 0 ∧ hhDE oneOfTwo hhCexOutcome = -1 / 2 := by
-  constructor
+    (∀ i z, pairEffect hhCexOutcome i i z = 0) ∧ ade oneOfTwo hhCexOutcome = 0
+      ∧ hhDE oneOfTwo hhCexOutcome = -1 / 2 := by
+  have h0 : ∀ i z, pairEffect hhCexOutcome i i z = 0 := by
+    intro i z
+    fin_cases i <;> simp [pairEffect, hhCexOutcome, Function.update_of_ne]
+  refine ⟨h0, ?_, ?_⟩
   · unfold ade
-    have : ∀ i z, pairEffect hhCexOutcome i i z = 0 := by
-      intro i z
-      fin_cases i <;> simp [pairEffect, hhCexOutcome, Function.update_of_ne]
-    simp [FiniteDesign.E_congr _ (this _)]
+    simp [FiniteDesign.E_congr _ (h0 _)]
   · simp [hhDE, armMean, oneOfTwo, FiniteDesign.E_map, coinDesign_E, Fin.sum_univ_two,
       hhCexOutcome]
     norm_num
@@ -131,8 +155,27 @@ noncomputable def ieContrast (D D' : FiniteDesign (U → Bool)) (y : U → (U �
   (1 / (Fintype.card U : ℝ)) * ∑ i, (D.E (fun z => y i (Function.update z i false))
     - D'.E (fun z => y i (Function.update z i false)))
 
-/-- §3's display of `τ_IE(π, π')` takes both expectations under `π`, which makes it zero for
-every outcome schedule: a typo for `E_π − E_π'`. -/
+/-- [Hudgens & Halloran's indirect effect of two designs](goal), written as §3 writes their direct
+effect, with conditional expectations: `(1/n) ∑ᵢ (E_D[Yᵢ | Wᵢ = 0] − E_D'[Yᵢ | Wᵢ = 0])`. -/
+noncomputable def hhIE (D D' : FiniteDesign (U → Bool)) (y : U → (U → Bool) → ℝ) : ℝ :=
+  (1 / (Fintype.card U : ℝ)) * ∑ i, (armMean D i false (y i) - armMean D' i false (y i))
+
+/-- **§3: comparing two Bernoulli trials, the conditional-mean indirect effect reduces to
+`τ_IE(π, π') = (1/n) ∑ᵢ (E_π[Yᵢ(wᵢ = 0; W₋ᵢ)] − E_π'[Yᵢ(wᵢ = 0; W₋ᵢ)])`**, for probabilities
+below 1. This is the display with its second expectation under `π'`. -/
+theorem hhIE_bernoulli (π π' : U → ℝ) (hp0 : ∀ i, 0 ≤ π i) (hp1 : ∀ i, π i ≤ 1)
+    (hp0' : ∀ i, 0 ≤ π' i) (hp1' : ∀ i, π' i ≤ 1) (h : ∀ i, (1 : ℝ) - π i ≠ 0)
+    (h' : ∀ i, (1 : ℝ) - π' i ≠ 0) :
+    hhIE (bernoulliDesign π hp0 hp1) (bernoulliDesign π' hp0' hp1') y
+      = ieContrast (bernoulliDesign π hp0 hp1) (bernoulliDesign π' hp0' hp1') y := by
+  unfold hhIE ieContrast
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [armMean_bernoulli π hp0 hp1 i false (by simpa [coinW] using h i),
+    armMean_bernoulli π' hp0' hp1' i false (by simpa [coinW] using h' i)]
+
+/-- §3's display of `τ_IE(π, π')` prints `E_π` in both terms. Read literally it is zero for every
+outcome schedule, so the second term is a typo for `E_π'`. -/
 theorem ieContrast_self (D : FiniteDesign (U → Bool)) : ieContrast D D y = 0 := by
   simp [ieContrast]
 
@@ -209,6 +252,44 @@ theorem remark_aie_counterexample (D : FiniteDesign (Fin 4 → Bool)) :
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   refine ⟨?_, h4⟩
   norm_num
+
+/-- **Remark 2's point holds for the corrected value.** For `0 < π < 1` and any sequence of
+designs on `n + 1` units, `τ_AIE/√(n + 1) → 1/√(π(1 − π))`, so `τ_AIE` diverges at the rate `√n`.
+The limit is at least `2`, so `√n` is not the right leading term either. -/
+theorem remark_aie_tendsto {π : ℝ} (h0 : 0 < π) (h1 : π < 1)
+    (D : ∀ n : ℕ, FiniteDesign (Fin (n + 1) → Bool)) :
+    Filter.Tendsto (fun n : ℕ => aie (D n) (remarkOutcome (U := Fin (n + 1)) π)
+        / Real.sqrt ((n : ℝ) + 1)) Filter.atTop (nhds (1 / Real.sqrt (π * (1 - π))))
+      ∧ Filter.Tendsto (fun n : ℕ => aie (D n) (remarkOutcome (U := Fin (n + 1)) π))
+        Filter.atTop Filter.atTop
+      ∧ 2 ≤ 1 / Real.sqrt (π * (1 - π)) := by
+  have hc : 0 < π * (1 - π) := mul_pos h0 (sub_pos.mpr h1)
+  have hs : 0 < Real.sqrt (π * (1 - π)) := Real.sqrt_pos.mpr hc
+  have hn : ∀ n : ℕ, 0 < Real.sqrt ((n : ℝ) + 1) := fun n => Real.sqrt_pos.mpr (by positivity)
+  have key : ∀ n : ℕ, aie (D n) (remarkOutcome (U := Fin (n + 1)) π) / Real.sqrt ((n : ℝ) + 1)
+      = (n : ℝ) / ((n : ℝ) + 1) * (1 / Real.sqrt (π * (1 - π))) := by
+    intro n
+    have hsq : Real.sqrt ((n : ℝ) + 1) * Real.sqrt ((n : ℝ) + 1) = (n : ℝ) + 1 :=
+      Real.mul_self_sqrt (by positivity)
+    rw [remark_aie, Fintype.card_fin]
+    push_cast
+    rw [mul_assoc, Real.sqrt_mul (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1), add_sub_cancel_right,
+      div_div, mul_right_comm, hsq, div_mul_div_comm, mul_one]
+  have hlim : Filter.Tendsto (fun n : ℕ => aie (D n) (remarkOutcome (U := Fin (n + 1)) π)
+      / Real.sqrt ((n : ℝ) + 1)) Filter.atTop (nhds (1 / Real.sqrt (π * (1 - π)))) := by
+    simp only [key]
+    simpa using (tendsto_natCast_div_add_atTop (1 : ℝ)).mul_const (1 / Real.sqrt (π * (1 - π)))
+  have hroot : Filter.Tendsto (fun n : ℕ => Real.sqrt ((n : ℝ) + 1)) Filter.atTop Filter.atTop :=
+    Real.tendsto_sqrt_atTop.comp
+      (Filter.tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
+  refine ⟨hlim, ?_, ?_⟩
+  · refine (hlim.pos_mul_atTop (by positivity) hroot).congr fun n => ?_
+    exact div_mul_cancel₀ _ (hn n).ne'
+  · rw [le_div_iff₀ hs]
+    have : Real.sqrt (π * (1 - π)) ≤ 1 / 2 := by
+      rw [Real.sqrt_le_left (by norm_num)]
+      nlinarith [sq_nonneg (π - 1 / 2)]
+    linarith
 
 end ExperimentLib
 
