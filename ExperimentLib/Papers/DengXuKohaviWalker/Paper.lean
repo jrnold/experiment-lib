@@ -30,6 +30,7 @@ namespace DengXuKohaviWalker
 namespace Paper
 
 open ExperimentLib.ResultsIndex
+open ExperimentLib.Statistics.Regression
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where

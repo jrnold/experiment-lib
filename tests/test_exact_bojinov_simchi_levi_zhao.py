@@ -13,6 +13,9 @@ Indexing follows the Lean files: periods are 0-indexed (`0, ..., T-1`; the paper
 `f(t) = max{u in R : u <= t}` is the determining randomization point and `W_t = coin[f(t)]`.
 Potential outcomes satisfy `m`-carryover: `Y_t(w)` depends only on `w[t-m .. t]` (truncated at 0).
 
+The Lean files are `Setting`, `Variance`, `Minimax`, `Optimal`, `Optimality`, `Counterexamples`,
+`RandomizationTest`, and `CLT`.
+
 Lean names: `pts` (the paper's `f^m_T(t)`), `tauHat`, `tau`, `covTerm` (Lemmas EC.3-EC.4 in one
 formula), `phi` (`(T-m)^2` times the worst-case risk at fair coins, `B = 1`), `fStar` (Theorem 2).
 """
@@ -174,7 +177,7 @@ def test_prop_1_unbiased(seed):
 
 
 def test_prop_1_fails_below_m():
-    """Section 3.4: with p < m the HT estimator is biased for tau_p (p = 0, m = 1)."""
+    """Section 4.3: with p < m the HT estimator is biased for tau_p (p = 0, m = 1)."""
     T, m, p = 2, 1, 0
     R, q = frozenset({0, 1}), {0: F(1, 2), 1: F(1, 2)}
 
@@ -211,6 +214,32 @@ def test_lemma_1_adversary(seed):
         Y1 = {t: F(rng.randint(-B, B)) for t in range(T)}
         Y0 = {t: F(rng.randint(-B, B)) for t in range(T)}
         assert risk_formula(R, T, q, m, Y1, Y0) <= top
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_lemma_ec5_ec6_pairs(sign):
+    """Lemmas EC.5-EC.6: E[I_t I_t'] at Y = +-B by enumeration, for each pair t, t' >= m."""
+    rng = random.Random(21)
+    T, m, B = 5, 1, 3
+    for fair in [False, True]:
+        R, q = random_design(T, rng)
+        if fair:
+            q = {u: F(1, 2) for u in range(T)}
+
+        def centred(t, w, R=R, q=q):
+            win = [w[s] for s in window(t, m)]
+            one = 1 / prob_all(R, T, q, m, t, 1) if all(win) else F(0)
+            zero = 1 / prob_all(R, T, q, m, t, 0) if not any(win) else F(0)
+            return sign * B * ((one - 1) - (zero - 1))
+
+        for t in range(m, T):
+            for u in range(m, T):
+                O = pts_of(R, T, m, t) & pts_of(R, T, m, u)
+                val = mean(R, T, q, lambda w: centred(t, w) * centred(u, w))
+                want = (1 / prod_q(O, q, 1) + 1 / prod_q(O, q, 0)) * B**2 if O else 0
+                assert val == want
+                if fair:
+                    assert val == g(len(O)) * B**2
 
 
 def test_lemma_1_strictness_fails_m0():
@@ -328,14 +357,76 @@ def test_lemma_ec7_theorem_2_short_horizon():
     assert phi(frozenset({0}), T, m) == 64  # the excluded single-coin design is better still
 
 
+def balanced(R, T):
+    """The conclusion of Lemma EC.10."""
+    t = sorted(R) + [T]
+    d = [b - a for a, b in zip(t, t[1:])]
+    inner = d[1:-1]
+    return abs(d[0] - d[-1]) <= 1 and (not inner or max(inner) - min(inner) <= 1)
+
+
 def test_lemma_ec10_short_horizon():
-    """Lemma EC.10 fails at T = 6, m = 2 (K >= 1): the optimum {1, 2} has gaps 1 and 5."""
+    """Lemma EC.10 fails at T = 6, m = 2 (K >= 1): every balanced design has phi >= 72 > 68."""
     vals = {R: phi(R, 6, 2) for R in all_designs(6) if len(R) >= 2}
     best = min(vals.values())
-    assert frozenset({0, 1}) in [R for R in vals if vals[R] == best]
+    assert sorted(sorted(R) for R in vals if vals[R] == best) == [[0, 1], [0, 5]]
+    assert not any(balanced(R, 6) for R in vals if vals[R] == best)
+    assert min(vals[R] for R in vals if balanced(R, 6)) == 72
 
 
-# ---------------------------------------------------------------------------- Section 3.3
+def test_theorem_2_program_7_selects_the_wrong_design():
+    """Theorem 2: at T = 6, m = 2, program (7) has the single minimizer {1, 4}, not optimal."""
+    vals = {R: subset_objective(R, 6, 2) for R in all_designs(6) if len(R) >= 2}
+    best = min(vals.values())
+    assert best == 72 and [R for R in vals if vals[R] == best] == [frozenset({0, 3})]
+
+
+def selected(T, m, max_k):
+    """Program (7)'s minimizers with 1 <= K <= max_k."""
+    ds = [frozenset((0,) + c) for r in range(1, max_k + 1) for c in combinations(range(1, T), r)]
+    obj = {R: subset_objective(R, T, m) for R in ds}
+    best = min(obj.values())
+    return [R for R in ds if obj[R] == best]
+
+
+def test_theorem_2_short_horizon_range():
+    """Where program (7) fails: beyond 3m + 1, and not at 4m in the cases searched (K <= 3)."""
+    for m in range(1, 8):
+        for T in range(m + 2, 4 * m + 1):
+            assert phi(frozenset({0, 1}), T, m) == 4 * (T - m) ** 2 + 4
+    # m = 6, T = 20 = 3m + 2: {1, 2} beats the selected {1, 11}, 788 against 800
+    assert selected(20, 6, 3) == [frozenset({0, 10})]
+    assert phi(frozenset({0, 10}), 20, 6) == 800 > 788 == phi(frozenset({0, 1}), 20, 6)
+    # the loss can be large: m = 5, T = 8
+    ds = [R for R in all_designs(8) if len(R) >= 2]
+    assert min(phi(R, 8, 5) for R in ds) == 40
+    assert {phi(R, 8, 5) for R in selected(8, 5, 7)} == {72}
+
+
+def test_theorem_2_program_7_from_4m():
+    """For 4m <= T <= 12, every minimizer of program (7) over K >= 1 is optimal."""
+    for m in range(1, 4):
+        for T in range(4 * m, 13):
+            ds = [R for R in all_designs(T) if len(R) >= 2]
+            best = min(phi(R, T, m) for R in ds)
+            obj = {R: subset_objective(R, T, m) for R in ds}
+            low = min(obj.values())
+            assert all(phi(R, T, m) == best for R in ds if obj[R] == low)
+
+
+def test_lemma_ec8_middle_structure():
+    """Lemma EC.8: every optimal design with K >= 1 has t_{k+1} - t_{k-1} >= m."""
+    for m in range(1, 5):
+        for T in range(m + 1, 12):
+            vals = {R: phi(R, T, m) for R in all_designs(T) if len(R) >= 2}
+            best = min(vals.values())
+            for R in vals:
+                if vals[R] == best:
+                    t = sorted(R) + [T]
+                    assert all(t[k + 1] - t[k - 1] >= m for k in range(1, len(R))), (m, T, R)
+
+
+# ---------------------------------------------------------------------------- Section 4.2
 
 
 def block_sums(T, m, n, Y1, Y0):
@@ -376,11 +467,32 @@ def test_lemma_2_variance_and_corollary_1(m, n, seed):
     assert mean(R, T, half, sigma2) == vu2 / F(T - m) ** 2
 
 
-def test_corollary_1_printed_u1_end_coefficient():
-    """Corollary 1 proof: the derivation gives 3, not 4, as the last block's coefficient in V^U1."""
-    # The chain's second line has 2 + 1 = 3 on block n-2; the printed V^U1 has 4. Only a nit:
-    # 4 is still an upper bound.
-    assert 2 + 1 == 3
+def variance_bounds(m, n, Y1, Y0):
+    """(T-m)^2 times Var, V^U1 as printed, V^U1 with last coefficient 3, and V^U2."""
+    A, Bs = block_sums(n * m, m, n, Y1, Y0)
+    q = [A[k] ** 2 + Bs[k] ** 2 for k in range(n - 1)]
+    S = [A[k] + Bs[k] for k in range(n - 1)]
+    var = S[0] ** 2 + S[n - 2] ** 2
+    var += sum(3 * q[k] + 2 * A[k] * Bs[k] for k in range(1, n - 2))
+    var += sum(2 * S[k] * S[k + 1] for k in range(n - 2))
+    cross = sum(2 * (A[k] * A[k + 1] + Bs[k] * Bs[k + 1]) for k in range(n - 2))
+    u1 = 3 * q[0] + 6 * sum(q[1 : n - 2]) + 4 * q[n - 2] + cross
+    u2 = 4 * q[0] + 8 * sum(q[1 : n - 2]) + 4 * q[n - 2]
+    return var, u1, u1 - q[n - 2], u2
+
+
+def test_corollary_1_printed_u1_exceeds_u2():
+    """Corollary 1 proof: V^U1 <= V^U2 is false as printed (last coefficient 4 instead of 3)."""
+    ones = {t: F(1) for t in range(4)}
+    assert variance_bounds(1, 4, ones, ones) == (32, 34, 32, 32)
+    rng = random.Random(11)
+    for m, n in [(1, 4), (1, 7), (2, 5), (3, 4)]:
+        for _ in range(200):
+            Y1 = {t: F(rng.randint(-5, 5)) for t in range(n * m)}
+            Y0 = {t: F(rng.randint(-5, 5)) for t in range(n * m)}
+            var, u1, u1_fixed, u2 = variance_bounds(m, n, Y1, Y0)
+            assert var <= u1_fixed <= u2  # the chain with coefficient 3
+            assert var <= u1  # the printed V^U1 is still an upper bound
 
 
 def test_theorem_3_summand_bound():
@@ -391,11 +503,78 @@ def test_theorem_3_summand_bound():
     assert ibar / ((n - 1) * m) == 4 * B / (n - 1)
 
 
-# ---------------------------------------------------------------------------- Section 3.4
+@pytest.mark.parametrize("n", [4, 5, 7])
+def test_theorem_3_unbounded_outcomes(n):
+    """Theorem 3 without Assumption 3: with Y = n - 1 in period 2 only (m = 1), the estimator is
+    +-2 with variance 4 >= 4/n, so the standardized estimator is +-1 for every n."""
+    T, m = n, 1
+    R = f_star_points(n, m)
+    half = {u: F(1, 2) for u in range(T)}
+
+    def Y(t, w):
+        return F(n - 1) if t == 1 else F(0)
+
+    assert tau(T, m, Y) == 0
+    law = {}
+    for pr, w in paths(R, T, half):
+        v = tau_hat(R, T, half, m, Y, w)
+        law[v] = law.get(v, 0) + pr
+    assert law == {2: F(1, 2), -2: F(1, 2)}
+    assert risk(R, T, half, m, Y) == 4
 
 
-def test_section_3_4_tau_p_ne_tau_m():
-    """Section 3.4 and Corollary 2 proof: for p > m, tau_p = tau_m is false (m = 0, p = 1)."""
+@pytest.mark.parametrize("m", [1, 2])
+def test_theorem_3_fixed_factorial_sequence(m):
+    """The same failure along one fixed sequence, Y_t = t!: the last block's share of the variance
+    tends to 1, so the estimator tends to a random sign."""
+    shares = []
+    for n in range(4, 10):
+        T = n * m
+        Y = {}
+        f = 1
+        for t in range(T):
+            f *= t + 1
+            Y[t] = F(f)
+        A, _ = block_sums(T, m, n, Y, Y)
+        var = variance_bounds(m, n, Y, Y)[0]
+        shares.append(4 * A[n - 2] ** 2 / var)
+    assert all(a < b < 1 for a, b in zip(shares, shares[1:]))
+    assert shares[-1] > F(3, 4)
+
+
+# ---------------------------------------------------------------------------- Section 4.1
+
+
+def fisher_rejection(R, T, m, y, level, strict):
+    """Exact rejection probability of Algorithm 1 as I -> infinity, outcomes y fixed (sharp null)."""
+    half = {u: F(1, 2) for u in range(T)}
+    taus = [abs(tau_hat(R, T, half, m, lambda t, w: y[t], w)) for _, w in paths(R, T, half)]
+    N = len(taus)
+    ps = [F(sum(a > b if strict else a >= b for a in taus), N) for b in taus]
+    return F(sum(p <= level for p in ps), N)
+
+
+def test_algorithm_1_strict_inequality():
+    """Algorithm 1: with '>' the test over-rejects a true sharp null; with '>=' it is valid."""
+    rng = random.Random(1)
+    for n, prob in [(4, F(1, 2)), (6, F(1, 8)), (8, F(1, 16))]:
+        y = [F(rng.randint(1, 10**6), 1000) for _ in range(n)]
+        R = f_star_points(n, 1)
+        assert fisher_rejection(R, n, 1, y, F(1, 20), strict=True) == prob
+        for level in [F(1, 20), F(1, 10), F(1, 4), F(1, 2), F(3, 4)]:
+            assert fisher_rejection(R, n, 1, y, level, strict=False) <= level
+    R = f_star_points(4, 1)
+    # the Lean counterexample (Y = 1) and zero outcomes
+    assert fisher_rejection(R, 4, 1, [F(1)] * 4, F(1, 20), strict=True) == F(1, 2)
+    assert fisher_rejection(R, 4, 1, [F(0)] * 4, F(0), strict=True) == 1
+    assert fisher_rejection(R, 4, 1, [F(0)] * 4, F(1, 20), strict=False) == 0
+
+
+# ---------------------------------------------------------------------------- Section 4.3
+
+
+def test_section_4_3_tau_p_ne_tau_m():
+    """Section 4.3 and Corollary 2 proof: for p > m, tau_p = tau_m is false (m = 0, p = 1)."""
     T = 2
 
     def Y(t, w):
@@ -429,7 +608,8 @@ def test_example_ec2_and_prop_ec1():
 
 
 def test_prop_ec1_not_conditionally_unbiased_for_tau_pm():
-    """Proposition EC.1, main-text reading: E[HT_t | W_{t-m:t-p-1}] != tau^(m)_p term.
+    """Proposition EC.1, the statement's words: E[HT_t | W_{t-m:t-p-1}] != tau^(m)_p term. The
+    displays condition on W_{t-m:f(t-p)-1} instead and are right.
 
     Paper periods 1..5, R = {1, 3}, m = 3, p = 1, t = 5 (index 4). Given W_3 = 0 (index 2) the
     treated HT term is 0, but tau^(m)_p asks for Y_5(w_2, 0, 1, 1), a path the design never runs.

@@ -19,31 +19,36 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | :--- | :--- | :--- | :--- |
 | Section 2.2, Λ_K | As stated |  | `BibautChouEjdemyrKallus.Paper.sec_2_2_lamK` |
 | Section 2.3, θ₁ | As stated |  | `BibautChouEjdemyrKallus.Paper.sec_2_3_theta1` |
+| Section 2.3, θ₂ | As stated | minor | `BibautChouEjdemyrKallus.Paper.sec_2_3_theta2`, `BibautChouEjdemyrKallus.Paper.sec_2_3_theta2_jump` |
 | Section 3.1, β = θ₁ = θ₂ | As stated |  | `BibautChouEjdemyrKallus.Paper.sec_3_1_ols`, `BibautChouEjdemyrKallus.Paper.sec_3_1_tls`, `BibautChouEjdemyrKallus.Paper.sec_3_1_kernel` |
 | Section 3.1, surrogate index | As stated |  | `BibautChouEjdemyrKallus.Paper.sec_3_1_proxy` |
-| Section 3.2, Λ_K under INSIDE | Corrected | moderate | `BibautChouEjdemyrKallus.Paper.sec_3_2_counterexample`, `BibautChouEjdemyrKallus.Paper.sec_3_2_counterexample_value`, `BibautChouEjdemyrKallus.Paper.sec_3_2_formula`, `BibautChouEjdemyrKallus.Paper.sec_3_2_iff`, `BibautChouEjdemyrKallus.Paper.sec_3_2_blocks` |
-| Section 3.2, S-mediated ATE | Conditional |  | `BibautChouEjdemyrKallus.Paper.sec_3_2_mediated` |
-| Proposition 1 | Corrected | moderate | `BibautChouEjdemyrKallus.Paper.prop_1_counterexample`, `BibautChouEjdemyrKallus.Paper.prop_1_repaired` |
+| Section 3.2, Λ_K under INSIDE | Corrected | moderate | `BibautChouEjdemyrKallus.Paper.sec_3_2_counterexample`, `BibautChouEjdemyrKallus.Paper.sec_3_2_counterexample_value`, `BibautChouEjdemyrKallus.Paper.sec_3_2_formula`, `BibautChouEjdemyrKallus.Paper.sec_3_2_iff`, `BibautChouEjdemyrKallus.Paper.sec_3_2_blocks`, `BibautChouEjdemyrKallus.Paper.sec_3_2_tls` |
+| Section 3.2, S-mediated ATE | Corrected | moderate | `BibautChouEjdemyrKallus.Paper.sec_3_2_mediated_counterexample`, `BibautChouEjdemyrKallus.Paper.sec_3_2_mediated` |
+| Proposition 1 | Corrected | moderate | `BibautChouEjdemyrKallus.Paper.prop_1_counterexample`, `BibautChouEjdemyrKallus.Paper.prop_1_repaired`, `BibautChouEjdemyrKallus.Paper.prop_1_negative_weight` |
 | Section 4.1, naive estimator bias | Corrected | minor | `BibautChouEjdemyrKallus.Paper.sec_4_1_second_moment`, `BibautChouEjdemyrKallus.Paper.sec_4_1_bias` |
-| Section 4.2, jackknifed second moment | Corrected | major | `BibautChouEjdemyrKallus.Paper.sec_4_2_lam2`, `BibautChouEjdemyrKallus.Paper.sec_4_2_counterexample`, `BibautChouEjdemyrKallus.Paper.sec_4_2_split_sample`, `BibautChouEjdemyrKallus.Paper.sec_4_2_split_sample_general` |
-| Proposition 2 | Corrected | major | `BibautChouEjdemyrKallus.Paper.prop_2_exact`, `BibautChouEjdemyrKallus.Paper.prop_2_counterexample`, `BibautChouEjdemyrKallus.Paper.prop_2_repaired` |
+| Section 4.2, jackknifed second moment | Corrected | major | `BibautChouEjdemyrKallus.Paper.sec_4_2_lam2`, `BibautChouEjdemyrKallus.Paper.sec_4_2_counterexample`, `BibautChouEjdemyrKallus.Paper.sec_4_2_centred`, `BibautChouEjdemyrKallus.Paper.sec_4_2_split_sample`, `BibautChouEjdemyrKallus.Paper.sec_4_2_split_sample_general` |
+| Proposition 2 | Corrected | major | `BibautChouEjdemyrKallus.Paper.prop_2_exact`, `BibautChouEjdemyrKallus.Paper.prop_2_counterexample`, `BibautChouEjdemyrKallus.Paper.prop_2_repaired`, `BibautChouEjdemyrKallus.Paper.prop_2_centred` |
+| Section 4.2, consistency corollary | False (counterexample) | major | `BibautChouEjdemyrKallus.Paper.sec_4_2_inconsistent` |
 | Section 4.4, TC unbiasedness | Corrected | minor | `BibautChouEjdemyrKallus.Paper.sec_4_4_tc`, `BibautChouEjdemyrKallus.Paper.sec_4_4_tc_fixed` |
 
 ### Non-vacuity witnesses
 
-- `BibautChouEjdemyrKallus.Paper.witness_const` (Proposition 2): The constant-outcome model satisfies the hypotheses of Proposition 2 and §4.2.
+- `BibautChouEjdemyrKallus.Paper.witness_const` (Proposition 2): The constant-outcome model is an instance of the design of Proposition 2 and §4.2.
 - `BibautChouEjdemyrKallus.Paper.witness_prop_2_exact` (Proposition 2): Proposition 2, exact, applies to the constant-outcome model with `K = m = 1`, `c = 1`.
 - `BibautChouEjdemyrKallus.Paper.witness_prop_2_repaired` (Proposition 2): Proposition 2, repaired, applies to the centred constant model (`c = 0`, `B = 0`).
-- `BibautChouEjdemyrKallus.Paper.witness_kernel` (Section 3.1, β = θ₁ = θ₂): The kernel of `Λ_K` is nontrivial, so the TLS statement is not vacuous.
+- `BibautChouEjdemyrKallus.Paper.witness_theta1` (Section 3.1, β = θ₁ = θ₂): §3.1 on two fair-coin experiments with first-stage effects 0 and 1: `θ₁(Λ_K) = β = 2`.
+- `BibautChouEjdemyrKallus.Paper.witness_theta2` (Section 3.1, β = θ₁ = θ₂): §3.1 on the same experiments: `θ₂,Ψ(Λ_K) = β = 2` with `Ψ = I`.
+- `BibautChouEjdemyrKallus.Paper.witness_surrogate` (Section 3.1, surrogate index): §3.1's surrogate index on the same experiments and a new one with first-stage effect 1.
+- `BibautChouEjdemyrKallus.Paper.witness_mediated` (Section 3.2, S-mediated ATE): §3.2's `S`-mediated ATE, repaired, with first-stage effects `(0, 1, 2)` and direct effects `(1, −2, 1)`.
+- `BibautChouEjdemyrKallus.Paper.witness_prop_1_repaired` (Proposition 1): Proposition 1, repaired, with `h(s) = s²/2`, effects `(1, 2)`, `ε = 2`, and `c = 1/16`.
 
 ### Not formalized
 
 - **Section 2.1, data** (nit): §2.1 says each experiment "has two arms with `n` units" but every estimator uses `n/2` units per arm and `N = Kn`.
 - **Section 3.1, error conditions** (minor): §3.1's error conditions `E[η \| S, U, A] = 0` and `E[ε \| S, U, A] = 0` force `η = 0`, because `η` is a function of `(S, U, A)` within an experiment; `E[η \| U, A] = 0` is meant.
-- **Assumption 1**: Small effects, `‖π_S(t)‖∞ ≤ ε`: the hypothesis `hπ` of `abs_theta1_sub_centred_lead_le`.
-- **Assumption 2**: Bounded Hessian: enters `abs_theta1_sub_centred_lead_le` through the Taylor bound `\|rₜ\| ≤ Mπₜ²/2`, taken as a hypothesis.
+- **Assumption 1**: Small effects, `‖π_S(t)‖∞ ≤ ε`: the hypothesis `hπ` of `prop1_centred`.
+- **Assumption 2**: Bounded Hessian: the hypotheses `hd1`, `hd2`, and `hH` of `prop1_centred`, for one secondary metric.
 - **Section 4.1, 2SLS equivalence**: The naive `β̂` is 2SLS with instrument `T` (a standard identity; not needed elsewhere).
-- **Section 4.2, consistency corollary** (major): The consistency corollary for `θᵢ(Λ̂ᴶᴷ_K)` as `K → ∞` with `n` fixed fails under complete randomization, because the expectation keeps the `O(1/n)` level term (`integral_jkHat`); the law of large numbers step is not formalized.
 - **Section 4.3, LIMLK** (nit): LIMLK as TLS on the `Ω^{-1/2}`-transformed scatterplot. The noise term is `(1 − 1/K)(4/n)I`, still isotropic, so the conclusion stands; the text's "smallest eigenvector of `Λ_K`" should be the smallest generalized eigenvector of `(Λ_K, Ω)`, which is what `θ₂,Ω` uses.
 - **Section 4.4, k-class identity** (moderate): The `k`-class identity with `k = 1 + 4/n` holds only if `Ω` is estimated by the within-experiment covariance of `D̃ = 2(2A − 1)D`, which estimates `4Ω̄` plus a level term, not `Ω`. With the within-cell covariance of `D` the TC estimator is `N⁻¹ D̃⁰ᵀ(P_T − n⁻¹M_{T×A})D̃⁰`; checked exactly in Python, where adding a constant to every outcome changes the printed `k`-class estimate but not TC.
 - **Section 5**: Simulations.
@@ -56,35 +61,45 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The identification layer of §3.1 and the noise-subtraction idea of §4 hold, but three of the exact
-moment claims in §4 are wrong under the paper's own design (exactly `n/2` units per arm), and two
-identification claims need a stronger hypothesis than printed. The paper numbers only
-Propositions 1 and 2, so the other results are labelled by section. The full argument is in
+The identification claims of §3.1 are proved from the paper's structural model, and the
+noise-subtraction idea of §4 holds, but three of the exact moment claims in §4 are wrong for the
+paper's design (`n/2` units per arm), and two identification claims need a stronger hypothesis than
+printed. The paper numbers only Propositions 1 and 2, so the other results are labelled by section.
+The full argument is in
 [`docs/notes/bibaut-chou-ejdemyr-kallus-proof-check.md`](../../../docs/notes/bibaut-chou-ejdemyr-kallus-proof-check.md).
 
 - **§4.2's jackknifed second moment and Proposition 2** (major). With `n/2` units per arm, `E Λ̂₂(t)
   = τ(t)τ(t)ᵀ − (μₜ₁ + μₜ₀)(μₜ₁ + μₜ₀)ᵀ/(n − 1)` (`integral_lam2Hat`), not `τ(t)τ(t)ᵀ`. The bias is
   of order `1/n`, scales with the outcome level, and does not shrink as `K → ∞` (`integral_jkHat`).
-  Constant outcomes have `Λ_K = 0` but `E Λ̂ᴶᴷ_K = −4c²/(n − 1)` (`jk_counterexample`), so
-  Proposition 2 fails with `M = 0` and consistency in `K` fails with it. Centring outcomes at the
-  true experiment means (an oracle; centring at sample means reintroduces an `O(1/n)` term, not
-  worked out) gives the `O(M/N)` bound (`abs_integral_jkHat_sub_le`), and a split-sample product is
-  exactly unbiased (`integral_cfHat`).
+  No constant `C` gives Proposition 2's bound `CM/N` (`jk_no_uniform_bound`).
+- **Consistency in `K`** fails with it (major). With `n = 100`, no unit-level noise, `Y = 1`, and `S = 1`
+  except `S = 2` for treated units in every other experiment, `β = 0` and `Λ_SS = 1/4`, but
+  `θ₁(Λ̂ᴶᴷ_K) = −20/73` for every even `K` (`jk_theta1_inconsistent`).
+- **Repairs of the jackknife.** Centring at the true experiment means gives the `O(M/N)` bound
+  (`abs_integral_jkHat_sub_le`), but is an oracle. Centring at each experiment's pooled sample mean
+  is feasible and leaves `(4/n)Ω̄_t/(n − 1)` in `E Λ̂₂(t)`, which is `O(1/n²)` and free of the outcome
+  level (`integral_lam2HatC`). A split-sample product is exactly unbiased (`integral_cfHat`).
 - **Proposition 1** is false as stated (moderate). Its leading term uses uncentred moments while
   `θ₁` is built from centred covariances. In a two-experiment example the leading term is `4/5`
   but `θ₁ = 2 + 3ε/2` (`uncentred_lead_counterexample`). With centred moments and `Var_K(π) ≥ cε²` the
-  remainder is `O(Mε)` (`abs_theta1_sub_centred_lead_le`, one secondary metric).
+  remainder is `O(Mε)`, proved from the model with its Taylor step for one secondary metric
+  (`prop1_centred`). The repaired leading term is not a weighted average of gradients
+  (`centred_lead_negative_weight`).
 - **The INSIDE condition** `π_Yᵀ Π_S = 0` does not identify `β` (moderate). In general
   `θ₁ = β + Λ_SS⁻¹ Cov_K(Π_S, π_Y)` (`theta1_eq_add`), and `θ₁ = β` iff the centred covariance
   vanishes (`theta1_eq_iff`, `lam_inside`). `inside_counterexample` has `π_YᵀΠ_S = 0` and
-  `θ₁ = β − 1`.
+  `θ₁ = β − 1`. The `S`-mediated ATE fails and is repaired in the same way
+  (`mediated_counterexample`, `mediated_ate`).
 - **The `k`-class identity of §4.4** reproduces TC only if `Ω` is estimated from the
-  within-experiment covariance of `D̃ = 2(2A − 1)D`, which estimates roughly `4Ω̄` plus a level
-  term (moderate). This is checked in exact Python arithmetic only, not in Lean.
+  within-experiment covariance of `D̃ = 2(2A − 1)D`, which estimates `4Ω̄` plus a level term
+  (moderate). This is checked in exact Python arithmetic only, not in Lean.
 - **The naive bias and TC unbiasedness** miss a factor `1 − 1/K` (minor): `E Σ̂_K = Λ_K + (1 −
   1/K)(4/n)Ω̄_K` (`integral_sigmaHat`) and, under homoskedasticity, `E Λ̂ᵀᶜ_K = Λ_K − (4/N)Ω`
   (`integral_tcHat`). Subtracting `(1 − 1/K)(4/n)Ω` is exactly unbiased (`integral_tcHat_fixed`).
+- **`θ₂,Ψ` on an indefinite matrix** (minor). The rule "smallest `κ ≥ 0`" makes `θ₂` jump from 1 to −1
+  at a `Λ_K` with `β = 1` and no direct effects (`isTheta2_nearSingular`). What this does to the
+  estimators' limits is not proved.
 - The §3.1 error conditions `E[η | S, U, A] = 0` force `η = 0` (minor); `E[η | U, A] = 0` is
-  meant. Three nits concern §2.1 arm sizes, a dimension slip in `Λ_SS`, and §4.3 wording.
-- Not formalized: the 2SLS and LIMLK equivalences, consistency statements as `K → ∞` (only exact
-  expectations are proved), Proposition 1's Taylor step and vector case, and Sections 5 and 6.
+  meant. The remaining points are nits.
+- Not formalized: the 2SLS and LIMLK equivalences, convergence as `K → ∞` (only exact expectations
+  are proved), Proposition 1 for several secondary metrics, and Sections 5 and 6.

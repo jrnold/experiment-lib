@@ -19,19 +19,22 @@ counts coincide (`estHat`).
   stage `t + 1`.
 * `abs_bias_estHat_le` (**the bias decays exponentially**): with gaps `p_{t+1} − p_t ≥ Δ`,
   `|E[TTÊ_PI(k̂/n)] − TTE| ≤ |TTE| · T · (1 − Δ)^n ≤ |TTE| · T · e^{−Δn}`.
+* `estHatObs`, `E_estHatObs`, `abs_bias_estHatObs_le_exp`: the estimator on noisy observations has
+  the same mean, although its weights depend on the assignment, so the same bias bound holds.
 -/
 module
 
 public import ExperimentLib.Statistics.DesignBased.Variance
 public import ExperimentLib.Statistics.DesignBased.Reweight
 public import ExperimentLib.Papers.CortezEichhornYu.CRD
+public import ExperimentLib.Papers.CortezEichhornYu.Noise
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Algebra.BigOperators.Field
 
 @[expose] public section
 
 open scoped BigOperators
-open Finset Polynomial
+open Finset Polynomial MeasureTheory
 open Causalean.Experimentation.DesignBased
 open ExperimentLib.Statistics.DesignBased (reweightDesign E_reweightDesign)
 
@@ -411,7 +414,7 @@ lemma one_sub_pow_le_exp {Δ : ℝ} (h1 : Δ ≤ 1) (n : ℕ) :
     (1 - Δ) ^ n ≤ Real.exp (-(Δ * n)) := by
   have h : 1 - Δ ≤ Real.exp (-Δ) := by linarith [Real.add_one_le_exp (-Δ)]
   calc (1 - Δ) ^ n ≤ Real.exp (-Δ) ^ n := pow_le_pow_left₀ (by linarith) h n
-    _ = Real.exp (-(Δ * n)) := by rw [← Real.exp_nat_mul]; ring_nf
+    _ = Real.exp (-(Δ * n)) := by rw [← Real.exp_natCast_mul]; ring_nf
 
 /-- **Theorem `thm:ga_varred`, bias, exponential form.** Under the hypotheses of
 `abs_bias_estHat_le` with [`Δ ≤ 1`](hyp:hΔ1), [`|E[TTÊ_PI(k̂/n)] − TTE| ≤ |TTE| · T ·
@@ -423,6 +426,44 @@ theorem abs_bias_estHat_le_exp [Nonempty U] (P : Schedule T) {Δ : ℝ} (hΔ1 : 
       ≤ |M.tte| * T * Real.exp (-(Δ * Fintype.card U)) := by
   refine (abs_bias_estHat_le P hgap M hβ hβT).trans ?_
   exact mul_le_mul_of_nonneg_left (one_sub_pow_le_exp hΔ1 _) (by positivity)
+
+/-- The [estimator `TTÊ_PI(k̂/n)` on noisy observations](goal) of [the model](hyp:M) at [entry
+stages `s`](hyp:s) with [noise values](hyp:ε): zero if two consecutive counts coincide
+(eq. `eq:bern_poly`). -/
+noncomputable def estHatObs (M : Model U) (T : ℕ) (s : U → Fin (T + 2))
+    (ε : U × Fin (T + 1) → ℝ) : ℝ :=
+  if Incr T (fun t => Counts.cnt t s) then
+    estObs M (fun t => (Counts.cnt t s : ℝ) / Fintype.card U) T (fun t => treat t s) ε
+  else 0
+
+/-- [The noise does not move the mean of `TTÊ_PI(k̂/n)`](goal), for [any schedule](hyp:P) and
+[independent mean-zero noise](hyp:ν): given the assignment the weights are fixed. -/
+theorem E_estHatObs {E : Type*} [MeasurableSpace E] (P : Schedule T) (M : Model U)
+    (ν : Noise (U × Fin (T + 1)) E) :
+    ∫ p, estHatObs M T p.1 (fun k => ν.ε k p.2) ∂(joint (P.design U) ν)
+      = (P.design U).E (estHat M T) := by
+  rw [← integral_joint (P.design U) ν (estHat M T) (fun s k =>
+    if Incr T (fun t => Counts.cnt t s) then
+      wt (fun t => (Counts.cnt t s : ℝ) / Fintype.card U) T k.2 / (Fintype.card U : ℝ) else 0)]
+  congr 1
+  funext p
+  unfold estHatObs estHat
+  by_cases h : Incr T (fun t => Counts.cnt t p.1)
+  · simp only [h, ↓reduceIte, estObs_eq]
+  · simp only [h, ↓reduceIte, zero_mul, Finset.sum_const_zero, add_zero]
+
+/-- **Theorem `thm:ga_varred`, bias, with noise.** Under [BRD whose consecutive gaps are at least
+`Δ`](hyp:hgap), [`Δ ≤ 1`](hyp:hΔ1), for [a model of degree at most `β ≤ T`](hyp:hβ,hβT) and
+[independent mean-zero noise](hyp:ν), [the bias of `TTÊ_PI(k̂/n)` is at most
+`|TTE| · T · e^{−Δn}`](goal). -/
+theorem abs_bias_estHatObs_le_exp [Nonempty U] {E : Type*} [MeasurableSpace E] (P : Schedule T)
+    (ν : Noise (U × Fin (T + 1)) E) {Δ : ℝ} (hΔ1 : Δ ≤ 1)
+    (hgap : ∀ t < T, P.p t + Δ ≤ P.p (t + 1)) (M : Model U) {β : ℕ} (hβ : M.HasDegree β)
+    (hβT : β ≤ T) :
+    |∫ p, estHatObs M T p.1 (fun k => ν.ε k p.2) ∂(joint (P.design U) ν) - M.tte|
+      ≤ |M.tte| * T * Real.exp (-(Δ * Fintype.card U)) := by
+  rw [E_estHatObs P M ν]
+  exact abs_bias_estHat_le_exp P hΔ1 hgap M hβ hβT
 
 end Realized
 

@@ -18,18 +18,19 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | Theorem 1 | As stated | remark | `CortezEichhornYu.Paper.thm_1_unbiased`, `CortezEichhornYu.Paper.thm_1_unbiased_marginals`, `CortezEichhornYu.Paper.thm_1_unbiased_obs`, `CortezEichhornYu.Paper.thm_1_var_eq`, `CortezEichhornYu.Paper.thm_1_var_le`, `CortezEichhornYu.Paper.thm_1_var_le_deg`, `CortezEichhornYu.Paper.thm_1_var`, `CortezEichhornYu.Paper.thm_1_var_estObs`, `CortezEichhornYu.Paper.thm_1_var_obs` |
-| Theorem 2 | As stated | minor | `CortezEichhornYu.Paper.thm_2_unbiased`, `CortezEichhornYu.Paper.thm_2_cross_moment`, `CortezEichhornYu.Paper.thm_2_cov`, `CortezEichhornYu.Paper.thm_2_cov_disjoint`, `CortezEichhornYu.Paper.thm_2_var`, `CortezEichhornYu.Paper.thm_2_var_obs`, `CortezEichhornYu.Paper.thm_2_var_paper` |
-| Corollary 1 | As stated | minor | `CortezEichhornYu.Paper.cor_1_bern_eq`, `CortezEichhornYu.Paper.cor_1_bern`, `CortezEichhornYu.Paper.cor_1_bern_obs`, `CortezEichhornYu.Paper.cor_1_crd_eq`, `CortezEichhornYu.Paper.cor_1_crd`, `CortezEichhornYu.Paper.cor_1_crd_obs` |
-| Theorem 3 bias | As stated | remark | `CortezEichhornYu.Paper.thm_3_E`, `CortezEichhornYu.Paper.thm_3_bias`, `CortezEichhornYu.Paper.thm_3_bias_le`, `CortezEichhornYu.Paper.thm_3_bias_exp` |
-| Lemma gen_var_bound | As stated |  | `CortezEichhornYu.Paper.gen_var_overlap`, `CortezEichhornYu.Paper.gen_var_cov`, `CortezEichhornYu.Paper.gen_var_cov_deg`, `CortezEichhornYu.Paper.gen_var_disjoint` |
+| Theorem 2 | As stated | minor | `CortezEichhornYu.Paper.thm_2_unbiased`, `CortezEichhornYu.Paper.thm_2_unbiased_obs`, `CortezEichhornYu.Paper.thm_2_cross_moment`, `CortezEichhornYu.Paper.thm_2_cov`, `CortezEichhornYu.Paper.thm_2_cov_disjoint`, `CortezEichhornYu.Paper.thm_2_var`, `CortezEichhornYu.Paper.thm_2_var_obs`, `CortezEichhornYu.Paper.thm_2_var_paper` |
+| Corollary 1 | As stated | remark | `CortezEichhornYu.Paper.cor_1_bern_eq`, `CortezEichhornYu.Paper.cor_1_bern`, `CortezEichhornYu.Paper.cor_1_bern_obs`, `CortezEichhornYu.Paper.cor_1_crd_eq`, `CortezEichhornYu.Paper.cor_1_crd`, `CortezEichhornYu.Paper.cor_1_crd_obs` |
+| Theorem 3 bias | As stated | remark | `CortezEichhornYu.Paper.thm_3_E`, `CortezEichhornYu.Paper.thm_3_bias`, `CortezEichhornYu.Paper.thm_3_bias_le`, `CortezEichhornYu.Paper.thm_3_bias_exp`, `CortezEichhornYu.Paper.thm_3_E_obs`, `CortezEichhornYu.Paper.thm_3_bias_exp_obs` |
+| Lemma gen_var_bound | As stated |  | `CortezEichhornYu.Paper.gen_var`, `CortezEichhornYu.Paper.gen_var_noiseless`, `CortezEichhornYu.Paper.gen_var_overlap`, `CortezEichhornYu.Paper.gen_var_cov`, `CortezEichhornYu.Paper.gen_var_cov_deg`, `CortezEichhornYu.Paper.gen_var_disjoint` |
 | Lemma bern_interp_bound | As stated |  | `CortezEichhornYu.Paper.bern_interp_lag`, `CortezEichhornYu.Paper.bern_interp_wt`, `CortezEichhornYu.Paper.bern_interp_sum`, `CortezEichhornYu.Paper.bern_interp_sq` |
-| Lemma crazy_bound | As stated | moderate | `CortezEichhornYu.Paper.crazy_sum`, `CortezEichhornYu.Paper.crazy`, `CortezEichhornYu.Paper.crazy_O`, `CortezEichhornYu.Paper.crazy_bracket`, `CortezEichhornYu.Paper.crazy_scaled` |
+| Lemma crazy_bound | As stated | minor | `CortezEichhornYu.Paper.crazy`, `CortezEichhornYu.Paper.crazy_bracket`, `CortezEichhornYu.Paper.crazy_scaled` |
 | Appendix extra points theorem | As stated | minor | `CortezEichhornYu.Paper.extra_ge`, `CortezEichhornYu.Paper.extra_endpoint`, `CortezEichhornYu.Paper.extra_min_iff`, `CortezEichhornYu.Paper.extra_dont_help`, `CortezEichhornYu.Paper.extra_unique`, `CortezEichhornYu.Paper.extra_linear_iff`, `CortezEichhornYu.Paper.extra_var_linear` |
-| Remark after Theorem 2 | As stated | remark | `CortezEichhornYu.Paper.remark_tail`, `CortezEichhornYu.Paper.remark_tail_obs`, `CortezEichhornYu.Paper.remark_consistent` |
+| Remark after Theorem 2 | Conditional | remark | `CortezEichhornYu.Paper.remark_var_bern`, `CortezEichhornYu.Paper.remark_var_crd`, `CortezEichhornYu.Paper.remark_var_bern_growing`, `CortezEichhornYu.Paper.remark_var_crd_growing`, `CortezEichhornYu.Paper.remark_weights_even`, `CortezEichhornYu.Paper.remark_tail`, `CortezEichhornYu.Paper.remark_tail_obs`, `CortezEichhornYu.Paper.remark_tail_crd_obs`, `CortezEichhornYu.Paper.remark_consistent`, `CortezEichhornYu.Paper.remark_consistent_obs`, `CortezEichhornYu.Paper.remark_consistent_crd` |
 
 ### Non-vacuity witnesses
 
-- `CortezEichhornYu.Paper.witness_gen_var_bound_applied` (Lemma gen_var_bound): The hypotheses of `var_est_le_cov` are satisfiable.
+- `CortezEichhornYu.Paper.witness_gen_var_bound_applied` (Lemma gen_var_bound): The special case `var_est_le_cov` applied to a concrete design.
+- `CortezEichhornYu.Paper.witness_gen_var_general` (Lemma gen_var_bound): The general lemma applied to weights that vary across units, with Gaussian noise.
 - `CortezEichhornYu.Paper.witness_bern_interp_bound_applied` (Lemma bern_interp_bound): The hypotheses of `abs_wt_le` are satisfiable.
 - `CortezEichhornYu.Paper.witness_witness_unbiased` (Theorem 1): Non-vacuity: the hypotheses of the cited results hold in `Witness.unbiased`.
 - `CortezEichhornYu.Paper.witness_witness_variance` (Theorem 1): Non-vacuity: the hypotheses of the cited results hold in `Witness.variance`.
@@ -38,12 +39,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `CortezEichhornYu.Paper.witness_deg2_unbiased` (Theorem 1): Non-vacuity: the hypotheses of the cited results hold in `Deg2.unbiased`.
 - `CortezEichhornYu.Paper.witness_deg2_variance` (Theorem 1): Non-vacuity: the hypotheses of the cited results hold in `Deg2.variance`.
 - `CortezEichhornYu.Paper.witness_witness_linear_exact` (Corollary 1): Non-vacuity: the hypotheses of the cited results hold in `Witness.linear_exact`.
+- `CortezEichhornYu.Paper.witness_witness_linear_obs` (Corollary 1): Corollary 1 for BRD with Gaussian noise on two units: `Var ≤ 9/2`.
 - `CortezEichhornYu.Paper.witness_witness_extra_points` (Appendix extra points theorem): Non-vacuity: the hypotheses of the cited results hold in `Witness.extra_points`.
 - `CortezEichhornYu.Paper.witness_witness_extra_points_unique_prime` (Appendix extra points theorem): Non-vacuity: the hypotheses of the cited results hold in `Witness.extra_points_unique'`.
 - `CortezEichhornYu.Paper.witness_witness_unbiased_crd_prime` (Theorem 2): Non-vacuity: the hypotheses of the cited results hold in `Witness.unbiased_crd'`.
 - `CortezEichhornYu.Paper.witness_seq_tail` (Remark after Theorem 2): Non-vacuity: the hypotheses of the cited results hold in `Seq.tail`.
 - `CortezEichhornYu.Paper.witness_seq_tail_obs` (Remark after Theorem 2): Non-vacuity: the hypotheses of the cited results hold in `Seq.tail_obs`.
 - `CortezEichhornYu.Paper.witness_seq_consistent` (Remark after Theorem 2): Non-vacuity: the hypotheses of the cited results hold in `Seq.consistent`.
+- `CortezEichhornYu.Paper.witness_seq_consistent_obs` (Remark after Theorem 2): `consistent_bernoulli_obs` along `Fin (2k + 2)` with Gaussian noise.
+- `CortezEichhornYu.Paper.witness_seq_consistent_crd` (Remark after Theorem 2): `consistent_crd_obs` along `Fin (2k + 2)` with half of the units treated.
+- `CortezEichhornYu.Paper.witness_seq_growing_bernoulli` (Remark after Theorem 2): `variance_tendsto_bernoulli_growing` with `k + 1` stages.
+- `CortezEichhornYu.Paper.witness_seq_growing_crd` (Remark after Theorem 2): `variance_tendsto_crd_growing` with `k + 1` stages.
 - `CortezEichhornYu.Paper.witness_witnesscrd_crazy` (Lemma crazy_bound): Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.crazy`.
 - `CortezEichhornYu.Paper.witness_witnesscrd_cross_moment` (Theorem 2): Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.cross_moment`.
 - `CortezEichhornYu.Paper.witness_witnesscrd_cross_cov` (Theorem 2): Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.cross_cov`.
@@ -53,53 +59,62 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `CortezEichhornYu.Paper.witness_witnesscrd_variance_crd_paper` (Theorem 2): Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.variance_crd_paper`.
 - `CortezEichhornYu.Paper.witness_witnesscrd_linear_crd_exact` (Corollary 1): Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.linear_crd_exact`.
 - `CortezEichhornYu.Paper.witness_witnesscrd_linear_crd_le` (Corollary 1): Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.linear_crd_le`.
+- `CortezEichhornYu.Paper.witness_witnesscrd_linear_crd_obs` (Corollary 1): Corollary 1 for CRD with Gaussian noise on two units: `Var ≤ 5`.
 - `CortezEichhornYu.Paper.witness_witnesscrd_E_estHat_prime` (Theorem 3 bias): Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.E_estHat'`.
 - `CortezEichhornYu.Paper.witness_witnesscrd_bias_tight` (Theorem 3 bias): Non-vacuity: the hypotheses of the cited results hold in `WitnessCRD.bias_tight`.
+- `CortezEichhornYu.Paper.witness_witnesscrd_E_estHatObs` (Theorem 3 bias): With Gaussian noise the mean of `TTÊ(k̂/n)` is still `3/4`.
+- `CortezEichhornYu.Paper.witness_witnesscrd_bias_obs_le` (Theorem 3 bias): The noisy exponential bias bound on two units.
 
 ### Not formalized
 
-- **Theorem 3 variance** (nit): Theorem 3's variance bound is asymptotic: it conditions on a concentration event for `k̂` with tuning `δ = 1/log n` and holds for sufficiently large `n`. The bias half is proved. The proof slips (`Δ_p − δp` should be `Δ_p − 2δp_T`, an unconditional bound used for conditional variances) do not change the `O(·)` conclusion.
-- **Lemma inv_bin_bound** (nit): Lemma `inv_bin_bound` has a typo (`np^{−β}` should be `(np)^{−β}`), is unused, and its last step needs `np ≳ log³ n`, which "large enough `n`" hides.
-- **Lemma crazy_bound with constant 1**: The sharp constant 1 of Lemma `crazy_bound` is checked in Python only; Lean proves the constants `ab/(k − b + 1)` and `2ab/k`.
+- **Theorem 3 variance** (nit): Theorem 3's variance bound is asymptotic: it conditions on a concentration event for `k̂` with tuning `δ = 1/log n` and holds for sufficiently large `n`. The bias half is proved. The proof slips (`Δ_p − δp` should be `Δ_p − 2δp_T`, a two-sided Chernoff bound without its factor 2) do not change the `O(·)` conclusion.
+- **Lemma inv_bin_bound** (nit): The last line of the proof of Lemma `inv_bin_bound` has `np^{−β}` for `(np)^{−β}`, and its last step needs `np ≳ log³ n`, which "large enough `n`" hides. The statement is printed correctly, and nothing in the paper uses the lemma.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.CortezEichhornYu.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.DesignCore`, `Causalean.Stat.FiniteDesign.Product`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Statistics.DesignBased.Reweight`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.ProductVariance`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.DesignCore`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.Product`, `ExperimentLib.Statistics.DesignBased.Reweight`, `ExperimentLib.Statistics.DesignBased.Variance`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_cortez_eichhorn_yu.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
-Theorems 1 and 2, Corollary 1, the bias half of Theorem 3, and the appendix theorem that extra
-rollout stages do not help a linear model hold as stated, with explicit constants. The points
-below are places where a proof step needs a repair or a hypothesis is implicit. None changes a
-conclusion. Each one comes with a Lean statement or a numerical check and, where one exists, the
-repair. The full argument is in
+Theorems 1 and 2, Corollary 1, the bias half of Theorem 3, the general variance lemma, and the
+appendix theorem that extra rollout stages do not help a linear model hold as stated, with explicit
+constants. The remark that sparse networks have vanishing variance is proved for evenly spaced
+stages when the degree grows. The noise is any family of
+pairwise independent, square-integrable, mean-zero variables with variance `σ²`, which includes the
+paper's Gaussian noise. No numbered result is false. The points below are places where a proof step
+needs a repair, a hypothesis is implicit, or a formula outside the results is misprinted. The full
+argument is in
 [`docs/notes/cortez-eichhorn-yu-proof-check.md`](../../../docs/notes/cortez-eichhorn-yu-proof-check.md).
 
-- **Lemma `crazy_bound`** is true for all `a + b ≤ pn`, but the proof's binomial expansion of
-  `∏(1 + O(a/pn))` is valid only when `ab/(pn)` is small. Lean proves the lemma by induction on
-  `b`, with constant `ab/(k − b + 1)`, and `2ab/k` when `2b ≤ k + 2`, which is the paper's
-  `O(ab/(pn))`. Exact enumeration for `n < 25` attains constant 1, checked numerically only.
+- **The baseline `DM(λ)`** in the experiments section compares the number of treated neighbours with
+  `λ ∈ [0, 1]`; the text describes a share of the neighbourhood. No theorem uses it, and the
+  authors' code was not checked.
+- **Lemma `crazy_bound`** is stated for constants `a, b`, and the proof's sum stops one term early.
+  Theorem 2 needs the bound uniformly in `a` and `b`. Lean proves that version with constant 1,
+  `|ratio − 1| ≤ ab/(pn)` for `a, b ≤ pn` and `a + b ≤ n`, by a union bound.
 - **Theorem 2's covariance display** for the joint moment is right for `t ≤ t'` and is not
-  symmetric in `t` and `t'`. The bound follows by symmetry, which the proof does not say, and
-  Python finds pairs with `t > t'` where the display gives the wrong joint moment. The disjoint-set
-  covariance is `O(β²/n)`: keeping the factor `[k_{t'}/n]^b` gives `|Cov| ≤ β²/(n − β + 1)`, which
-  is at most `2β²/n ≤ 2β²/k_1` when `2β ≤ n + 2`.
+  symmetric in `t` and `t'`. The bound follows by symmetry, which the proof does not say. The
+  disjoint-set covariance is at most `β²/n` at every pair of stages, sharper than the paper's
+  `O(β²/k_1)`.
 - **Corollary 1's CRD part** needs `n ≥ 2`, because `Cov(z_j, z_{j'}) = −k(n − k)/(n²(n − 1))`.
 - **The appendix theorem's proof** finds a critical point of the Lagrangian without showing it is
   a minimum. It is one, since `stageVar` is positive semidefinite; the formalization completes the
   square instead. The lower bound needs only `p_0 < p_T`, and uniqueness needs strictly increasing
   `p` and a positive network constant `Σ_j (Σ_i c_{ij})²`.
 - **Theorems 1 and 2** need neither `p_0 = 0` (respectively `k_0 = 0`) nor `T = β` for
-  unbiasedness: any distinct nodes and any `T ≥ β` work, and with `T < β` the estimator is
+  unbiasedness: any distinct nodes and any `T ≥ β` work, and with `T < β` the estimator can be
   biased. The constant is `(T + 1)²` where the paper has `β²`; the two agree up to `O(·)` when
-  `T = β`.
+  `T = β ≥ 1`.
 - **Theorem 3.** The bias is exact: `|E TTÊ(k̂/n) − TTE| ≤ |TTE| · T · (1 − Δ)^n ≤ |TTE| · T ·
   e^{−Δn}`, attained at `T = 1` (with `p = (0, 1/2)`, two units and TTE 1, the mean is `3/4`).
-  The variance bound is not formalized. Its proof has constant slips that `O(·)` absorbs
-  (`Δ_p − δp` should be `Δ_p − 2δp_T`, and the Chernoff `e^{−Δn/2}` is loose).
-- **Consistency remark.** `d = o(log n)` is stronger than needed: `d_in d_out / n → 0` suffices.
-- Small typos: `np^{−β}` should be `(np)^{−β}` in Lemma `inv_bin_bound`, which nothing uses and
-  whose last step needs `np ≳ log³ n`; and the appendix proof writes `α_T` where it means `α_t`.
+  The variance bound is not formalized. Its proof has slips that `O(·)` absorbs (`Δ_p − δp` should
+  be `Δ_p − 2δp_T`, and a two-sided Chernoff bound lacks its factor 2).
+- **Consistency remark.** With a fixed number of stages, `d_in d_out / n → 0` suffices, which is
+  weaker than the paper's `d = o(log n)`. When the degree and the number of stages grow with `d`,
+  the printed bounds do not give the remark; Lean proves it for evenly spaced stages.
+- Small slips: the last line of the proof of Lemma `inv_bin_bound` has `np^{−β}` for `(np)^{−β}`;
+  nothing uses the lemma, and its last step needs `np ≳ log³ n`. The appendix proof writes `α_T`
+  where it means `α_t`.

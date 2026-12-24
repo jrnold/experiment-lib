@@ -373,10 +373,11 @@ noncomputable def constModel (K m : ℕ) (c : ℝ) :
   hY _ := by simp [UnitModel.mY]
   hc _ := by simp [UnitModel.cXY, UnitModel.mX, UnitModel.mY]
 
-/-- **§4.2 and Proposition 2, counterexample.** With [constant outcomes `c ≠ 0`](hyp:hc),
+/-- **§4.2 and Proposition 2, counterexample.** With constant outcomes `c`,
 [`Λ_K = 0` but `E Λ̂ᴶᴷ_K = −4c²/(n − 1)`](goal), for every number of experiments `K ≥ 1` and
 every arm size `m ≥ 1` (`n = 2m`): the jackknifed covariance is biased by a term of order `1/n`
-that does not vanish as `K → ∞`. -/
+that does not vanish as `K → ∞` when `c ≠ 0`. Constant outcomes violate the paper's standing
+assumption that `Λ_SS` is positive definite; `altModel_jk` (`Jackknife.lean`) satisfies it. -/
 theorem jk_counterexample (K m : ℕ) (hK : 0 < K) (hm : 0 < m) (c : ℝ) :
     (constModel K m c).LamK = 0 ∧
       ∫ ω, (constModel K m c).jkHat ω ∂(Measure.dirac ()) = -(4 * c ^ 2) / (2 * m - 1) := by

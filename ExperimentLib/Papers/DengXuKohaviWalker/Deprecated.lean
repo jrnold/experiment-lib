@@ -1,6 +1,7 @@
 module
 
 public import ExperimentLib.Statistics.DesignBased.Conditional
+public import ExperimentLib.Statistics.Regression.ControlVariatePopulation
 public import ExperimentLib.Statistics.Regression.ControlVariateSampling
 
 /-!
@@ -9,7 +10,9 @@ public import ExperimentLib.Statistics.Regression.ControlVariateSampling
 The independent-sampling CUPED layer and the conditional mean moved from
 `Papers/DengXuKohaviWalker/{Sampling,ControlVariate}.lean` to
 `Statistics/DesignBased/{IIDSampling,Conditional}.lean` and
-`Statistics/Regression/ControlVariateSampling.lean` (JRN-688). The old names are kept here as
+`Statistics/Regression/ControlVariateSampling.lean` (JRN-688), and the samples and two-arm moments
+of `Papers/DengXuKohaviWalker/Population.lean` moved to
+`Statistics/Regression/ControlVariatePopulation.lean` (JRN-714). The old names are kept here as
 deprecated aliases. No file in the library imports this one.
 -/
 
@@ -83,5 +86,125 @@ alias deltaCV_opt := ExperimentLib.Statistics.Regression.deltaCV_opt
 alias thetaStar_delta_eq := ExperimentLib.Statistics.Regression.thetaStar_delta_eq
 @[deprecated (since := "2026-12-13")]
 alias deltaCV_opt_equal := ExperimentLib.Statistics.Regression.deltaCV_opt_equal
+
+/-! ### Moved to `Statistics/Regression/ControlVariatePopulation.lean` -/
+
+@[deprecated (since := "2026-12-24")]
+alias Population.IsSample :=
+  ExperimentLib.Statistics.Regression.Population.IsSample
+@[deprecated (since := "2026-12-24")]
+alias Population.IsSample.comp :=
+  ExperimentLib.Statistics.Regression.Population.IsSample.comp
+@[deprecated (since := "2026-12-24")]
+alias Population.avg :=
+  ExperimentLib.Statistics.Regression.Population.avg
+@[deprecated (since := "2026-12-24")]
+alias Population.avg_sub_mul :=
+  ExperimentLib.Statistics.Regression.Population.avg_sub_mul
+@[deprecated (since := "2026-12-24")]
+alias Population.avg_sub :=
+  ExperimentLib.Statistics.Regression.Population.avg_sub
+@[deprecated (since := "2026-12-24")]
+alias Population.integrable_avg :=
+  ExperimentLib.Statistics.Regression.Population.integrable_avg
+@[deprecated (since := "2026-12-24")]
+alias Population.memLp_avg :=
+  ExperimentLib.Statistics.Regression.Population.memLp_avg
+@[deprecated (since := "2026-12-24")]
+alias Population.integral_avg :=
+  ExperimentLib.Statistics.Regression.Population.integral_avg
+@[deprecated (since := "2026-12-24")]
+alias Population.variance_avg :=
+  ExperimentLib.Statistics.Regression.Population.variance_avg
+@[deprecated (since := "2026-12-24")]
+alias Population.cvCoef :=
+  ExperimentLib.Statistics.Regression.Population.cvCoef
+@[deprecated (since := "2026-12-24")]
+alias Population.memLp_sub_mul :=
+  ExperimentLib.Statistics.Regression.Population.memLp_sub_mul
+@[deprecated (since := "2026-12-24")]
+alias Population.variance_sub_mul :=
+  ExperimentLib.Statistics.Regression.Population.variance_sub_mul
+@[deprecated (since := "2026-12-24")]
+alias Population.variance_sub_mul_lt_iff :=
+  ExperimentLib.Statistics.Regression.Population.variance_sub_mul_lt_iff
+@[deprecated (since := "2026-12-24")]
+alias Population.variance_sub_mul_eq_sq :=
+  ExperimentLib.Statistics.Regression.Population.variance_sub_mul_eq_sq
+@[deprecated (since := "2026-12-24")]
+alias Population.pearsonCorr_sq_mul :=
+  ExperimentLib.Statistics.Regression.Population.pearsonCorr_sq_mul
+@[deprecated (since := "2026-12-24")]
+alias Population.variance_sub_cvCoef :=
+  ExperimentLib.Statistics.Regression.Population.variance_sub_cvCoef
+@[deprecated (since := "2026-12-24")]
+alias Population.IsSample.sub_mul :=
+  ExperimentLib.Statistics.Regression.Population.IsSample.sub_mul
+@[deprecated (since := "2026-12-24")]
+alias Population.IsSample.fst :=
+  ExperimentLib.Statistics.Regression.Population.IsSample.fst
+@[deprecated (since := "2026-12-24")]
+alias Population.IsSample.snd :=
+  ExperimentLib.Statistics.Regression.Population.IsSample.snd
+@[deprecated (since := "2026-12-24")]
+alias Population.IsTwoArmSample :=
+  ExperimentLib.Statistics.Regression.Population.IsTwoArmSample
+@[deprecated (since := "2026-12-24")]
+alias Population.IsTwoArmSample.comp :=
+  ExperimentLib.Statistics.Regression.Population.IsTwoArmSample.comp
+@[deprecated (since := "2026-12-24")]
+alias Population.delta :=
+  ExperimentLib.Statistics.Regression.Population.delta
+@[deprecated (since := "2026-12-24")]
+alias Population.deltaCv :=
+  ExperimentLib.Statistics.Regression.Population.deltaCv
+@[deprecated (since := "2026-12-24")]
+alias Population.integral_delta :=
+  ExperimentLib.Statistics.Regression.Population.integral_delta
+@[deprecated (since := "2026-12-24")]
+alias Population.deltaCv_eq_sub :=
+  ExperimentLib.Statistics.Regression.Population.deltaCv_eq_sub
+@[deprecated (since := "2026-12-24")]
+alias Population.deltaCv_eq_delta :=
+  ExperimentLib.Statistics.Regression.Population.deltaCv_eq_delta
+@[deprecated (since := "2026-12-24")]
+alias Population.IsPairedSample :=
+  ExperimentLib.Statistics.Regression.Population.IsPairedSample
+@[deprecated (since := "2026-12-24")]
+alias Population.IsPairedSample.sub_mul :=
+  ExperimentLib.Statistics.Regression.Population.IsPairedSample.sub_mul
+@[deprecated (since := "2026-12-24")]
+alias Population.IsPairedSample.fst :=
+  ExperimentLib.Statistics.Regression.Population.IsPairedSample.fst
+@[deprecated (since := "2026-12-24")]
+alias Population.IsPairedSample.snd :=
+  ExperimentLib.Statistics.Regression.Population.IsPairedSample.snd
+@[deprecated (since := "2026-12-24")]
+alias Population.integral_deltaCv :=
+  ExperimentLib.Statistics.Regression.Population.integral_deltaCv
+@[deprecated (since := "2026-12-24")]
+alias Population.variance_delta :=
+  ExperimentLib.Statistics.Regression.Population.variance_delta
+@[deprecated (since := "2026-12-24")]
+alias Population.variance_deltaCv :=
+  ExperimentLib.Statistics.Regression.Population.variance_deltaCv
+@[deprecated (since := "2026-12-24")]
+alias Population.memLp_delta :=
+  ExperimentLib.Statistics.Regression.Population.memLp_delta
+@[deprecated (since := "2026-12-24")]
+alias Population.covariance_delta :=
+  ExperimentLib.Statistics.Regression.Population.covariance_delta
+@[deprecated (since := "2026-12-24")]
+alias Population.cvCoef_delta :=
+  ExperimentLib.Statistics.Regression.Population.cvCoef_delta
+@[deprecated (since := "2026-12-24")]
+alias Population.variance_deltaCv_opt :=
+  ExperimentLib.Statistics.Regression.Population.variance_deltaCv_opt
+@[deprecated (since := "2026-12-24")]
+alias Population.isSample_pi :=
+  ExperimentLib.Statistics.Regression.Population.isSample_pi
+@[deprecated (since := "2026-12-24")]
+alias Population.isTwoArmSample_pi :=
+  ExperimentLib.Statistics.Regression.Population.isTwoArmSample_pi
 
 end ExperimentLib.DengXuKohaviWalker

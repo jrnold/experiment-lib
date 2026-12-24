@@ -2,13 +2,13 @@
 Cortez, Eichhorn & Yu (arXiv:2205.14552v4): witnesses for the CRD variance results, Lemma
 `crazy_bound` and the realized-count estimator.
 
-* `crazy`: `k = 4`, `n = 6`, `a = 1`, `b = 2`; the ratio is `3/4` and the bound `2/3`.
+* `crazy`: `k = 4`, `n = 6`, `a = 1`, `b = 2`; the ratio is `3/4` and the bound `1/2`.
 * `κ3`: three units with counts `(0, 1, 2)`. The cross-stage moment
   `E[z^1_0 z^2_1] = 1/6` and covariance `−1/18` (`cross_moment`, `cross_cov`); the bound gives
   `1/3`.
 * `M1`: two units, `Y_0(z) = z_0`, `Y_1(z) = 0` (degree 1, `N i = {i}`), under the CRD counts
   `(0, 1)` of `Witness`. Corollary 1 (CRD) gives the exact variance `1/4` (`linear_crd_exact`), and
-  Theorem 2 gives `Var ≤ 64` (`variance_crd`), plus the paper's form with Rademacher noise. With
+  Theorem 2 gives `Var ≤ 64` (`variance_crd`), plus the paper's form with Gaussian noise. With
   `T = 1` and one nonzero unit, only same-stage covariances occur.
 * `M3`: three units, `Y_0 = z_0`, `Y_1 = z_1`, `Y_2 = 0`, under `κ3` (`T = 2`). The variance
   (exactly `2/9`) has cross-stage covariances between different units, and Theorem 2 gives
@@ -27,7 +27,7 @@ public import ExperimentLib.Papers.CortezEichhornYu.RealizedCounts
 @[expose] public section
 
 open scoped BigOperators
-open Finset
+open Finset MeasureTheory ProbabilityTheory
 open Causalean.Experimentation.DesignBased
 
 namespace CortezEichhornYu
@@ -38,10 +38,10 @@ namespace WitnessCRD
 theorem crazy_value : q (4 - 1) (6 - 1) 2 / q 4 6 2 = 3 / 4 := by
   norm_num [q, Nat.choose]
 
-/-- Lemma `crazy_bound` at `k = 4`, `n = 6`, `a = 1`, `b = 2`: `|3/4 − 1| ≤ 2/3`. -/
-theorem crazy : |q (4 - 1) (6 - 1) 2 / q 4 6 2 - 1| ≤ 2 / 3 :=
-  (crazy_bound (k := 4) (n := 6) (a := 1) (b := 2) (by norm_num) (by norm_num)).trans_eq
-    (by norm_num)
+/-- Lemma `crazy_bound` at `k = 4`, `n = 6`, `a = 1`, `b = 2`: `|3/4 − 1| ≤ 1/2`. -/
+theorem crazy : |q (4 - 1) (6 - 1) 2 / q 4 6 2 - 1| ≤ 1 / 2 :=
+  (crazy_bound (k := 4) (n := 6) (a := 1) (b := 2) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)).trans_eq (by norm_num)
 
 /-- The counts `k = (0, 1, 2)` for three units. -/
 def κ3 : Counts 2 where
@@ -63,7 +63,7 @@ theorem cross_cov :
   rw [κ3.cov_mono_pair κ3_le (S := {0}) (S' := {1}) (by decide) (by norm_num) le_rfl]
   norm_num [q, κ3, Nat.choose]
 
-/-- **Covariance bound.** `|Cov(z^1_0, z^2_1)| ≤ 1 · 1/(3 − 1 + 1) = 1/3`. -/
+/-- **Covariance bound.** `|Cov(z^1_0, z^2_1)| ≤ 1 · 1/3 = 1/3`. -/
 theorem cross_cov_le :
     |(κ3.design (Fin 3) κ3_le).Cov (fun s => mono {0} (treat 1 s))
         (fun s => mono {1} (treat 2 s))| ≤ 1 / 3 :=
@@ -138,7 +138,7 @@ theorem variance_crd :
     (Witness.κ.design (Fin 2) Witness.κ_le).Var (fun s => est M1
         (fun t => (Witness.κ.k t : ℝ) / Fintype.card (Fin 2)) 1 (fun t => treat t s)) ≤ 64 :=
   (var_crd_le Witness.κ Witness.κ_le (Δ := 1) one_pos gap M1 M1_supported Witness.indeg
-    Witness.outdeg M1_absSum_le M1_degree (by simp)).trans_eq (by norm_num)
+    Witness.outdeg M1_absSum_le M1_degree).trans_eq (by norm_num)
 
 /-- The model `Y_0(z) = z_0`, `Y_1(z) = z_1`, `Y_2(z) = 0` on three units. If every unit had
 `Y_i = z_i`, the estimator would be constant under CRD, since `Σ_i z^t_i = k_t`. -/
@@ -183,17 +183,30 @@ theorem variance_crd_two_stage :
     (κ3.design (Fin 3) κ3_le).Var (fun s => est M3
         (fun t => (κ3.k t : ℝ) / Fintype.card (Fin 3)) 2 (fun t => treat t s)) ≤ 1944 :=
   (var_crd_le κ3 κ3_le (Δ := 1) one_pos gap3 M3 M3_supported N3_indeg N3_outdeg M3_absSum_le
-    M3_degree (by simp)).trans_eq (by norm_num)
+    M3_degree).trans_eq (by norm_num)
 
-/-- **Theorem `thm:ga_cr_var`, the paper's form, with Rademacher noise.**
-`Var ≤ 4 · 2² · 1 · (1/2 + 2) · 2² + 4 · 2 · 1 · 2²/2 = 176`. -/
+/-- **Theorem `thm:ga_cr_var`, the paper's form, with standard Gaussian noise.**
+`Var ≤ 4 · 2² · 1 · (1/2 + 1) · 2² + 4 · 2 · 1 · 2²/2 = 112`. -/
 theorem variance_crd_paper :
-    (joint (Witness.κ.design (Fin 2) Witness.κ_le) Witness.ν 1).Var (fun sε => estObs M1
-        (fun t => (Witness.κ.k t : ℝ) / Fintype.card (Fin 2)) 1 (fun t => treat t sε.1)
-        Witness.ν.e sε.2) ≤ 176 :=
-  (var_crd_obs_le_paper Witness.ν Witness.κ Witness.κ_le (Δ := 1) one_pos gap M1 M1_supported
-    Witness.indeg Witness.outdeg M1_absSum_le M1_degree (by simp) le_rfl (by simp [Witness.κ])
-    (by simp [Witness.ν])).trans_eq (by norm_num [Witness.κ, Witness.ν])
+    Var[fun p => estObs M1 (fun t => (Witness.κ.k t : ℝ) / Fintype.card (Fin 2)) 1
+        (fun t => treat t p.1) (fun k => Witness.ν.ε k p.2);
+        joint (Witness.κ.design (Fin 2) Witness.κ_le) Witness.ν] ≤ 112 := by
+  refine (var_crd_obs_le_paper Witness.ν Witness.κ Witness.κ_le (Δ := 1) one_pos gap M1
+    M1_supported Witness.indeg Witness.outdeg M1_absSum_le M1_degree le_rfl
+    (by simp [Witness.κ])).trans_eq ?_
+  rw [Witness.ν_σ2]
+  norm_num [Witness.κ]
+
+/-- **Corollary `cor:lin_bounds` (CRD) with standard Gaussian noise.** The bound is
+`(2 − 1)/((2 − 1) · 1) · 1² + 2 · 1 · 2/1² = 5`. -/
+theorem linear_crd_obs :
+    Var[fun p => estObs M1 (fun t => (Witness.κ.k t : ℝ) / Fintype.card (Fin 2)) 1
+        (fun t => treat t p.1) (fun k => Witness.ν.ε k p.2);
+        joint (Witness.κ.design (Fin 2) Witness.κ_le) Witness.ν] ≤ 5 := by
+  refine (Counts.var_linear_crd_obs_le Witness.κ_le Witness.ν (by simp) (by simp [Witness.κ])
+    (by simp [Witness.κ]) M1 M1_degree M1_influence_le).trans_eq ?_
+  rw [Witness.ν_σ2]
+  norm_num [Witness.κ]
 
 /-- **Theorem `thm:ga_varred`, bias, exact value.** Under `p = (0, 1/2)` on two units with TTE 1,
 `E[TTÊ_PI(k̂/n)] = 1 · (1 − (1 − 1/2)²) = 3/4`. -/
@@ -224,6 +237,21 @@ theorem bias_tight :
   refine ⟨by rw [E_estHat', Witness.tte_eq]; norm_num, ?_⟩
   refine (abs_bias_estHat_le Witness.P (Δ := 1 / 2) Witness.gap Witness.M
     Witness.degree le_rfl).trans_eq ?_
+  rw [Witness.tte_eq]
+  norm_num
+
+/-- **Theorem `thm:ga_varred`, bias, with standard Gaussian noise:** the same mean `3/4`. -/
+theorem E_estHatObs' :
+    ∫ p, estHatObs Witness.M 1 p.1 (fun k => Witness.ν.ε k p.2)
+      ∂(joint (Witness.P.design (Fin 2)) Witness.ν) = 3 / 4 := by
+  rw [E_estHatObs Witness.P Witness.M Witness.ν, E_estHat']
+
+/-- The noisy exponential bias bound applies: `|bias| ≤ 1 · 1 · e^{−1}`. -/
+theorem bias_obs_le :
+    |∫ p, estHatObs Witness.M 1 p.1 (fun k => Witness.ν.ε k p.2)
+      ∂(joint (Witness.P.design (Fin 2)) Witness.ν) - Witness.M.tte| ≤ Real.exp (-1) := by
+  refine (abs_bias_estHatObs_le_exp Witness.P Witness.ν (Δ := 1 / 2) (by norm_num) Witness.gap
+    Witness.M Witness.degree le_rfl).trans_eq ?_
   rw [Witness.tte_eq]
   norm_num
 

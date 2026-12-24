@@ -10,8 +10,9 @@ Lean: `ExperimentLib/Papers/DengXuKohaviWalker/` (namespace `ExperimentLib.DengX
 - `ControlVariate.lean`, the finite-design version of eq. (8)'s last step; `Deprecated.lean`, old
   names; and `Paper.lean`, the index.
 
-Finite-design CUPED estimators that other papers use are in
-`ExperimentLib/Statistics/Regression/ControlVariateSampling.lean`. No `sorry`; `scripts/axcheck.sh`
+The sampling model and the control-variate theorems for a sample and for a delta, which other papers
+use too, are in `ExperimentLib/Statistics/Regression/ControlVariatePopulation.lean`. Finite-design
+CUPED estimators are in `ExperimentLib/Statistics/Regression/ControlVariateSampling.lean`. No `sorry`; `scripts/axcheck.sh`
 finds only `propext`, `Classical.choice`, and `Quot.sound` in the 31 result aliases and 3 witnesses.
 Built by the `ExperimentLib.Papers.DengXuKohaviWalker.+` glob in `lakefile.toml`. Python mirror:
 `tests/test_exact_deng_xu_kohavi_walker.py` (exact `Fraction` enumeration of independent samples
@@ -462,7 +463,9 @@ symbols:
 ## Results
 
 Names without a path are in `Population.lean` or `PopulationStrata.lean`, namespace
-`ExperimentLib.DengXuKohaviWalker.Population`.
+`ExperimentLib.DengXuKohaviWalker.Population`, or in
+`ExperimentLib/Statistics/Regression/ControlVariatePopulation.lean`, namespace
+`ExperimentLib.Statistics.Regression.Population`.
 
 | Paper | Statement | Verdict | Lean |
 |---|---|---|---|
@@ -667,7 +670,8 @@ Searched with `scripts/find-upstream.py`; logs in `~/data/experiment-lib/logs/up
 
 The first back-translation (2026-12-23) was written by a reviewer who read only the Lean. It graded
 14 aliases `weaker`, because they were proved only on finite populations. Those aliases now point to
-the general theorems in `Population.lean` and `PopulationStrata.lean`. The entries for the three
+the general theorems in `Population.lean`, `PopulationStrata.lean`, and
+`Statistics/Regression/ControlVariatePopulation.lean`. The entries for the three
 Appendix A aliases and `sec_3_2_2_counterexample` are the reviewer's; the entries for all the others
 were rewritten by the author of the general theorems; a separate reader (2026-12-23) checked them
 and agreed with each grade.

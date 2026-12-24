@@ -11,13 +11,17 @@ Not formalized:
 * Section 4.1's 2SLS equivalence of the naive `β̂` and Section 4.3's LIMLK/TLS equivalence
   (matrix square roots and generalized eigenvectors).
 * Section 4.4's `k`-class identity (projection matrices; checked exactly in Python).
-* The consistency corollaries (`K → ∞`): only exact expectations are formalized.
+* Convergence as `K → ∞`: only exact expectations are formalized, and the counterexample to the
+  jackknife's consistency corollary, whose estimator is not random.
+* Proposition 1 for more than one secondary metric.
 * Sections 5–6 (simulations, the Netflix application).
 -/
 module
 
 public import ExperimentLib.Papers.BibautChouEjdemyrKallus.Estimators
-public import ExperimentLib.Papers.BibautChouEjdemyrKallus.NPIV
+public import ExperimentLib.Papers.BibautChouEjdemyrKallus.Jackknife
+public import ExperimentLib.Papers.BibautChouEjdemyrKallus.NPIVModel
+public import ExperimentLib.Papers.BibautChouEjdemyrKallus.Theta2
 public import ExperimentLib.Papers.BibautChouEjdemyrKallus.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
@@ -42,6 +46,8 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-679"]
   note := "docs/notes/bibaut-chou-ejdemyr-kallus-proof-check.md"
   folders := ["ExperimentLib/Papers/BibautChouEjdemyrKallus"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §2: setup -/
 
@@ -52,21 +58,33 @@ alias sec_2_2_lamK := CellModel.LamK
 @[paper_result "Section 2.3, θ₁" (verdict := asStated)]
 alias sec_2_3_theta1 := theta1
 
+/-- §2.3: `θ₂,Ψ(Λ) = −γ_S/γ_Y`, where `(Λ − κΨ)γ = 0` for the smallest `κ ≥ 0` with a solution,
+read where `γ_Y ≠ 0`. -/
+@[paper_result "Section 2.3, θ₂" (verdict := asStated) (severity := minor)]
+alias sec_2_3_theta2 := IsTheta2
+/-- §2.3: applied to an indefinite matrix, as an estimate of `Λ_K` may be, the smallest-`κ ≥ 0` rule
+skips the negative eigenvalue: for `[[1 − (u − 1/u), 1], [1, 1]]` and `Ψ = I`, `θ₂ = 1/u` if `u ≤ 1`
+but `−u` if `u > 1`, a jump from 1 to −1 at a `Λ_K` with `β = 1` and no direct effects. -/
+@[paper_result "Section 2.3, θ₂" (verdict := asStated) (severity := minor)]
+alias sec_2_3_theta2_jump := isTheta2_nearSingular
+
 /-! ### §3: causal models -/
 
-/-- §3.1: with no direct effects, `θ₁(Λ_K) = β`. -/
+/-- §3.1: under the structural model with no direct effects, `τ_S(t) = π_S(t)`,
+`τ_Y(t) = π_S(t)ᵀβ`, and `θ₁(Λ_K) = β`. -/
 @[paper_result "Section 3.1, β = θ₁ = θ₂" (verdict := asStated)]
-alias sec_3_1_ols := theta1_eq_of_linear
-/-- §3.1: with no direct effects, `Λ_K γ = 0` iff `γ_S = −γ_Y β`, so `θ₂,Ψ(Λ_K) = β` for
-every `Ψ`. -/
+alias sec_3_1_ols := theta1_eq_beta
+/-- §3.1: under the same model, `κ = 0` is the smallest generalized eigenvalue and
+`θ₂,Ψ(Λ_K) = β`, for every `Ψ`. -/
 @[paper_result "Section 3.1, β = θ₁ = θ₂" (verdict := asStated)]
-alias sec_3_1_tls := theta2_eq_of_linear
-/-- §3.1: `(1, −β)` is in the kernel of `Λ_K`. -/
+alias sec_3_1_tls := theta2_eq_beta
+/-- §3.1: if `τ_Y(t) = τ_S(t)ᵀβ` for every `t`, then `(1, −β)` is in the kernel of `Λ_K`. -/
 @[paper_result "Section 3.1, β = θ₁ = θ₂" (verdict := asStated)]
 alias sec_3_1_kernel := lam_kernel_witness
-/-- §3.1: `h(S) = θ₁ᵀS` is an unbiased surrogate index when there are no direct effects. -/
+/-- §3.1: with no direct effects, the ATE on `Y` in a new experiment equals the difference in arm
+means of `h(S) = Sᵀθ`, for `θ = θ₁(Λ_K)` and for `θ = θ₂,Ψ(Λ_K)`. -/
 @[paper_result "Section 3.1, surrogate index" (verdict := asStated)]
-alias sec_3_1_proxy := proxy_no_direct
+alias sec_3_1_proxy := surrogate_index
 
 /-- §3.2: the printed INSIDE condition `π_Yᵀ Π_S = 0` does not give `θ₁ = β`:
 `Π_S = (1, 2, 3)`, `π_Y = (2, −1, 0)` has `Cov_K(Π_S, π_Y) = −2/3`. -/
@@ -85,18 +103,34 @@ alias sec_3_2_iff := theta1_eq_iff
 /-- §3.2, repaired: under centred INSIDE the printed block form of `Λ_K` holds. -/
 @[paper_result "Section 3.2, Λ_K under INSIDE" (verdict := corrected) (severity := moderate)]
 alias sec_3_2_blocks := lam_inside
-/-- §3.2: the ATE on `θ₁ᵀS` is the `S`-mediated effect, given `θ₁ = β` (centred INSIDE). -/
-@[paper_result "Section 3.2, S-mediated ATE" (verdict := conditional)]
-alias sec_3_2_mediated := proxy_mediated
+/-- §3.2: under centred INSIDE, if `β ≠ 0` and the direct effects vary across experiments, the TLS
+parameter with `Ψ = I` differs from `β`, which confirms the paper's remark on `θ₂,Ψ(Λ_K)`. -/
+@[paper_result "Section 3.2, Λ_K under INSIDE" (verdict := corrected) (severity := moderate)]
+alias sec_3_2_tls := not_isTheta2_of_direct
+/-- §3.2: under the printed INSIDE condition the difference in arm means of `θ₁(Λ_K)ᵀS` need not be
+the `S`-mediated effect: in the example above it is `β − 1`, and the natural indirect effect is
+`β`. -/
+@[paper_result "Section 3.2, S-mediated ATE" (verdict := corrected) (severity := moderate)]
+alias sec_3_2_mediated_counterexample := mediated_counterexample
+/-- §3.2, repaired: under centred INSIDE the natural indirect effect
+`E[Y(a, S(1)) − Y(a, S(0))]` in a new experiment is `E[S(1) − S(0)]ᵀβ`, the difference in arm means
+of `h(S) = Sᵀθ₁(Λ_K)`. -/
+@[paper_result "Section 3.2, S-mediated ATE" (verdict := corrected) (severity := moderate)]
+alias sec_3_2_mediated := mediated_ate
 
 /-- Proposition 1 is false as stated: with `h(s) = s²/2`, `θ₁ = 2 + 3ε/2` while the leading
-term is `4/5`, a gap that does not shrink with `ε`. -/
+term is `4/5`; the gap tends to `6/5` as `ε → 0`. -/
 @[paper_result "Proposition 1" (verdict := corrected) (severity := moderate)]
 alias prop_1_counterexample := uncentred_lead_counterexample
-/-- Proposition 1, repaired (one secondary metric): the centred leading term
-`Cov_K(π, πg)/Var_K(π)` is within `Mε/c` of `θ₁` when `Var_K(π) ≥ cε²`. -/
+/-- Proposition 1, repaired (one secondary metric): for twice-differentiable `h` with `|h''| ≤ M`,
+`θ₁(Λ_K)` is within `Mε/c` of the centred leading term `Cov_K(π, πg)/Var_K(π)`,
+`g(t) = E[h'(S(t, 0))]`, when `Var_K(π) ≥ cε²`. -/
 @[paper_result "Proposition 1" (verdict := corrected) (severity := moderate)]
-alias prop_1_repaired := abs_theta1_sub_centred_lead_le
+alias prop_1_repaired := prop1_centred
+/-- Proposition 1: the centred leading term is not a weighted average of the gradients. With
+gradients 1 and 0 and effects `(ε, 2ε)` it is `−1`, and `θ₁ = −1 + 3ε/2`. -/
+@[paper_result "Proposition 1" (verdict := corrected) (severity := moderate)]
+alias prop_1_negative_weight := centred_lead_negative_weight
 
 /-! ### §4: estimators -/
 
@@ -111,11 +145,16 @@ alias sec_4_1_bias := CellModel.integral_sigmaHat
 not `τ(t)τ(t)ᵀ`. -/
 @[paper_result "Section 4.2, jackknifed second moment" (verdict := corrected) (severity := major)]
 alias sec_4_2_lam2 := CellModel.integral_lam2Hat
-/-- §4.2: constant outcomes `c` give `E Λ̂ᴶᴷ_K = −4c²/(n − 1) ≠ 0 = Λ_K` for every `K`. -/
+/-- §4.2: with no unit-level noise, `n = 100`, treatment mean 2, and control mean 1, `τ(t)² = 1` but
+`E Λ̂₂(t) = 10/11`. -/
 @[paper_result "Section 4.2, jackknifed second moment" (verdict := corrected) (severity := major)]
-alias sec_4_2_counterexample := jk_counterexample
+alias sec_4_2_counterexample := lam2_counterexample
+/-- §4.2, repair: centring each experiment's outcomes at their pooled sample mean leaves
+`E Λ̂₂(t) = τ(t)τ(t)ᵀ + (4/n)Ω̄_t/(n − 1)`, whose bias does not depend on the outcome level. -/
+@[paper_result "Section 4.2, jackknifed second moment" (verdict := corrected) (severity := major)]
+alias sec_4_2_centred := CellModel.integral_lam2HatC
 /-- §4.2, repair: the split-sample covariance (two folds per experiment) is exactly unbiased in
-the paper's design. -/
+the paper's design with an even number of units per arm. -/
 @[paper_result "Section 4.2, jackknifed second moment" (verdict := corrected) (severity := major)]
 alias sec_4_2_split_sample := integral_cfHat_cell
 /-- §4.2, repair: the split-sample covariance is unbiased for any disjoint unbiased folds. -/
@@ -126,13 +165,25 @@ alias sec_4_2_split_sample_general := integral_cfHat
 the last term is not `O(M/N)`. -/
 @[paper_result "Proposition 2" (verdict := corrected) (severity := major)]
 alias prop_2_exact := CellModel.integral_jkHat
-/-- Proposition 2: constant outcomes violate the `O(M/N)` bound with `M = 0`. -/
+/-- Proposition 2 is false: no constant `C` gives `|E Λ̂ᴶᴷ_K − Λ_K| ≤ CM/N` for all `M > 0` and all
+designs with within-cell covariances bounded by `M`, even with `Λ_K > 0`. -/
 @[paper_result "Proposition 2" (verdict := corrected) (severity := major)]
-alias prop_2_counterexample := jk_counterexample
-/-- Proposition 2, repaired: with outcomes centred within each experiment the bias is exactly
-`−(4/N)Ω̄_K`, at most `4M/N`. -/
+alias prop_2_counterexample := jk_no_uniform_bound
+/-- Proposition 2, repaired: if the two arm means of one metric sum to zero in each experiment
+(centring at the true means), the bias is at most `4M/N`. -/
 @[paper_result "Proposition 2" (verdict := corrected) (severity := major)]
 alias prop_2_repaired := CellModel.abs_integral_jkHat_sub_le
+/-- Proposition 2 with outcomes centred at each experiment's sample mean:
+`E Λ̂ᴶᴷ_K = Λ_K − (4/N)Ω̄_K + 4Ω̄_K/(n(n − 1))`; the last term does not shrink with `K`. -/
+@[paper_result "Proposition 2" (verdict := corrected) (severity := major)]
+alias prop_2_centred := CellModel.integral_jkHatC
+
+/-- §4.2: `θ₁(Λ̂ᴶᴷ_K)` is not consistent as `K → ∞` with `n` fixed. With `n = 100`, no unit-level
+noise, `Y = 1` (`β = 0`), and `S = 1` except `S = 2` in the treatment arm of every other experiment,
+`Λ_SS = 1/4` and `θ₁(Λ_K) = 0`, but `θ₁(Λ̂ᴶᴷ_K) = −20/73` for every even `K`. -/
+@[paper_result "Section 4.2, consistency corollary" (verdict := falseCounterexample)
+  (severity := major)]
+alias sec_4_2_inconsistent := jk_theta1_inconsistent
 
 /-- §4.4: under homoskedasticity `E Λ̂ᵀᶜ_K = Λ_K − (4/N)Ω`, not `Λ_K`. -/
 @[paper_result "Section 4.4, TC unbiasedness" (verdict := corrected) (severity := minor)]
@@ -143,7 +194,7 @@ alias sec_4_4_tc_fixed := CellModel.integral_tcHat_fixed
 
 /-! ### Non-vacuity -/
 
-/-- The constant-outcome model satisfies the hypotheses of Proposition 2 and §4.2. -/
+/-- The constant-outcome model is an instance of the design of Proposition 2 and §4.2. -/
 @[paper_witness "Proposition 2"]
 alias witness_const := constModel
 /-- Proposition 2, exact, applies to the constant-outcome model with `K = m = 1`, `c = 1`. -/
@@ -152,9 +203,22 @@ alias witness_prop_2_exact := WitnessApplied.integral_jkHat_model
 /-- Proposition 2, repaired, applies to the centred constant model (`c = 0`, `B = 0`). -/
 @[paper_witness "Proposition 2"]
 alias witness_prop_2_repaired := WitnessApplied.abs_integral_jkHat_sub_le_model
-/-- The kernel of `Λ_K` is nontrivial, so the TLS statement is not vacuous. -/
+/-- §3.1 on two fair-coin experiments with first-stage effects 0 and 1: `θ₁(Λ_K) = β = 2`. -/
 @[paper_witness "Section 3.1, β = θ₁ = θ₂"]
-alias witness_kernel := lam_kernel_witness
+alias witness_theta1 := WitnessApplied.theta1_model
+/-- §3.1 on the same experiments: `θ₂,Ψ(Λ_K) = β = 2` with `Ψ = I`. -/
+@[paper_witness "Section 3.1, β = θ₁ = θ₂"]
+alias witness_theta2 := WitnessApplied.theta2_model
+/-- §3.1's surrogate index on the same experiments and a new one with first-stage effect 1. -/
+@[paper_witness "Section 3.1, surrogate index"]
+alias witness_surrogate := WitnessApplied.surrogate_model
+/-- §3.2's `S`-mediated ATE, repaired, with first-stage effects `(0, 1, 2)` and direct effects
+`(1, −2, 1)`. -/
+@[paper_witness "Section 3.2, S-mediated ATE"]
+alias witness_mediated := WitnessApplied.mediated_model
+/-- Proposition 1, repaired, with `h(s) = s²/2`, effects `(1, 2)`, `ε = 2`, and `c = 1/16`. -/
+@[paper_witness "Proposition 1"]
+alias witness_prop_1_repaired := WitnessApplied.prop1_model
 
 /-! ### Not formalized -/
 
@@ -166,20 +230,15 @@ paper_not_formalized "Section 2.1, data" (severity := nit)
 `η` is a function of `(S, U, A)` within an experiment; `E[η | U, A] = 0` is meant. -/
 paper_not_formalized "Section 3.1, error conditions" (severity := minor)
 
-/-- Small effects, `‖π_S(t)‖∞ ≤ ε`: the hypothesis `hπ` of `abs_theta1_sub_centred_lead_le`. -/
+/-- Small effects, `‖π_S(t)‖∞ ≤ ε`: the hypothesis `hπ` of `prop1_centred`. -/
 paper_not_formalized "Assumption 1"
 
-/-- Bounded Hessian: enters `abs_theta1_sub_centred_lead_le` through the Taylor bound
-`|rₜ| ≤ Mπₜ²/2`, taken as a hypothesis. -/
+/-- Bounded Hessian: the hypotheses `hd1`, `hd2`, and `hH` of `prop1_centred`, for one secondary
+metric. -/
 paper_not_formalized "Assumption 2"
 
 /-- The naive `β̂` is 2SLS with instrument `T` (a standard identity; not needed elsewhere). -/
 paper_not_formalized "Section 4.1, 2SLS equivalence"
-
-/-- The consistency corollary for `θᵢ(Λ̂ᴶᴷ_K)` as `K → ∞` with `n` fixed fails under complete
-randomization, because the expectation keeps the `O(1/n)` level term (`integral_jkHat`); the law
-of large numbers step is not formalized. -/
-paper_not_formalized "Section 4.2, consistency corollary" (severity := major)
 
 /-- LIMLK as TLS on the `Ω^{-1/2}`-transformed scatterplot. The noise term is
 `(1 − 1/K)(4/n)I`, still isotropic, so the conclusion stands; the text's "smallest eigenvector of

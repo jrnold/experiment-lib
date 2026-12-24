@@ -3,7 +3,7 @@ Cortez, Eichhorn & Yu (arXiv:2205.14552v4): the hypotheses of the main theorems 
 
 The witness has two units, `T = 1`, the schedule `p = (0, 1/2)` (gap `Δ = 1/2`), the direct-effect
 model `Y_i(z) = z_i` (degree `β = 1`, network `N i = {i}`, `d_in = d_out = 1`, `Y = 1`), a TTE of
-1 and a positive network constant, Rademacher noise with `σ² = 1`, and the staggered CRD with
+1 and a positive network constant, Gaussian noise with `σ² = 1`, and the staggered CRD with
 counts `(0, 1)`. Each theorem below instantiates a main theorem on it.
 -/
 module
@@ -15,7 +15,7 @@ public import ExperimentLib.Papers.CortezEichhornYu.Asymptotic
 @[expose] public section
 
 open scoped BigOperators
-open Finset
+open Finset MeasureTheory ProbabilityTheory
 open Causalean.Experimentation.DesignBased
 
 namespace CortezEichhornYu
@@ -84,15 +84,12 @@ lemma networkConst_pos : 0 < ∑ j, M.direct j ^ 2 := by
 theorem tte_eq : M.tte = 1 := by
   simp [Model.tte, Model.Y, M, mono, Finset.sum_ite_eq', ite_mul]
 
-/-- Rademacher noise: `±1` with probability `1/2` each. -/
-noncomputable def ν : Noise Bool where
-  η := { p := fun _ => 1 / 2, p_nonneg := fun _ => by norm_num, p_sum := by norm_num }
-  e b := if b then 1 else -1
-  σ2 := 1
-  mean := by simp [FiniteDesign.E]
-  var := by
-    simp only [FiniteDesign.Var, FiniteDesign.E, Fintype.univ_bool]
-    norm_num
+/-- Standard Gaussian noise (the paper's Assumption 3 with `σ² = 1`), one variable per unit and
+stage. -/
+noncomputable def ν : Noise (Fin 2 × Fin (1 + 1)) (Fin 2 × Fin (1 + 1) → ℝ) :=
+  Noise.gaussian _ 1
+
+lemma ν_σ2 : ν.σ2 = 1 := by simp [ν, Noise.gaussian]
 
 /-- The CRD counts `k = (0, 1, 1, …)`. -/
 def κ : Counts 1 where
@@ -118,18 +115,40 @@ theorem variance :
         / ((Fintype.card (Fin 2) : ℝ) * (1 / 2) ^ (2 * 1)) :=
   var_bernoulli_le P (by norm_num) gap M supported indeg outdeg absSum_le
 
+/-- Theorem `thm:ga_bern_var`, unbiasedness, with standard Gaussian noise. -/
 theorem unbiased_obs :
-    (joint (P.design (Fin 2)) ν 1).E
-        (fun sε => estObs M P.p 1 (fun t => treat t sε.1) ν.e sε.2) = M.tte :=
+    ∫ p, estObs M P.p 1 (fun t => treat t p.1) (fun k => ν.ε k p.2)
+      ∂(joint (P.design (Fin 2)) ν) = M.tte :=
   unbiased_bernoulli_obs ν P distinct M degree le_rfl
 
+/-- Theorem `thm:ga_bern_var`, variance, with standard Gaussian noise. -/
 theorem variance_obs :
-    (joint (P.design (Fin 2)) ν 1).Var
-        (fun sε => estObs M P.p 1 (fun t => treat t sε.1) ν.e sε.2)
+    Var[fun p => estObs M P.p 1 (fun t => treat t p.1) (fun k => ν.ε k p.2);
+        joint (P.design (Fin 2)) ν]
       ≤ 4 * (((1 : ℕ) : ℝ) + 1) ^ 2 * ((1 : ℕ) * (1 : ℕ)) * 1 ^ 2
           / ((Fintype.card (Fin 2) : ℝ) * (1 / 2) ^ (2 * 1))
         + 4 * (((1 : ℕ) : ℝ) + 1) * ν.σ2 / ((Fintype.card (Fin 2) : ℝ) * (1 / 2) ^ (2 * 1)) :=
-  var_bernoulli_obs_le ν P (by norm_num) gap M supported indeg outdeg absSum_le (by simp [ν])
+  var_bernoulli_obs_le ν P (by norm_num) gap M supported indeg outdeg absSum_le
+
+/-- Corollary `cor:lin_bounds` (Bernoulli) with standard Gaussian noise: the bound is
+`(1/2)/(2 · 1/2) · 1 + 2/(2 · 1/4) = 9/2`. -/
+theorem linear_obs :
+    Var[fun p => estObs M P.p 1 (fun t => treat t p.1) (fun k => ν.ε k p.2);
+        joint (P.design (Fin 2)) ν] ≤ 9 / 2 := by
+  have hL : ∀ j, M.influence j ≤ 1 := by
+    intro j
+    have h : ∀ i, ∑ S : Finset (Fin 2), (if j ∈ S then |M.c i S| else 0)
+        = if j = i then 1 else 0 := by
+      intro i
+      rw [Finset.sum_eq_single {i} (fun S _ hS => by simp [M, hS]) (by simp)]
+      simp [M]
+    unfold Model.influence
+    rw [Finset.sum_congr rfl fun i _ => h i]
+    simp
+  refine (Schedule.var_linear_bernoulli_obs_le ν P P_p0 (by rw [P_p1]; norm_num) M degree
+    hL).trans_eq ?_
+  rw [P_p1, ν_σ2]
+  norm_num
 
 theorem linear_exact :
     (P.design (Fin 2)).Var (fun s => est M P.p 1 (fun t => treat t s))

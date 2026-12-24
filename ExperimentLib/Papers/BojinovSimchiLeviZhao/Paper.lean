@@ -19,18 +19,19 @@ counterexample. `docs/notes/bojinov-simchi-levi-zhao-proof-check.md` gives the v
 
 Not formalized:
 * Assumptions 1–3 appear as hypotheses: non-anticipation and `m`-carryover as `Carry m Y`, bounded
-  outcomes as `|Y| ≤ B`. Assumption 4 (positivity of the worst case) is not used by any result
-  formalized here.
-* Theorem 3 and Corollary 2(ii) (CLTs for the `n`-replica experiment), Lemma EC.1 (the Romano and
-  Wolf (2000) CLT they rest on, cited), Lemmas EC.8–EC.9 (steps of the paper's proof of Theorem 2,
-  which the shorter proof `phi_ge` replaces), and Proposition EC.1 (bias for `p < m`). Each has a
-  `paper_not_formalized` entry below.
-* Section 4.1 (exact randomization tests), Section 4.4 (identifying `m`), Sections 5–6
-  (simulations and the application).
+  outcomes as `|Y| ≤ B`. Assumption 4 (the variance floor) is a hypothesis of Theorem 3 and
+  Corollary 2(ii).
+* Lemma EC.1 (the Romano and Wolf (2000) CLT, cited; a dependency-graph CLT is used instead),
+  Lemmas EC.8–EC.9 (steps of the paper's proof of Theorem 2, which the shorter proof `phi_ge`
+  replaces), and Proposition EC.1 (bias for `p < m`). Each has a `paper_not_formalized` entry
+  below.
+* Section 4.4 (identifying `m`) and Sections 5–6 (simulations and the application).
 -/
 module
 
 public import ExperimentLib.Papers.BojinovSimchiLeviZhao.Counterexamples
+public import ExperimentLib.Papers.BojinovSimchiLeviZhao.RandomizationTest
+public import ExperimentLib.Papers.BojinovSimchiLeviZhao.CLT
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -52,11 +53,13 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-680"]
   note := "docs/notes/bojinov-simchi-levi-zhao-proof-check.md"
   folders := ["ExperimentLib/Papers/BojinovSimchiLeviZhao"]
+  source := .latex
+  review := .rederivation
 
-/-! ### §3.1–3.2: estimator and risk -/
+/-! ### Estimator and risk -/
 
 /-- Proposition 1: the HT estimator `τ̂_p` is unbiased for `τ_p` under `m`-carryover, for every
-`p ≥ m` (the paper states `p = m`). -/
+`p ≥ m` (the statement says lag-`p`; Section 3 sets `p = m`). -/
 @[paper_result "Proposition 1" (verdict := asStated) (severity := remark)]
 alias prop_1 := Switchback.E_tauHat
 /-- Lemma EC.3: the variance of one HT term is `(1/P₁ − 1)Y(1)² + (1/P₀ − 1)Y(0)² + 2Y(1)Y(0)`. -/
@@ -69,7 +72,7 @@ alias lemma_EC_4 := E_htTerm_mul
 @[paper_result "Lemma EC.4" (verdict := asStated) (severity := nit)]
 alias lemma_EC_4_risk := Switchback.risk_eq
 
-/-! ### §3.3: the minimax design -/
+/-! ### §3: the minimax design -/
 
 /-- Lemma 1: `Y⁺ ≡ B` maximizes the risk of every regular design over `|Y| ≤ B`. -/
 @[paper_result "Lemma 1" (verdict := corrected) (severity := minor)]
@@ -81,79 +84,135 @@ alias lemma_1_minus := Switchback.riskMinus_eq
 maximum at `T = 2`. -/
 @[paper_result "Lemma 1" (verdict := corrected) (severity := minor)]
 alias lemma_1_counterexample := Counterexamples.yAlt_attains_worst_risk
-/-- Lemma EC.5: the worst-case risk in closed form for general coins. -/
-@[paper_result "Lemma EC.5" (verdict := asStated)]
-alias lemma_EC_5 := Switchback.risk_plus_eq
+/-- Lemma EC.5: `E[𝕀_t²]` and `E[𝕀_t 𝕀_{t'}]` at `Y⁺` and `Y⁻`, for any coins. The lemma says
+`t ∈ [T]` where `𝕀_t` is defined only for `t ≥ m + 1` (nit). -/
+@[paper_result "Lemma EC.5" (verdict := asStated) (severity := nit)]
+alias lemma_EC_5 := Switchback.E_term_const
+/-- Lemma EC.5 summed: the risk at `Y⁺` in closed form for any coins. -/
+@[paper_result "Lemma EC.5" (verdict := asStated) (severity := nit)]
+alias lemma_EC_5_risk := Switchback.risk_plus_eq
 /-- Lemma EC.2: `1/∏q + 1/∏(1 − q) ≥ 2^{n+1}`. -/
 @[paper_result "Lemma EC.2" (verdict := asStated) (severity := nit)]
 alias lemma_EC_2 := elegant
 /-- Lemma EC.2: equality iff every `q = 1/2`. -/
 @[paper_result "Lemma EC.2" (verdict := asStated) (severity := nit)]
 alias lemma_EC_2_eq := elegant_eq_iff
-/-- Theorem 1: fair coins minimize the worst-case risk. -/
+/-- Theorem 1: every minimax-optimal design has `q = 1/2` at every randomization point. -/
 @[paper_result "Theorem 1" (verdict := asStated) (severity := nit)]
-alias thm_1 := Switchback.risk_yConst_half_le
-/-- Theorem 1: any other coin at a randomization point is strictly worse. -/
+alias thm_1 := fair_of_isOptimalAmong
+/-- Theorem 1, first step: at `Y⁺` a design's risk is smallest with fair coins. -/
+@[paper_result "Theorem 1" (verdict := asStated) (severity := nit)]
+alias thm_1_le := Switchback.risk_yConst_half_le
+/-- Theorem 1, second step: at `Y⁺` with `B ≠ 0` and `p < T`, the risk equals the fair-coin risk
+only if every randomization point has `q = 1/2`. -/
 @[paper_result "Theorem 1" (verdict := asStated) (severity := nit)]
 alias thm_1_eq := Switchback.risk_yConst_eq_half_iff
-/-- Lemma EC.6: with fair coins the worst-case risk is `B² phi/(T − m)²`. -/
-@[paper_result "Lemma EC.6" (verdict := asStated)]
-alias lemma_EC_6 := Switchback.risk_half_plus
-/-- Theorem 2: `𝕋*` with fair coins is minimax optimal for `T = nm`, `n ≥ 4`, among all regular
-designs. The paper also claims it is the unique optimum; that part is not formalized. -/
-@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
-alias thm_2 := Opt.fStar_minimax_risk
+/-- Lemma EC.6: with fair coins `E[𝕀_t²] = 2^{J+1} B²` and `E[𝕀_t 𝕀_{t'}] = 2^{J°+1} B²`, or `0`
+when no coin is shared. The lemma says `t ∈ [T]` where it means `t ≥ m + 1` (nit). -/
+@[paper_result "Lemma EC.6" (verdict := asStated) (severity := nit)]
+alias lemma_EC_6 := Switchback.E_term_const_half
+/-- Lemma EC.6 summed: with fair coins the risk at `Y⁺` is `B² phi/(T − m)²`. -/
+@[paper_result "Lemma EC.6" (verdict := asStated) (severity := nit)]
+alias lemma_EC_6_risk := Switchback.risk_half_plus
+/-- Theorem 2, closed form: `𝕋*` with fair coins is minimax optimal for `T = nm`, `n ≥ 4`.
+Uniqueness is not formalized. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
+alias thm_2 := Opt.fStar_isOptimalAmong
+/-- Theorem 2 in terms of the risk: `r(𝕋*, ½, Y) ≤ r(𝕋*, ½, Y⁺) ≤ r(S, Q, Y⁺)`. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
+alias thm_2_risk := Opt.fStar_minimax_risk
 /-- Theorem 2 (new proof): every regular design has `phi ≥ 16 m (T − 2m)`, for every `T`. -/
-@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2_lower := Switchback.phi_ge
 /-- Theorem 2: `𝕋*` attains `phi = 16 m (T − 2m)`. -/
-@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2_attained := Opt.phi_fStar
-/-- Theorem 2, `m = 0`: `𝕋 = [T]` is optimal. -/
-@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
-alias thm_2_m0 := phi_ident_le
-/-- Theorem 2: the subset-selection reformulation fails at `T = 6`, `m = 2` (`72 > 68 > 64`). -/
-@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
-alias thm_2_counterexample := Counterexamples.phi_T6_m2
-/-- Lemma EC.7: false at `T = 6`, `m = 2`; the only design meeting it, `{1, 4}`, has `phi = 72`
-but `{1, 2}` has `68`. -/
-@[paper_result "Lemma EC.7" (verdict := falseCounterexample) (severity := minor)]
-alias lemma_EC_7 := Counterexamples.phi_T6_m2
-/-- Lemma EC.10: false at `T = 6`, `m = 2`, where `{1, 2}` beats the selected `{1, 4}`. -/
-@[paper_result "Lemma EC.10" (verdict := falseCounterexample) (severity := minor)]
-alias lemma_EC_10 := Counterexamples.phi_T6_m2
+/-- Theorem 2, `m = 0`: `𝕋 = [T]` with fair coins is minimax optimal. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
+alias thm_2_m0 := ident_isOptimalAmong
+/-- Theorem 2: the claimed equivalence with program (7) is false. At `T = 6`, `m = 2` the program
+selects `{1, 4}`, and no design it selects is minimax optimal. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
+alias thm_2_counterexample := Counterexamples.program7_not_equivalent
+/-- Lemma EC.7: false at `T = 6`, `m = 2`, where every optimal design violates it. -/
+@[paper_result "Lemma EC.7" (verdict := falseCounterexample) (severity := moderate)]
+alias lemma_EC_7 := Counterexamples.startEnd_false
+/-- Lemma EC.10: false at `T = 6`, `m = 2`, where every optimal design violates it: a design that
+meets the two gap conditions has `phi ≥ 72`, and the optimum is `68`. -/
+@[paper_result "Lemma EC.10" (verdict := falseCounterexample) (severity := moderate)]
+alias lemma_EC_10 := Counterexamples.balanced_false
 
-/-! ### §4: inference -/
+/-! ### §4.1: the randomization test -/
+
+/-- Algorithm 1, repaired: counting draws with `|τ̂^{[i]}| ≥ |τ̂|`, the p-value taken over the draw
+distribution (its limit in the number of draws by the law of large numbers, not proved here) is
+valid under the sharp null, for every design and level. -/
+@[paper_result "Algorithm 1" (verdict := corrected) (severity := moderate)]
+alias algorithm_1 := Switchback.pWeak_valid
+/-- Algorithm 1 as printed counts only draws with `|τ̂^{[i]}| > |τ̂|`. On the optimal design with
+`m = 1`, `T = 4`, and `Y ≡ 1`, a 5% test rejects the true sharp null with probability `1/2`. -/
+@[paper_result "Algorithm 1" (verdict := corrected) (severity := moderate)]
+alias algorithm_1_counterexample := Counterexamples.algorithm1_counterexample
+/-- Algorithm 1 as printed returns `p̂_F = 0` with positive probability under every design and
+every true sharp null, so at every level below that probability the test rejects the true sharp null
+too often. -/
+@[paper_result "Algorithm 1" (verdict := corrected) (severity := moderate)]
+alias algorithm_1_every_design := Switchback.algorithm1_zero_prob_pos
+/-- Algorithm 1 as printed always rejects the sharp null when the outcomes are all zero. -/
+@[paper_result "Algorithm 1" (verdict := corrected) (severity := moderate)]
+alias algorithm_1_zero := Switchback.algorithm1_zero
+
+/-! ### §4.2–4.3: asymptotic inference -/
 
 /-- Lemma 2: the variance of `τ̂_m` under `𝕋*` is eq. (10). -/
 @[paper_result "Lemma 2" (verdict := asStated) (severity := nit)]
 alias lemma_2 := Opt.risk_fStar_half_eq
 /-- Corollary 1: `Var(τ̂_m) ≤ V^U2`. -/
-@[paper_result "Corollary 1" (verdict := asStated) (severity := nit)]
+@[paper_result "Corollary 1" (verdict := asStated) (severity := minor)]
 alias cor_1_bound := Opt.risk_fStar_half_le_VU2
 /-- Corollary 1: `σ̂²_U` is unbiased for `V^U2`. -/
-@[paper_result "Corollary 1" (verdict := asStated) (severity := nit)]
+@[paper_result "Corollary 1" (verdict := asStated) (severity := minor)]
 alias cor_1_unbiased := Opt.E_sigma2_eq_VU2
-/-- Corollary 2(i): for `p > m`, eq. (10) still gives `Var(τ̂_p)`. Part (ii) is a CLT. -/
-@[paper_result "Corollary 2" (verdict := partialProof) (severity := minor)]
+/-- Corollary 1's proof says `V^U1 ≤ V^U2`; with the printed `V^U1` that is false (`34/9` against
+`32/9` at `m = 1`, `n = 4`, `Y ≡ 1`), because its last coefficient is 4 and should be 3. -/
+@[paper_result "Corollary 1" (verdict := asStated) (severity := minor)]
+alias cor_1_VU1_counterexample := Counterexamples.VU2_lt_VU1
+/-- Theorem 3 with Assumption 3 added: `(τ̂_m − τ_m)/√Var(τ̂_m)` is asymptotically standard normal
+in the `n`-replica experiment. The proof's bound `|X_{n,i}| ≤ B/(n − 1)` should be `4B/(n − 1)`
+(nit). -/
+@[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
+alias thm_3 := thm_3_clt
+/-- Theorem 3 as printed omits Assumption 3 and is false without it: with outcomes `n − 1` in the
+second period and `0` elsewhere, the standardized estimator is `±1` for every `n`. -/
+@[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
+alias thm_3_counterexample := thm_3_unbounded_counterexample
+/-- Outcomes `Y ≡ 1` satisfy every hypothesis of the corrected Theorem 3. -/
+@[paper_witness "Theorem 3"]
+alias witness_thm_3 := thm_3_witness
+/-- Corollary 2(i): for `p > m`, eq. (10) still gives `Var(τ̂_p)`. The proof also says
+`τ_p = τ_m`, which is false (minor). -/
+@[paper_result "Corollary 2" (verdict := asStated) (severity := minor)]
 alias cor_2_i := Opt.risk_fStar_half_eq_of_carry_le
-/-- §3.4 and the proof of Corollary 2: `τ_p = τ_m` is false (`3/2 ≠ 2` at `m = 0`, `p = 1`). -/
+/-- Corollary 2(ii): `(τ̂_p − E τ̂_p)/√Var(τ̂_p)` is asymptotically standard normal, for `p` above
+or below `m`. -/
+@[paper_result "Corollary 2" (verdict := asStated) (severity := minor)]
+alias cor_2_ii := cor_2_ii_clt
+/-- Outcomes `Y ≡ 1` satisfy every hypothesis of Corollary 2(ii), for every `m` and `p ≥ 1`. -/
+@[paper_witness "Corollary 2"]
+alias witness_cor_2 := clt_const_witness
+/-- Section 4.3 of v4 (the label keeps an earlier number) and the proof of Corollary 2: `τ_p = τ_m`
+is false (`3/2 ≠ 2` at `m = 0`, `p = 1`). -/
 @[paper_result "Section 3.4, tau_p = tau_m" (verdict := falseCounterexample) (severity := minor)]
 alias sec_3_4_tau := Counterexamples.tau_p_ne_tau_m
 
 /-! ### Not formalized -/
 
-/-- The CLT for the `n`-replica experiment rests on the Romano and Wolf (2000) CLT for
-`m`-dependent triangular arrays, which the library lacks. The statement omits Assumption 3, which
-the proof uses (minor), and the proof's bound `|X_{n,i}| ≤ B/(n − 1)` should be `4B/(n − 1)`
-(nit). -/
-paper_not_formalized "Theorem 3" (severity := minor)
-
-/-- The Romano and Wolf (2000) CLT, cited. -/
+/-- The Romano and Wolf (2000) CLT for `m`-dependent triangular arrays, cited. Theorem 3 and
+Corollary 2(ii) are proved with a dependency-graph CLT instead. -/
 paper_not_formalized "Lemma EC.1"
 
-/-- A step of the paper's proof of Theorem 2, replaced by the shorter proof `phi_ge`; checked by
-brute force in Python. The proof writes `4(m − 1)B²` for `4mB²` (nit). -/
+/-- A step of the paper's proof of Theorem 2, replaced by the shorter proof `phi_ge`. Python finds
+no violation for `m ≤ 4` and `T ≤ 11`. The proof writes `4(m − 1)B²` for `4mB²` (nit). -/
 paper_not_formalized "Lemma EC.8" (severity := nit)
 
 /-- A closed form for the risk of structured designs, used only by the paper's proof of

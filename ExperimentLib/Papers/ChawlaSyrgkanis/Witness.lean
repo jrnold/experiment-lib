@@ -12,7 +12,7 @@ END ATTRIBUTION -/
 module
 
 /-
-Vacuity checks for `ExperimentLib.Papers.ChawlaSyrgkanis.DoubleDiagonal`: concrete
+Vacuity checks for the steady-state, Theorem 1 and threshold statements: concrete
 outside options and listing shares that discharge every hypothesis of Theorem 1, on both sides of
 the threshold, and the paper's exact values at `a = 1`, `αL = 1/2` (App. A.9).
 
@@ -20,12 +20,14 @@ the threshold, and the paper's exact values at `a = 1`, `αL = 1/2` (App. A.9).
 * `bDD_one`, `bTSRN_one_half`, `psi_one_half`: `B_DD(1) = −(5 − 2√5)/10`,
   `B_TSRN(1, 1/2) = (3√5 − 5)/15` and `Ψ(1, 1/2) = (12√5 − 25)/30 > 0`, as in App. A.9.
 * `one_lt_aStar_half`, `aStar_half_lt_four`: `1 < a*(1/2) < 4`.
-* `witness_below`: at `a = 1`, `αL = 1/2` a steady-state branch exists and along it
-  `Bias_DD < 0 < Bias_TSRN` and `|Bias_DD| < |Bias_TSRN|` for all small `ε > 0`.
-* `witness_above`: at `a = 4`, `αL = 1/2` a branch exists and along it `|Bias_DD| > |Bias_TSRN|`
+* `witness_framework`, `witness_steadyState`: Assumption 2 and the admissibility conditions of the
+  general market can be met.
+* `witness_below`: at `a = 1`, `αL = 1/2`, `Bias_DD < 0 < Bias_TSRN` and `|Bias_DD| < |Bias_TSRN|`
   for all small `ε > 0`.
+* `witness_above`: at `a = 4`, `αL = 1/2`, `|Bias_DD| > |Bias_TSRN|` for all small `ε > 0`.
+* `witness_cor_1`, `witness_twice`: Corollary 1 and the corrected abstract claim apply.
 -/
-public import ExperimentLib.Papers.ChawlaSyrgkanis.DoubleDiagonal
+public import ExperimentLib.Papers.ChawlaSyrgkanis.Threshold
 public import Mathlib.Tactic.NormNum
 
 open Filter Topology
@@ -89,25 +91,61 @@ theorem aStar_half_lt_four : aStar (1 / 2) < 4 := by
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   linarith
 
-/-- **Theorem 1 below the threshold.** At [`a = 1`, `αL = 1/2`](goal) a steady-state branch exists,
-and along it `Bias_DD < 0 < Bias_TSRN` and `|Bias_DD| < |Bias_TSRN|` for all small `ε > 0`. -/
-theorem witness_below :
-    ∃ (sC sT : ℝ → ℝ) (dC dT : ℝ), SteadyBranch 1 (1 / 2) sC sT dC dT ∧
-      (∀ᶠ ε in 𝓝[>] (0 : ℝ), biasDD 1 (1 / 2) sC sT ε < 0) ∧
-      (∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < biasTSRN 1 (1 / 2) sC sT ε) ∧
-      ∀ᶠ ε in 𝓝[>] (0 : ℝ), |biasDD 1 (1 / 2) sC sT ε| < |biasTSRN 1 (1 / 2) sC sT ε| := by
-  obtain ⟨⟨sC, sT, dC, dT, hb⟩, hall⟩ :=
-    steadyBranch_bias_comparison (a := 1) (α := 1 / 2) one_pos (by norm_num) (by norm_num)
-  obtain ⟨h1, h2, h3, -⟩ := hall sC sT dC dT hb
-  exact ⟨sC, sT, dC, dT, hb, h1, h2, h3 one_lt_aStar_half⟩
+/-- **Assumption 2 is satisfiable.** [At `a = 1`, `αL = 1/2` and `ε = 1/10`](goal) the single-type
+market meets every item, and its biases are those of Definition 2. -/
+theorem witness_framework :
+    AnalyticalFramework (singleMarket 1) (fun _ _ => 1) (fun _ _ => 1 + 1 / 10) (1 / 2) (1 / 2) 1
+      (1 / 10) ∧
+    ddBias (singleMarket 1) (fun _ _ => 1) (fun _ _ => 1 + 1 / 10) (1 / 2) (1 / 2) =
+      signedBiasDD 1 (1 / 2) (1 / 10) := by
+  have h : AnalyticalFramework (singleMarket 1) (fun _ _ => 1) (fun _ _ => 1 + 1 / 10) (1 / 2)
+      (1 / 2) 1 (1 / 10) :=
+    ⟨rfl, rfl, rfl, rfl, rfl, by norm_num, rfl, by norm_num, by norm_num, rfl, one_pos⟩
+  exact ⟨h, h.bias_eq.1⟩
 
-/-- **Theorem 1 above the threshold.** At [`a = 4`, `αL = 1/2`](goal) a steady-state branch exists,
-and along it `|Bias_DD| > |Bias_TSRN|` for all small `ε > 0`. -/
+/-- **The steady state of a market with two types on each side.** [Existence and uniqueness
+apply](goal) at shares `1/2`, masses `1/2`, arrival rate `1`, outside options `1` and propensities
+`1` on and `2` off the diagonal. -/
+theorem witness_steadyState :
+    ∃! s : Bool → ℝ, (∀ j, 0 ≤ s j) ∧
+      IsSteadyState (⟨fun _ => 1 / 2, fun _ => 1 / 2, 1, fun _ => 1⟩ : Market Bool Bool)
+        (fun i j => if i = j then 1 else 2) s :=
+  existsUnique_steadyState ⟨fun _ => by norm_num, fun _ => by norm_num, zero_le_one,
+    fun _ => one_pos, fun i j => by split_ifs <;> norm_num⟩
+
+/-- **Theorem 1 below the threshold.** At [`a = 1`, `αL = 1/2`](goal),
+`Bias_DD < 0 < Bias_TSRN` and `|Bias_DD| < |Bias_TSRN|` for all small `ε > 0`. -/
+theorem witness_below :
+    (∀ᶠ ε in 𝓝[>] (0 : ℝ), signedBiasDD 1 (1 / 2) ε < 0) ∧
+      (∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < signedBiasTSRN 1 (1 / 2) ε) ∧
+      ∀ᶠ ε in 𝓝[>] (0 : ℝ), |signedBiasDD 1 (1 / 2) ε| < |signedBiasTSRN 1 (1 / 2) ε| := by
+  obtain ⟨h1, h2, h3, -⟩ :=
+    bias_comparison (a := 1) (α := 1 / 2) one_pos (by norm_num) (by norm_num)
+  exact ⟨h1, h2, h3 one_lt_aStar_half⟩
+
+/-- **Theorem 1 above the threshold.** At [`a = 4`, `αL = 1/2`](goal),
+`|Bias_DD| > |Bias_TSRN|` for all small `ε > 0`. -/
 theorem witness_above :
-    ∃ (sC sT : ℝ → ℝ) (dC dT : ℝ), SteadyBranch 4 (1 / 2) sC sT dC dT ∧
-      ∀ᶠ ε in 𝓝[>] (0 : ℝ), |biasTSRN 4 (1 / 2) sC sT ε| < |biasDD 4 (1 / 2) sC sT ε| := by
-  obtain ⟨⟨sC, sT, dC, dT, hb⟩, hall⟩ :=
-    steadyBranch_bias_comparison (a := 4) (α := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
-  exact ⟨sC, sT, dC, dT, hb, (hall sC sT dC dT hb).2.2.2 aStar_half_lt_four⟩
+    ∀ᶠ ε in 𝓝[>] (0 : ℝ), |signedBiasTSRN 4 (1 / 2) ε| < |signedBiasDD 4 (1 / 2) ε| :=
+  (bias_comparison (a := 4) (α := 1 / 2) (by norm_num) (by norm_num) (by norm_num)).2.2.2
+    aStar_half_lt_four
+
+/-- **Corollary 1 applies on both sides of the threshold.** At `αL = 1/2` [DD has the smaller bias
+for small `ε > 0` at `a = 1` and does not at `a = 4`](goal). -/
+theorem witness_cor_1 :
+    (∀ᶠ ε in 𝓝[>] (0 : ℝ), |signedBiasDD 1 (1 / 2) ε| < |signedBiasTSRN 1 (1 / 2) ε|) ∧
+      ¬∀ᶠ ε in 𝓝[>] (0 : ℝ), |signedBiasDD 4 (1 / 2) ε| < |signedBiasTSRN 4 (1 / 2) ε| := by
+  have h1 := one_lt_aStar_half
+  have h4 := aStar_half_lt_four
+  rw [aStar_half] at h1 h4
+  exact ⟨(eventually_abs_lt_iff_half one_pos h1.ne).mpr h1, fun h =>
+    lt_asymm h4 ((eventually_abs_lt_iff_half (by norm_num) h4.ne').mp h)⟩
+
+/-- **The corrected abstract claim applies** [at `a = 2`, `αL = 1/2`](goal). -/
+theorem witness_twice :
+    ∀ᶠ ε in 𝓝[>] (0 : ℝ), |signedBiasDD 2 (1 / 2) ε| < |signedBiasTSRN 2 (1 / 2) ε| := by
+  refine abs_lt_of_le_two two_pos le_rfl (by norm_num) ?_
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  nlinarith [Real.sqrt_nonneg 3]
 
 end ExperimentLib.ChawlaSyrgkanis.Witness

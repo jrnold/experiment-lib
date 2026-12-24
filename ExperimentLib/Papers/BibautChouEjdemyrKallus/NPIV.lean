@@ -11,7 +11,8 @@ The paper claims `θ₁(Λ_K) = (∑ₜ πₜπₜᵀ)⁻¹ ∑ₜ πₜπₜᵀ
   the gap is at least `6/5` for every `ε > 0`, not `O(Mε)`.
 * `abs_theta1_sub_centred_lead_le`: with the centred leading term `Cov_K(π, πg)/Var_K(π)` and a
   conditioning assumption `Var_K(π) ≥ c ε²`, the remainder is at most `Mε/c` (one secondary metric).
-  The Taylor step is the hypothesis `|rₜ| ≤ M πₜ²/2`.
+  Here the Taylor bound `|rₜ| ≤ M πₜ²/2` is a hypothesis; `prop1_centred` (`NPIVModel.lean`) proves
+  it from the model and Assumption 2.
 -/
 module
 
@@ -32,8 +33,8 @@ noncomputable def hQuad (s : ℝ) : ℝ := s ^ 2 / 2
 `η = 0`, control means `S(t, 0) = μₜ` with `μ = (0, 1)`, first-stage effects `π = (ε, 2ε)` and
 `h(s) = s²/2`, so `τ_Y(t) = h(μₜ + πₜ) − h(μₜ)` and `E[∇h(S(t, 0))] = μₜ`. For
 [every `ε ≠ 0`](hyp:hε), [`θ₁(Λ_K) = 2 + 3ε/2` while the paper's leading term
-`(∑ πₜ²)⁻¹ ∑ πₜ² μₜ = 4/5`](goal). The gap exceeds `6/5` however small `ε` is, so it is not
-`O(Mε)` with `M = 1`. -/
+`(∑ πₜ²)⁻¹ ∑ πₜ² μₜ = 4/5`](goal). As `ε → 0` the gap `6/5 + 3ε/2`
+tends to `6/5`, so it is not `O(Mε)` with `M = 1`. -/
 theorem uncentred_lead_counterexample (ε : ℝ) (hε : ε ≠ 0) :
     let μ : Fin 2 → ℝ := ![0, 1]
     let π : Fin 2 → ℝ := ![ε, 2 * ε]
@@ -75,7 +76,8 @@ lemma abs_covK_le {K : ℕ} (hK : K ≠ 0) (π r : Fin K → ℝ) (ε R : ℝ)
     _ = 2 * ε * R := by simp; field_simp
 
 /-- **Proposition 1, repaired (one secondary metric).** Write the Taylor expansion as
-[`τ_Y(t) = πₜ gₜ + rₜ`](hyp:hτ) with [`|rₜ| ≤ M πₜ²/2`](hyp:hr), where `gₜ = E[h'(S(t, 0))]`.
+[`τ_Y(t) = πₜ gₜ + rₜ`](hyp:hτ) with [`|rₜ| ≤ M πₜ²/2`](hyp:hr). In the paper
+`gₜ = E[h'(S(t, 0))]`, and `prop1_centred` proves the expansion.
 Under [small effects `|πₜ| ≤ ε`](hyp:hπ) and [the conditioning assumption
 `Var_K(π) ≥ c ε²`](hyp:hvar), [`|θ₁(Λ_K) − Cov_K(π, πg)/Var_K(π)| ≤ Mε/c`](goal). The leading
 term uses centred moments; the paper's uncentred `(∑ π²)⁻¹ ∑ π² g` is a different number

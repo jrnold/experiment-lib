@@ -19,6 +19,9 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
+| Abstract, outside option at most twice | Corrected | minor | `ChawlaSyrgkanis.Paper.abstract_twice_false`, `ChawlaSyrgkanis.Paper.abstract_twice_corrected`, `ChawlaSyrgkanis.Paper.abstract_twice_sharp`, `ChawlaSyrgkanis.Paper.abstract_four_thirds` |
+| Section 3, unique steady state | As stated | remark | `ChawlaSyrgkanis.Paper.steady_state_unique` |
+| Definition 1 | As stated |  | `ChawlaSyrgkanis.Paper.def_1` |
 | Lemma 1 | As stated |  | `ChawlaSyrgkanis.Paper.lemma_1` |
 | Lemma 2 | As stated |  | `ChawlaSyrgkanis.Paper.lemma_2` |
 | Assumption 2 | As stated |  | `ChawlaSyrgkanis.Paper.assumption_2` |
@@ -26,21 +29,27 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Lemma 4 | As stated |  | `ChawlaSyrgkanis.Paper.lemma_4` |
 | Lemma 5 | As stated |  | `ChawlaSyrgkanis.Paper.lemma_5`, `ChawlaSyrgkanis.Paper.lemma_5_form` |
 | Definition 2 | As stated |  | `ChawlaSyrgkanis.Paper.def_2_dd`, `ChawlaSyrgkanis.Paper.def_2_tsrn` |
-| Theorem 1 | As stated |  | `ChawlaSyrgkanis.Paper.thm_1`, `ChawlaSyrgkanis.Paper.thm_1_i`, `ChawlaSyrgkanis.Paper.thm_1_ii`, `ChawlaSyrgkanis.Paper.thm_1_iii_lt`, `ChawlaSyrgkanis.Paper.thm_1_iii_gt` |
+| Theorem 1 | As stated |  | `ChawlaSyrgkanis.Paper.thm_1`, `ChawlaSyrgkanis.Paper.thm_1_i`, `ChawlaSyrgkanis.Paper.thm_1_ii`, `ChawlaSyrgkanis.Paper.thm_1_iii_lt`, `ChawlaSyrgkanis.Paper.thm_1_iii_gt`, `ChawlaSyrgkanis.Paper.thm_1_iii_unique`, `ChawlaSyrgkanis.Paper.thm_1_iv`, `ChawlaSyrgkanis.Paper.thm_1_v` |
 | Definition 3 | As stated |  | `ChawlaSyrgkanis.Paper.def_3_dd`, `ChawlaSyrgkanis.Paper.def_3_tsrn` |
-| Theorem 2 | As stated |  | `ChawlaSyrgkanis.Paper.thm_2`, `ChawlaSyrgkanis.Paper.thm_2_neg` |
-| Theorem 3 | As stated |  | `ChawlaSyrgkanis.Paper.thm_3`, `ChawlaSyrgkanis.Paper.thm_3_pos` |
-| Theorem 4 | As stated | remark | `ChawlaSyrgkanis.Paper.thm_4`, `ChawlaSyrgkanis.Paper.thm_4_pos`, `ChawlaSyrgkanis.Paper.thm_4_neg`, `ChawlaSyrgkanis.Paper.thm_4_closed` |
-| Corollary 1 | As stated |  | `ChawlaSyrgkanis.Paper.cor_1` |
+| Theorem 2 | As stated |  | `ChawlaSyrgkanis.Paper.thm_2`, `ChawlaSyrgkanis.Paper.thm_2_neg`, `ChawlaSyrgkanis.Paper.thm_2_small` |
+| Theorem 3 | As stated |  | `ChawlaSyrgkanis.Paper.thm_3`, `ChawlaSyrgkanis.Paper.thm_3_pos`, `ChawlaSyrgkanis.Paper.thm_3_small` |
+| Lemma 6 | As stated |  | `ChawlaSyrgkanis.Paper.lemma_6_i`, `ChawlaSyrgkanis.Paper.lemma_6_ii` |
+| Theorem 4 | As stated | remark | `ChawlaSyrgkanis.Paper.thm_4`, `ChawlaSyrgkanis.Paper.thm_4_pos`, `ChawlaSyrgkanis.Paper.thm_4_neg`, `ChawlaSyrgkanis.Paper.thm_4_i`, `ChawlaSyrgkanis.Paper.thm_4_ii`, `ChawlaSyrgkanis.Paper.thm_4_closed` |
+| Corollary 1 | Conditional | remark | `ChawlaSyrgkanis.Paper.cor_1`, `ChawlaSyrgkanis.Paper.cor_1_iff` |
 | Theorem 5 | As stated |  | `ChawlaSyrgkanis.Paper.thm_5`, `ChawlaSyrgkanis.Paper.thm_5_deriv` |
 | Lemma 7 | As stated |  | `ChawlaSyrgkanis.Paper.lemma_7`, `ChawlaSyrgkanis.Paper.lemma_7_solves` |
-| Lemma 8 | Partial |  | `ChawlaSyrgkanis.Paper.lemma_8` |
-| Corollary 2 | As stated |  | `ChawlaSyrgkanis.Paper.cor_2`, `ChawlaSyrgkanis.Paper.cor_2_exists` |
+| Lemma 8 | As stated |  | `ChawlaSyrgkanis.Paper.lemma_8` |
+| Lemma 9 | As stated |  | `ChawlaSyrgkanis.Paper.lemma_9` |
+| Corollary 2 | As stated |  | `ChawlaSyrgkanis.Paper.cor_2`, `ChawlaSyrgkanis.Paper.cor_2_closed`, `ChawlaSyrgkanis.Paper.cor_2_exists` |
 
 ### Non-vacuity witnesses
 
-- `ChawlaSyrgkanis.Paper.witness_below` (Theorem 1): At `a = 1`, `αL = 1/2` (below `a*(1/2)`), a branch exists and `\|Bias_DD\| < \|Bias_TSRN\|`.
-- `ChawlaSyrgkanis.Paper.witness_above` (Theorem 1): At `a = 4`, `αL = 1/2` (above `a*(1/2)`), a branch exists and `\|Bias_DD\| > \|Bias_TSRN\|`.
+- `ChawlaSyrgkanis.Paper.witness_assumption_2` (Assumption 2): Assumption 2 can be met, at `a = 1`, `αL = 1/2`, `ε = 1/10`.
+- `ChawlaSyrgkanis.Paper.witness_steady_state` (Section 3, unique steady state): The steady state exists and is unique in a market with two types on each side.
+- `ChawlaSyrgkanis.Paper.witness_below` (Theorem 1): At `a = 1`, `αL = 1/2` (below `a*(1/2)`), `\|Bias_DD\| < \|Bias_TSRN\|` for all small `ε > 0`.
+- `ChawlaSyrgkanis.Paper.witness_above` (Theorem 1): At `a = 4`, `αL = 1/2` (above `a*(1/2)`), `\|Bias_DD\| > \|Bias_TSRN\|` for all small `ε > 0`.
+- `ChawlaSyrgkanis.Paper.witness_cor_1` (Corollary 1): Corollary 1's equivalence applies on both sides of the threshold, at `a = 1` and `a = 4`.
+- `ChawlaSyrgkanis.Paper.witness_twice` (Abstract, outside option at most twice): The corrected abstract claim applies at `a = 2`, `αL = 1/2`.
 - `ChawlaSyrgkanis.Paper.witness_psi` (Theorem 4): The App. A.9 value `Ψ(1, 1/2) = (12√5 − 25)/30 > 0`.
 - `ChawlaSyrgkanis.Paper.witness_thm_4` (Theorem 4): Theorem 4 applies at `α = 1/2`: `a*(1/2)` is the unique positive zero of `Ψ(·, 1/2)`.
 - `ChawlaSyrgkanis.Paper.witness_thm_4_pos` (Theorem 4): Theorem 4's sign statement applies at `a = 1`, `α = 1/2`.
@@ -49,31 +58,31 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - **Remark 1**: The attention-logit microfoundation of the choice probability.
 - **Assumption 1**: The normalization `τ = 1`. It is built into the model.
-- **Definition 1**: The global treatment effect. It enters through Lemma 1 and, under Assumption 2, as `gte`.
-- **Lemma 6**: Boundary behaviour of `Ψ`. Not needed for Theorem 4 with the substitution `s = ŝ_C(a)`.
-- **Lemma 9**: The partial derivatives of `F` in `ε`. Corollary 2 is proved without stating them separately.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.ChawlaSyrgkanis.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_chawla_syrgkanis.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The proof check found no errors in Chawla and Syrgkanis (2026). Lemma 2 (the DD identity), the bias
-coefficients, the closed form (37) with `a*(1/2) = 4/3 + 8√7/21`, and the App. A.9 values all agree
-with the Lean proofs, and Theorem 1 (i) to (v) is proved. Two points differ from the paper's route.
-The full note is
+No numbered result in Chawla and Syrgkanis (2026) is wrong, apart from one boundary point of
+Corollary 1, but the abstract overstates Theorem 1. The full note is
 [`docs/notes/chawla-syrgkanis-proof-check.md`](../../../docs/notes/chawla-syrgkanis-proof-check.md).
 
+- **The abstract's "at most twice" (minor; Lean).** The abstract and the conclusion say that DD's
+  bias is smaller whenever the outside option is at most twice as attractive as platform options,
+  with no condition on `αL`. This fails at `a = 49/30`, `αL = 19/20` (`twice_counterexample`). It
+  holds for `αL < √3 − 1 ≈ 0.73` (`abs_lt_of_le_two`), and that bound is sharp.
+- **Corollary 1 at the boundary (remark; exact computation, not Lean).** At `a = a*` DD still has
+  strictly lower bias, at second order in `ε`, so "if and only if `a < a*`" fails there. Lean proves
+  the equivalence for `a ≠ a*`.
+- **The steady state exists and is unique** (`existsUnique_steadyState`), for any numbers of types.
+  The paper asserts this without proof. Theorems 1 to 3 are therefore stated for the biases as
+  functions of `ε`, with no solution branch in the hypotheses.
 - **Theorem 4** is proved by a different route (remark). Substituting `s = ŝ_C(a)` makes every
   first-order quantity rational, and the sign of `Ψ` becomes that of a quadratic with one root in
   `(0, 1)` (`psi_eq`, `psiPoly_factor`). Uniqueness of `a*` then needs neither Lemma 6 nor the
   paper's conjugate and simple-zero argument.
-- **Steady-state branches.** Uniqueness of the experimental steady state for `ε ≠ 0` is not
-  proved. The results hold along every differentiable branch through Lemma 7's point
-  (`SteadyBranch`), and one exists by Mathlib's implicit function theorem (`exists_steadyBranch`),
-  so Theorem 1's "for all sufficiently small `ε > 0`" is proved along each branch
-  (`steadyBranch_bias_comparison`).
-- Not formalized: Remark 1, the dynamics (3) as an ODE (only the steady-state condition (4)), the
-  explicit matrix formula in Lemma 8 (hence its "partial" verdict), Lemmas 6 and 9 as separate
-  statements, and the simulations of Section 8.
+- Not formalized: Remark 1, the dynamics (3) as an ODE (only the steady-state condition (4)), and the
+  simulations of Section 8.

@@ -20,33 +20,36 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Theorem 1 | As stated |  | `BergerHsu.Paper.theorem_1`, `BergerHsu.Paper.theorem_1_max` |
 | Theorem 2 | As stated | remark | `BergerHsu.Paper.theorem_2`, `BergerHsu.Paper.theorem_2_max`, `BergerHsu.Paper.theorem_2_redundant` |
 | Equation (7) | As stated | nit | `BergerHsu.Paper.eq_7` |
-| Section 2.1, size of the TOST | Partial |  | `BergerHsu.Paper.sec_2_1_tost_size` |
+| Section 2.1, size of the TOST | As stated |  | `BergerHsu.Paper.sec_2_1_tost_size` |
 | Section 4.1 | As stated |  | `BergerHsu.Paper.sec_4_1`, `BergerHsu.Paper.sec_4_1_general` |
-| Equation (8) | As stated |  | `BergerHsu.Paper.eq_8` |
-| Theorem 3 | As stated |  | `BergerHsu.Paper.theorem_3` |
+| Equation (8) | As stated |  | `BergerHsu.Paper.eq_8_interval`, `BergerHsu.Paper.eq_8` |
+| Theorem 3 | As stated |  | `BergerHsu.Paper.theorem_3`, `BergerHsu.Paper.theorem_3_duality` |
 | Theorem 4 | As stated | remark | `BergerHsu.Paper.theorem_4` |
-| Equation (16) | As stated | remark | `BergerHsu.Paper.eq_16`, `BergerHsu.Paper.eq_16_coverage_pos`, `BergerHsu.Paper.eq_16_coverage_neg`, `BergerHsu.Paper.eq_16_coverage_zero`, `BergerHsu.Paper.eq_16_eq_8`, `BergerHsu.Paper.eq_16_pos` |
-| Equations (18)–(19) | As stated |  | `BergerHsu.Paper.eq_18_19`, `BergerHsu.Paper.eq_18_19_zero`, `BergerHsu.Paper.eq_18_19_coverage` |
+| Equation (16) | As stated | remark | `BergerHsu.Paper.eq_16`, `BergerHsu.Paper.eq_16_coverage_pos`, `BergerHsu.Paper.eq_16_coverage_neg`, `BergerHsu.Paper.eq_16_coverage_zero`, `BergerHsu.Paper.eq_16_eq_8`, `BergerHsu.Paper.eq_16_pos`, `BergerHsu.Paper.eq_16_neg` |
+| Equations (18)–(19) | As stated |  | `BergerHsu.Paper.eq_18_19`, `BergerHsu.Paper.eq_18_19_zero`, `BergerHsu.Paper.eq_18_19_coverage`, `BergerHsu.Paper.eq_18_19_coverage_ne` |
 | Theorem 5 | As stated |  | `BergerHsu.Paper.theorem_5` |
-| Equation (21) | As stated |  | `BergerHsu.Paper.eq_21`, `BergerHsu.Paper.eq_21_unique`, `BergerHsu.Paper.eq_21_near_2alpha` |
-| Equation (24) | Specialization |  | `BergerHsu.Paper.eq_24` |
+| Equation (21) | As stated |  | `BergerHsu.Paper.eq_21`, `BergerHsu.Paper.eq_21_interval`, `BergerHsu.Paper.eq_21_unique`, `BergerHsu.Paper.eq_21_near_2alpha` |
+| Equation (24) | As stated | remark | `BergerHsu.Paper.eq_24`, `BergerHsu.Paper.eq_24_inversion` |
 | Section 4.2, α* threshold | False (counterexample) | minor | `BergerHsu.Paper.sec_4_2_alpha_star`, `BergerHsu.Paper.sec_4_2_alpha_star_value`, `BergerHsu.Paper.sec_4_2_alpha_star_five` |
+| Equation (27) | Corrected | minor | `BergerHsu.Paper.eq_27_counterexample`, `BergerHsu.Paper.eq_27_corrected` |
 | Section 4.3, T₁*/T₂* test | Partial |  | `BergerHsu.Paper.sec_4_3_t1star`, `BergerHsu.Paper.sec_4_3_t1star_gt`, `BergerHsu.Paper.sec_4_3_scale_gt`, `BergerHsu.Paper.sec_4_3_scale_lt` |
+| Equation (22) | Corrected | moderate | `BergerHsu.Paper.eq_22_law`, `BergerHsu.Paper.eq_22_size`, `BergerHsu.Paper.eq_22_counterexample`, `BergerHsu.Paper.eq_22_corrected` |
 | Section 6.1 | As stated |  | `BergerHsu.Paper.sec_6_1` |
-| Section 6.2 | Corrected | moderate | `BergerHsu.Paper.sec_6_2_counterexample`, `BergerHsu.Paper.sec_6_2_level` |
-| Equation (26) | As stated |  | `BergerHsu.Paper.eq_26` |
+| Section 6.2 | Corrected | moderate | `BergerHsu.Paper.sec_6_2_not_size`, `BergerHsu.Paper.sec_6_2_level_lt`, `BergerHsu.Paper.sec_6_2_variance`, `BergerHsu.Paper.sec_6_2_counterexample`, `BergerHsu.Paper.sec_6_2_level` |
+| Equation (26) | As stated |  | `BergerHsu.Paper.eq_26`, `BergerHsu.Paper.eq_26_union` |
 
 ### Non-vacuity witnesses
 
-- `BergerHsu.Paper.witness_theorem_2_applied` (Theorem 2): The hypotheses of `isSize_iut_of_tendsto` are satisfiable.
+- `BergerHsu.Paper.witness_theorem_2_two_tests` (Theorem 2): Theorem 2 applied to the TOST with a two-point pivot: two tests, one with rejection probability `1/2` along `σ = 1/(l + 1)` and the other with power tending to `1`.
+- `BergerHsu.Paper.witness_theorem_2_applied` (Theorem 2): Theorem 2 applied to a single test on a fair coin.
 
 ### Not formalized
 
 - **Section 4.2, F(b)**: The closed forms of `F(b)` for odd and even `r`, and the density of `B`: checked numerically in `tests/test_exact_berger_hsu.py` and by hand (polar coordinates of `(Z, χ_r)`).
-- **Table 1**: Table 1: power of the TOST, the Brown–Hwang–Munk test and the new test. The TOST rows are reproduced to three decimals in Python; the other rows need the numerical construction.
+- **Section 4.2, R₂** (minor): Section 4.2: `R₂` is called a size-`α`, unbiased rejection region for (6). It is not unbiased: at `θ = −3Δ`, inside the alternative of (6), its power tends to `0` as `σ_D → 0`. Hand derivation, and numerically at `r = 30`; the intersection `R₁ ∩ R₂` is not affected.
+- **Table 1**: Table 1: power of the TOST, the Brown–Hwang–Munk test and the new test. The TOST and new-test entries for `σ_D` from `0.04` and `0.08` to `0.30` are reproduced to three decimals in Python; the Brown–Hwang–Munk rows were not checked.
 - **Section 4.3, FDA limits** (nit): Section 4.3 prints "δL = 0.80 and δL = 1.25"; the second is `δU`.
 - **Table 2**: Table 2: the size of the `T₁*/T₂*` test, `P(T < −√(2/(1 + δU²)) t_{α,r})` with `δU = 1.25`; all six entries reproduced in Python.
-- **Equation (22)** (remark): Chow and Shao's test (22) and its size `α₀`: the printed values follow from the printed formula, but whether `TL` is exactly `t_{n*−1}` depends on Chow and Shao's `S` (not read). If `S` has `n* − 1` degrees of freedom, as the `F(2, n* − 2)` ellipse implies, `α₀` is about `0.013` to `0.016`, not `0.017`; the conclusion (very conservative) stands. Suspected, not verified.
 
 ## Build and checks
 
@@ -58,33 +61,30 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 The intersection-union theory holds as stated, and Lean proves it in more generality than Berger
 and Hsu (1996) print: Theorem 1 holds for any index set and non-measurable rejection regions, and
-Theorem 2 holds for finitely many measurable tests. The TOST has size exactly `α` for any pivotal
-location-scale family, not only the normal-theory `t`. Two printed claims fail or are off by one.
-Tables 1 (TOST rows) and 2 reproduce in Python. The full argument is in
+the TOST has size exactly `α` for any pivotal location-scale family. For a normal estimate the TOST
+also rejects with probability strictly below `α` at every null point. The published page images were
+read; there is no LaTeX source. The full argument is in
 [`docs/notes/berger-hsu-proof-check.md`](../../../docs/notes/berger-hsu-proof-check.md).
 
-- **Section 6.2's size claim** is false (moderate). The IUT of the size-`α` TOST and Liu and
-  Chow's size-`α` variance-ratio test is level `α` but has size strictly below `α`, because the
-  variance-ratio tests are scale invariant and no parameter sequence drives their power to `1`, so
-  Theorem 2 does not apply. A Python check with `50` and `50` degrees of freedom gives combined
-  size `0.0232` at `α = 0.05`. `iut_size_counterexample` is the abstract mechanism (two tests on a
-  fair coin whose IUT has size `0`); it does not prove the §6.2 claim, which rests on the Python
-  computation. The repair is `isLevel_iut`: the combined test is level `α`.
-- **Section 4.2's threshold** needs `r ≥ 5`, not `r ≥ 4` (minor). `α*(4) = 1/2 − 5√2/16 ≈ 0.058`
-  exceeds `0.05` (`alphaStar_four`, `alphaStar_four_gt`), while `α*(5) = 1/4 − 2/(3π) ≈ 0.038`
-  (`alphaStar_five`, `alphaStar_five_lt`). Brown, Hwang, and Munk's table was not read, so their
+- **Equation (22)** and the test recommended on p. 298 (moderate, proved in Lean). With `S` about the
+  sample mean, Chow and Shao's `T_L` is `√((n* − 2)/(n* − 1))` times a `t_{n*−1}` variable. So `α′` is
+  `0.013` to `0.016`, not `0.016` to `0.017`, and the recommended test has size `0.042`, not `0.05`, at
+  `n* = 10` (`chowShao_isSize`, `chowShao_not_isSize`; the decimals are from Python). Multiplying the
+  critical value by `√((n* − 2)/(n* − 1))` gives size `α` (`chowShao_corrected_isSize`).
+- **Section 6.2** (moderate, proved in Lean under an assumption). The IUT of the size-`α` TOST and two
+  one-sided size-`α` `F` tests of the variance ratio is level `α` but has size strictly below `α`
+  (`meanVariance_not_isSize_fisher`). That Liu and Chow's test has this form is assumed, because their
+  paper was not read.
+- **Equation (27)** lacks a minus sign (minor, proved in Lean): `printedDl_neg_and_not_equalAngle` and
+  the repair `equalAngle_neg_printedDl`.
+- **Section 4.2's region `R₂`** is not unbiased, as claimed (minor; hand derivation and numerical
+  computation). The new test `R₁ ∩ R₂` is not affected.
+- **Section 4.2's threshold** needs `r ≥ 5`, not `r ≥ 4` (minor, proved in Lean).
+  `α*(4) = 1/2 − 5√2/16 ≈ 0.058` exceeds `0.05`. Brown, Hwang, and Munk's table was not read, so their
   `r` may count differently.
-- **Theorem 2** has a redundant hypothesis: level `α` plus the limit gives size `α`. Lean proves it
-  as printed (`isSize_iut_of_tendsto`) and with levels `αⱼ` and a maximizing index (`iut_isSize_max`).
-- **Theorem 4's** disjointness hypothesis `Θ₀ ∩ Θ₁ = ∅` is never used, and the coverage events
-  must be measurable (`isLevel_of_coverage`). **Equation (16)** needs `θL < 0 < θU`, which the regulatory
-  limits satisfy but the paper does not state (`tost_iff_ciWithZero_subset`).
-- **Section 2.1** is only partly formalized: size `α` is proved (`tost_size`), but "`P(reject) < α`
-  at every null point" is not.
-- Nits: Equation (7) uses strict inequalities and Section 4.1 weak ones (the same for a continuous
-  pivot), and Section 4.3 prints "δL = 1.25" for `δU`.
-- **Equation (22)** is a suspected slip, not verified: if Chow and Shao's `S` has `n* − 1` degrees
-  of freedom, `α₀` is `0.013` at `m = n = 5` rather than the printed `0.017`. Chow and Shao (1990)
-  was not read.
-- Not formalized: the closed forms of `F(b)`, Table 1, Table 2 and the sizes in Section 4.3, which
-  need the `t` law; all were checked in Python. Berger (1982) was paywalled and not read.
+- **Remarks.** Theorem 2's size hypothesis and Theorem 4's disjointness hypothesis are not needed.
+  Equation (16) needs `θL < 0 < θU`, which the paper does not state. Equation (24) is `0/0` at `θ = 0`; it
+  has coverage exactly `1 − α` elsewhere (`coverage_region24`).
+- **Not formalized:** the construction of the new test, `F(b)`, Tables 1 and 2, the printed decimals of
+  `α′`, and the sizes in Section 4.3. Python reproduces Table 2, the TOST rows of Table 1 for `σ_D` from
+  `0.04` to `0.30`, and its "New" rows from `0.08` to `0.30`. The Brown-Hwang-Munk rows were not checked.
