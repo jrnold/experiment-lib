@@ -19,7 +19,7 @@ public import Causalean.Experimentation.DesignBased.EdgeVarianceBound
 # Theorem 1 and Corollary 1: selecting the threshold
 
 The deterministic and finite-design parts of the threshold-selection bounds of
-[thiyageswaran2025], §4 and Appendix A.7.
+[thiyageswaran2025], §4 and Appendix A.5.
 
 ## Main results
 
@@ -142,7 +142,7 @@ theorem bias_sq_event_subset {bhat bstar U Δ : ℝ} (hU : 0 < U) (hb : |bstar| 
       _ = Δ / 8 := by field_simp; ring
   linarith
 
-/-- **Theorem 1, step 4 of the proof fails pointwise.** [It is not true that
+/-- **Theorem 1: the pointwise inclusion behind step 4 of the proof fails.** [It is not true that
 `(γ̂W − γ*w)² > x` implies `(γ̂ − γ*)² > x`](goal), even with both weights in `[0, 1]`: take
 `γ̂ = γ* = 2`, `W = 1`, `w = 1/2`, `x = 1/2`. This refutes only the deterministic inclusion. The
 paper's step is a probability inequality about the random HT weight `W(Z)`; its failure (on the

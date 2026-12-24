@@ -20,7 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Propositions 3 and 4: the power cycle under cluster randomization
 
 Cluster-level Bernoulli(1/2) randomization on the `k`-th power cycle with clusters of `2k + 1`
-consecutive units, linear outcomes `Yᵢ = α + βzᵢ + γeᵢ` ([thiyageswaran2025], §2.1).
+consecutive units, linear outcomes `Yᵢ = α + βzᵢ + γeᵢ` ([thiyageswaran2025], Appendix A.7).
 
 ## Main definitions
 
@@ -88,10 +88,10 @@ lemma expo_cluster (ω : Bool × Bool) (i : Fin 6) :
   rw [card_powerCycle_N (by norm_num)]
   norm_num
 
-/-- **Proposition 3 is false.** On the 6-cycle (`k = 1`) with two clusters of three consecutive
-units, cluster Bernoulli(1/2) randomization, `h = 1/2` and `Yᵢ = α + βzᵢ + γeᵢ`, [the bias of
-`τ̂_h` is `−γ/3`](goal), while Proposition 3 gives `2γ(h − 1) = −γ`; they differ whenever
-`γ ≠ 0`. -/
+/-- **The formula of Proposition 3 fails at one instance.** On the 6-cycle (`k = 1`) with two
+clusters of three consecutive units, cluster Bernoulli(1/2) randomization, `h = 1/2` and
+`Yᵢ = α + βzᵢ + γeᵢ`, [the bias of `τ̂_h` is `−γ/3`](goal), while Proposition 3 gives
+`2γ(h − 1) = −γ`; they differ whenever `γ ≠ 0`. -/
 theorem prop3_counterexample (α β γ : ℝ) :
     clusterBias (1 / 2) α β γ = -γ / 3 ∧
       (γ ≠ 0 → clusterBias (1 / 2) α β γ ≠ 2 * γ * (1 / 2 - 1)) := by
@@ -123,8 +123,8 @@ noncomputable def prop4Lhs (d p h β γ : ℝ) (n : ℕ) : ℝ :=
 [`n`](hyp:n), for [fixed `p`, `h`, `β`](hyp:p,h,β). -/
 noncomputable def prop4Rhs (p h β : ℝ) (n : ℕ) : ℝ := β ^ 2 * h ^ 2 / (n * p ^ (2 * h))
 
-/-- **Proposition 4 is false.** At `d = 2`, `p = 1/2`, `h = 0` (`l = 0` is admissible),
-`β = 1`, `γ = 0`, [the left side of the display is not `Θ` of the right side as
+/-- **The display of Proposition 4 fails at `h = 0`.** At `d = 2`, `p = 1/2`, `h = 0` (`l = 0` is
+admissible), `β = 1`, `γ = 0`, [the left side of the display is not `Θ` of the right side as
 `n → ∞`](goal): the left side is `28/n > 0` and the right side is `0`. -/
 theorem prop4_counterexample :
     ¬ (prop4Lhs 2 (1 / 2) 0 1 0) =Θ[atTop] (prop4Rhs (1 / 2) 0 1) := by
