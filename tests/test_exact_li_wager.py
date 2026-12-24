@@ -448,3 +448,165 @@ def test_prop14_bilinear_variance(seed):
     expect = pb**2 * sum((al[i] + al[j]) ** 2 for i in range(n) for j in N[i] if i < j)
     expect += pb * sum(sum(et[j] for j in N[i]) ** 2 for i in range(n))
     assert v == expect
+
+
+# ---------------------------------------------------------------------------------------------
+# The proof of Theorem 4: the degree-fluctuation term (finding 3)
+#
+# With g(u) = E[G(u, U)] and phi = 1, the proof bounds the second moment of
+#     T_1 = sum_{j != 1} E_1j (N_j - (n - 1) g(U_j)) / ((n - 1) g(U_j) N_j)
+# by C B^2 / (n^2 rho^2). Witness: rho = 1, G(u, v) = a(u) a(v), a = 2/5 and 4/5 on the two halves
+# of [0, 1], f(1, x) = x, f(0, x) = 0.
+
+
+def degree_term_brute(n, a):
+    """E[T_1^2] by enumerating the types and the graph."""
+    pairs = list(itertools.combinations(range(n), 2))
+    abar = sum(a) / 2
+    total = F(0)
+    for types in itertools.product((0, 1), repeat=n):
+        g = [a[t] * abar for t in types]
+        for edges in itertools.product((0, 1), repeat=len(pairs)):
+            prob = F(1, 2**n)
+            deg = [0] * n
+            nb1 = []
+            for (i, j), e in zip(pairs, edges):
+                p = a[types[i]] * a[types[j]]
+                prob *= p if e else 1 - p
+                if e:
+                    deg[i] += 1
+                    deg[j] += 1
+                    if i == 0:
+                        nb1.append(j)
+            t = sum((deg[j] - (n - 1) * g[j]) / ((n - 1) * g[j] * deg[j]) for j in nb1)
+            total += prob * t * t
+    return total
+
+
+def convolve(p, q):
+    out = [0 * p[0]] * (len(p) + len(q) - 1)
+    for i, x in enumerate(p):
+        for j, y in enumerate(q):
+            out[i + j] += x * y
+    return out
+
+
+def binom_pmf(m, p):
+    return [math.comb(m, k) * p**k * (1 - p) ** (m - k) for k in range(m + 1)]
+
+
+def degree_term(n, a):
+    """E[T_1^2] by conditioning on the types: units 1, 2, 3 and K, the number of the other n - 3
+    units of the second type. Given the types, N_2 = 1 + E_23 + (independent sums)."""
+    one = a[0] / a[0]
+    abar = (a[0] + a[1]) / 2
+    m = n - 3
+    diag = cross = 0 * one
+    for K in range(m + 1):
+        pK = math.comb(m, K) * (one / 2) ** m
+        pmf = [convolve(binom_pmf(m - K, a[t] * a[0]), binom_pmf(K, a[t] * a[1])) for t in (0, 1)]
+
+        def w(t, e, power, pmf=pmf):
+            g = a[t] * abar
+            return sum(
+                p * ((k + 1 + e - (n - 1) * g) / ((n - 1) * g * (k + 1 + e))) ** power
+                for k, p in enumerate(pmf[t])
+            )
+
+        w1 = {(t, e): w(t, e, 1) for t in (0, 1) for e in (0, 1)}
+        w2 = {(t, e): w(t, e, 2) for t in (0, 1) for e in (0, 1)}
+        for i, j, k in itertools.product((0, 1), repeat=3):
+            for e in (0, 1):
+                pe = a[j] * a[k] if e else 1 - a[j] * a[k]
+                base = pK / 8 * pe * a[i] * a[j]
+                diag += base * w2[j, e]
+                cross += base * a[i] * a[k] * w1[j, e] * w1[k, e]
+    return (n - 1) * diag + (n - 1) * (n - 2) * cross
+
+
+def degree_term_float(n, a):
+    """`degree_term` in floating point, for large n."""
+    np = pytest.importorskip("numpy")
+    stats = pytest.importorskip("scipy.stats")
+    a = np.array(a, dtype=float)
+    g = a * a.mean()
+    m = n - 3
+    pK = stats.binom.pmf(np.arange(m + 1), m, 0.5)
+    total = 0.0
+    for K in np.flatnonzero(pK > 1e-13):
+        w1, w2 = np.zeros((2, 2)), np.zeros((2, 2))
+        for t in (0, 1):
+            pmf = np.convolve(
+                stats.binom.pmf(np.arange(m - K + 1), m - K, a[t] * a[0]),
+                stats.binom.pmf(np.arange(K + 1), K, a[t] * a[1]),
+            )
+            for e in (0, 1):
+                deg = np.arange(m + 1) + 1 + e
+                x = (deg - (n - 1) * g[t]) / ((n - 1) * g[t] * deg)
+                w1[t, e], w2[t, e] = pmf @ x, pmf @ x**2
+        for i, j, k, e in itertools.product((0, 1), repeat=4):
+            pe = a[j] * a[k] if e else 1 - a[j] * a[k]
+            base = pK[K] / 8 * pe * a[i] * a[j]
+            total += (n - 1) * base * w2[j, e]
+            total += (n - 1) * (n - 2) * base * a[i] * a[k] * w1[j, e] * w1[k, e]
+    return total
+
+
+def test_theorem4_degree_term_formula():
+    """The conditional formula agrees with enumerating every type vector and graph (exact)."""
+    a = (F(2, 5), F(4, 5))
+    assert degree_term(4, a) == degree_term_brute(4, a)
+    assert abs(degree_term_float(12, (0.4, 0.8)) - float(degree_term(12, a))) < 1e-12
+
+
+def test_theorem4_degree_term_is_order_one_over_n():
+    """n E[T_1^2] -> E[a^2] Var(a) / abar^4 = 10/81, so E[T_1^2] is not O(1/n^2) as printed."""
+    a = (F(2, 5), F(4, 5))
+    ea, ea2 = sum(a) / 2, (a[0] ** 2 + a[1] ** 2) / 2
+    limit = ea2 * (ea2 - ea**2) / ea**4
+    assert limit == F(10, 81)
+    vals = {n: n * degree_term_float(n, (0.4, 0.8)) for n in (200, 400, 800)}
+    # the gap to the limit halves when n doubles
+    gaps = [vals[n] - float(limit) for n in (200, 400, 800)]
+    assert all(0 < g < 0.06 for g in gaps)
+    assert 1.8 < gaps[0] / gaps[1] < 2.2 and 1.8 < gaps[1] / gaps[2] < 2.2
+    # with a constant graphon the types do not matter and the printed order 1/n^2 holds
+    flat = [n**2 * degree_term_float(n, (0.6, 0.6)) for n in (200, 400, 800)]
+    assert max(flat) / min(flat) < 1.1
+
+
+# ---------------------------------------------------------------------------------------------
+# The proof of Lemma 2: the sixth summand (finding 5)
+
+
+def common(N, i, j):
+    return len(set(N[i]) & set(N[j]))
+
+
+@pytest.mark.parametrize("m", [2, 5, 20])
+def test_lemma2_sixth_term_chain(m):
+    """K_{m,m} plus a disjoint edge: sum gamma^2 / min N^4 is m times sum gamma / min N^3, so no
+    constant repairs the printed step; the termwise bound with N_i^2 N_j^2 holds."""
+    N = [list(range(m, 2 * m))] * m + [list(range(m))] * m + [[2 * m + 1], [2 * m]]
+    n = len(N)
+    pairs = [(i, j) for i in range(n) for j in range(n) if i != j]
+    mn = min(map(len, N))
+    lhs = F(sum(common(N, i, j) ** 2 for i, j in pairs), mn**4)
+    rhs = F(sum(common(N, i, j) for i, j in pairs), mn**3)
+    assert mn == 1 and lhs == m * rhs
+    good = sum(F(common(N, i, j) ** 2, len(N[i]) ** 2 * len(N[j]) ** 2) for i, j in pairs)
+    assert good <= rhs
+
+
+# ---------------------------------------------------------------------------------------------
+# Proposition 5 for the total effect
+
+
+@pytest.mark.parametrize("pi", [F(1, 2), F(1, 3)])
+@pytest.mark.parametrize("n", [1, 2, 3, 5])
+def test_prop5_total_complete_constant(n, pi):
+    """`lw_unbiased_rate_complete_total_tendsto`: Var(tau^U_TOT) / n = c^2 / (pi(1 - pi)) on K_n."""
+    c = F(3, 2)
+    N = complete(n)
+    v = var(n, pi, lambda w: u_tot(N, pi, lambda i, _w: c, w))
+    assert v / n == c**2 / (pi * (1 - pi))

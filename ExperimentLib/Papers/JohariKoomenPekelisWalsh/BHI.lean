@@ -14,18 +14,19 @@ condition is granted, so the condition is a hypothesis here.
   bound the proofs of Theorems 4 and 6 need, in place of their false step "the maximum is
   attained at `ρ = 0` or `ρ = 1`".
 * `hitCountZero c p T i r = {T < ∞, R(p_T with p^i_T := 0) = r}`: the modified procedure on the
-  other hypotheses rejects `r − 1` of them at `T`, the paper's
-  `(T_{r−1})_0^{−i} ≤ T < (T_{r−1}^+)_0^{−i}`.
-* `bhi_fdr_sequential` (**Theorem 5**): if `∑_r P(hitCountZero i r | T < ∞, p^i_T ≤ αr/m) ≤ 1`
-  for the true nulls outside `I`, then `FDR ≤ α(m₀ − |I|)/m + α|I| H_m/m`;
+  other hypotheses rejects `r − 1` of them at `T`. For p-values nonincreasing in `n` this is the
+  paper's `(T_{r−1})_0^{−i} ≤ T < (T_{r−1}^+)_0^{−i}` (`looWindow_eq_hitCountZero`).
+* `bhi_fdr_sequential` (**Theorem 5**, with the events read at `T`): if
+  `∑_r P(hitCountZero i r | T < ∞, p^i_T ≤ αr/m) ≤ 1` for the true nulls outside `I`, then
+  `FDR ≤ α(m₀ − |I|)/m + α|I| H_m/m`;
   `bhi_fdr_sequential'` is the printed form `α(m₀/m + |I| ∑_{k=2}^m k⁻¹/m)`.
 * `bhi_fdr_of_cond`: with `I = ∅`, `FDR ≤ α`.
 * `bhi_fdr_fixed_count`: the condition holds at any stopping time at which the number of
   rejections is a constant `x` (the first time `x` hypotheses are rejected), so BH-I controls
   the FDR there.
-* `printed_example_fdr_gt_one`, `lt_example_fdr_iff` (**Example 1**): the printed FDR
-  `α + (α/16)(2 − 9α + 45α²)` exceeds `1` at `α = 9/10`; the value by exact enumeration,
-  `9α/8 − 3α²/16`, exceeds `α` iff `α < 2/3`.
+* `printed_example_ne_fdr` (**Example 1**): the printed FDR `α + (α/16)(2 − 9α + 45α²)` exceeds
+  `1` at `α = 9/10`, so it is not the FDR of any procedure there. `lt_example_fdr_iff` is
+  arithmetic about `9α/8 − 3α²/16`, the value found by enumeration in the Python mirror.
 -/
 module
 
@@ -182,8 +183,9 @@ lemma measurableSet_stepUpR_eq (c : ℕ → ℝ) (r : ℕ) :
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {𝒢 : Filtration ℕ m0}
 
 /-- The event `{T < ∞, R(p_T with p^i_T := 0) = r}`: at `T` the step-up count would be `r` if
-hypothesis `i` had p-value `0`. In the paper's notation the modified procedure on the other
-hypotheses rejects `r − 1` of them, `(T_{r−1})_0^{−i} ≤ T < (T_{r−1}^+)_0^{−i}`. -/
+hypothesis `i` had p-value `0`, so the modified procedure on the other hypotheses rejects `r − 1`
+of them at `T`. The paper writes `(T_{r−1})_0^{−i} ≤ T < (T_{r−1}^+)_0^{−i}`, which is the same
+event when the p-values are nonincreasing in `n` (`looWindow_eq_hitCountZero`). -/
 def hitCountZero (c : ℕ → ℝ) (p : Fin m → ℕ → Ω → ℝ) (T : Ω → WithTop ℕ) (i : Fin m) (r : ℕ) :
     Set Ω :=
   {ω | ∃ n : ℕ, T ω = n ∧ stepUpR c (Function.update (fun j => p j n ω) i 0) = r}
@@ -239,7 +241,7 @@ lemma sum_inv_mul_measure_inter_le [IsFiniteMeasure μ] (hm : 0 < m) {α : ℝ}
 
 /-- **Theorem 5** (sequential FDR of BH-I). Let the p-value processes be adapted and those of
 the true nulls `N₀` always valid, and let `T` be a stopping time. If every true null outside `I`
-satisfies the paper's condition
+satisfies the paper's condition with its events read at `T`,
 `∑_{r=1}^m P((R_T)_0^{−i} = r − 1 | T < ∞, p^i_T ≤ αr/m) ≤ 1`,
 then BH-I at `T` has `FDR ≤ |N₀ \ I| α/m + |N₀ ∩ I| α H_m/m`. No independence is used. -/
 theorem bhi_fdr_sequential [IsFiniteMeasure μ] (hm : 0 < m) (p : Fin m → ℕ → Ω → ℝ)
@@ -517,14 +519,39 @@ theorem bhi_fdr_fixed_count [IsFiniteMeasure μ] (hm : 0 < m) (p : Fin m → ℕ
 /-! ### Example 1 -/
 
 /-- **Example 1, printed value.** `α + (α/16)(2 − 9α + 45α²)` exceeds `1` at `α = 9/10`, so it
-is not the FDR of anything. -/
+is not an FDR (`printed_example_ne_fdr`). -/
 theorem printed_example_fdr_gt_one :
     (1 : ℝ) < 9 / 10 + 9 / 10 / 16 * (2 - 9 * (9 / 10) + 45 * (9 / 10) ^ 2) := by
   norm_num
 
-/-- **Example 1, corrected value.** Exact enumeration of the example gives
-`FDR = 9α/8 − 3α²/16` (see the Python mirror). It exceeds `α` iff `α < 2/3`, so BH-I fails to
-control the FDR there, but not "for all `0 < α < 1`". -/
+/-- The false discovery proportion is at most `1`. -/
+lemma fdp_le_one (N₀ S : Finset (Fin m)) : fdp N₀ S ≤ 1 := by
+  unfold fdp
+  rw [div_le_one (lt_of_lt_of_le one_pos (le_max_right _ _))]
+  exact le_max_of_le_left (by exact_mod_cast card_le_card inter_subset_right)
+
+/-- The FDR of a step-up procedure is at most `1`. -/
+lemma stepUpFDR_le_one [IsProbabilityMeasure μ] (c : ℕ → ℝ) (N₀ : Finset (Fin m))
+    (p : Fin m → ℕ → Ω → ℝ) (T : Ω → WithTop ℕ) : stepUpFDR μ c N₀ p T ≤ 1 := by
+  calc stepUpFDR μ c N₀ p T ≤ ∫⁻ _, 1 ∂μ := by
+        refine lintegral_mono fun ω => ?_
+        refine (Set.indicator_le_self _ _ _).trans ?_
+        exact (ENNReal.ofReal_le_ofReal (fdp_le_one _ _)).trans_eq ENNReal.ofReal_one
+    _ = 1 := by simp
+
+/-- **Example 1's formula is false.** At `α = 9/10` the printed value
+`α + (α/16)(2 − 9α + 45α²)` is not the FDR of the BH-I procedure, for any p-value processes, any set
+of true nulls, and any stopping rule, because it exceeds `1`. -/
+theorem printed_example_ne_fdr [IsProbabilityMeasure μ] (N₀ : Finset (Fin 4))
+    (p : Fin 4 → ℕ → Ω → ℝ) (T : Ω → WithTop ℕ) :
+    stepUpFDR μ (fun k => 9 / 10 / ((4 : ℕ) : ℝ) * k) N₀ p T ≠
+      ENNReal.ofReal (9 / 10 + 9 / 10 / 16 * (2 - 9 * (9 / 10) + 45 * (9 / 10) ^ 2)) := by
+  refine ((stepUpFDR_le_one _ N₀ p T).trans_lt ?_).ne
+  rw [← ENNReal.ofReal_one]
+  exact (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).2 printed_example_fdr_gt_one
+
+/-- Arithmetic for Example 1: `9α/8 − 3α²/16` exceeds `α` iff `α < 2/3`. The Python mirror finds
+by exact enumeration that this is the example's FDR; Lean does not prove that. -/
 theorem lt_example_fdr_iff {α : ℝ} (hα : 0 < α) :
     α < 9 * α / 8 - 3 * α ^ 2 / 16 ↔ α < 2 / 3 := by
   constructor
@@ -534,7 +561,8 @@ theorem lt_example_fdr_iff {α : ℝ} (hα : 0 < α) :
   · intro h
     nlinarith
 
-/-- The cell sum behind the corrected value: with `c = α/4`, the probability `3c` of stopping at
+/-- Arithmetic for Example 1, the cell sum behind that value: with `c = α/4`, the
+probability `3c` of stopping at
 `n = 1` (FDP `1`) and the cells with `4`, `3` and `2` rejections at `n = 2` (FDP `3/4`, `2/3`,
 `1/2`) add up to `9c/2 − 3c²`. -/
 theorem example_fdr_cell_sum (c : ℝ) :

@@ -1,19 +1,23 @@
 # Harshaw et al. Thm 5.3: the printed rate is false
 
-> Moved from `bipartite-experiments/docs/notes/harshaw-thm53-rate.md` on 2026-12-09 with the Lean files it describes. The Lean is now in `ExperimentLib/Bipartite/` (namespace `Bipartite`). Paths to `tests/`, `experiments/` and the `bipex` package refer to `bipartite-experiments/`.
+> Moved from `bipartite-experiments/docs/notes/harshaw-thm53-rate.md` on 2026-12-09. The Lean is in
+> `ExperimentLib/Papers/Harshaw/` (`VarConsistency.lean`, `VarSharp.lean`, `CIValidity.lean`; namespace
+> `Bipartite`). The family is recomputed from the definitions in `tests/test_exact_harshaw.py`.
 
-Harshaw, Sävje, Eisenstat, Mirrokni, Pouget-Abadie (arXiv:2103.06392v3), Thm 5.3 (our Lean
-"Thm 5.2") claims, under Assumptions 1, 2, 4:
+Harshaw, Sävje, Eisenstat, Mirrokni, Pouget-Abadie (arXiv:2103.06392v3), Thm 5.3 claims, under
+Assumptions 1, 2, 4:
 
 ```
 E[(n Var(τ̂) − n V̂)²] = O((d_d³ d_o⁷ + 1/Δ²)/n),
 ```
 
 and hence consistency when `d_d³ d_o⁷ = o(n)` and `Δ = ω(n^{-1/2})`. `ExperimentLib/Papers/Harshaw/VarConsistency.lean`
-proves the corrected upper bound `O((d_d³ d_o⁷ + d_d³ d_o³/Δ²)/n)`. This note gives a family where
+proves the upper bound `O((d_d³ d_o⁷ + d_d³ d_o³/Δ²)/n)`, and `VarSharp.lean` the sharper
+`O((d_d³ d_o⁷ + d_d³ d_o³ Δ^{-1/2} + d_d² d_o² Δ^{-1})/n)`. This note gives a family where
 the printed statement fails. Both the rate and the consistency conclusion fail.
 
-**Verdict: the printed claim is false.** The family below satisfies Assumptions 1–4. In it,
+**Verdict: the printed claim is false.** This rests on the exact closed form below and hand limits,
+not on Lean. The family below satisfies Assumptions 1–4. In it,
 `n·MSE / (d_d³ d_o⁷ + Δ⁻²) ≍ k^{1/2} → ∞`. Along a sequence with `d_d³ d_o⁷ = o(n)` and
 `Δ = ω(n^{-1/2})`, the MSE tends to infinity.
 
@@ -42,11 +46,12 @@ n·MSE = Var(T_block)/g = (k γ_ha² + C(k,2) γ_ab²)/g      (exact, for any B)
 ```
 
 By symmetry the sum over ordered pairs splits into three overlap classes. Write `A = 1 − ε`
-and `e = ε/2`. The class sizes `|c|²` are `(4, 6, 8)A²e² + (4, 3, 4)e⁴`. The closed form is in
-`family.py` below.
+and `e = ε/2`. The class sizes `|c|²` are `(4, 6, 8)A²e² + (4, 3, 4)e⁴`. The test
+`family_a` computes `γ` from the definitions, by enumeration per overlap class.
 
-Check against `bipex.estimators.erl.erl_variance` (zero rule) by full enumeration: for
-k = 3…6, several ε, and B = 1, 2, n·MSE and Δ match to all printed digits. The bias is about 1e-13.
+Check: at `k = 4`, `ε = 1/5` the aggregation equals full enumeration of a block exactly
+(`test_thm_5_3_family_aggregation`). The original note also compared `k = 3…6` with the `bipex`
+package's estimator; those scripts are lost and that comparison was not rerun.
 
 Asymptotics, which are rigorous because the closed form is an explicit rational function:
 
@@ -73,7 +78,9 @@ failure is invisible at practical sizes.
 - `Δ√n ≍ k^{1/8} → ∞`.
 - `MSE ≈ 16 k^{1/4} → ∞`.
 
-The table below is exact; the trends are slow.
+The table comes from the original scripts; the trends are slow. The test recomputes the sequence with
+`ε = 1/round(k^{3/4})` and `B = round(k^{17/4})`: at `k = 16, 81, 10⁴, 10⁶` the MSE is 29, 49, 160 and
+506, and `d_d³ d_o⁷/n` is 240, 178, 54.7 and 17.3 (`test_thm_5_3_printed_rate_fails`).
 
   | k   | n      | d_d³d_o⁷/n | Δ√n    | MSE |
   | --- | ------ | ---------- | ------ | --- |
@@ -89,9 +96,9 @@ In family A, `n Var(τ̂) ≈ 2k²` grows, so the *relative* error still tends t
 - Add an equal number of filler units. Each filler has two private servers with weight ½ each and
   `Y = 1`.
 
-Then `n Var(τ̂) ∈ [4, 4.5]`. Parseval gives `Var(T_block) ≥ k γ_ha²`. Here `γ_ha` is computed
-exactly in rational arithmetic per symmetry class (`walsh_exact.py`), and it was checked against
-enumeration with the repo estimator. The ratio `γ_ha(B)/γ_ha(A)` goes 0.168, 0.212, 0.234,
+Then `n Var(τ̂) ∈ [4, 4.5]` (computed exactly at `k = 16, 81, 1000, 10000`). Parseval gives `Var(T_block) ≥ k γ_ha²`. Here `γ_ha` is computed
+exactly in rational arithmetic per symmetry class (`test_lemma_B_5_family_b`, which finds 0.150,
+0.222, 0.246, 0.249 at `k = 16, 81, 1000, 10000`). In the original run the ratio `γ_ha(B)/γ_ha(A)` went 0.168, 0.212, 0.234,
 0.243, 0.247 for k = 10…1000, which tends to `A²/4 → ¼`.
 
 Proof sketch: `Y_iY_j = A²/4 + O(ε)` uniformly, and `E|S_ij| ≤ (E S_ij²)^{1/2} = O(1/ε)`.
@@ -100,12 +107,15 @@ So the correction is `O(1)` per pair and `O(k³)` in total, against a main term 
 The same sequence therefore gives an MSE that tends to infinity even relative to the bounded
 `n Var(τ̂)`.
 
-Cor 5.4 is **not** refuted: it assumes `d_o⁴ d_d¹⁰ = o(n)`, which needs `n ≫ k²⁰`. Our gap needs
-`n ≪ k^{6.5}`.
+Cor 5.4 is **not** refuted. As printed it assumes `d_o⁴ d_d¹⁰ = o(n)`, which needs `n ≫ k²⁰`, while
+this gap needs `n ≪ k^{6.5}`. With Thm 4.3's exponents, `d_d⁴ d_o¹⁰ = o(n)`, it is proved in Lean under
+the printed `Δ = ω(n^{-1/2})` (`ci_valid`), because then `(d_d d_o)⁴ = O(n)`. Family B does refute
+Lemma B.5 with Thm 5.3's exponents and no further condition, by a hand argument: the block averages
+are asymptotically normal, so `V̂/Var τ̂` does not converge to one.
 
 ## Why the star fails and what governs the rate
 
-**Lemma (proved by hand, not in Lean).** Take nonnegative weights and an independent cluster
+**Lemma (`chaos_floor`, `Var_prod_lin_ge`, `aC_le_offdiag` in `VarSharp.lean`).** Take nonnegative weights and an independent cluster
 design. The degree-2 chaos part of `x_i x_j` is orthogonal to `span(1, x_i, x_j)`. So
 
 ```
@@ -132,9 +142,8 @@ in `g`.
 
 ## Scripts
 
-All scripts are in the session scratchpad (`.../scratchpad/thm53/`):
-
-- `family.py`: closed form for family A.
-- `brute.py`, `brute2.py`: enumeration checks against `bipex.estimators.erl`.
-- `walsh_exact.py`: exact `γ_ha` for general linear `Y`.
-- `scaling.py`, `sequence.py`: the tables above.
+The six scripts behind the original tables (`family.py`, `brute.py`, `brute2.py`, `walsh_exact.py`,
+`scaling.py`, `sequence.py`) were in a session scratchpad and are lost. Their replacements are in
+`tests/test_exact_harshaw.py`: `family_a`, `test_thm_5_3_family_aggregation`,
+`test_thm_5_3_printed_rate_fails`, `test_lemma_B_5_family_b` and
+`test_coefficient_a_and_determinant`. The star and the `q`-subset remarks above have no test.

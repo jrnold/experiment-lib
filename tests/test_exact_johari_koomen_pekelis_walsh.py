@@ -13,11 +13,14 @@ Lean names: `ville_finite`, `prodProc_martingale`, `mixture_martingale`, `mixtur
 `normalLR_mul_pdf`, `normal_mixture_closed_form`, `normalCSRadiusSq`,
 `one_div_le_normalMixLR_iff`, `twoSample_lr_prod`, `exists_nat_normalMixLR_ge`, `mPValue`,
 `seqPValue`, `pTest`, `seqPValue_threshold`, `pTest_mPValue`, `seqPValue_pTest_le`,
-`Counterexamples.thm1_roundtrip_fails`, `sum_sub_div_eq_abel`, `sum_sub_div_le_harmonic`, `stepUpR`, `stepUpRej`,
+`pTest_seqPValue_correspondence`, `Counterexamples.seqPValue_roundtrip_ne`,
+`Counterexamples.thm5_hitting_fails`, `Counterexamples.thm6_printed_fails`, `bhi_fdr_hitting`,
+`looWindow`, `othersWindow`, `tendsto_power_zero`, `sum_sub_div_eq_abel`, `sum_sub_div_le_harmonic`, `stepUpR`, `stepUpRej`,
 `stepUp_card`, `stepUp_bucket_bound`, `stepUpRej_update_zero`, `stepUpRej_update_one`,
 `bonferroni_fwer`, `bhg_fdr`, `bhi_fdr_sequential`, `bhi_fdr_fixed_count`,
 `lt_example_fdr_iff`, `fcp`, `fcp_le`, `fcr_fixed_horizon`, `relRunLength_ge_typeII`,
-`withDensity_le_mul_add`, `mixObjective_min`, `normal_kl`, `conjugate_firstOrder`.
+`withDensity_le_mul_add`, `mixObjective_min`, `normal_kl`, `conjugate_firstOrder`. The checks of Theorem 2 for
+normal data, Lemma 2, and the binary plug-in rule have no Lean counterpart.
 """
 
 from __future__ import annotations
@@ -25,7 +28,7 @@ from __future__ import annotations
 import math
 import random
 from fractions import Fraction as F
-from itertools import product
+from itertools import pairwise, product
 from math import comb, factorial
 
 import pytest
@@ -868,3 +871,279 @@ def test_theorem_3_conjugate_display_sign():
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+# ---------------------------------------------------------------------------- hitting-time events
+
+
+def bh_i_rej(q, alpha) -> list[int]:
+    return step_up_rej(bh_i(alpha, len(q)), q)
+
+
+def in_window(counts: list[int], n: int, r: int) -> bool:
+    """`window`: at `T = n`, the first time the count equals `r` is `<= n` and the first time it
+    exceeds `r` is `> n`."""
+    return any(c == r for c in counts[: n + 1]) and all(c <= r for c in counts[: n + 1])
+
+
+def others_count(q: list[F], i: int, v: F, alpha: F, j_set: frozenset[int] = frozenset()) -> int:
+    """`othersCount`: experiments other than `i` in `J | S^BH` with the p-value of `i` set to `v`."""
+    q = list(q)
+    q[i] = v
+    return len((set(bh_i_rej(q, alpha)) | j_set) - {i})
+
+
+def conditional_sum(space, m: int, i: int, v: F, alpha: F, shift: int) -> F:
+    """The sums in conditions (14), (16), and (17), with the paper's first hitting times.
+
+    `space` lists `(weight, p, g, T)` with `p[j][n]`, `g[j][n]` for `n <= T`; `shift` is 1 for
+    `r - 1` other experiments and 0 for the `r` that Theorem 6 prints. J is empty."""
+    total = F(0)
+    for r in range(1, m + 1):
+        given = [x for x in space if min(x[2][i][: x[3] + 1]) <= alpha * r / m]
+        mass = sum((x[0] for x in given), F(0))
+        if mass == 0:
+            continue
+        hit = F(0)
+        for w, p, _, t in given:
+            counts = [others_count([p[j][n] for j in range(m)], i, v, alpha) for n in range(t + 1)]
+            if in_window(counts, t, r - shift):
+                hit += w
+        total += hit / mass
+    return total
+
+
+def cells(cuts: list[F]) -> list[tuple[F, F]]:
+    """`(weight, right end point)` of the cells of a uniform cut at `cuts`; every threshold used is
+    a cut, so comparisons `U <= threshold` depend only on the cell."""
+    pts = [F(0), *sorted({c for c in cuts if 0 < c < 1}), F(1)]
+    return [(b - a, b) for a, b in pairwise(pts)]
+
+
+FOUR_POINTS = [(F(1, 4), F(k, 4)) for k in range(1, 5)]
+
+
+def fdr_at_t(space, m: int, nulls: set[int], alpha: F) -> F:
+    return sum((w * fdp(nulls, bh_i_rej([p[j][t] for j in range(m)], alpha)) for w, p, _, t in space), F(0))
+
+
+@pytest.mark.parametrize("alpha", [F(1, 20), F(1, 10), F(1, 2), F(9, 10)])
+def test_theorem_5_fails_with_hitting_times_two_hypotheses(alpha):
+    """A uniform null, constant in time, and a non-null with p-values 0, 1, 0. The FDR is 3 alpha/4
+    against the printed bound alpha/2. It stays below alpha."""
+    space = []
+    for w, u in cells([alpha / 2, alpha]):
+        t = 1 if u <= alpha / 2 else 2
+        p = [[u] * 3, [F(0), F(1), F(0)]]
+        space.append((w, p, p, t))
+    assert conditional_sum(space, 2, 0, F(0), alpha, 1) <= 1
+    assert fdr_at_t(space, 2, {0}, alpha) == 3 * alpha / 4 > alpha / 2
+
+
+def test_theorem_5_lean_counterexample():
+    """`Counterexamples.thm5_hitting_fails`: the four-point version, FDR 3/8 against 1/4."""
+    alpha = F(1, 2)
+    space = [(w, [[u] * 3, [F(0), F(1), F(0)]], [[u] * 3] * 2, 1 if u == F(1, 4) else 2) for w, u in FOUR_POINTS]
+    assert conditional_sum(space, 2, 0, F(0), alpha, 1) == 1
+    assert fdr_at_t(space, 2, {0}, alpha) == F(3, 8) > alpha / 2
+
+
+@pytest.mark.parametrize("alpha", [F(1, 20), F(1, 2), F(9, 10)])
+def test_theorem_5_fails_with_hitting_times_seven_hypotheses(alpha):
+    """The review's witness: three nulls, FDR 9 alpha/14 - 3 alpha^2/49 against 3 alpha/7."""
+    c = alpha / 7
+    space = []
+    for draw in product(cells([c * k for k in range(1, 8)]), repeat=3):
+        u = [x[1] for x in draw]
+        w = math.prod(x[0] for x in draw)
+        early = any(x <= c for x in u) or sum(x <= 2 * c for x in u) >= 2 or all(x <= 3 * c for x in u)
+        p = [[F(1), x, x] for x in u] + [[F(1), F(1), F(0)]] + [[F(0), F(1), F(1)]] * 3
+        space.append((w, p, p, 1 if early else 2))
+    assert sum(x[0] for x in space) == 1
+    for i in range(3):
+        assert conditional_sum(space, 7, i, F(0), alpha, 1) <= 1
+    assert fdr_at_t(space, 7, {0, 1, 2}, alpha) == 9 * alpha / 14 - 3 * alpha**2 / 49 > 3 * alpha / 7
+
+
+def test_hitting_time_events_agree_for_monotone_p_values():
+    """`looWindow_eq_hitCountZero`: for nonincreasing p-values the window at `r - 1` is the event at
+    `T` that `r` are rejected with `p^i = 0`; without monotonicity it can differ."""
+    rng = random.Random(11)
+    alpha, m, differs = F(1, 2), 4, False
+    for trial in range(400):
+        p = [[F(rng.randint(0, 12), 12) for _ in range(4)] for _ in range(m)]
+        if trial % 2 == 0:
+            p = [sorted(row, reverse=True) for row in p]
+        for i in range(m):
+            for t in range(4):
+                counts = [others_count([row[n] for row in p], i, F(0), alpha) for n in range(t + 1)]
+                for r in range(1, m + 1):
+                    same = in_window(counts, t, r - 1) == (counts[t] == r - 1)
+                    differs |= not same
+                    assert same or trial % 2 == 1
+    assert differs
+
+
+def theorem_6_space(draws, alpha: F):
+    """`p^1 = g^1 = U1`, `p^2 = (1, 0)`, `g^2 = U2`; stop at once if `U1 <= alpha/2`."""
+    return [
+        (w1 * w2, [[u1] * 2, [F(1), F(0)]], [[u1] * 2, [u2] * 2], 0 if u1 <= alpha / 2 else 1)
+        for (w1, u1), (w2, u2) in product(draws, repeat=2)
+    ]
+
+
+def fcr_empty_j(space, m: int, alpha: F) -> F:
+    total = F(0)
+    for w, p, g, t in space:
+        rej = set(bh_i_rej([p[j][t] for j in range(m)], alpha))
+        miss = sum(g[i][t] <= alpha * len(rej) / m for i in rej)
+        total += w * F(miss, max(len(rej), 1))
+    return total
+
+
+@pytest.mark.parametrize("alpha", [F(1, 20), F(1, 10), F(1, 2), F(9, 10)])
+def test_theorem_6_fails_with_printed_r(alpha):
+    """With `r` as printed, conditions (16) and (17) hold and FCR = 5 alpha/4 - alpha^2/4 > alpha.
+    With `r - 1` the sum for the first experiment is 3/2, so the repaired condition excludes this
+    stopping time."""
+    space = theorem_6_space(cells([alpha / 2, alpha]), alpha)
+    for i, v in product(range(2), [F(0), F(1)]):
+        assert conditional_sum(space, 2, i, v, alpha, 0) <= 1
+    assert fcr_empty_j(space, 2, alpha) == 5 * alpha / 4 - alpha**2 / 4 > alpha
+    assert conditional_sum(space, 2, 0, F(0), alpha, 1) == F(3, 2)
+
+
+def test_theorem_6_lean_counterexample():
+    """`Counterexamples.thm6_printed_fails`: the 16-point version, FCR 9/16 at alpha = 1/2."""
+    space = theorem_6_space(FOUR_POINTS, F(1, 2))
+    for i, v in product(range(2), [F(0), F(1)]):
+        assert conditional_sum(space, 2, i, v, F(1, 2), 0) <= 1
+    assert fcr_empty_j(space, 2, F(1, 2)) == F(9, 16)
+
+
+# ---------------------------------------------------------------------------- efficiency, more
+
+
+@pytest.mark.parametrize("log_inv_alpha", [500, 1000, 4000])
+def test_theorem_2_fails_for_normal_data_at_a_growing_effect(log_inv_alpha):
+    """N(theta, 1) data, H = N(0, 1), M = L = log(1/alpha), eta = 0.2, theta^2 = 3L (it grows as
+    alpha -> 0). The competitor also rejects when |mean_n| >= sqrt(2(1 + eta)L/n). Bounds, in
+    floats: the run-length ratio at theta is at most about 1/2, and the extra boundary adds size
+    o(alpha), against slack of about alpha P(theta^2 <= 2) from the truncation."""
+    big_l = horizon = float(log_inv_alpha)
+    eta, theta = 0.2, math.sqrt(3 * big_l)
+    first_mean = math.sqrt(2 * 2 * (big_l + 0.5 * math.log(2)))
+    competitor_mean = math.sqrt(2 * (1 + eta) * big_l)
+    assert competitor_mean < theta < first_mean
+    msprt_stops_at_1 = Phibar(first_mean - theta) + Phibar(first_mean + theta)
+    competitor_continues = Phibar(theta - competitor_mean)
+    ratio = (1 + horizon * competitor_continues) / (2 - msprt_stops_at_1)
+    assert ratio < 0.5 + 3 / big_l
+    # log of (union bound on the added size) / alpha, by the bound 2 Phibar(x) <= exp(-x^2/2)
+    log_added = math.log(horizon) - (1 + eta) * big_l + big_l
+    slack = 2 * Phi(math.sqrt(2)) - 1
+    assert log_added < math.log(slack) - 50
+
+
+def test_proposition_3_power_vanishes():
+    """`tendsto_power_zero`: the most powerful one-sided test of N(0,1) against N(1,1) on
+    `M = k` observations at level `exp(-(k+1)^2)` has power tending to 0."""
+    # reject when the likelihood ratio is at least 1/alpha: S_k >= (k+1)^2 + k/2 after division by k
+    power = [Phibar(((k + 1) ** 2 + k / 2) / math.sqrt(k) - math.sqrt(k)) for k in range(1, 30)]
+    assert power[-1] < 1e-60 and power[10] < 1e-10
+    assert all(b <= a for a, b in pairwise(power))
+
+
+def test_lemma_2_error_is_of_order_one():
+    """N(theta, 1), H = G = N(0, 1), M = 2 log(1/alpha), so a = 1. The exact error of Lemma 2's
+    right side is -E_G[1_A E(T-M)^+ + 1_{not A} E(M-T)^+]; the asymptotic derivation gives
+    -2 g(1) = -0.484. A lattice computation near theta = +-1."""
+    np = pytest.importorskip("numpy")
+    errors = []
+    dx = 0.1
+    z = np.arange(-80, 81) * dx
+    kernel = np.exp(-((z - 1) ** 2) / 2)
+    kernel /= kernel.sum()
+    for horizon in (100, 200):
+        last = int(2.6 * horizon)
+        thetas = 1 + np.linspace(-6, 6, 97) / math.sqrt(horizon)
+        survival = np.zeros((len(thetas), last + 1))
+        survival[:, 0] = 1
+        dens, low = np.array([1.0]), 0
+        for n in range(1, last + 1):
+            dens, low = np.convolve(dens, kernel), low - 80
+            bound = math.sqrt(2 * (1 + n) * (horizon / 2 + 0.5 * math.log(1 + n)))
+            s = (low + np.arange(len(dens))) * dx
+            idx = np.nonzero((np.abs(s) < bound) & (dens > 1e-18 * dens.max()))[0]
+            dens, low = dens[idx[0] : idx[-1] + 1], low + idx[0]
+            s = (low + np.arange(len(dens))) * dx
+            tilt = np.exp(np.outer(thetas - 1, s) - n * (thetas[:, None] ** 2 - 1) / 2)
+            survival[:, n] = tilt @ dens
+        early = horizon - survival[:, :horizon].sum(1)
+        late = survival[:, horizon:].sum(1)
+        g = np.exp(-(thetas**2) / 2) / math.sqrt(2 * math.pi)
+        mid = len(thetas) // 2
+        step = thetas[1] - thetas[0]
+        trap = lambda y: float(step * (y.sum() - (y[0] + y[-1]) / 2))  # noqa: B023
+        errors.append(-2 * (trap((early * g)[: mid + 1]) + trap((late * g)[mid:])))
+    limit = -2 * phi(1)
+    assert all(-0.53 < e < -0.48 for e in errors)
+    assert abs(errors[1] - limit) < abs(errors[0] - limit)
+
+
+def plugin_log_lr(n: int, sx: int, sy: int, tau2: float) -> float:
+    """Section 6.1, binary data: the log of the normal mixture statistic of the mean difference with
+    the plug-in variance, for nondegenerate variance."""
+    x, y = sx / n, sy / n
+    v = x * (1 - x) + y * (1 - y)
+    return 0.5 * math.log(v / (v + n * tau2)) + n * n * tau2 * (y - x) ** 2 / (2 * v * (v + n * tau2))
+
+
+def plugin_rejection(alpha: float, horizon: int, burn_in: int, tau2: float = 1.0) -> float:
+    """P(reject by `horizon`) when both success probabilities are 1/2, by enumeration of the counts.
+    Outcomes with plug-in variance 0 are counted as not rejecting."""
+    probs = {(0, 0): 1.0}
+    rejected = 0.0
+    for n in range(1, horizon + 1):
+        new: dict[tuple[int, int], float] = {}
+        for (sx, sy), w in probs.items():
+            for a, b in product((0, 1), repeat=2):
+                new[sx + a, sy + b] = new.get((sx + a, sy + b), 0.0) + w / 4
+        probs = {}
+        for (sx, sy), w in new.items():
+            degenerate = sx in (0, n) and sy in (0, n)
+            if n >= burn_in and not degenerate and plugin_log_lr(n, sx, sy, tau2) >= math.log(1 / alpha):
+                rejected += w
+            else:
+                probs[sx, sy] = w
+    return rejected
+
+
+def test_binary_plugin_rule_is_not_approximately_valid_for_small_alpha():
+    """Section 6.1: the type I error divided by alpha grows as alpha falls, leaving out the zero
+    variance outcomes. A burn-in of 20 pairs delays this and does not remove it."""
+    ratios = [plugin_rejection(a, 40, 1) / a for a in (1e-2, 1e-4, 1e-6)]
+    assert ratios[0] > 3 and ratios[1] > 50 and ratios[2] > 1000
+    burned = [plugin_rejection(a, 40, 20) / a for a in (1e-2, 1e-8)]
+    assert burned[0] < 1 and burned[1] > 100
+
+
+def test_binary_plugin_rule_diverges_along_one_outcome():
+    """One path outcome suffices: means 1/n and 1 - 1/n, of probability (n 2^-n)^2 under the null,
+    with alpha_n = 1/Lambda_n. The log of probability/alpha_n grows without bound."""
+    logs = [
+        plugin_log_lr(n, 1, n - 1, 1.0) + 2 * math.log(n) - 2 * n * math.log(2) for n in (10, 20, 50, 100)
+    ]
+    assert logs == sorted(logs) and logs[0] > 6 and logs[-1] > 2000
+    # a burn-in of c log(1/alpha) does not help: at means 1/2 -+ delta the exponent of the
+    # probability is smaller than that of the statistic, for every delta
+    for k in range(1, 50):
+        d = k / 100
+        kl = 2 * (math.log(2) + (0.5 - d) * math.log(0.5 - d) + (0.5 + d) * math.log(0.5 + d))
+        u = 4 * d * d
+        assert kl < u / (1 - u)
+        assert plugin_log_lr(10**7, round((0.5 - d) * 10**7), round((0.5 + d) * 10**7), 1.0) / 10**7 == (
+            pytest.approx(u / (1 - u), rel=1e-2)
+        )
+    # n = 1: the variance is 0 with probability 1, and the means differ with probability 1/2
+    assert F(2, 4) == sum(F(1, 4) for x, y in product((0, 1), repeat=2) if x != y)

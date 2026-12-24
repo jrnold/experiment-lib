@@ -543,7 +543,7 @@ theorem bias_varHat_total :
   rw [sq_sum_split, Finset.sum_add_distrib]
   ring
 
-/-- When [all symmetrized pair effects have the same sign](hyp:hT) (here nonnegative), [the plug-in
+/-- When [all symmetrized pair effects are nonnegative](hyp:hT), [the plug-in
 estimator is conservative in expectation at every `n`](goal). -/
 theorem varHat_conservative_of_nonneg (hT : ∀ i j, i ≠ j → 0 ≤ pairT Y i j) :
     (bd p hp0 hp1).Var (pairHTb p Y) ≤ (bd p hp0 hp1).E (varHat p Y) := by

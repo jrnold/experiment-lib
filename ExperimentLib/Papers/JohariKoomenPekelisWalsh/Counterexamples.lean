@@ -11,7 +11,8 @@ Counterexamples to two details of Theorem 1 of Johari, Pekelis & Walsh (arXiv:15
   `T = ∞` whenever `δ = 0`, the test recovered from its p-value need not be the original one. On
   a fair coin, reject at `n = 1` on heads iff `α > 1/2`. The p-value on heads is `1/2` from
   `n = 1` on, so `T̃(1/2) < ∞ = T(1/2)` on heads (probability `1/2`). The identity holds where
-  `α ↦ T(α)` is right-continuous (`le_pTest_seqPValue`, `pTest_seqPValue_le`).
+  `α ↦ T(α)` is right-continuous (`pTest_seqPValue_eq`). For the same reason the correspondence
+  in the remark after Theorem 1 is not onto (`rt_not_represented`).
 -/
 module
 
@@ -107,11 +108,23 @@ noncomputable def rtT (α : ℝ) (ω : Bool) : WithTop ℕ := if ω = true ∧ 1
 /-- `δ(α) = 1` iff heads and `α > 1/2`; `T = ∞` whenever `δ = 0`. -/
 noncomputable def rtδ (α : ℝ) (ω : Bool) : Bool := decide (ω = true ∧ 1 / 2 < α)
 
+/-- The filtration that knows the coin from the start. -/
+def rt𝒢 : Filtration ℕ (inferInstance : MeasurableSpace Bool) := Filtration.const ℕ _ le_rfl
+
 /-- The coin test is a sequential test (nested for every outcome, size at most `α`), and it
 never gives up: `δ = 0` implies `T = ∞`. -/
-theorem rt_isSequentialTest : IsSequentialTest fairCoin rtT rtδ ∧
+theorem rt_isSequentialTest : IsSequentialTest rt𝒢 fairCoin rtT rtδ ∧
     ∀ α ω, rtδ α ω = false → rtT α ω = ⊤ := by
-  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+  have hst : ∀ α, IsStoppingTime rt𝒢 (rtT α) := fun α n =>
+    (Set.toFinite _ : Set.Finite {ω | rtT α ω ≤ n}).measurableSet
+  refine ⟨⟨fun α _ _ => hst α, fun α _ _ => measurableSet_past_of_iff (hst α) fun ω => ?_,
+    fun α _ _ => Filter.Eventually.of_forall fun ω hω => ?_, ?_, ?_, ?_⟩, ?_⟩
+  · by_cases h : ω = true ∧ 1 / 2 < α <;> simp [rtδ, rtT, h]
+  · by_cases h : ω = true ∧ 1 / 2 < α
+    · rw [rtT, ite_eq_left h] at hω
+      exact absurd hω (by decide)
+    · simp only [rtδ, decide_eq_false_iff_not]
+      exact h
   · intro ω α β _ hαβ _
     by_cases h : ω = true ∧ 1 / 2 < α
     · have h' : ω = true ∧ 1 / 2 < β := ⟨h.1, lt_of_lt_of_le h.2 hαβ⟩
@@ -175,6 +188,21 @@ theorem seqPValue_roundtrip_ne :
   have h2 : rtδ (1 / 2) true = false := by simp [rtδ]
   rw [h1, h2]
   decide
+
+/-- **The correspondence in the remark after Theorem 1 is not onto.** The coin test is a
+sequential test that never gives up (`rt_isSequentialTest`), and no `[0,1]`-valued process that is
+nonincreasing in `n` gives it through eqs. (4) and (5): such a rule stops at `α = 1/2` if it stops
+at every `α > 1/2` by time `1`. -/
+theorem rt_not_represented (p : ℕ → Bool → ℝ) (hanti : ∀ ω, Antitone fun n => p n ω) :
+    ¬ ∀ α, 0 < α → α < 1 → pTest p α true = rtT α true := by
+  intro h
+  have h1 : (1 : WithTop ℕ) < pTest p (1 / 2) true := by
+    rw [h (1 / 2) (by norm_num) (by norm_num)]
+    simp [rtT]
+  obtain ⟨α', h2, h3, h4⟩ := pTest_rightContinuous (n := 1) (hanti true) (by norm_num) h1
+  rw [h α' (by linarith) h3] at h4
+  rw [rtT, ite_eq_left ⟨rfl, h2⟩] at h4
+  exact lt_irrefl _ h4
 
 end Counterexamples
 end JohariKoomenPekelisWalsh

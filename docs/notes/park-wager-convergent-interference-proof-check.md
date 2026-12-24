@@ -5,9 +5,9 @@ anonymous-interference setting, the linearization and the HT central limit theor
 `ExperimentLib/Statistics/DesignBased/AnonymousInterference/` (namespace
 `ExperimentLib.Statistics.DesignBased.AnonymousInterference`), which Li & Wager's formalization
 also uses (moved out of the paper folder in JRN-755; the old names remain as deprecated aliases in
-`Papers/ParkWager/Deprecated.lean`). It has no `sorry`. `#print axioms` on every `Paper.lean` alias and the witness shows only `propext`,
-`Classical.choice` and `Quot.sound`. The `ExperimentLib.Papers.ParkWager.+` glob in
-`lakefile.toml` builds it. `Paper.lean` indexes the results by the paper's numbering
+`Papers/ParkWager/Deprecated.lean`). It has no `sorry`. `#print axioms` on every
+`Paper.lean` alias and witness shows only `propext`, `Classical.choice` and
+`Quot.sound`. The `ExperimentLib.Papers.ParkWager.+` glob in `lakefile.toml` builds it. `Paper.lean` indexes the results by the paper's numbering
 (`Paper.thm_1_ht`, `Paper.lemma_4`, `Paper.lemma_16_ht`, ...). Python mirror:
 `tests/test_exact_park_wager.py` (exact `Fraction` enumeration of Bernoulli designs on small
 graphs, and the closed-form moments of the simulation).
@@ -41,12 +41,17 @@ formalized.
 
 The other findings are nits and remarks:
 
-- Lemma 2's construction makes self-loops when `L(u, u) = 1`, and self-loops bias HT by `1/n`.
+- Lemma 2's construction makes self-loops when `L(u, u) = 1`. With every loop present HT is off
+  the displayed estimand by `1/n`.
 - Lemma 4 keeps cut-norm convergence but can break Condition 3(b).
 - The half graph, and all three simulation settings, violate Condition 3(b). The paper says so.
 - The Hájek estimator is undefined when every unit lands in one arm.
-- `ℱ` asks for third derivatives that are never used.
+- `ℱ` asks for third derivatives. The direct proof needs only two; the Li and Wager linearization
+  that the paper cites uses three.
 - The simulation's HT variance is printed as 0.199, but `2395/12000 = 0.19958` rounds to 0.200.
+
+Definitions 2 and 3, the remarks after Definition 3 and Condition 3, Lemma 4, §4.2, Lemma 10 and
+Lemma 16 are proved for the paper's own objects. Theorem 1 (HT) and Lemma 7 (HT) are partial.
 
 ## Paper outline
 
@@ -553,6 +558,8 @@ results:
           \ell(t,w,x)&= t + (1+4t)w + (2+2t)x + 5x^2 + 4wx.
       \end{align*}
       We display the results in Figure \ref{fig:plot}. In each plot, we overlay the theoretical limit implied by Theorem \ref{Main}. Namely, we compute the limiting variance and center the corresponding Gaussian curve on the empirical mean. We give a short derivation of the limiting variances in the \hyperref[app]{Appendix}. For each setting, we also include the $R^2$ of the QQ plot against the standard normal distribution to check approximate normality.
+
+      Dividing the true limiting variances by $n$ gives $0.199$ and $0.021$ respectively for the HT and H\'{a}jek estimators.
     inherits: []
     depends_on: ["Theorem 1 (HT)"]
     readings:
@@ -711,8 +718,14 @@ self-loop construction is in `Papers/ParkWager/Setting.lean`.
   design, so `FiniteDesign.toMeasure` turns it into a product measure for the CLT.
 - **Estimators and estimand.** `htPW` is Causalean's `htEst` at constant `π`, and `htPW_eq` is
   the paper's display. `hajekPW` gives an empty arm the value `0`. `adePW` is `τ̄`.
-- **Class `ℱ`.** `ClassF C h h' h''`: `h` and `h'` have derivatives `h'` and `h''` within
-  `[0, 1]`, and `|h|, |h'|, |h''| ≤ C` there. The paper's order-3 bound is dropped (finding 5).
+- **Class `ℱ`.** `outcomeClass C` is the paper's class, with derivatives of orders 0 to 3 bounded
+  by `C` on `[0, 1]`. The proofs assume only `ClassF C h h' h''`: `h` and `h'` have derivatives
+  `h'` and `h''` within `[0, 1]`, and `|h|, |h'|, |h''| ≤ C` there. Every member of `ℱ` satisfies
+  it (`classF_of_mem_outcomeClass`).
+- **Kernels and the cut norm.** `IsKernel` is a symmetric, non-negative, integrable function on
+  `[0, 1]²`. `kernelCutNorm` is Definition 2. A graph enters as `stepFn (adj G)`, constant on
+  half-open cells; the paper leaves the values on the grid lines free. On step functions
+  `kernelCutNorm` equals the finite maximum `cutNorm` (`kernelCutNorm_stepFn`).
 - **Asymptotics.** Units are `Fin n`. Convergence in distribution is Mathlib's
   `TendstoInDistribution`, under `(bern (Fin n) π).toMeasure` for each `n`, to `Z` with
   `HasLaw Z (gaussianReal 0 V)`.
@@ -721,38 +734,37 @@ self-loop construction is in `Papers/ParkWager/Setting.lean`.
 
 | Paper | Statement | Verdict | Lean |
 |---|---|---|---|
-| §2.1 | HT display; HT unbiased for the ADE | As stated (on a simple graph) | `htPW_eq`, `htPW_unbiased`, `adePW_eq_ade` |
-| Def 1 | convergence of `(aₙ, bₙ)` under SUTVA | Not formalized | — |
-| Def 2 | cut norm | As stated, for step functions on the `n × n` grid | `cutNorm`, `le_cutNorm`, `abs_bilinear_le_cutNorm` |
-| Def 3 | graph convergence at scale `ρₙ` | Used as a hypothesis | `perturb_tendsto` (hypothesis `hA`) |
-| Remark after Def 3 | `‖Aₙ‖₁/ρₙ → ‖L‖₁` | Partial: for step kernels `Lₙ` | `edgeDensity_tendsto` |
-| Def 4 | convergence of `(Gₙ, vₙ)` | Not formalized | — |
-| Lemma 1 (`random_order`) | `(Lₙ, ℓₙ)` converges a.s. | Not formalized | — |
-| Remark after Lemma 1 | Erdős–Rényi special case | Not formalized | — |
-| Lemma 2 (`det_point`) | `Gₙ(i, j) = L(i/n, j/n)` converges in `L¹` | Partial: the construction only; it can make self-loops (finding 2) | `graphonMatrix`, `graphonMatrix_diag`, `loop_ht_bias` |
-| §3.1.2 | half graph is Lemma 2's construction and converges in `L¹` | Construction as stated; the `L¹` limit not formalized; it fails Condition 3(b) | `graphonMatrix_half`, `halfGraph_first`, `halfGraph_last` |
-| Lemma 3 (`thinning`) | random thinning converges a.s. | Not formalized | — |
-| Lemma 4 (`perturb`) | `o(n²ρₙ)` edits keep convergence | As stated, with a finite form | `perturb_finite`, `perturb_tendsto`; can break 3(b): `gap_witness`, `gap_sequence` |
+| §2.1 | HT display | As stated. HT is also unbiased for the ADE on a simple graph, which the paper does not claim | `htPW_eq`; side result `htPW_unbiased`, `adePW_eq_ade` |
+| §2.1 class `ℱ` | derivatives of orders 0 to 3 bounded by `C` | As stated | `outcomeClass`, `classF_of_mem_outcomeClass` |
+| Def 1 | convergence of `(aₙ, bₙ)` under SUTVA | Not formalized | none |
+| Def 2 | cut norm, and the display after it | As stated | `kernelCutNorm`, `abs_block_le_kernelCutNorm`, `kernelCutNorm_stepFn` |
+| Def 3 | graph convergence at scale `ρₙ` | As stated | `GraphTendsto`; witness `isolateFirst_graphTendsto` |
+| Remark after Def 3 | `‖Aₙ‖₁/ρₙ → ‖L‖₁` | As stated | `graphTendsto_edgeDensity`; witness `isolateFirst_edgeDensity` |
+| Def 4 | convergence of `(Gₙ, vₙ)` | Not formalized | none |
+| Lemma 1 (`random_order`) | `(Lₙ, ℓₙ)` converges a.s. | Not formalized | none |
+| Remark after Lemma 1 | Erdős–Rényi special case | Not formalized | none |
+| Lemma 2 (`det_point`) | `Gₙ(i, j) = L(i/n, j/n)` converges in `L¹` | Not formalized; only the diagonal and the loop example (finding 2) | `graphonMatrix_diag`, `loop_ht_bias` |
+| §3.1.2 | half graph is Lemma 2's construction and converges in `L¹` | Partial: the construction, not the `L¹` limit; it fails Condition 3(b) | `graphonMatrix_half`, `not_minDeg_halfGraph`, `halfGraph_last` |
+| Lemma 3 (`thinning`) | random thinning converges a.s. | Not formalized | none |
+| Lemma 4 (`perturb`) | `o(n²ρₙ)` edits keep convergence | As stated, for any integrable limit, with a finite form | `perturb_kernel_tendsto`, `perturb_finite`; can break 3(b): `isolateFirst_breaks_minDeg` |
 | Remark after Cond 3 | dense case: Condition 3(a) automatic | As stated | `sum_deg_pow_four_le` |
-| Remark after Cond 3 | dense case: Condition 2(a) automatic | Not formalized (graphon side) | — |
-| Thm 1 (`Main`), HT | `√n(τ̂_HT − τ̄) ⇒ N(0, V^HT)` | Conditional: proved with `π(1−π)(1/n)∑ψᵢ² → V` as a hypothesis, under Conditions 1(a) and 3 only; `V = V^HT` not formalized | `tendstoInDistribution_htPW_of_var`; steps `tendstoInDistribution_of_linear`, `n_E_remHT_sq_le`, `sum_psi_four_le`; witness `Witness.tendstoInDistribution_htPW_complete` |
-| Thm 1, Hájek | `√n(τ̂_Haj − τ̄) ⇒ N(0, V^Haj)` | Not formalized (finding 4 on the empty arm) | `permutation_law_hajek`, `d3_eq`, `d3_bound` (pieces only) |
-| Thm 1, first moment | `τ̂_HT − τ̄ → 0` | As stated (consequence), under growing minimum degree | `ht_consistent`, `var_htPW_le_minDeg` |
-| Prop 5 (`wager_main`) | Li & Wager's Theorem 4 | Cited, not formalized | — |
-| Lemma 6 (`coupling_lemma`) | the two populations agree to `o_p(n^{-1/2})` | Not formalized | — |
-| Lemma 7 (`move`), HT | `τ̂ − τ̄ = (1/n)∑ψᵢ(Wᵢ − π) + o_p(n^{-1/2})` | As stated, and stronger: for a deterministic population, under Conditions 1(a) and 3 only (not 1(b) or 2), with the quantitative bound `n E[rem²] = O(1/(nρₙ))`, which implies the paper's `o_p(n^{-1/2})` by Markov's inequality | `htPW_decomp`, `E_remHT_sq_le`, `n_E_remHT_sq_le` |
-| Cor 8 (`clarify`) | conditional CLT for a.e. `(Lₙ, ℓₙ)` | Not formalized | — |
-| §4.2 | `V^HT ≥ V^Haj` iff `(E[R+Q])² ≥ (E Q)²`; `Q = 0` favours Hájek; HT can win | As stated | `vHT_sub_vHaj`, `vHaj_le_vHT_iff`, `vHaj_le_vHT_of_Q_zero`, `vHT_lt_vHaj_witness` |
-| §5 | limiting variances `/n` are 0.199 (HT), 0.021 (Hájek) | HT is `2395/12000 ≈ 0.19958`, which rounds to 0.200 (nit); Hájek `64/3000 ≈ 0.0213` as stated | Python: `test_simulation_variances` |
-| Lemma 9 | SUTVA convergence gives `Fₙ ⇒ F` | Not formalized | — |
-| Lemma 10 (`interpret`) (a) | `ρₙ ≥ n^α` eventually | As stated, from `log ρₙ/log n > α` eventually | `interpret_a` |
-| Lemma 10 (b), (c) | restate Condition 3 | Definitions | hypotheses `h3b`, `h3a` of `tendstoInDistribution_htPW_of_var` |
-| Lemma 10 (d), (e) | Cauchy–Schwarz chain | As stated | `sum_sq_le_of_sum_pow_four_le`, `sum_le_of_sum_pow_four_le`, `sum_degC_le_of_sum_pow_four_le` (formerly `interpret_d`, `interpret_e`, `interpret_de`) |
-| Lemma 11 (`rare`), 12 (`exp`), 13 (`concentration_deg`) | degree facts for `Lₙ` | Not formalized (random-graph side); Lemma 12's `E[deg]^k` should read `E[deg^k]` (nit) | — |
-| Eq. (`useful`) | `∑ᵢⱼ γᵢⱼ = ∑ₖ degₖ²` | As stated | `sum_gamma_eq`, `sum_gamma_le` |
-| Lemma 14 (`move_Haj`) | Hájek linearization | Not formalized | — |
-| Lemma 15 (`coupling_lemma_Haj`) | Hájek coupling | Partial: the `D₃` factorization and bound | `d3_eq`, `d3_bound` |
-| Lemma 16 (`permutation`) | relabeling leaves the laws unchanged | As stated | `htPW_relabel`, `hajekPW_relabel`, `adePW_relabel`, `permutation_law_ht`, `permutation_law_hajek` |
+| Remark after Cond 3 | dense case: Condition 2(a) automatic | As stated | `memLp_four_of_graphon` |
+| Thm 1 (`Main`), HT | `√n(τ̂_HT − τ̄) ⇒ N(0, V^HT)` | Partial: `π(1−π)(1/n)∑ψᵢ² → V`, which the paper proves, is assumed, and `V = V^HT` is not proved. Uses Conditions 1(a) and 3 only | `tendstoInDistribution_htPW_of_var`; steps `tendstoInDistribution_of_linear`, `n_E_remHT_sq_le`, `sum_psi_four_le`; witness `Witness.tendstoInDistribution_htPW_complete` |
+| Thm 1, Hájek | `√n(τ̂_Haj − τ̄) ⇒ N(0, V^Haj)` | Not formalized (finding 4 on the empty arm) | none |
+| Beside Thm 1 | `τ̂_HT − τ̄ → 0` in probability | Side result, under growing minimum degree | `ht_consistent`, `var_htPW_le_minDeg` |
+| Prop 5 (`wager_main`) | Li & Wager's Theorem 4 | Cited, not formalized | none |
+| Lemma 6 (`coupling_lemma`) | the two populations agree to `o_p(n^{-1/2})` | Not formalized | none |
+| Lemma 7 (`move`), HT | `τ̂ − τ̄ = (1/n)∑ψᵢ(Wᵢ − π) + o_p(n^{-1/2})` | Partial: the first display only (deterministic population), under Conditions 1(a) and 3, with `n E[rem²] = O(1/(nρₙ))`. The display for the random `(Lₙ, ℓₙ)` is not proved | `htPW_decomp`, `E_remHT_sq_le`, `n_E_remHT_sq_le`, `taylorFlip_of_classF` |
+| Cor 8 (`clarify`) | conditional CLT for a.e. `(Lₙ, ℓₙ)` | Not formalized | none |
+| §4.2 | `V^HT ≥ V^Haj` iff `(E[R+Q])² ≥ (E Q)²`; `Q = 0` favours Hájek; HT can win | As stated, for `(L, ℓ)` under Condition 2 and `Uᵢ` uniform | `kernel_vHaj_le_vHT_iff`, `kernel_vHaj_le_vHT_of_no_interference`, `vHT_lt_vHaj_witness`, `memLp_influence` |
+| §5 | limiting variances `/n` are 0.199 (HT), 0.021 (Hájek) | Not formalized. HT is `2395/12000 ≈ 0.19958` (finding 6); Hájek `64/3000 ≈ 0.0213` | Python: `test_simulation_variances` |
+| Lemma 9 | SUTVA convergence gives `Fₙ ⇒ F` | Not formalized | none |
+| Lemma 10 (`interpret`) | (a) to (e) from Conditions 1 and 3 | As stated | `interpret_of_conditions`; steps `interpret_a`, `sum_sq_le_of_sum_pow_four_le`, `sum_le_of_sum_pow_four_le`; witness `interpret_complete` |
+| Lemma 11 (`rare`), 12 (`exp`), 13 (`concentration_deg`) | degree facts for `Lₙ` | Not formalized (random-graph side); Lemma 12's `E[deg]^k` should read `E[deg^k]` (nit) | none |
+| Eq. (`useful`) | `∑ᵢⱼ γᵢⱼ ≤ ∑ₖ degₖ²` | As stated, with equality | `sum_gamma_eq`, `sum_gamma_le` |
+| Lemma 14 (`move_Haj`) | Hájek linearization | Not formalized | none |
+| Lemma 15 (`coupling_lemma_Haj`) | Hájek coupling | Not formalized; two proof steps on `D₃` | `d3_eq`, `d3_bound` |
+| Lemma 16 (`permutation`) | relabeling leaves the laws unchanged | As stated, for a fixed population and permutation (the random case follows by conditioning) | `permutation_law_ht`, `permutation_law_hajek`, `htPW_relabel`, `hajekPW_relabel`, `adePW_relabel` |
 
 Witness: `Witness.lean` instantiates `tendstoInDistribution_htPW_of_var` on the complete graph `Kₙ`, `π = 1/2`,
 `fᵢ(1, x) = x`, `fᵢ(0, x) = 0` (in `ℱ` with `C = 1`), `ρₙ = 1`, `C′ = 1`, `c′ = 1/2`. For
@@ -763,57 +775,71 @@ Witness: `Witness.lean` instantiates `tendstoInDistribution_htPW_of_var` on the 
 ## Findings
 
 1. **Theorem 1 has a direct design-based proof; the graphon part only identifies the variance
-   (remark, with a corrected statement).** Set `ψᵢ = fᵢ(1, π)/π + fᵢ(0, π)/(1 − π) +
-   ∑_{j ∼ i} (fⱼ′(1, π) − fⱼ′(0, π))/dⱼ`, the paper's Lemma 7 coefficient. Lean proves the
-   following for every deterministic population.
-   - **Remainder.** By Efron–Stein over single flips, with the Taylor bounds from `ℱ`:
-     `n E[(τ̂_HT − τ̄ − (1/n)∑ψᵢ(Wᵢ − π))²] ≤ 4[(A² + 4W²C²)/δ + A² ∑ₖ dₖ/(nδ²) +
-     10 W²C² ∑ₖ dₖ²/(nδ³)]`, where `W = 1/π + 1/(1 − π)`, `A = CW` and `δ` is the minimum
-     degree (`E_remHT_sq_le`). Under Condition 3, with Lemma 10(d), (e), this is
-     `≤ 4M₁/(nρₙ)` (`n_E_remHT_sq_le`). It vanishes under Condition 1(a).
+   (remark, with a corrected statement).** Set `ψᵢ = fᵢ(1, π)/π + fᵢ(0, π)/(1 − π) + ∑_{j ∼ i}
+   (fⱼ′(1, π) − fⱼ′(0, π))/dⱼ`, the paper's Lemma 7 coefficient. Lean proves the following for
+   every deterministic population.
+   - **Remainder.** By Efron–Stein over single flips, with the Taylor bounds from `ℱ`: `n E[(τ̂_HT
+     − τ̄ − (1/n)∑ψᵢ(Wᵢ − π))²] ≤ 4[(A² + 4W²C²)/δ + A² ∑ₖ dₖ/(nδ²) + 10 W²C² ∑ₖ dₖ²/(nδ³)]`,
+     where `W = 1/π + 1/(1 − π)`, `A = CW` and `δ` is the minimum degree (`E_remHT_sq_le`). Under
+     Condition 3, with Lemma 10(d), (e), this is `≤ 4M₁/(nρₙ)` (`n_E_remHT_sq_le`). It vanishes
+     under Condition 1(a).
    - **Lyapunov.** `|ψᵢ| ≤ CW + 2C dᵢ/δ`, so `(1/n²)∑ψᵢ⁴ ≤ M₂/n` under Condition 3
      (`sum_psi_four_le`).
    - **CLT.** PaperLib's Lyapunov CLT for the triangular array `ψᵢ(Wᵢ − π)/√n` and its Slutsky
-     lemma for varying measures give `√n(τ̂ − τ̄) ⇒ N(0, V)` whenever
-     `π(1 − π)(1/n)∑ψᵢ² → V` (`tendstoInDistribution_of_linear`, `tendstoInDistribution_htPW_of_var`).
+     lemma for varying measures give `√n(τ̂ − τ̄) ⇒ N(0, V)` whenever `π(1 − π)(1/n)∑ψᵢ² → V`
+     (`tendstoInDistribution_of_linear`, `tendstoInDistribution_htPW_of_var`).
 
-   Neither Condition 1(b) nor Condition 2 is used by the direct route. The paper uses them for
-   the coupling (Lemmas 6 and 11–13) and for identifying `V`: Condition 2(b) bounds the
-   denominator `∫ L(u, Uⱼ) du` in `𝒬ᵢ` below, and Condition 2(a) is the moment condition that
-   makes `E[(ℛᵢ + 𝒬ᵢ)²]` finite. This is a stronger statement than the
-   HT half of Theorem 1 in one direction: under Conditions 1(a) and 3, every subsequence along
-   which `(1/n)∑ψᵢ²` converges has a Gaussian limit, with no convergence assumption on
-   `(Gₙ, vₙ)`. It is weaker in the other, since it does not say what the limit is. The paper's
-   contribution beyond this is the identification `V = V^HT_{L,ℓ,π}`.
-2. **Lemma 2's construction can create self-loops (nit).** `Gₙ(i, j) = L(i/n, j/n)` puts
-   `L(i/n, i/n)` on the diagonal (`graphonMatrix_diag`). Anonymous interference with a self-loop
-   lets `Rᵢ` depend on `Wᵢ`, and then `τ̄` is no longer the estimand of HT. With `L ≡ 1` and
-   `fᵢ(w, x) = x`, `τ̄ = 0` but `E[τ̂_HT] = 1/n` (`loop_ht_bias`). After scaling by `√n` this
-   bias is `1/√n → 0`, so in this example the CLT survives. Theorem 1 assumes a simple graph, so
-   it does not cover this case. The estimand is still not the one HT targets,
-   and the construction should zero the diagonal, as the half-graph example does with
-   `1{u ≠ v}`.
+   Neither Condition 1(b) nor Condition 2 is used by the direct route. The paper uses them for the
+   coupling (Lemmas 6 and 11–13) and for identifying `V`: Condition 2(b) bounds the denominator `∫
+   L(u, Uⱼ) du` in `𝒬ᵢ` below, and Condition 2(a) supplies the degree moments of `Lₙ` (Lemmas 12
+   and 13). `L ∈ L²` with 2(b) would already make `E[(ℛᵢ + 𝒬ᵢ)²]` finite, which `memLp_influence`
+   proves from Condition 2. The same rates give more than the HT half of Theorem 1 in one
+   direction (by hand, not stated in Lean, since `tendstoInDistribution_htPW_of_var` needs the
+   limit along all `n`): under Conditions 1(a) and 3, every subsequence along which `(1/n)∑ψᵢ²`
+   converges has a Gaussian limit, with no convergence assumption on `(Gₙ, vₙ)`. It is weaker in
+   the other, since it does not say what the limit is. The paper's contribution beyond this is the
+   identification `V = V^HT_{L,ℓ,π}`. Basis: Lean, except the sentence on subsequences.
+2. **Lemma 2's construction can create self-loops (nit).** `Gₙ(i, j) = L(i/n, j/n)` puts `L(i/n,
+   i/n)` on the diagonal (`graphonMatrix_diag`). Anonymous interference with a self-loop lets `Rᵢ`
+   depend on `Wᵢ`, and then `τ̄` is no longer the estimand of HT. With `L ≡ 1` and `fᵢ(w, x) = x`,
+   `τ̄ = 0` but `E[τ̂_HT] = 1/n` (`loop_ht_bias`). After scaling by `√n` this bias is `1/√n → 0`,
+   so in this example the CLT survives. The comparison is with the displayed `τ̄`, which holds
+   `Rᵢ` fixed while `w` switches. The paper's verbal definition, a contrast that holds others'
+   treatments fixed, would toggle `Wᵢ` inside `Rᵢ` as well; that contrast is `1/n` here, so HT is
+   unbiased for it (`test_loop_estimands`, exact, `n = 2, 3, 5`). Theorem 1 assumes a simple
+   graph, so it does not cover this case, and the construction should zero the diagonal, as the
+   half-graph example does with `1{u ≠ v}`. Basis: Lean for the diagonal and for `E[τ̂_HT] = 1/n`
+   against `τ̄ = 0`; exact computation for the toggled contrast.
 3. **Condition 3(b) is fragile, and the examples violate it (remark).** The paper lists 3(b)
    separately and never claims that cut-norm convergence implies it; this records how far apart
    the two are.
    - Lemma 4 allows `o(n²ρₙ)` arbitrary edits. Deleting the `n − 1` edges at one vertex of `Kₙ`
-     keeps `‖Bₙ − 1‖_□ → 0` but leaves an isolated vertex, so `min deg = 0` (`gap_witness`,
-     `gap_sequence`). Convergence in the paper's sense therefore does not carry Condition 3(b),
-     which Theorem 1 needs separately.
-   - The half graph has a vertex of degree 1 (`halfGraph_first`). The paper's §5 says all three
-     settings violate Conditions 2(b) and 3(b).
-4. **The Hájek estimator is undefined when one arm is empty (nit).** `∑Wᵢ ∈ {0, n}` has
+     keeps `‖Bₙ − 1‖_□ → 0` but leaves an isolated vertex, so `min deg = 0` and 3(b) fails
+     (`isolateFirst_breaks_minDeg`; `gap_witness` counts the edits). Convergence in the paper's
+     sense therefore does not carry Condition 3(b), which Theorem 1 assumes separately.
+   - The half graph has a vertex of degree 1, so it fails 3(b) (`not_minDeg_halfGraph`). The
+     paper's §5 says all three settings violate Conditions 2(b) and 3(b).
+
+   Basis: Lean for both examples; the paper's text for the simulation settings.
+4. **The Hájek estimator is undefined when one arm is empty (remark).** `∑Wᵢ ∈ {0, n}` has
    probability `πⁿ + (1 − π)ⁿ`, which is exponentially small, so the CLT is unaffected under any
-   convention. The Lean `hajekPW` uses `0` for an empty arm.
-5. **`ℱ` asks for more smoothness than is used (remark).** The class bounds `|f^{(k)}|` for
-   `k ≤ 3`. The Lean proof uses `k ≤ 2` (`ClassF`, `taylorFlip_of_classF`), and so does the
-   paper's own linearization (second-order Taylor). The third derivative is never used.
-6. **Simulation variance rounding (nit).** With `R = 16U + 15`, `Q = −4 log(1 − U)` and
-   `π = 1/2`, `E[(R + Q)²] = 2395/3` and `V^HT = 2395/12 ≈ 199.58`. Divided by `n = 1000` this
-   is `0.19958`, printed as 0.199; it rounds to 0.200. `V^Haj = 64/3 ≈ 21.33` gives the printed
-   0.021 (`test_simulation_variances`).
-7. **Lemma 12's display (nit).** The proof writes `E[deg_{Lₙ}(i)]^k ≤ V_k(nρₙ)^k` and then uses
-   it as a bound on `E[deg^k]`. The intended statement is `E[deg^k]`.
+   convention. The Lean `hajekPW` uses `0` for an empty arm. This is a degenerate case that every
+   reader excludes. Basis: hand derivation.
+5. **`ℱ` asks for more smoothness than the direct route needs (remark).** The class bounds
+   `|f^{(k)}|` for `k ≤ 3`. The Lean proof uses `k ≤ 2` (`ClassF`, `taylorFlip_of_classF`). The
+   paper prints no Taylor expansion for Lemma 7. It cites Li and Wager's Lemma 2, whose proof
+   expands to third order and uses the third-derivative bound (`appendix-interference.tex`, eq.
+   `eq:taylor`). An earlier version of this note said that the paper's own linearization was of
+   second order, which was wrong. Basis: Lean for the sufficiency of order 2; reading of Li and
+   Wager's source for the rest.
+6. **Simulation variance rounding (nit).** With `R = 16U + 15`, `Q = −4 log(1 − U)` and `π = 1/2`,
+   `E[(R + Q)²] = 2395/3` and `V^HT = 2395/12 ≈ 199.58`. Divided by `n = 1000` this is `0.19958`,
+   printed as 0.199; it rounds to 0.200, and 0.199 is its truncation. The caption calls the values
+   the true limiting variances, but the appendix says that they are estimated by Monte Carlo, so
+   0.199 may be a simulation value; the cause is undecided. `V^Haj = 64/3 ≈ 21.33` gives the
+   printed 0.021. Basis: exact computation (`test_simulation_variances`).
+7. **Lemma 12's display (nit).** The proof writes `E[deg_{Lₙ}(i)]^k ≤ V_k(nρₙ)^k` and then uses it
+   as a bound on `E[deg^k]`. The intended statement is `E[deg^k]`. Basis: reading of the source.
 
 ## Severities
 
@@ -823,41 +849,45 @@ Results not listed have severity `none`.
 
 | Result | Verdict | Severity | Why |
 |---|---|---|---|
-| Thm 1 (HT) | conditional | remark | A direct design-based route proves the CLT under Conditions 1(a) and 3 with the variance limit as a hypothesis; the identification of `V` is not formalized (finding 1). |
-| Lemma 7 (HT) | asStated | remark | Proved with fewer conditions and an explicit rate (finding 1). |
-| Lemma 2 | partialProof | nit | The construction makes self-loops when `L(u, u) = 1`; the CLT is unaffected in the example (finding 2). |
+| Thm 1 (HT) | partialProof | remark | A direct design-based route proves the CLT under Conditions 1(a) and 3, but it assumes the variance limit, a step the paper proves, and does not identify `V` (finding 1). |
+| Lemma 7 (HT) | partialProof | remark | The deterministic display, with fewer conditions and an explicit rate (finding 1); the random display is not proved. |
+| Lemma 2 | notFormalized | nit | The construction makes self-loops when `L(u, u) = 1`; the CLT is unaffected in the example (finding 2). |
 | Lemma 4 | asStated | remark | Cut-norm convergence survives the perturbation, Condition 3(b) need not (finding 3). |
 | §3.1.2 half graph | partialProof | remark | Fails Condition 3(b), as the paper says (finding 3). |
-| Thm 1 (Hájek) | notFormalized | nit | Undefined when one arm is empty (finding 4). |
-| §2.1 class `ℱ` | asStated | remark | Third derivatives are never used (finding 5). |
+| Thm 1 (Hájek) | notFormalized | remark | Undefined when one arm is empty, a degenerate case (finding 4). |
+| §2.1 class `ℱ` | asStated | remark | The direct proof needs only two derivatives (finding 5). |
 | §5 simulations | notFormalized | nit | HT's `0.19958` is printed as 0.199 (finding 6; Python). |
 | Lemma 12 | notFormalized | nit | `E[deg]^k` for `E[deg^k]` (finding 7). |
 
-## Hypotheses added
+## Assumption ledger
 
-- **Variance convergence** (Theorem 1): `π(1 − π)(1/n)∑ᵢ ψᵢ(Gₙ, vₙ)² → V`. This replaces the
-  convergence `(Gₙ, vₙ) →^{ρₙ} (L, ℓ)` and Condition 2. The paper derives it from them through
-  Lemma 6 and Proposition 5 (finding 1).
-- **`ρₙ > 0`** for every `n`. The paper takes `ρₙ ∈ (0, 1]`. The upper bound is not needed.
-- **Conditions 3(a), 3(b) with explicit constants, eventually.** The paper's `O(·)` and `Ω(·)`
-  are written as `∑dᵢ⁴ ≤ C′n⁵ρₙ⁴` and `minᵢ dᵢ ≥ c′nρₙ` for large `n`.
-- **Lemma 10(a).** It is stated from `log ρₙ/log n > α` eventually. Condition 1(b) gives such an
-  `α > −1` by the definition of `liminf`; that step is not formalized.
+| Result | Hypothesis | Why it is needed | Status |
+|---|---|---|---|
+| Theorem 1 (HT) | `π(1 − π)(1/n)∑ᵢ ψᵢ(Gₙ, vₙ)² → V` | It replaces `(Gₙ, vₙ) →^{ρₙ} (L, ℓ)` and Condition 2, and gives the limit a variance | A step the paper proves (Lemma 6 and Proposition 5), so the verdict is partial; witness `Witness.tendstoInDistribution_htPW_complete` |
+| Theorem 1 (HT), Lemma 4 | `ρₙ > 0` for every `n` | Division by `ρₙ` | Stated: `ρₙ ∈ (0, 1]`. The upper bound is not needed |
+| Theorem 1 (HT) | Conditions 3(a), 3(b) with explicit constants, for large `n` | The meaning of `O(·)` and `Ω(·)` | Stated (Condition 3) |
+| Lemma 4 | `L` integrable on `[0, 1]²` | The triangle inequality for the cut norm | Stated: kernels are integrable. Symmetry and sign are not needed |
+| §4.2 | `t ↦ ℓ(t, w, x)` measurable for each `(w, x)`, `ℓ(t) ∈ ℱ`, Condition 2 | `ℛᵢ + 𝒬ᵢ` must be square integrable for `V^HT` and `V^HAJ` to be finite | Implied by the setting of Theorem 1 (joint measurability of `ℓ`) |
+| §4.2, no interference | `ℓ(t, w, x)` does not depend on `x` | The formal meaning of "no interference" | Stated |
+| Lemma 10 | the `liminf` in Condition 1(b) is taken in the extended reals | A sequence unbounded below has `liminf = −∞` | The usual reading |
+| Lemma 16 (Hájek) | the estimator gives an empty arm the value 0 | The display divides by the arm count | Regularity; a degenerate case (finding 4) |
+| Lemma 16 | the population and the permutation are fixed | Lean states the law under the design alone | Implied: they are independent of `W`, so condition on them |
 
 ## Not formalized
 
-- **The identification `V = V^HT_{L,ℓ,π}` in Theorem 1.** It needs graphons on `[0, 1]²`, cut
-  distance with measure-preserving relabelings, Li & Wager's Theorem 4 (Proposition 5), the
-  coupling of Lemma 6 and the a.s. results for `G(n, L, ρₙ)` (Lemmas 1, 3, 11–13). None of this
-  exists in Mathlib or PaperLib. The witness and the §4.2 comparison check the variance formula
-  in finite cases.
-- **Theorem 1 for Hájek.** It is a ratio estimator, so it needs a delta-method linearization
-  (Lemma 14) with the empty-arm event. Only the relabeling law and the `D₃` bound are formalized.
-- **Definitions 1 and 4 and Lemma 9** (SUTVA convergence). These are measure-theoretic
-  statements about `L¹` convergence of step functions and weak convergence of `Fₙ`.
+- **The identification `V = V^HT_{L,ℓ,π}` in Theorem 1**, and the convergence of the variance that
+  comes with it. It needs Li & Wager's Theorem 4 (Proposition 5), the coupling of Lemma 6, and the
+  a.s. results for `G(n, L, ρₙ)` (Lemmas 1, 3, 11–13). TauCeti has bounded graphons, the cut norm,
+  the cut distance, and almost-sure convergence of sampled dense graphons. Sparse graphs drawn from
+  unbounded kernels were not found (see "Upstream search"). The witness checks the variance formula
+  on `Kₙ`.
+- **Theorem 1 for Hájek, and Lemmas 14 and 15.** It is a ratio estimator, so it needs a delta-method
+  linearization with the empty-arm event. Only the relabeling law and two steps on `D₃` are proved.
+- **The random half of Lemma 7**, which needs Condition 3 almost surely for `Lₙ` (Lemma 13).
+- **Definitions 1 and 4 and Lemma 9** (convergence of outcome vectors, and `Fₙ ⇒ F`). No formalized
+  result uses them. `GraphTendsto` covers the graph half of Definition 4.
 - **Lemmas 1, 3 and Corollary 8** (random graphs, a.s. convergence), the Erdős–Rényi remark, and
   the `L¹` convergence in Lemma 2 and the half-graph example (Riemann integrability).
-- **Condition 2 and its dense-case remark**, which are statements about the kernel `L`.
 - **The simulations.** Only the limiting variances are checked, in Python.
 
 ## Modules
@@ -880,11 +910,14 @@ In `Statistics/DesignBased/AnonymousInterference/`, shared with Li & Wager:
 - `Relabel.lean`: Lemma 16.
 - `Degrees.lean`: the minimum degree, `lwRemainder`, relabeling invariance.
 - `LinearStat.lean`: the `D₃` factorization.
-- `CutNorm.lean`: Definition 2, Lemma 4.
+- `OutcomeClass.lean`: the class `ℱ` with derivatives of orders 0 to 3.
+- `CutNorm.lean`: the cut norm of a matrix, and Lemma 4 on the grid.
+- `Kernel.lean`: Definitions 2 and 3, the remark after Definition 3, and Lemma 4 on `[0, 1]²`.
+- `DegreeProfile.lean`: Conditions 1 and 3, Lemma 10, and two failures of Condition 3(b).
 - `Gaps.lean`: the 3(b) gap and the half graph.
-- `LimitVariance.lean`: §4.2.
-- `Consistency.lean`: the first-moment form of Theorem 1 (HT consistency).
-- `Remarks.lean`: edge densities, dense Condition 3(a), Lemma 10(a).
+- `LimitVariance.lean`: Condition 2, `ℛᵢ`, `𝒬ᵢ`, and §4.2.
+- `Consistency.lean`: consistency of HT, a side result.
+- `Remarks.lean`: edge densities on the grid, dense Condition 3(a), the step for Lemma 10(a).
 - `Witness.lean`: `Kₙ` witness for Theorem 1.
 - `Paper.lean`: aliases by paper numbering.
 - `Deprecated.lean`: the old `ExperimentLib.ParkWager` names of the moved declarations.
@@ -896,15 +929,453 @@ for the paper's transfer proof, which needs the graphon machinery. It does not h
 design-based core. PaperLib's Lyapunov CLT (`tendstoInDistribution_sum_of_lyapunov`) and Slutsky
 for varying measures (`tendstoInDistribution_of_tendsto_measure_dist_ge`), Causalean's
 `FiniteDesign.toMeasure` bridge and product-measure independence, and the Efron–Stein bound
-`lw_var_le_sum_flip` from `LiWager/Tools.lean` together prove Theorem 1 up to the identification of the
+`lw_var_le_sum_flip` (`Statistics/DesignBased/FlipBounds.lean`) together prove Theorem 1 up to the identification of the
 variance. The Rinott dependency-graph bound and `GrowingDegreeCLT` were not needed: after
 linearization the summands are independent.
 
+## Upstream search
+
+Logs in `~/data/experiment-lib/logs/upstream-search/`:
+`2026-12-22-park-wager-convergent-interference-rederivation.txt`, the same name with `-2` and `-3`,
+and the `park-wager-fixes` run of 2026-12-23. The declarations were located by reading source. None
+was type-checked against this paper. `TC` is
+`.lake/packages/TauCeti/TauCeti/Combinatorics/DenseGraphLimits/`.
+
+| Ingredient | Verdict | Where |
+|---|---|---|
+| Graphon, cut norm of a bounded kernel | present | `TauCeti.DenseGraphLimits.cutNorm` (`TC/Kernel/CutNorm.lean`), with `cutNorm_add_le`, `cutNorm_le_integral_abs` |
+| Cut norm of an integrable or `L⁴` kernel | partial | TauCeti's `SymmKernel` is uniformly bounded (field `bdd'`), and Definition 2 is for integrable functions, so `kernelCutNorm` is our own |
+| Cut norm of a matrix | present, without the `1/n²` | `Matrix.cutNorm`, `Matrix.cutNorm_add_le` (`PaperLib/Probability/MatrixSampling/CutNorm.lean`). Our `cutNorm` is this divided by `n²`; it predates this search and could be rebuilt on it |
+| Step graphon of a finite graph | present | `finiteGraphGraphon` (`TC/StepGraphon/FiniteGraph/Basic.lean`), bounded; `stepFn` takes any matrix |
+| Cut distance with relabelings | present | `cutDist` (`TC/CutMetric/Distance.lean`), by couplings; Definition 3 uses permutations |
+| Lemma 1, dense | partial | `infiniteSampleLaw_ae_tendsto_cutDist` (`TC/Sampling/AlmostSure/CutDistance.lean`): cut distance, not the sorting permutation in cut norm |
+| Erdős–Rényi remark | partial | the previous theorem with `cutDist_const_right` (`TC/CutMetric/Constant.lean`); `G(n, p)` and the grid norm remain to be identified |
+| Sparse or `L^p` graphons, `G(n, L, ρₙ)` | absent | `'sparse graph(on| limit)'`, `'L.?p graphon'`, `'unbounded (graphon|kernel)'`, `'W-random'` (logs `-2`, `-3`); `'L.?p (graphon|kernel)s?'`, `'sparse graph (limits?|sequences?)'` (`park-wager-fixes`) |
+| Lemma 3, random thinning of edges | absent as a statement | `'random thinning'`, `'sparse graph(on| limit)'`. The nearest is `Matrix.expected_bernoulli_cutNorm_le` (PaperLib), which samples vertices, not edges, and bounds an expectation |
+| Lemmas 11 and 13, degree concentration | partial | `PaperLib/Probability/Concentration/MultiplicativeChernoff.lean` and `PaperLib/Probability/Combinatorics/BinomialRandomGraph/InhomogeneousConcentration.lean`; not assembled for `Lₙ` |
+| Lemma 9, `L¹` to weak convergence | present | `tendstoInMeasure_of_tendsto_eLpNorm`, `MeasureTheory.TendstoInMeasure.tendstoInDistribution` (Mathlib) |
+| Ratio linearization for Hájek | partial | `PaperLib/Statistics/Asymptotic/DeltaMethod.lean`; the graph-dependent remainder is not covered |
+| Li and Wager's Theorem 4 | partial | `ExperimentLib/Papers/LiWager/DirectCLT.lean` (HT, conditional on the graph, variance limit assumed); nothing upstream (`'Li.?Wager'`) |
+| Riemann sums for Lemma 2 | partial | Mathlib `Analysis/BoxIntegral`; no direct sampling lemma found (Riemann integral together with sum or sampling, log `-3`) |
+| Lyapunov CLT, Slutsky for varying measures | present, used | `tendstoInDistribution_sum_of_lyapunov`, `tendstoInDistribution_of_tendsto_measure_dist_ge` (PaperLib) |
+
+## Statement grades
+
+The back-translation grader wrote the entries whose Lean statement is unchanged, reading the Lean
+before the paper. The agent that applied the review wrote the entries for the statements that are new
+or changed on 2026-12-23 (`sec_2_1_classF*`, `def_2`, `def_2_display`, `def_2_step`, `def_3`,
+`def_3_edge_density`, `half_graph_fails_cond_3b`, `lemma_4`, `lemma_4_breaks_cond_3b`,
+`cond_2a_dense`, `sec_4_2_*`, `lemma_10`). It also regraded `lemma_4_finite`, `lemma_10_a`,
+`lemma_10_d` and `lemma_10_e` from "weaker" to "side result", since a full statement now stands beside
+them, `thm_1_consistency` from "weaker" to "side result", since the paper makes no such claim, and the
+Lemma 2 and Lemma 15 aliases to "substitute". A separate reader then read the Lean of the new and changed statements, compared it
+with the outline's quotations (2026-12-23), and agreed with every grade. That reading
+did not cover the regrades of `lemma_4_finite`, `lemma_10_a`, `lemma_10_d`, and `lemma_10_e`.
+
+```yaml
+- alias: sec_2_1_ht
+  label: "§2.1"
+  grade: matched
+  back_translation: |
+    For every finite U, real pi, exposure map R: {0,1}^U → R^U, outcome functions f_i(w, x), and
+    assignment z:
+    HT(z) = (1/n) sum_i (W_i/pi - (1 - W_i)/(1 - pi)) f_i(z_i, R_i(z)).
+- alias: sec_2_1_ht_unbiased
+  label: "§2.1"
+  grade: side result
+  back_translation: |
+    For every finite simple graph G, every f, and pi in (0,1): under Bern(pi),
+    E[HT] = tau, with R the treated share of neighbours.
+    Here tau holds R_i(z) fixed while w switches from 0 to 1, as in the paper's definition.
+- alias: sec_2_1_classF
+  label: "§2.1 class ℱ"
+  grade: matched
+  back_translation: |
+    Definition. For a real C, the set of f(w, x), w in {0,1}, such that for each w there are functions
+    g1, g2, g3 on the line with: on [0,1], f(w, .) has derivative g1, g1 has derivative g2, g2 has
+    derivative g3 (within [0,1]), and |f(w, .)|, |g1|, |g2|, |g3| ≤ C.
+- alias: sec_2_1_classF_order_two
+  label: "§2.1 class ℱ"
+  grade: side result
+  back_translation: |
+    If f is in that set, then for each w, f(w, .) with its derivative and second derivative within
+    [0,1] satisfies ClassF(C): differentiable twice on [0,1], with orders 0 to 2 bounded by C.
+- alias: def_2
+  label: "Definition 2"
+  grade: matched
+  back_translation: |
+    Definition. For A: R x R → R, the supremum over measurable S, T contained in [0,1] of
+    |integral over S x T of A(u, v) d(u, v)|, with Lebesgue measure on the plane.
+- alias: def_2_display
+  label: "Definition 2"
+  grade: matched
+  back_translation: |
+    For simple graphs A, B on n vertices and vertex sets S, T:
+    |(1/n^2) sum_{i in S} sum_{j in T} (A_ij - B_ij)| is at most the cut norm of the difference of the
+    two step functions on the n x n grid (half-open cells [i/n, (i+1)/n)).
+- alias: def_2_step
+  label: "Definition 2"
+  grade: side result
+  back_translation: |
+    For every n x n real matrix M, the cut norm of its step function on the unit square equals
+    max over sets S, T of indices of |sum_{i in S, j in T} M_ij| / n^2.
+- alias: def_2_fractional
+  label: "Definition 2"
+  grade: side result
+  back_translation: |
+    For every matrix M on U x U and all weights s, t: U → [0,1],
+    |sum_{i,j} s_i t_j M_ij| / n^2 ≤ cut(M).
+- alias: def_3
+  label: "Definition 3"
+  grade: matched
+  back_translation: |
+    Definition. Graphs G_n on n vertices converge to A at scale rho_n if there are permutations phi_n of
+    the n vertices such that the cut norm of rho_n^{-1} step(G_n^phi) - A tends to 0, where
+    G_n^phi(i, j) = G_n(phi_n(i), phi_n(j)).
+- alias: def_3_edge_density
+  label: "Remark after Definition 3"
+  grade: matched
+  back_translation: |
+    Let A be symmetric, non-negative and integrable on [0,1]^2, and let G_n converge to A at scale rho_n
+    in the sense of def_3. Then (integral over [0,1]^2 of |step(G_n)|) / rho_n tends to the integral
+    over [0,1]^2 of |A|.
+- alias: lemma_2_diag
+  label: "Lemma 2"
+  grade: substitute
+  back_translation: |
+    Define G_n(i,j) = L((i+1)/n, (j+1)/n) for i, j in {0..n-1}. If L(u,u) = 1 for every real u,
+    then G_n(i,i) = 1 for every i.
+- alias: lemma_2_loop_bias
+  label: "Lemma 2"
+  grade: substitute
+  back_translation: |
+    Let U be nonempty, pi in (0,1). Let every unit be linked to every unit including itself, so
+    R_i(z) = (sum_{all j} W_j) / n, and let f_i(w,x) = x. Then E[HT] = 1/n and
+    tau(R, f) = 0.
+    Here tau is the paper's average direct effect, which holds R_i(z) fixed while w switches from 0 to 1; with self-loops it is not the effect of toggling z_i inside R_i.
+- alias: lemma_2_half_graph
+  label: "§3.1.2 half graph"
+  grade: weaker
+  back_translation: |
+    For all n and i, j in {0..n-1}: the matrix built from L(u,v) = 1{u != v and u + v > 1} at
+    ((i+1)/n, (j+1)/n) equals the adjacency matrix of the half graph, where i ~ j iff i != j and
+    (i+1) + (j+1) > n.
+- alias: half_graph_fails_cond_3b
+  label: "§3.1.2 half graph"
+  grade: side result
+  back_translation: |
+    For the half graphs H_n there is no c > 0 such that, for all large n, every degree is at least
+    c n (Condition 3(b) at rho_n = 1).
+- alias: lemma_4_finite
+  label: "Lemma 4"
+  grade: side result
+  back_translation: |
+    For graphs A, B on U, any matrix L on U x U and rho > 0, with k = the number of unordered pairs
+    {i != j} on which A and B differ:
+    cut(rho^{-1} adj(B) - L) ≤ cut(rho^{-1} adj(A) - L) + 2k / (n^2 rho).
+- alias: lemma_4
+  label: "Lemma 4"
+  grade: matched
+  back_translation: |
+    Let L be integrable on [0,1]^2, rho_n > 0, and A_n, B_n simple graphs on n vertices. If the cut norm
+    of rho_n^{-1} step(A_n) - L tends to 0 and k_n / (n^2 rho_n) → 0, where k_n is the number of
+    unordered pairs on which A_n and B_n differ, then the cut norm of rho_n^{-1} step(B_n) - L tends
+    to 0. No symmetry or sign of L is assumed.
+- alias: lemma_4_breaks_cond_3b
+  label: "Lemma 4"
+  grade: side result
+  back_translation: |
+    Let B_n be K_n with every edge at the first vertex deleted. Then the cut norm of step(B_n) - 1 tends
+    to 0, and there is no c > 0 such that, for all large n, every degree of B_n is at least c n.
+- alias: cond_3a_dense
+  label: "Remark after Condition 3"
+  grade: matched
+  back_translation: |
+    For every finite graph on n units: sum_i deg_i^4 ≤ 1 * n^5 * 1^4.
+- alias: cond_2a_dense
+  label: "Remark after Condition 3: Condition 2(a)"
+  grade: matched
+  back_translation: |
+    If L is (almost everywhere strongly) measurable on [0,1]^2 with values in [0,1] there, then L is in
+    L^4([0,1]^2). Symmetry is not assumed.
+- alias: thm_1_ht
+  label: "Theorem 1 (HT)"
+  grade: weaker
+  back_translation: |
+    Let pi in (0,1). For each n let G_n be a graph on n units and f_n in ClassF(C), with C ≥ 0
+    uniform in n. Let rho_n > 0 with n rho_n → infinity, C' ≥ 0 and c' > 0. Suppose that eventually
+    sum_i deg_i^4 ≤ C' n^5 rho_n^4, and eventually every deg_i ≥ c' n rho_n. Suppose that for some
+    V ≥ 0, pi(1-pi) (1/n) sum_i psi_i^2 → V, where psi uses d_j(w) = f_j'(w, pi). Let Z ~ N(0,V).
+    Then, under Bern(pi) only (graphs and outcomes fixed), sqrt(n) (HT_n - tau_n) converges in
+    distribution to Z.
+    ClassF bounds derivatives up to order two. The limit V is not identified with the paper's V^HT.
+- alias: thm_1_clt_step
+  label: "Theorem 1 (HT)"
+  grade: side result
+  back_translation: |
+    Let pi in (0,1), S_n any statistics of z in {0,1}^n and c_n any coefficient vectors. Suppose
+    n E[(S_n - (1/n) sum_i c_ni (W_i - pi))^2] → 0, pi(1-pi) (1/n) sum_i c_ni^2 → V ≥ 0, and
+    (1/n^2) sum_i c_ni^4 → 0. Then sqrt(n) S_n converges in distribution to N(0,V).
+- alias: thm_1_remainder_rate
+  label: "Theorem 1 (HT)"
+  grade: side result
+  back_translation: |
+    Finite n ≥ 1. Let pi in (0,1), f in ClassF(C) with C ≥ 0, rho > 0, C' ≥ 0, c' > 0,
+    sum deg_i^4 ≤ C' n^5 rho^4, and all deg_i ≥ c' n rho. Let rem = HT - tau - (1/n) sum psi_i (W_i - pi),
+    W = 1/pi + 1/(1-pi), A = C W. Then
+    n E[rem^2] ≤ 4 ((A^2 + 4W^2C^2)/c' + A^2 C'^{1/4}/c'^2 + 10 W^2 C^2 sqrt(C')/c'^3) / (n rho).
+- alias: thm_1_lyapunov_rate
+  label: "Theorem 1 (HT)"
+  grade: side result
+  back_translation: |
+    Under the same setting (n ≥ 1, ClassF(C), rho > 0, c' > 0, the two degree bounds):
+    (1/n^2) sum_i psi_i^4 ≤ (8 (C W)^4 + 128 C^4 C'/c'^4) / n.
+- alias: thm_1_consistency
+  label: "Theorem 1 (HT)"
+  grade: side result
+  back_translation: |
+    Let pi in (0,1), G_n graphs on arbitrary finite sets U_n, outcome functions with |f_ni(w,pi)| ≤ C
+    and |f_ni(w,x) - f_ni(w,pi)| ≤ L |x - pi| for x in [0,1]. Suppose every degree in G_n is at
+    least delta_n with delta_n → infinity. Then for every eps > 0,
+    Pr(|HT_n - tau_n| ≥ eps) → 0.
+- alias: lemma_7_decomp
+  label: "Lemma 7 (HT)"
+  grade: side result
+  back_translation: |
+    Let pi in (0,1), G with every unit having a neighbour, any f and any numbers d_i(w). For every z:
+    HT(z) = (1/n) sum_i (f_i(1,pi) - f_i(0,pi)) + (1/n) sum_i psi_i (W_i - pi)
+            + (1/n) sum_i (W_i - pi) a_i (R_i - pi)
+            + (1/n) sum_i omega(W_i) [f_i(W_i,R_i) - f_i(W_i,pi) - d_i(W_i)(R_i - pi)],
+    with a_i = d_i(1)/pi + d_i(0)/(1-pi) and omega(w) = w/pi - (1-w)/(1-pi).
+- alias: lemma_7_remainder
+  label: "Lemma 7 (HT)"
+  grade: weaker
+  back_translation: |
+    Let pi in (0,1), K ≥ 0, and suppose g_i(w,x) = f_i(w,x) - f_i(w,pi) - d_i(w)(x - pi) satisfies
+    |g_i(w,x) - g_i(w,y)| ≤ K (|x-pi| + |y-pi|) |x-y| on [0,1]. Suppose all deg_i ≥ delta > 0 and
+    |a_i| ≤ A. With rem = HT - tau - (1/n) sum psi_i (W_i - pi) and W = 1/pi + 1/(1-pi):
+    E[rem^2] ≤ (4/n^2) sum_k [ (A^2 + 4W^2K^2)/delta + A^2 deg_k/delta^2
+                                + 10 W^2 K^2 deg_k^2/delta^3 ].
+- alias: lemma_7_taylor
+  label: "Lemma 7 (HT)"
+  grade: side result
+  back_translation: |
+    If each f_i(w,.) is in ClassF(C) with derivatives f', f'', and pi is in [0,1], then the
+    remainders g_i with d_i(w) = f_i'(w,pi) satisfy the flip bound above with K = C.
+- alias: sec_4_2_comparison
+  label: "§4.2"
+  grade: matched
+  back_translation: |
+    Let L be a kernel with Condition 2 (L in L^4, and integral of min(1, L(u, v)) dv ≥ c > 0 for u in
+    [0,1]), ell(t) in the class F for t in [0,1] with t → ell(t, w, x) measurable, and pi in (0,1).
+    Let R(u) = ell(u,1,pi)/pi + ell(u,0,pi)/(1-pi) and Q(u) = integral over v in [0,1] of
+    L(u,v)(ell'(v,1,pi) - ell'(v,0,pi)) / (integral of L(s,v) ds), and let U be uniform on [0,1].
+    With V_HT = pi(1-pi) E[(R+Q)^2] and V_HAJ = pi(1-pi)(Var(R+Q) + (E Q)^2) at U:
+    V_HAJ ≤ V_HT if and only if (E Q)^2 ≤ (E[R+Q])^2.
+- alias: sec_4_2_no_interference
+  label: "§4.2"
+  grade: matched
+  back_translation: |
+    With the setting and definitions of sec_4_2_comparison: if ell(t, w, x) = ell(t, w, 0) for all t, x
+    in [0,1] and both w, then Q(u) = 0 for every u and V_HAJ ≤ V_HT.
+- alias: sec_4_2_ht_can_win
+  label: "§4.2"
+  grade: matched
+  back_translation: |
+    L = 1 satisfies Condition 2 with c = 1, ell(t, w, x) = w(x - 1) is a measurable map into the class F
+    with C = 1, and at pi = 1/2 these give V_HT = 0 and V_HAJ = 1/4.
+- alias: sec_4_2_finite
+  label: "§4.2"
+  grade: side result
+  back_translation: |
+    Let L be a kernel with Condition 2 (L in L^4, and integral of min(1, L(u, v)) dv ≥ c > 0 for u in
+    [0,1]), ell(t) in the class F for t in [0,1] with t → ell(t, w, x) measurable, and pi in (0,1).
+    Let R(u) = ell(u,1,pi)/pi + ell(u,0,pi)/(1-pi) and Q(u) = integral over v in [0,1] of
+    L(u,v)(ell'(v,1,pi) - ell'(v,0,pi)) / (integral of L(s,v) ds), and let U be uniform on [0,1].
+    Then R(U) + Q(U) is square integrable.
+- alias: lemma_10
+  label: "Lemma 10"
+  grade: matched
+  back_translation: |
+    Let G_n be simple graphs on n vertices and rho_n in (0,1] with: rho_n = 1 for all n, or rho_n → 0
+    and n rho_n → infinity; liminf log(rho_n)/log(n) > -1 in the extended reals;
+    sum_i deg_i^4 = O(n^5 rho_n^4); and, for some c > 0, every deg_i ≥ c n rho_n for large n. Then there
+    are alpha > -1, c' > 0 and C' > 0 such that for all large n, with d_i = max(1, deg_i):
+    rho_n ≥ n^alpha; d_i ≥ c' n rho_n for all i; sum d_i^4 ≤ C' n^5 rho_n^4;
+    sum d_i^2 ≤ sqrt(C') n^3 rho_n^2; sum d_i ≤ C'^(1/4) n^2 rho_n.
+- alias: lemma_10_a
+  label: "Lemma 10"
+  grade: side result
+  back_translation: |
+    For rho_n > 0 and real alpha: if eventually alpha < log(rho_n)/log(n), then eventually
+    n^alpha ≤ rho_n.
+- alias: lemma_10_d
+  label: "Lemma 10"
+  grade: side result
+  back_translation: |
+    For any reals d_i (i in a finite set of size n), C' ≥ 0 and real rho:
+    if sum d_i^4 ≤ C' n^5 rho^4, then sum d_i^2 ≤ sqrt(C') n^3 rho^2.
+- alias: lemma_10_e
+  label: "Lemma 10"
+  grade: side result
+  back_translation: |
+    Under the same hypothesis and rho ≥ 0: sum d_i ≤ sqrt(sqrt(C')) n^2 rho.
+- alias: eq_useful
+  label: "Eq. (useful)"
+  grade: matched
+  back_translation: |
+    Let gamma_ij = number of k not in {i,j} adjacent to both i and j (diagonal i = j included).
+    On a finite simple graph: sum_{i,j} gamma_ij = sum_k deg_k^2.
+- alias: lemma_15_d3
+  label: "Lemma 15"
+  grade: substitute
+  back_translation: |
+    For any real pi, numbers c_j and assignment z:
+    (1/n) sum_i ((1/n) sum_j c_j)(W_i - pi) = ((1/n) sum_j c_j) ((1/n) sum_i (W_i - pi)).
+- alias: lemma_15_d3_bound
+  label: "Lemma 15"
+  grade: substitute
+  back_translation: |
+    For pi in (0,1) and any real vectors a, b:
+    |(1/n) sum_j (a_j/pi + b_j/(1-pi))| ≤ ((1/n) sum |a_j|)/pi + ((1/n) sum |b_j|)/(1-pi).
+- alias: lemma_16_ht
+  label: "Lemma 16"
+  grade: matched
+  back_translation: |
+    Let e: V → U be a bijection, G a graph on U, f outcome functions, pi in [0,1]. Relabel the graph
+    (i ~ j iff e i ~ e j) and set f_v = f_{e v}. For every phi: R → R,
+    E_V[phi(HT' - tau')] = E_U[phi(HT - tau)], each under Bern(pi).
+    The graph, outcome functions and bijection are fixed; a random population independent of the assignment is not part of the statement.
+- alias: lemma_16_hajek
+  label: "Lemma 16"
+  grade: regularity
+  back_translation: |
+    The same equality in law with the Hajek estimator in place of HT.
+    Here too the graph, outcome functions and bijection are fixed, and an empty arm contributes 0.
+```
+
+## Proof sketches
+
+```yaml
+- label: "§2.1"
+  sketch: |
+    `htPW_eq` rewrites Causalean's `htEst` at a constant `π` into the displayed form, unit by unit
+    over the two values of `Wᵢ`. `htPW_unbiased` (which the paper does not state) uses that on a
+    simple graph the share `Rᵢ` ignores `Wᵢ` (`share_ownFree`). Causalean's `htEst_unbiased`,
+    through `E_htPW`, gives the average of the own-treatment contrasts, and `adePW_eq_ade`
+    identifies that average with `τ̄`.
+- label: "§2.1 class ℱ"
+  sketch: |
+    A definition, `outcomeClass`: three successive derivatives on `[0, 1]`, all bounded by `C`. Derivatives
+    within `[0, 1]` are unique, so a member satisfies the order-two class `ClassF` with its own first and
+    second derivatives (`classF_of_mem_outcomeClass`). That is all the proofs of Lemma 7 and Theorem 1
+    use.
+- label: "Definition 2"
+  sketch: |
+    `kernelCutNorm` is the supremum over measurable `S, T ⊆ [0, 1]` of `|∫_{S × T} A|`. For a step
+    function, `integral_stepFn` writes the integral over `S × T` as `∑ᵢⱼ sᵢ tⱼ Mᵢⱼ / n²`, where `sᵢ` and
+    `tⱼ` are the shares of the cells that `S` and `T` cover. A linear form with weights in `[0, 1]` is
+    largest in absolute value on the positive or the negative coefficients (`exists_abs_sum_mul_le`), so
+    `abs_bilinear_le_cutNorm` bounds this by the maximum over sets of units. Unions of cells attain it
+    (`kernelCutNorm_stepFn`), and the display after the definition follows from `le_cutNorm`.
+- label: "Definition 3"
+  sketch: |
+    A definition: `GraphTendsto` asks for permutations `φₙ` along which the cut norm of
+    `ρₙ⁻¹ Gₙ^φ − A` tends to 0. `isolateFirst_graphTendsto` gives a sequence that satisfies it.
+- label: "Remark after Definition 3"
+  sketch: |
+    Take `S = T = [0, 1]` in the cut norm, so `|∫ ρₙ⁻¹ Gₙ^φ − ∫ A|` is at most the cut norm of the
+    difference, which tends to 0. The integral of a step function is the average of its cells
+    (`integral_unitSq_stepFn`), and relabeling does not change that average (`sum_adj_relabel`). Both
+    functions are non-negative on the square, so the integrals are `L¹` norms.
+- label: "Lemma 2"
+  sketch: |
+    Neither convergence claim is proved. `graphonMatrix_diag` reads off that the construction
+    copies `L(u, u) = 1` onto the diagonal. `loop_ht_bias` takes the all-ones matrix with
+    `fᵢ(w, x) = x`: each own-treatment contrast of `Yᵢ` is `1/n`, so `E[τ̂_HT] = 1/n` by `E_htPW`,
+    while the paper's displayed estimand, which holds `Rᵢ` fixed, is `0`.
+- label: "§3.1.2 half graph"
+  sketch: |
+    `graphonMatrix_half` checks cell by cell that sampling `1{u ≠ v} 1{u + v > 1}` at `i/n`
+    gives `1{i ≠ j} 1{i + j > n}`. `halfGraph_first` shows that unit 1 has the single neighbor
+    `n`, so no `c > 0` gives `minᵢ dᵢ ≥ c n` for large `n` (`not_minDeg_halfGraph`). The `L¹` limit is
+    not proved.
+- label: "Lemma 4"
+  sketch: |
+    Split `ρₙ⁻¹Bₙ − L = (ρₙ⁻¹Aₙ − L) + ρₙ⁻¹(Bₙ − Aₙ)` and use the triangle inequality for the cut norm
+    of integrable functions (`kernelCutNorm_add_le`). The second term is a step function, so its cut norm
+    is the finite one (`kernelCutNorm_stepFn`), which is at most its `L¹` norm, `2k/(n²ρₙ)` when the
+    graphs differ on `k` pairs (`l1_adj_sub`, `perturb_finite`). `isolateFirst_breaks_minDeg` applies the
+    lemma to `Kₙ` with the edges at one vertex deleted: the limit is still `1`, but the vertex has degree
+    `0`, so Condition 3(b) fails.
+- label: "Remark after Condition 3"
+  sketch: |
+    Every degree is at most `n`, so `∑ᵢ degᵢ⁴ ≤ n · n⁴ = n⁵`.
+- label: "Remark after Condition 3: Condition 2(a)"
+  sketch: |
+    A graphon is measurable and bounded by 1 on the unit square, which has finite measure, so it is in
+    `L⁴` (`MemLp.of_bound`).
+- label: "Theorem 1 (HT)"
+  sketch: |
+    Lean does not use the paper's coupling with a random graph. It writes `τ̂_HT − τ̄` as
+    `(1/n) ∑ ψᵢ (Wᵢ − π)` plus a remainder, shows `n E[rem²] = O(1/(nρₙ))`
+    (`n_E_remHT_sq_le`) and `(1/n²) ∑ ψᵢ⁴ = O(1/n)` (`sum_psi_four_le`), and applies PaperLib's
+    Lyapunov CLT to `ψᵢ (Wᵢ − π)/√n` followed by a Slutsky lemma
+    (`tendstoInDistribution_of_linear`). The convergence of `π(1 − π)(1/n) ∑ ψᵢ²`, which the
+    paper derives from the graph limit, is assumed, and the limit is not identified with
+    `V^HT`. `ht_consistent` is a separate Chebyshev argument under a growing minimum degree.
+- label: "Lemma 7 (HT)"
+  sketch: |
+    `htPW_decomp` expands each `fᵢ(w, Rᵢ)` to first order at `π` and swaps the sum over
+    neighbors, leaving a constant, the linear term, a cross term, and a Taylor remainder term.
+    `E_remHT_sq_le` notes that the remainder has mean zero and bounds its variance by
+    Efron–Stein (`lw_var_le_sum_flip`): flipping `Wₖ` changes only unit `k`'s term and its
+    neighbors' terms (`flip_le`). The paper instead cites Li and Wager's Lemma 2, which expands
+    to third order. The Taylor bound comes from
+    the class `ℱ` through the mean value inequality for `h'` (`ClassF.taylor_flip`). Only the
+    deterministic population is covered.
+- label: "§4.2"
+  sketch: |
+    From `E[X²] = Var X + (E X)²`, `V^HT − V^HAJ = π(1 − π)((E[R + Q])² − (E Q)²)` for square
+    integrable `R + Q` on any probability space (`vHT_sub_vHaj`), and the comparison follows from the
+    sign. `memLp_influence` supplies the square integrability. `ℛᵢ` is bounded. Condition 2(b) and symmetry
+    bound the denominator of `𝒬ᵢ` below by `c`, so `|𝒬ᵢ| ≤ (2C/c) ∫ L(Uᵢ, v) dv`, and Jensen's inequality
+    with `L ∈ L²` bounds its second moment. Without interference `ℓ′ = 0`, so `𝒬ᵢ = 0`. HT wins for
+    `L ≡ 1`, `ℓ = w(x − 1)`, `π = 1/2`, which give `ℛᵢ = −1`, `𝒬ᵢ = 1` and `V^HT = 0 < 1/4 = V^HAJ`.
+- label: "Lemma 10"
+  sketch: |
+    Pick a real `α` strictly between `−1` and the `liminf` in Condition 1(b). Then `log ρₙ / log n > α`
+    eventually, and exponentiating gives (a) (`interpret_a`). Condition 1(a) gives `n ρₙ → ∞`, so by
+    Condition 3(b) every degree is eventually at least 1 and `max 1 degᵢ = degᵢ`; (b) and (c) are then
+    Condition 3. Cauchy–Schwarz gives (d) from (c), `(∑ dᵢ²)² ≤ n ∑ dᵢ⁴`, and once more gives (e),
+    `(∑ dᵢ)² ≤ n ∑ dᵢ²` (`sum_degC_le_of_sum_pow_four_le`).
+- label: "Eq. (useful)"
+  sketch: |
+    On a simple graph `γᵢⱼ` counts the `k` adjacent to both `i` and `j`, so summing over `i` and
+    `j` first counts `degₖ²` for each `k`. This gives equality (`sum_gamma_eq`) where the paper
+    prints an inequality, and `sum_gamma_le` then replaces `degₖ` by `max(1, degₖ)`.
+- label: "Lemma 15"
+  sketch: |
+    Only two steps of the proof are formalized. The factor that does not depend on `i` comes out
+    of the sum in `D₃` (`d3_eq`), and the triangle inequality bounds that factor by the two `L¹`
+    norms (`d3_bound`). The `o_p(n^{-1/2})` conclusion is not proved.
+- label: "Lemma 16"
+  sketch: |
+    Relabeling the graph, the outcome functions, and the assignment by the same bijection
+    permutes the summands, so both estimators and `τ̄` are unchanged (`htPW_relabel`,
+    `hajekPW_relabel`, `adePW_relabel`). Bernoulli assignment is exchangeable
+    (`bern_E_comp_equiv`), so the centered estimator has the same expectation under every test
+    function. Lean takes the population and relabeling as fixed; the random case follows by
+    conditioning on them.
+```
+
 ## Verification
 
-- `lake build` (full) succeeds; logs `~/data/experiment-lib/pw-*.log`.
-- `#print axioms`: script and log in `~/data/experiment-lib/` (`pw-axioms.lean`,
-  `pw-axioms.log`); every alias and the witness show only `propext`, `Classical.choice` and
-  `Quot.sound`.
-- `uv run --no-project --with pytest python -m pytest -q tests/test_exact_park_wager.py`: 35
-  passed.
+- `scripts/lake-locked.sh build ExperimentLib.Papers.ParkWager.Paper` succeeds.
+- `scripts/axcheck.sh ParkWager`: every alias and witness uses only `propext`, `Classical.choice` and
+  `Quot.sound`; none is flagged vacuous; every sequence label has a witness.
+- `uv run -q --with pytest --with pytest-xdist --with scipy --with numpy --with mpmath pytest
+  tests/test_exact_park_wager.py -q -n 2`: 48 passed.
+- An independent re-derivation (2026-12-22, from the v2 LaTeX) reproduced the load-bearing steps and
+  found no new error in the paper. It checked Proposition 5 and Lemma 7 against Li and Wager's source.
+  The citations to Borgs and coauthors in Lemmas 1 and 3 were not checked against those sources.

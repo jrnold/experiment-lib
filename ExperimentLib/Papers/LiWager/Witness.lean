@@ -8,13 +8,15 @@ Non-vacuity witnesses for Li & Wager (arXiv:2007.13302v6).
   (`witness_htEst_clt`). This is the graphon `G ≡ 1`; the paper's `V = π(1 − π)E[(R + Q)²]` is also
   `1` there.
 * Lemma 2 (HT): the same population on `K₃` with `δ = 2` (`witness_E_htEst_remainder_sq_le`).
-* Example 2 with `φ ≥ 0`: two cells, one community, `a₀ = a = 1`, `φ = (1, 0)`
-  (`witness_half_E_exQ_sq_le`).
+* Example 2 with `φ ≥ 0`: two cells, one community, `a₀ = a = 1/2`, `φ = (1, 0)`
+  (`witness_half_E_exQ_sq_le`), and `[0, 1]` with `G ≡ 1/2`, `φ ≡ 1`
+  (`witness_half_integral_comQ_sq_le`).
 -/
 module
 
 public import ExperimentLib.Papers.LiWager.DirectCLT
-public import ExperimentLib.Papers.LiWager.Examples
+public import ExperimentLib.Papers.LiWager.Graphon
+public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import ExperimentLib.Statistics.DesignBased.AnonymousInterference.Examples
 
 @[expose] public section
@@ -97,28 +99,49 @@ theorem witness_E_htEst_remainder_sq_le :
     (fun i => by rw [degR_complete]; norm_num) (by norm_num)
 
 /-- **Witness for Example 2 with `φ ≥ 0`.** Two cells of mass `1/2` in one community with
-`a₀ = a = 1` and `φ = (1, 0)` satisfy every hypothesis of `half_E_exQ_sq_le`, so [its bound
-applies](goal). -/
+`a₀ = a = 1/2` (so `G ≡ 1/2`) and `φ = (1, 0)` satisfy every hypothesis of `half_E_exQ_sq_le`,
+so [its bound applies](goal). -/
 theorem witness_half_E_exQ_sq_le :
     (1 / 2) * ∑ c : Fin 2, (1 / 2 : ℝ) * exQ (fun _ : Fin 2 => (1 / 2 : ℝ))
-        (fun _ : Fin 2 => (1 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) ![1, 0] (fun _ => (0 : Fin 1)) c ^ 2
-      ≤ (∑ c : Fin 2, (1 / 2 : ℝ) * (fun _ : Fin 2 => (1 : ℝ)) c ^ 2)
-          / exBar0 (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) ^ 2
+        (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 0]
+        (fun _ => (0 : Fin 1)) c ^ 2
+      ≤ (∑ c : Fin 2, (1 / 2 : ℝ) * (fun _ : Fin 2 => (1 / 2 : ℝ)) c ^ 2)
+          / exBar0 (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ : Fin 2 => (1 / 2 : ℝ)) ^ 2
           * (∑ d : Fin 2, (1 / 2 : ℝ) * (![1, 0] : Fin 2 → ℝ) d) ^ 2
-        + ∑ c : Fin 2, (1 / 2 : ℝ) * ((fun _ : Fin 2 => (1 : ℝ)) c ^ 2
-          / exBar (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+        + ∑ c : Fin 2, (1 / 2 : ℝ) * ((fun _ : Fin 2 => (1 / 2 : ℝ)) c ^ 2
+          / exBar (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun _ : Fin 2 => (1 / 2 : ℝ))
               (fun _ => (0 : Fin 1)) 0 ^ 2
           * exPhiOn (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 0] (fun _ => (0 : Fin 1)) 0 ^ 2) := by
-  have hb0 : (0 : ℝ) < exBar0 (fun _ => (1 / 2 : ℝ)) (fun _ : Fin 2 => 1) := by
+  have hb0 : (0 : ℝ) < exBar0 (fun _ => (1 / 2 : ℝ)) (fun _ : Fin 2 => 1 / 2) := by
     simp [exBar0]
   have hb : ∀ k : Fin 1,
-      (0 : ℝ) < exBar (fun _ => (1 / 2 : ℝ)) (fun _ : Fin 2 => 1) (fun _ => (0 : Fin 1)) k := by
+      (0 : ℝ) < exBar (fun _ => (1 / 2 : ℝ)) (fun _ : Fin 2 => 1 / 2) (fun _ => (0 : Fin 1)) k := by
     intro k
     fin_cases k
     simp [exBar]
-  exact half_E_exQ_sq_le (fun _ => 1 / 2) (fun _ => 1) (fun _ => 1) ![1, 0] (fun _ => (0 : Fin 1))
+  exact half_E_exQ_sq_le (fun _ => 1 / 2) (fun _ => 1 / 2) (fun _ => 1 / 2) ![1, 0]
+    (fun _ => (0 : Fin 1))
     (fun _ => by norm_num) (fun _ => by norm_num) (fun _ => by norm_num)
     (fun c => by fin_cases c <;> simp) hb0 hb
+
+/-- **Witness for Example 2's repaired bound.** Types uniform on `[0, 1]`, one community,
+`a₀ = a = 1/2` (so `G ≡ 1/2`) and `φ ≡ 1` satisfy every hypothesis of `half_integral_comQ_sq_le`,
+so [its bound applies](goal). -/
+theorem witness_half_integral_comQ_sq_le :
+    (1 / 2) * ∫ u, comQ (volume : Measure unitInterval) (fun _ => 1 / 2) (fun _ => 1 / 2)
+        (fun _ => 1) (fun _ => (0 : Fin 1)) u ^ 2
+      ≤ (∫ _u : unitInterval, (1 / 2 : ℝ) ^ 2) / (∫ _u : unitInterval, (1 / 2 : ℝ)) ^ 2
+          * (∫ _u : unitInterval, (1 : ℝ)) ^ 2
+        + ∑ k : Fin 1, (volume : Measure unitInterval).real ((fun _ => (0 : Fin 1)) ⁻¹' {k})
+            * ((⨍ _u in (fun _ : unitInterval => (0 : Fin 1)) ⁻¹' {k}, (1 / 2 : ℝ) ^ 2)
+              / (⨍ _u in (fun _ : unitInterval => (0 : Fin 1)) ⁻¹' {k}, (1 / 2 : ℝ)) ^ 2)
+            * (⨍ _u in (fun _ : unitInterval => (0 : Fin 1)) ⁻¹' {k}, (1 : ℝ)) ^ 2 := by
+  refine half_integral_comQ_sq_le (volume : Measure unitInterval) (a0 := fun _ => 1 / 2)
+    (a := fun _ => 1 / 2) (φ := fun _ => 1) (com := fun _ => (0 : Fin 1)) measurable_const
+    measurable_const measurable_const (integrable_const _) (fun _ => by norm_num)
+    (fun _ => by norm_num) (Or.inl fun _ => zero_le_one) (by simp) (fun k => ?_)
+  fin_cases k
+  simp
 
 end LiWagerWitness
 

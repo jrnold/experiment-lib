@@ -5,8 +5,8 @@ public import ExperimentLib.Papers.LiWager.UnbiasedRate
 /-!
 # Li and Wager: applied witnesses
 
-The corrected Proposition 5 applied to a concrete instance: the complete graph `Kₙ` with
-treatment probability `π = 1 / 2` and constant outcomes `Yᵢ ≡ 1`.
+The limit that contradicts Proposition 5, applied to a concrete instance: the complete graph `Kₙ`
+with treatment probability `π = 1 / 2` and constant outcomes `Yᵢ ≡ 1`.
 
 ## Main results
 

@@ -129,6 +129,26 @@ def test_loop_ht_bias():
             assert est == F(1, n)
 
 
+@pytest.mark.parametrize("n", (2, 3, 5))
+def test_loop_estimands(n):
+    """Finding 2: with every self-loop and f(w, x) = x, the displayed estimand (share held fixed) is 0,
+    while toggling W_i inside the share as well gives 1/n, which is E[HT]."""
+    pi = F(1, 3)
+
+    def sh(z):
+        return F(sum(z), n)
+
+    def f(w, x):
+        return x
+
+    displayed = sum(E(n, pi, lambda z: f(1, sh(z)) - f(0, sh(z))) for _ in range(n)) / n
+    toggled = (
+        sum(E(n, pi, lambda z, i=i: sh((*z[:i], 1, *z[i + 1 :])) - sh((*z[:i], 0, *z[i + 1 :]))) for i in range(n)) / n
+    )
+    est = E(n, pi, lambda z: sum((F(z[i]) / pi - F(1 - z[i]) / (1 - pi)) * f(z[i], sh(z)) for i in range(n)) / n)
+    assert (displayed, toggled, est) == (0, F(1, n), F(1, n))
+
+
 @pytest.mark.parametrize("seed", range(6))
 def test_linear_term_mean_and_variance(seed):
     """`E_centeredLin`, `E_sq_lin`: E[lin] = 0, n E[lin^2] = pi(1 - pi)(1/n) sum psi^2."""
@@ -168,7 +188,7 @@ def test_remainder_bound(seed):
 
 
 def test_witness_complete_graph():
-    """`psi_complete_shareOutcome`, `witness_thm1`: on K_n with f(1, x) = x, f(0, x) = 0, pi = 1/2,
+    """`psi_complete_shareOutcome`, `tendstoInDistribution_htPW_complete`: on K_n with f(1, x) = x, f(0, x) = 0, pi = 1/2,
     psi_i = 2 and pi(1 - pi)(1/n) sum psi^2 = 1; n E[remainder^2] shrinks with n."""
     pi = F(1, 2)
 
@@ -205,8 +225,8 @@ def test_half_graph_degrees(n):
 
 
 @pytest.mark.parametrize("seed", range(6))
-def test_lemma5(seed):
-    """`lemma5_sq`, `lemma5_one`: sum d^4 <= C' n^5 rho^4 gives sum d^2 <= sqrt(C') n^3 rho^2 and
+def test_lemma10_moments(seed):
+    """`sum_sq_le_of_sum_pow_four_le`, `sum_le_of_sum_pow_four_le` (Lemma 10 (d), (e)): sum d^4 <= C' n^5 rho^4 gives sum d^2 <= sqrt(C') n^3 rho^2 and
     sum d <= C'^(1/4) n^2 rho. Checked with C' = sum d^4 / (n^5 rho^4) (squared to stay rational)."""
     rng = random.Random(300 + seed)
     n = rng.randint(2, 9)
@@ -219,6 +239,67 @@ def test_lemma5(seed):
     s1 = sum(F(x) for x in d)
     assert s2**2 <= Cp * (n**3 * rho**2) ** 2
     assert s1**4 <= Cp * (n**2 * rho) ** 4
+
+
+def test_eq_useful_is_an_equality():
+    """`sum_gamma_eq`: sum_ij gamma_ij = sum_k deg_k^2, where the paper prints an inequality."""
+    rng = random.Random(5)
+    graphs = [[[1], [0, 2], [1]]] + [random_graph(rng, rng.randint(1, 8)) for _ in range(20)]
+    for N in graphs:
+        n = len(N)
+        gamma = sum(len((set(N[i]) & set(N[j])) - {i, j}) for i in range(n) for j in range(n))
+        assert gamma == sum(len(a) ** 2 for a in N)
+
+
+def test_lemma10_clamped_degrees():
+    """`interpret_of_conditions` (b), (c): once c n rho >= 1, Condition 3(b) makes max(1, deg) = deg.
+    Below that size the clamp matters: an edgeless graph has clamped degrees 1."""
+    for n in range(2, 12):
+        N = complete(n)
+        assert F(1, 2) * n >= 1
+        assert [degc(N, i) for i in range(n)] == [len(a) for a in N]
+        assert sum(degc(N, i) ** 4 for i in range(n)) <= n**5
+    assert degc([[], []], 0) == 1
+
+
+# ---------------------------------------------------------------------------------------------
+# the cut norm (CutNorm.lean, Kernel.lean)
+
+
+def subsets(n):
+    return [[i for i in range(n) if m >> i & 1] for m in range(2**n)]
+
+
+def cut_norm(M):
+    n = len(M)
+    best = F(0)
+    for S in subsets(n):
+        # for fixed S the best T takes the positive or the negative column sums
+        col = [sum((M[i][j] for i in S), F(0)) for j in range(n)]
+        best = max(best, sum(c for c in col if c > 0), -sum(c for c in col if c < 0))
+    return best / n**2
+
+
+def test_cut_norm_step_function():
+    """`kernelCutNorm_stepFn`: sets that cut through cells, given by the shares s_i, t_j of the cells
+    they cover, never beat unions of cells."""
+    rng = random.Random(17)
+    for _ in range(30):
+        n = rng.randint(1, 5)
+        M = [[F(rng.randint(-4, 4)) for _ in range(n)] for _ in range(n)]
+        c = cut_norm(M)
+        for _ in range(20):
+            s = [F(rng.randint(0, 4), 4) for _ in range(n)]
+            t = [F(rng.randint(0, 4), 4) for _ in range(n)]
+            assert abs(sum(s[i] * t[j] * M[i][j] for i in range(n) for j in range(n))) / n**2 <= c
+
+
+@pytest.mark.parametrize("n", range(2, 9))
+def test_isolated_vertex_keeps_cut_norm_convergence(n):
+    """`isolateFirst_breaks_minDeg`: K_n with one vertex isolated is within 1/n + 2(n - 1)/n^2 of the
+    constant 1 in cut norm (Lemma 4 with k = n - 1), and has minimum degree 0."""
+    M = [[F(int(i != j and i != 0 and j != 0)) - 1 for j in range(n)] for i in range(n)]
+    assert cut_norm(M) <= F(1, n) + F(2 * (n - 1), n * n)
 
 
 def test_dense_condition_3a():
@@ -251,9 +332,12 @@ def test_vht_vhaj_comparison():
         vhaj = pi * (1 - pi) * (var + eq**2)
         assert vht - vhaj == pi * (1 - pi) * (ex**2 - eq**2)
         assert (vhaj <= vht) == (eq**2 <= ex**2)
+    # L = 1 and ell(t, w, x) = w (x - 1) at pi = 1/2: R = ell(1)/pi + ell(0)/(1 - pi), Q = ell'(1) - ell'(0)
     pi = F(1, 2)
-    assert pi * (1 - pi) * (-1 + 1) ** 2 == 0
-    assert pi * (1 - pi) * (0 + 1**2) == F(1, 4)
+    R, Q = (pi - 1) / pi + F(0) / (1 - pi), F(1) - F(0)
+    assert (R, Q) == (-1, 1)
+    assert pi * (1 - pi) * (R + Q) ** 2 == 0
+    assert pi * (1 - pi) * (0 + Q**2) == F(1, 4)
 
 
 def test_simulation_variances():
@@ -278,6 +362,8 @@ def test_simulation_variances():
     assert vhaj == F(64, 3)
     # the paper's table divides by n = 1000: HT is 0.19958..., printed as 0.199 (rounds to 0.200)
     assert round(float(vht / 1000), 3) == 0.200
+    assert vht / 1000 == F(479, 2400)
+    assert math.floor(vht / 1000 * 1000) == 199  # so 0.199 is also the truncation
     assert round(float(vhaj / 1000), 3) == 0.021
     # Cov(U, -log(1-U)) = 1/4
     assert EUL - EU * EL == F(1, 4)

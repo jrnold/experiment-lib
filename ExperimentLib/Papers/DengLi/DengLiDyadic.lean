@@ -25,22 +25,25 @@ within-cluster interaction `interIn` are in `Core/Dyadic/LinearPair.lean`.
   (`selfPair_counterexample`).
 * **Users enrolled with probability `e`.** `E_enrollRecv_userEnroll`, `E_enrollSent_userEnroll`,
   `E_enrollSum_sub_tauP_userEnroll` (bias `−(1 − 2eπ) I`). The remark after Theorem 3.2 says the
-  sum's absolute bias is smaller than the received contrast's. **False**:
+  sum is biased when `e < 1`; at `eπ = 1/2` it is not (`remarkPair_enrollSum_unbiased`). It also
+  says the sum's absolute bias is smaller than the received contrast's. **False**:
   `remarkPair_enrollSum_biased` (bias `0` against `−9/10`). Its displayed difference has the wrong
   sign (`remark_difference_sign`). Exact condition `abs_bias_sum_le_iff`; sufficient condition
   `abs_bias_sum_le_of_same_sign` (`B I ≥ 0` and `eπ ≤ 2/3`); past `2/3` the sum can be worse even
-  without sender effects (`abs_bias_sum_gt_of_large_share`).
+  when the sender effects sum to zero (`abs_bias_sum_gt_of_large_share`).
 * **Whole clusters enrolled with probability `e`, users treated with probability `π` inside them**
   (Theorem 3.3). The exact mean replaces `σ̄` by the share of the interaction that lies within
-  clusters: `E_enrollSum_sub_tauP_unitDesign`, `E_enrollSum_eq_statedExpCluster_share`; the printed
-  expectation is right iff `σ̄ I = I_in` (`E_enrollSum_eq_statedExpCluster_iff`), which holds for a
-  constant interaction on a regular graph (`sigmaBar_mul_inter_of_regular`) and fails in general
-  (`statedBiasCluster_counterexample`, `path_counterexample`). The printed bias contradicts the
+  clusters: `E_enrollSum_sub_tauP_unitDesign`, `E_enrollSum_eq_statedExpCluster_share`; for `e < 1`
+  the printed expectation is right iff `σ̄ I = I_in` (`E_enrollSum_eq_statedExpCluster_iff`). That
+  holds for a constant interaction on contacts and equal contact counts
+  (`sigmaBar_mul_inter_of_regular`, `E_enrollSum_eq_statedExpCluster_of_regular`) and fails in
+  general (`statedBiasCluster_counterexample`, `path_counterexample`; for Propositions 3.5 and 3.6
+  `statedRecvSentCluster_counterexample`). The printed bias contradicts the
   printed expectation unless `π = 1/2`, `σ̄ = 0` or `I = 0`
   (`statedExpCluster_sub_eq_statedBias_iff`).
 * **Clusters against users.** Enrolling clusters moves the mean by `2π(1 − e) I_in`
-  (`cluster_enrollment_gain`). It lowers the absolute bias when the two parts of the interaction
-  have one sign and `π ≤ 1/2` (`cluster_enrollment_abs_bias_le`), not in general
+  (`cluster_enrollment_gain`). It does not raise the absolute bias when the two parts of the
+  interaction have one sign and `π ≤ 1/2` (`cluster_enrollment_abs_bias_le`), not in general
   (`cluster_enrollment_counterexample`).
 -/
 module
@@ -264,7 +267,7 @@ theorem abs_bias_sum_le_of_same_sign (hs : 0 ≤ sndP Y * interP Y) (hr : e * π
     mul_nonneg (mul_nonneg hr0.le (by linarith)) (sq_nonneg _)
   linarith [sq_nonneg (sndP Y)]
 
-/-- **The threshold `2/3` is sharp.** With [no sender effects in total](hyp:hB), [some
+/-- **The threshold `2/3` is sharp.** With [sender effects that sum to zero](hyp:hB), [some
 interaction](hyp:hI) and [more than two thirds of the population treated](hyp:hr), [the sum's
 absolute bias is strictly larger](goal). -/
 theorem abs_bias_sum_gt_of_large_share (hB : sndP Y = 0) (hI : interP Y ≠ 0) (hr : 2 / 3 < e * π) :
@@ -311,6 +314,17 @@ theorem remarkPair_enrollSum_biased :
   · rw [dl_bias_received, hB, hI]; norm_num
   · rw [E_enrollSum_sub_tauP_userEnroll, hI]; norm_num
 
+/-- **A subset experiment need not be biased.** The text after Theorem 3.2 says the sum is biased
+when `p < 1` and the interactions do not sum to zero. With `e = 4/5` and `π = 5/8`, so `eπ = 1/2`,
+[the interactions of `remarkPair` do not sum to zero](goal) and [the sum is unbiased](goal). -/
+theorem remarkPair_enrollSum_unbiased :
+    interP remarkPair ≠ 0
+    ∧ (enrollCoins (userEnroll (4 / 5) (by norm_num) (by norm_num)) (5 / 8) (by norm_num)
+        (by norm_num)).E (enrollSum (fun _ => 4 / 5) (5 / 8) remarkPair) - tauP remarkPair = 0 := by
+  obtain ⟨_, _, hI⟩ := remarkPair_totals
+  refine ⟨by rw [hI]; norm_num, ?_⟩
+  rw [E_enrollSum_sub_tauP_userEnroll, hI]; norm_num
+
 /-! ### Whole clusters enrolled (Propositions 3.5–3.6, Theorem 3.3) -/
 
 section Cluster
@@ -323,6 +337,14 @@ the user. -/
 noncomputable def sigmaBar (clus : U → C) (N : U → Finset U) : ℝ :=
   (1 / (Fintype.card U : ℝ))
     * ∑ i, (((N i).filter fun j => clus i = clus j).card : ℝ) / ((N i).card : ℝ)
+
+/-- The [expectation printed in Proposition 3.5](goal): `G + (σ̄π + (1 − σ̄)eπ) I`. -/
+noncomputable def statedRecvCluster (σ e π : ℝ) (Y : PairOut U) : ℝ :=
+  rcvP Y + (σ * π + (1 - σ) * (e * π)) * interP Y
+
+/-- The [expectation printed in Proposition 3.6](goal): `B + (σ̄π + (1 − σ̄)eπ) I`. -/
+noncomputable def statedSentCluster (σ e π : ℝ) (Y : PairOut U) : ℝ :=
+  sndP Y + (σ * π + (1 - σ) * (e * π)) * interP Y
 
 /-- The [expectation printed in Theorem 3.3](goal): `B + G + 2π(σ̄ + (1 − σ̄) e) I`. -/
 noncomputable def statedExpCluster (σ e π : ℝ) (Y : PairOut U) : ℝ :=
@@ -478,6 +500,21 @@ theorem sigmaBar_mul_inter_of_regular (N : U → Finset U) (c : ℝ) (d : ℕ) (
   · generalize (∑ i, (((N i).filter fun j => clus i = clus j).card : ℝ)) = K
     field_simp
 
+/-- **A case where the printed expectation is right.** With [the same interaction on every contact
+and none elsewhere](hyp:hζ) and [the same number of contacts for every user](hyp:hd), [not counting
+itself](hyp:hN), [Theorem 3.3's printed expectation holds with `σ̄`](goal), for every
+`e ∈ (0, 1]`. -/
+theorem E_enrollSum_eq_statedExpCluster_of_regular (N : U → Finset U) (c : ℝ) (d : ℕ)
+    (hN : ∀ i, i ∉ N i) (hd : ∀ i, (N i).card = d) (hd0 : d ≠ 0)
+    (hζ : ∀ i j, i ≠ j → inter Y i j = if j ∈ N i then c else 0) :
+    (enrollCoins (unitDesign clus e he0.le he1) π h0 h1).E (enrollSum (fun _ => e) π Y)
+      = statedExpCluster (sigmaBar clus N) e π Y := by
+  have h := E_enrollSum_sub_tauP_unitDesign clus e he0 he1 π h0 h1 Y
+  have hs := sigmaBar_mul_inter_of_regular clus Y N c d hN hd hd0 hζ
+  rw [tauP_eq_sum] at h
+  unfold statedExpCluster
+  linear_combination h - 2 * π * (1 - e) * hs
+
 /-! ### Enrolling clusters against enrolling users -/
 
 /-- Enrolling whole clusters instead of users at the same rate [moves the mean by
@@ -490,8 +527,8 @@ theorem cluster_enrollment_gain :
   have h2 := E_enrollSum_sub_tauP_userEnroll e he0 he1 π h0 h1 Y
   linear_combination h - h2
 
-/-- **When enrolling clusters lowers the absolute bias**: [the interactions within and across
-clusters have the same sign](hyp:hs) and [`π ≤ 1/2`](hyp:hπ). -/
+/-- **When enrolling clusters does not raise the absolute bias**: [the interactions within and
+across clusters have the same sign](hyp:hs) and [`π ≤ 1/2`](hyp:hπ). -/
 theorem cluster_enrollment_abs_bias_le (hπ : π ≤ 1 / 2)
     (hs : 0 ≤ interIn clus Y * (interP Y - interIn clus Y)) :
     |(enrollCoins (unitDesign clus e he0.le he1) π h0 h1).E (enrollSum (fun _ => e) π Y) - tauP Y|
@@ -541,9 +578,9 @@ lemma withinPair_totals : interP withinPair = 1 ∧ interIn clus4 withinPair = 1
 
 /-- **Theorem 3.3 is false as stated.** Four users in two clusters of two, `π = 1/2`, `e = 1/5`,
 outcomes `1 + W_i + W_j + W_i W_j 1(same cluster)`. [Every ordered pair has a nonzero outcome in
-every cell](goal), so all other users are contacts under any reading and [`σ̄ = 1/3`](goal). [The
-estimator is unbiased](goal), but both of the paper's displays give [bias `−8/15`](goal). No value
-`σ ≠ 1` makes them right. -/
+every cell](goal), so all other users are contacts (the paper sets `z_ij = 0` off the edge set) and
+[`σ̄ = 1/3`](goal). [The estimator is unbiased](goal), but both of the paper's displays give [bias
+`−8/15`](goal). [No value `σ ≠ 1` makes the printed bias right](goal). -/
 theorem statedBiasCluster_counterexample :
     (∀ i j s t, withinPair i j s t ≠ 0)
     ∧ sigmaBar clus4 (fun i => univ.erase i) = 1 / 3
@@ -571,6 +608,31 @@ theorem statedBiasCluster_counterexample :
     rw [statedBiasCluster, hI] at hσ
     linarith
 
+/-- **Propositions 3.5 and 3.6 are false as stated.** In the example of
+`statedBiasCluster_counterexample`, where [`σ̄ = 1/3`](goal), [the received contrast](goal) and [the
+sent contrast](goal) both have mean `7/2`, and [Proposition 3.5](goal) and [Proposition 3.6](goal)
+both print `97/30`. -/
+theorem statedRecvSentCluster_counterexample :
+    sigmaBar clus4 (fun i => univ.erase i) = 1 / 3
+    ∧ (enrollCoins (unitDesign clus4 (1 / 5) (by norm_num) (by norm_num)) (1 / 2) (by norm_num)
+        (by norm_num)).E (enrollRecv (fun _ => 1 / 5) (1 / 2) withinPair) = 7 / 2
+    ∧ (enrollCoins (unitDesign clus4 (1 / 5) (by norm_num) (by norm_num)) (1 / 2) (by norm_num)
+        (by norm_num)).E (enrollSent (fun _ => 1 / 5) (1 / 2) withinPair) = 7 / 2
+    ∧ statedRecvCluster (1 / 3) (1 / 5) (1 / 2) withinPair = 97 / 30
+    ∧ statedSentCluster (1 / 3) (1 / 5) (1 / 2) withinPair = 97 / 30 := by
+  obtain ⟨hI, hin⟩ := withinPair_totals
+  have hG : rcvP withinPair = 3 := by
+    rw [rcvP, pairMean_four]; simp only [withinPair, rcvEff_linPair]; norm_num
+  have hB : sndP withinPair = 3 := by
+    rw [sndP, pairMean_four]; simp only [withinPair, sndEff_linPair]; norm_num
+  obtain ⟨hr, hs⟩ := E_enrollRecv_and_enrollSent_unitDesign clus4 (1 / 5) (by norm_num)
+    (by norm_num) (1 / 2) (by norm_num) (by norm_num) withinPair
+  refine ⟨statedBiasCluster_counterexample.2.1, ?_, ?_, ?_, ?_⟩
+  · rw [hr, hG, hI, hin]; norm_num
+  · rw [hs, hB, hI, hin]; norm_num
+  · rw [statedRecvCluster, hG, hI]; norm_num
+  · rw [statedSentCluster, hB, hI]; norm_num
+
 /-- [The path `0 − 1 − 2 − 3`](goal), as contact sets. -/
 def pathN (i : Fin 4) : Finset (Fin 4) := univ.filter fun j => i.val + 1 = j.val ∨ j.val + 1 = i.val
 
@@ -578,10 +640,10 @@ def pathN (i : Fin 4) : Finset (Fin 4) := univ.filter fun j => i.val + 1 = j.val
 noncomputable def pathPair : PairOut (Fin 4) :=
   linPair (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) fun i j => if j ∈ pathN i then 1 else 0
 
-/-- **A constant interaction is not enough either.** On the path cut in the middle,
-[`σ̄ = 3/4`](goal) (each end has all its contacts inside, each middle user half), but [two thirds of
-the contacts are within clusters](goal). With `π = 1/2`, `e = 1/5` [the bias is `−2/5`](goal) and
-the paper's is [`−3/10`](goal). -/
+/-- **A constant interaction is not enough for the printed bias either.** On the path cut in the
+middle, [`σ̄ = 3/4`](goal) (each end has all its contacts inside, each middle user half), but [two
+thirds of the contacts are within clusters](goal). With `π = 1/2`, `e = 1/5` [the bias is
+`−2/5`](goal) and the paper's is [`−3/10`](goal). -/
 theorem path_counterexample :
     sigmaBar clus4 pathN = 3 / 4
     ∧ interP pathPair = 3 / 2 ∧ interIn clus4 pathPair = 1
