@@ -13,8 +13,11 @@ Two models.
 -/
 module
 
-public import ExperimentLib.Papers.LindonSandenShirikian.IID
-public import ExperimentLib.Papers.LindonSandenShirikian.Quantile
+public import ExperimentLib.Papers.LindonSandenShirikian.DarlingRobbins
+public import ExperimentLib.Papers.LindonSandenShirikian.HowardRamdas
+public import ExperimentLib.Papers.LindonSandenShirikian.OrderStatistics
+public import ExperimentLib.Papers.LindonSandenShirikian.QuantileDisjoint
+public import ExperimentLib.Papers.LindonSandenShirikian.TestPValues
 
 @[expose] public section
 
@@ -145,7 +148,55 @@ theorem measure_abs_band_fail_le_model :
       ENNReal.ofReal (1 / 2) :=
   measure_abs_band_fail_le hDKW hDKW hU hU le_rfl le_rfl (by norm_num) (by norm_num)
 
+/-- **Eq. (7) for the right-continuous quantile applied**, at `n = 1`, `α = 1/2`. -/
+theorem measure_quantileR_band_fail_le_model :
+    μ₀ {ω | ¬ ∀ p, qLower (G n₁ ω) (p - dkwEps n₁ (1 / 2)) ≤ quantileR F p ∧
+        quantileR F p ≤ qUpper (G n₁ ω) (p + dkwEps n₁ (1 / 2))} ≤ ENNReal.ofReal (1 / 2) :=
+  measure_quantileR_band_fail_le hDKW le_rfl (by norm_num) (by norm_num)
+
+/-- **§3.2.7 applied** with `τ` equal to twice the radius. -/
+theorem measure_tolerance_le_model :
+    μ₀ {ω | (∀ x, diffL (G n₁ ω) (G n₁ ω) (dkwEps n₁ ((1 / 2) / 2)) (dkwEps n₁ ((1 / 2) / 2)) x ≤
+          0 ∧
+        0 ≤ diffU (G n₁ ω) (G n₁ ω) (dkwEps n₁ ((1 / 2) / 2)) (dkwEps n₁ ((1 / 2) / 2)) x) ∧
+      2 * (dkwEps n₁ ((1 / 2) / 2) + dkwEps n₁ ((1 / 2) / 2)) <
+        supNorm (fun x => F x - F x)} ≤ ENNReal.ofReal (1 / 2) :=
+  measure_tolerance_le hDKW hDKW hU hU le_rfl le_rfl (by norm_num) (by norm_num) (by linarith)
+
+/-- **§3.2.6, bullet 5, applied**: arm A observes `1`, arm B observes `0`, one observation each and
+radii `1/4`. The quantile bands are disjoint at some `p`. -/
+theorem quantile_bands_disjoint_model :
+    ∃ p, 0 ≤ p ∧ p ≤ 1 ∧
+      (qUpper (ecdf (fun _ => 1) 1) (p + 1 / 4) < qLower (ecdf (fun _ => 0) 1) (p - 1 / 4) ∨
+        qUpper (ecdf (fun _ => 0) 1) (p + 1 / 4) < qLower (ecdf (fun _ => 1) 1) (p - 1 / 4)) := by
+  refine (quantile_bands_disjoint_ecdf_iff (fun _ => 1) (fun _ => 0) le_rfl le_rfl (by norm_num)
+    (by norm_num)).2 ⟨0, Or.inl ?_⟩
+  rw [diffL_pos_iff (ecdf_unitValued _ _) (ecdf_unitValued _ _) (by norm_num) (by norm_num),
+    ecdf_const _ le_rfl, ecdf_const _ le_rfl]
+  norm_num [pointCDF]
+
+/-- **§3.2.2 applied** to the sample `0, 1, 2` at `p = 1/2`. -/
+theorem qUpper_ecdf_model :
+    qUpper (ecdf (fun i => (i : ℝ)) 3) (1 / 2) =
+      (TauCeti.orderStatistic
+        (⟨⌊((3 : ℕ) : ℝ) * (1 / 2)⌋₊, floor_mul_lt (by norm_num) (by norm_num) (by norm_num)⟩ :
+          Fin 3) (fun i : Fin 3 => ((i : ℕ) : ℝ)) : ℝ) :=
+  (empirical_quantiles_eq_orderStatistic (fun i => (i : ℝ)) (by norm_num)).1 _ (by norm_num)
+    (by norm_num)
+
 /-! ### Sequential results (§3.3, Appendix D) -/
+
+/-- **Eq. (17) applied** with `n* = 2`, `α = 1/2`. -/
+theorem darlingRobbins_model :
+    μ₀ {ω | ∃ n, 2 ≤ n ∧ ¬ Within (G n ω) F (darlingRobbinsEps (2 : ℕ) n (1 / 2))} ≤
+      ENNReal.ofReal (1 / 2) :=
+  darlingRobbins_band_fail_le hDKW le_rfl (by norm_num) (by norm_num)
+
+/-- **Eq. (19) applied**: the constant model satisfies Howard & Ramdas's bound, so their radius is
+time-uniform for it. -/
+theorem timeUniform_howard_model :
+    TimeUniform μ₀ G F (fun n α => howardEps n α) howardLevelMax :=
+  timeUniform_howard (howardRamdasBound_const μ₀ 0)
 
 /-- **Eq. (16) for two arms applied.** -/
 theorem allWithin_fail_le_model :
@@ -253,6 +304,12 @@ lemma Xc_map : ∀ i, P.map (Xc i) = Measure.dirac (0 : ℝ) := fun i =>
 theorem dkw_iid_model :
     DKW P (fun n ω => ecdf (fun i => Xc i ω) n) (cdf (Measure.dirac (0 : ℝ))) :=
   dkw_iid Xc_meas Xc_indep Xc_map
+
+/-- **Eq. (17) for i.i.d. data applied**, with `n* = 2`, `α = 1/2`. -/
+theorem darlingRobbins_iid_model :
+    P {ω | ∃ n, 2 ≤ n ∧ ¬ Within (ecdf (fun i => Xc i ω) n) (cdf (Measure.dirac (0 : ℝ)))
+      (darlingRobbinsEps (2 : ℕ) n (1 / 2))} ≤ ENNReal.ofReal (1 / 2) :=
+  darlingRobbins_band_fail_le_iid Xc_meas Xc_indep Xc_map le_rfl (by norm_num) (by norm_num)
 
 /-- **Eq. (5) for i.i.d. data applied**, at `n = 1`, `α = 1/2`. -/
 theorem band_fail_le_iid_model :

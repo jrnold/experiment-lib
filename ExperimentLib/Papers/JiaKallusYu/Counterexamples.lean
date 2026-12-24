@@ -1,39 +1,45 @@
 /-
-Jia, Kallus & Yu (arXiv:2312.15574v6): counterexamples to printed statements, and two caveats.
+Jia, Kallus & Yu (arXiv:2312.15574v6): counterexamples to Lemmas 6 and 7 and to
+the second part of Proposition 1, what fails without independence across units, and two caveats.
 
-The counterexamples to Lemma 7.4, Lemma 2.8, Proposition 3.3 and Theorem 3.1 are instances of the
-paper's model with random states (`Markov.fullModel`, `Markov.latentModel` in `FullModel.lean`):
-finite states, outcome functions in `[0, 1]`, no noise (`σ = 0`), per-unit Markov transitions that
-depend on the unit's own treatment, rapid mixing at the stated rate, and the fair Bernoulli
-clustered switchback design. The Lemma 7.3 instance has one state, so its outcome `Y_t = W_t` is
-the same random variable in the mean model and the full model. The Proposition 2.2 instance is
-about the GATE, which depends only on conditional means (`Markov.full_m`).
+The counterexample to Lemma 7 and the shared-start examples are models with random states
+(`Markov.fullModel`, `Markov.latentModel` in `FullModel.lean`): finite states, outcome functions in
+`[0, 1]`, no noise (`σ = 0`), per-unit Markov transitions that depend on the unit's own treatment,
+rapid mixing at the stated rate, and the fair Bernoulli clustered switchback design. The Lemma 6
+instance has one state, so its outcome `Y_t = W_t` is the same random variable in the mean model
+and the full model. The Proposition 1 instance is about the GATE, which depends only on conditional
+means (`Markov.full_m`).
 
-* `Ex73.cov_exceeds_mixing_bound` (Lemma 7.3, "covariance of outcomes"): one unit, one state,
+* `Ex73.cov_exceeds_mixing_bound` (Lemma 6, "covariance of outcomes"): one unit, one state,
   `T = ℓ = 2`, `Y_t = W_t`. Rapid mixing holds for every `t_mix`; with `e^{−1/t_mix} = 1/8`,
   `Cov(Y_0, Y_1) = 1/4 > 1/8`. The lemma conditions on `W ∈ A`, but the design still moves both
-  outcomes through the shared block; it holds for `A` a single assignment.
-* `Ex74.cov_hD_exceeds_block_bound` (Lemma 7.4, "far-apart HT terms"): one unit, the copy chain with
+  outcomes through the shared block. `Ex73.var_exceeds_diagonal_bound`: the bound also fails at
+  `t = t'` for a single assignment, since noise `±2` gives variance 4 against 1. It holds for a
+  single assignment and distinct unit-rounds (`Realization.abs_cc_le`).
+* `Ex74.cov_hD_exceeds_block_bound` (Lemma 7, "far-apart HT terms"): one unit, the copy chain with
   `ρ = 1/2` started in state 0, random states, `T = 9`, `ℓ = 7`, `r = 0`, `t = 0`, `t' = 8` (so
   `t + ℓ < t' − r` and the blocks differ): `Cov(Δ̂_0, Δ̂_8) = 129/2048 > 8ρ⁸ = 64/2048`. Of this,
   `127/2048` is the conditional-mean part (`Ex74.meanModel_cov_hD_eq`) and `2/2048` the
-  conditional-covariance part. The corrected bound `4ρ^{t'−t} + 8ρ^{t'−t−ℓ}` is
+  conditional-covariance part. The repaired bound `4ρ^{t'−t} + 8ρ^{t'−t−ℓ}` is
   `Model.abs_cov_hD_le_far`.
-* `ExShared` (Lemma 2.8, Proposition 3.3, Theorem 3.1 without independent initial states): `N`
-  units, singleton clusters, no interference, `T = ℓ = 1`, copy chains with `ρ = 1/2` that all
-  start in one shared state `θ ~ Ber(1/2)` (a joint initial law, which Definition 2.2 allows).
+* `ExShared` (why Lemma 1, Proposition 3 and Theorem 1 need the independence across units that the
+  paper assumes): `N` units, singleton clusters, no interference, `T = ℓ = 1`, copy chains with
+  `ρ = 1/2` that all start in one shared state `θ ~ Ber(1/2)`. Outcomes of distinct units are then
+  dependent given `W`, which the paper excludes, so these are not counterexamples to the paper's
+  statements.
   `cov_hD_ne`: units `i ≠ i'` are not adjacent in the dependence graph, yet
   `Cov(Δ̂_i, Δ̂_{i'}) = 1/16`. `var_est`, `mse_est`: `Var Δ̂^r = MSE = 1/16 + (14/16)/N` for every
-  `r`. `var_bound_lt_var_est`: with `r = 2 ≥ t_mix = 1/ln 2`, this exceeds Proposition 3.3's bound
-  `48/N` once `N ≥ 755`. `mse_bound_lt_mse_est`: with `r = 5`, it exceeds Theorem 3.1's bound
+  `r`. `var_bound_lt_var_est`: with `r = 2 ≥ t_mix = 1/ln 2`, this exceeds Proposition 3's bound
+  `48/N` once `N ≥ 755`. `mse_bound_lt_mse_est`: with `r = 5`, it exceeds Theorem 1's bound
   `4ρ^{10} + 96/N` once `N ≥ 1624`. `Ex28.shared_state_dep_counterexample` is the case `N = 2`.
 * `ExPmin.pmin_ne` (caveat, eq. `eq:p_min`): with `T = ℓ = r = 1` and one unit, `p_min = 1/2`,
-  not `2^{−d(1 + ⌈r/ℓ⌉)} = 1/4`, because the window is truncated at round 0. Only `≥` holds in
-  general (`Setup.expProb_ge`), which is the direction the variance bound needs.
-* `card_dep_bound_counterexample` (caveat, Corollary 3.6): without interference (`nb i = {i}`, so
+  not `2^{−d(1 + ⌈r/ℓ⌉)} = 1/4`, because the window is truncated at round 0. Equality holds
+  for `T ≥ r + ℓ` (`Setup.pmin_eq`) and `≥` always (`Setup.pmin_ge`), which is the
+  direction the variance bound needs.
+* `card_dep_bound_counterexample` (caveat, Corollary 4): without interference (`nb i = {i}`, so
   `D = 0`), the printed count `|{i' : i ≁ i'}| ≤ D d_Π(i) N_c` is `0`, but every unit depends on
   itself. The factor should be `D + 1` (`Setup.card_dep_le`).
-* `Ex22.abs_sub_gate_eq` (Proposition 2.2, second part): for every `N`, with `T = 1` and copy
+* `Ex22.abs_sub_gate_eq` (Proposition 1, second part, false): for every `N`, with `T = 1` and copy
   chains started all in state 0 or all in state 1, `|Δ_𝒟 − Δ_𝒟'| = ρ`, not
   `O(t_mix log(NT)/(NT))`.
 -/
@@ -175,7 +181,7 @@ lemma CopyChain.law_closed (S : Setup U K) {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : 
       rw [Finset.mem_range] at hk
       rw [← mul_assoc, ← pow_succ', show n + 1 - k = n - k + 1 by omega]
 
-/-! ### Lemma 7.3 is false -/
+/-! ### Lemma 6 is false -/
 
 namespace Ex73
 
@@ -221,7 +227,7 @@ lemma mean_eq (t : Fin S.T) (w : Unit → Fin S.T → Bool) :
   simp only [Fintype.univ_unit, Finset.sum_singleton, hp, one_mul]
   simp only [Mk, Markov.col, dif_pos t.isLt]
 
-/-- **Lemma 7.3 is false.** [Rapid mixing holds with `e^{−1/t_mix} = 1/8`, yet
+/-- **Lemma 6 is false.** [Rapid mixing holds with `e^{−1/t_mix} = 1/8`, yet
 `|Cov(Y_0, Y_1)| = 1/4 > (1/8)^{|0 − 1|}`](goal). -/
 theorem cov_exceeds_mixing_bound :
     Mk.Contraction (1 / 8) ∧
@@ -247,9 +253,50 @@ theorem cov_exceeds_mixing_bound :
   rw [h1, h2]
   simp [S]; norm_num
 
+/-- The [noise `±2` with probability 1/2 each](goal), so `σ² = 4`. -/
+def noise2 : Unit × Fin S.T → Bool → ℝ := fun _ b => if b then 2 else -2
+
+/-- **Lemma 6 also fails on the diagonal, for a single assignment.** [The chain mixes at rate
+`1/8`, the noise `±2` has mean zero, and `Var(Y_t | W = w) = 4` for every round and every
+assignment](goal), while the lemma's bound at `t = t'` is `(1/8)⁰ = 1`. -/
+theorem var_exceeds_diagonal_bound :
+    Mk.Contraction (1 / 8) ∧ (∀ a, (uniformDesign Bool).E (noise2 a) = 0) ∧
+      ∀ (t : Fin S.T) (w : Unit → Fin S.T → Bool),
+        (Mk.fullModel (fun _ => uniformDesign Bool) noise2).cc () t () t w = 4 := by
+  have h0 : ∀ a, (uniformDesign Bool).E (noise2 a) = 0 := fun a => by
+    rw [E_uniformDesign]; simp [noise2]
+  refine ⟨contraction (by norm_num), h0, fun t w => ?_⟩
+  unfold Model.cc Markov.fullModel
+  simp only
+  rw [cov_mixDesign]
+  have h1 : ∀ θ : Unit → Path Unit S.T, (prodDesign (α := fun _ : Unit × Fin S.T => Bool)
+        (fun _ => uniformDesign Bool)).Cov
+      (fun ω => Mk.μ () t (Path.get (θ ()) (t.val + 1)) (Markov.col w t.val)
+        + noise2 ((), t) (ω ((), t)))
+      (fun ω => Mk.μ () t (Path.get (θ ()) (t.val + 1)) (Markov.col w t.val)
+        + noise2 ((), t) (ω ((), t))) = 4 := by
+    intro θ
+    rw [cov_const_add]
+    have hcp := cov_prod_apply (fun _ : Unit × Fin S.T => uniformDesign Bool) ((), t)
+      (noise2 ((), t)) (noise2 ((), t))
+    beta_reduce at hcp
+    rw [hcp, FiniteDesign.Cov_eq, h0, E_uniformDesign]
+    simp [noise2]; norm_num
+  have h2 : ∀ θ : Unit → Path Unit S.T, (prodDesign (α := fun _ : Unit × Fin S.T => Bool)
+        (fun _ => uniformDesign Bool)).E
+      (fun ω => Mk.μ () t (Path.get (θ ()) (t.val + 1)) (Markov.col w t.val)
+        + noise2 ((), t) (ω ((), t))) = if Markov.col w t.val () then 1 else 0 := by
+    intro θ
+    rw [E_const_add, FiniteDesign.E_prod_apply (α := fun _ : Unit × Fin S.T => Bool)
+      (fun _ => uniformDesign Bool) ((), t) (noise2 ((), t)), h0, add_zero]
+    rfl
+  rw [FiniteDesign.E_congr _ h1, FiniteDesign.E_const, FiniteDesign.Cov_congr _ h2 h2,
+    FiniteDesign.Cov_eq, FiniteDesign.E_const, FiniteDesign.E_const]
+  ring
+
 end Ex73
 
-/-! ### Lemma 7.4 is false -/
+/-! ### Lemma 7 is false -/
 
 namespace Ex74
 
@@ -362,7 +409,7 @@ lemma cov_gm : S.design.Cov (fun A => S.gHT 0 () t0 A * M.m () t0 (S.treat A))
   rw [e1, e2, e3]
   simp [S]; norm_num
 
-/-- **Lemma 7.4 fails already for the conditional means.** [In the mean model `Y = E[μ | W]`,
+/-- **Lemma 7 fails already for the conditional means.** [In the mean model `Y = E[μ | W]`,
 `Cov(Δ̂_0, Δ̂_8) = 127/2048 > 8ρ⁸`](goal). The paper's model is `cov_hD_exceeds_block_bound`. -/
 theorem meanModel_cov_hD_eq :
     M.joint.Cov (M.hD 0 () t0) (M.hD 0 () t8) = 127 / 2048 := by
@@ -407,7 +454,7 @@ lemma MF_cc (A : Unit × Fin S.T → Bool) :
   simp only [D0, if_true]
   cases A c0 <;> cases A c1 <;> norm_num
 
-/-- **Lemma 7.4 is false.** [For the copy chain with random states (the paper's model, with
+/-- **Lemma 7 is false.** [For the copy chain with random states (the paper's model, with
 `ρ = 1/2` and no noise), the rounds `t = 0`, `t' = 8` lie in different blocks with
 `t + ℓ < t' − r` (`r = 0`), yet `Cov(Δ̂_0, Δ̂_8) = 129/2048 > 8ρ^{|t' − t|} = 64/2048`](goal). -/
 theorem cov_hD_exceeds_block_bound :
@@ -431,7 +478,7 @@ theorem cov_hD_exceeds_block_bound :
 
 end Ex74
 
-/-! ### Lemma 2.8, Proposition 3.3 and Theorem 3.1 fail without independent initial states -/
+/-! ### Lemma 1, Proposition 3 and Theorem 1 need independent initial states -/
 
 namespace ExShared
 
@@ -460,8 +507,9 @@ lemma Dl_isProb : ∀ θ i, IsProb (Dl U θ i) := fun θ _ =>
 noncomputable def Mk : Markov (S U) Bool :=
   copyChain (S U) (1 / 2) (by norm_num) (by norm_num) (Dl U false) (Dl_isProb U false)
 
-/-- The [model](goal): `θ ~ Ber(1/2)`, all units start in state `θ` (a joint initial law, allowed
-by Definition 2.2), then move by independent copy-chain transitions; `Y_i = S_i W_i`. -/
+/-- The [model](goal): `θ ~ Ber(1/2)`, all units start in state `θ` (a joint initial law, which
+the paper's independence across units excludes), then move by independent copy-chain transitions;
+`Y_i = S_i W_i`. -/
 noncomputable def M : Model (S U) (Bool × (U → Path Bool (S U).T)) :=
   (Mk U).latentModel (uniformDesign Bool) (Dl U) (Dl_isProb U)
 
@@ -699,7 +747,8 @@ lemma pairSum_eq [Nonempty U] (r : ℕ) :
   have hN : (Fintype.card U : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   field_simp
 
-/-- **Proposition 3.3 is false without independent initial states.** [With `r = 2 ≥ t_mix`,
+/-- **Proposition 3 needs independence across units.** With a shared initial state, which the
+paper's assumptions exclude, its bound fails: [With `r = 2 ≥ t_mix`,
 `σ = 0` and `N ≥ 755` units, `Var Δ̂^r` exceeds the paper's bound `8(1 + σ²)((r + ℓ)/T)
 N^{−2} Σ_{i≁i'} 1/√(p^min_i p^min_{i'}) = 48/N`](goal). -/
 theorem var_bound_lt_var_est [Nonempty U] (hN : 755 ≤ Fintype.card U) :
@@ -717,7 +766,8 @@ theorem var_bound_lt_var_est [Nonempty U] (hN : 755 ≤ Fintype.card U) :
   norm_num at h1 ⊢
   linarith
 
-/-- **Theorem 3.1 is false without independent initial states.** [With `r = 5 ≥ t_mix`, `σ = 0`
+/-- **Theorem 1 needs independence across units.** With a shared initial state, which the
+paper's assumptions exclude, its bound fails: [With `r = 5 ≥ t_mix`, `σ = 0`
 and `N ≥ 1624` units, `MSE(Δ̂^r)` exceeds the paper's bound `4e^{−2r/t_mix} + 8(1 + σ²)((r +
 ℓ)/T) N^{−2} Σ_{i≁i'} 1/√(p^min_i p^min_{i'}) = 4ρ^{10} + 96/N`](goal). The squared-bias
 term `4ρ^{2r}` is why `r = 2` does not suffice here. -/
@@ -741,9 +791,10 @@ end ExShared
 
 namespace Ex28
 
-/-- **Lemma 2.8 is false.** [Two units with singleton clusters and no interference, copy chains
-mixing at rate `1/2`, started from one shared state `θ ~ Ber(1/2)`: units `0` and `1` are not
-adjacent in the dependence graph, yet `Cov(Δ̂_{0,0}, Δ̂_{1,0}) = 1/16`](goal). -/
+/-- **Lemma 1 needs independence across units**, which a shared initial state breaks. [Two units
+with singleton clusters and no interference, copy chains mixing at rate `1/2`, started from one
+shared state `θ ~ Ber(1/2)`: units `0` and `1` are not adjacent in the dependence graph, yet
+`Cov(Δ̂_{0,0}, Δ̂_{1,0}) = 1/16`](goal). -/
 theorem shared_state_dep_counterexample :
     (ExShared.Mk (Fin 2)).Contraction (1 / 2) ∧ ¬ (ExShared.S (Fin 2)).Dep 0 1 ∧
       (ExShared.M (Fin 2)).joint.Cov ((ExShared.M (Fin 2)).hD 0 0 (ExShared.t0 _))
@@ -753,7 +804,7 @@ theorem shared_state_dep_counterexample :
 
 end Ex28
 
-/-! ### Caveat: equation `eq:p_min` is an equality only for untruncated windows -/
+/-! ### Caveat: equation `eq:p_min` can fail on a short horizon -/
 
 namespace ExPmin
 
@@ -769,12 +820,12 @@ noncomputable abbrev S : Setup Unit Unit where
   hq0 := by norm_num
   hq1 := by norm_num
 
-/-- **`eq:p_min` needs untruncated windows.** [With `T = ℓ = r = 1`, `p^r_{ita} = 1/2` for every
+/-- **`eq:p_min` can fail when `T < r + ℓ`.** [With `T = ℓ = r = 1`, `p^r_{ita} = 1/2` for every
 `a, t`, while `2^{−d_Π(i)(1 + ⌈r/ℓ⌉)} = 1/4`](goal): the window `[t − r, t]` is cut at round 0
 and meets one block, not `1 + ⌈r/ℓ⌉`. A truncation artifact at small `t`, not an error in the
 rates: `Setup.expProb_eq` gives `p = q_a^{|cells|}`, so equality holds whenever the window meets
-`1 + ⌈r/ℓ⌉` blocks, and `≥` (`Setup.expProb_ge`) always holds, which is the direction the
-variance bound uses. -/
+`1 + ⌈r/ℓ⌉` blocks (`Setup.pmin_eq` for `T ≥ r + ℓ`), and `≥` (`Setup.expProb_ge`) always holds,
+which is the direction the variance bound uses. -/
 theorem pmin_ne (a : Bool) (t : Fin S.T) :
     S.expProb 1 a () t = 1 / 2 ∧ S.cdeg () = 1 ∧ (1 + (1 + S.ℓ - 1) / S.ℓ) = 2 ∧
       (1 / 2 : ℝ) ^ (S.cdeg () * (1 + (1 + S.ℓ - 1) / S.ℓ)) = 1 / 4 := by
@@ -788,15 +839,15 @@ theorem pmin_ne (a : Bool) (t : Fin S.T) :
 
 end ExPmin
 
-/-! ### Caveat: Corollary 3.6's count needs `D + 1` -/
+/-! ### Caveat: Corollary 4's count needs `D + 1` -/
 
 omit [DecidableEq U] [Fintype K] in
-/-- **Corollary 3.6's count with `D` in place of `D + 1` fails when `D = 0`.** For [a setting
-without interference](hyp:hnb) (`nb i = {i}`: neighbourhoods are symmetric and have `D + 1 = 1`
-member, so the maximum degree is `D = 0`), [the printed bound `|{i' : i ≁ i'}| ≤ D · d_Π(i) ·
-N_c` is `0`, but the count is at least `1` because every unit depends on itself](goal). The
-corrected `Setup.card_dep_le` (factor `D + 1`) applies under the same hypotheses. Immaterial to
-the rates for `D ≥ 1`, where `D + 1 ≤ 2D`. -/
+/-- **The count in Corollary 4's proof with `D` in place of `D + 1` fails when `D = 0`.** For [a
+setting without interference](hyp:hnb) (`nb i = {i}`: neighbourhoods are symmetric and have
+`D + 1 = 1` member, so the maximum degree is `D = 0`), [the printed bound
+`|{i' : i ≁ i'}| ≤ D · d_Π(i) · N_c` is `0`, but the count is at least `1` because every unit
+depends on itself](goal). The corrected `Setup.card_dep_le` (factor `D + 1`) applies under the
+same hypotheses. Immaterial to the rates for `D ≥ 1`, where `D + 1 ≤ 2D`. -/
 theorem card_dep_bound_counterexample (S : Setup U K) (hnb : ∀ i, S.nb i = {i}) (i : U) (Nc : ℕ) :
     (∀ i j, j ∈ S.nb i ↔ i ∈ S.nb j) ∧ (∀ j, (S.nb j).card ≤ 0 + 1) ∧
       ¬ ((univ.filter (fun i' => S.Dep i i')).card ≤ 0 * S.cdeg i * Nc) := by
@@ -804,7 +855,7 @@ theorem card_dep_bound_counterexample (S : Setup U K) (hnb : ∀ i, S.nb i = {i}
   rw [zero_mul, zero_mul, Nat.le_zero, ← Ne, ← Nat.pos_iff_ne_zero, Finset.card_pos]
   exact ⟨i, by simp [S.dep_refl i]⟩
 
-/-! ### Proposition 2.2's second part does not shrink with `N` -/
+/-! ### Proposition 1's second part does not shrink with `N` -/
 
 namespace Ex22
 
@@ -857,7 +908,7 @@ lemma gate_eq [Nonempty U] (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (b : B
   field_simp
 
 omit [DecidableEq U] in
-/-- **Proposition 2.2's second part fails.** [For every number of units `N ≥ 1` and every
+/-- **Proposition 1's second part fails.** [For every number of units `N ≥ 1` and every
 `ρ ∈ [0, 1]`, starting all copy chains in state 0 rather than state 1 moves the GATE by exactly
 `ρ`](goal); the paper's `O(t_mix log(NT)/(NT))` tends to 0 as `N → ∞` with `T = 1`. -/
 theorem abs_sub_gate_eq [Nonempty U] (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) :

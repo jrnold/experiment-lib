@@ -1,9 +1,12 @@
 /-
-Section 4 and Appendix A.10 of Lindon & Malek (arXiv:2011.03567v2): which of several
-inhomogeneous Poisson processes produces the next point.
+Section 4 and Appendix A.10 of Lindon & Malek (arXiv:2011.03567v2): the density calculations for
+which of several inhomogeneous Poisson processes produces the next point.
 
-Mathlib has no Poisson processes, so the probabilities are the integrals the paper computes.
-Process `k` has intensity `a_k λ(t)` (`a_k = ρ_k e^{δ_k}` in Theorem 4.1). After time `T` its
+These are statements about integrals of explicit densities, not about random points. The
+statements about Poisson processes are in `PoissonProcess.lean`, which uses the survival functions
+of the next points (`FirstPoints.lean`) and not the race density. The integrals here are the ones
+the paper computes. Process `k` has intensity `a_k λ(t)` (`a_k = ρ_k e^{δ_k}` in Theorem 4.1). After
+time `T` its
 first point has density `a_k λ(t) e^{−a_k Λ(t)}` on `(T, ∞)`, `Λ(t) = ∫_T^t λ` (Lemma A.2), and
 the processes are independent, so the next point comes from process `j` at time `s` with density
 `a_j λ(s) e^{−a_j Λ(s)} ∏_{k ≠ j} e^{−a_k Λ(s)}` (`raceDensity`).
@@ -11,14 +14,13 @@ the processes are independent, so the next point comes from process `j` at time 
 * `mul_exp_div_exp_eq`: the conditional density identity of Lemma A.2.
 * `raceDensity_eq`: the race density is `a_j λ(s) e^{−AΛ(s)}`, `A = ∑ a_k`.
 * `race_integral`: `∫_T^t raceDensity = (a_j/A)(1 − e^{−AΛ(t)})`.
-* `integral_raceDensity_eq_softmaxρ`: if `Λ(t) → ∞`, the next point comes from `j` with probability
+* `integral_raceDensity_eq_softmaxρ`: if `Λ(t) → ∞`, the race density integrates to
   `a_j/A`, which is `σ_ρ(δ)_j` (eq. (16)) for `a = ρ e^δ`.
-* `race_integral_Ioi_of_tendsto`: if `Λ(t) → L < ∞`, that probability is
-  `(a_j/A)(1 − e^{−AL})`: Lemma A.3 and Theorem 4.1 need `Λ(T, ∞) = ∞`.
+* `race_integral_Ioi_of_tendsto`: if `Λ(t) → L < ∞`, that integral is `(a_j/A)(1 − e^{−AL})`.
 * `raceDensity_finite_mass_counterexample`: `λ(t) = e^{−t}`, `T = 0`, two processes with
-  `a = (1, 1)`: the next point comes from process 1 with probability `(1 − e^{−2})/2 < 1/2`.
-* `integral_raceDensity_div_sum_eq`: given that a point falls in `(T, t]`, the first one has mark
-  `j` with probability `a_j/A`, for every continuous `λ` and every horizon `t` with `Λ(t) > 0`.
+  `a = (1, 1)`: the race density of process 1 integrates to `(1 − e^{−2})/2 < 1/2`.
+* `integral_raceDensity_div_sum_eq`: over `(T, t]`, process `j`'s share of the integrated race
+  densities is `a_j/A`, for every continuous `λ` and every horizon `t` with `Λ(t) > 0`.
 -/
 module
 
@@ -35,8 +37,8 @@ namespace LindonMalek
 
 /-! ### Lemma A.2 -/
 
-/-- **Lemma A.2.** Conditioning the first-point density `λ(t) e^{−∫_{t₀}^t λ}` on no point in
-`(t₀, T]`, whose probability is `e^{−∫_{t₀}^T λ}`, gives `λ(t) e^{−∫_T^t λ}`. -/
+/-- **The algebra of Lemma A.2.** Dividing the first-point density `λ(t) e^{−∫_{t₀}^t λ}` by the
+probability `e^{−∫_{t₀}^T λ}` of no point in `(t₀, T]` gives `λ(t) e^{−∫_T^t λ}`. -/
 theorem mul_exp_div_exp_eq {lam : ℝ → ℝ} {t₀ T t : ℝ} (h1 : IntervalIntegrable lam volume t₀ t)
     (h2 : IntervalIntegrable lam volume t₀ T) :
     lam t * exp (-∫ s in t₀..t, lam s) / exp (-∫ s in t₀..T, lam s) =

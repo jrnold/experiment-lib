@@ -10,7 +10,7 @@ Two elementary lemmas from the appendices of Lindon, Ham, Tingley & Bojinov
   as a trace series) is not formalized; the paper states it without proof.
 * `rpow_sub_rpow_one_sub_le` (**Lemma C.3**): `v^λ - v^{1-λ} ≤ (1 - λ)(1 - v)` for `v ∈ (0, 1]`,
   `λ ∈ [0, 1]`. The paper's proof argues by curvature and swaps "convex" and "concave"; for
-  `λ < 1/2` (the case Theorem 5.5 uses) the function is concave, and concavity with the endpoint
+  `λ < 1/2` (in Theorem 5.5, `ν > r`) the function is concave, and concavity with the endpoint
   values does not give the bound. The proof here is Bernoulli's inequality `v^λ ≤ 1 + λ(v - 1)`
   together with `v ≤ v^{1-λ}`.
 -/

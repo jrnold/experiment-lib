@@ -15,19 +15,23 @@ Eq. (4), the DKW inequality with Massart's constant, is proved for i.i.d. data (
 PaperLib's `dvoretzkyKieferWolfowitz_massart`). The other results take it as the hypothesis
 `DKW`, so they apply to any data that satisfy it; the `_iid` aliases state them without it.
 
+Howard & Ramdas's (2022) Theorem 2, the bound behind eq. (19), is cited by the paper and enters as
+the hypothesis `HowardRamdasBound`; the sequential results take the band (16) it gives as the
+hypothesis `TimeUniform`, up to a level cap.
+
 Not formalized:
-* Eq. (1) and the §3.1 characterization of stochastic order by expected losses (classical,
-  cited).
-* Eq. (17) (Darling & Robbins, cited, not checked) and the bound behind eq. (19) (Howard & Ramdas
-  2022, Theorem 2, cited): eq. (19) enters as the hypothesis `TimeUniform`.
-* The order-statistic description of `Q_n` and `Q_n^→` after eq. (7), and the fifth bullet of
-  §3.2.6 (quantile bands): checked by hand and in the Python mirror.
 * Eq. (22) and §3.4 (renewal likelihood), §4 (case studies), Appendix E (simulations).
 -/
 module
 
+public import ExperimentLib.Papers.LindonSandenShirikian.DarlingRobbins
+public import ExperimentLib.Papers.LindonSandenShirikian.HowardRamdas
 public import ExperimentLib.Papers.LindonSandenShirikian.IID
+public import ExperimentLib.Papers.LindonSandenShirikian.OrderStatistics
 public import ExperimentLib.Papers.LindonSandenShirikian.Quantile
+public import ExperimentLib.Papers.LindonSandenShirikian.QuantileDisjoint
+public import ExperimentLib.Papers.LindonSandenShirikian.StochasticOrder
+public import ExperimentLib.Papers.LindonSandenShirikian.TestPValues
 public import ExperimentLib.Papers.LindonSandenShirikian.Witness
 public import ExperimentLib.Papers.LindonSandenShirikian.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
@@ -51,10 +55,21 @@ open ExperimentLib.ResultsIndex
   license := "arXiv non-exclusive distribution license 1.0"
   formalPapers := .ineligible
   linear := ["JRN-686"]
+  source := .latex
+  review := .rederivation
   note := "docs/notes/lindon-sanden-shirikian-proof-check.md"
   folders := ["ExperimentLib/Papers/LindonSandenShirikian"]
 
-/-! ### §3.1: hypotheses -/
+/-! ### §3.1: stochastic order and the hypotheses -/
+
+/-- §3.1: `B ≼ A` (`F_b ≥ F_a`) iff `E L(B) ≤ E L(A)` for every nondecreasing loss `L` with both
+expectations finite; a restatement of TauCeti's `cdf_le_iff_integral_le_of_monotone`. -/
+@[paper_result "Section 3.1, stochastic order" (verdict := specialization)]
+alias sec_3_1 := stochasticLE_iff_integral_le
+/-- Eq. (1): if `B ≼ A`, the risk difference `E L(B) − E L(A)` is at most `0` for every
+nondecreasing loss `L` with both expectations finite. -/
+@[paper_result "Equation (1)" (verdict := specialization)]
+alias eq_1 := risk_difference_nonpos
 
 /-- Eq. (2): the one-sided null `F_b ≥ F_a` is the null of Corollary 3.5, whose test has size at
 most `α`. -/
@@ -89,6 +104,13 @@ alias eq_7_right := quantileR_band
 /-- Eq. (7) as a probability statement: the quantile band fails with probability at most `α`. -/
 @[paper_result "Equation (7)" (verdict := asStated)]
 alias eq_7_prob := measure_quantile_band_fail_le
+/-- Eq. (7) as a probability statement for the right-continuous quantile. -/
+@[paper_result "Equation (7)" (verdict := asStated)]
+alias eq_7_right_prob := measure_quantileR_band_fail_le
+/-- §3.2.2: `Q_n(p)` is the `(⌊np⌋ + 1)`-th order statistic for `p ∈ [0, 1)` and `Q_n^→(p)` the
+`⌈np⌉`-th for `p ∈ (0, 1]`, ties allowed. -/
+@[paper_result "Section 3.2.2, order statistics" (verdict := asStated)]
+alias sec_3_2_2 := empirical_quantiles_eq_orderStatistic
 /-- Eq. (8): both bands at level `α/2` hold except with probability `α`, by a union bound. -/
 @[paper_result "Equation (8)" (verdict := asStated)]
 alias eq_8 := two_band_fail_le
@@ -118,17 +140,19 @@ probability at least `1 − α`. -/
 @[paper_result "Corollary 3.3" (verdict := corrected) (severity := moderate)]
 alias cor_3_3 := measure_supNorm_band_fail_le
 /-- Corollary 3.3 as printed, `l = max(|inf d^u|, |sup d^l|)`, is false: with point-mass data the
-interval misses `‖d‖∞ = 0` with probability one. -/
+interval misses `‖d‖∞ = 0` with probability more than `α` (in the proof, on every outcome). -/
 @[paper_result "Corollary 3.3" (verdict := corrected) (severity := moderate)]
 alias cor_3_3_counterexample := normLowPrinted_never_covers
-/-- The printed `l` is at least `min(1, ε_a, ε_b) > 0` whenever the empirical distribution
-functions coincide. -/
+/-- The printed `l` is positive, so above `‖d‖∞ = 0`, whenever `F_a = F_b` and the empirical
+distribution functions coincide (it is at least `min(1, ε_a, ε_b)`, `min_le_normLowPrinted`). -/
 @[paper_result "Corollary 3.3" (verdict := corrected) (severity := moderate)]
 alias cor_3_3_printed_excludes := supNorm_lt_normLowPrinted
-/-- Eq. (10) with the corrected `l`, on the two-band event: `l ≤ ‖d‖∞ ≤ u`. -/
+/-- Eq. (10) with the corrected `l = max(0, sup d^l, −inf d^u)`: `l ≤ ‖d‖∞ ≤ u` except with
+probability at most `α`. -/
 @[paper_result "Equation (10)" (verdict := corrected) (severity := moderate)]
-alias eq_10 := supNorm_mem
-/-- Eq. (10) as printed is false (the printed `l` excludes `‖d‖∞ = 0`). -/
+alias eq_10 := measure_supNorm_band_fail_le
+/-- Eq. (10) as printed is false: with point-mass data the printed `l` excludes `‖d‖∞ = 0` with
+probability more than `α`. -/
 @[paper_result "Equation (10)" (verdict := corrected) (severity := moderate)]
 alias eq_10_counterexample := normLowPrinted_never_covers
 
@@ -144,58 +168,81 @@ alias thm_3_4_reject_iff := exists_diffL_pos_iff
 /-- Theorem 3.4: the p-value `inf {α : the test rejects}` of eq. (24) is valid, `μ{p ≤ s} ≤ s`. -/
 @[paper_result "Theorem 3.4" (verdict := asStated) (severity := nit)]
 alias thm_3_4_pvalue := measure_pValue_le
-/-- Theorem 3.4: the p-value of eq. (24) is `min(1, α*)` for the root `α*` of eq. (11); the root
-exceeds `1` when `‖d^+‖∞` is small, where no level rejects. -/
+/-- Theorem 3.4: the p-value (24) of the test is `min(1, α*)` for the root `α*` of eq. (11) at
+`D = ‖d^+‖∞`; the paper omits the cap at `1`. -/
 @[paper_result "Theorem 3.4" (verdict := asStated) (severity := nit)]
-alias thm_3_4_root := pValueOf_root
-/-- Appendix B's proof says some level rejects whenever some `d(x) > 0`; with `n_a = n_b = n`
-some level below `1` rejects iff `4 exp(−nD²/2) < 1`. -/
+alias thm_3_4_root := pLE_eq_root
+/-- Appendix B's proof says some level rejects whenever some `d_{n_a,n_b}(x) > 0`; with
+`n_a = n_b = n` some level below `1` rejects iff `4 exp(−nD²/2) < 1`. -/
 @[paper_result "Theorem 3.4" (verdict := asStated) (severity := nit)]
 alias thm_3_4_nonempty := exists_reject_dkw_iff
 /-- Appendix B's claim fails: with `n_a = n_b = 1` no level below `1` rejects, even at `D = 1`. -/
 @[paper_result "Theorem 3.4" (verdict := asStated) (severity := nit)]
 alias thm_3_4_empty := never_rejects_one
-/-- Eq. (11): the p-value is determined by the root of `‖d^+‖∞ = ε_{n_a}(α/2) + ε_{n_b}(α/2)`. -/
-@[paper_result "Equation (11)" (verdict := asStated)]
-alias eq_11 := pValueOf_root
+/-- Eq. (11): the p-value is `min(1, root)` for the root of
+`‖d^+‖∞ = ε_{n_a}(α/2) + ε_{n_b}(α/2)`; the paper omits the cap at `1`. -/
+@[paper_result "Equation (11)" (verdict := asStated) (severity := nit)]
+alias eq_11 := pLE_eq_root
+/-- Eq. (11): a root exists for every `D ≥ 0`, namely
+`4 exp(−2D²/(n_a^{−1/2} + n_b^{−1/2})²)`. -/
+@[paper_result "Equation (11)" (verdict := asStated) (severity := nit)]
+alias eq_11_exists := dkwEps_add_closedRoot
 
 /-- Eq. (12) corrected: with `n_a = n_b = n` the p-value is `min(1, 4 exp(−n‖d^+‖²/2))`. -/
 @[paper_result "Equation (12)" (verdict := corrected) (severity := minor)]
-alias eq_12 := pValueOf_dkw_eq
+alias eq_12 := pLE_equal_eq
 /-- Eq. (12) as printed, `2 exp(−n‖d^+‖²/2)`, is half the root of eq. (11). -/
 @[paper_result "Equation (12)" (verdict := corrected) (severity := minor)]
 alias eq_12_half := printedPValue_mul_two
-/-- Eq. (12) as printed is anti-conservative: at the level equal to the printed value, the test of
-Theorem 3.4 does not reject. -/
+/-- Eq. (12) as printed is strictly below the p-value whenever it is below `1`. -/
 @[paper_result "Equation (12)" (verdict := corrected) (severity := minor)]
-alias eq_12_counterexample := not_reject_at_printedPValue
+alias eq_12_printed_lt := printedPValue_lt_pLE
+/-- Eq. (12) as printed fails on data: with eight observations equal to `1` in arm A and eight equal
+to `0` in arm B it is below `0.05`, but the level-`0.05` test does not reject and the p-value is
+above `0.05`. -/
+@[paper_result "Equation (12)" (verdict := corrected) (severity := minor)]
+alias eq_12_counterexample := printedPValue_false_rejection
 
 /-- Eq. (13): for `n_a ≠ n_b` the p-value lies between `p_{max(n_a,n_b)}` and `p_{min(n_a,n_b)}`
-with `p_n(d) = min(1, 4 exp(−nd²/2))`. -/
-@[paper_result "Equation (13)" (verdict := asStated)]
-alias eq_13 := pValueOf_sandwich_dkw
+with `p_n(d) = min(1, 4 exp(−nd²/2))`; the paper omits the cap at `1`. -/
+@[paper_result "Equation (13)" (verdict := asStated) (severity := nit)]
+alias eq_13 := pLE_sandwich
+/-- Eq. (13): for `n_a ≠ n_b` the root need not "be found numerically"; the p-value is
+`min(1, 4 exp(−2‖d^+‖²/(n_a^{−1/2} + n_b^{−1/2})²))`. -/
+@[paper_result "Equation (13)" (verdict := asStated) (severity := nit)]
+alias eq_13_closed := pLE_eq_closedRoot
 
 /-- Corollary 3.5: under `F_a ≤ F_b` the test "some `d^u(α, x) < 0`" has size at most `α`. -/
 @[paper_result "Corollary 3.5" (verdict := asStated) (severity := nit)]
 alias cor_3_5 := measure_diffU_neg_le
-/-- Corollary 3.5: the test rejects iff `sup (F_{n_a} − F_{n_b}) > ε_{n_a}(α/2) + ε_{n_b}(α/2)`;
-its p-value is `min(1, root)` as for Theorem 3.4. -/
+/-- Corollary 3.5: the test rejects iff
+`sup (F_{n_a} − F_{n_b}) > ε_{n_a}(α/2) + ε_{n_b}(α/2)`. -/
 @[paper_result "Corollary 3.5" (verdict := asStated) (severity := nit)]
 alias cor_3_5_reject_iff := exists_diffU_neg_iff
-/-- Eq. (14): the root equation for `‖d^-‖∞`, the same function of `D` as eq. (11). -/
-@[paper_result "Equation (14)" (verdict := asStated)]
-alias eq_14 := pValueOf_root
+/-- Corollary 3.5: the p-value is `min(1, α*)` for the root `α*` of eq. (14); the paper omits the
+cap at `1`. -/
+@[paper_result "Corollary 3.5" (verdict := asStated) (severity := nit)]
+alias cor_3_5_root := pGE_eq_root
+/-- Eq. (14): the p-value is `min(1, root)` for the root of
+`‖d^-‖∞ = ε_{n_a}(α/2) + ε_{n_b}(α/2)`; the paper omits the cap at `1`. -/
+@[paper_result "Equation (14)" (verdict := asStated) (severity := nit)]
+alias eq_14 := pGE_eq_root
 
 /-- §3.2.6: under `F_a = F_b` the two-sided test has size at most `α`, with no Bonferroni
 correction. -/
-@[paper_result "Section 3.2.6, test of A = B" (verdict := asStated)]
+@[paper_result "Section 3.2.6, test of A = B" (verdict := asStated) (severity := nit)]
 alias sec_3_2_6_typeI := twoSided_typeI
 /-- §3.2.6: the p-value of the two-sided test is `min(p^≼, p^≽)`. -/
-@[paper_result "Section 3.2.6, test of A = B" (verdict := asStated)]
-alias sec_3_2_6_min := pValueOf_or
-/-- §3.2.6: with `n_a = n_b = n` the two-sided p-value is `min(1, 4 exp(−n‖d‖∞²/2))`. -/
-@[paper_result "Section 3.2.6, test of A = B" (verdict := asStated)]
-alias sec_3_2_6_closed := pValueOf_two_dkw
+@[paper_result "Section 3.2.6, test of A = B" (verdict := asStated) (severity := nit)]
+alias sec_3_2_6_min := pEQ_eq_min
+/-- §3.2.6: with `n_a = n_b = n` the two-sided p-value is `min(1, 4 exp(−n‖d‖∞²/2))`; the paper
+omits the cap at `1`. -/
+@[paper_result "Section 3.2.6, test of A = B" (verdict := asStated) (severity := nit)]
+alias sec_3_2_6_closed := pEQ_equal_eq
+/-- §3.2.6: for `n_a ≠ n_b` the two-sided p-value lies between `p_{max(n_a,n_b)}(‖d‖∞)` and
+`p_{min(n_a,n_b)}(‖d‖∞)`, with `p_n` capped at `1`. -/
+@[paper_result "Section 3.2.6, test of A = B" (verdict := asStated) (severity := nit)]
+alias sec_3_2_6_sandwich := pEQ_sandwich
 
 /-- §3.2.6 list, bullets 1–2: `l > 0` iff `sup d^l > 0` or `inf d^u < 0`, for the corrected
 `l`. -/
@@ -212,6 +259,11 @@ alias sec_3_2_6_bullets_23 := sup_inf_iff_exists
 @[paper_result "Section 3.2.6, equivalent statements" (verdict := corrected)
   (severity := moderate)]
 alias sec_3_2_6_bullets_34 := reject_iff_bands_disjoint
+/-- §3.2.6 list, bullets 3 and 5: the quantile bands are disjoint at some `p ∈ [0, 1]` iff the band
+on `d` excludes `0` at some `x`, for any two samples. -/
+@[paper_result "Section 3.2.6, equivalent statements" (verdict := corrected)
+  (severity := moderate)]
+alias sec_3_2_6_bullet_5 := quantile_bands_disjoint_ecdf_iff
 /-- §3.2.6 list, bullet 1 with the printed `l`: `l > 0` while the test does not reject. -/
 @[paper_result "Section 3.2.6, equivalent statements" (verdict := corrected)
   (severity := moderate)]
@@ -224,12 +276,16 @@ alias eq_15 := dkw_radius_eq
 @[paper_result "Equation (15)" (verdict := asStated)]
 alias eq_15_le := dkw_radius_le
 
-/-- §3.2.7: a band on `d` that contains `0` and has diameter at most `τ` gives `u ≤ τ`. The text's
-"`r ≤ τ/2` gives diameter less than `τ`" needs `r < τ/2`. -/
-@[paper_result "Section 3.2.7, tolerance" (verdict := asStated) (severity := nit)]
-alias sec_3_2_7 := normUp_le_of_width
+/-- §3.2.7: with radius `r ≤ τ/2`, the band on `d` contains `0` everywhere while `‖d‖∞ > τ` with
+probability at most `α`. At `r = τ/2` the diameter can equal `τ`, where the text says "less
+than". -/
+@[paper_result "Section 3.2.7, tolerance" (verdict := asStated) (severity := remark)]
+alias sec_3_2_7 := measure_tolerance_le
+/-- §3.2.7: a band on `d` that contains `0` and has diameter at most `τ` gives `u ≤ τ`. -/
+@[paper_result "Section 3.2.7, tolerance" (verdict := asStated) (severity := remark)]
+alias sec_3_2_7_up := normUp_le_of_width
 /-- §3.2.7: the band on `d` has diameter at most `2(ε_a + ε_b)`. -/
-@[paper_result "Section 3.2.7, tolerance" (verdict := asStated) (severity := nit)]
+@[paper_result "Section 3.2.7, tolerance" (verdict := asStated) (severity := remark)]
 alias sec_3_2_7_width := diffU_sub_diffL_le
 
 /-! ### §3.3: sequential inference -/
@@ -242,6 +298,13 @@ alias eq_16 := TimeUniform
 `α`. -/
 @[paper_result "Equation (16)" (verdict := asStated)]
 alias eq_16_two := allWithin_fail_le
+/-- Eq. (17): for `n* ≥ 2` the band with radius `√((n+1)(2 log n − log(α(n* − 1)))/n²)` holds at
+every `n ≥ n*` except with probability at most `α`, from the DKW inequality. -/
+@[paper_result "Equation (17)" (verdict := asStated)]
+alias eq_17 := darlingRobbins_band_fail_le
+/-- Eq. (17) for an i.i.d. sample, with no DKW hypothesis. -/
+@[paper_result "Equation (17)" (verdict := asStated)]
+alias eq_17_iid := darlingRobbins_band_fail_le_iid
 /-- Eq. (18): Szörényi et al.'s radius `√(log(π²n²/(3α))/(2n))`. -/
 @[paper_result "Equation (18)" (verdict := asStated)]
 alias eq_18 := szEps_eq
@@ -251,10 +314,14 @@ alias eq_18_valid := szorenyi_timeUniform
 /-- Eq. (18) for an i.i.d. sample: the time-uniform band holds with no DKW hypothesis. -/
 @[paper_result "Equation (18)" (verdict := asStated)]
 alias eq_18_valid_iid := szorenyi_timeUniform_iid
-/-- Eq. (19): Howard & Ramdas's bound needs `0.8 log(1612/α) ≥ 7`, i.e. `α ≤ 1612e^{−35/4} ≈
-0.2554`; the paper uses the radius at every level. -/
+/-- Eq. (19): given Howard & Ramdas's cited Theorem 2, the radius gives a confidence sequence at
+every level `α < 1612e^{−35/4} ≈ 0.2554`; the paper states no restriction on `α`. -/
 @[paper_result "Equation (19)" (verdict := conditional) (severity := minor)]
-alias eq_19 := howard_range_iff
+alias eq_19 := timeUniform_howard
+/-- Eq. (19): the condition `0.8 log(1612/α) ≥ 7` of Howard & Ramdas's theorem is
+`α ≤ 1612e^{−35/4}`. -/
+@[paper_result "Equation (19)" (verdict := conditional) (severity := minor)]
+alias eq_19_range := howard_range_iff
 /-- Eq. (19): the radius is nonincreasing in `n ≥ 1` for `α ≤ 1`. -/
 @[paper_result "Equation (19)" (verdict := conditional) (severity := minor)]
 alias eq_19_anti := howardEps_anti
@@ -292,14 +359,26 @@ alias eq_21_anytime := runMin_anytimeValid
 @[paper_result "Equation (21)" (verdict := conditional) (severity := minor)]
 alias eq_21_stopping := runMin_at_randomTime
 
+/-- §3.3.2, `A ≼ B`: except with probability `α`, `sup d^u < τ` at any `(n_a, n_b)` means
+`F_b − F_a < τ`, for `α` below twice the level cap of the time-uniform band. -/
+@[paper_result "Section 3.3.2, approximate null" (verdict := conditional) (severity := minor)]
+alias sec_3_3_2_le_prob := measure_seqError_LE_le
+/-- §3.3.2, `A ≽ B`: except with probability `α`, `inf d^l > −τ` at any `(n_a, n_b)` means
+`F_b − F_a > −τ`. -/
+@[paper_result "Section 3.3.2, approximate null" (verdict := conditional) (severity := minor)]
+alias sec_3_3_2_ge_prob := measure_seqError_GE_le
+/-- §3.3.2, `A =ᵈ B`: except with probability `α`, `u < τ` at any `(n_a, n_b)` means
+`|F_b − F_a| < τ`. -/
+@[paper_result "Section 3.3.2, approximate null" (verdict := conditional) (severity := minor)]
+alias sec_3_3_2_eq_prob := measure_seqError_EQ_le
 /-- §3.3.2: stopping when `sup d^u < τ` ensures `F_b − F_a < τ` on the band event. -/
-@[paper_result "Section 3.3.2, approximate null" (verdict := asStated)]
+@[paper_result "Section 3.3.2, approximate null" (verdict := conditional) (severity := minor)]
 alias sec_3_3_2_le := lt_of_accept
 /-- §3.3.2: stopping when `inf d^l > −τ` ensures `F_b − F_a > −τ` on the band event. -/
-@[paper_result "Section 3.3.2, approximate null" (verdict := asStated)]
+@[paper_result "Section 3.3.2, approximate null" (verdict := conditional) (severity := minor)]
 alias sec_3_3_2_ge := neg_lt_of_accept
 /-- §3.3.2: stopping when `u < τ` ensures `|F_b − F_a| < τ` on the band event. -/
-@[paper_result "Section 3.3.2, approximate null" (verdict := asStated)]
+@[paper_result "Section 3.3.2, approximate null" (verdict := conditional) (severity := minor)]
 alias sec_3_3_2_eq := abs_lt_of_accept
 
 /-- Table 1, `A ≼ B`: any wrong conclusion at any `(n_a, n_b)` has probability at most `α`. -/
@@ -311,15 +390,22 @@ alias table_1_ge := measure_seqError_GE_le
 /-- Table 1, `A =ᵈ B`, with the corrected `l`: any wrong conclusion has probability at most `α`. -/
 @[paper_result "Table 1" (verdict := corrected) (severity := moderate)]
 alias table_1_eq := measure_seqError_EQ_le
-/-- Table 1, `A =ᵈ B`, with the printed `l`: the rule `l > 0` rejects a true null with
-probability one. -/
+/-- Table 1, `A =ᵈ B`, with the printed `l`: on point-mass data the rule `l > 0` rejects a true null
+at every `(n_a, n_b)` with probability more than `α` (in the proof, on every outcome). -/
 @[paper_result "Table 1" (verdict := corrected) (severity := moderate)]
 alias table_1_counterexample := normLowPrinted_const_rejects
 
-/-- §3.3.3: a band on `d` of diameter below `τ` forces the test of `A =ᵈ B` to stop; the radius
-`r` must satisfy `r < τ/2`, not `r ≤ τ/2`. -/
-@[paper_result "Section 3.3.3, maximum sample size" (verdict := corrected) (severity := nit)]
-alias sec_3_3_3 := stops_of_band_lt
+/-- §3.3.3: if `2ε_n(α/2) ≤ r` for the radius of eq. (19) and `r < τ/2`, each test of Table 1 has
+stopped once `n_a, n_b ≥ n`. The section prints no condition on `r`; at `r = τ/2` a test need not
+have stopped. -/
+@[paper_result "Section 3.3.3, maximum sample size" (verdict := asStated) (severity := remark)]
+alias sec_3_3_3 := stops_of_sampleSize
+/-- §3.3.3: such an `n` exists for every `τ > 0` and `α ∈ (0, 1]`. -/
+@[paper_result "Section 3.3.3, maximum sample size" (verdict := asStated) (severity := remark)]
+alias sec_3_3_3_exists := exists_sampleSize_stops
+/-- §3.3.3: a band on `d` with `2(ε_a + ε_b) < τ` forces the test of `A =ᵈ B` to stop. -/
+@[paper_result "Section 3.3.3, maximum sample size" (verdict := asStated) (severity := remark)]
+alias sec_3_3_3_band := stops_of_band_lt
 
 /-! ### Appendices -/
 
@@ -330,30 +416,34 @@ alias eq_23 := measure_abs_band_fail_le
 @[paper_result "Equation (23)" (verdict := asStated)]
 alias eq_23_event := absLow_le_abs_le
 
-/-- Eq. (24) with `inf ∅ := 1`: the set of rejecting levels can be empty, and the p-value is at
-most `1`. -/
+/-- Eq. (24) with `inf ∅ := 1` (`pValueOf`): the p-value is at most `1`. -/
 @[paper_result "Equation (24)" (verdict := asStated) (severity := nit)]
 alias eq_24 := pValueOf_le_one
 /-- Eq. (24): the set of rejecting levels is empty with one observation per arm. -/
 @[paper_result "Equation (24)" (verdict := asStated) (severity := nit)]
 alias eq_24_empty := never_rejects_one
-/-- Eq. (25): the root equation of Appendix B, the same as eq. (11). -/
-@[paper_result "Equation (25)" (verdict := asStated)]
-alias eq_25 := pValueOf_root
+/-- Eq. (25) corrected: the p-value is `min(1, root)`, whether or not some level rejects. -/
+@[paper_result "Equation (25)" (verdict := corrected) (severity := nit)]
+alias eq_25 := pLE_eq_root
+/-- Appendix B says the set of rejecting levels "is not empty" once some `d_{n_a,n_b}(x) > 0`. That
+is false: with one observation per arm, `1` and `0`, no level in `(0, 1]` rejects. -/
+@[paper_result "Equation (25)" (verdict := corrected) (severity := nit)]
+alias eq_25_counterexample := appendixB_nonempty_false
 
-/-- Eqs. (26)–(28) with the corrected `l`: the confidence sets hold at every `(n_a, n_b)` at
-once. -/
-@[paper_result "Equation (26)" (verdict := asStated)]
+/-- Eq. (26): given the time-uniform band, the intervals for `sup d` hold at every `(n_a, n_b)` at
+once; with eq. (19) this covers `α < 2 · 0.2554`. -/
+@[paper_result "Equation (26)" (verdict := conditional) (severity := minor)]
 alias eq_26 := runningIntersection_cs
-/-- Eq. (27): the running intersection for `inf d`. -/
-@[paper_result "Equation (27)" (verdict := asStated)]
+/-- Eq. (27): the running intersection for `inf d`, under the same hypothesis as eq. (26). -/
+@[paper_result "Equation (27)" (verdict := conditional) (severity := minor)]
 alias eq_27 := runningIntersection_cs
 /-- Eq. (28) with the corrected `l`: the running intersection for `‖d‖∞`. -/
 @[paper_result "Equation (28)" (verdict := corrected) (severity := moderate)]
 alias eq_28 := runningIntersection_cs
-/-- Eq. (28) with the printed `l` misses `‖d‖∞ = 0` with probability one. -/
+/-- Eq. (28) with the printed `l` fails: with point-mass data `l > 0 = ‖d‖∞` at every `(n_a, n_b)`,
+for any positive radius, with probability more than `α` (in the proof, on every outcome). -/
 @[paper_result "Equation (28)" (verdict := corrected) (severity := moderate)]
-alias eq_28_counterexample := normLowPrinted_never_covers
+alias eq_28_counterexample := normLowPrinted_const_rejects
 
 /-! ### Non-vacuity -/
 
@@ -408,8 +498,36 @@ alias witness_prop_3_1_eq_9_applied := WitnessApplied.measure_diff_band_fail_le_
 @[paper_witness "Corollary 3.2"]
 alias witness_cor_3_2_applied := WitnessApplied.measure_sup_inf_band_fail_le_model
 
-/-- The hypotheses of Corollary 3.3 are satisfiable. -/
-@[paper_witness "Corollary 3.3"]
+/-- The hypotheses of Equation (7) (`eq_7_right_prob`) are satisfiable. -/
+@[paper_witness "Equation (7)"]
+alias witness_eq_7_right_prob_applied := WitnessApplied.measure_quantileR_band_fail_le_model
+
+/-- The order-statistic identity at the sample `0, 1, 2`. -/
+@[paper_witness "Section 3.2.2, order statistics"]
+alias witness_sec_3_2_2_applied := WitnessApplied.qUpper_ecdf_model
+
+/-- The quantile bands of two separated samples are disjoint. -/
+@[paper_witness "Section 3.2.6, equivalent statements"]
+alias witness_sec_3_2_6_bullet_5_applied := WitnessApplied.quantile_bands_disjoint_model
+
+/-- The hypotheses of Section 3.2.7 are satisfiable. -/
+@[paper_witness "Section 3.2.7, tolerance"]
+alias witness_sec_3_2_7_applied := WitnessApplied.measure_tolerance_le_model
+
+/-- The hypotheses of Equation (17) (`eq_17`) are satisfiable. -/
+@[paper_witness "Equation (17)"]
+alias witness_eq_17_applied := WitnessApplied.darlingRobbins_model
+
+/-- The hypotheses of Equation (17) (`eq_17_iid`) are satisfiable. -/
+@[paper_witness "Equation (17)"]
+alias witness_eq_17_iid_applied := WitnessApplied.darlingRobbins_iid_model
+
+/-- Howard & Ramdas's bound, the hypothesis of Equation (19), is satisfiable. -/
+@[paper_witness "Equation (19)"]
+alias witness_eq_19_applied := WitnessApplied.timeUniform_howard_model
+
+/-- The hypotheses of Corollary 3.3 and Equation (10) are satisfiable. -/
+@[paper_witness "Corollary 3.3" "Equation (10)"]
 alias witness_cor_3_3_applied := WitnessApplied.measure_supNorm_band_fail_le_model
 
 /-- The hypotheses of Theorem 3.4 (`thm_3_4`) are satisfiable. -/
@@ -456,16 +574,16 @@ alias witness_eq_21_anytime_applied := WitnessApplied.runMin_anytimeValid_model
 @[paper_witness "Equation (21)"]
 alias witness_eq_21_stopping_applied := WitnessApplied.runMin_at_randomTime_model
 
-/-- The hypotheses of Table 1 (`table_1_le`) are satisfiable. -/
-@[paper_witness "Table 1"]
+/-- The hypotheses of Table 1 (`table_1_le`) and Section 3.3.2 are satisfiable. -/
+@[paper_witness "Table 1" "Section 3.3.2, approximate null"]
 alias witness_table_1_le_applied := WitnessApplied.measure_seqError_LE_le_model
 
-/-- The hypotheses of Table 1 (`table_1_ge`) are satisfiable. -/
-@[paper_witness "Table 1"]
+/-- The hypotheses of Table 1 (`table_1_ge`) and Section 3.3.2 are satisfiable. -/
+@[paper_witness "Table 1" "Section 3.3.2, approximate null"]
 alias witness_table_1_ge_applied := WitnessApplied.measure_seqError_GE_le_model
 
-/-- The hypotheses of Table 1 (`table_1_eq`) are satisfiable. -/
-@[paper_witness "Table 1"]
+/-- The hypotheses of Table 1 (`table_1_eq`) and Section 3.3.2 are satisfiable. -/
+@[paper_witness "Table 1" "Section 3.3.2, approximate null"]
 alias witness_table_1_eq_applied := WitnessApplied.measure_seqError_EQ_le_model
 
 /-- The hypotheses of Equation (23) are satisfiable. -/
@@ -478,19 +596,8 @@ alias witness_eq_26_28_applied := WitnessApplied.runningIntersection_cs_model
 
 /-! ### Not formalized -/
 
-/-- The risk difference `E L(B) − E L(A)`, a definition; the claim that `B ≼ A` iff
-`E L(B) ≤ E L(A)` for every nondecreasing `L` is classical (Hadar & Russell 1969), cited. -/
-paper_not_formalized "Equation (1)"
-
-/-- The order-statistic description `Q_n(p) = x_(⌊np⌋+1)`, `Q_n^→(p) = x_(⌈np⌉)`: checked by hand
-and in the Python mirror. -/
-paper_not_formalized "Section 3.2.2, order statistics"
-
-/-- Darling & Robbins's radius, cited; not checked. -/
-paper_not_formalized "Equation (17)"
-
-/-- The renewal likelihood of a censored sequence of waiting times. The product runs to `n` where
-`n_a` is meant, and a parenthesis is missing. -/
+/-- The renewal likelihood of a censored sequence of waiting times. The product runs to `n − 1`
+where `n_a − 1` is meant, and a parenthesis is missing. -/
 paper_not_formalized "Equation (22)" (severity := nit)
 
 /-- Case studies on Netflix data. -/

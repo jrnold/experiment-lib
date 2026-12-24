@@ -561,3 +561,210 @@ def test_var_sum_pairs():
         m = F(sum(vals), len(zs))
         v = F(sum(x * x for x in vals), len(zs)) - m * m
         assert v == F(5 * k - 2, 16)
+
+
+# ---------------------------------------------------------------------------------------------
+# Theorem 5's O(1/k) term with an explicit constant (Lean `Weights.lean`)
+
+
+def burnin_weights(k):
+    """`A_i = E[1{Z_i = Z_{i-1} = 1} / k_11]`, with `A_0 = 0`."""
+    A = [F(0)] * k
+    for z in designs(k):
+        q = [0] + [z[i] * z[i - 1] for i in range(1, k)]
+        k11 = sum(q)
+        if k11:
+            for i in range(k):
+                A[i] += F(q[i], k11)
+    return [a / 2**k for a in A]
+
+
+def test_sum_abs_weights_le_38_over_k():
+    """Lean `sum_abs_bcWeight_sub_le`: `Sum_i |A_i - 1/k| <= 38/k`."""
+    for k in range(1, 12):
+        assert sum(abs(a - F(1, k)) for a in burnin_weights(k)) <= F(38, k)
+
+
+def test_covariance_with_k11_and_second_order_identity():
+    """Lean `abs_covSum_le`, `Ez_kww_sub_sq`, `sq_mul_wb`, with `m = E k_11 = (k - 1)/4`."""
+    for k in range(2, 10):
+        m = F(k - 1, 4)
+        q = {z: [0] + [z[i] * z[i - 1] for i in range(1, k)] for z in designs(k)}
+        cov = [expect(k, lambda z: F(q[z][i] * sum(q[z]))) - m / 4 for i in range(1, k)]
+        assert max(abs(c) for c in cov) <= F(9, 16)
+        assert expect(k, lambda z: (sum(q[z]) - m) ** 2) == sum(cov)
+        for z in designs(k):
+            K = sum(q[z])
+            for qi in q[z]:
+                w = F(qi, K) if K else F(0)
+                assert m**2 * w == qi * (2 * m - K) + w * (K - m) ** 2
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_theorem5_bias_bound(seed):
+    """Lean `bc_bias_le_paper` and `abs_bc_design_le` on random chains."""
+    rng = random.Random(500 + seed)
+    k, l, b = rng.choice([(3, 3, 1), (4, 2, 1), (5, 3, 2)])
+    T = k * l
+    P, mu, D, D1, D0, rho = rand_chain(rng, 3, T)
+    lam = max(abs(x) for t in mu for w in t for x in w)
+    m1, m0, tau = pure(P, mu, D1, D0, T)
+    act = expect(k, lambda z: bc_given(z, means(P, mu, D, path_of(z, l), T), l, b))
+    no_carry = expect(k, lambda z: bc_given(z, [m1[t] if z[t // l] else m0[t] for t in range(T)], l, b))
+    assert abs(no_carry - gate(tau, k, l)) <= 78 * lam / k
+    if rho < 1:
+        assert abs(act - gate(tau, k, l)) <= 4 * lam * rho**b / ((1 - rho) * l) + 78 * lam / k
+
+
+# ---------------------------------------------------------------------------------------------
+# Corollaries 2, 3, 7, and 8: squared bias, and the hand argument for the printed constants
+
+
+def test_corollary_7_squared_bias():
+    """Lean `sq_bias_gate_le_printed`: with `(1 - rho)^2 l^3 >= (4/3) k l` the squared leading bias
+    `(4 L/((1 - rho) l))^2` is at most `48^{2/3} L^2 ((1 - rho) T)^{-2/3}`; compared as cubes."""
+    for rho, k, l in ((F(1, 2), 3, 4), (F(1, 2), 2, 4), (F(1, 3), 5, 4), (F(0), 3, 2)):
+        T, c = k * l, 1 - rho
+        assert c**2 * l**3 >= F(4, 3) * T
+        lead = 4 / (c * l)
+        assert lead**6 <= F(2304) / (c**2 * T**2)
+        P, mu = copy_chain(T, rho)
+        _, _, tau = pure(P, mu, [F(0), F(1)], [F(1), F(0)], T)
+        e = expect(k, lambda z: dm_given(z, means(P, mu, [F(1), F(0)], path_of(z, l), T), l, 0))
+        assert abs(e - gate(tau, k, l)) <= lead + F(2, 2**k)
+
+
+def test_corollary_8_squared_bias():
+    """Lean `sq_bias_fate_le_log_block`, on the copy chain with `b = ceil((t_mix/2) log T)`."""
+    import math
+
+    for rho, k, C in ((F(1, 2), 4, 1), (F(1, 2), 6, 1), (F(1, 3), 5, 2)):
+        t = -1 / math.log(rho)
+        found = False
+        for b in range(1, 12):
+            T = k * (b + C)
+            h = t / 2 * math.log(T)
+            if not h <= b <= h + 1:
+                continue
+            found, l = True, b + C
+            P, mu = copy_chain(T, rho)
+            _, _, tau = pure(P, mu, [F(0), F(1)], [F(1), F(0)], T)
+            e = expect(k, lambda z: dm_given(z, means(P, mu, [F(1), F(0)], path_of(z, l), T), l, b))
+            K = 4 / ((1 - float(rho)) * C) + 2 * (t + C + 1)
+            assert float(e - fate(tau, k, l, b)) ** 2 <= K**2 / T
+            gap = abs(float(fate(tau, k, l, b) - gate(tau, k, l)))
+            assert float(e - gate(tau, k, l)) ** 2 <= (K / math.sqrt(T) + gap) ** 2
+        assert found
+
+
+def test_switch_weight_is_half_of_the_total_weight():
+    """Hand argument for Corollaries 7 and 8: requiring a switch at block `i >= 1` leaves design
+    mean weight `(1 - 2^{1-k})/(k - 1)`, against `2(1 - 2^{-k})/k` in total."""
+    for k in range(2, 11):
+
+        def wt(z, i):
+            return F(1, sum(z)) if z[i] else F(1, k - sum(z))
+
+        for i in range(1, k):
+            assert expect(k, lambda z: wt(z, i) * (z[i] != z[i - 1])) == (1 - F(2, 2**k)) / (k - 1)
+        assert expect(k, lambda z: wt(z, 0)) == 2 * (1 - F(1, 2**k)) / k
+
+
+def test_block_alternating_variance_tends_to_4():
+    """Hand argument for Corollaries 7 and 8: with means `+-1` alternating by block (even `k`), given
+    `k_1` the variance is `k^2/(k_1 k_0 (k - 1))`. So `k Var` falls to 4, a quarter of Lemma 12's 16."""
+    from math import comb
+
+    def k_var(k):
+        return k * sum(comb(k, j) * F(k * k, j * (k - j) * (k - 1)) for j in range(1, k)) / 2**k
+
+    for k in (4, 6, 8):
+        l = 1
+        m = [F((-1) ** i) for i in range(k)]
+        first = expect(k, lambda z: dm_given(z, m, l, 0))
+        assert first == 0
+        assert k * expect(k, lambda z: dm_given(z, m, l, 0) ** 2) == k_var(k)
+    vals = [k_var(k) for k in (10, 40, 160, 640)]
+    assert all(a > b > 4 for a, b in zip(vals, vals[1:]))
+    assert vals[-1] < F(403, 100)
+
+
+def test_corollaries_7_8_constants_from_the_hand_argument():
+    """At `c^2 l^3 = (4/3) T`: `4/(c^2 l^2) + 4 l/T = 7 l/T`, and `7^3 (4/3) < 48^2`. At
+    `l = (t/2) log T`, `4 l/T` has coefficient 2, below the printed 6."""
+    c, l = F(1, 3), F(12)
+    T = c**2 * l**3 * F(3, 4)
+    assert 4 / (c**2 * l**2) + 4 * l / T == 7 * l / T
+    assert F(7) ** 3 * F(4, 3) < F(48) ** 2
+    assert F(4, 2) < 6
+
+
+def test_lower_bound_instances():
+    """The three instances of the hand argument for Corollaries 2 and 7's lower bound."""
+    # effect on the burn-in only: the estimator's mean is 0 and the GATE is psi b/l
+    k, l, b, psi = 4, 5, 2, F(1, 3)
+    tau = [psi if t % l < b else F(0) for t in range(k * l)]
+    assert expect(k, lambda z: dm_given(z, [tau[t] * z[t // l] for t in range(k * l)], l, b)) == 0
+    assert gate(tau, k, l) == psi * b / l
+    # copy chain, no burn-in: l |bias| stays bounded away from 0
+    rho = F(1, 2)
+    for l in (2, 4, 8, 16):
+        T = k * l
+        P, mu = copy_chain(T, rho)
+        _, _, tau = pure(P, mu, [F(0), F(1)], [F(1), F(0)], T)
+        e = expect(k, lambda z: dm_given(z, means(P, mu, [F(1), F(0)], path_of(z, l), T), l, 0))
+        assert l * abs(e - gate(tau, k, l)) >= 1
+
+
+# ---------------------------------------------------------------------------------------------
+# Section 5.1's toy chains and Assumption 2
+
+
+def toy_step(x, w):
+    """One step of the state `(H, M)` of Section 5.1's random walk on `{0,...,20} x {1,2,3}`."""
+    h, m = x
+    up = F(7, 10) if w else F(3, 10)
+    out = {}
+    for h2, p in ((min(h + m, 20), up), (max(h - m, 0), 1 - up)):
+        for m2 in (1, 2, 3):
+            q = p * (F(2, 3) if m2 == m else F(1, 6))
+            out[(h2, m2)] = out.get((h2, m2), F(0)) + q
+    return out
+
+
+def test_toy_random_walk_has_no_one_step_contraction():
+    """Section 5.1: from `H = 0` and `H = 20` the next states are disjoint, so the total variation
+    distance stays 1 and Assumption 2 fails for every `rho < 1`. The supports do not depend on the
+    treatments; they meet for every pair of starting states after 4 steps, and not after 3, so the
+    chain contracts total variation over 4 steps."""
+    for w in range(2):
+        for m in (1, 2, 3):
+            a, b = toy_step((0, m), w), toy_step((20, m), w)
+            assert sum(a.values()) == sum(b.values()) == 1
+            assert not set(a) & set(b)
+    states = [(h, m) for h in range(21) for m in (1, 2, 3)]
+    nxt = {x: set(toy_step(x, 0)) for x in states}
+    assert nxt == {x: set(toy_step(x, 1)) for x in states}
+    sup = {x: {x} for x in states}
+    for n in range(1, 5):
+        sup = {x: set().union(*(nxt[y] for y in s)) for x, s in sup.items()}
+        meet = all(sup[x] & sup[y] for x in states for y in states)
+        assert meet == (n >= 4)
+
+
+def test_toy_jump_to_zero_contracts():
+    """The supplement's simpler chain jumps to 0 with probability at least 0.3 from every state, so
+    the state `(H, M)` contracts total variation in one step, by at most 1 - 0.3/2 = 0.85."""
+    states = [(h, m) for h in range(21) for m in (1, 2, 3)]
+    for w in range(2):
+        jump = F(3, 10) if w else F(7, 10)
+        rows = {}
+        for h, m in states:
+            row = {}
+            for h2, p in ((min(h + m, 20), 1 - jump), (0, jump)):
+                for m2 in (1, 2, 3):
+                    row[(h2, m2)] = row.get((h2, m2), F(0)) + p * (F(2, 3) if m2 == m else F(1, 6))
+            rows[(h, m)] = row
+        for x, y in itertools.combinations(states, 2):
+            overlap = sum(min(p, rows[y].get(u, F(0))) for u, p in rows[x].items())
+            assert 1 - overlap <= F(85, 100)

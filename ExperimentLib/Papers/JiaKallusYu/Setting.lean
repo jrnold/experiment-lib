@@ -5,7 +5,7 @@ radius-`r` truncated exposure.
 
 * `Setup`: `N` units, a horizon of `T` rounds (`Fin T`, 0-indexed), a clustering `clus`, closed
   interference neighbourhoods `nb` (`i ∈ nb i`), time blocks of length `ℓ ≥ 1` (`blk t = ⌊t/ℓ⌋`),
-  and a treatment probability `q ∈ (0, 1)`. The paper's design (Definition 2.4) is `q = 1/2`; any
+  and a treatment probability `q ∈ (0, 1)`. The paper's design (Definition 4) is `q = 1/2`; any
   `q` is allowed here.
 * `design`: independent `Bernoulli(q)` coins on the cluster × time-block cells (`K × Fin T`; cells
   `(C, b)` with `b` beyond the last block are drawn but never read).
@@ -19,10 +19,10 @@ radius-`r` truncated exposure.
   `p^r_{ita} ≥ q_a^{d_Π(i)(1 + ⌈r/ℓ⌉)}` with `d_Π(i)` the cluster degree (`cdeg`). The paper's
   eq. `eq:p_min` states this with `=`; it is an equality when the window meets `1 + ⌈r/ℓ⌉`
   blocks, and only `≥` holds when it is truncated at round 0 (`ExPmin.pmin_ne`).
-* `Dep` (the dependence graph `E_Π`, Definition 2.6): `i ≁ i'` iff some cluster meets both
-  neighbourhoods. `dep_refl`, `dep_symm`; `card_dep_le` (Corollary 3.6's count, corrected):
-  with symmetric neighbourhoods of size at most `D + 1` and clusters of size at most `N_c`,
-  `|{i' : i ≁ i'}| ≤ d_Π(i) · N_c · (D + 1)`; the paper writes `D` for `D + 1`
+* `Dep` (the dependence graph `E_Π`, Definition 7): `i ≁ i'` iff some cluster meets both
+  neighbourhoods. `dep_refl`, `dep_symm`; `card_dep_le` (the count in Corollary 4's proof, with
+  `D + 1`): with symmetric neighbourhoods of size at most `D + 1` and clusters of size at most
+  `N_c`, `|{i' : i ≁ i'}| ≤ d_Π(i) · N_c · (D + 1)`; the paper writes `D` for `D + 1`
   (`card_dep_bound_counterexample`).
 * Reading lemmas for the product design (`Statistics.DesignBased.ReadsOnly`): the exposure
   reads `cells`, and a function of the treatments of `nb i` up to time `t` reads only cells of
@@ -148,7 +148,7 @@ omit [Fintype U] [DecidableEq U] [Fintype K] [DecidableEq K] in
 lemma prob_le_one (a : Bool) : S.prob a ≤ 1 := by
   unfold prob; cases a <;> simp <;> linarith [S.hq0, S.hq1]
 
-/-- The [clustered switchback design](goal) (Definition 2.4 with `Ber(q)` coins). -/
+/-- The [clustered switchback design](goal) (Definition 4 with `Ber(q)` coins). -/
 noncomputable def design : FiniteDesign (K × Fin S.T → Bool) :=
   bernoulliDesign (fun _ => S.q) (fun _ => S.hq0.le) (fun _ => S.hq1.le)
 
@@ -199,7 +199,7 @@ theorem expProb_eq (r : ℕ) (a : Bool) (i : U) (t : Fin S.T) :
 lemma expProb_pos (r : ℕ) (a : Bool) (i : U) (t : Fin S.T) : 0 < S.expProb r a i t := by
   rw [expProb_eq]; exact pow_pos (S.prob_pos a) _
 
-/-- The [cluster degree `d_Π(i)`](goal) (Definition 2.7): the number of clusters meeting `nb i`. -/
+/-- The [cluster degree `d_Π(i)`](goal) (Definition 8): the number of clusters meeting `nb i`. -/
 def cdeg (i : U) : ℕ := ((S.nb i).image S.clus).card
 
 omit [Fintype U] [DecidableEq U] [Fintype K] [DecidableEq K] in
@@ -260,7 +260,7 @@ theorem expProb_ge (r : ℕ) (a : Bool) (i : U) (t : Fin S.T) :
   rw [expProb_eq]
   exact pow_le_pow_of_le_one (S.prob_pos a).le (S.prob_le_one a) (S.card_cells_le r i t)
 
-/-- The [dependence graph `E_Π`](goal) (Definition 2.6): [`i ≁ i'`](goal) iff some cluster meets
+/-- The [dependence graph `E_Π`](goal) (Definition 7): [`i ≁ i'`](goal) iff some cluster meets
 both `nb i` and `nb i'`. -/
 def Dep (i i' : U) : Prop := ¬ Disjoint ((S.nb i).image S.clus) ((S.nb i').image S.clus)
 
@@ -282,7 +282,7 @@ lemma ne_of_not_dep {i i' : U} (h : ¬ S.Dep i i') : i ≠ i' := by
   rintro rfl; exact h (S.dep_refl i)
 
 omit [Fintype K] in
-/-- **Dependent-pair count (Corollary 3.6, corrected).** If [neighbourhoods are
+/-- **Dependent-pair count (proof of Corollary 4, with `D + 1`).** If [neighbourhoods are
 symmetric](hyp:hsymm), [have at most `D + 1` members](hyp:hD) and [clusters have at most `Nc`
 units](hyp:hNc), then [`|{i' : i ≁ i'}| ≤ d_Π(i) · Nc · (D + 1)`](goal). -/
 theorem card_dep_le (D Nc : ℕ) (hsymm : ∀ i j, j ∈ S.nb i ↔ i ∈ S.nb j)

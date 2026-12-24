@@ -1,22 +1,22 @@
 /-
-Jia, Kallus & Yu (arXiv:2312.15574v6), §2.1 and Lemma 6.1: rapid mixing for finite-state
+Jia, Kallus & Yu (arXiv:2312.15574v6), §2.1 and Lemma 2: rapid mixing for finite-state
 Markov models, and what it gives the conditional means.
 
 A `Markov S St` model has a finite state space `St`, initial laws `init i` (the law of the state
 before round 0), kernels `P i n v` for the transition into round `n` that depend on the column `v`
-of treatments only through `nb i` (Assumption 2.3), and outcome functions `μ i t s v ∈ [0, 1]`
-that depend on `v` only through `nb i` (Assumption 2.1). Given `W = w`, unit `i`'s state law at
+of treatments only through `nb i` (Assumption 3), and outcome functions `μ i t s v ∈ [0, 1]`
+that depend on `v` only through `nb i` (Assumption 1). Given `W = w`, unit `i`'s state law at
 round `n` is `law init i w n`, and `mean i t w = Σ_s law(s) μ(s, w_{·t})` is `E[Y_{it} | W = w]`
 (the noise has conditional mean zero). Only the marginal law of each unit enters `mean`, so the
 initial laws are per unit.
 
-* `tv`: total variation `½ Σ |f − g|`. `Contraction ρ` is Assumption 2.4 (rapid mixing) with
+* `tv`: total variation `½ Σ |f − g|`. `Contraction ρ` is Assumption 4 (rapid mixing) with
   `ρ = e^{−1/t_mix}`: `d_TV(fP, gP) ≤ ρ d_TV(f, g)` for every kernel and all laws `f, g`.
 * `law_isProb`, `law_congr`: laws are probability vectors and depend only on the treatments of
   `nb i` up to round `n` (eq. 2.1).
-* `tv_law_le` (Lemma 6.1): if `w, w'` agree on `nb i × [n − m, n]` then
+* `tv_law_le` (Lemma 2): if `w, w'` agree on `nb i × [n − m, n]` then
   `d_TV(law_n(w), law_n(w')) ≤ ρ^m`. `abs_mean_sub_le`: `|mean w − mean w'| ≤ ρ^m`.
-* `tv_law_init_le` (Proposition 2.2, first part): two initial laws give state laws at round `n`
+* `tv_law_init_le` (Proposition 1, first part): two initial laws give state laws at round `n`
   within `ρ^{n+1} d_TV(init, init')`.
 * `Model.ofMean`: the deterministic model with outcomes equal to given conditional means
   (environment `Unit`). `markov_mixing`, `markov_meanBounded`, `markov_causal`: the model built
@@ -136,7 +136,7 @@ noncomputable def law (D : U → St → ℝ) (i : U) (w : U → Fin S.T → Bool
 noncomputable def mean (D : U → St → ℝ) (i : U) (t : Fin S.T) (w : U → Fin S.T → Bool) : ℝ :=
   ∑ s, Mk.law D i w t.val s * Mk.μ i t s (col w t.val)
 
-/-- **Rapid mixing** (Assumption 2.4) with [rate `ρ`](hyp:ρ). -/
+/-- **Rapid mixing** (Assumption 4) with [rate `ρ`](hyp:ρ). -/
 def Contraction (ρ : ℝ) : Prop :=
   ∀ i n v (f g : St → ℝ), IsProb f → IsProb g → tv (push f (Mk.P i n v)) (push g (Mk.P i n v))
     ≤ ρ * tv f g
@@ -169,7 +169,7 @@ lemma law_congr (D : U → St → ℝ) (i : U) {w w' : U → Fin S.T → Bool} :
       rw [law_congr D i n (fun j hj s hs => h j hj s (by omega)),
         Mk.P_local i (n + 1) _ _ (col_agree fun j hj s hs => h j hj s hs.le)]
 
-/-- **Lemma 6.1 (decaying temporal interference), for state laws.** Under [rapid mixing with rate
+/-- **Lemma 2 (decaying temporal interference), for state laws.** Under [rapid mixing with rate
 `ρ ≥ 0`](hyp:hρ,hc), if [`w`, `w'` agree on `nb i × [n − m, n]`](hyp:h) then [`d_TV(law_n(w),
 law_n(w')) ≤ ρ^m`](goal). -/
 theorem tv_law_le {ρ : ℝ} (hρ : 0 ≤ ρ) (hc : Mk.Contraction ρ) {D : U → St → ℝ}
@@ -190,7 +190,7 @@ theorem tv_law_le {ρ : ℝ} (hρ : 0 ≤ ρ) (hc : Mk.Contraction ρ) {D : U �
             (tv_law_le hρ hc hD i w w' m n fun j hj s hs1 hs2 => h j hj s (by omega) (by omega)) hρ
         _ = ρ ^ (m + 1) := by ring
 
-/-- **Lemma 6.1, for means.** Under [rapid mixing with rate `ρ ≥ 0`](hyp:hρ,hc), if [`w`, `w'`
+/-- **Lemma 2, for means.** Under [rapid mixing with rate `ρ ≥ 0`](hyp:hρ,hc), if [`w`, `w'`
 agree on `nb i × [t − m, t]`](hyp:h) then [`|E[Y_{it} | w] − E[Y_{it} | w']| ≤ ρ^m`](goal). -/
 theorem abs_mean_sub_le {ρ : ℝ} (hρ : 0 ≤ ρ) (hc : Mk.Contraction ρ) {D : U → St → ℝ}
     (hD : ∀ i, IsProb (D i)) (i : U) (t : Fin S.T) (m : ℕ) (w w' : U → Fin S.T → Bool)
@@ -203,7 +203,7 @@ theorem abs_mean_sub_le {ρ : ℝ} (hρ : 0 ≤ ρ) (hc : Mk.Contraction ρ) {D 
   exact (abs_sum_sub_le_tv (Mk.law_isProb hD i w _) (Mk.law_isProb hD i w' _)
     (fun s => Mk.μ_mem i t s _)).trans (Mk.tv_law_le hρ hc hD i w w' m t.val h)
 
-/-- **Proposition 2.2 (initial state), first part.** Under [rapid mixing with rate
+/-- **Proposition 1 (initial state), first part.** Under [rapid mixing with rate
 `ρ ≥ 0`](hyp:hρ,hc), [state laws from two initial laws are within `ρ^{n+1} d_TV(D_i, D'_i)` at
 round `n`](goal). -/
 theorem tv_law_init_le {ρ : ℝ} (hρ : 0 ≤ ρ) (hc : Mk.Contraction ρ) {D D' : U → St → ℝ}
@@ -296,7 +296,7 @@ theorem markov_causal : Mk.meanModel.Causal := by
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [Mk.μ_local i t s _ _ (col_agree fun j hj s' hs' => h j hj s' hs'.le)]
 
-/-- **Lemma 6.1 ⟹ `Mixing ρ`.** [The means of a Markov model with rapid mixing at rate
+/-- **Lemma 2 ⟹ `Mixing ρ`.** [The means of a Markov model with rapid mixing at rate
 `ρ ≥ 0`](hyp:hρ,hc) [satisfy the `Mixing ρ` hypothesis](goal). -/
 theorem markov_mixing {ρ : ℝ} (hρ : 0 ≤ ρ) (hc : Mk.Contraction ρ) : Mk.meanModel.Mixing ρ := by
   intro i t n w w' h

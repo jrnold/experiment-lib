@@ -17,45 +17,48 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Assumption 1 | As stated |  | `FaridaniLeung.Paper.assumption_1`, `FaridaniLeung.Paper.assumption1Points` |
+| Assumption 1 | As stated |  | `FaridaniLeung.Paper.assumption_1` |
+| Assumption 2 | As stated | minor | `FaridaniLeung.Paper.assumption_2` |
+| Assumption 5 | As stated |  | `FaridaniLeung.Paper.assumption_5` |
 | §2.2 | As stated |  | `FaridaniLeung.Paper.sec_2_2_separation` |
 | §2.3 | As stated |  | `FaridaniLeung.Paper.sec_2_3_rho` |
-| §3.1 | As stated | nit | `FaridaniLeung.Paper.sec_3_1_unbiased` |
-| Eq. Zbias | Corrected | minor | `FaridaniLeung.Paper.eq_zbias_counterexample`, `FaridaniLeung.Paper.eq_zbias_corrected`, `FaridaniLeung.Paper.eq_zbias_geometry` |
+| §3.1 | As stated | nit | `FaridaniLeung.Paper.sec_3_1_unbiased`, `FaridaniLeung.Paper.sec_3_1_conditional_mean` |
+| Eq. Zbias | Corrected | minor | `FaridaniLeung.Paper.eq_zbias_counterexample`, `FaridaniLeung.Paper.eq_zbias_site`, `FaridaniLeung.Paper.eq_zbias_corrected`, `FaridaniLeung.Paper.eq_zbias_geometry` |
 | Theorem 1 | Partial | moderate | `FaridaniLeung.Paper.thm_1_EW`, `FaridaniLeung.Paper.thm_1_bias`, `FaridaniLeung.Paper.thm_1_bias_rate`, `FaridaniLeung.Paper.thm_1_Op` |
-| Remark 1 | As stated |  | `FaridaniLeung.Paper.remark_1` |
+| Remark 1 | Partial | nit | `FaridaniLeung.Paper.remark_1` |
 | Eq. optr | As stated |  | `FaridaniLeung.Paper.eq_optr` |
 | Remark 2 | Partial |  | `FaridaniLeung.Paper.remark_2` |
-| Theorem 2 | Partial | minor | `FaridaniLeung.Paper.thm_2_pz`, `FaridaniLeung.Paper.thm_2_fourth`, `FaridaniLeung.Paper.thm_2_pz_bound`, `FaridaniLeung.Paper.thm_2_step_2`, `FaridaniLeung.Paper.thm_2_step_3`, `FaridaniLeung.Paper.thm_2_step_1`, `FaridaniLeung.Paper.thm_2_step_1_counterexample` |
-| Theorem 3 | Partial | moderate | `FaridaniLeung.Paper.thm_3_decomposition` |
-| Theorem 4 | Partial | minor | `FaridaniLeung.Paper.thm_4_mean`, `FaridaniLeung.Paper.thm_4_bias_term`, `FaridaniLeung.Paper.thm_4_negative`, `FaridaniLeung.Paper.thm_4_not_conservative` |
+| Theorem 2 | Not formalized | minor | `FaridaniLeung.Paper.thm_2_pz`, `FaridaniLeung.Paper.thm_2_fourth`, `FaridaniLeung.Paper.thm_2_pz_bound`, `FaridaniLeung.Paper.thm_2_step_2`, `FaridaniLeung.Paper.thm_2_step_3`, `FaridaniLeung.Paper.thm_2_step_1`, `FaridaniLeung.Paper.thm_2_step_1_counterexample`, `FaridaniLeung.Paper.thm_2_step_1_constant` |
+| Theorem 3 | Not formalized | moderate | `FaridaniLeung.Paper.thm_3_decomposition` |
+| Theorem 4 | Not formalized | minor | `FaridaniLeung.Paper.thm_4_mean`, `FaridaniLeung.Paper.thm_4_bias_term`, `FaridaniLeung.Paper.thm_4_negative`, `FaridaniLeung.Paper.thm_4_not_conservative` |
+| Example 1 | Corrected | minor | `FaridaniLeung.Paper.example_1_counterexample`, `FaridaniLeung.Paper.example_1_limit`, `FaridaniLeung.Paper.example_1_no_spillovers` |
+| Example 2 | Corrected | minor | `FaridaniLeung.Paper.example_2_counterexample`, `FaridaniLeung.Paper.example_2_repaired` |
 | Lemma B.2 | Not formalized | moderate | `FaridaniLeung.Paper.lemma_B2_grid` |
 | Lemma B.3 | As stated | moderate | `FaridaniLeung.Paper.lemma_B3_general`, `FaridaniLeung.Paper.lemma_B3_stated`, `FaridaniLeung.Paper.lemma_B3_induction`, `FaridaniLeung.Paper.lemma_B3_proof_gap` |
 | Eq. Se2 | As stated |  | `FaridaniLeung.Paper.eq_se2`, `FaridaniLeung.Paper.eq_se2_bound`, `FaridaniLeung.Paper.eq_se2_within`, `FaridaniLeung.Paper.eq_se2_indep` |
-| Lemma B.4 | Partial | minor | `FaridaniLeung.Paper.lemma_B4_cov`, `FaridaniLeung.Paper.lemma_B4_var` |
+| Lemma B.4 | Not formalized | moderate | `FaridaniLeung.Paper.lemma_B4_cov`, `FaridaniLeung.Paper.lemma_B4_var` |
 | Eq. s2e | As stated |  | `FaridaniLeung.Paper.eq_s2e` |
+| Lemma B.5 | As stated |  | `FaridaniLeung.Paper.lemma_B5` |
 
 ### Non-vacuity witnesses
 
+- `FaridaniLeung.Paper.sec_3_1_witness` (§3.1): Non-vacuity: `E θ̂* = θ₀` with one uniform proto-site.
 - `FaridaniLeung.Paper.thm_1_witness` (Theorem 1): Non-vacuity: the corrected Theorem 1 bound on the `Zbias` configuration.
 - `FaridaniLeung.Paper.thm_2_witness` (Theorem 2): Non-vacuity: the repaired Step 1 outcome with `c = 2^γ`.
+- `FaridaniLeung.Paper.example_1_witness` (Example 1): Non-vacuity: the repaired Example 1 in the counterexample's configuration.
+- `FaridaniLeung.Paper.example_2_witness` (Example 2, Assumption 5): Non-vacuity: Lebesgue `η` with a translation-invariant outcome satisfies Assumption 5.
 
 ### Not formalized
 
-- **Assumption 2** (minor): Bounded response. As written (`∫_B \|Yₓ(S)\| dη < M` for every bounded `B`, uniformly in `n`) it fails in the paper's own simulation (Poisson units, `N(0, 1)` noise, growing region); a bound over sets of bounded diameter is meant.
 - **Assumption 3**: Regularity of the density `f` (Lipschitz boundary); needs Lebesgue measure on `ℝᵈ`.
 - **Assumption 4**: Non-degeneracy `liminf βₙ^{−d}σₙ² > 0` a.s.; an asymptotic hypothesis.
-- **Assumption 5**: Continuous limits `μ¹`, `μ⁰` of the uncontaminated means; asymptotic.
-- **Example 1**: Scale-normalized outcomes satisfy Assumption 5; asymptotic.
-- **Example 2**: Translation-invariant outcomes satisfy Assumption 5; asymptotic.
 - **Remark 3**: Continuity of `μ¹`, `μ⁰` from continuity of `s ↦ Yₓ({s})`; measure theory.
 - **Definition A.1**: The packing number.
 - **Lemma A.1** (nit): Packing numbers of `supp(f)`. The statement and the proof of Theorem 2 pack `λₙ^{−1}supp(f)` where `λₙ supp(f)` is meant; the proof writes `o(tₙᵈ)` for `o(tₙ^{−d})` and `sₙ` for `tₙ`.
 - **Lemma B.1** (moderate): Local volumes. `(hbc)` is an absolute `o(1)` bound on `Nᵢ/n`, useless since `pᵢ → 0`; `(lebdt)` should read `ω_d f(x)` (interior) rather than `Vol(B(x, 1) ∩ supp f)·f(x)`; and eq. `Norder`, `maxᵢ N(i, c rₙ) = O(nβₙᵈ)` a.s., does not follow and is false when `nβₙᵈ = o(log n)` (the maximum of `n` binomials with mean `μ = o(log n)` is of order `log n/log(log n/μ) ≫ μ`). Theorems 1 and 4 and Lemma B.4 rely on it; sums replace maxima in their proofs.
-- **Lemma B.5**: The local-dependence Wasserstein bound, from Ross (2011) eqs. (3.9)–(3.12); the library has only Ross's Theorem 3.6, which Remark 1 shows is too weak here.
 - **Definition B.1**: Lipschitz boundary (Adams).
 - **Definition B.2**: Cone condition (Adams).
-- **Lemma B.6** (minor): Ball probabilities. The two-ball form is false at a reentrant corner (the lens of two boundary points can lie outside `supp(f)` at every scale); only the one-ball case `x = x'` is used (Theorem 2, Step 1), and it holds.
+- **Lemma B.6** (minor): Ball probabilities. The two-ball form is false at a reentrant corner: the lens of two boundary points on either side of the notch can lie outside `supp(f)` at every scale. Only the one-ball case `x = x'` is used (Theorem 2, Step 1); under TauCeti's definition of a Lipschitz domain it is `exists_pos_mul_measure_closedBall_le_measure_closedBall_inter`.
 
 ## Build and checks
 
@@ -67,36 +70,49 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Formalization Notes
 
 The design-based core holds as stated. Conditional on the proto-sites, the Matérn II thinning
-gives `ρᵢ = 1/Nᵢ`, the pair probabilities are exact, `θ̂*` is unbiased, and the oracle variance
-estimator has mean `Var(θ̂*) + B̃` exactly. No headline rate changes. The points below are places
-where a proof needs a further argument or a hypothesis is implicit; the asymptotic parts (the CLT
-of Theorem 1, the limits in Theorems 3 and 4, and the minimax rate) are not formalized. The full
-argument is in
+gives `ρᵢ = 1/Nᵢ`, the pair probabilities are exact, and the oracle variance estimator has mean
+`Var(θ̂*) + B̃` exactly. Averaged over the proto-sites, `θ̂*` is unbiased for `θ₀`. Lemma B.5 is
+derived from PaperLib's version of Ross's bound. Units are distributed by a general measure `η`. No
+headline rate changes. The points below are places where a proof needs a further argument, or a
+statement needs a further hypothesis. The CLT of Theorem 1, the limits in Theorems 3 and 4, and the
+minimax rate are not formalized. The full argument, with the evidence for each point, is in
 [`docs/notes/faridani-leung-proof-check.md`](../../../docs/notes/faridani-leung-proof-check.md).
 
 - **Lemma B.3** is true, but the proof for `|S| = 3, 4` bounds three-way ratios by products of
   pairwise ratios, which is not valid: with `j` and `k` at distance `3r/2` on either side of `i`
   and `K` proto-sites in each lens, the pairwise ratios are below 2 and the three-way ratio is
   `2K + 1`. Lean proves `∏ₛNₛ·P(S ⊆ ℳ) ≤ |S|!` for every `S` by induction on the earliest-ranked
-  point of the union of balls, so Theorem 4 is unaffected.
+  point of the union of balls, so Theorems 1 and 4 are unaffected.
 - **Lemma B.2** fails where the support is locally a cone of aperture at most 120°, such as an
-  interval end in `d = 1` or a corner of the simulation square in `d = 2`. Only Lemma B.3 uses it.
-  The finite analogue is proved; the `d = 2` case is an argument and a quadrature check.
+  interval end in `d = 1` or a corner of the simulation square in `d = 2`, and also in the interior
+  when `nβₙᵈ = o(log n)`. Only Lemma B.3 uses it. Lean has a finite analogue on a grid; the
+  statements about random proto-sites are hand arguments, with quadrature and sampling checks for
+  the boundary cases.
 - **Lemma B.1 and eq. `Norder`.** The absolute `o(1)` accuracy in `(hbc)` says nothing about
   probabilities that tend to zero, so a relative bound is needed. The claim
   `maxᵢ N(i, c rₙ) = O(nβₙᵈ)` almost surely fails when `nβₙᵈ = o(log n)`, which Theorems 1 and 4
-  allow. Where the proofs use the maximum, sums of `Nᵢ` appear to suffice, but those proofs are
-  not redone.
-- **Theorem 3's step `T₁`** replaces `Nᵢ` by `nω_dβₙᵈf(X̃ᵢ)(1 + o(1))` uniformly, which fails near
-  the boundary and, for fixed `c`, everywhere. The limit is plausible because only averages of
-  `Nᵢ` enter, but the proof needs a law of large numbers for them.
+  allow. By a hand check, sums of `Nᵢ` do the work of the maximum in those proofs.
+- **Theorem 3's steps `T₁` and `T₃`** replace `Nᵢ` by `nω_dβₙᵈf(X̃ᵢ)(1 + o(1))` uniformly, which fails
+  near the boundary and, for fixed `c`, everywhere. The limit formula agrees with a hand derivation
+  through averages of `Nᵢ`, but the proof needs that argument.
 - **Eq. `Zbias`** needs `(r − sup Δ)^{−γ}` where the paper has `r^{−γ}`, since the treatment sets
-  agree only on `B(x, r − Δᵢ)`. The rate survives with constant `2^{γ+1}c`.
-- **Theorem 2, Step 1** satisfies Assumption 1 only when `c ≥ 2^γ`; rescaling the outcome by
-  `min(1, c/2^γ)` repairs it.
+  agree only on `B(x, r − Δᵢ)`. Lean has a counterexample that satisfies Assumptions 1 and 2, and
+  the corrected bound. The rate survives with constant `2^{γ+1}c`.
+- **Theorem 2, Step 1.** The constructed outcome violates Assumption 1 for every constant, because
+  units far from the region respond to treatments near their cover point. Setting it to zero at
+  units more than `a^{1/γ}` from their cover point repairs it, with `c = 2^γ` (Lean, both ways). The
+  theorem's class of linear estimators also omits `θ̂`; the proof covers a class that includes it.
+- **Example 2** needs the unit measure `η`, and not only the outcomes, to be translation invariant.
+  **Example 1** gives convergence of the site means, not equality at every `n`. Lean has a
+  counterexample and a repair for each.
+- **Assumption 2** asks for one bound over every bounded set. That fails in the paper's own
+  simulation and, by a hand argument, makes Theorem 2 false. The proofs need only sets of bounded
+  diameter.
+- **The simulation.** The printed design gives `θ₀ = 1 − e^{−π/4} = 0.544`, counting an empty disc as
+  zero. The table reports about `0.816`, which is 1.5 times that.
 - **The variance estimator** is only asymptotically conservative, as the paper says: on three
   sites at `0, 3/2, 3` with `r = 1` and `τ = (1, −2, 1)`, `ℬₙ = −8/9` and `E σ̃² = Var(θ̂*) − 2/9`
-  for every `p`.
+  for every `p`. The estimate itself can be negative.
 - Small points: eq. `Bconv` is missing a factor `βₙ^{−d}`; Theorem 4's proof drops a mean-zero
   cross term; Lemma B.6's two-ball form fails at a reentrant corner, though only the one-ball case
-  is used; Assumption 2 as written fails in the paper's own simulation; and the rest are typos.
+  is used; and the rest are typos.

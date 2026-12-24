@@ -1,10 +1,10 @@
 /-
-Jia, Kallus & Yu (arXiv:2312.15574v6), Appendix 6: the bias of the truncated HT estimator.
+Jia, Kallus & Yu (arXiv:2312.15574v6), Appendix A: the bias of the truncated HT estimator.
 
-* `perUnit_bias` (Lemma 6.2): under `Mixing ρ`, `|E[Ŷ^r_{ita}] − E[Y_{it} | W = a·1]| ≤ ρ^r`.
+* `perUnit_bias` (Lemma 3): under `Mixing ρ`, `|E[Ŷ^r_{ita}] − E[Y_{it} | W = a·1]| ≤ ρ^r`.
   On `X^r_{ita} = 1` the treatment matrix agrees with `a·1` on `nb i × [t − r, t]`, and
   `E[X/p] = 1`.
-* `bias_le` (Proposition 3.2): `|E[Δ̂^r] − Δ| ≤ 2ρ^r`, for any design probability `q`.
+* `bias_le` (Proposition 2): `|E[Δ̂^r] − Δ| ≤ 2ρ^r`, for any design probability `q`.
 * `bias_le_exp`: the paper's form `2e^{−r/t_mix}` when `ρ = e^{−1/t_mix}`.
 
 The paper's proof is correct. Two details it glosses over do not matter: the per-unit statement
@@ -32,7 +32,7 @@ namespace Model
 
 variable {S : Setup U K} {Ω : Type*} [Fintype Ω] (M : Model S Ω)
 
-/-- **Lemma 6.2 (per-unit bias).** Under [decaying temporal interference with rate
+/-- **Lemma 3 (per-unit bias).** Under [decaying temporal interference with rate
 `ρ`](hyp:hmix), [`|E[Ŷ^r_{ita}] − E[Y_{it} | W = a·1]| ≤ ρ^r`](goal). -/
 theorem perUnit_bias {ρ : ℝ} (hmix : M.Mixing ρ) (r : ℕ) (a : Bool) (i : U) (t : Fin S.T) :
     |M.joint.E (M.hY r a i t) - M.m i t (fun _ _ => a)| ≤ ρ ^ r := by
@@ -63,7 +63,7 @@ theorem perUnit_bias {ρ : ℝ} (hmix : M.Mixing ρ) (r : ℕ) (a : Bool) (i : U
         · simp
     _ = ρ ^ r := S.E_X_div_mul_const r a i t _
 
-/-- **Proposition 3.2 (bias).** Under [decaying temporal interference with rate
+/-- **Proposition 2 (bias).** Under [decaying temporal interference with rate
 `ρ ≥ 0`](hyp:hρ,hmix), [`|E[Δ̂^r] − Δ| ≤ 2ρ^r`](goal). -/
 theorem bias_le {ρ : ℝ} (hρ : 0 ≤ ρ) (hmix : M.Mixing ρ) (r : ℕ) :
     |M.joint.E (M.est r) - M.gate| ≤ 2 * ρ ^ r := by
@@ -109,7 +109,7 @@ theorem bias_le {ρ : ℝ} (hρ : 0 ≤ ρ) (hmix : M.Mixing ρ) (r : ℕ) :
   calc c * |_| ≤ c * ∑ _i : U, ∑ _t : Fin S.T, 2 * ρ ^ r := mul_le_mul_of_nonneg_left hsum hc
     _ ≤ 2 * ρ ^ r := hcount
 
-/-- **Proposition 3.2, paper form.** With [`ρ = e^{−1/t_mix}`](hyp:hmix), [`|E[Δ̂^r] − Δ| ≤
+/-- **Proposition 2, paper form.** With [`ρ = e^{−1/t_mix}`](hyp:hmix), [`|E[Δ̂^r] − Δ| ≤
 2e^{−r/t_mix}`](goal). -/
 theorem bias_le_exp {tmix : ℝ} (hmix : M.Mixing (Real.exp (-1 / tmix))) (r : ℕ) :
     |M.joint.E (M.est r) - M.gate| ≤ 2 * Real.exp (-(r : ℝ) / tmix) := by

@@ -17,18 +17,21 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Lemma 3.1 | As stated |  | `LindonHamTingley.Paper.lemma_3_1'`, `LindonHamTingley.Paper.lemma_3_1_martingale`, `LindonHamTingley.Paper.lemma_3_1_ville` |
-| Theorem 4.1 | Partial | nit | `LindonHamTingley.Paper.thm_4_1`, `LindonHamTingley.Paper.thm_4_1_kernel`, `LindonHamTingley.Paper.thm_4_1_eq_10` |
-| Corollary 4.3 | Partial | nit | `LindonHamTingley.Paper.cor_4_3`, `LindonHamTingley.Paper.cor_4_3_pValue`, `LindonHamTingley.Paper.cor_4_3_coverage` |
-| Corollary 4.4 | Corrected | major | `LindonHamTingley.Paper.cor_4_4_counterexample`, `LindonHamTingley.Paper.cor_4_4_step_fails`, `LindonHamTingley.Paper.cor_4_4_repair`, `LindonHamTingley.Paper.cor_4_4_repair_gram` |
+| Lemma 3.1 | As stated |  | `LindonHamTingley.Paper.lemma_3_1_invariant`, `LindonHamTingley.Paper.lemma_3_1_maximal`, `LindonHamTingley.Paper.lemma_3_1'`, `LindonHamTingley.Paper.lemma_3_1_martingale`, `LindonHamTingley.Paper.lemma_3_1_ville` |
+| Theorem 4.1 | Partial | nit | `LindonHamTingley.Paper.thm_4_1`, `LindonHamTingley.Paper.thm_4_1_kernel`, `LindonHamTingley.Paper.thm_4_1_eq_10`, `LindonHamTingley.Paper.thm_4_1_lr`, `LindonHamTingley.Paper.thm_4_1_testMartingale` |
+| Corollary 4.3 | Partial | nit | `LindonHamTingley.Paper.cor_4_3`, `LindonHamTingley.Paper.cor_4_3_cs`, `LindonHamTingley.Paper.cor_4_3_pValue`, `LindonHamTingley.Paper.cor_4_3_coverage` |
+| Corollary 4.4 | Corrected | major | `LindonHamTingley.Paper.cor_4_4_not_supermartingale`, `LindonHamTingley.Paper.cor_4_4_explicit`, `LindonHamTingley.Paper.cor_4_4_repair_martingale`, `LindonHamTingley.Paper.cor_4_4_counterexample`, `LindonHamTingley.Paper.cor_4_4_step_fails`, `LindonHamTingley.Paper.cor_4_4_repair`, `LindonHamTingley.Paper.cor_4_4_repair_gram` |
+| Contrast point null | Corrected | moderate | `LindonHamTingley.Paper.contrast_null_iff`, `LindonHamTingley.Paper.contrast_null_counterexample`, `LindonHamTingley.Paper.contrast_null_repair` |
 | Theorem 4.6 | Partial | moderate | `LindonHamTingley.Paper.thm_4_6`, `LindonHamTingley.Paper.thm_4_6_remainder` |
 | Equation (18) | Partial |  | `LindonHamTingley.Paper.eq_18`, `LindonHamTingley.Paper.eq_18_delayed` |
 | Proposition 4.7 | Partial | nit | `LindonHamTingley.Paper.prop_4_7'` |
 | Lemma 5.1 | Partial | nit | `LindonHamTingley.Paper.lemma_5_1'`, `LindonHamTingley.Paper.lemma_5_1_closedForm` |
 | Proposition 5.3 | As stated | nit | `LindonHamTingley.Paper.prop_5_3_ols`, `LindonHamTingley.Paper.prop_5_3_meat`, `LindonHamTingley.Paper.prop_5_3_sandwich` |
+| Theorem 5.5 | As stated | minor | `LindonHamTingley.Paper.thm_5_5`, `LindonHamTingley.Paper.thm_5_5_ratio`, `LindonHamTingley.Paper.thm_5_5_step` |
 | Lemma 6.1 | Partial | nit | `LindonHamTingley.Paper.lemma_6_1'`, `LindonHamTingley.Paper.lemma_6_1_risk` |
 | Lemma 6.2 | Partial |  | `LindonHamTingley.Paper.lemma_6_2'` |
-| Theorem A.1 | Corrected | minor | `LindonHamTingley.Paper.thm_A_1_false`, `LindonHamTingley.Paper.thm_A_1`, `LindonHamTingley.Paper.thm_A_1_lr` |
+| Theorem A.1 | Corrected | minor | `LindonHamTingley.Paper.thm_A_1_false`, `LindonHamTingley.Paper.thm_A_1`, `LindonHamTingley.Paper.thm_A_1_lr`, `LindonHamTingley.Paper.thm_A_1_equiv`, `LindonHamTingley.Paper.thm_A_1_null`, `LindonHamTingley.Paper.thm_A_1_alt`, `LindonHamTingley.Paper.thm_A_1_size` |
+| Corollary A.2 | As stated |  | `LindonHamTingley.Paper.cor_A_2` |
 | Lemma B.1 | Partial |  | `LindonHamTingley.Paper.lemma_B_1'` |
 | Lemma B.2 | Specialization | nit | `LindonHamTingley.Paper.lemma_B_2` |
 | Lemma B.4 | Specialization |  | `LindonHamTingley.Paper.lemma_B_4'` |
@@ -37,26 +40,30 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Non-vacuity witnesses
 
-- `LindonHamTingley.Paper.lemma_3_1_witness` (Lemma 3.1): The hypotheses of Lemma 3.1 are satisfiable (the constant process `1`).
+- `LindonHamTingley.Paper.lemma_3_1_instance` (Lemma 3.1): Lemma 3.1 applied to i.i.d. Gaussian outcomes under translations: `N(ρ, 1)` against `N(0, 4)`, with the differences from the first outcome as the maximal invariant.
+- `LindonHamTingley.Paper.lemma_3_1_witness` (Lemma 3.1): The hypotheses of Lemma 3.1's abstract form are satisfiable (the constant process `1`).
 - `LindonHamTingley.Paper.witness_martingale_lr_of_invariant_applied` (Lemma 3.1): The hypotheses of `martingale_lr_of_invariant` are satisfiable.
+- `LindonHamTingley.Paper.thm_4_1_instance` (Theorem 4.1): Theorem 4.1 applied to an intercept and one tested column.
+- `LindonHamTingley.Paper.cor_4_3_cs_instance` (Corollary 4.3): Corollary 4.3, `d = 1`, applied to an intercept and one tested column.
+- `LindonHamTingley.Paper.cor_4_4_printed_instance` (Corollary 4.4): The hypotheses of `printed_not_supermartingale` hold for that design.
+- `LindonHamTingley.Paper.cor_4_4_repair_instance` (Corollary 4.4): The corrected Corollary 4.4 applied to the contrast `δ₁ = 2`.
 - `LindonHamTingley.Paper.witness_pValue_typeI_applied` (Corollary 4.3): The hypotheses of `IsLRProcess.pValue_typeI` are satisfiable.
 - `LindonHamTingley.Paper.witness_martingale_gaussMixE_applied` (Lemma 5.1): The hypotheses of `martingale_gaussMixE` are satisfiable.
 - `LindonHamTingley.Paper.witness_ae_tendsto_olsHat_applied` (Proposition 5.3): The hypotheses of `StrongConsistency.ae_tendsto_olsHat` are satisfiable.
 - `LindonHamTingley.Paper.witness_ae_tendsto_meatHat_applied` (Proposition 5.3): The hypotheses of `StrongConsistency.ae_tendsto_meatHat` are satisfiable.
 - `LindonHamTingley.Paper.witness_ae_tendsto_sandwich_applied` (Proposition 5.3): The hypotheses of `StrongConsistency.ae_tendsto_sandwich` are satisfiable.
+- `LindonHamTingley.Paper.thm_5_5_instance` (Theorem 5.5): Theorem 5.5 at `g = 1`, `α = 1/2`, `r = k = 1`.
 
 ### Not formalized
 
 - **Definition 3.2**: Definition 3.2 (GROW/REGROW e-variables, from Grünwald, de Heide & Koolen 2021) is used only through the optimality claim of Theorem 4.1, which is cited from Pérez-Ortiz et al. 2022.
-- **Lemma 3.3**: Lemma 3.3 (Wijsman's representation, cited from Andersson 1982) is not proved; the likelihood-ratio representation it supplies is the hypothesis `IsLRProcess` of `martingale_lr_of_invariant`.
+- **Lemma 3.3**: Lemma 3.3 (Wijsman's representation, cited from Andersson 1982) is not proved in general. The instance the paper uses, for the linear model with `d = 1`, is proved directly in `lintegral_mul_dirStat` (see Theorem 4.1).
 - **Theorem 3.4**: Theorem 3.4 (Stein's theorem, cited from Hall, Wijsman & Ghosh 1965) is not proved.
-- **Theorem 4.2** (nit): Theorem 4.2 (almost-sure growth rate `½ log(1 + ξ'Ωξ)`): not formalized; it composes strong laws for the OLS quantities (Lemma B.3). Checked by hand. Nit: the proof writes `ξ_n` for `ξ̂_n`.
-- **Theorem 4.5** (minor): Theorem 4.5 (optimal `Φ → ξ*⁻²`): not formalized (asymptotic). The proof maximizes a leading-order approximation of `E[log E_n]` without showing that its maximizer tracks the exact one.
+- **Theorem 4.2** (nit): Theorem 4.2 (almost-sure growth rate `½ log(1 + ξ'Ωξ)`): not formalized; it composes strong laws for the OLS quantities (Lemma B.3) with the closed form. Checked by hand. Nit: the proof writes `ξ_n` for `ξ̂_n`.
+- **Theorem 4.5** (minor): Theorem 4.5 (optimal `Φ → ξ*⁻²`): not formalized. The proof maximizes a leading-order approximation of `E[log E_n]` without showing that its maximizer tracks the exact one; the proof-check note gives a hand argument from the exact first-order condition. Nit: the second moment in the proof has `+4` for `+3`.
 - **Proposition 5.2** (nit): Proposition 5.2 (Einmahl's strong approximation, cited): not formalized. Nits: the moment condition reads `≤ ∞` for `< ∞`, and its proof (and the opening of §5) writes `Σ = E[εᵢwᵢwᵢ']` for `E[εᵢ²wᵢwᵢ']`.
-- **Theorem 5.4** (nit): Theorem 5.4 (robust asymptotic e-process): not formalized (strong approximation and the law of the iterated logarithm). Nit: `Q_n` omits `- γ` in its first factor.
-- **Theorem 5.5** (moderate): Theorem 5.5 (`R > R^G`, ratio → 1): not formalized. The proof asserts its key step, `F(1) ≥ 0`, without argument; `F(1) ≥ 0` and `R > R^G` hold on grids in high precision (Python mirror), so the theorem looks true but is unproved.
-- **Corollary A.2**: Corollary A.2 (classical confidence set): its coverage is the `F`-distribution fact, which the library lacks.
-- **Lemma B.3**: Lemma B.3 (strong consistency of the OLS quantities): not formalized (asymptotic).
+- **Theorem 5.4** (minor): Theorem 5.4 (robust asymptotic e-process): not formalized (strong approximation and the law of the iterated logarithm). Slips around it: `Q_n` omits `- γ` in its first factor; the homoskedastic plug-in `n s² Ω̂` should be `s² Ω̂`; and the standard errors of Section 7 lack a square root (`se`) and multiply matrices that do not conform (`rse`).
+- **Lemma B.3**: Lemma B.3 (strong consistency of the OLS quantities): not formalized. By hand it follows from the Gaussian tail bound and Borel–Cantelli under the stated hypotheses.
 - **Lemma C.1**: Lemma C.1 (Einmahl 1989, cited): not formalized.
 - **Lemma C.2** (nit): Lemma C.2 (the robust statistic is an asymptotic e-process): not formalized (asymptotic). Nits: the proof divides by `E^G_n` where it means `log E^G_n` and writes `d/2` for `r/2`.
 
@@ -68,38 +75,43 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The anytime-valid F-test at the center of the paper holds: Lean derives the closed-form Bayes factor
-of Theorem 4.1 (for one tested coefficient) and shows that a likelihood ratio of invariant
-statistics is a test martingale (Lemma 3.1). Wijsman's representation (Lemma 3.3) is not proved and
-enters as the hypothesis `IsLRProcess`. The errors are in the contrast test, the approximation
-error of Theorem 4.6, and a few proofs. The full argument is in
+The anytime-valid F-test at the center of the paper holds. For one tested coefficient and any number
+of nuisance coefficients, Lean derives the closed-form Bayes factor of Theorem 4.1 from the Gaussian
+likelihood and proves that it is a martingale with mean one under every null distribution
+(`olsBF_testMartingale`), which gives the confidence sequence of Corollary 4.3
+(`olsBF_cs_coverage`). A direct right-Haar computation replaces the cited theorems of Wijsman and
+Stein. Lemma 3.1 is proved in full, from the group action. The errors are in the contrast test, the
+approximation error of Theorem 4.6, some variance formulas, and a few proofs. The full argument is in
 [`docs/notes/lindon-ham-tingley-proof-check.md`](../../../docs/notes/lindon-ham-tingley-proof-check.md).
 
 - **Corollary 4.4** is false as printed (major). The contrast test `Eδ = 0` uses the residual of
   `ZE'` on `C(X)`, but the proof needs the residual on `C([X, ZN])`, and the two differ unless
-  `E Z̃'Z̃ N = 0`. With `M = [[2, 1], [1, 1]]`, `E = (1, 0)`, and `δ̂ = (0, 1)`, the classical F
-  numerator is `0` and the printed statistic is `1/2` (`printedQuad_counterexample`,
-  `printed_not_residual`). In a simulation under the null the printed process exceeds `1/α` in
-  more than half of the runs, so it is not an e-process. Lean proves the repair for one contrast
-  of two coefficients (`sq_mul_correctedGram_eq_classicalQuad`).
-- **Theorem 4.6's error term** is wrong (moderate). The proof drops a second-order
-  log-determinant term of order `‖R_n‖²`, which is larger than the printed `O(R_n/n)`. The leading
-  terms are right and `G_n` still approximates `E_n`. Lean proves the exact error at `ξ̂ = 0`
-  (`log_bayesFactor_sub_gPriorBF_zero`); the case `ξ̂ ≠ 0` is checked numerically.
-- **Theorem 5.5** (not in the results table): the proof asserts its key step, `F(1) ≥ 0`, with no
-  argument. The inequality holds on a grid and at 60-digit precision, so the theorem looks true
-  but is unproved, and it is not formalized.
-- **Theorem A.1** drops an exponent: the likelihood ratio is `(1 + (d/ν)f)^{n/2}`, not
-  `1 + (d/ν)f` (minor; `printed_lrStat_counterexample` gives `4` against `2`, and `lrStat_eq_one_add_fStat_pow`
-  the right form). The test is unchanged.
-- **Lemma C.3's proof** swaps convex and concave for `λ < 1/2`. The lemma is true, and Lean proves
-  it from Bernoulli's inequality (`rpow_sub_rpow_one_sub_le`).
-- **Theorem 4.5's proof** maximizes an expansion and does not show the exact maximizer follows. A
-  standard argmax argument closes the gap, checked by hand.
+  `E Z̃'Z̃ N = 0`. Under some distribution in the null, the mean of the printed process increases, so
+  it is not a supermartingale (`printed_not_supermartingale`; `printed_counterexample` is an explicit
+  design). `contrast_testMartingale` proves the repair for one contrast of any number of
+  coefficients; more than one contrast is not proved.
+- **The nonzero contrast null** `Eδ = e₀` (moderate): the paper subtracts `ZE'e₀` from the outcomes,
+  which is right only when `EE'e₀ = e₀` (`printed_shift_counterexample`). The right vector is
+  `ZE'(EE')⁻¹e₀` (`corrected_shift`).
+- **Theorem 4.6's error term** is wrong (moderate). The proof drops a second-order log-determinant
+  term of order `‖R_n‖²`, which is not `O(R_n/n)`. `G_n` still approximates `E_n`. Lean proves the
+  exact error at `ξ̂ = 0` (`log_bayesFactor_sub_gPriorBF_zero`); the case `ξ̂ ≠ 0` is checked
+  numerically.
+- **Standard errors** (minor, exact arithmetic): the formulas for `se` and `rse` in Section 7 and the
+  homoskedastic plug-in after Theorem 5.4 are misprinted.
+- **Theorem 5.5** holds, and Lean proves it (`gaussRadius_lt_tRadius`,
+  `tendsto_tRadius_div_gaussRadius`). The printed proof asserts its key step, `F(1) ≥ 0`, with no
+  argument (minor); `radius_gap_endpoint_pos` supplies one.
+- **Theorem A.1** drops an exponent (minor): the likelihood ratio is `(1 + (d/ν)f)^{n/2}`
+  (`printed_lrStat_counterexample`, `lrStat_eq_one_add_fStat_pow`). The test is unchanged. The F laws,
+  the size, and the coverage of Corollary A.2 are proved for any `d`, with TauCeti's F
+  distributions.
+- **Lemma C.3's proof** swaps convex and concave (minor). The lemma is true, and Lean proves it from
+  Bernoulli's inequality (`rpow_sub_rpow_one_sub_le`).
+- **Theorem 4.5's proof** maximizes an expansion and does not show that the exact maximizer follows
+  (minor). The note gives a hand argument.
 
-Not formalized: the cited results (GROW optimality, Wijsman's and Stein's theorems, Einmahl's strong
-approximation), every distributional claim (the library has no t or F distributions), the asymptotic
-results (Theorems 4.2, 4.5, and 5.4), and the `d > 1` forms. Proposition 5.3 is proved: under
-Section 5's i.i.d. sampling, the strong law gives almost-sure consistency of the OLS estimate, the
-meat, and the sandwich, for any normalizer `n − c` (`prop_5_3_ols`, `prop_5_3_meat`,
-`prop_5_3_sandwich`).
+Not formalized: the GROW/REGROW optimality and invariant sufficiency in Theorem 4.1, Wijsman's and
+Stein's theorems in general, Einmahl's strong approximation and what rests on it (Proposition 5.2,
+Theorem 5.4, Lemmas C.1 and C.2), Theorems 4.2 and 4.5, Lemma B.3, and the `d > 1` forms of Theorem
+4.1 and Corollary 4.3.
