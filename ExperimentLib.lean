@@ -99,6 +99,8 @@ public import ExperimentLib.Papers.HuLiWager.HuLiWagerExample3
 public import ExperimentLib.Results.Hajek.HajekRatio
 public import ExperimentLib.Results.Hajek.HajekLeading
 public import ExperimentLib.Results.Hajek.HajekExposure
+public import ExperimentLib.Results.TwoArmInterference
+public import ExperimentLib.Results.DecayingInterference
 public import ExperimentLib.Results.Enrollment
 public import ExperimentLib.Core.Dyadic.Dyadic
 public import ExperimentLib.Core.Dyadic.DyadicWeights
@@ -118,6 +120,8 @@ public import ExperimentLib.Papers.UganderYin.Witness
 public import ExperimentLib.Papers.SussmanAiroldi.Witness
 public import ExperimentLib.Results.WitnessRandomEffects
 public import ExperimentLib.Results.WitnessScaling
+public import ExperimentLib.Results.WitnessTwoArmInterference
+public import ExperimentLib.Results.WitnessDecayingInterference
 public import ExperimentLib.Papers.Viviano.Witness
 public import ExperimentLib.Papers.EcklesKarrerUgander.Witness
 public import ExperimentLib.Papers.HuLiWager.Witness
