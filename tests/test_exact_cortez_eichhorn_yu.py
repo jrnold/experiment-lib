@@ -382,9 +382,8 @@ def bracket(k: int, n: int, m: int) -> F:
 
 
 def test_crazy_bound():
-    """Finding 2 (Lemma `crazy_bound`): with k = pn treated, 0 <= a <= k, b <= k, a + b <= n,
-    0 <= 1 - [(k-a)/(n-a)]^b / [k/n]^b <= ab/k. The paper's expansion needs ab/(pn) small,
-    but the claim holds for all such a, b; exact check for n < 25 (the constant 1 is attained)."""
+    """Finding 2, `crazy_bound`, `crazy_bound_bracket`: with k = pn treated, a, b <= k <= n,
+    k > 0 and a + b <= n, 0 <= 1 - [(k-a)/(n-a)]^b / [k/n]^b <= ab/k. The constant 1 is attained."""
     attained = False
     for n in range(1, 25):
         for k in range(1, n + 1):
@@ -396,31 +395,42 @@ def test_crazy_bound():
     assert attained
 
 
-def test_crazy_bound_explicit():
-    """`crazy_bound_sum`, `crazy_bound`, `crazy_bound_O`: for a + b <= k <= n,
-    0 <= 1 - [(k-a)/(n-a)]^b/[k/n]^b <= sum_{i<b} a/(k-i) <= ab/(k-b+1), and <= 2ab/k when
-    2b <= k + 2. `scaled_crazy_bound(_sum)`: for a <= k <= n and a + b <= n,
-    0 <= [k/n]^b - [(k-a)/(n-a)]^b <= sum_{i<b} a/(n-i) <= ab/(n-b+1)."""
-    for n in range(1, 21):
+def test_crazy_bound_needs_a_le_k():
+    """Finding 2: with a > pn the bracket's numerator is negative and no uniform constant works:
+    n = 100, pn = 1, a = 99, b = 1 gives |ratio - 1| = 9801 against ab/(pn) = 99."""
+    n, k, a = 100, 1, 99
+    ratio = F(k - a, n - a) / F(k, n)
+    assert abs(ratio - 1) == 9801
+    assert F(a, k) == 99
+
+
+def test_crazy_bound_printed_sum_is_empty_at_b_1():
+    """Finding 2: the printed expansion stops at j = b - 1, so for b = 1 it would give ratio = 1.
+    The true ratio at n = 6, pn = 3, a = 1 is 4/5."""
+    assert bracket(2, 5, 1) / bracket(3, 6, 1) == F(4, 5)
+
+
+def test_scaled_crazy_bound():
+    """`choose_le_choose_sub_add` and `scaled_crazy_bound`: for a <= k <= n and a + b <= n,
+    C(k, b) <= C(k-a, b) + a C(k-1, b-1) and 0 <= [k/n]^b - [(k-a)/(n-a)]^b <= ab/n."""
+    attained = False
+    for n in range(1, 31):
         for k in range(n + 1):
             for a in range(k + 1):
                 for b in range(n - a + 1):
                     d = bracket(k, n, b) - bracket(k - a, n - a, b)
-                    s = sum((F(a, n - i) for i in range(b)), F(0))
-                    assert 0 <= d <= s <= F(a * b, n - b + 1)
-                    if a + b <= k:
-                        ratio = bracket(k - a, n - a, b) / bracket(k, n, b)
-                        s2 = sum((F(a, k - i) for i in range(b)), F(0))
-                        assert 0 <= 1 - ratio <= s2 <= F(a * b, k - b + 1)
-                        if k > 0 and 2 * b <= k + 2:
-                            assert 1 - ratio <= F(2 * a * b, k)
+                    assert 0 <= d <= F(a * b, n)
+                    attained |= a * b > 0 and d == F(a * b, n)
+                    if b > 0 and k > 0:
+                        assert math.comb(k, b) <= math.comb(k - a, b) + a * math.comb(k - 1, b - 1)
+    assert attained
 
 
 def test_crd_cross_stage_moments():
     """`Counts.choose_mul_E_mono_pair`, `cov_mono_pair`, `abs_cov_mono_pair_le`,
     `abs_cov_mono_disjoint_le`: for disjoint S, S' and t <= t',
     C(n,a) C(n-a,b) E[prod_S z^t prod_S' z^t'] = C(k_t,a) C(k_t'-a,b), the covariance is
-    [k_t/n]^a ([(k_t'-a)/(n-a)]^b - [k_t'/n]^b), and |Cov| <= ab/(n-b+1) <= beta^2/(n-beta+1).
+    [k_t/n]^a ([(k_t'-a)/(n-a)]^b - [k_t'/n]^b), and |Cov| <= ab/n <= beta^2/n.
     The display is not symmetric in t, t'."""
     n, k = 5, [0, 1, 3, 4]
     design = list(crd(n, k))
@@ -445,13 +455,10 @@ def test_crd_cross_stage_moments():
                                 assert cov == bracket(k[t], n, a) * (
                                     bracket(max(k[t2] - a, 0), n - a, b) - bracket(k[t2], n, b)
                                 )
-                                assert abs(cov) <= F(a * b, n - b + 1)
                             else:
-                                assert abs(cov) <= F(a * b, n - a + 1)
                                 alt = bracket(k[t], n, a) * bracket(max(k[t2] - a, 0), n - a, b)
                                 asym |= a > 0 and b > 0 and joint != alt
-                            beta = max(a, b, 1)
-                            assert abs(cov) <= F(beta * beta, n - beta + 1)
+                            assert abs(cov) <= F(a * b, n)
     assert asym
 
 
@@ -459,7 +466,7 @@ def test_crd_variance_theorem2():
     """`var_crd_le`, `var_crd_obs_le`, `var_crd_obs_le_paper`: under the staggered CRD,
     (a smoke test: the (n/Delta)^{2T} factor makes these bounds loose; see
     `test_crd_variance_intermediate_and_B2` for the sharp intermediate steps)
-    Var <= 4(T+1)^2 Y^2 (d_in d_out/n + beta^2/(n-beta+1)) (n/Delta)^{2T}, and with noise
+    Var <= 4(T+1)^2 Y^2 (d_in d_out/n + beta^2/n) (n/Delta)^{2T}, and with noise
     + 4(T+1) sigma^2 (n/Delta)^{2T}/n (Rademacher noise, exact Var_obs = Var + sigma^2/n sum w^2)."""
     rng = random.Random(11)
     n, beta = 5, 2
@@ -475,15 +482,15 @@ def test_crd_variance_theorem2():
         mean, var = moments(crd(n, k), lambda v: est(c, n, x, v))
         assert mean == tte(c, n)
         scale = F(n, delta) ** (2 * T)
-        bound = 4 * (T + 1) ** 2 * Y**2 * (F(d_in * d_out, n) + F(beta**2, n - beta + 1)) * scale
+        bound = 4 * (T + 1) ** 2 * Y**2 * (F(d_in * d_out, n) + F(beta**2, n)) * scale
         assert var <= bound
         w = weights(x)
         var_obs = var + F(1, n) * sum(wt * wt for wt in w)
         noise = F(4 * (T + 1), n) * scale
         assert var_obs <= bound + noise
         k1 = k[1]
-        if 2 * beta <= n + 2 and k1 > 0:
-            paper = 4 * (T + 1) ** 2 * Y**2 * (F(d_in * d_out, n) + F(2 * beta**2, k1)) * scale
+        if k1 > 0:
+            paper = 4 * (T + 1) ** 2 * Y**2 * (F(d_in * d_out, n) + F(beta**2, k1)) * scale
             assert var_obs <= paper + noise
 
 
@@ -491,8 +498,8 @@ def test_crd_variance_intermediate_and_B2():
     """Sharper check of Theorem 2's proof than `test_crd_variance_theorem2`, whose (n/Delta)^{2T}
     factor makes the final bound loose. Checks, exactly:
     - the realized B2* = max |Cov(z^t_S, z^t'_S')| over disjoint |S|, |S'| <= beta and all
-      t, t' <= T is at most beta^2/(n-beta+1) (`abs_cov_mono_disjoint_le`);
-    - `var_est_le_cov` with B = B2* and with B = beta^2/(n-beta+1), before the weights are
+      t, t' <= T is at most beta^2/n (`abs_cov_mono_disjoint_le`);
+    - `var_est_le_cov` with B = B2* and with B = beta^2/n, before the weights are
       bounded: Var <= (1/n^2)(sum|w|)^2 sum_{i,i'} ([N_i cap N_i' != 0] + B) A_i A_i';
     - the witness `WitnessCRD.variance_crd_two_stage` (T = 2, Y_0 = z_0, Y_1 = z_1, Y_2 = 0,
       counts (0, 1, 2)): exact Var = 2/9 <= 1944, with a nonzero cross-stage, cross-unit
@@ -520,7 +527,7 @@ def test_crd_variance_intermediate_and_B2():
                             ),
                         )
                         b2 = max(b2, abs(m12 - m1 * m2))
-        b2_lean = F(beta**2, n - beta + 1)
+        b2_lean = F(beta**2, n)
         assert b2 <= b2_lean
         c = random_model(n, beta, rng, nbr)
         A = [sum((abs(v) for (i, S), v in c.items() if i == ii), F(0)) for ii in range(n)]
@@ -615,3 +622,173 @@ def test_realized_counts_bias(p):
         assert tie == (1 - (p[t + 1] - p[t])) ** n
     delta = min(p[t + 1] - p[t] for t in range(T))
     assert abs(mean - tte(c, n)) <= abs(tte(c, n)) * T * (1 - delta) ** n
+
+
+# ---------------------------------------------------------------------------- general lemma
+
+
+def test_gen_var_bound_general_weights():
+    """`var_genEst_le`: for any weights |alpha_{i,t}| <= a, with the realized covariance bounds
+    B1 (intersecting sets) and B2 (disjoint sets),
+    Var <= a^2 (T+1)^2 Y^2 (d_in d_out/n max(B1, B2) + B2) + (T+1) sigma^2 a^2/n.
+    Exact variances under both designs; the noise term is exact for any noise law."""
+    rng = random.Random(21)
+    n, beta, T, sigma2 = 4, 2, 2, F(9, 4)
+    nbr = {i: [i, (i + 1) % n] for i in range(n)}
+    designs = [list(crd(n, [0, 1, 3])), list(brd(n, [F(0), F(1, 4), F(3, 4)]))]
+    sets = subsets_upto(range(n), beta)
+    for design in designs:
+        mean = {
+            (S, t): sum((pr for v, pr in design if all(v[j] <= t for j in S)), F(0))
+            for S in sets
+            for t in range(T + 1)
+        }
+        b1 = b2 = F(0)
+        for (S, t), m1 in mean.items():
+            for (S2, t2), m2 in mean.items():
+                joint = sum(
+                    (
+                        pr
+                        for v, pr in design
+                        if all(v[j] <= t for j in S) and all(v[j] <= t2 for j in S2)
+                    ),
+                    F(0),
+                )
+                if S & S2:
+                    b1 = max(b1, abs(joint - m1 * m2))
+                else:
+                    b2 = max(b2, abs(joint - m1 * m2))
+        for _ in range(5):
+            c = random_model(n, beta, rng, nbr)
+            alpha = [[F(rng.randint(-6, 6), 2) for _ in range(T + 1)] for _ in range(n)]
+            a = max(abs(x) for row in alpha for x in row)
+            Y = max(sum((abs(x) for (i, _), x in c.items() if i == ii), F(0)) for ii in range(n))
+            var = moments(
+                design,
+                lambda v, c=c, alpha=alpha: sum(
+                    (
+                        alpha[i][t] * outcome(c, i, tuple(vi <= t for vi in v))
+                        for i in range(n)
+                        for t in range(T + 1)
+                    ),
+                    F(0),
+                )
+                / n,
+            )[1]
+            noise = sigma2 * sum(x * x for row in alpha for x in row) / n**2
+            bound = a**2 * (T + 1) ** 2 * Y**2 * (F(4, n) * max(b1, b2) + b2)
+            assert var <= bound
+            assert noise <= (T + 1) * sigma2 * a**2 / n
+            assert var + noise <= bound + (T + 1) * sigma2 * a**2 / n
+
+
+# ---------------------------------------------------------------------------- finding 4
+
+
+def test_theorem3_weight_bound_n_pow_beta():
+    """Finding 4: for integer counts 0 = k_0 < ... < k_T <= n, the paper's
+    |l_t(1) - l_t(0)| <= n^T holds on the nodes k_t/n (all counts, n <= 9, T <= 5)."""
+    for n in range(1, 10):
+        for T in range(1, min(n, 5) + 1):
+            for rest in itertools.combinations(range(1, n + 1), T):
+                x = [F(k, n) for k in (0, *rest)]
+                assert max(abs(w) for w in weights(x)) <= n**T
+
+
+def test_two_sided_chernoff_needs_factor_2():
+    """Finding 4: P(|X - np| >= delta np) <= exp(-delta^2 np/3), as printed, fails for n = 1,
+    p = 1/2, delta = 1: the left side is 1."""
+    n, p, delta = 1, F(1, 2), F(1)
+    lhs = sum(
+        (
+            math.comb(n, k) * p**k * (1 - p) ** (n - k)
+            for k in range(n + 1)
+            if abs(k - n * p) >= delta * n * p
+        ),
+        F(0),
+    )
+    assert lhs == 1
+    assert math.exp(-float(delta**2 * n * p) / 3) < 0.9
+
+
+# ---------------------------------------------------------------------------- finding 8
+
+
+def test_even_spacing_weight_bound():
+    """`sum_abs_wt_even_le`, `sum_abs_wt_even_le_exp`: on x_t = t delta with p = T delta <= 1,
+    sum |w_t| <= 2 (2/delta)^T / T! <= 2 (2e/p)^T."""
+    for T in range(1, 13):
+        for p in (F(1, 10), F(1, 2), F(1)):
+            total = sum(abs(w) for w in weights([t * p / T for t in range(T + 1)]))
+            bound = 2 * (2 * T / p) ** T / math.factorial(T)
+            assert total <= bound
+            assert float(bound) <= 2 * (2 * math.e / float(p)) ** T
+
+
+def test_growing_degree_clique_variance():
+    """Finding 8: disjoint cliques of size d with Y_i = prod_{j in N_i} z_j, T = beta = d and
+    p_t = t/(2d). The exact variance is (d/n) V_d, with V_d the variance of
+    sum_t w_t [the whole clique has entered by t]. V_d more than doubles with each d up to 12,
+    so d_in d_out/n -> 0 is not enough once beta grows with d (the limit is not proved)."""
+
+    def clique_var(d: int) -> F:
+        p = [F(t, 2 * d) for t in range(d + 1)]
+        w = weights(p)
+        return sum(
+            (
+                w[t] * w[s] * (p[min(s, t)] ** d - p[t] ** d * p[s] ** d)
+                for t in range(d + 1)
+                for s in range(d + 1)
+            ),
+            F(0),
+        )
+
+    vals = [clique_var(d) for d in range(1, 13)]
+    assert all(b > 2 * a for a, b in itertools.pairwise(vals))
+    # the closed form agrees with enumeration of the design for two cliques of size 2
+    d, n = 2, 4
+    c = {(i, frozenset({2 * (i // 2), 2 * (i // 2) + 1})): F(1) for i in range(n)}
+    p = [F(0), F(1, 4), F(1, 2)]
+    _, var = moments(brd(n, p), lambda v: est(c, n, p, v))
+    assert var == F(d, n) * clique_var(d)
+
+
+# ---------------------------------------------------------------------------- finding 13
+
+
+def test_dm_lambda_indicator_count_against_fraction():
+    """Finding 13: the experiments define U_i as the number of treated neighbours but compare it
+    with lambda in [0, 1]. With lambda = 3/4, the printed indicator [U_i >= lambda] equals
+    [U_i >= 1] for every neighbourhood size; the described one (at least a share lambda of the
+    neighbourhood) differs, for example with 1 treated out of 10."""
+    lam = F(3, 4)
+    for size in range(1, 21):
+        for treated in range(size + 1):
+            assert (treated >= lam) == (treated >= 1)
+    assert 1 >= lam and not F(1, 10) >= lam
+
+
+def test_noise_variance_asymmetric_law():
+    """`var_estObs` holds for any noise law with mean 0 and variance sigma^2. Check with an
+    asymmetric two-point law, sigma^2 = 2, whose third moment is not zero."""
+    law = [(F(-1), F(2, 3)), (F(2), F(1, 3))]
+    assert sum(x * q for x, q in law) == 0
+    sigma2 = sum(x * x * q for x, q in law)
+    assert sigma2 == 2
+    assert sum(x**3 * q for x, q in law) != 0
+    n, p = 2, [F(0), F(1, 2)]
+    c = random_model(n, 1, random.Random(22))
+    w = weights(p)
+    m1 = m2 = F(0)
+    for v, pr in brd(n, p):
+        base = est(c, n, p, v)
+        for eps in itertools.product(law, repeat=n * len(p)):
+            q = pr * math.prod((e[1] for e in eps), start=F(1))
+            y = base + sum(
+                (w[t] * eps[i * len(p) + t][0] / n for i in range(n) for t in range(len(p))), F(0)
+            )
+            m1 += q * y
+            m2 += q * y * y
+    _, var0 = moments(brd(n, p), lambda v: est(c, n, p, v))
+    assert m1 == tte(c, n)
+    assert m2 - m1 * m1 == var0 + sigma2 / n * sum(wt * wt for wt in w)

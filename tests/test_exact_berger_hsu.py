@@ -6,10 +6,11 @@
 
 Berger & Hsu, "Bioequivalence trials, intersection-union tests and equivalence confidence sets"
 (Statistical Science 11(4), 1996), with Theorems 1-2 from Berger (1982). The general results
-(Theorems 1, 2, 4, 5, the TOST in the pivotal model, the intervals (8), (16), (18)-(19)) are checked
-on finite probability spaces with rational atom weights (`fractions.Fraction`), as in the Lean
+(Theorems 1, 2, 4, 5, the TOST in the pivotal model, the intervals (8), (16), (18)-(19)) and the
+algebra of (24) and (27) are checked with rational arithmetic (`fractions.Fraction`), as in the Lean
 files. The distributional claims (Tables 1-2, the closed form of F(b), alpha*, Chow and Shao's
-alpha_0, the size of the IUT in Section 6.2) use scipy in floating point.
+alpha', the sizes in (22) and Section 6.2, the region R2 of Section 4.2) use scipy in floating
+point; one check of (22) is a seeded simulation.
 """
 
 import itertools
@@ -19,7 +20,7 @@ from fractions import Fraction as F
 
 import numpy as np
 import pytest
-from scipy import integrate, special, stats
+from scipy import integrate, optimize, special, stats
 
 RNG = random.Random(20261212)
 
@@ -104,15 +105,16 @@ def test_theorem_4():
 
 
 def test_theorem_5():
+    """Closed bounds, as printed (`coverage_interval_ge`)."""
     for _ in range(300):
         n = 7
         w = rand_weights(n)
         g = F(RNG.randint(-5, 5), 2)
         up = [F(RNG.randint(-8, 8), 2) for _ in range(n)]
         lo = [F(RNG.randint(-8, 8), 2) for _ in range(n)]
-        a1 = 1 - prob(w, {x for x in range(n) if g < up[x]})
-        a2 = 1 - prob(w, {x for x in range(n) if lo[x] < g})
-        both = prob(w, {x for x in range(n) if lo[x] < g < up[x]})
+        a1 = 1 - prob(w, {x for x in range(n) if g <= up[x]})
+        a2 = 1 - prob(w, {x for x in range(n) if lo[x] <= g})
+        both = prob(w, {x for x in range(n) if lo[x] <= g <= up[x]})
         assert both >= 1 - (a1 + a2)
 
 
@@ -187,6 +189,15 @@ def test_eq_8_and_16():
         assert rej == (tl < d - t * s and d + t * s < tu)
         lo, hi = ci16(t, d, s)
         assert rej == (tl < lo and hi < tu)
+
+
+def test_eq_21_interval():
+    """Two critical values: the tests reject iff [d - t2 s, d + t1 s] is inside (thL, thU)."""
+    for _ in range(3000):
+        t1, t2, d = rand_q(0, 12), rand_q(0, 12), rand_q()
+        s = F(RNG.randint(1, 12), 4)
+        tl, tu = rand_q(-12, 0), rand_q(1, 12)
+        assert tost_reject(d, s, tl, tu, t2, t1) == (tl < d - t2 * s and d + t1 * s < tu)
 
 
 def test_eq_18_19_inversion():
@@ -264,6 +275,51 @@ def test_t1star_identity():
 def test_liu_chow_26():
     for a1, a2 in itertools.product([F(k, 20) for k in range(21)], repeat=2):
         assert max(a1, a2) <= 1 - (1 - a1) * (1 - a2)
+
+
+def test_eq_26_union_bound():
+    """Independent tests: P(at least one rejects) <= 1 - (1 - a1)(1 - a2) (`liuChow_union_le`)."""
+    grid = [F(k, 10) for k in range(11)]
+    for p1, a1 in itertools.product(grid, repeat=2):
+        for p2, a2 in itertools.product(grid, repeat=2):
+            if p1 <= a1 and p2 <= a2:
+                assert p1 + p2 - p1 * p2 <= 1 - (1 - a1) * (1 - a2)
+
+
+def test_eq_24_inversion():
+    """th'(m - th)/q > -t iff th'th/q < th'm/q + t (`mem_accept24_iff`)."""
+    for _ in range(1000):
+        th, m = [rand_q(), rand_q()], [rand_q(), rand_q()]
+        q, t = F(RNG.randint(1, 20), 4), rand_q(0, 12)
+        tm, tt = sum(a * b for a, b in zip(th, m)), sum(a * a for a in th)
+        accept = sum(a * (b - a) for a, b in zip(th, m)) / q > -t
+        assert accept == (tt / q < tm / q + t)
+
+
+def test_eq_27_sign():
+    """(27) as printed has the wrong sign. The slopes d/s are compared through their squares and
+    signs: equal angles mean d_u and d_l have opposite signs and d_u^2 s_l^2 = d_l^2 s_u^2."""
+
+    def printed(delta, v, du):
+        return du * (v**2 - delta**2) / (v**2 + 2 * du * delta - delta**2)
+
+    def height_sq(delta, v, d):
+        return v**2 - (d - delta) ** 2
+
+    assert printed(F(1), F(2), F(-1, 2)) == F(-3, 4)
+    checked = 0
+    for _ in range(2000):
+        delta, v = F(RNG.randint(1, 12), 4), F(RNG.randint(1, 40), 4)
+        du = -F(RNG.randint(1, 40), 4)
+        su2 = height_sq(delta, v, du)
+        if su2 <= 0:
+            continue
+        checked += 1
+        dl = printed(delta, v, du)
+        assert dl < 0
+        assert height_sq(delta, v, -dl) > 0
+        assert du**2 * height_sq(delta, v, -dl) == dl**2 * su2
+    assert checked > 100
 
 
 def test_crossover_variance():
@@ -362,17 +418,124 @@ def test_table_2():
         assert round(size, 3) == v
 
 
-def test_chow_shao_alpha0():
-    """The printed alpha_0 follow from alpha_0 = P(T_{n*-1} > sqrt(2 F_{0.10; 2, n*-2})). If TL is
-    sqrt((n*-2)/(n*-1)) T_{n*-1}, as a one-sample Hotelling ellipse implies, the values are lower."""
+def test_chow_shao_alpha_prime():
+    """The printed alpha' follow from P(T_{n*-1} > sqrt(2 F_{0.10; 2, n*-2})). With S about the
+    sample mean T_L is sqrt((n*-2)/(n*-1)) T_{n*-1}, and the size is smaller (`chowShao_isSize`)."""
     printed = {5: 0.017, 10: 0.017, 15: 0.017, 20: 0.016, 30: 0.016, 10**5: 0.016}
+    actual = {5: 0.0133, 10: 0.0148, 15: 0.0152, 20: 0.0154, 30: 0.0156, 10**5: 0.0159}
     for m, v in printed.items():
         ns = 2 * m
-        f = stats.f.ppf(0.90, 2, ns - 2)
-        assert round(stats.t.sf(math.sqrt(2 * f), ns - 1), 3) == v
-        alt = stats.t.sf(math.sqrt(2 * f * (ns - 1) / (ns - 2)), ns - 1)
-        assert alt <= stats.t.sf(math.sqrt(2 * f), ns - 1)
-    assert round(stats.t.sf(math.sqrt(2 * stats.f.ppf(0.9, 2, 8) * 9 / 8), 9), 3) == 0.013
+        c = math.sqrt(2 * stats.f.ppf(0.90, 2, ns - 2))
+        k = math.sqrt((ns - 1) / (ns - 2))
+        assert round(stats.t.sf(c, ns - 1), 3) == v
+        assert round(stats.t.sf(c * k, ns - 1), 4) == actual[m]
+
+
+def test_chow_shao_recommended_test():
+    """The test with critical value t_{alpha,n*-1} (p. 298) has size below alpha; the critical value
+    t_{alpha,n*-1} sqrt((n*-2)/(n*-1)) gives alpha. If S were pooled within sequences (n*-2 degrees
+    of freedom) the recommended test would have size above alpha instead."""
+    size = {5: 0.0419, 10: 0.0458, 15: 0.0472, 20: 0.0479, 30: 0.0486}
+    for m, v in size.items():
+        ns = 2 * m
+        k = math.sqrt((ns - 1) / (ns - 2))
+        t = stats.t.ppf(0.95, ns - 1)
+        assert round(stats.t.sf(t * k, ns - 1), 4) == v
+        assert stats.t.sf(t / k * k, ns - 1) == pytest.approx(0.05)
+        assert stats.t.sf(t, ns - 2) > 0.05
+    # simulation of T_L itself at n* = 10, l'mu = 0
+    x = np.random.default_rng(5).standard_normal((400_000, 10))
+    ss = ((x - x.mean(1, keepdims=True)) ** 2).sum(1)
+    tl = x.mean(1) / np.sqrt(ss / (10 * 8))
+    assert np.mean(tl > stats.t.ppf(0.95, 9)) == pytest.approx(0.0419, abs=1.5e-3)
+
+
+def new_test_region(r, alpha, sign):
+    """R2 of Section 4.2 and Appendix A.1 (alpha > alpha*), with (27) multiplied by `sign`."""
+    dd = math.log(1.25)
+    k = stats.t.ppf(1 - alpha, r) / math.sqrt(r)
+
+    def cdf_b(b):
+        return stats.beta.sf((1 + math.cos(b)) / 2, r / 2, r / 2)
+
+    def inv_b(p):
+        return math.acos(max(-1.0, min(1.0, 2 * stats.beta.isf(p, r / 2, r / 2) - 1)))
+
+    b0 = math.atan2(dd / k, -dd)
+    v0 = 2 * dd * math.sin(math.pi - b0)
+    v1 = math.hypot(-(dd + v0 * math.cos(b0)) - dd, v0 * math.sin(b0))
+
+    def arcs(v):
+        if v <= v0:
+            return [(b0, math.pi)]
+        disc = math.sqrt(max(0.0, (2 * dd * k) ** 2 - (1 + k * k) * (4 * dd * dd - v * v)))
+        hi, lo = (2 * dd * k + disc) / (1 + k * k), (2 * dd * k - disc) / (1 + k * k)
+        b1 = math.atan2(hi, -2 * dd + k * hi)
+        out, av = [], 0.0
+        if v < 2 * dd:
+            b2 = math.atan2(lo, -2 * dd + k * lo)
+            av = 1 - cdf_b(b2)
+            out.append((b2, math.pi))
+        if v >= v1:
+
+            def angle(d):
+                return math.acos(max(-1.0, min(1.0, (d - dd) / v)))
+
+            def dl(du):
+                return sign * du * (v * v - dd * dd) / (v * v + 2 * du * dd - dd * dd)
+
+            du = optimize.brentq(
+                lambda d: cdf_b(angle(d)) - cdf_b(angle(dl(d))) - (alpha - av), dd - v + 1e-12, 0.0
+            )
+            if angle(du) >= b1:
+                return [*out, (angle(dl(du)), angle(du))]
+        return [*out, (inv_b(max(0.0, cdf_b(b1) - (alpha - av))), b1)]
+
+    def in_r2(d, s):
+        b = math.atan2(s, d - dd)
+        return any(lo <= b <= hi for lo, hi in arcs(math.hypot(d - dd, s)))
+
+    return in_r2
+
+
+def test_new_test_table_1_and_r2():
+    """With the sign of (27) restored, the construction gives the "New" rows of Table 1; as printed,
+    the equation for d_u has no root. R2 alone is not unbiased for (6)."""
+    dd, r = math.log(1.25), 30
+    with pytest.raises(ValueError, match="different signs"):
+        new_test_region(r, 0.05, 1)(0.0, 0.5)
+    in_r2 = new_test_region(r, 0.05, -1)
+
+    def edge(f, inside, outside):
+        for _ in range(20):
+            mid = (inside + outside) / 2
+            inside, outside = (mid, outside) if f(mid) else (inside, mid)
+        return inside
+
+    grid = np.linspace(1e-4, 2.6, 131)
+    lo2, hi2, half = np.zeros(131), np.zeros(131), np.zeros(131)
+    for i, s in enumerate(grid):
+        if in_r2(0.0, s):
+            lo2[i] = edge(lambda d, s=s: in_r2(d, s), 0.0, -10.0)
+            hi2[i] = edge(lambda d, s=s: in_r2(d, s), 0.0, 10.0)
+            half[i] = edge(lambda d, s=s: in_r2(d, s) and in_r2(-d, s), 0.0, 10.0)
+    # S*/sigma is chi with r degrees of freedom; D/sigma is normal
+    q = (np.arange(4000) + 0.5) / 4000
+    chi = np.sqrt(stats.chi2.ppf(q, r))
+
+    def power(theta, sig, lo, hi):
+        a, b = np.interp(sig * chi, grid, lo), np.interp(sig * chi, grid, hi)
+        return np.mean(stats.norm.cdf((b - theta) / sig) - stats.norm.cdf((a - theta) / sig))
+
+    boundary = {0.08: 0.050, 0.12: 0.047, 0.16: 0.049, 0.20: 0.050, 0.30: 0.050}
+    equal = {0.08: 0.720, 0.12: 0.247, 0.16: 0.128, 0.20: 0.092, 0.30: 0.066}
+    for sig, value in boundary.items():
+        assert power(dd, sig, -half, half) == pytest.approx(value, abs=8e-4)
+        assert power(0.0, sig, -half, half) == pytest.approx(equal[sig], abs=8e-4)
+    # theta = -3 Delta is in the alternative of (6), theta < Delta
+    assert power(dd, 0.12, lo2, hi2) == pytest.approx(0.05, abs=5e-4)
+    assert power(-3 * dd, 0.08, lo2, hi2) < 1e-10
+    assert power(-3 * dd, 0.30, lo2, hi2) < 0.01
 
 
 def test_section_6_2_size_below_alpha():

@@ -23,58 +23,67 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Lemma EC.3 | As stated | nit | `BojinovSimchiLeviZhao.Paper.lemma_EC_3` |
 | Lemma EC.4 | As stated | nit | `BojinovSimchiLeviZhao.Paper.lemma_EC_4`, `BojinovSimchiLeviZhao.Paper.lemma_EC_4_risk` |
 | Lemma 1 | Corrected | minor | `BojinovSimchiLeviZhao.Paper.lemma_1`, `BojinovSimchiLeviZhao.Paper.lemma_1_minus`, `BojinovSimchiLeviZhao.Paper.lemma_1_counterexample` |
-| Lemma EC.5 | As stated |  | `BojinovSimchiLeviZhao.Paper.lemma_EC_5` |
+| Lemma EC.5 | As stated | nit | `BojinovSimchiLeviZhao.Paper.lemma_EC_5`, `BojinovSimchiLeviZhao.Paper.lemma_EC_5_risk` |
 | Lemma EC.2 | As stated | nit | `BojinovSimchiLeviZhao.Paper.lemma_EC_2`, `BojinovSimchiLeviZhao.Paper.lemma_EC_2_eq` |
-| Theorem 1 | As stated | nit | `BojinovSimchiLeviZhao.Paper.thm_1`, `BojinovSimchiLeviZhao.Paper.thm_1_eq` |
-| Lemma EC.6 | As stated |  | `BojinovSimchiLeviZhao.Paper.lemma_EC_6` |
-| Theorem 2 | Corrected | minor | `BojinovSimchiLeviZhao.Paper.thm_2`, `BojinovSimchiLeviZhao.Paper.thm_2_lower`, `BojinovSimchiLeviZhao.Paper.thm_2_attained`, `BojinovSimchiLeviZhao.Paper.thm_2_m0`, `BojinovSimchiLeviZhao.Paper.thm_2_counterexample` |
-| Lemma EC.7 | False (counterexample) | minor | `BojinovSimchiLeviZhao.Paper.lemma_EC_7` |
-| Lemma EC.10 | False (counterexample) | minor | `BojinovSimchiLeviZhao.Paper.lemma_EC_10` |
+| Theorem 1 | As stated | nit | `BojinovSimchiLeviZhao.Paper.thm_1`, `BojinovSimchiLeviZhao.Paper.thm_1_le`, `BojinovSimchiLeviZhao.Paper.thm_1_eq` |
+| Lemma EC.6 | As stated | nit | `BojinovSimchiLeviZhao.Paper.lemma_EC_6`, `BojinovSimchiLeviZhao.Paper.lemma_EC_6_risk` |
+| Theorem 2 | Corrected | moderate | `BojinovSimchiLeviZhao.Paper.thm_2`, `BojinovSimchiLeviZhao.Paper.thm_2_risk`, `BojinovSimchiLeviZhao.Paper.thm_2_lower`, `BojinovSimchiLeviZhao.Paper.thm_2_attained`, `BojinovSimchiLeviZhao.Paper.thm_2_m0`, `BojinovSimchiLeviZhao.Paper.thm_2_counterexample` |
+| Lemma EC.7 | False (counterexample) | moderate | `BojinovSimchiLeviZhao.Paper.lemma_EC_7` |
+| Lemma EC.10 | False (counterexample) | moderate | `BojinovSimchiLeviZhao.Paper.lemma_EC_10` |
+| Algorithm 1 | Corrected | moderate | `BojinovSimchiLeviZhao.Paper.algorithm_1`, `BojinovSimchiLeviZhao.Paper.algorithm_1_counterexample`, `BojinovSimchiLeviZhao.Paper.algorithm_1_every_design`, `BojinovSimchiLeviZhao.Paper.algorithm_1_zero` |
 | Lemma 2 | As stated | nit | `BojinovSimchiLeviZhao.Paper.lemma_2` |
-| Corollary 1 | As stated | nit | `BojinovSimchiLeviZhao.Paper.cor_1_bound`, `BojinovSimchiLeviZhao.Paper.cor_1_unbiased` |
-| Corollary 2 | Partial | minor | `BojinovSimchiLeviZhao.Paper.cor_2_i` |
+| Corollary 1 | As stated | minor | `BojinovSimchiLeviZhao.Paper.cor_1_bound`, `BojinovSimchiLeviZhao.Paper.cor_1_unbiased`, `BojinovSimchiLeviZhao.Paper.cor_1_VU1_counterexample` |
+| Theorem 3 | Corrected | minor | `BojinovSimchiLeviZhao.Paper.thm_3`, `BojinovSimchiLeviZhao.Paper.thm_3_counterexample` |
+| Corollary 2 | As stated | minor | `BojinovSimchiLeviZhao.Paper.cor_2_i`, `BojinovSimchiLeviZhao.Paper.cor_2_ii` |
 | Section 3.4, tau_p = tau_m | False (counterexample) | minor | `BojinovSimchiLeviZhao.Paper.sec_3_4_tau` |
+
+### Non-vacuity witnesses
+
+- `BojinovSimchiLeviZhao.Paper.witness_thm_3` (Theorem 3): Outcomes `Y ≡ 1` satisfy every hypothesis of the corrected Theorem 3.
+- `BojinovSimchiLeviZhao.Paper.witness_cor_2` (Corollary 2): Outcomes `Y ≡ 1` satisfy every hypothesis of Corollary 2(ii), for every `m` and `p ≥ 1`.
 
 ### Not formalized
 
-- **Theorem 3** (minor): The CLT for the `n`-replica experiment rests on the Romano and Wolf (2000) CLT for `m`-dependent triangular arrays, which the library lacks. The statement omits Assumption 3, which the proof uses (minor), and the proof's bound `\|X_{n,i}\| ≤ B/(n − 1)` should be `4B/(n − 1)` (nit).
-- **Lemma EC.1**: The Romano and Wolf (2000) CLT, cited.
-- **Lemma EC.8** (nit): A step of the paper's proof of Theorem 2, replaced by the shorter proof `phi_ge`; checked by brute force in Python. The proof writes `4(m − 1)B²` for `4mB²` (nit).
+- **Lemma EC.1**: The Romano and Wolf (2000) CLT for `m`-dependent triangular arrays, cited. Theorem 3 and Corollary 2(ii) are proved with a dependency-graph CLT instead.
+- **Lemma EC.8** (nit): A step of the paper's proof of Theorem 2, replaced by the shorter proof `phi_ge`. Python finds no violation for `m ≤ 4` and `T ≤ 11`. The proof writes `4(m − 1)B²` for `4mB²` (nit).
 - **Lemma EC.9**: A closed form for the risk of structured designs, used only by the paper's proof of Theorem 2; checked in Python on over 1000 designs.
 - **Proposition EC.1** (minor): Bias of `τ̂_p` for `p < m`. The displays are right, but reading the conditional target as `τ^{(m)}_p` fails in a Python counterexample (`0` against `7`) (minor).
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.BojinovSimchiLeviZhao.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Designs.Bernoulli`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.DependencyCLT`, `Causalean.Experimentation.DesignBased.Designs.Bernoulli`, `Causalean.Stat.FiniteDesign.ProductMeasure`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_bojinov_simchi_levi_zhao.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The main results of Bojinov, Simchi-Levi, and Zhao (2023) hold as stated: the HT estimator is
-unbiased under `m`-carryover (Proposition 1), fair coins are minimax (Theorem 1), the design
-`𝕋* = {1, 2m + 1, …, (n − 2)m + 1}` is minimax for `T = nm` with `n ≥ 4` (Theorem 2), and Lemma 2
-and Corollary 1 hold. Lean proves them as exact finite statements. The errors are all minor and
-sit in side claims and in the paper's route to Theorem 2. The full argument is in
+The main results of Bojinov, Simchi-Levi, and Zhao (2023) hold: the HT estimator is unbiased under
+`m`-carryover (Proposition 1), every minimax-optimal design flips fair coins (Theorem 1), the design
+`𝕋* = {1, 2m + 1, …, (n − 2)m + 1}` is minimax optimal for `T = nm` with `n ≥ 4` (Theorem 2), Lemma 2
+and Corollary 1 hold, and the estimator is asymptotically normal for bounded outcomes (Theorem 3
+with Assumption 3 added, and Corollary 2). All are proved in Lean. Two moderate errors and several
+minor ones are below. The full argument is in
 [`docs/notes/bojinov-simchi-levi-zhao-proof-check.md`](../../../docs/notes/bojinov-simchi-levi-zhao-proof-check.md).
 
-- **Theorem 2's reduction, Lemma EC.7, and Lemma EC.10** fail at `T = 6`, `m = 2`. The design
-  `{1, 2}` has the minimum `phi = 68` over designs with `K ≥ 1` but violates both lemmas, so the
-  claimed equivalence with program (7) is false for short horizons (`phi_T6_m2`). The closed form
-  for `T = nm`, `n ≥ 4` is unaffected. The verdict for Theorem 2 is "corrected".
+- **Algorithm 1, the randomization test, is not valid as printed** (moderate). It counts only draws
+  with a strictly larger `|τ̂|`. At `m = 1`, `T = 4` a 5% test rejects a true sharp null with
+  probability `1/2` (`algorithm1_counterexample`). Counting `≥` repairs it (`pWeak_valid`).
+- **Theorem 2's reduction to program (7), Lemma EC.7, and Lemma EC.10** fail at `T = 6`, `m = 2`
+  (moderate): no optimal design satisfies either lemma or solves the program (`startEnd_false`,
+  `balanced_false`, `program7_not_equivalent`). The closed form is unaffected.
 - **A shorter proof of Theorem 2's bound.** Every regular design has worst-case risk at least
   `16 m (T − 2m) B²/(T − m)²` for every `T` (`phi_ge`), and `𝕋*` attains it (`phi_fStar`). This
   replaces Lemmas EC.7 to EC.10. Uniqueness of the optimum is not formalized (Python confirms it
-  for small `(m, n)`).
-- **Lemma 1's "only two dominating strategies"** is false for `m = 0` (`yAlt_attains_worst_risk`).
-  Domination by `Y⁺` and `Y⁻` holds, and nothing downstream uses uniqueness.
-- **Section 3.4's `τ_p = τ_m`** is false for `p > m`, because the estimands average over different
-  periods (`tau_p_ne_tau_m`). What holds is that `τ̂_p` is unbiased for `τ_p` (`E_tauHat`) and
-  that Lemma 2 gives its variance (`risk_fStar_half_eq_of_carry_le`), so Corollary 2 is only partly proved.
-- **Theorem 3** omits Assumption 3, which its proof needs for the Romano and Wolf (2000) CLT. This
-  is argued by hand only. Its bound `B/(n − 1)` should be `4B/(n − 1)` (nit). Theorem 3 and
-  Lemma EC.1 are not formalized because the library lacks that CLT.
-- **Proposition EC.1** misidentifies the conditional target (minor): in a Python example the
-  conditional expectation is `0` and the stated target is `7`. It is not formalized.
-- Several nits in the proofs of Lemmas EC.2 to EC.4 and EC.8, Lemma 2, and Corollaries 1 and 2
-  (for example, Corollary 1's `V^U1` has end coefficient 4 where the derivation gives 3).
+  for six small `(m, n)`).
+- **Theorem 3** omits Assumption 3 and is false without it (`thm_3_unbounded_counterexample`; minor).
+  With it the theorem holds (`thm_3_clt`), by Causalean's dependency-graph CLT in place of the
+  Romano and Wolf (2000) theorem (Lemma EC.1), which is not formalized.
+- **Lemma 1's "only two dominating strategies"** is false for `m = 0` (`yAlt_attains_worst_risk`;
+  minor). Domination by `Y⁺` and `Y⁻` holds, and nothing downstream uses uniqueness.
+- **Section 4.3's `τ_p = τ_m`** (labelled "Section 3.4") is false for `p > m`, because the estimands
+  average over different periods (`tau_p_ne_tau_m`; minor). Corollary 2 itself holds
+  (`risk_fStar_half_eq_of_carry_le`, `cor_2_ii_clt`).
+- **`V^U1 ≤ V^U2`** in the proof of Corollary 1 is false as printed (`VU2_lt_VU1`; minor). The
+  corollary's bound holds.
+- **Proposition EC.1** names the wrong conditional target in words (minor): in a Python example the
+  conditional expectation is `0` and the named target is `7`. It is not formalized.

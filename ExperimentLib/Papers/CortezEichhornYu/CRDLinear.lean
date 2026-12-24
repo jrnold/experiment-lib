@@ -23,7 +23,7 @@ public import Mathlib.Data.Nat.Choose.Cast
 @[expose] public section
 
 open scoped BigOperators
-open Finset
+open Finset MeasureTheory ProbabilityTheory
 open Causalean.Experimentation.DesignBased
 
 set_option linter.unusedSectionVars false
@@ -240,14 +240,14 @@ theorem var_linear_crd_le (hn : 2 ≤ Fintype.card U) (hk0 : κ'.k 0 = 0) (hk : 
 
 /-- **Corollary `cor:lin_bounds` (CRD), with noise.** [`Var ≤ (n − k)/((n − 1)k) L_max² +
 2σ²n/k²`](goal) with [independent noise of variance `σ²`](hyp:ν). -/
-theorem var_linear_crd_obs_le {E : Type*} [Fintype E] (ν : Noise E) (hn : 2 ≤ Fintype.card U)
-    (hk0 : κ'.k 0 = 0) (hk : 0 < κ'.k 1) (M : Model U) (hM : M.HasDegree 1) {L : ℝ}
-    (hL : ∀ j, M.influence j ≤ L) :
-    (joint (κ'.design U hκ') ν 1).Var (fun sε => estObs M
-        (fun t => (κ'.k t : ℝ) / Fintype.card U) 1 (fun t => treat t sε.1) ν.e sε.2)
+theorem var_linear_crd_obs_le {E : Type*} [MeasurableSpace E] (ν : Noise (U × Fin (1 + 1)) E)
+    (hn : 2 ≤ Fintype.card U) (hk0 : κ'.k 0 = 0) (hk : 0 < κ'.k 1) (M : Model U)
+    (hM : M.HasDegree 1) {L : ℝ} (hL : ∀ j, M.influence j ≤ L) :
+    Var[fun p => estObs M (fun t => (κ'.k t : ℝ) / Fintype.card U) 1 (fun t => treat t p.1)
+        (fun k => ν.ε k p.2); joint (κ'.design U hκ') ν]
       ≤ ((Fintype.card U : ℝ) - κ'.k 1) / (((Fintype.card U : ℝ) - 1) * κ'.k 1) * L ^ 2
         + 2 * ν.σ2 * Fintype.card U / (κ'.k 1 : ℝ) ^ 2 := by
-  rw [var_estObs (κ'.design U hκ') (fun t s => treat t s) ν M _ 1]
+  rw [var_estObs (κ'.design U hκ') (fun t s => treat t s) M _ 1 ν]
   refine add_le_add (var_linear_crd_le hκ' hn hk0 hk M hM hL) (le_of_eq ?_)
   have hn' : (0 : ℝ) < Fintype.card U := by exact_mod_cast (by omega : 0 < Fintype.card U)
   have hk' : (0 : ℝ) < κ'.k 1 := by exact_mod_cast hk

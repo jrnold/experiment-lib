@@ -3,7 +3,8 @@ Berger & Hsu (1996), Sections 2.3, 4.3, 5 and 6.2: confidence intervals and the 
 behind the paper's tests.
 
 * `tost_iff_lt_lt` (**equation (8)**): the TOST (7) rejects exactly when the `100(1 − 2α)%` interval
-  `[D − t SE, D + t SE]` lies inside `(θL, θU)`.
+  `[D − t SE, D + t SE]` lies inside `(θL, θU)`; `tost_iff_Icc_subset` states it with the interval,
+  and `two_critical_iff_Icc_subset` is the version for (21).
 * `ciWithZero` (**equation (16)**), `tost_iff_ciWithZero_subset`: with `θL < 0 < θU`, the TOST
   rejects exactly when the `100(1 − α)%` interval `[min(0, D − t SE), max(0, D + t SE)]` lies inside
   `(θL, θU)`. `ciWithZero_eq_Icc`, `ciWithZero_eq_of_pos`, `ciWithZero_eq_of_neg`: (16) equals (8)
@@ -19,8 +20,9 @@ behind the paper's tests.
   equal-tailed one defines a size-`α` test (`unequal_tails_size` gives the size `max α₁ α₂`).
 * `t1star_eq`, `t1star_gt_iff`, `t1star_scale_gt_one`, `t1star_scale_lt_one` (**Section 4.3**):
   `T₁* = T₁ √((n + mδL²)/(n + m))`, so the `T₁*/T₂*` test uses shifted critical values.
-* `liuChow_alpha_ge_max` (**equation (26)**): Liu and Chow's `α = 1 − (1 − α₁)(1 − α₂)` is at least
-  the IUT bound `max(α₁, α₂)`.
+* `liuChow_union_le`, `liuChow_alpha_ge_max` (**equation (26)**): `1 − (1 − α₁)(1 − α₂)` bounds the
+  probability that at least one of two independent tests rejects, and is at least the IUT bound
+  `max(α₁, α₂)`.
 -/
 module
 
@@ -29,12 +31,13 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Order.Interval.Set.Basic
+public import Mathlib.Probability.Independence.Basic
 
 @[expose] public section
 
 set_option linter.unusedSectionVars false
 
-open MeasureTheory
+open MeasureTheory ProbabilityTheory
 
 namespace ExperimentLib
 namespace BergerHsu
@@ -47,6 +50,21 @@ theorem tost_iff_lt_lt {θL θU t d s : ℝ} (hs : 0 < s) :
     (t < (d - θL) / s ∧ (d - θU) / s < -t) ↔ (θL < d - t * s ∧ d + t * s < θU) := by
   rw [lt_div_iff₀ hs, div_lt_iff₀ hs]
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+/-- The interval form of (8) and (21): with upper critical value `t₂` for `TL` and `t₁` for `TU`,
+and `t₁ + t₂ ≥ 0`, both tests reject exactly when `[D − t₂ SE, D + t₁ SE] ⊂ (θL, θU)`. -/
+theorem two_critical_iff_Icc_subset {θL θU t₁ t₂ d s : ℝ} (hs : 0 < s) (ht : 0 ≤ t₁ + t₂) :
+    (t₂ < (d - θL) / s ∧ (d - θU) / s < -t₁) ↔
+      Set.Icc (d - t₂ * s) (d + t₁ * s) ⊆ Set.Ioo θL θU := by
+  rw [Set.Icc_subset_Ioo_iff (by nlinarith), lt_div_iff₀ hs, div_lt_iff₀ hs]
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+/-- **Equation (8)**: for `t ≥ 0`, the TOST rejects exactly when
+`[D − t SE, D + t SE] ⊂ (θL, θU)`. -/
+theorem tost_iff_Icc_subset {θL θU t d s : ℝ} (hs : 0 < s) (ht : 0 ≤ t) :
+    (t < (d - θL) / s ∧ (d - θU) / s < -t) ↔
+      Set.Icc (d - t * s) (d + t * s) ⊆ Set.Ioo θL θU :=
+  two_critical_iff_Icc_subset hs (by linarith)
 
 /-! ### Equation (16) -/
 
@@ -246,9 +264,20 @@ theorem t1star_scale_lt_one {m n δ : ℝ} (hm : 0 < m) (hn : 0 < n) (hδ1 : 1 <
 
 /-! ### Equation (26) -/
 
-/-- **Equation (26).** Liu and Chow's `α = 1 − (1 − α₁)(1 − α₂)` bounds the probability that
-either test rejects when both nulls hold. The error probability of their IUT is at most
-`max(α₁, α₂)` (Theorem 1), which never exceeds (26): the rule is conservative. -/
+/-- **Equation (26).** For independent tests with rejection probabilities at most `α₁` and `α₂`,
+the probability that at least one rejects is at most `1 − (1 − α₁)(1 − α₂)`. -/
+theorem liuChow_union_le {A B : Set Ω₀} (hB : MeasurableSet B) (hind : IndepSet A B μ)
+    {α₁ α₂ : ℝ} (hA' : μ.real A ≤ α₁) (hB' : μ.real B ≤ α₂) (h1 : α₁ ≤ 1) (h2 : α₂ ≤ 1) :
+    μ.real (A ∪ B) ≤ 1 - (1 - α₁) * (1 - α₂) := by
+  have hAB : μ.real (A ∩ B) = μ.real A * μ.real B := by
+    rw [measureReal_def, hind.measure_inter_eq_mul, ENNReal.toReal_mul]; rfl
+  have h := measureReal_union_add_inter (μ := μ) (s := A) hB
+  rw [hAB] at h
+  nlinarith [mul_le_mul (sub_le_sub_left hA' 1) (sub_le_sub_left hB' 1) (sub_nonneg.2 h2)
+    (sub_nonneg.2 (hA'.trans h1))]
+
+/-- **Equation (26).** `1 − (1 − α₁)(1 − α₂)` is at least `max(α₁, α₂)`, the level that Theorem 1
+gives the IUT of tests of levels `α₁` and `α₂`. -/
 theorem liuChow_alpha_ge_max {α₁ α₂ : ℝ} (h1 : 0 ≤ α₁) (h1' : α₁ ≤ 1) (h2 : 0 ≤ α₂)
     (h2' : α₂ ≤ 1) : max α₁ α₂ ≤ 1 - (1 - α₁) * (1 - α₂) := by
   rcases le_total α₁ α₂ with h | h

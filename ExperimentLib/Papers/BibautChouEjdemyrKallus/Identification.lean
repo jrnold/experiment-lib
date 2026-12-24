@@ -12,8 +12,10 @@ All statements are deterministic: they concern the `K` true ATE vectors, not the
 * `inside_counterexample` (§3.2): the paper's INSIDE condition `π_Yᵀ Π_S = 0` (uncentred
   orthogonality) does not give `θ₁ = β`: `K = 3`, `Π_S = (1, 2, 3)`, `π_Y = (2, −1, 0)`,
   `θ₁ = β − 1`.
-* `lamYY_inside` (§3.2): under centred INSIDE the printed block form of `Λ_K` holds.
-* `proxy_no_direct`, `proxy_mediated` (§3.1–3.2): the surrogate index `h(S) = θ₁ᵀS`.
+* `lam_inside` (§3.2): under centred INSIDE the printed block form of `Λ_K` holds.
+* `proxy_no_direct`, `proxy_mediated` (§3.1–3.2): the substitution of `θ = β` in the effects of a
+  new experiment. `surrogate_index` and `mediated_ate` (`Structural.lean`) prove the paper's
+  claims from the structural model.
 -/
 module
 
@@ -166,8 +168,9 @@ theorem lam_kernel_iff (τS : Fin K → Fin k → ℝ) (τY : Fin K → ℝ) (β
 
 /-- **§3.1, TLS.** With [no direct effects](hyp:hY) and [`Λ_SS,K` invertible](hyp:hdet), every
 [nonzero vector in the kernel of `Λ_K`](hyp:hker,hne) has [`γ_Y ≠ 0` and `−γ_S/γ_Y = β`](goal).
-Since `Λ_K` is positive semidefinite, `κ = 0` is the smallest generalized eigenvalue of
-`(Λ_K − κΨ)γ = 0` for any positive definite `Ψ`, so `θ₂,Ψ(Λ_K) = β`. -/
+The definition of `θ₂,Ψ` takes the smallest `κ ≥ 0` with a solution of `(Λ_K − κΨ)γ = 0`; `κ = 0`
+has one, so it is that value for any `Ψ`. `isTheta2_iff` (`Structural.lean`) states this for
+`θ₂,Ψ`. -/
 theorem theta2_eq_of_linear (τS : Fin K → Fin k → ℝ) (τY : Fin K → ℝ) (β : Fin k → ℝ)
     (hY : ∀ t, τY t = ∑ i, τS t i * β i) (hdet : IsUnit (lamSS τS).det) (γY : ℝ)
     (γS : Fin k → ℝ) (hker : LamKernel τS τY γY γS) (hne : γY ≠ 0 ∨ γS ≠ 0) :
@@ -238,15 +241,14 @@ theorem inside_counterexample_value (b : ℝ) :
   simp [lamSY, lamSS, covK, Fin.sum_univ_three, τS, πY]
   field_simp; ring
 
-/-- **§3.1, the surrogate index.** If a new experiment has [no direct effect](hyp:hnew),
-`τ_Y = τ_Sᵀβ`, and [`θ₁ = β`](hyp:hθ), then [the ATE on `h(S) = θ₁ᵀS` equals the ATE on
-`Y`](goal). -/
+/-- The substitution behind §3.1's surrogate index: for vectors with [`θ = β`](hyp:hθ) and
+[`τ_Y = τ_Sᵀβ`](hyp:hnew), [`τ_Sᵀθ = τ_Y`](goal). The paper's claim is `surrogate_index`. -/
 theorem proxy_no_direct (θ β τSnew : Fin k → ℝ) (τYnew : ℝ) (hθ : θ = β)
     (hnew : τYnew = τSnew ⬝ᵥ β) : τSnew ⬝ᵥ θ = τYnew := by
   rw [hθ, hnew]
 
-/-- **§3.2, the S-mediated ATE.** In a new experiment with direct effect `π`, if [`θ₁ = β`](hyp:hθ)
-then [the ATE on `h(S) = θ₁ᵀS` is the mediated part `τ_Y − π = τ_Sᵀβ`](goal). -/
+/-- The substitution behind §3.2's `S`-mediated ATE: for vectors with [`θ = β`](hyp:hθ) and
+[`τ_Y = τ_Sᵀβ + π`](hyp:hnew), [`τ_Sᵀθ = τ_Y − π`](goal). The paper's claim is `mediated_ate`. -/
 theorem proxy_mediated (θ β τSnew : Fin k → ℝ) (τYnew π : ℝ) (hθ : θ = β)
     (hnew : τYnew = τSnew ⬝ᵥ β + π) : τSnew ⬝ᵥ θ = τYnew - π := by
   rw [hθ, hnew]; ring

@@ -16,17 +16,21 @@ tagged ANCOVA1 and ANCOVA2 displays are unnumbered) and the one Theorem, whose t
 eqs. (4) and (5). Unnumbered claims are labelled by section.
 `docs/notes/deng-hagar-stevens-proof-check.md` gives the verdicts.
 
+Estimators and effects are integrable or square-integrable variables on any probability space, and
+§4 covers the paper's normal model. The regressions of §2.2 are least-squares fits to a finite
+data set.
+
 Not formalized:
-* The asymptotic equivalence of CUPED with ANCOVA1/ANCOVA2 (Tsiatis et al.); only the exact
-  weights and the ANCOVA2 algebra are proved.
-* The normal–normal posterior formulas `E[δ | Δ] = SΔ`, `var[δ | Δ] = (I − S)Λ` are taken as the
-  definition of the Bayesian quantities; the conditioning itself is standard and not proved.
-* §3 (flexible metric and augmentation forms; no statement) and §5 (empirical).
+* The asymptotic equivalence of CUPED with ANCOVA1/ANCOVA2 (Tsiatis et al.). The regression
+  coefficients are computed exactly, but no limit theorem for them is proved.
+* The univariate posterior `E[δ | Δ] = AΔ`, `var[δ | Δ] = Aσ²` is taken as printed.
+* §3 (flexible metric and augmentation forms; its opening restates §2.2) and §5 (empirical).
 -/
 module
 
-public import ExperimentLib.Papers.DengHagarStevens.Augmentation
 public import ExperimentLib.Papers.DengHagarStevens.ANA
+public import ExperimentLib.Papers.DengHagarStevens.Ancova
+public import ExperimentLib.Papers.DengHagarStevens.Augmentation
 public import ExperimentLib.Papers.DengHagarStevens.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
@@ -50,6 +54,8 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-672"]
   note := "docs/notes/deng-hagar-stevens-proof-check.md"
   folders := ["ExperimentLib/Papers/DengHagarStevens"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §2.1: three insights -/
 
@@ -65,54 +71,98 @@ alias insight_2_opt := aug_opt
 /-- Second insight: the minimum is `var δ̂ (1 − corr(δ̂, δ̂₀)²)`. -/
 @[paper_result "Section 2.1, second insight" (verdict := asStated)]
 alias insight_2_min := aug_min
-/-- Third insight: `Δ_pre(M)` is not mean zero for a non-linear metric with unequal arms; the
-sample maximum of a fair `0/1` signal with arms of sizes 2 and 1 has `E Δ_pre = 1/4`. -/
+/-- Third insight: `Δ_pre(M)` is not mean zero for every metric. For the sample maximum of a fair
+`0/1` signal and arms of sizes 2 and 1, `E Δ_pre = 1/4`. -/
 @[paper_result "Section 2.1, third insight" (verdict := corrected) (severity := minor)]
 alias insight_3_counterexample := deltaPre_max_counterexample
-/-- Third insight, exact: `E Δ_pre(M) = E M_{nt} − E M_{nc}`. -/
+/-- Third insight, repaired: `E Δ_pre(M) = E M_{nt} − E M_{nc}`, so `Δ_pre(M)` is mean zero
+exactly when the metric has the same expectation at the two arm sizes. -/
 @[paper_result "Section 2.1, third insight" (verdict := corrected) (severity := minor)]
 alias insight_3_exact := E_deltaPre
-/-- Third insight, repaired: with equal arm sizes `Δ_pre(M)` is mean zero for every metric. -/
+/-- Third insight, repaired: with equal arm sizes `Δ_pre(M)` is mean zero for every integrable
+metric. -/
 @[paper_result "Section 2.1, third insight" (verdict := corrected) (severity := minor)]
 alias insight_3_equal := E_deltaPre_equal
 /-- Third insight, repaired: for a sample mean `Δ_pre` is mean zero for any arm sizes. -/
 @[paper_result "Section 2.1, third insight" (verdict := corrected) (severity := minor)]
 alias insight_3_mean := E_deltaPre_mean
-/-- The hypotheses of `E_deltaPre` are satisfiable. -/
+/-- The sample maximum of a coin with arms of sizes 2 and 1. -/
 @[paper_witness "Section 2.1, third insight"]
 alias witness_insight_3_exact_applied := WitnessApplied.insight_3_exact_model
-/-- The hypotheses of `E_deltaPre_equal` are satisfiable. -/
+/-- The sample maximum of a coin with two units per arm, and a sample mean with arms of sizes 3
+and 1. -/
 @[paper_witness "Section 2.1, third insight"]
 alias witness_insight_3_equal_applied := WitnessApplied.insight_3_equal_model
 
 /-! ### §2.2: relation to regression adjustment -/
 
-/-- Eq. (2): the optimal common `θ` (proved in the CUPED formalization). -/
+/-- §2.2: the printed ANCOVA2 does not centre `X`, so its coefficient on `A` is the difference of
+the arm fits at `X = 0`, not the average effect. With `X = 0, 2, 0, 2`, `Y = 0, 2, 0, 0`,
+`A = 1, 1, 0, 0`, in any number of copies, the average effect is `1` and the coefficient is `0`. -/
+@[paper_result "Section 2.2, ANCOVA1 and ANCOVA2" (verdict := corrected) (severity := minor)]
+alias sec_2_2_ancova_counterexample := ancova2_uncentred_counterexample
+/-- §2.2, repaired: with `X − X̄` in place of `X`, the ANCOVA2 coefficient on `A` is
+`Δ(Y) − θΔ(X)` with `θ = (1 − p)β_T + pβ_C`, the paper's form with `f(x) = θx`. -/
+@[paper_result "Section 2.2, ANCOVA1 and ANCOVA2" (verdict := corrected) (severity := minor)]
+alias sec_2_2_ancova_centred := ancova2_centred
+/-- §2.2: the printed ANCOVA2 coefficient differs from the centred one by `−(β_T − β_C)X̄`. -/
+@[paper_result "Section 2.2, ANCOVA1 and ANCOVA2" (verdict := corrected) (severity := minor)]
+alias sec_2_2_ancova_printed := ancova2_printed
+/-- §2.2: the ANCOVA1 coefficient on `A` is `Δ(Y) − β̂Δ(X)` with `β̂` the pooled within-arm slope,
+with no centring needed. -/
+@[paper_result "Section 2.2, ANCOVA1 and ANCOVA2" (verdict := corrected) (severity := minor)]
+alias sec_2_2_ancova1 := ancova1_eq
+/-- Eq. (2): the printed `θ*` is the only minimizer of `var(Δ(Y) − θΔ(X))` for independent arms. -/
 @[paper_result "Equation (2)" (verdict := asStated)]
-alias eq_2 := ExperimentLib.Statistics.Regression.thetaStar_delta_eq
-/-- §2.2: eq. (2) equals `((1 − p)cov_T + p cov_C)/var X` exactly; the paper's "converges to
-`(1 − p)cov_T + p cov_C`" drops the `/var X`. -/
-@[paper_result "Section 2.2, weights of θ*" (verdict := asStated) (severity := nit)]
-alias sec_2_2_theta_p := thetaStar_p
-/-- §2.2: ANCOVA2 (centred interacted regression) is `Δ(Y) − ((1 − p)β_T + pβ_C)Δ(X)`. -/
-@[paper_result "Section 2.2, weights of θ*" (verdict := asStated) (severity := nit)]
-alias sec_2_2_ancova2 := ancova2_identity
+alias eq_2 := thetaOpt_optimal
+
+/-- §2.2: the printed limit of `θ*`, `(1 − p)cov_T + p cov_C`, lacks the division by `var X`. For
+`Y = X = ±2` it is `4`, while `θ* = 1` at all arm sizes. -/
+@[paper_result "Section 2.2, weights of θ*" (verdict := corrected) (severity := nit)]
+alias sec_2_2_theta_counterexample := thetaOpt_limit_counterexample
+/-- §2.2, repaired: `θ* = ((1 − p)cov_T + p cov_C)/var X` exactly, so no limit is needed. -/
+@[paper_result "Section 2.2, weights of θ*" (verdict := corrected) (severity := nit)]
+alias sec_2_2_theta_p := thetaOpt_p
+/-- §2.2: the least-squares fit of ANCOVA2 with `X` centred weights the arm slopes by
+`(1 − p, p)`. -/
+@[paper_result "Section 2.2, weights of θ*" (verdict := corrected) (severity := nit)]
+alias sec_2_2_ancova2 := ancova2_centred
 /-- §2.2: the pooled covariance is `p cov_T + (1 − p) cov_C` for a pre-experiment covariate. -/
-@[paper_result "Section 2.2, weights of θ*" (verdict := asStated) (severity := nit)]
+@[paper_result "Section 2.2, weights of θ*" (verdict := corrected) (severity := nit)]
 alias sec_2_2_pooled := Cov_mix_pre
 /-- §2.2: the pooled covariance in general, with the between-arm term. -/
-@[paper_result "Section 2.2, weights of θ*" (verdict := asStated) (severity := nit)]
+@[paper_result "Section 2.2, weights of θ*" (verdict := corrected) (severity := nit)]
 alias sec_2_2_pooled_general := Cov_mix
-/-- §2.2: "ANCOVA2 is theoretically better than ANCOVA1": `θ*` of eq. (2) minimizes the
-variance among common `θ`. -/
+
+/-- Four units, two treated, with a covariate that varies in each arm. -/
+@[paper_witness "Section 2.2, ANCOVA1 and ANCOVA2" "Section 2.2, weights of θ*"]
+alias witness_ancova := WitnessApplied.ancova_model
+
+/-- §2.2: the variance of `Δ(Y) − θΔ(X)` at ANCOVA2's weights `(1 − p, p)` is at most that at
+ANCOVA1's weights `(p, 1 − p)`; the gap is `var Δ(X) ((1 − 2p)(cov_T − cov_C)/var X)²`, and the two
+`θ` agree at `p = 1/2`. -/
 @[paper_result "Section 2.2, ANCOVA2 better" (verdict := asStated)]
-alias sec_2_2_better := ExperimentLib.Statistics.Regression.deltaCV_opt
+alias sec_2_2_better := ancova2_better
+/-- Any positive arm sizes with a standard normal covariate, `Y₁ = 5X`, and `Y₀ = X`. -/
+@[paper_witness "Equation (2)" "Section 2.2, weights of θ*" "Section 2.2, ANCOVA2 better"]
+alias witness_two_arm := WitnessApplied.two_arm_model
+
+/-- §2.2: ANCOVA1 and ANCOVA2 are asymptotically special cases of CUPED (cited from Tsiatis et
+al.). The coefficients are computed exactly here, but their limits, with estimated slopes, are not
+proved. -/
+paper_not_formalized "Section 2.2, asymptotic equivalence"
 
 /-! ### §4.1: Bayesian variance reduction -/
 
-/-- Eq. (3): the coefficients of `E[δ | Δ₁, Δ₂] = 1ᵀΛ(Λ + Σ)⁻¹Δ` are as printed. -/
+/-- Eq. (3): in the normal model `E[δ | Δ₁, Δ₂]` has the printed coefficients. -/
 @[paper_result "Equation (3)" (verdict := asStated)]
-alias eq_3 := bivmean
+alias eq_3 := posterior_mean
+/-- Eq. (3): the printed coefficients are the entries of `1ᵀΛ(Λ + Σ)⁻¹`. -/
+@[paper_result "Equation (3)" (verdict := asStated)]
+alias eq_3_coef := bivmean
+/-- The normal model with `Λ = Σ = I`, where the posterior mean is `(Δ₁ + Δ₂)/2`. -/
+@[paper_witness "Equation (3)"]
+alias witness_posterior := WitnessApplied.posterior_model
 /-- §4.1: the strict inequality `1ᵀ(I − S)Λ1 < Aσ²` fails for `Λ = Σ = I` (both are `1`). -/
 @[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected)
     (severity := minor)]
@@ -121,10 +171,18 @@ alias sec_4_1_counterexample := bayes_strict_fails
 @[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected)
     (severity := minor)]
 alias sec_4_1_le := bayes_le
-/-- §4.1, repaired: the gap is `g²/((λ² + σ²) det(Λ + Σ))`, zero exactly when `Σ1 ∥ Λ1`. -/
+/-- §4.1, repaired: the gap is `g²/((λ² + σ²) det(Λ + Σ))`. -/
 @[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected)
     (severity := minor)]
 alias sec_4_1_gap := bayes_gap
+/-- §4.1, repaired: the two sides are equal exactly when `Σ1` is parallel to `Λ1`. -/
+@[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected)
+    (severity := minor)]
+alias sec_4_1_eq_iff := bayes_eq_iff
+/-- §4.1: in the normal model `1ᵀ(I − S)Λ1` is the variance of `δ` given `(Δ₁, Δ₂)`. -/
+@[paper_result "Section 4.1, posterior variance inequality" (verdict := corrected)
+    (severity := minor)]
+alias sec_4_1_posterior_variance := posterior_variance
 
 /-! ### §4.2: the Theorem -/
 
@@ -137,13 +195,19 @@ alias eq_4_mse := mse_eq
 /-- Eq. (4) reduces to CUPED's `−Σ₁₂/Σ₁₁` when `Λ₁₁ = 0`. -/
 @[paper_result "Equation (4)" (verdict := asStated)]
 alias eq_4_cuped := thetaErr_cuped
-/-- Eq. (5): the printed `θ` minimizes rather than maximizes the correlation when the posterior
-weight on `Δ₂` is negative (`k < 0`). -/
+/-- Eq. (5): in a normal model with positive definite `Λ` and `Σ` and `k = −7/10`, the printed `θ`
+gives a negative correlation and `θ = 1` a positive one. -/
 @[paper_result "Equation (5)" (verdict := corrected) (severity := minor)]
 alias eq_5_counterexample := thetaCorr_counterexample
+/-- Eq. (5): the printed `θ` minimizes `corr(δ, Δ*)` whenever `k < 0`. -/
+@[paper_result "Equation (5)" (verdict := corrected) (severity := minor)]
+alias eq_5_minimal := thetaCorr_minimal
 /-- Eq. (5), repaired: the printed `θ` maximizes `corr(δ, Δ*)` when `k > 0`. -/
 @[paper_result "Equation (5)" (verdict := corrected) (severity := minor)]
 alias eq_5 := thetaCorr_optimal
+/-- The normal model with `Λ = Σ = I`, where `k = 2`. -/
+@[paper_witness "Equation (4)" "Equation (5)"]
+alias witness_ana := WitnessApplied.ana_model
 
 end Paper
 end DengHagarStevens

@@ -30,8 +30,8 @@ The CUPED estimators of [deng2013] for users drawn independently from a finite s
 
 ## Implementation notes
 
-Moved from `Papers/DengXuKohaviWalker/Sampling.lean`; DengHagarStevens and DengYuanTriggering
-use these results too.
+Moved from `Papers/DengXuKohaviWalker/Sampling.lean`; DengYuanTriggering uses these results too.
+`ControlVariatePopulation.lean` has the versions for any probability space.
 
 ## References
 

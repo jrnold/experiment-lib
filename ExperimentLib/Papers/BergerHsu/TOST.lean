@@ -7,8 +7,9 @@ On a fixed probability space `(Ω₀, μ)` there are pivots `Zⱼ` and `Wⱼ > 0
 depend on the parameter. The parameter is `θ = (δ, σ)` with every `σⱼ > 0`; the data are
 `Dⱼ = δⱼ + σⱼ Zⱼ` (the estimate of `ηT − ηR`) and `SEⱼ = σⱼ Wⱼ` (its standard error). In the
 normal-theory model of the paper `Zⱼ` is standard normal, `r Wⱼ²` is an independent `χ²_r`, and
-`Zⱼ / Wⱼ` is Student's `t` with `r` degrees of freedom; nothing here uses that law, and the joint
-law of the coordinates is arbitrary.
+`Zⱼ / Wⱼ` is Student's `t` with `r` degrees of freedom. The size results use none of this, and the
+joint law of the coordinates is arbitrary; the strict inequality of Section 2.1 uses that `Z` is
+normal and independent of `W`.
 
 For coordinate `j` the lower test rejects `H₀₁ : δⱼ ≤ θLⱼ` when `TLⱼ = (Dⱼ − θLⱼ)/SEⱼ > cLⱼ`, and
 the upper test rejects `H₀₂ : δⱼ ≥ θUⱼ` when `TUⱼ = (Dⱼ − θUⱼ)/SEⱼ < −cUⱼ` (equation (7)). Their
@@ -17,7 +18,11 @@ levels are the pivot tail probabilities `P(Zⱼ/Wⱼ > cLⱼ)` and `P(Zⱼ/Wⱼ 
 * `tost_isSize`: the IUT of all `2|ι|` one-sided tests has size exactly the largest of their
   levels, by Theorem 2 along `σ → 0` at a boundary point.
 * `tost_size` (**Section 4.1**, one coordinate, both levels `α`): the TOST is size `α`.
-* `unequal_tails_size` (**Section 5.2**, interval (21)): levels `α₁`, `α₂` give size `max α₁ α₂`.
+* `tost_real_lt`, `tost_size_and_real_lt_gaussian` (**Section 2.1**): for a normal `Z` independent
+  of `W`, the rejection probability is strictly below `α` at every null point.
+* `unequal_tails_size` (**Section 5.2**, interval (21)): levels `α₁`, `α₂` give size `max α₁ α₂`;
+  with `α₁ + α₂ = 2α` that is `α` only for equal tails (`unequal_tails_isSize_iff`), and `2α − α₁`
+  for `α₁ ≤ α` (`unequal_tails_size_two_mul_sub`).
 * `simultaneous_tost_size` (**Section 6.1**): TOSTs for AUC and `Cmax`, each at level `α`, give a
   size-`α` test of joint bioequivalence; at `α/2` each (Westlake's Bonferroni) the size is `α/2`.
 -/
@@ -28,12 +33,15 @@ public import Mathlib.MeasureTheory.Measure.Continuity
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 public import Mathlib.MeasureTheory.MeasurableSpace.Pi
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.Independence.Basic
 
 @[expose] public section
 
 set_option linter.unusedSectionVars false
 
-open MeasureTheory Filter Topology Finset
+open MeasureTheory ProbabilityTheory Filter Topology Finset
 
 namespace ExperimentLib
 namespace BergerHsu
@@ -331,6 +339,146 @@ theorem unequal_tails_size {Z W : Unit → Ω₀ → ℝ} (hZ : ∀ j, Measurabl
       (by rintro ⟨⟨⟩, b⟩; rw [hlev, hlev]; cases b <;> simp [h])
     rw [hlev] at this
     simpa [max_eq_left h] using this
+
+/-- **Section 5.2.** With `α₁ + α₂ = 2α`, the test defined by the interval (21) has size `α` exactly
+when the interval is equal-tailed, `α₁ = α₂ = α`. -/
+theorem unequal_tails_isSize_iff {Z W : Unit → Ω₀ → ℝ} (hZ : ∀ j, Measurable (Z j))
+    (hW : ∀ j, Measurable (W j)) (hWpos : ∀ j ω, 0 < W j ω) (θL θU : Unit → ℝ)
+    (hLU : θL () < θU ()) (t₁ t₂ : ℝ) {α α₁ α₂ : ℝ}
+    (hlo : μ.real {ω | t₂ < Z () ω / W () ω} = α₂)
+    (hup : μ.real {ω | Z () ω / W () ω < -t₁} = α₁) (hsum : α₁ + α₂ = 2 * α) :
+    IsSize (tostLaw μ Z W) (⋃ i, tostNulls θL θU i)
+      (⋂ i, tostTests θL θU (fun _ => t₂) (fun _ => t₁) i) α ↔ α₁ = α ∧ α₂ = α := by
+  have h := unequal_tails_size hZ hW hWpos θL θU hLU t₁ t₂ hlo hup
+  constructor
+  · intro h'
+    have hmax := h.unique h'
+    have h1 := le_max_left α₁ α₂
+    have h2 := le_max_right α₁ α₂
+    constructor <;> linarith
+  · rintro ⟨rfl, rfl⟩
+    simpa using h
+
+/-- **Section 5.2.** With `α₁ + α₂ = 2α` and `α₁ ≤ α`, the test defined by (21) has size `2α − α₁`,
+which is within `α₁` of `2α`. -/
+theorem unequal_tails_size_two_mul_sub {Z W : Unit → Ω₀ → ℝ} (hZ : ∀ j, Measurable (Z j))
+    (hW : ∀ j, Measurable (W j)) (hWpos : ∀ j ω, 0 < W j ω) (θL θU : Unit → ℝ)
+    (hLU : θL () < θU ()) (t₁ t₂ : ℝ) {α α₁ α₂ : ℝ}
+    (hlo : μ.real {ω | t₂ < Z () ω / W () ω} = α₂)
+    (hup : μ.real {ω | Z () ω / W () ω < -t₁} = α₁) (hsum : α₁ + α₂ = 2 * α) (hle : α₁ ≤ α) :
+    IsSize (tostLaw μ Z W) (⋃ i, tostNulls θL θU i)
+      (⋂ i, tostTests θL θU (fun _ => t₂) (fun _ => t₁) i) (2 * α - α₁) := by
+  have h := unequal_tails_size hZ hW hWpos θL θU hLU t₁ t₂ hlo hup
+  rwa [max_eq_right (by linarith), show α₂ = 2 * α - α₁ by linarith] at h
+
+/-! ### Strict inequality at every null point -/
+
+/-- `P(A) < P(C)` when `A ⊆ C` misses an event `B ⊆ C` of positive probability. -/
+lemma real_lt_of_disjoint {A B C : Set Ω₀} (hB : MeasurableSet B) (hAC : A ⊆ C) (hBC : B ⊆ C)
+    (hAB : Disjoint A B) (hpos : 0 < μ.real B) : μ.real A < μ.real C := by
+  have h := measureReal_union (μ := μ) hAB hB
+  have h' := measureReal_mono (μ := μ) (Set.union_subset hAC hBC)
+  linarith
+
+/-- `P(E) < P(C)` when `E ⊆ C` misses the event `Z⁻¹ S ∩ {W < m} ⊆ C`, for independent `Z` and `W`
+with `P(Z ∈ S) > 0` and `P(W < m) > 0`. -/
+lemma real_lt_of_indep {Z W : Ω₀ → ℝ} (hZ : Measurable Z) (hW : Measurable W)
+    (hind : IndepFun Z W μ) {S : Set ℝ} (hS : MeasurableSet S) (hSpos : 0 < μ.real (Z ⁻¹' S))
+    {m : ℝ} (hm : 0 < μ.real {ω | W ω < m}) {E C : Set Ω₀} (hE : E ⊆ C)
+    (hG : ∀ ω, Z ω ∈ S → W ω < m → ω ∈ C ∧ ω ∉ E) : μ.real E < μ.real C := by
+  have hsub : Z ⁻¹' S ∩ W ⁻¹' Set.Iio m ⊆ C \ E := fun ω hg => hG ω hg.1 hg.2
+  refine real_lt_of_disjoint ((hZ hS).inter (hW measurableSet_Iio)) hE
+    (hsub.trans Set.sdiff_subset) (Set.disjoint_left.2 fun ω he hg => (hsub hg).2 he) ?_
+  rw [measureReal_def, hind.measure_inter_preimage_eq_mul _ _ hS measurableSet_Iio,
+    ENNReal.toReal_mul]
+  exact mul_pos hSpos hm
+
+/-- **Section 2.1, strict inequality.** If `Z` and `W` are independent and `Z` is unbounded above
+and below, the TOST rejects with probability strictly below `α` at every point of the null. -/
+theorem tost_real_lt {Z W : Unit → Ω₀ → ℝ} (hZ : ∀ j, Measurable (Z j))
+    (hW : ∀ j, Measurable (W j)) (hWpos : ∀ j ω, 0 < W j ω) (hind : IndepFun (Z ()) (W ()) μ)
+    (hZup : ∀ M, 0 < μ.real {ω | M < Z () ω}) (hZlo : ∀ M, 0 < μ.real {ω | Z () ω < M})
+    (θL θU : Unit → ℝ) (t : ℝ) {α : ℝ}
+    (hlo : μ.real {ω | t < Z () ω / W () ω} = α) (hup : μ.real {ω | Z () ω / W () ω < -t} = α)
+    {θ : (Unit → ℝ) × (Unit → ℝ)} (hθ : θ ∈ ⋃ i, tostNulls θL θU i) :
+    (tostLaw μ Z W θ).real (⋂ i, tostTests θL θU (fun _ => t) (fun _ => t) i) < α := by
+  obtain ⟨m, hm0, hm⟩ : ∃ m : ℝ, 0 < m ∧ 0 < μ.real {ω | W () ω < m} := by
+    obtain ⟨l, hl⟩ := ((tendsto_real_lt_mul_succ μ (W ()) one_pos).eventually
+      (lt_mem_nhds one_pos)).exists
+    exact ⟨1 * ((l : ℝ) + 1), by positivity, hl⟩
+  rw [tostLaw_real hZ hW θ (MeasurableSet.iInter (measurableSet_tostTests θL θU _ _))]
+  have hmem : ∀ ω, ω ∈ tostData Z W θ ⁻¹' (⋂ i, tostTests θL θU (fun _ => t) (fun _ => t) i) →
+      t < (θ.1 () + θ.2 () * Z () ω - θL ()) / (θ.2 () * W () ω) ∧
+        (θ.1 () + θ.2 () * Z () ω - θU ()) / (θ.2 () * W () ω) < -t := fun ω hω => by
+    have h := Set.mem_iInter.1 hω
+    exact ⟨h ((), false), h ((), true)⟩
+  have htm : ∀ ω, W () ω < m → |t * W () ω| ≤ |t| * m := fun ω h => by
+    rw [abs_mul, abs_of_pos (hWpos () ω)]
+    exact mul_le_mul_of_nonneg_left h.le (abs_nonneg t)
+  obtain ⟨⟨⟨⟩, b⟩, hi⟩ := Set.mem_iUnion.1 hθ
+  cases b
+  · obtain ⟨hσ', hδ⟩ := hi
+    have hσ := hσ' ()
+    rw [← hlo]
+    refine real_lt_of_indep (hZ ()) (hW ()) hind (S := Set.Ioi (|t| * m +
+      |(θU () - θ.1 ()) / θ.2 ()|)) measurableSet_Ioi (hZup _) hm (fun ω hω => ?_)
+      fun ω hz hw => ⟨?_, fun hω => ?_⟩
+    · have h1 := (hmem ω hω).1
+      rw [stat_eq hσ (hWpos () ω)] at h1
+      have : (θ.1 () - θL ()) / (θ.2 () * W () ω) ≤ 0 :=
+        div_nonpos_of_nonpos_of_nonneg (by linarith) (mul_pos hσ (hWpos () ω)).le
+      simp only [Set.mem_ofPred_eq]; linarith
+    · simp only [Set.mem_ofPred_eq, Set.mem_Ioi] at hz ⊢
+      rw [lt_div_iff₀ (hWpos () ω)]
+      linarith [htm ω hw, le_abs_self (t * W () ω), abs_nonneg ((θU () - θ.1 ()) / θ.2 ())]
+    · have h2 := (hmem ω hω).2
+      rw [div_lt_iff₀ (mul_pos hσ (hWpos () ω))] at h2
+      have h3 : Z () ω < (θU () - θ.1 ()) / θ.2 () - t * W () ω := by
+        rw [lt_sub_iff_add_lt, lt_div_iff₀ hσ]; linarith
+      simp only [Set.mem_Ioi] at hz
+      linarith [htm ω hw, neg_abs_le (t * W () ω), le_abs_self ((θU () - θ.1 ()) / θ.2 ())]
+  · obtain ⟨hσ', hδ⟩ := hi
+    have hσ := hσ' ()
+    rw [← hup]
+    refine real_lt_of_indep (hZ ()) (hW ()) hind (S := Set.Iio (-(|t| * m +
+      |(θL () - θ.1 ()) / θ.2 ()|))) measurableSet_Iio (hZlo _) hm (fun ω hω => ?_)
+      fun ω hz hw => ⟨?_, fun hω => ?_⟩
+    · have h1 := (hmem ω hω).2
+      rw [stat_eq hσ (hWpos () ω)] at h1
+      have : 0 ≤ (θ.1 () - θU ()) / (θ.2 () * W () ω) :=
+        div_nonneg (by linarith) (mul_pos hσ (hWpos () ω)).le
+      simp only [Set.mem_ofPred_eq]; linarith
+    · simp only [Set.mem_ofPred_eq, Set.mem_Iio] at hz ⊢
+      rw [div_lt_iff₀ (hWpos () ω)]
+      linarith [htm ω hw, le_abs_self (t * W () ω), abs_nonneg ((θL () - θ.1 ()) / θ.2 ())]
+    · have h2 := (hmem ω hω).1
+      rw [lt_div_iff₀ (mul_pos hσ (hWpos () ω))] at h2
+      have h3 : (θL () - θ.1 ()) / θ.2 () + t * W () ω < Z () ω := by
+        rw [← lt_sub_iff_add_lt, div_lt_iff₀ hσ]; linarith
+      simp only [Set.mem_Iio] at hz
+      linarith [htm ω hw, neg_abs_le (t * W () ω), neg_abs_le ((θL () - θ.1 ()) / θ.2 ())]
+
+/-- **Section 2.1** in the paper's normal model: `Z` is standard normal and independent of `W > 0`,
+and the two one-sided tests are size `α`. The TOST has size exactly `α`, and it rejects with
+probability strictly below `α` at every point of the null. -/
+theorem tost_size_and_real_lt_gaussian {Z W : Unit → Ω₀ → ℝ} (hZ : ∀ j, Measurable (Z j))
+    (hW : ∀ j, Measurable (W j)) (hWpos : ∀ j ω, 0 < W j ω) (hind : IndepFun (Z ()) (W ()) μ)
+    (hZlaw : HasLaw (Z ()) (gaussianReal 0 1) μ) (θL θU : Unit → ℝ) (hLU : θL () < θU ()) (t : ℝ)
+    {α : ℝ} (hlo : μ.real {ω | t < Z () ω / W () ω} = α)
+    (hup : μ.real {ω | Z () ω / W () ω < -t} = α) :
+    IsSize (tostLaw μ Z W) (⋃ i, tostNulls θL θU i)
+        (⋂ i, tostTests θL θU (fun _ => t) (fun _ => t) i) α ∧
+      ∀ θ ∈ ⋃ i, tostNulls θL θU i,
+        (tostLaw μ Z W θ).real (⋂ i, tostTests θL θU (fun _ => t) (fun _ => t) i) < α := by
+  have hpos : ∀ S : Set ℝ, MeasurableSet S → volume S ≠ 0 → 0 < (gaussianReal 0 1).real S :=
+    fun S _ h => ENNReal.toReal_pos
+      (fun h0 => h (gaussianReal_absolutelyContinuous' 0 one_ne_zero h0)) (measure_ne_top _ _)
+  refine ⟨tost_size hZ hW hWpos θL θU hLU t hlo hup, fun θ hθ =>
+    tost_real_lt hZ hW hWpos hind (fun M => ?_) (fun M => ?_) θL θU t hlo hup hθ⟩
+  · rw [hZlaw.measureReal_eq (p := fun x => M < x) measurableSet_Ioi]
+    exact hpos (Set.Ioi M) measurableSet_Ioi (by rw [Real.volume_Ioi]; exact ENNReal.top_ne_zero)
+  · rw [hZlaw.measureReal_eq (p := fun x => x < M) measurableSet_Iio]
+    exact hpos (Set.Iio M) measurableSet_Iio (by rw [Real.volume_Iio]; exact ENNReal.top_ne_zero)
 
 /-- **Section 6.1.** TOSTs for several parameters (AUC and `Cmax`: `ι = Fin 2`), every one-sided
 test at level `a`, combined as an IUT: the test of joint bioequivalence `Hₐᵐ` has size exactly

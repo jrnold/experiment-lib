@@ -47,7 +47,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.DengXuKohaviWalker.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.ForMathlib.Probability.Moments.VarianceSum`, `ExperimentLib.Statistics.DesignBased.Conditional`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.Reweight`, `ExperimentLib.Statistics.Regression.ControlVariate`, `ExperimentLib.Statistics.Regression.ControlVariateSampling`.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.DesignBased.Conditional`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.Reweight`, `ExperimentLib.Statistics.Regression.ControlVariate`, `ExperimentLib.Statistics.Regression.ControlVariatePopulation`, `ExperimentLib.Statistics.Regression.ControlVariateSampling`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_deng_xu_kohavi_walker.py`.
 <!-- END GENERATED -->
 ## Formalization Notes

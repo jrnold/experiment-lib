@@ -13,9 +13,10 @@ END ATTRIBUTION -/
 Metric decomposition with approximately null augmentation (ANA) (Deng, Hagar, Stevens, Xifara,
 Yuan & Gandhi 2023, §4).
 
-The model: `Δ = δ + ε` with `δ = (δ₁, δ₂)` and noise `ε = (ε₁, ε₂)` mean zero and uncorrelated,
-`cov δ = Λ`, `cov ε = Σ`. Index `0` is the ANA component (`Δ₁`), index `1` the signal component
-(`Δ₂`). The target is `δ = δ₁ + δ₂`; the estimator is `Δ* = Δ₂ + θΔ₁`.
+The model: `Δ = δ + ε` with `δ = (δ₁, δ₂)` and noise `ε = (ε₁, ε₂)` mean zero, square-integrable,
+and uncorrelated on any probability space, `cov δ = Λ`, `cov ε = Σ`. The paper's normal model is
+an instance (`moments_of_gaussian`). Index `0` is the ANA component (`Δ₁`), index `1` the signal
+component (`Δ₂`). The target is `δ = δ₁ + δ₂`; the estimator is `Δ* = Δ₂ + θΔ₁`.
 
 Frequentist (the Theorem):
 - `mse_eq`, `thetaErr_optimal`: eq. (minerr), `E(δ − Δ*)²` is minimized at
@@ -23,27 +24,30 @@ Frequentist (the Theorem):
   (`thetaErr_cuped`).
 - `thetaCorr_optimal`: eq. (maxcorr) maximizes `corr(δ, Δ*)` when
   `k = (Λ₁₂ + Λ₂₂)(Λ₁₁ + Σ₁₁) − (Λ₁₁ + Λ₁₂)(Λ₁₂ + Σ₁₂) > 0` (the posterior weight on `Δ₂` is
-  positive). `thetaCorr_counterexample`: with `k < 0` the printed `θ` gives a negative
-  correlation, below that of `θ = 1`; it is then the minimizer.
+  positive). `thetaCorr_minimal`: when `k < 0` it minimizes the correlation.
+  `thetaCorr_counterexample`: a normal model with positive definite `Λ` and `Σ` and `k < 0`, where
+  the printed `θ` gives a negative correlation and `θ = 1` a positive one.
 
-Bayesian (§4.1), as matrix algebra on the normal–normal posterior formulas:
-- `bivmean`: eq. (bivmean), the two coefficients of `1ᵀΛ(Λ + Σ)⁻¹Δ`.
+Bayesian (§4.1):
+- `posterior_mean`: eq. (bivmean), `E[δ | Δ₁, Δ₂]` in the normal model, with the printed
+  coefficients, which are the entries of `1ᵀΛ(Λ + Σ)⁻¹` (`bivmean`).
 - `bayes_le`, `bayes_gap`: `1ᵀ(I − S)Λ1 ≤ Aσ²`, with gap
-  `(Λ₁₁Σ₁₂ + Λ₁₁Σ₂₂ − Λ₁₂Σ₁₁ + Λ₁₂Σ₂₂ − Λ₂₂Σ₁₁ − Λ₂₂Σ₁₂)² / ((λ² + σ²) det(Λ + Σ))`.
+  `(Λ₁₁Σ₁₂ + Λ₁₁Σ₂₂ − Λ₁₂Σ₁₁ + Λ₁₂Σ₂₂ − Λ₂₂Σ₁₁ − Λ₂₂Σ₁₂)² / ((λ² + σ²) det(Λ + Σ))`; the two
+  sides are equal exactly when `Λ1` and `Σ1` are parallel (`bayes_eq_iff`).
 - `bayes_strict_fails`: the paper's strict `<` fails for `Λ = Σ = I` (both sides equal `1`).
 -/
 module
 
-public import ExperimentLib.Statistics.Regression.ControlVariateSampling
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Probability.Distributions.Gaussian.Fernique
+public import PaperLib.Probability.Filtering.LinearObservation
+public import PaperLib.Statistics.Dependence.Correlation
 
 @[expose] public section
 
-open scoped BigOperators
-open Finset
-open Causalean.Experimentation.DesignBased
-open ExperimentLib.Statistics.DesignBased ExperimentLib.Statistics.Regression
+open MeasureTheory ProbabilityTheory
+open scoped Matrix
 
 namespace ExperimentLib
 namespace DengHagarStevens
@@ -52,95 +56,117 @@ namespace DengHagarStevens
 
 section Frequentist
 
-variable {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω)
-variable (d e : Fin 2 → Ω → ℝ) (L S : Fin 2 → Fin 2 → ℝ)
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- The target `δ = δ₁ + δ₂`. -/
-def target (z : Ω) : ℝ := d 0 z + d 1 z
+def target (d : Fin 2 → Ω → ℝ) (z : Ω) : ℝ := d 0 z + d 1 z
 
 /-- The ANA estimator `Δ* = Δ₂ + θΔ₁` with `Δᵢ = δᵢ + εᵢ`. -/
-def anaEst (θ : ℝ) (z : Ω) : ℝ := (d 1 z + e 1 z) + θ * (d 0 z + e 0 z)
+def anaEst (d e : Fin 2 → Ω → ℝ) (θ : ℝ) (z : Ω) : ℝ :=
+  (d 1 z + e 1 z) + θ * (d 0 z + e 0 z)
 
-/-- The model's moment conditions: `cov δ = Λ`, `cov ε = Σ`, `δ ⊥ ε` (uncorrelated), and
-`E δ = E ε = 0` (the empirical-Bayes prior mean and the noise mean). -/
-structure Moments : Prop where
-  hd : ∀ i j, D.Cov (d i) (d j) = L i j
-  he : ∀ i j, D.Cov (e i) (e j) = S i j
-  hde : ∀ i j, D.Cov (d i) (e j) = 0
-  hEd : ∀ i, D.E (d i) = 0
-  hEe : ∀ i, D.E (e i) = 0
+/-- The model's moment conditions: square-integrable `δ` and `ε` with `cov δ = Λ`, `cov ε = Σ`,
+`δ ⊥ ε` (uncorrelated), and `E δ = E ε = 0` (the empirical-Bayes prior mean and the noise
+mean). -/
+structure Moments (d e : Fin 2 → Ω → ℝ) (L S : Matrix (Fin 2) (Fin 2) ℝ) (μ : Measure Ω) :
+    Prop where
+  /-- The effects are square-integrable. -/
+  hdL : ∀ i, MemLp (d i) 2 μ
+  /-- The noise is square-integrable. -/
+  heL : ∀ i, MemLp (e i) 2 μ
+  /-- `cov δ = Λ`. -/
+  hd : ∀ i j, cov[d i, d j; μ] = L i j
+  /-- `cov ε = Σ`. -/
+  he : ∀ i j, cov[e i, e j; μ] = S i j
+  /-- Effects and noise are uncorrelated. -/
+  hde : ∀ i j, cov[d i, e j; μ] = 0
+  /-- `E δ = 0`. -/
+  hEd : ∀ i, ∫ z, d i z ∂μ = 0
+  /-- `E ε = 0`. -/
+  hEe : ∀ i, ∫ z, e i z ∂μ = 0
 
-variable {D d e L S}
+variable {d e : Fin 2 → Ω → ℝ} {L S : Matrix (Fin 2) (Fin 2) ℝ}
 
 /-- The four basic variables `(δ₁, δ₂, ε₁, ε₂)`. -/
 def basis (d e : Fin 2 → Ω → ℝ) : Fin 4 → Ω → ℝ := ![d 0, d 1, e 0, e 1]
 
-lemma Moments.cov_basis (h : Moments D d e L S) :
-    (∀ j, D.Cov (basis d e 0) (basis d e j) = ![L 0 0, L 0 1, 0, 0] j) ∧
-    (∀ j, D.Cov (basis d e 1) (basis d e j) = ![L 1 0, L 1 1, 0, 0] j) ∧
-    (∀ j, D.Cov (basis d e 2) (basis d e j) = ![0, 0, S 0 0, S 0 1] j) ∧
-    (∀ j, D.Cov (basis d e 3) (basis d e j) = ![0, 0, S 1 0, S 1 1] j) := by
-  have hCovED : ∀ i j, D.Cov (e i) (d j) = 0 := fun i j => by rw [D.Cov_comm, h.hde]
+lemma Moments.memLp_basis (h : Moments d e L S μ) (i : Fin 4) : MemLp (basis d e i) 2 μ := by
+  fin_cases i
+  exacts [h.hdL 0, h.hdL 1, h.heL 0, h.heL 1]
+
+lemma Moments.memLp_lin (h : Moments d e L S μ) (c : Fin 4 → ℝ) :
+    MemLp (fun z => ∑ i, c i * basis d e i z) 2 μ :=
+  memLp_finsetSum _ fun i _ => (h.memLp_basis i).const_mul (c i)
+
+lemma Moments.cov_basis (h : Moments d e L S μ) :
+    (∀ j, cov[basis d e 0, basis d e j; μ] = ![L 0 0, L 0 1, 0, 0] j) ∧
+    (∀ j, cov[basis d e 1, basis d e j; μ] = ![L 1 0, L 1 1, 0, 0] j) ∧
+    (∀ j, cov[basis d e 2, basis d e j; μ] = ![0, 0, S 0 0, S 0 1] j) ∧
+    (∀ j, cov[basis d e 3, basis d e j; μ] = ![0, 0, S 1 0, S 1 1] j) := by
+  have hCovED : ∀ i j, cov[e i, d j; μ] = 0 := fun i j => by rw [covariance_comm, h.hde]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> intro j <;> fin_cases j <;>
     simp [basis, h.hd, h.he, h.hde, hCovED]
 
-lemma Moments.cov_lin (h : Moments D d e L S) (c c' : Fin 4 → ℝ) :
-    D.Cov (fun z => ∑ i, c i * basis d e i z) (fun z => ∑ j, c' j * basis d e j z) =
+variable [IsProbabilityMeasure μ]
+
+lemma Moments.cov_lin (h : Moments d e L S μ) (c c' : Fin 4 → ℝ) :
+    cov[fun z => ∑ i, c i * basis d e i z, fun z => ∑ j, c' j * basis d e j z; μ] =
       c 0 * (c' 0 * L 0 0 + c' 1 * L 0 1) + c 1 * (c' 0 * L 1 0 + c' 1 * L 1 1) +
         c 2 * (c' 2 * S 0 0 + c' 3 * S 0 1) + c 3 * (c' 2 * S 1 0 + c' 3 * S 1 1) := by
   obtain ⟨h0, h1, h2, h3⟩ := h.cov_basis
-  rw [D.Cov_linear_comb]
-  simp only [Fin.sum_univ_four, h0, h1, h2, h3]
+  rw [covariance_fun_sum_fun_sum (fun i => (h.memLp_basis i).const_mul (c i))
+    (fun i => (h.memLp_basis i).const_mul (c' i))]
+  simp only [covariance_const_mul_left, covariance_const_mul_right, Fin.sum_univ_four, h0, h1,
+    h2, h3]
   simp
   ring
 
-lemma Moments.E_lin (h : Moments D d e L S) (c : Fin 4 → ℝ) :
-    D.E (fun z => ∑ i, c i * basis d e i z) = 0 := by
-  rw [D.E_sum]
-  simp only [Fin.sum_univ_four, D.E_const_mul]
+omit [IsProbabilityMeasure μ] in
+lemma target_lin : target d = fun z => ∑ i, ![1, 1, 0, 0] i * basis d e i z := by
+  funext z; simp [target, basis, Fin.sum_univ_four]
+
+lemma anaEst_lin (θ : ℝ) : anaEst d e θ = fun z => ∑ i, ![θ, 1, θ, 1] i * basis d e i z := by
+  funext z; simp [anaEst, basis, Fin.sum_univ_four]; ring
+
+lemma err_lin (θ : ℝ) : (fun z => target d z - anaEst d e θ z) =
+    fun z => ∑ i, ![1 - θ, 0, -θ, -1] i * basis d e i z := by
+  funext z; simp [target, anaEst, basis, Fin.sum_univ_four]; ring
+
+omit [IsProbabilityMeasure μ] in
+lemma Moments.L_symm (h : Moments d e L S μ) : L 1 0 = L 0 1 := by
+  rw [← h.hd, ← h.hd, covariance_comm]
+
+omit [IsProbabilityMeasure μ] in
+lemma Moments.S_symm (h : Moments d e L S μ) : S 1 0 = S 0 1 := by
+  rw [← h.he, ← h.he, covariance_comm]
+
+lemma Moments.E_lin (h : Moments d e L S μ) (c : Fin 4 → ℝ) :
+    ∫ z, ∑ i, c i * basis d e i z ∂μ = 0 := by
+  rw [integral_finsetSum _ fun i _ => ((h.memLp_basis i).integrable one_le_two).const_mul (c i)]
+  simp only [Fin.sum_univ_four, integral_const_mul]
   simp [basis, h.hEd, h.hEe]
 
-omit [Fintype Ω] in
-lemma target_lin (z : Ω) : target d z = ∑ i, ![1, 1, 0, 0] i * basis d e i z := by
-  simp [target, basis, Fin.sum_univ_four]
-
-omit [Fintype Ω] in
-lemma anaEst_lin (θ : ℝ) (z : Ω) :
-    anaEst d e θ z = ∑ i, ![θ, 1, θ, 1] i * basis d e i z := by
-  simp [anaEst, basis, Fin.sum_univ_four]; ring
-
-omit [Fintype Ω] in
-lemma err_lin (θ : ℝ) (z : Ω) :
-    target d z - anaEst d e θ z = ∑ i, ![1 - θ, 0, -θ, -1] i * basis d e i z := by
-  simp [target, anaEst, basis, Fin.sum_univ_four]; ring
-
-lemma Moments.L_symm (h : Moments D d e L S) : L 1 0 = L 0 1 := by
-  rw [← h.hd, ← h.hd, D.Cov_comm]
-
-lemma Moments.S_symm (h : Moments D d e L S) : S 1 0 = S 0 1 := by
-  rw [← h.he, ← h.he, D.Cov_comm]
-
 /-- The mean squared error `E(δ − Δ*)² = (1 − θ)²Λ₁₁ + Σ₂₂ + θ²Σ₁₁ + 2θΣ₁₂`. -/
-theorem mse_eq (h : Moments D d e L S) (θ : ℝ) :
-    D.E (fun z => (target d z - anaEst d e θ z) ^ 2) =
+theorem mse_eq (h : Moments d e L S μ) (θ : ℝ) :
+    ∫ z, (target d z - anaEst d e θ z) ^ 2 ∂μ =
       (1 - θ) ^ 2 * L 0 0 + S 1 1 + θ ^ 2 * S 0 0 + 2 * θ * S 0 1 := by
   have hE := h.E_lin ![1 - θ, 0, -θ, -1]
   have hV := h.cov_lin ![1 - θ, 0, -θ, -1] ![1 - θ, 0, -θ, -1]
-  rw [D.Cov_self, D.Var_eq, hE, show (0 : ℝ) ^ 2 = 0 by norm_num, sub_zero] at hV
-  have hfun : (fun z => (target d z - anaEst d e θ z) ^ 2) =
-      fun z => (∑ i, ![1 - θ, 0, -θ, -1] i * basis d e i z) ^ 2 :=
-    funext fun z => by rw [err_lin]
-  rw [hfun, hV, h.S_symm]
+  have hL := h.memLp_lin ![1 - θ, 0, -θ, -1]
+  rw [← err_lin] at hE hV hL
+  rw [covariance_self hL.aemeasurable, variance_of_integral_eq_zero hL.aemeasurable hE] at hV
+  rw [hV, h.S_symm]
   simp
   ring
 
 /-- Eq. (minerr): `θ = (Λ₁₁ − Σ₁₂)/(Λ₁₁ + Σ₁₁)`. -/
-noncomputable def thetaErr (L S : Fin 2 → Fin 2 → ℝ) : ℝ := (L 0 0 - S 0 1) / (L 0 0 + S 0 0)
+noncomputable def thetaErr (L S : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
+  (L 0 0 - S 0 1) / (L 0 0 + S 0 0)
 
 /-- **Theorem, eq. (minerr).** `θ = (Λ₁₁ − Σ₁₂)/(Λ₁₁ + Σ₁₁)` minimizes `E(δ − Δ*)²`. -/
-theorem thetaErr_optimal (h : Moments D d e L S) (hpos : 0 < L 0 0 + S 0 0) (θ : ℝ) :
-    D.E (fun z => (target d z - anaEst d e (thetaErr L S) z) ^ 2) ≤
-      D.E (fun z => (target d z - anaEst d e θ z) ^ 2) := by
+theorem thetaErr_optimal (h : Moments d e L S μ) (hpos : 0 < L 0 0 + S 0 0) (θ : ℝ) :
+    ∫ z, (target d z - anaEst d e (thetaErr L S) z) ^ 2 ∂μ ≤
+      ∫ z, (target d z - anaEst d e θ z) ^ 2 ∂μ := by
   rw [mse_eq h, mse_eq h]
   have key : ∀ t, (1 - t) ^ 2 * L 0 0 + S 1 1 + t ^ 2 * S 0 0 + 2 * t * S 0 1 =
       (L 0 0 + S 0 0) * (t - thetaErr L S) ^ 2 +
@@ -149,34 +175,39 @@ theorem thetaErr_optimal (h : Moments D d e L S) (hpos : 0 < L 0 0 + S 0 0) (θ 
   rw [key, key, sub_self]
   nlinarith [mul_nonneg hpos.le (sq_nonneg (θ - thetaErr L S))]
 
+omit [IsProbabilityMeasure μ] in
 /-- With `Λ₁₁ = 0` (a mean-zero augmentation), eq. (minerr) is CUPED's `−Σ₁₂/Σ₁₁`. -/
 theorem thetaErr_cuped (h0 : L 0 0 = 0) : thetaErr L S = -(S 0 1 / S 0 0) := by
   unfold thetaErr; rw [h0]; ring
 
 /-- `cov(δ, Δ*) = (Λ₁₂ + Λ₂₂) + θ(Λ₁₁ + Λ₁₂)`. -/
-lemma Moments.cov_target_ana (h : Moments D d e L S) (θ : ℝ) :
-    D.Cov (target d) (anaEst d e θ) = (L 0 1 + L 1 1) + θ * (L 0 0 + L 0 1) := by
-  rw [D.Cov_congr (fun z => target_lin (e := e) z) (fun z => anaEst_lin θ z), h.cov_lin,
-    h.L_symm]
+lemma Moments.cov_target_ana (h : Moments d e L S μ) (θ : ℝ) :
+    cov[target d, anaEst d e θ; μ] = (L 0 1 + L 1 1) + θ * (L 0 0 + L 0 1) := by
+  rw [target_lin (e := e), anaEst_lin, h.cov_lin, h.L_symm]
   simp; ring
 
 /-- `var Δ* = B₂₂ + 2θB₁₂ + θ²B₁₁` with `B = Λ + Σ`. -/
-lemma Moments.var_ana (h : Moments D d e L S) (θ : ℝ) :
-    D.Var (anaEst d e θ) = (L 1 1 + S 1 1) + 2 * θ * (L 0 1 + S 0 1) +
+lemma Moments.var_ana (h : Moments d e L S μ) (θ : ℝ) :
+    Var[anaEst d e θ; μ] = (L 1 1 + S 1 1) + 2 * θ * (L 0 1 + S 0 1) +
       θ ^ 2 * (L 0 0 + S 0 0) := by
-  rw [← D.Cov_self, D.Cov_congr (fun z => anaEst_lin θ z) (fun z => anaEst_lin θ z), h.cov_lin,
-    h.L_symm, h.S_symm]
+  rw [anaEst_lin, ← covariance_self (h.memLp_lin _).aemeasurable, h.cov_lin, h.L_symm, h.S_symm]
   simp; ring
 
 /-- `var δ = Λ₁₁ + 2Λ₁₂ + Λ₂₂`. -/
-lemma Moments.var_target (h : Moments D d e L S) :
-    D.Var (target d) = L 0 0 + 2 * L 0 1 + L 1 1 := by
-  rw [← D.Cov_self, D.Cov_congr (fun z => target_lin (e := e) z) (fun z => target_lin (e := e) z),
-    h.cov_lin, h.L_symm]
+lemma Moments.var_target (h : Moments d e L S μ) :
+    Var[target d; μ] = L 0 0 + 2 * L 0 1 + L 1 1 := by
+  rw [target_lin (e := e), ← covariance_self (h.memLp_lin _).aemeasurable, h.cov_lin, h.L_symm]
   simp; ring
 
+lemma Moments.corr_ana (h : Moments d e L S μ) (θ : ℝ) :
+    pearsonCorr (target d) (anaEst d e θ) μ =
+      ((L 0 1 + L 1 1) + θ * (L 0 0 + L 0 1)) / Real.sqrt ((L 0 0 + 2 * L 0 1 + L 1 1) *
+        ((L 1 1 + S 1 1) + 2 * θ * (L 0 1 + S 0 1) + θ ^ 2 * (L 0 0 + S 0 0))) := by
+  rw [pearsonCorr_def, ← Real.sqrt_mul (variance_nonneg _ _), h.cov_target_ana, h.var_target,
+    h.var_ana]
+
 /-- Eq. (maxcorr), as printed. -/
-noncomputable def thetaCorr (L S : Fin 2 → Fin 2 → ℝ) : ℝ :=
+noncomputable def thetaCorr (L S : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   ((L 0 1 + S 0 1) * (L 0 1 + L 1 1) - (L 0 0 + L 0 1) * (L 1 1 + S 1 1)) /
     ((L 0 1 + S 0 1) * (L 0 0 + L 0 1) - (L 0 1 + L 1 1) * (L 0 0 + S 0 0))
 
@@ -233,79 +264,143 @@ theorem corr_quad_bound (a b B00 B01 B11 l θ : ℝ) (hB0 : 0 < B00)
 /-- **Theorem, eq. (maxcorr).** When `B = Λ + Σ` is positive definite, `var δ > 0`, and
 `k = (Λ₁₂ + Λ₂₂)(Λ₁₁ + Σ₁₁) − (Λ₁₁ + Λ₁₂)(Λ₁₂ + Σ₁₂) > 0`, the printed `θ` maximizes
 `corr(δ, Δ*)`. -/
-theorem thetaCorr_optimal (h : Moments D d e L S)
+theorem thetaCorr_optimal (h : Moments d e L S μ)
     (hB0 : 0 < L 0 0 + S 0 0)
     (hdet : 0 < (L 0 0 + S 0 0) * (L 1 1 + S 1 1) - (L 0 1 + S 0 1) ^ 2)
     (hl : 0 < L 0 0 + 2 * L 0 1 + L 1 1)
     (hk : 0 < (L 0 1 + L 1 1) * (L 0 0 + S 0 0) - (L 0 0 + L 0 1) * (L 0 1 + S 0 1)) (θ : ℝ) :
-    corr D (target d) (anaEst d e θ) ≤ corr D (target d) (anaEst d e (thetaCorr L S)) := by
-  have hcorr : ∀ t, corr D (target d) (anaEst d e t) =
-      ((L 0 1 + L 1 1) + t * (L 0 0 + L 0 1)) / Real.sqrt ((L 0 0 + 2 * L 0 1 + L 1 1) *
-        ((L 1 1 + S 1 1) + 2 * t * (L 0 1 + S 0 1) + t ^ 2 * (L 0 0 + S 0 0))) := by
-    intro t; unfold corr; rw [h.cov_target_ana, h.var_target, h.var_ana]
-  have hts : thetaCorr L S = ((L 0 0 + L 0 1) * (L 1 1 + S 1 1) - (L 0 1 + L 1 1) * (L 0 1 + S 0 1))
-    /
-      ((L 0 1 + L 1 1) * (L 0 0 + S 0 0) - (L 0 0 + L 0 1) * (L 0 1 + S 0 1)) := by
+    pearsonCorr (target d) (anaEst d e θ) μ ≤
+      pearsonCorr (target d) (anaEst d e (thetaCorr L S)) μ := by
+  have hts : thetaCorr L S =
+      ((L 0 0 + L 0 1) * (L 1 1 + S 1 1) - (L 0 1 + L 1 1) * (L 0 1 + S 0 1)) /
+        ((L 0 1 + L 1 1) * (L 0 0 + S 0 0) - (L 0 0 + L 0 1) * (L 0 1 + S 0 1)) := by
     unfold thetaCorr
-    have hk' : (L 0 1 + S 0 1) * (L 0 0 + L 0 1) - (L 0 1 + L 1 1) * (L 0 0 + S 0 0) ≠ 0 := by
-      intro h0; apply hk.ne'; linarith
-    rw [div_eq_div_iff hk' hk.ne']; ring
-  rw [hcorr, hcorr, hts]
+    rw [← neg_div_neg_eq]; congr 1 <;> ring
+  rw [h.corr_ana, h.corr_ana, hts]
   exact corr_quad_bound _ _ _ _ _ _ θ hB0 hdet hl hk
+
+/-- **Eq. (maxcorr) when `k < 0`.** With `Λ + Σ` positive definite, `var δ > 0`, and
+`k = (Λ₁₂ + Λ₂₂)(Λ₁₁ + Σ₁₁) − (Λ₁₁ + Λ₁₂)(Λ₁₂ + Σ₁₂) < 0`, the printed `θ` minimizes
+`corr(δ, Δ*)`. -/
+theorem thetaCorr_minimal (h : Moments d e L S μ)
+    (hB0 : 0 < L 0 0 + S 0 0)
+    (hdet : 0 < (L 0 0 + S 0 0) * (L 1 1 + S 1 1) - (L 0 1 + S 0 1) ^ 2)
+    (hl : 0 < L 0 0 + 2 * L 0 1 + L 1 1)
+    (hk : (L 0 1 + L 1 1) * (L 0 0 + S 0 0) - (L 0 0 + L 0 1) * (L 0 1 + S 0 1) < 0) (θ : ℝ) :
+    pearsonCorr (target d) (anaEst d e (thetaCorr L S)) μ ≤
+      pearsonCorr (target d) (anaEst d e θ) μ := by
+  have hts : thetaCorr L S =
+      (-(L 0 0 + L 0 1) * (L 1 1 + S 1 1) - -(L 0 1 + L 1 1) * (L 0 1 + S 0 1)) /
+        (-(L 0 1 + L 1 1) * (L 0 0 + S 0 0) - -(L 0 0 + L 0 1) * (L 0 1 + S 0 1)) := by
+    unfold thetaCorr
+    congr 1 <;> ring
+  have key := corr_quad_bound (-(L 0 0 + L 0 1)) (-(L 0 1 + L 1 1)) _ _ _ _ θ hB0 hdet hl
+    (by linarith)
+  rw [← hts] at key
+  rw [h.corr_ana, h.corr_ana, ← neg_le_neg_iff, ← neg_div, ← neg_div]
+  convert key using 2 <;> ring
 
 end Frequentist
 
-/-! ### A model where eq. (maxcorr) minimizes the correlation -/
+/-! ### The normal model -/
 
-section Counterexample
+section Gaussian
 
-/-- The sign `±1` of a bit. -/
-def xpm (b : Bool) : ℝ := if b then 1 else -1
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
-/-- Three fair `±1` bits. -/
-noncomputable def cube : FiniteDesign (Bool × Bool × Bool) where
-  p _ := 1 / 8
-  p_nonneg _ := by norm_num
-  p_sum := by norm_num [Fintype.sum_prod_type, Fintype.sum_bool]
+/-- The paper's model of §4, `δ ~ N(0, Λ)` and `ε ~ N(0, Σ)` independent, satisfies the moment
+conditions. -/
+theorem moments_of_gaussian [IsProbabilityMeasure μ] {L S : Matrix (Fin 2) (Fin 2) ℝ}
+    (hL : L.PosSemidef) (hS : S.PosSemidef) {δ ε : Ω → EuclideanSpace ℝ (Fin 2)}
+    (hδ : HasLaw δ (multivariateGaussian 0 L) μ) (hε : HasLaw ε (multivariateGaussian 0 S) μ)
+    (hind : δ ⟂ᵢ[μ] ε) : Moments (fun i ω => δ ω i) (fun i ω => ε ω i) L S μ := by
+  have hm : ∀ (M : Matrix (Fin 2) (Fin 2) ℝ) (i : Fin 2),
+      MemLp (fun x : EuclideanSpace ℝ (Fin 2) => x i) 2 (multivariateGaussian 0 M) := fun M i =>
+    (IsGaussian.memLp_two_id (μ := multivariateGaussian 0 M)).eval_piLp i
+  have hmean : ∀ (M : Matrix (Fin 2) (Fin 2) ℝ) (i : Fin 2),
+      ∫ x : EuclideanSpace ℝ (Fin 2), x i ∂multivariateGaussian 0 M = 0 := fun M i => by simp
+  have hdL : ∀ i, MemLp (fun ω => δ ω i) 2 μ := fun i => hδ.memLp_comp (hm L i)
+  have heL : ∀ i, MemLp (fun ω => ε ω i) 2 μ := fun i => hε.memLp_comp (hm S i)
+  refine ⟨hdL, heL, fun i j => ?_, fun i j => ?_, fun i j => ?_, fun i => ?_, fun i => ?_⟩
+  · rw [← covariance_eval_multivariateGaussian (μ := 0) hL i j]
+    exact hδ.covariance_comp (f := fun x : EuclideanSpace ℝ (Fin 2) => x i)
+      (g := fun x : EuclideanSpace ℝ (Fin 2) => x j) (by fun_prop) (by fun_prop)
+  · rw [← covariance_eval_multivariateGaussian (μ := 0) hS i j]
+    exact hε.covariance_comp (f := fun x : EuclideanSpace ℝ (Fin 2) => x i)
+      (g := fun x : EuclideanSpace ℝ (Fin 2) => x j) (by fun_prop) (by fun_prop)
+  · exact (hind.comp (φ := fun x : EuclideanSpace ℝ (Fin 2) => x i)
+      (ψ := fun x : EuclideanSpace ℝ (Fin 2) => x j) (by fun_prop)
+      (by fun_prop)).covariance_eq_zero (hdL i) (heL j)
+  · rw [← hmean L i]; exact hδ.integral_comp (hm L i).aestronglyMeasurable
+  · rw [← hmean S i]; exact hε.integral_comp (hm S i).aestronglyMeasurable
 
-/-- `δ₁ = s`, `δ₂ = 0`, `ε₁ = t + u`, `ε₂ = t` for independent fair signs `s, t, u`. -/
-def cubeD : Fin 2 → Bool × Bool × Bool → ℝ := ![fun z => xpm z.1, fun _ => 0]
-def cubeE : Fin 2 → Bool × Bool × Bool → ℝ :=
-  ![fun z => xpm z.2.1 + xpm z.2.2, fun z => xpm z.2.1]
-def cubeL : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![0, 0]]
-def cubeS : Fin 2 → Fin 2 → ℝ := ![![2, 1], ![1, 1]]
+/-- The law of independent `δ ~ N(0, Λ)` and `ε ~ N(0, Σ)`. -/
+noncomputable abbrev gaussModel (L S : Matrix (Fin 2) (Fin 2) ℝ) :
+    Measure (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) :=
+  (multivariateGaussian 0 L).prod (multivariateGaussian 0 S)
 
-lemma cube_moments : Moments cube cubeD cubeE cubeL cubeS := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> intros <;>
-  · (try (rename_i i j; fin_cases i <;> fin_cases j)) <;> (try (rename_i i; fin_cases i)) <;>
-    simp [FiniteDesign.Cov_eq, FiniteDesign.E, cube, cubeD, cubeE, cubeL, cubeS, xpm,
-      Fintype.sum_prod_type, Fintype.sum_bool] <;> norm_num
+lemma moments_gaussModel {L S : Matrix (Fin 2) (Fin 2) ℝ} (hL : L.PosSemidef)
+    (hS : S.PosSemidef) :
+    Moments (fun i ω => ω.1 i) (fun i ω => ω.2 i) L S (gaussModel L S) :=
+  moments_of_gaussian hL hS measurePreserving_fst.hasLaw measurePreserving_snd.hasLaw
+    (indepFun_prod measurable_id measurable_id)
 
-/-- **Eq. (maxcorr) can minimize the correlation.** In this model
-`k = (Λ₁₂ + Λ₂₂)(Λ₁₁ + Σ₁₁) − (Λ₁₁ + Λ₁₂)(Λ₁₂ + Σ₁₂) = −1 < 0`, the printed `θ` is `−1`, and
-`corr(δ, Δ*(−1)) < 0 < corr(δ, Δ*(1))`. -/
+/-- The effect covariance `Λ = diag(1, 1/10)` of the counterexample to eq. (maxcorr). -/
+noncomputable def ctrL : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 1 / 10]
+/-- The noise covariance `Σ = [[2, 1], [1, 1]]` of the counterexample to eq. (maxcorr). -/
+def ctrS : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 1, 1]
+
+lemma posDef_two {a b c : ℝ} (ha : 0 < a) (hdet : 0 < a * c - b ^ 2) :
+    (!![a, b; b, c] : Matrix (Fin 2) (Fin 2) ℝ).PosDef := by
+  rw [Matrix.posDef_iff_dotProduct_mulVec]
+  refine ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp, fun x hx => ?_⟩
+  have e : star x ⬝ᵥ (!![a, b; b, c] *ᵥ x) =
+      a * x 0 ^ 2 + 2 * b * x 0 * x 1 + c * x 1 ^ 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
+  rw [e]
+  have h1 : a * (a * x 0 ^ 2 + 2 * b * x 0 * x 1 + c * x 1 ^ 2) =
+      (a * x 0 + b * x 1) ^ 2 + (a * c - b ^ 2) * x 1 ^ 2 := by ring
+  refine (mul_pos_iff_of_pos_left ha).1 ?_
+  rw [h1]
+  rcases eq_or_ne (x 1) 0 with h0 | h0
+  · have hx0 : x 0 ≠ 0 := fun h => hx (by ext i; fin_cases i <;> simp [h, h0])
+    rw [h0]
+    have : 0 < (a * x 0) ^ 2 := by positivity
+    simpa using this
+  · have : 0 < (a * c - b ^ 2) * x 1 ^ 2 := by positivity
+    positivity
+
+lemma ctrL_posDef : ctrL.PosDef := posDef_two one_pos (by norm_num)
+lemma ctrS_posDef : ctrS.PosDef := posDef_two two_pos (by norm_num)
+
+/-- **Eq. (maxcorr) can give a negative correlation.** In the normal model with
+`Λ = diag(1, 1/10)` and `Σ = [[2, 1], [1, 1]]`, both positive definite,
+`k = (Λ₁₂ + Λ₂₂)(Λ₁₁ + Σ₁₁) − (Λ₁₁ + Λ₁₂)(Λ₁₂ + Σ₁₂) = −7/10 < 0`, the printed `θ` is `−10/7`,
+and `corr(δ, Δ*(−10/7)) < 0 < corr(δ, Δ*(1))`. -/
 theorem thetaCorr_counterexample :
-    (cubeL 0 1 + cubeL 1 1) * (cubeL 0 0 + cubeS 0 0) -
-        (cubeL 0 0 + cubeL 0 1) * (cubeL 0 1 + cubeS 0 1) = -1 ∧
-      thetaCorr cubeL cubeS = -1 ∧
-      corr cube (target cubeD) (anaEst cubeD cubeE (thetaCorr cubeL cubeS)) < 0 ∧
-      0 < corr cube (target cubeD) (anaEst cubeD cubeE 1) := by
-  have h := cube_moments
-  have hts : thetaCorr cubeL cubeS = -1 := by
-    unfold thetaCorr; norm_num [cubeL, cubeS]
-  refine ⟨by simp [cubeL, cubeS], hts, ?_, ?_⟩
-  · unfold corr
-    rw [h.cov_target_ana, h.var_target, h.var_ana, hts]
+    ctrL.PosDef ∧ ctrS.PosDef ∧
+      (ctrL 0 1 + ctrL 1 1) * (ctrL 0 0 + ctrS 0 0) -
+        (ctrL 0 0 + ctrL 0 1) * (ctrL 0 1 + ctrS 0 1) = -(7 / 10) ∧
+      thetaCorr ctrL ctrS = -(10 / 7) ∧
+      pearsonCorr (target fun i ω => ω.1 i)
+        (anaEst (fun i ω => ω.1 i) (fun i ω => ω.2 i) (thetaCorr ctrL ctrS))
+        (gaussModel ctrL ctrS) < 0 ∧
+      0 < pearsonCorr (target fun i ω => ω.1 i)
+        (anaEst (fun i ω => ω.1 i) (fun i ω => ω.2 i) 1) (gaussModel ctrL ctrS) := by
+  have h := moments_gaussModel ctrL_posDef.posSemidef ctrS_posDef.posSemidef
+  have hts : thetaCorr ctrL ctrS = -(10 / 7) := by
+    unfold thetaCorr; norm_num [ctrL, ctrS]
+  refine ⟨ctrL_posDef, ctrS_posDef, by norm_num [ctrL, ctrS], hts, ?_, ?_⟩
+  · rw [h.corr_ana, hts]
     apply div_neg_of_neg_of_pos
-    · simp [cubeL]
-    · apply Real.sqrt_pos.2; simp [cubeL, cubeS]; norm_num
-  · unfold corr
-    rw [h.cov_target_ana, h.var_target, h.var_ana]
+    · norm_num [ctrL]
+    · apply Real.sqrt_pos.2; norm_num [ctrL, ctrS]
+  · rw [h.corr_ana]
     apply div_pos
-    · simp [cubeL]
-    · apply Real.sqrt_pos.2; simp [cubeL, cubeS]; norm_num
+    · norm_num [ctrL]
+    · apply Real.sqrt_pos.2; norm_num [ctrL, ctrS]
 
-end Counterexample
+end Gaussian
 
 /-! ### Bayesian variance reduction (§4.1) -/
 
@@ -325,26 +420,31 @@ def detC : ℝ := l11 * l22 + l11 * s22 + l22 * s11 + s11 * s22 - l12 ^ 2 - 2 * 
 noncomputable def shrink : Matrix (Fin 2) (Fin 2) ℝ :=
   lamM l11 l12 l22 * (lamM l11 l12 l22 + sigM s11 s12 s22)⁻¹
 
-lemma inv_sum (hC : detC l11 l12 l22 s11 s12 s22 ≠ 0) :
+lemma det_sum : (lamM l11 l12 l22 + sigM s11 s12 s22).det = detC l11 l12 l22 s11 s12 s22 := by
+  have hB : lamM l11 l12 l22 + sigM s11 s12 s22 =
+      !![l11 + s11, l12 + s12; l12 + s12, l22 + s22] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [lamM, sigM]
+  rw [hB, Matrix.det_fin_two_of]; unfold detC; ring
+
+lemma inv_sum :
     (lamM l11 l12 l22 + sigM s11 s12 s22)⁻¹ =
       (detC l11 l12 l22 s11 s12 s22)⁻¹ •
         !![l22 + s22, -(l12 + s12); -(l12 + s12), l11 + s11] := by
   have hB : lamM l11 l12 l22 + sigM s11 s12 s22 =
       !![l11 + s11, l12 + s12; l12 + s12, l22 + s22] := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [lamM, sigM]
-  have hdet : (lamM l11 l12 l22 + sigM s11 s12 s22).det = detC l11 l12 l22 s11 s12 s22 := by
-    rw [hB, Matrix.det_fin_two_of]; unfold detC; ring
-  rw [Matrix.inv_def, hdet, hB, Matrix.adjugate_fin_two_of, Ring.inverse_eq_inv']
+  rw [Matrix.inv_def, det_sum, hB, Matrix.adjugate_fin_two_of, Ring.inverse_eq_inv']
 
-/-- **Eq. (bivmean).** `E[δ | Δ] = 1ᵀSΔ` has the printed coefficients on `Δ₁` and `Δ₂`. -/
-theorem bivmean (hC : detC l11 l12 l22 s11 s12 s22 ≠ 0) :
+/-- The entries of `1ᵀS`, `S = Λ(Λ + Σ)⁻¹`, are the coefficients printed in eq. (bivmean). (When
+`C = 0` both sides are zero by Lean's conventions for inverses.) -/
+theorem bivmean :
     Matrix.vecMul ![1, 1] (shrink l11 l12 l22 s11 s12 s22) =
       ![(detC l11 l12 l22 s11 s12 s22)⁻¹ *
           ((l11 + l12) * (l22 + s22) - (l12 + s12) * (l12 + l22)),
         (detC l11 l12 l22 s11 s12 s22)⁻¹ *
           ((l12 + l22) * (l11 + s11) - (l12 + s12) * (l11 + l12))] := by
   unfold shrink
-  rw [inv_sum _ _ _ _ _ _ hC]
+  rw [inv_sum]
   ext j; fin_cases j <;>
     simp [lamM, Matrix.vecMul, dotProduct, Fin.sum_univ_two, Matrix.mul_apply] <;> ring
 
@@ -365,12 +465,29 @@ theorem bayes_gap (hC : detC l11 l12 l22 s11 s12 s22 ≠ 0)
       (l11 * s12 + l11 * s22 - l12 * s11 + l12 * s22 - l22 * s11 - l22 * s12) ^ 2 /
         (((l11 + 2 * l12 + l22) + (s11 + 2 * s12 + s22)) * detC l11 l12 l22 s11 s12 s22) := by
   unfold postVarBiv postVarUni shrink
-  rw [inv_sum _ _ _ _ _ _ hC]
+  rw [inv_sum]
   simp [lamM, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.mul_apply, Matrix.sub_apply,
     Matrix.one_apply]
   field_simp
   unfold detC
   ring
+
+/-- The posterior variances agree exactly when `Λ1` and `Σ1` are parallel. -/
+theorem bayes_eq_iff (hC : detC l11 l12 l22 s11 s12 s22 ≠ 0)
+    (hs : (l11 + 2 * l12 + l22) + (s11 + 2 * s12 + s22) ≠ 0) :
+    postVarBiv l11 l12 l22 s11 s12 s22 = postVarUni l11 l12 l22 s11 s12 s22 ↔
+      (l11 + l12) * (s12 + s22) = (l12 + l22) * (s11 + s12) := by
+  have hgap := bayes_gap l11 l12 l22 s11 s12 s22 hC hs
+  have hD := mul_ne_zero hs hC
+  constructor
+  · intro h
+    rw [h, sub_self, eq_comm, div_eq_zero_iff, or_iff_left hD, pow_eq_zero_iff two_ne_zero] at hgap
+    linarith
+  · intro h
+    rw [show l11 * s12 + l11 * s22 - l12 * s11 + l12 * s22 - l22 * s11 - l22 * s12 = 0 by
+      linarith] at hgap
+    norm_num at hgap
+    linarith
 
 /-- **§4.1, weak form.** `1ᵀ(I − S)Λ1 ≤ Aσ²` when `Λ + Σ` is positive definite and
 `λ² + σ² > 0`. -/
@@ -393,6 +510,111 @@ theorem bayes_strict_fails :
   rw [hU] at hgap
   norm_num at hgap
   linarith
+
+/-- `x₁ + x₂` under a normal law with mean `m` has mean `m₁ + m₂`. -/
+lemma gaussian_sum_mean (m : EuclideanSpace ℝ (Fin 2)) {C : Matrix (Fin 2) (Fin 2) ℝ} :
+    ∫ x : EuclideanSpace ℝ (Fin 2), (x 0 + x 1) ∂multivariateGaussian m C = m 0 + m 1 := by
+  have h := (EuclideanSpace.proj 0 + EuclideanSpace.proj 1 :
+    EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).integral_comp_comm
+      (IsGaussian.integrable_id (μ := multivariateGaussian m C))
+  simpa using h
+
+/-- `x₁ + x₂` under a normal law with covariance `C` has variance `1ᵀC1`. -/
+lemma gaussian_sum_variance (m : EuclideanSpace ℝ (Fin 2)) {C : Matrix (Fin 2) (Fin 2) ℝ}
+    (hC : C.PosSemidef) :
+    Var[fun x : EuclideanSpace ℝ (Fin 2) => x 0 + x 1; multivariateGaussian m C] =
+      C 0 0 + C 0 1 + C 1 0 + C 1 1 := by
+  have hL : ∀ i, MemLp (fun x : EuclideanSpace ℝ (Fin 2) => x i) 2 (multivariateGaussian m C) :=
+    fun i => (IsGaussian.memLp_two_id (μ := multivariateGaussian m C)).eval_piLp i
+  rw [variance_fun_add (hL 0) (hL 1), variance_eval_multivariateGaussian hC,
+    variance_eval_multivariateGaussian hC, covariance_eval_multivariateGaussian hC]
+  have h10 : C 1 0 = C 0 1 := by simpa using hC.isHermitian.apply 0 1
+  rw [h10]; ring
+
+section Posterior
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {δ ε : Ω → EuclideanSpace ℝ (Fin 2)}
+
+/-- **The posterior of §4.1.** In the normal model, `δ ~ N(0, Λ)` and `ε ~ N(0, Σ)` independent
+with `det(Λ + Σ) ≠ 0`, the law of `δ` given `Δ = δ + ε` is `N(SΔ, (I − S)Λ)`,
+`S = Λ(Λ + Σ)⁻¹`. -/
+theorem posterior_law (hL : (lamM l11 l12 l22).PosSemidef) (hS : (sigM s11 s12 s22).PosSemidef)
+    (hC : detC l11 l12 l22 s11 s12 s22 ≠ 0) (hδm : Measurable δ) (hεm : Measurable ε)
+    (hδ : HasLaw δ (multivariateGaussian 0 (lamM l11 l12 l22)) μ)
+    (hε : HasLaw ε (multivariateGaussian 0 (sigM s11 s12 s22)) μ) (hind : δ ⟂ᵢ[μ] ε) :
+    ∀ᵐ ω ∂μ, condDistrib δ (fun ω => δ ω + ε ω) μ (δ ω + ε ω) =
+      multivariateGaussian ((shrink l11 l12 l22 s11 s12 s22).toEuclideanLin (δ ω + ε ω))
+        ((1 - shrink l11 l12 l22 s11 s12 s22) * lamM l11 l12 l22) := by
+  have hPD : (1 * lamM l11 l12 l22 * (1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ +
+      sigM s11 s12 s22).PosDef := by
+    rw [Matrix.one_mul, Matrix.transpose_one, Matrix.mul_one,
+      (hL.add hS).posDef_iff_det_ne_zero, det_sum]
+    exact hC
+  have hc := condDistrib_linearObs_noisy_of_posDef (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 hL hS hPD
+    hδ hε hind
+  have hone : ∀ x : EuclideanSpace ℝ (Fin 2),
+      (1 : Matrix (Fin 2) (Fin 2) ℝ).toEuclideanLin x = x := fun x => by simp
+  have hK : kalmanFilterGain 1 (sigM s11 s12 s22) (lamM l11 l12 l22) =
+      shrink l11 l12 l22 s11 s12 s22 := by
+    rw [kalmanFilterGain_def, shrink, Matrix.one_mul, Matrix.transpose_one, Matrix.mul_one]
+  simp only [hone, zero_add, sub_zero, kalmanMeasUpdateCov_def, hK, Matrix.mul_one] at hc
+  exact ae_of_ae_map (hδm.add hεm).aemeasurable hc
+
+/-- **Eq. (bivmean).** In the normal model, `δ ~ N(0, Λ)` and `ε ~ N(0, Σ)` independent with
+`C = det(Λ + Σ) ≠ 0`, the posterior mean `E[δ₁ + δ₂ | Δ₁, Δ₂]` is the printed linear function of
+`Δ = δ + ε`. -/
+theorem posterior_mean (hL : (lamM l11 l12 l22).PosSemidef)
+    (hS : (sigM s11 s12 s22).PosSemidef) (hC : detC l11 l12 l22 s11 s12 s22 ≠ 0)
+    (hδm : Measurable δ) (hεm : Measurable ε)
+    (hδ : HasLaw δ (multivariateGaussian 0 (lamM l11 l12 l22)) μ)
+    (hε : HasLaw ε (multivariateGaussian 0 (sigM s11 s12 s22)) μ) (hind : δ ⟂ᵢ[μ] ε) :
+    μ[fun ω => δ ω 0 + δ ω 1 | MeasurableSpace.comap (fun ω => δ ω + ε ω) inferInstance] =ᵐ[μ]
+      fun ω => (detC l11 l12 l22 s11 s12 s22)⁻¹ *
+          ((l11 + l12) * (l22 + s22) - (l12 + s12) * (l12 + l22)) * (δ ω 0 + ε ω 0) +
+        (detC l11 l12 l22 s11 s12 s22)⁻¹ *
+          ((l12 + l22) * (l11 + s11) - (l12 + s12) * (l11 + l12)) * (δ ω 1 + ε ω 1) := by
+  have hint : Integrable (fun ω => δ ω 0 + δ ω 1) μ := by
+    have h := moments_of_gaussian hL hS hδ hε hind
+    exact ((h.hdL 0).integrable one_le_two).add ((h.hdL 1).integrable one_le_two)
+  have h1 := condExp_ae_eq_integral_condDistrib (f := fun x : EuclideanSpace ℝ (Fin 2) =>
+    x 0 + x 1) (hδm.add hεm) hδm.aemeasurable (by fun_prop) hint
+  filter_upwards [h1, posterior_law _ _ _ _ _ _ hL hS hC hδm hεm hδ hε hind] with ω h1 h2
+  refine h1.trans ?_
+  change ∫ x : EuclideanSpace ℝ (Fin 2), (x 0 + x 1)
+    ∂condDistrib δ (fun ω => δ ω + ε ω) μ (δ ω + ε ω) = _
+  rw [h2, gaussian_sum_mean]
+  have hb := bivmean l11 l12 l22 s11 s12 s22
+  have hb0 := congrFun hb 0
+  have hb1 := congrFun hb 1
+  simp only [Matrix.vecMul, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one, one_mul] at hb0 hb1
+  rw [← hb0, ← hb1]
+  simp [Matrix.toEuclideanLin, Matrix.toLpLin, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  ring
+
+/-- **§4.1.** In the normal model with a positive definite noise covariance, `1ᵀ(I − S)Λ1` is the
+variance of `δ₁ + δ₂` given `Δ = δ + ε`. -/
+theorem posterior_variance (hL : (lamM l11 l12 l22).PosSemidef)
+    (hS : (sigM s11 s12 s22).PosDef) (hδm : Measurable δ) (hεm : Measurable ε)
+    (hδ : HasLaw δ (multivariateGaussian 0 (lamM l11 l12 l22)) μ)
+    (hε : HasLaw ε (multivariateGaussian 0 (sigM s11 s12 s22)) μ) (hind : δ ⟂ᵢ[μ] ε) :
+    ∀ᵐ ω ∂μ, Var[fun x : EuclideanSpace ℝ (Fin 2) => x 0 + x 1;
+      condDistrib δ (fun ω => δ ω + ε ω) μ (δ ω + ε ω)] = postVarBiv l11 l12 l22 s11 s12 s22 := by
+  have hC : detC l11 l12 l22 s11 s12 s22 ≠ 0 := by
+    rw [← det_sum]; exact (Matrix.PosDef.posSemidef_add hL hS).det_pos.ne'
+  have hP := posSemidef_kalmanMeasUpdateCov (1 : Matrix (Fin 2) (Fin 2) ℝ) hL hS
+  have hK : kalmanFilterGain 1 (sigM s11 s12 s22) (lamM l11 l12 l22) =
+      shrink l11 l12 l22 s11 s12 s22 := by
+    rw [kalmanFilterGain_def, shrink, Matrix.one_mul, Matrix.transpose_one, Matrix.mul_one]
+  rw [kalmanMeasUpdateCov_def, hK, Matrix.mul_one] at hP
+  filter_upwards [posterior_law _ _ _ _ _ _ hL hS.posSemidef hC hδm hεm hδ hε hind] with ω h
+  rw [h, gaussian_sum_variance _ hP, postVarBiv]
+  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one, one_mul, mul_one]
+  ring
+
+end Posterior
 
 end Bayes
 

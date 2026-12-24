@@ -15,13 +15,17 @@ Marketplace Experiments" (arXiv:2610.41294v1), by the paper's numbering. Theorem
 corollaries, definitions, assumptions and remarks have separate counters numbered through the
 appendix. `docs/notes/chawla-syrgkanis-proof-check.md` gives the verdicts.
 
-No errors were found. Not formalized: Remark 1 (the attention-logit microfoundation), the
-dynamics (3) as an ODE, uniqueness of the experimental steady state for `ε ≠ 0` (the results hold
-along every differentiable branch, and one exists), Lemma 6 (not needed), Lemma 9 as a separate
-statement, the explicit determinant in Lemma 8, and the simulations.
+No numbered result is wrong, apart from the boundary point `a = a*` of Corollary 1's "only if"
+(remark). The abstract and the conclusion drop the condition on `αL` from "at most twice as
+attractive", which makes that claim false for `αL > √3 − 1` (minor).
+
+The biases are functions of `ε` at the unique steady state of the market, whose existence and
+uniqueness the paper asserts and `SteadyState.lean` proves. Not formalized: Remark 1 (the
+attention-logit microfoundation), the dynamics (3) as an ODE, and the simulations.
 -/
 module
 
+public import ExperimentLib.Papers.ChawlaSyrgkanis.Jacobian
 public import ExperimentLib.Papers.ChawlaSyrgkanis.Witness
 public import ExperimentLib.Papers.ChawlaSyrgkanis.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
@@ -45,6 +49,39 @@ open ExperimentLib.ResultsIndex
   linear := []
   note := "docs/notes/chawla-syrgkanis-proof-check.md"
   folders := ["ExperimentLib/Papers/ChawlaSyrgkanis"]
+  source := .latex
+  review := .rederivation
+
+/-- The abstract (and the conclusion) say that DD's bias is smaller whenever the outside option is
+at most twice as attractive as platform options, with no condition on `αL`. False: at `a = 49/30`,
+`αL = 19/20` DD's bias is the larger one for all small `ε > 0`. -/
+@[paper_result "Abstract, outside option at most twice" (verdict := corrected) (severity := minor)]
+alias abstract_twice_false := twice_counterexample
+
+/-- The claim holds for small `ε > 0` if `αL < √3 − 1`, about `0.73`, which covers the body's
+`αL ≤ 1/2`. -/
+@[paper_result "Abstract, outside option at most twice" (verdict := corrected) (severity := minor)]
+alias abstract_twice_corrected := abs_lt_of_le_two
+
+/-- The bound `√3 − 1` is sharp: above it the claim fails at `a = 2`. -/
+@[paper_result "Abstract, outside option at most twice" (verdict := corrected) (severity := minor)]
+alias abstract_twice_sharp := abs_lt_two_of_sqrt_three_lt
+
+/-- For every `αL ∈ (0, 1)` the threshold exceeds `4/3`, the lower bound in (85), so `4/3` in
+place of "twice" needs no condition on `αL`. -/
+@[paper_result "Abstract, outside option at most twice" (verdict := corrected) (severity := minor)]
+alias abstract_four_thirds := four_thirds_lt_aStar
+
+/-- Section 3 asserts, without proof, that the market has a unique steady state with zero net flow
+(4). It does: exactly one nonnegative state solves (4). Convergence of the dynamics (3) to it is
+neither claimed there nor proved here. -/
+@[paper_result "Section 3, unique steady state" (verdict := asStated) (severity := remark)]
+alias steady_state_unique := existsUnique_steadyState
+
+/-- Definition 1: the global treatment effect, the difference of total booking rates at the two
+global steady states. -/
+@[paper_result "Definition 1" (verdict := asStated)]
+alias def_1 := globalEffect
 
 /-- Lemma 1: `GTE = ∑_j s^C_j − ∑_j s^T_j`, the difference of steady-state availabilities. -/
 @[paper_result "Lemma 1" (verdict := asStated)]
@@ -54,10 +91,10 @@ alias lemma_1 := gte_eq_sum_sub_sum
 @[paper_result "Lemma 2" (verdict := asStated)]
 alias lemma_2 := availability_diff_eq_ddEst
 
-/-- Assumption 2: one customer type, one listing type, `μ = 1`, propensities `1` and `1 + ε`,
-outside option `a > 0`. -/
+/-- Assumption 2, all six items: one customer type and one listing type, `μ = 1`, propensities `1`
+and `1 + ε` with `ε ≥ 0`, `αC = 1/2`, and `αL ∈ (0, 1)`; also the outside option `a > 0`. -/
 @[paper_result "Assumption 2" (verdict := asStated)]
-alias assumption_2 := singleMarket
+alias assumption_2 := AnalyticalFramework
 
 /-- Lemma 3: the control steady state `ŝ_C` and its uniqueness. -/
 @[paper_result "Lemma 3" (verdict := asStated)]
@@ -70,77 +107,135 @@ alias lemma_4 := sHatT_spec
 /-- Lemma 5: `dGTE/dε = s(1 − s)/(2 − s)` at `ε = 0`, `s = ŝ_C(a)`. -/
 @[paper_result "Lemma 5" (verdict := asStated)]
 alias lemma_5 := hasDerivAt_gte
+
 /-- Lemma 5 in the paper's form (28). -/
 @[paper_result "Lemma 5" (verdict := asStated)]
 alias lemma_5_form := gteDeriv_eq
 
-/-- Definition 2: the signed bias of the DD estimator. -/
+/-- Definition 2: the signed bias of the DD estimator at the steady states of the market of
+Assumption 2. -/
 @[paper_result "Definition 2" (verdict := asStated)]
-alias def_2_dd := biasDD
+alias def_2_dd := signedBiasDD
+
 /-- Definition 2: the signed bias of the TSRN estimator. -/
 @[paper_result "Definition 2" (verdict := asStated)]
-alias def_2_tsrn := biasTSRN
+alias def_2_tsrn := signedBiasTSRN
 
-/-- Theorem 1 (i) to (iii), with existence of a steady-state branch: for all small `ε > 0`,
-`Bias_DD < 0 < Bias_TSRN`, and `|Bias_DD|` is below `|Bias_TSRN|` iff `a < a*(α)`. -/
+/-- Theorem 1 (i) to (iii): for all small `ε > 0`, `Bias_DD < 0 < Bias_TSRN`, and `|Bias_DD|` is
+below `|Bias_TSRN|` if `a < a*(αL)` and above it if `a > a*(αL)`. Nothing is claimed at `a = a*`. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
-alias thm_1 := steadyBranch_bias_comparison
+alias thm_1 := bias_comparison
+
 /-- Theorem 1 (i): DD underestimates. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
-alias thm_1_i := eventually_biasDD_neg
+alias thm_1_i := eventually_signedBiasDD_neg
+
 /-- Theorem 1 (ii): TSRN overestimates. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
-alias thm_1_ii := eventually_biasTSRN_pos
+alias thm_1_ii := eventually_signedBiasTSRN_pos
+
 /-- Theorem 1 (iii), below the threshold. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
-alias thm_1_iii_lt := eventually_abs_biasDD_lt_of_lt_aStar
+alias thm_1_iii_lt := eventually_abs_signedBiasDD_lt
+
 /-- Theorem 1 (iii), above the threshold. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
-alias thm_1_iii_gt := eventually_abs_biasTSRN_lt_of_aStar_lt
+alias thm_1_iii_gt := eventually_abs_signedBiasTSRN_lt
 
-/-- Definition 3: the first-order DD bias coefficient `B_DD = −s²(1 − s)/(2(2 − s))`. -/
+/-- Theorem 1 (iii), uniqueness: `a*(αL)` is the only number with the property in (iii). -/
+@[paper_result "Theorem 1" (verdict := asStated)]
+alias thm_1_iii_unique := isThreshold_iff
+
+/-- Theorem 1 (iv): `a*(1/2) = 4/3 + 8√7/21`. -/
+@[paper_result "Theorem 1" (verdict := asStated)]
+alias thm_1_iv := aStar_half
+
+/-- Theorem 1 (v): `da*/dαL < 0`. -/
+@[paper_result "Theorem 1" (verdict := asStated)]
+alias thm_1_v := hasDerivAt_aStar
+
+/-- Definition 3: the first-order DD bias coefficient `B_DD = −s²(1 − s)/(2(2 − s))`, a closed form;
+`hasDerivAt_signedBiasDD` shows that it is the paper's derivative. -/
 @[paper_result "Definition 3" (verdict := asStated)]
 alias def_3_dd := bDD
-/-- Definition 3: the first-order TSRN bias coefficient. -/
+
+/-- Definition 3: the first-order TSRN bias coefficient, a closed form;
+`hasDerivAt_signedBiasTSRN` shows that it is the paper's derivative. -/
 @[paper_result "Definition 3" (verdict := asStated)]
 alias def_3_tsrn := bTSRN
 
 /-- Theorem 2: `dBias_DD/dε = B_DD`, free of `αL`. -/
 @[paper_result "Theorem 2" (verdict := asStated)]
-alias thm_2 := hasDerivAt_biasDD
+alias thm_2 := hasDerivAt_signedBiasDD
+
 /-- Theorem 2: `B_DD < 0`. -/
 @[paper_result "Theorem 2" (verdict := asStated)]
 alias thm_2_neg := bDD_neg
 
+/-- Theorem 2, the consequence: DD underestimates for all small `ε > 0`. -/
+@[paper_result "Theorem 2" (verdict := asStated)]
+alias thm_2_small := eventually_signedBiasDD_neg
+
 /-- Theorem 3: `dBias_TSRN/dε = B_TSRN = (1 − s)²(2 + s − 2α)/((2 − α)(2 − s))`. -/
 @[paper_result "Theorem 3" (verdict := asStated)]
-alias thm_3 := hasDerivAt_biasTSRN
+alias thm_3 := hasDerivAt_signedBiasTSRN
+
 /-- Theorem 3: `B_TSRN > 0`. -/
 @[paper_result "Theorem 3" (verdict := asStated)]
 alias thm_3_pos := bTSRN_pos
+
+/-- Theorem 3, the consequence: TSRN overestimates for all small `ε > 0`. -/
+@[paper_result "Theorem 3" (verdict := asStated)]
+alias thm_3_small := eventually_signedBiasTSRN_pos
+
+/-- Lemma 6 (i): `Ψ → (αL − 1)/(αL − 2) > 0` as `a → 0⁺`. -/
+@[paper_result "Lemma 6" (verdict := asStated)]
+alias lemma_6_i := psi_tendsto_zero_right
+
+/-- Lemma 6 (ii): `Ψ → 0` from below as `a → ∞`. -/
+@[paper_result "Lemma 6" (verdict := asStated)]
+alias lemma_6_ii := psi_tendsto_atTop
 
 /-- Theorem 4: `Ψ(·, α)` has a unique positive zero `a*(α)`. The proof differs from the paper's:
 in `s = ŝ_C(a)` the sign of `Ψ` is that of a quadratic with one root in `(0, 1)`, so Lemma 6 and
 the paper's connectedness argument are not needed. -/
 @[paper_result "Theorem 4" (verdict := asStated) (severity := remark)]
 alias thm_4 := psi_eq_zero_iff
+
 /-- Theorem 4: `Ψ > 0` iff `a < a*(α)`. -/
 @[paper_result "Theorem 4" (verdict := asStated) (severity := remark)]
 alias thm_4_pos := psi_pos_iff
+
 /-- Theorem 4: `Ψ < 0` iff `a > a*(α)`. -/
 @[paper_result "Theorem 4" (verdict := asStated) (severity := remark)]
 alias thm_4_neg := psi_neg_iff
+
+/-- Theorem 4 (i), the bias comparison for all small `ε > 0`. -/
+@[paper_result "Theorem 4" (verdict := asStated) (severity := remark)]
+alias thm_4_i := eventually_abs_signedBiasDD_lt
+
+/-- Theorem 4 (ii), the bias comparison for all small `ε > 0`. -/
+@[paper_result "Theorem 4" (verdict := asStated) (severity := remark)]
+alias thm_4_ii := eventually_abs_signedBiasTSRN_lt
+
 /-- Theorem 4: the closed form (37) of `a*(α)`. -/
 @[paper_result "Theorem 4" (verdict := asStated) (severity := remark)]
 alias thm_4_closed := aStar_eq_closedForm
 
 /-- Corollary 1: `a*(1/2) = 4/3 + 8√7/21`. -/
-@[paper_result "Corollary 1" (verdict := asStated)]
+@[paper_result "Corollary 1" (verdict := conditional) (severity := remark)]
 alias cor_1 := aStar_half
+
+/-- Corollary 1, the equivalence, for `a ≠ a*`: DD has lower bias for small `ε > 0` if and only if
+`a < a*`. The paper doesn't exclude `a = a*`, where DD still has the strictly lower bias at second
+order (exact computation in the mirror test, not Lean), so "only if" fails at that point. -/
+@[paper_result "Corollary 1" (verdict := conditional) (severity := remark)]
+alias cor_1_iff := eventually_abs_lt_iff_half
 
 /-- Theorem 5: `a*` is strictly decreasing on `(0, 1)`. -/
 @[paper_result "Theorem 5" (verdict := asStated)]
 alias thm_5 := aStar_strictAntiOn
+
 /-- Theorem 5: `da*/dαL < 0`. -/
 @[paper_result "Theorem 5" (verdict := asStated)]
 alias thm_5_deriv := hasDerivAt_aStar
@@ -149,32 +244,59 @@ alias thm_5_deriv := hasDerivAt_aStar
 positive one. -/
 @[paper_result "Lemma 7" (verdict := asStated)]
 alias lemma_7 := eq_scaled_sHat_of_F1_F2_eq_zero
+
 /-- Lemma 7: that point solves the `ε = 0` system. -/
 @[paper_result "Lemma 7" (verdict := asStated)]
 alias lemma_7_solves := F1_F2_scaled_sHat_eq_zero
 
-/-- Lemma 8: the partial Jacobian of the flow map at the `ε = 0` steady state is invertible. The
-explicit matrix is not formalized; its determinant `(2 − s)/s` appears in `steadyBranch_deriv`. -/
-@[paper_result "Lemma 8" (verdict := partialProof)]
-alias lemma_8 := isInvertible_flowMap
+/-- Lemma 8: the Jacobian matrix at the `ε = 0` steady state, `det J = 1 + (a + D)/D² + a/D³ > 0`,
+and nonsingularity. -/
+@[paper_result "Lemma 8" (verdict := asStated)]
+alias lemma_8 := jacobian_flowMap
 
-/-- Corollary 2: along every differentiable steady-state branch the derivatives at `ε = 0` are
-`ds_C/dε = α(1−α)s(1−s)²/(2(2−s))` and `ds_T/dε = −αs(1−s)(2−s−α(1−s))/(2(2−s))`. -/
+/-- Lemma 9: the partial derivatives `B₁`, `B₂` of `F₁`, `F₂` in `ε` at `ε = 0`. -/
+@[paper_result "Lemma 9" (verdict := asStated)]
+alias lemma_9 := hasDerivAt_F1_F2_eps
+
+/-- Corollary 2: the experimental steady state is differentiable at `ε = 0`, with derivatives given
+by the Cramer formulas (66) and (67). -/
 @[paper_result "Corollary 2" (verdict := asStated)]
-alias cor_2 := steadyBranch_deriv
-/-- Corollary 2: a differentiable branch exists (implicit function theorem, App. A.5). -/
+alias cor_2 := hasDerivAt_expC_expT
+
+/-- Corollary 2 in closed form: `ds_C/dε = α(1−α)s(1−s)²/(2(2−s))` and
+`ds_T/dε = −αs(1−s)(2−s−α(1−s))/(2(2−s))` equal the Cramer formulas. -/
+@[paper_result "Corollary 2" (verdict := asStated)]
+alias cor_2_closed := cramer_eq
+
+/-- App. A.5: a differentiable branch of steady states exists (implicit function theorem). -/
 @[paper_result "Corollary 2" (verdict := asStated)]
 alias cor_2_exists := exists_steadyBranch
 
 /-! ### Witnesses -/
 
-/-- At `a = 1`, `αL = 1/2` (below `a*(1/2)`), a branch exists and `|Bias_DD| < |Bias_TSRN|`. -/
+/-- Assumption 2 can be met, at `a = 1`, `αL = 1/2`, `ε = 1/10`. -/
+@[paper_witness "Assumption 2"]
+alias witness_assumption_2 := Witness.witness_framework
+
+/-- The steady state exists and is unique in a market with two types on each side. -/
+@[paper_witness "Section 3, unique steady state"]
+alias witness_steady_state := Witness.witness_steadyState
+
+/-- At `a = 1`, `αL = 1/2` (below `a*(1/2)`), `|Bias_DD| < |Bias_TSRN|` for all small `ε > 0`. -/
 @[paper_witness "Theorem 1"]
 alias witness_below := Witness.witness_below
 
-/-- At `a = 4`, `αL = 1/2` (above `a*(1/2)`), a branch exists and `|Bias_DD| > |Bias_TSRN|`. -/
+/-- At `a = 4`, `αL = 1/2` (above `a*(1/2)`), `|Bias_DD| > |Bias_TSRN|` for all small `ε > 0`. -/
 @[paper_witness "Theorem 1"]
 alias witness_above := Witness.witness_above
+
+/-- Corollary 1's equivalence applies on both sides of the threshold, at `a = 1` and `a = 4`. -/
+@[paper_witness "Corollary 1"]
+alias witness_cor_1 := Witness.witness_cor_1
+
+/-- The corrected abstract claim applies at `a = 2`, `αL = 1/2`. -/
+@[paper_witness "Abstract, outside option at most twice"]
+alias witness_twice := Witness.witness_twice
 
 /-- The App. A.9 value `Ψ(1, 1/2) = (12√5 − 25)/30 > 0`. -/
 @[paper_witness "Theorem 4"]
@@ -195,16 +317,6 @@ paper_not_formalized "Remark 1"
 
 /-- The normalization `τ = 1`. It is built into the model. -/
 paper_not_formalized "Assumption 1"
-
-/-- The global treatment effect. It enters through Lemma 1 and, under Assumption 2, as `gte`. -/
-paper_not_formalized "Definition 1"
-
-/-- Boundary behaviour of `Ψ`. Not needed for Theorem 4 with the substitution `s = ŝ_C(a)`. -/
-paper_not_formalized "Lemma 6"
-
-/-- The partial derivatives of `F` in `ε`. Corollary 2 is proved without stating them
-separately. -/
-paper_not_formalized "Lemma 9"
 
 end Paper
 end ChawlaSyrgkanis

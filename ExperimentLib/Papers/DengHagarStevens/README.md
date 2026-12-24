@@ -22,46 +22,59 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Equation (1) | As stated |  | `DengHagarStevens.Paper.eq_1` |
 | Section 2.1, second insight | As stated |  | `DengHagarStevens.Paper.insight_2_var`, `DengHagarStevens.Paper.insight_2_opt`, `DengHagarStevens.Paper.insight_2_min` |
 | Section 2.1, third insight | Corrected | minor | `DengHagarStevens.Paper.insight_3_counterexample`, `DengHagarStevens.Paper.insight_3_exact`, `DengHagarStevens.Paper.insight_3_equal`, `DengHagarStevens.Paper.insight_3_mean` |
+| Section 2.2, ANCOVA1 and ANCOVA2 | Corrected | minor | `DengHagarStevens.Paper.sec_2_2_ancova_counterexample`, `DengHagarStevens.Paper.sec_2_2_ancova_centred`, `DengHagarStevens.Paper.sec_2_2_ancova_printed`, `DengHagarStevens.Paper.sec_2_2_ancova1` |
 | Equation (2) | As stated |  | `DengHagarStevens.Paper.eq_2` |
-| Section 2.2, weights of θ* | As stated | nit | `DengHagarStevens.Paper.sec_2_2_theta_p`, `DengHagarStevens.Paper.sec_2_2_ancova2`, `DengHagarStevens.Paper.sec_2_2_pooled`, `DengHagarStevens.Paper.sec_2_2_pooled_general` |
+| Section 2.2, weights of θ* | Corrected | nit | `DengHagarStevens.Paper.sec_2_2_theta_counterexample`, `DengHagarStevens.Paper.sec_2_2_theta_p`, `DengHagarStevens.Paper.sec_2_2_ancova2`, `DengHagarStevens.Paper.sec_2_2_pooled`, `DengHagarStevens.Paper.sec_2_2_pooled_general` |
 | Section 2.2, ANCOVA2 better | As stated |  | `DengHagarStevens.Paper.sec_2_2_better` |
-| Equation (3) | As stated |  | `DengHagarStevens.Paper.eq_3` |
-| Section 4.1, posterior variance inequality | Corrected | minor | `DengHagarStevens.Paper.sec_4_1_counterexample`, `DengHagarStevens.Paper.sec_4_1_le`, `DengHagarStevens.Paper.sec_4_1_gap` |
+| Equation (3) | As stated |  | `DengHagarStevens.Paper.eq_3`, `DengHagarStevens.Paper.eq_3_coef` |
+| Section 4.1, posterior variance inequality | Corrected | minor | `DengHagarStevens.Paper.sec_4_1_counterexample`, `DengHagarStevens.Paper.sec_4_1_le`, `DengHagarStevens.Paper.sec_4_1_gap`, `DengHagarStevens.Paper.sec_4_1_eq_iff`, `DengHagarStevens.Paper.sec_4_1_posterior_variance` |
 | Equation (4) | As stated |  | `DengHagarStevens.Paper.eq_4`, `DengHagarStevens.Paper.eq_4_mse`, `DengHagarStevens.Paper.eq_4_cuped` |
-| Equation (5) | Corrected | minor | `DengHagarStevens.Paper.eq_5_counterexample`, `DengHagarStevens.Paper.eq_5` |
+| Equation (5) | Corrected | minor | `DengHagarStevens.Paper.eq_5_counterexample`, `DengHagarStevens.Paper.eq_5_minimal`, `DengHagarStevens.Paper.eq_5` |
 
 ### Non-vacuity witnesses
 
-- `DengHagarStevens.Paper.witness_insight_3_exact_applied` (Section 2.1, third insight): The hypotheses of `E_deltaPre` are satisfiable.
-- `DengHagarStevens.Paper.witness_insight_3_equal_applied` (Section 2.1, third insight): The hypotheses of `E_deltaPre_equal` are satisfiable.
+- `DengHagarStevens.Paper.witness_insight_3_exact_applied` (Section 2.1, third insight): The sample maximum of a coin with arms of sizes 2 and 1.
+- `DengHagarStevens.Paper.witness_insight_3_equal_applied` (Section 2.1, third insight): The sample maximum of a coin with two units per arm, and a sample mean with arms of sizes 3 and 1.
+- `DengHagarStevens.Paper.witness_ancova` (Section 2.2, ANCOVA1 and ANCOVA2, Section 2.2, weights of θ*): Four units, two treated, with a covariate that varies in each arm.
+- `DengHagarStevens.Paper.witness_two_arm` (Equation (2), Section 2.2, weights of θ*, Section 2.2, ANCOVA2 better): Any positive arm sizes with a standard normal covariate, `Y₁ = 5X`, and `Y₀ = X`.
+- `DengHagarStevens.Paper.witness_posterior` (Equation (3)): The normal model with `Λ = Σ = I`, where the posterior mean is `(Δ₁ + Δ₂)/2`.
+- `DengHagarStevens.Paper.witness_ana` (Equation (4), Equation (5)): The normal model with `Λ = Σ = I`, where `k = 2`.
+
+### Not formalized
+
+- **Section 2.2, asymptotic equivalence**: §2.2: ANCOVA1 and ANCOVA2 are asymptotically special cases of CUPED (cited from Tsiatis et al.). The coefficients are computed exactly here, but their limits, with estimated slopes, are not proved.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.DengHagarStevens.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.Regression.ControlVariateSampling`.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Regression.ControlVariatePopulation`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_deng_hagar_stevens.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
 The augmentation view of CUPED in Deng et al. (2023) holds as stated: the first two insights, the
-optimal weights, the posterior-mean coefficients (3), and the minimum-error `θ` of the Theorem
-(eq. 4). Three claims are false as printed, each minor and easy to repair, and each has a Lean
-counterexample. The paper prints no proofs, so these are checks of the statements. The full note is
+optimal `θ` of eq. (2), the posterior mean (3), and the minimum-error `θ` of the Theorem (eq. 4). Four
+claims fail as printed, each minor and easy to repair, and each has a Lean counterexample. The paper
+prints no proofs, so these are checks of the statements. Estimators and effects are variables on any
+probability space, and §4 covers the paper's normal model. The full note is
 [`docs/notes/deng-hagar-stevens-proof-check.md`](../../../docs/notes/deng-hagar-stevens-proof-check.md).
 
-- **Eq. (5)** maximizes the correlation only when the posterior weight `k` on `Δ₂` is positive.
-  For `k < 0` the printed `θ` is the minimizer, and for `k = 0` it divides by zero.
-  `thetaCorr_counterexample` has `k = −1` and `corr(δ, Δ*(−1)) < 0 < corr(δ, Δ*(1))`; the `k > 0`
-  case is proved (`thetaCorr_optimal`). The paper's §5 estimates have `k > 0`, so the empirical
-  section is unaffected. The `k < 0` description in general is by hand.
-- **The third insight** (`Δ_pre(M)` is mean zero for any metric) holds exactly only for sample
-  means or equal arm sizes. In general `E Δ_pre = E M_{nt} − E M_{nc}` (`E_deltaPre`), which is
-  zero for means (`E_deltaPre_mean`) and for `nt = nc` (`E_deltaPre_equal`).
+- **Eq. (5)** maximizes the correlation only when the posterior weight on `Δ₂`, which has the sign of
+  `k`, is positive (`thetaCorr_optimal`). For `k < 0` the printed `θ` is the minimizer
+  (`thetaCorr_minimal`), and for `k = 0` it divides by zero. `thetaCorr_counterexample` is a normal
+  model with positive definite `Λ` and `Σ`, `k = −7/10`, and
+  `corr(δ, Δ*(−10/7)) < 0 < corr(δ, Δ*(1))`. The paper's §5 estimates have `k > 0`, so the empirical
+  section is unaffected.
+- **The third insight** (`Δ_pre(M)` is mean zero for any metric) needs the metric to have the same
+  expectation at the two arm sizes: `E Δ_pre = E M_{nt} − E M_{nc}` (`E_deltaPre`). That holds for
+  sample means (`E_deltaPre_mean`), equal arms (`E_deltaPre_equal`), and other unbiased statistics.
   `deltaPre_max_counterexample` uses a sample maximum with arms of sizes 2 and 1 and gets `1/4`.
+- **ANCOVA2 as printed** does not centre `X`, so its coefficient on `A` is the effect at `X = 0`. In
+  `ancova2_uncentred_counterexample` it is `0` and the average effect is `1`. With `X − X̄` the
+  coefficient is `Δ(Y) − ((1 − p)β_T + pβ_C)Δ(X)` (`ancova2_centred`).
 - **The §4.1 inequality** `1ᵀ(I − S)Λ1 < Aσ²` is only weak (`bayes_le`), with equality exactly when
-  `Σ1` is parallel to `Λ1` (`bayes_gap`). `bayes_strict_fails` has `Λ = Σ = I`.
-- **§2.2's limit of `θ*`** drops the division by `var X`, and the statement is exact at every
-  sample size, not asymptotic (`thetaStar_p`) (nit).
+  `Σ1` is parallel to `Λ1` (`bayes_eq_iff`). `bayes_strict_fails` has `Λ = Σ = I`.
+- **§2.2's limit of `θ*`** drops the division by `var X` (`thetaOpt_limit_counterexample`). With it,
+  the statement is exact at every sample size, not asymptotic (`thetaOpt_p`) (nit).
 - Not formalized: the asymptotic equivalence of ANCOVA1 and ANCOVA2 with CUPED (cited from Tsiatis
-  et al.), the Gaussian conditioning behind the posterior formulas (taken as definitions), §3, and
-  the empirical results of §5.
+  et al.), the univariate posterior of §4.1 (taken as printed), §3, and the empirical results of §5.

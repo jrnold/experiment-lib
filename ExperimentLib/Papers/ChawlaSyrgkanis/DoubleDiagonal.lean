@@ -36,8 +36,9 @@ every first-order quantity rational in `s` and `αL`.
   `F1_F2_scaled_sHat_eq_zero` (existence).
 * App. A.5: `SteadyBranch` is a differentiable branch of experimental steady states through
   Lemma 7's point. `exists_steadyBranch` builds one with Mathlib's implicit function theorem;
-  `isInvertible_flowMap` is Lemma 8 (the partial Jacobian is invertible).
-  `steadyBranch_deriv` is Lemmas 8–9 and Corollary 2: every branch has
+  `isInvertible_flowMap` is the invertibility in Lemma 8; the matrix, its determinant, Lemma 9 and
+  the Cramer formulas are in `Jacobian.lean`.
+  `steadyBranch_deriv` is Corollary 2 in closed form: every branch has
   `ds_C/dε = α(1−α)s(1−s)²/(2(2−s))` and `ds_T/dε = −αs(1−s)(2−s−α(1−s))/(2(2−s))`.
 * Theorem 2: `hasDerivAt_biasDD` (`B_DD = −s²(1−s)/(2(2−s))`, no `αL`), `bDD_neg`.
   Theorem 3: `hasDerivAt_biasTSRN` (`B_TSRN = (1−s)²(2+s−2α)/((2−α)(2−s))`), `bTSRN_pos`.
@@ -48,20 +49,21 @@ every first-order quantity rational in `s` and `αL`.
 * Theorem 5: `aStar_strictAntiOn` and `hasDerivAt_aStar` (`da*/dαL < 0`).
 * Theorem 1: `eventually_biasDD_neg`, `eventually_biasTSRN_pos`,
   `eventually_abs_biasDD_lt_of_lt_aStar` and `eventually_abs_biasTSRN_lt_of_aStar_lt`, bundled
-  with existence as `steadyBranch_bias_comparison`. "For all sufficiently small `ε > 0`" is
-  `∀ᶠ ε in 𝓝[>] 0`.
+  with existence as `steadyBranch_bias_comparison`. `Threshold.lean` restates them at the unique
+  experimental steady state of `SteadyState.lean`, with no branch in the hypotheses. "For all
+  sufficiently small `ε > 0`" is `∀ᶠ ε in 𝓝[>] 0`.
 
-**Discrepancies with the paper.** None found: Lemma 2, Lemma 5, `B_DD`, `B_TSRN`, the closed form
-(37), `a*(1/2)`, the monotonicity, and the App. A.9 values at `a = 1` (`Witness/ChawlaSyrgkanis`)
-all agree. The proof of Theorem 4 differs: in `s` the sign of `Ψ` is that of a quadratic with one
-root in `(0, 1)`, so uniqueness needs neither Lemma 6 nor the paper's conjugate, simple-zero and
-connectedness argument.
+**Discrepancies with the paper.** Lemma 2, Lemma 5, `B_DD`, `B_TSRN`, the closed form (37),
+`a*(1/2)`, the monotonicity, and the App. A.9 values at `a = 1` (`Witness.lean`) all agree. The
+abstract and conclusion drop the condition on `αL` from the claim about an outside option at most
+twice as attractive, which is false for `αL > √3 − 1` (`Threshold.lean`), and the "only if" of
+Corollary 1 fails at `a = a*` (exact computation in the mirror test, not Lean). The proof of
+Theorem 4 differs: in `s` the sign of `Ψ` is that of a quadratic with one root in `(0, 1)`, so
+uniqueness needs neither Lemma 6 nor the paper's conjugate, simple-zero and connectedness argument.
 
-Not formalized: the dynamics (3) as an ODE (only the steady-state condition (4)); uniqueness of the
-experimental steady state for `ε ≠ 0` (results hold along every differentiable branch, and one
-exists); Lemma 6 (boundary limits of `Ψ`), not needed above; the `t = √a`, `u = √(a+4)`
-polynomials of App. C and the explicit `det J` formula of Lemma 8; the bounds `4/3 < a* < 4` (85);
-§8's simulations.
+Not formalized: the dynamics (3) as an ODE (only the steady-state condition (4)); the `t = √a`,
+`u = √(a+4)` polynomials of App. C; the upper bound `a* < 4` of (85) for general `αL`; the
+simulations.
 -/
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -504,7 +506,8 @@ theorem F1_F2_scaled_sHat_eq_zero {a c α : ℝ} (ha : 0 < a) :
 /-- A [differentiable branch of experimental steady states](goal) `ε ↦ (s_C(ε), s_T(ε))` under
 Assumption 2 (`αC = 1/2`), with derivatives [`dC`, `dT`](hyp:dC) at `ε = 0`, positive at `ε = 0`
 and solving `F₁ = F₂ = 0` for all `ε` near `0`. The paper obtains such a branch from the implicit
-function theorem (App. A.5); here it is a hypothesis. -/
+function theorem (App. A.5); here it is a hypothesis, and `steadyBranch_exp` shows that the unique
+experimental steady state satisfies it. -/
 structure SteadyBranch (a α : ℝ) (sC sT : ℝ → ℝ) (dC dT : ℝ) : Prop where
   hasDerivAt_C : HasDerivAt sC dC 0
   hasDerivAt_T : HasDerivAt sT dT 0
@@ -579,11 +582,11 @@ noncomputable def dCval (a α : ℝ) : ℝ :=
 noncomputable def dTval (a α : ℝ) : ℝ :=
   -(α * sHat a * (1 - sHat a) * (2 - sHat a - α * (1 - sHat a))) / (2 * (2 - sHat a))
 
-/-- **Lemmas 8–9 and Corollary 2.** Along [a differentiable steady-state branch](hyp:hb) with
+/-- **Corollary 2, closed form.** Along [a differentiable steady-state branch](hyp:hb) with
 [`a > 0`](hyp:ha) and [`α ∈ (0, 1)`](hyp:hα0), [the derivatives at `ε = 0` are forced:
 `ds_C/dε = α(1−α) s(1−s)²/(2(2−s))` and `ds_T/dε = −α s(1−s)(2−s−α(1−s))/(2(2−s))`](goal),
-`s = ŝ_C(a)`. The Jacobian determinant is `(2 − s)/s > 0` (Lemma 8). Also returns the branch's
-value at `0` (Lemma 7). -/
+`s = ŝ_C(a)`. Also returns the branch's value at `0`
+(Lemma 7). `cramer_eq` shows that these are the paper's Cramer formulas (66) and (67). -/
 theorem steadyBranch_deriv {a α : ℝ} {sC sT : ℝ → ℝ} {dC dT : ℝ}
     (hb : SteadyBranch a α sC sT dC dT) (ha : 0 < a) (hα0 : 0 < α) (hα1 : α < 1) :
     sC 0 = (1 - α) * sHat a ∧ sT 0 = α * sHat a ∧ dC = dCval a α ∧ dT = dTval a α := by
@@ -1104,33 +1107,37 @@ lemma hasDerivAt_flowMap_line (ha : 0 < a) (v : ℝ × ℝ) :
     ext <;> simp <;> ring
   · simp only [zero_mul, add_zero]
 
+/-- The partial derivative of the flow map in `(s_C, s_T)` at the `ε = 0` steady state,
+[applied to a direction `v`](goal). `jacobian_flowMap` writes it as the paper's matrix. -/
+lemma fderiv_flowMap_apply (ha : 0 < a) (v : ℝ × ℝ) :
+    (fderiv ℝ (flowMap a α) (basePt a α) ∘L .inr ℝ ℝ (ℝ × ℝ)) v =
+      (-v.1 - (v.1 * (a + sHat a) - (1 - α) * sHat a * (v.1 + v.2)) / (a + sHat a) ^ 2,
+        -v.2 - (v.2 * (a + sHat a) - α * sHat a * (v.1 + v.2)) / (a + sHat a) ^ 2) := by
+  have hf := ((contDiffAt_flowMap (α := α) ha).differentiableAt one_ne_zero).hasFDerivAt
+  have hγ : HasDerivAt (fun t : ℝ => ((0 : ℝ), ((1 - α) * sHat a + t * v.1,
+      α * sHat a + t * v.2))) ((0 : ℝ), v) 0 := by
+    have hx : HasDerivAt (fun t : ℝ => (1 - α) * sHat a + t * v.1) v.1 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.1).const_add ((1 - α) * sHat a)
+    have hy : HasDerivAt (fun t : ℝ => α * sHat a + t * v.2) v.2 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.2).const_add (α * sHat a)
+    exact (hasDerivAt_const (0 : ℝ) (0 : ℝ)).prodMk (hx.prodMk hy)
+  have hc := HasFDerivAt.comp_hasDerivAt_of_eq (0 : ℝ) hf hγ (by simp [basePt])
+  have := hc.unique (hasDerivAt_flowMap_line ha v)
+  rw [← this]
+  rfl
+
 /-- **Lemma 8 (Jacobian nonsingular).** For [`a > 0`](hyp:ha) and any `α`, [the partial
 derivative of the flow map in `(s_C, s_T)` at the `ε = 0` steady state is invertible](goal). -/
 theorem isInvertible_flowMap (ha : 0 < a) :
     (fderiv ℝ (flowMap a α) (basePt a α) ∘L .inr ℝ ℝ (ℝ × ℝ)).IsInvertible := by
   set L := fderiv ℝ (flowMap a α) (basePt a α) ∘L .inr ℝ ℝ (ℝ × ℝ) with hL
-  have hf := ((contDiffAt_flowMap (α := α) ha).differentiableAt one_ne_zero).hasFDerivAt
-  have hval : ∀ v : ℝ × ℝ, L v =
-      (-v.1 - (v.1 * (a + sHat a) - (1 - α) * sHat a * (v.1 + v.2)) / (a + sHat a) ^ 2,
-        -v.2 - (v.2 * (a + sHat a) - α * sHat a * (v.1 + v.2)) / (a + sHat a) ^ 2) := by
-    intro v
-    have hγ : HasDerivAt (fun t : ℝ => ((0 : ℝ), ((1 - α) * sHat a + t * v.1,
-        α * sHat a + t * v.2))) ((0 : ℝ), v) 0 := by
-      have hx : HasDerivAt (fun t : ℝ => (1 - α) * sHat a + t * v.1) v.1 0 := by
-        simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.1).const_add ((1 - α) * sHat a)
-      have hy : HasDerivAt (fun t : ℝ => α * sHat a + t * v.2) v.2 0 := by
-        simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.2).const_add (α * sHat a)
-      exact (hasDerivAt_const (0 : ℝ) (0 : ℝ)).prodMk (hx.prodMk hy)
-    have hc := HasFDerivAt.comp_hasDerivAt_of_eq (0 : ℝ) hf hγ (by simp [basePt])
-    have := hc.unique (hasDerivAt_flowMap_line ha v)
-    rw [← this, hL]
-    rfl
+  have hval := fderiv_flowMap_apply (α := α) ha
   have h2 := sHat_pos ha
   have hD : 0 < a + sHat a := by linarith
   have hinj : Function.Injective L := by
     refine (injective_iff_map_eq_zero L).mpr fun v hv => ?_
     have hv' := hv
-    rw [hval, Prod.mk_eq_zero] at hv'
+    rw [hL, hval, Prod.mk_eq_zero] at hv'
     obtain ⟨e1, e2⟩ := hv'
     field_simp at e1 e2
     have hsum : (v.1 + v.2) * ((a + sHat a) ^ 2 + a) = 0 := by linear_combination -e1 - e2
