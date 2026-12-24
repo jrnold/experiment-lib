@@ -32,7 +32,8 @@ Under `Bounded m` and positivity `ε ≤ p`, `d_j = σ_j e_j` with `σ_j = √σ
 ## References
 
 * [Ham, Lindon, Tingley and Bojinov 2022, arXiv:2210.08639]
-* [Lai and Wei 1982], via PaperLib `SublinearGrowthEstimate`.
+* [Lai and Wei 1982], via `ExperimentLib/Probability/Martingale/SublinearGrowth.lean`, which was
+  copied from PaperLib v4.36.0.
 -/
 
 @[expose] public section

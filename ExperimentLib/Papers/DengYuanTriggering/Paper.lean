@@ -16,21 +16,23 @@ Variance Reduction in Experiments with One-sided Triggering" (arXiv:2112.13299v3
 the paper's numbering: equations (1)–(5), Assumption 1 and Theorem 1. Unnumbered claims are
 labelled by section. `docs/notes/deng-yuan-triggering-proof-check.md` gives the verdicts.
 
-Setting: users are independent draws from a finite superpopulation (`FiniteDesign`), as in the
-CUPED formalization this folder builds on.
+Setting: the population is an arbitrary probability space of users, and the two arms are sequences
+of independent draws from it (`General.lean`, `Balancing.lean`). The §3.1 counterexample is a finite
+population with exact enumeration of the samples (`Optimality.lean`).
 
-Not formalized:
-* The convergence step of Theorem 1 (a law of large numbers and the continuous mapping theorem
-  for the two ratios in eq. (3)). The population identity and an exact finite-sample analogue are
-  proved.
-* The §3.1 claim that the true triggering probabilities give the largest variance reduction (no
-  proof in the paper; a first-order argument is in the note and checked in Python).
+Not proved:
+* Equation (4) with `θ` equal to the population ratio `cov/var` at each sample size, or to its
+  bootstrap estimate. The limits here take `θ` as given and assume it stays bounded.
 * §1's "variance falls by the inverse of the triggering rate", which the paper calls a rough
   heuristic, and §§4–5 (a real experiment and simulations).
 -/
 module
 
+public import ExperimentLib.Papers.DengYuanTriggering.Balancing
+public import ExperimentLib.Papers.DengYuanTriggering.General
+public import ExperimentLib.Papers.DengYuanTriggering.Optimality
 public import ExperimentLib.Papers.DengYuanTriggering.Trigger
+public import ExperimentLib.Papers.DengYuanTriggering.Witness
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -59,16 +61,18 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-672"]
   note := "docs/notes/deng-yuan-triggering-proof-check.md"
   folders := ["ExperimentLib/Papers/DengYuanTriggering"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §1: trigger-dilute analysis -/
 
-/-- §1: under the exclusion restriction the ITT effect is the triggering rate times the
-triggered average treatment effect. -/
+/-- §1: under the exclusion restriction the ITT effect is the triggering rate times the average
+effect given triggering, `P(S = 1) E[Y₁ − Y₀ | S = 1]`. -/
 @[paper_result "Section 1, trigger-dilute identity" (verdict := asStated)]
-alias sec_1_dilute := itt_eq_dilute
+alias sec_1_dilute := integral_itt_eq_dilute
 /-- §1: `E[Y₁ − Y₀] = E[1{S = 1}(Y₁ − Y₀)]` under the exclusion restriction. -/
 @[paper_result "Section 1, trigger-dilute identity" (verdict := asStated)]
-alias sec_1_trig := itt_eq_trig
+alias sec_1_trig := integral_itt_eq_trig
 
 /-- §1: trigger-dilute analysis "can reduce sampling variance by a factor of the inverse of the
 triggering rate". The paper calls this a rough heuristic; it needs equal outcome variances in the
@@ -79,102 +83,150 @@ paper_not_formalized "Section 1, variance heuristic"
 
 /-- Eq. (1): `τ̂ − τ̂₀` has the mean of `τ̂` when `E τ̂₀ = 0`. -/
 @[paper_result "Equation (1)" (verdict := asStated)]
-alias eq_1 := cupedBasic_unbiased
+alias eq_1 := integral_cupedBasic
 /-- §2: `var(τ̂ − τ̂₀) = var τ̂ + var τ̂₀ − 2cov(τ̂, τ̂₀)`. -/
 @[paper_result "Section 2, variance display" (verdict := asStated)]
-alias sec_2_var := cupedBasic_var
+alias sec_2_var := variance_cupedBasic
 /-- §2: the variance falls exactly when `var τ̂₀ < 2cov(τ̂, τ̂₀)`. -/
 @[paper_result "Section 2, variance display" (verdict := asStated)]
-alias sec_2_lt := cupedBasic_lt_iff
+alias sec_2_lt := variance_cupedBasic_lt_iff
 /-- Eq. (2): `τ̂ − θτ̂₀` keeps the mean for every fixed `θ`. -/
 @[paper_result "Equation (2)" (verdict := asStated)]
-alias eq_2 := cuped_unbiased
-/-- Eq. (2): `θ = cov(τ̂, τ̂₀)/var τ̂₀` minimizes the variance (proved in the CUPED
-formalization). -/
+alias eq_2 := integral_cuped_eq
+/-- Eq. (2): `θ = cov(τ̂, τ̂₀)/var τ̂₀` minimizes the variance over fixed `θ`. -/
 @[paper_result "Equation (2)" (verdict := asStated)]
-alias eq_2_opt := ExperimentLib.Statistics.Regression.thetaStar_optimal
+alias eq_2_opt := variance_cuped_opt_le
 /-- Eq. (2): the variance reduction rate is `corr(τ̂, τ̂₀)²`. -/
 @[paper_result "Equation (2)" (verdict := asStated)]
-alias eq_2_rate := ExperimentLib.Statistics.Regression.Var_thetaStar_corr
+alias eq_2_rate := variance_cuped_rate
 
 /-! ### §2.1: the augmentation for one-sided triggering -/
 
-/-- Footnote to eq. (3): soft weights on both arms leave `E[w 1{S = 1}(Y₁ − Y₀)]`, so they do
-not give a mean-zero augmentation. -/
+/-- Footnote to eq. (3): with the same soft weight on both arms, the population value of the
+difference of weighted means is `E[w 1{S = 1}(Y₁ − Y₀)]/E[w]`, the effect of the triggered users. -/
 @[paper_result "Equation (3)" (verdict := asStated)]
-alias eq_3_footnote := soft_both
+alias eq_3_footnote := soft_both_eq
+/-- Footnote to eq. (3): when treatment raises the outcome of the users who trigger, and the
+weight, in `[0, 1]`, is positive on them, the expectation of that difference converges to a
+positive limit, so it is not mean zero even asymptotically. -/
+@[paper_result "Equation (3)" (verdict := asStated)]
+alias eq_3_footnote_limit := soft_both_tendsto
 
-/-- Theorem 1, population form: with `w = 1 − P(S = 1 | X)`, the two ratios in eq. (3) have the
-same limit under weak principal ignorability and the exclusion restriction. The theorem's
-statement omits the exclusion restriction, which the section assumes; the convergence step is
-not formalized. -/
-@[paper_result "Theorem 1" (verdict := partialProof) (severity := remark)]
-alias thm_1 := augPop_wPred_eq_zero
-/-- Theorem 1 without the exclusion restriction: the limit of eq. (3) is the average effect on
-the trigger-complement. -/
-@[paper_result "Theorem 1" (verdict := partialProof) (severity := remark)]
-alias thm_1_general := augPop_pred
-/-- Theorem 1, the identity behind it: `E[1{S = 0}Y₀] = E[w(X)Y₀]`. Only the `S = 0` half of
-Assumption 1 is used. -/
-@[paper_result "Theorem 1" (verdict := partialProof) (severity := remark)]
-alias thm_1_key := E_comp_mul
+/-- Theorem 1: with `w = 1 − P(S = 1 | X)`, the expectation of eq. (3) converges to zero as both
+arms grow, under weak principal ignorability and the exclusion restriction. The theorem's statement
+omits the exclusion restriction, which the section assumes. A ratio with denominator zero is read
+as zero. -/
+@[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
+alias thm_1 := tendsto_integral_augSN
+/-- Theorem 1, almost sure form: eq. (3) itself converges to zero almost surely. -/
+@[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
+alias thm_1_ae := ae_tendsto_augSN
+/-- Theorem 1 without the exclusion restriction: the expectation of eq. (3) converges to the average
+effect on the trigger-complement, `E[1{S = 0}(Y₁ − Y₀)]/P(S = 0)`. -/
+@[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
+alias thm_1_general := tendsto_integral_augSN_general
+/-- Theorem 1, the identity behind it: `E[1{S = 0}Y₀] = E[w(X)Y₀]`. -/
+@[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
+alias thm_1_key := integral_comp_mul_eq
 /-- Theorem 1: `E[w(X)] = P(S = 0)`. -/
-@[paper_result "Theorem 1" (verdict := partialProof) (severity := remark)]
-alias thm_1_weight := E_wPred
+@[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
+alias thm_1_weight := integral_predWeight
 /-- Theorem 1, exact analogue: the unnormalized augmentation
 `nt⁻¹ ∑_T (1 − Dᵢ)Yᵢ − nc⁻¹ ∑_C wᵢYᵢ` has mean exactly zero at every sample size. Eq. (3) as
-printed is self-normalized and is mean zero only asymptotically, as the paper says. -/
-@[paper_result "Theorem 1" (verdict := partialProof) (severity := remark)]
-alias thm_1_exact := E_augHT
+printed is self-normalized, and its mean need not be zero at a finite sample size. -/
+@[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
+alias thm_1_exact := integral_augUnnorm
 
-/-- §2.1.1: the balancing weights `e/(1 − e)` are `π/(1 − π)` times the prediction weights. -/
+/-- §2.1.1: with `e(X) = P(T0 | X, T0 ∪ C)`, the balancing weights `e/(1 − e)` are `π/(1 − π)` times
+the prediction weights, for `π` the assignment probability. -/
 @[paper_result "Section 2.1.1, balancing weights" (verdict := asStated)]
-alias sec_2_1_1_odds := propensity_odds
-/-- §2.1.1: eq. (3) does not change when the control weights are rescaled. -/
+alias sec_2_1_1_odds := odds_propScore
+/-- §2.1.1: each weighted mean in eq. (3) is unchanged when the weights are rescaled. -/
 @[paper_result "Section 2.1.1, balancing weights" (verdict := asStated)]
-alias sec_2_1_1_scale := augPop_scale
-/-- §2.1.1: the propensity-odds weights give population value zero under the same
-assumptions. -/
+alias sec_2_1_1_scale := wmean_const_mul
+/-- §2.1.1: with the balancing weights `e/(1 − e)` the expectation of eq. (3) converges to zero,
+under the assumptions of Theorem 1. Direct (entropy) balancing is not covered. -/
 @[paper_result "Section 2.1.1, balancing weights" (verdict := asStated)]
-alias sec_2_1_1_zero := augPop_const_mul_wPred_eq_zero
+alias sec_2_1_1_zero := tendsto_integral_augSN_propScore
 
 /-! ### §2.2: the one-sided trigger estimator -/
 
-/-- Eq. (4): with the unnormalized augmentation, `Δ(Y) − θτ̂₀` is exactly unbiased for the ITT
-effect for every fixed `θ`. With eq. (3) as printed, or an estimated `θ`, unbiasedness is
-asymptotic. -/
+/-- Eq. (4): with the augmentation (3) and constants `θ` that stay bounded, the expectation of
+`Δ(Y) − θτ̂₀` converges to the ITT effect. That the paper's `θ = cov/var` stays bounded is not
+proved. -/
 @[paper_result "Equation (4)" (verdict := partialProof) (severity := remark)]
-alias eq_4 := trgHT_unbiased
-/-- Eq. (4): the mean for an arbitrary control weight. -/
+alias eq_4_limit := tendsto_integral_trg1
+/-- Eq. (4): with a random `θ̂` that stays bounded along almost every sequence, `Δ(Y) − θ̂τ̂₀`
+converges to the ITT effect almost surely. -/
 @[paper_result "Equation (4)" (verdict := partialProof) (severity := remark)]
-alias eq_4_mean := trgHT_E
-/-- Eq. (5): `var(τ̂_trg1) = var Δ(Y) − cov(Δ(Y), τ̂₀)²/var τ̂₀` at the population `θ`. -/
+alias eq_4_consistent := ae_tendsto_trg1
+/-- Eq. (4), the claim of §3: `Δ(Y) − θτ̂₀` is unbiased for the ITT effect for fixed `θ` as long as
+the augmentation has mean zero, whatever the augmentation is. -/
+@[paper_result "Equation (4)" (verdict := partialProof) (severity := remark)]
+alias eq_4_mean_zero := integral_trg_of_mean_zero
+/-- Eq. (4) with the unnormalized augmentation in place of eq. (3): `Δ(Y) − θτ̂₀` is exactly
+unbiased for the ITT effect for every fixed `θ`. -/
+@[paper_result "Equation (4)" (verdict := partialProof) (severity := remark)]
+alias eq_4 := integral_trg_unnorm_eq
+/-- Eq. (4) with the unnormalized augmentation: the mean for an arbitrary control weight. -/
+@[paper_result "Equation (4)" (verdict := partialProof) (severity := remark)]
+alias eq_4_mean := integral_trg_unnorm
+/-- Eq. (5): `var(τ̂ − θτ̂₀) = var τ̂ − cov(τ̂, τ̂₀)²/var τ̂₀` at `θ = cov(τ̂, τ̂₀)/var τ̂₀`, for
+any square-integrable `τ̂` and `τ̂₀`; the paper's case is `τ̂ = Δ(Y)`. -/
 @[paper_result "Equation (5)" (verdict := asStated)]
-alias eq_5 := trg_var
+alias eq_5 := variance_cuped_opt
 
 /-! ### §3: the bias-variance tradeoff -/
 
-/-- §3: `τ̂_trg1` is unbiased as long as `E τ̂₀ = 0`; in general its bias is `−θ E τ̂₀`. -/
+/-- §3: if `τ̂` is unbiased for `τ`, the bias of `τ̂ − θτ̂₀` is `−θ E τ̂₀`. -/
 @[paper_result "Section 3, bias of the estimator" (verdict := asStated)]
-alias sec_3_bias := cuped_E
-/-- §3: the mean squared error is the variance plus `(θ E τ̂₀)²`. -/
+alias sec_3_bias := cuped_bias
+/-- §3: for `θ ≠ 0`, `τ̂ − θτ̂₀` is unbiased exactly when `E τ̂₀ = 0`. -/
 @[paper_result "Section 3, bias of the estimator" (verdict := asStated)]
-alias sec_3_mse := cuped_mse
+alias sec_3_unbiased_iff := cuped_unbiased_iff
+/-- §3: the mean squared error is the variance plus `(θ E τ̂₀)²`. The paper states no mean squared
+error formula; this one is ours. -/
+@[paper_result "Section 3, bias of the estimator" (verdict := asStated)]
+alias sec_3_mse := integral_sq_cuped
 /-- §3: an augmentation that is a point mass at zero gives no variance reduction. Eq. (5) then
 reads `0/0`; the conclusion holds for every `θ`. -/
 @[paper_result "Section 3, point mass at zero" (verdict := asStated) (severity := nit)]
-alias sec_3_point_mass := cuped_var_pointMass
+alias sec_3_point_mass := variance_cuped_pointMass
 
 /-- §3.1: the law of total variance. -/
 @[paper_result "Section 3.1, law of total variance" (verdict := asStated)]
-alias sec_3_1_total_variance := total_variance
+alias sec_3_1_total_variance := variance_eq_condExp_add_condVar
 
-/-- §3.1: using the true triggering probabilities "will lead to the largest variance reduction",
-and "any additional covariate balancing would lessen the amount of variance reduced". The paper
-gives no proof. To first order and under strong principal ignorability the control-arm variance
-term `E[w²(Y₀ − μ₀)²]` is smallest for the coarsest valid score while the covariance term is
-unchanged; checked on an example in `tests/test_exact_deng_yuan_triggering.py`. -/
-paper_not_formalized "Section 3.1, largest variance reduction" (severity := remark)
+/-- §3.1: "Any additional covariate balancing would lessen the amount of variance reduced" is false.
+With eq. (3) as printed, four equally likely users, and two users per arm, weak principal
+ignorability holds with no covariate, and balancing one more covariate raises the reduction from
+`81/176` to `841/1808` while both estimators stay exactly unbiased. So the true score of a
+sufficient covariate set need not give "the largest variance reduction". A simulation and a
+first-order calculation show that an estimated score can also beat the true one (Python only). -/
+@[paper_result "Section 3.1, largest variance reduction" (verdict := falseCounterexample)
+  (severity := moderate)]
+alias sec_3_1_counterexample := balancing_increases_reduction
+
+/-! ### Witnesses -/
+
+/-- Three fair coins for assignment, trigger, and covariate: Theorem 1 applies. -/
+@[paper_witness "Theorem 1"]
+alias witness_thm_1 := Witness.thm_1
+/-- The same population: eq. (3) converges to zero almost surely. -/
+@[paper_witness "Theorem 1"]
+alias witness_thm_1_ae := Witness.thm_1_ae
+/-- The same population: the footnote's limit is positive. -/
+@[paper_witness "Equation (3)"]
+alias witness_footnote := Witness.footnote
+/-- The same population: the balancing weights. -/
+@[paper_witness "Section 2.1.1, balancing weights"]
+alias witness_balancing := Witness.balancing
+/-- The same population: eq. (4) with `θ = 1`. -/
+@[paper_witness "Equation (4)"]
+alias witness_eq_4 := Witness.eq_4
+/-- The same population: eq. (4) is consistent. -/
+@[paper_witness "Equation (4)"]
+alias witness_eq_4_ae := Witness.eq_4_ae
 
 end Paper
 end DengYuanTriggering

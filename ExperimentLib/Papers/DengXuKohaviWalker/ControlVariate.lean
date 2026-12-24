@@ -1,6 +1,7 @@
 /-
 Control variates for one draw (Deng, Xu, Kohavi & Walker 2013, §3.2.1, eqs. (3)–(6), and the
-exact part of Appendix B), on a finite probability space `D`.
+exact part of Appendix B), on a finite probability space `D`. `Paper.lean` tags the versions for any
+probability space, in `Population.lean`.
 
 The linear results are the shared ones in `Statistics/Regression/ControlVariate.lean`:
 - `Var_cv`: `var(A − θB) = var A − 2θ cov(A,B) + θ² var B`.

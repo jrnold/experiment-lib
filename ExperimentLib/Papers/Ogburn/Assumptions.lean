@@ -18,17 +18,18 @@ wrong with it.
   `farPairIndep_counterexample`: on `n = 2ᵏ − 1` units with no ties, the errors
   `ε_S = ∏_{i ∈ S} ξᵢ` (`S` a nonempty subset of `k` fair signs) are pairwise independent,
   identically distributed, mean zero and bounded, so (A2a) and the corrected pairwise (A2b)
-  hold on a graph with no ties (`K = 0`). Their sum is `∏(1 + ξᵢ) − 1`, which is `−1` except with
+  hold on a graph with no ties (`Kᵢ = 1`). Their sum is `∏(1 + ξᵢ) − 1`, which is `−1` except with
   probability `2⁻ᵏ`, so the standardized sum does not converge to `N(0, 1)` (`pairwise_not_clt`).
   With `Yᵢ = ε_{Y_i}` (no treatment effect) the first-order term of the TMLE is this sum.
 
 The repair is to state (A2b) and (A3b) as joint independence of sets of errors more than two
-ties apart. The latent law of `latent_indep_of_far` satisfies that form, and `ballDepGraph` turns it
-into the dependency graph Lemma 1 needs.
+ties apart (`FarIndep`, in `Errors.lean`). The latent law of `latent_indep_of_far` satisfies that
+form (`latent_farIndep`).
 -/
 module
 
 public import ExperimentLib.Papers.Ogburn.Lemma1
+public import ExperimentLib.Papers.Ogburn.Errors
 
 @[expose] public section
 
@@ -57,35 +58,13 @@ lemma emptyGraph_ball (ι : Type*) [DecidableEq ι] (r : ℕ) (i : ι) :
     rw [Graph.mem_ball_succ, ih]
     simp [Graph.cnbhd, emptyGraph]
 
-/-- [`j ∈ B₂(i)` iff `i` and `j` share a tie or a mutual contact](goal), with the paper's
-convention `A_ii = 1` (`A_ij = 1` iff `j ∈ N[i]`). -/
-lemma mem_ball_two_iff {ι : Type*} [DecidableEq ι] (G : Graph ι) (i j : ι) :
-    j ∈ G.ball 2 i ↔ ∃ k, k ∈ G.cnbhd i ∧ j ∈ G.cnbhd k := by
-  rw [Graph.mem_ball_succ, Graph.ball_one]
-
 /-! ### The printed and the corrected (A2b) -/
 
 section Defs
 
-variable {ι Ω β γ : Type*} [Fintype Ω]
-
-/-- [Two statistics are independent under a finite law](goal):
-`E[g(X) h(Y)] = E[g(X)] E[h(Y)]` for all real functions `g` and `h`. -/
-def PairIndep (P : FiniteDesign Ω) (X : Ω → β) (Y : Ω → γ) : Prop :=
-  ∀ (g : β → ℝ) (h : γ → ℝ), P.E (fun ω => g (X ω) * h (Y ω))
-    = P.E (fun ω => g (X ω)) * P.E (fun ω => h (Y ω))
+variable {ι Ω β : Type*} [Fintype Ω]
 
 variable [DecidableEq ι]
-
-/-- **(A2b) as printed.** For [a network](hyp:G), [a law](hyp:P) and [unit errors](hyp:e):
-[`eᵢ ⊥ eⱼ` whenever `A_ij = 0` and there is exactly one `k` with `A_ik = A_kj = 1`](goal). -/
-def UniqueContactIndep (G : Graph ι) (P : FiniteDesign Ω) (e : ι → Ω → β) : Prop :=
-  ∀ i j, j ∉ G.cnbhd i → (∃! k, k ∈ G.cnbhd i ∧ j ∈ G.cnbhd k) → PairIndep P (e i) (e j)
-
-/-- **(A2b) as intended, pairwise.** [`eᵢ ⊥ eⱼ` whenever `i` and `j` share no tie and no mutual
-contact, that is `j ∉ B₂(i)`](goal). -/
-def FarPairIndep (G : Graph ι) (P : FiniteDesign Ω) (e : ι → Ω → β) : Prop :=
-  ∀ i j, j ∉ G.ball 2 i → PairIndep P (e i) (e j)
 
 /-- [The printed (A2b) holds for every law on a graph with no ties](goal): no pair has a unique
 mutual contact. -/
@@ -101,7 +80,7 @@ end Defs
 units](hyp:n), let every unit's error be [the same fair coin](hyp:coin). Then [the printed
 (A2b) holds, the intended (A2b) fails, and the sample mean of the errors has variance `1/4` for
 every `n`](goal). With `Yᵢ` equal to the error (no treatment effect), `√n(Ȳ − EȲ)` diverges
-although the graph has no ties (`K = 0`). -/
+although the graph has no ties (by hand). -/
 theorem uniqueContactIndep_allows_dependence (n : ℕ) :
     UniqueContactIndep (emptyGraph (Fin (n + 2))) coin (fun _ b => b) ∧
       ¬ FarPairIndep (emptyGraph (Fin (n + 2))) coin (fun _ b => b) ∧
@@ -304,7 +283,8 @@ lemma Pr_subSum_le (k : ℕ) (hk : 3 ≤ k) :
   rw [(signs k).E_congr (Y := fun _ => (0 : ℝ)) fun w => by simp [FiniteDesign.ind]]
   exact FiniteDesign.E_const _ _
 
-/-- **Pairwise (A2b) on a graph with no ties (`K = 0`), and every other hypothesis of Lemma 1.** On
+/-- **Pairwise (A2b) on a graph with no ties.** Every stated hypothesis of Lemma 1 holds except the
+dependency neighbourhoods, which pairwise independence does not give. On
 [the graph with no ties on the `2ᵏ − 1` units `S`](hyp:k), [the intended pairwise (A2b) holds, each
 error is a fair sign (A2a, mean zero, bounded by `1`), and the sum has mean `0` and variance
 `2ᵏ − 1`, one per unit](goal). -/

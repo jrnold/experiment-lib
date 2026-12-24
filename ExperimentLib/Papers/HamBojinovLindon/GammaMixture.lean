@@ -4,9 +4,10 @@ confidence sequence, proved in corrected form.
 
 * `VFun δ m sumHat S t c = ∫_0^1 f(λ) exp(λ(sumHat − t c)/m + ψ(λ)S/m²) dλ` is the paper's
   `V_t(c)` with `A_t = (∑ τ̂ − t c)/m` and `B_t = S_t/m²` (`VFun_eq_kummer` gives the Kummer
-  integrand). It is antitone in the candidate `c` (`VFun_antitone`), so the values `c` with
-  `V_t(c) < 2/α` form an up-set: they are bounded below by a lower confidence bound, and the
-  values with `V_t(c) ≥ 2/α` (the set whose infimum the paper prints) form a down-set.
+  integrand, and `VFun_eq_kummerM` in `Kummer.lean` the printed `₁F₁` formula). It is
+  antitone in the candidate `c` (`VFun_antitone`), so the values `c` with `V_t(c) < 2/α` form an
+  up-set, bounded below for `t ≥ 1` (`bddBelow_VFun_lt` in `Kummer.lean`), and the values with
+  `V_t(c) ≥ 2/α` (the set whose infimum the paper prints) form a down-set.
 * `gammaMix`: the mixture `∫ f(λ) M_t(λ) dλ` of the Fan supermartingales over `λ ∈ (0, 1)`, a
   supermartingale with initial value `1` (`gammaMix_supermartingale`, via
   `mixture_supermartingale`); at time `t ≥ 1` it equals `V_t(τ̄_t)` (`gammaMix_eq_VFun`).

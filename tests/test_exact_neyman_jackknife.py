@@ -660,3 +660,102 @@ def test_lemma_s5_finite_bound():
             err += float(qa * p * (Gv[(A, w)] - ce(w)) ** 2)
     var = float(Var(design, lambda w: fv[w]))
     assert math.sqrt(lhs) >= math.sqrt(float(lam) * var) - math.sqrt(err) - 1e-12
+
+
+# ---------------------------------------------------------------------------- findings of the
+# 2026-12-23 review: exposure sets, the CRD gap level by level, Prop 10's range, Prop 14
+
+
+def balls(n: int):
+    """Closed 1-balls and 2-balls of every graph on n labeled vertices."""
+    edges = list(itertools.combinations(range(n), 2))
+    for bits in itertools.product((0, 1), repeat=len(edges)):
+        B1 = [{i} for i in range(n)]
+        for b, (i, j) in zip(bits, edges):
+            if b:
+                B1[i].add(j)
+                B1[j].add(i)
+        yield B1, [set().union(*(B1[j] for j in B1[i])) for i in range(n)]
+
+
+@pytest.mark.parametrize("n", [3, 4])
+def test_example2_cgd_exposure_sets(n):
+    """Example 2 (CGD, importance order = index): T_i = 1 forces Z = 1 on B_1(i) and C_i = 1
+    forces Z = 0 there, on every graph and every W, with T_i, C_i read off {j in B_2(i), j <= i}.
+    """
+    for B1, B2 in balls(n):
+        for W in itertools.product((0, 1, 2), repeat=n):  # e_0, e_1, *
+            free = [all(W[j] == 2 for j in B2[i] if j < i) for i in range(n)]
+            Z = set().union(*(B1[i] for i in range(n) if W[i] == 1 and free[i]))
+            for i in range(n):
+                if W[i] == 1 and free[i]:
+                    assert B1[i] <= Z
+                if W[i] == 0 and free[i]:
+                    assert not B1[i] & Z
+
+
+@pytest.mark.parametrize("n", [3, 4, 5])
+def test_example3_requester_exposure_sets(n):
+    """Example 3 (requester design): W_i = e_1 forces Z = 1 on B_1(i); W = * on B_2(i) forces
+    Z = 0 there. On every graph and every W."""
+    for B1, B2 in balls(n):
+        for W in itertools.product((0, 1), repeat=n):
+            Z = set().union(*(B1[i] for i in range(n) if W[i]))
+            for i in range(n):
+                if W[i]:
+                    assert B1[i] <= Z
+                if not any(W[j] for j in B2[i]):
+                    assert not B1[i] & Z
+
+
+def test_prop7_gap_every_level():
+    """Prop 7 and Lemma S1, exactly, for every CRD with n <= 8: the eigenvalue theta_d of the
+    Gibbs kernel on level d of the Johnson scheme (read off chi_d) has 1 - theta_1 equal to the
+    paper's gap, and theta_1 = max_d theta_d. Lean has only the upper bound on the gap."""
+    for n in range(2, 9):
+        for k in range(1, n):
+            w = frozenset(range(k))
+            pts = [frozenset(c) for c in itertools.combinations(range(n), k)]
+            for s1, s0 in itertools.product(range(1, k + 1), range(1, n - k + 1)):
+                tot = math.comb(k, s1) * math.comb(n - k, s0) * math.comb(s1 + s0, s1)
+                row = []
+                for v in pts:
+                    t = len(w - v)
+                    ways = (
+                        math.comb(k - t, s1 - t) * math.comb(n - k - t, s0 - t)
+                        if t <= min(s1, s0)
+                        else 0
+                    )
+                    row.append((v, F(ways, tot)))
+                assert sum(p for _, p in row) == 1
+                theta = [
+                    sum(p * math.prod((i in v) - (k + i in v) for i in range(d)) for v, p in row)
+                    for d in range(1, min(k, n - k) + 1)
+                ]
+                assert 1 - theta[0] == (F(1, k) + F(1, n - k)) / (F(1, s1) + F(1, s0))
+                assert max(theta) == theta[0]
+
+
+def test_prop10_exact_bandwidth_range():
+    """For L = s + 2M < n the identity of Prop 10 holds for every psi iff 2L <= n + 1. Both
+    sides are quadratic forms, so it is checked on the basis vectors and their pairwise sums."""
+    for n in range(2, 10):
+        basis = [[F(int(i == j)) for i in range(n)] for j in range(n)]
+        psis = basis + [[a + b for a, b in zip(x, y)] for x in basis for y in basis]
+        for s in range(1, n):
+            for M in range((n - 1 - s) // 2 + 1):
+                L = s + 2 * M
+                holds = all(lhs == rhs for lhs, rhs in (nw_pair(n, s, M, p) for p in psis))
+                assert holds == (2 * L <= n + 1), (n, s, M)
+
+
+@pytest.mark.parametrize("K", [10, 30, 100])
+def test_prop14_ratio_to_variance_diverges(K):
+    """Prop 14 uses V/E V -> 1 and E V >= Var, not V/Var -> 1. With n = K^2 units, N_i = {i},
+    psi_i = tau_i + eps_i (eps_i = +-1), tau_i = 1 on the first half and -1 on the second, and
+    consecutive parts of size K, H_P/Var = K n^2/(n - K)^2 >= K, so E V/Var is unbounded."""
+    n = K * K
+    tau = [1 if i < n // 2 else -1 for i in range(n)]
+    HP = sum(F(-sum(tau[k * K : (k + 1) * K]), n - K) ** 2 for k in range(K))
+    assert sum(tau) == 0
+    assert HP / F(1, n) == K * F(n, n - K) ** 2

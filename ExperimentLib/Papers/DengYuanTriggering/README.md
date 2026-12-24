@@ -23,19 +23,28 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Equation (1) | As stated |  | `DengYuanTriggering.Paper.eq_1` |
 | Section 2, variance display | As stated |  | `DengYuanTriggering.Paper.sec_2_var`, `DengYuanTriggering.Paper.sec_2_lt` |
 | Equation (2) | As stated |  | `DengYuanTriggering.Paper.eq_2`, `DengYuanTriggering.Paper.eq_2_opt`, `DengYuanTriggering.Paper.eq_2_rate` |
-| Equation (3) | As stated |  | `DengYuanTriggering.Paper.eq_3_footnote` |
-| Theorem 1 | Partial | remark | `DengYuanTriggering.Paper.thm_1`, `DengYuanTriggering.Paper.thm_1_general`, `DengYuanTriggering.Paper.thm_1_key`, `DengYuanTriggering.Paper.thm_1_weight`, `DengYuanTriggering.Paper.thm_1_exact` |
+| Equation (3) | As stated |  | `DengYuanTriggering.Paper.eq_3_footnote`, `DengYuanTriggering.Paper.eq_3_footnote_limit` |
+| Theorem 1 | As stated | remark | `DengYuanTriggering.Paper.thm_1`, `DengYuanTriggering.Paper.thm_1_ae`, `DengYuanTriggering.Paper.thm_1_general`, `DengYuanTriggering.Paper.thm_1_key`, `DengYuanTriggering.Paper.thm_1_weight`, `DengYuanTriggering.Paper.thm_1_exact` |
 | Section 2.1.1, balancing weights | As stated |  | `DengYuanTriggering.Paper.sec_2_1_1_odds`, `DengYuanTriggering.Paper.sec_2_1_1_scale`, `DengYuanTriggering.Paper.sec_2_1_1_zero` |
-| Equation (4) | Partial | remark | `DengYuanTriggering.Paper.eq_4`, `DengYuanTriggering.Paper.eq_4_mean` |
+| Equation (4) | Partial | remark | `DengYuanTriggering.Paper.eq_4_limit`, `DengYuanTriggering.Paper.eq_4_consistent`, `DengYuanTriggering.Paper.eq_4_mean_zero`, `DengYuanTriggering.Paper.eq_4`, `DengYuanTriggering.Paper.eq_4_mean` |
 | Equation (5) | As stated |  | `DengYuanTriggering.Paper.eq_5` |
-| Section 3, bias of the estimator | As stated |  | `DengYuanTriggering.Paper.sec_3_bias`, `DengYuanTriggering.Paper.sec_3_mse` |
+| Section 3, bias of the estimator | As stated |  | `DengYuanTriggering.Paper.sec_3_bias`, `DengYuanTriggering.Paper.sec_3_unbiased_iff`, `DengYuanTriggering.Paper.sec_3_mse` |
 | Section 3, point mass at zero | As stated | nit | `DengYuanTriggering.Paper.sec_3_point_mass` |
 | Section 3.1, law of total variance | As stated |  | `DengYuanTriggering.Paper.sec_3_1_total_variance` |
+| Section 3.1, largest variance reduction | False (counterexample) | moderate | `DengYuanTriggering.Paper.sec_3_1_counterexample` |
+
+### Non-vacuity witnesses
+
+- `DengYuanTriggering.Paper.witness_thm_1` (Theorem 1): Three fair coins for assignment, trigger, and covariate: Theorem 1 applies.
+- `DengYuanTriggering.Paper.witness_thm_1_ae` (Theorem 1): The same population: eq. (3) converges to zero almost surely.
+- `DengYuanTriggering.Paper.witness_footnote` (Equation (3)): The same population: the footnote's limit is positive.
+- `DengYuanTriggering.Paper.witness_balancing` (Section 2.1.1, balancing weights): The same population: the balancing weights.
+- `DengYuanTriggering.Paper.witness_eq_4` (Equation (4)): The same population: eq. (4) with `θ = 1`.
+- `DengYuanTriggering.Paper.witness_eq_4_ae` (Equation (4)): The same population: eq. (4) is consistent.
 
 ### Not formalized
 
 - **Section 1, variance heuristic**: §1: trigger-dilute analysis "can reduce sampling variance by a factor of the inverse of the triggering rate". The paper calls this a rough heuristic; it needs equal outcome variances in the triggered and full populations and a known triggering rate.
-- **Section 3.1, largest variance reduction** (remark): §3.1: using the true triggering probabilities "will lead to the largest variance reduction", and "any additional covariate balancing would lessen the amount of variance reduced". The paper gives no proof. To first order and under strong principal ignorability the control-arm variance term `E[w²(Y₀ − μ₀)²]` is smallest for the coarsest valid score while the covariance term is unchanged; checked on an example in `tests/test_exact_deng_yuan_triggering.py`.
 
 ## Build and checks
 
@@ -45,23 +54,32 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The paper's mathematics holds as stated, with no errors found. Theorem 1 says the augmentation in
-eq. (3) has mean zero asymptotically under weak principal ignorability. Lean proves the population
-identity behind it and an exact finite-sample analogue, but not the convergence of the two sample
-ratios, so the row is partial. The full argument is in
+Theorem 1 and the estimator hold; one claim in Section 3.1 is false. Theorem 1 says the expectation
+of the augmentation in eq. (3) is asymptotically zero under weak principal ignorability. Lean proves
+it for i.i.d. samples from any population with integrable outcomes, along with the almost sure
+version. The full argument is in
 [`docs/notes/deng-yuan-triggering-proof-check.md`](../../../docs/notes/deng-yuan-triggering-proof-check.md).
 
+- **The Section 3.1 optimality claim is false (moderate).** The paper says the true triggering
+  probabilities give the largest variance reduction and that any additional balancing lessens it.
+  `sec_3_1_counterexample` is a four-user population where balancing one more covariate increases the
+  reduction, with eq. (3) as printed and both estimators exactly unbiased. Estimated weights can also
+  beat the true ones, as in the paper's Table 2 (first-order calculation and simulation in Python,
+  not Lean). To first order the claim does hold among true scores of nested covariate sets under
+  strong principal ignorability (hand derivation).
+- **Study 1 prints the wrong weights (minor).** It uses `P(S = 1 | X)` where Section 2.1.1 has
+  `1 - P(S = 1 | X)`; the printed weights give a biased estimator.
 - **Theorem 1 also needs the exclusion restriction.** The section assumes it, but the statement
   lists only Assumption 1. Without it the limit is the average effect on the trigger-complement
   (`thm_1`, `thm_1_general`; a remark about the statement).
-- **"Asymptotically" cannot be dropped** for eq. (3) as printed, since the ratio estimators are
-  biased at finite `n`. An unnormalized form is exactly mean zero (`thm_1_exact`).
-- **The balancing and prediction weights are proportional**, and eq. (3) is scale invariant, so
-  the two approaches have the same population value (`sec_2_1_1_odds`, `sec_2_1_1_scale`).
+- **"Asymptotically" cannot be dropped** for eq. (3) as printed, since the control ratio is in
+  general biased at finite `n`. An unnormalized form is exactly mean zero (`thm_1_exact`).
+- **The propensity-score and prediction weights are proportional**, and eq. (3) is scale invariant,
+  so Theorem 1 covers both (`sec_2_1_1_odds`, `sec_2_1_1_zero`). Direct balancing is not covered.
+- **Eq. (4) is partial.** Its limits take `θ` as given and bounded; that `θ = cov/var` stays bounded
+  is not proved.
 - **Eq. (5)** reads `0/0` in the point-mass case of Section 3, though the conclusion is right
   (a nit, `sec_3_point_mass`).
 
-The Section 3.1 claim that the true triggering probabilities give the largest variance reduction is
-unproved in the paper. The note gives a first-order argument under strong principal ignorability and
-checks it on one example; it is suspected in general and not in Lean. Also not formalized: the
-estimation procedures and the simulation studies.
+Not formalized: the estimation procedures (principal-score models, entropy balancing, the bootstrap),
+the real experiment, and the simulation studies.

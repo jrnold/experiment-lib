@@ -170,7 +170,7 @@ theorem deltaCV_opt (Y₁ Y₀ X₁ X₀ : Ω → ℝ)
   · rw [h]; exact Var_thetaStar_corr E A B hA hB
   · rw [h, h]; exact thetaStar_optimal E A B hB θ
 
-/-- The pooled optimum from per-arm moments:
+/-- The best common `θ` from per-arm moments:
 `θ* = (cov(Y₁,X₁)/nt + cov(Y₀,X₀)/nc) / (var X₁/nt + var X₀/nc)`. -/
 theorem thetaStar_delta_eq (Y₁ Y₀ X₁ X₀ : Ω → ℝ) :
     thetaStar (expDesign D nt nc) (deltaCV Y₁ Y₀ X₁ X₀ 0) (deltaX X₁ X₀) =
