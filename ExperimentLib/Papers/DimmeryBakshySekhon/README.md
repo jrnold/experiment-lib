@@ -18,32 +18,34 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | Equation (1) | As stated |  | `DimmeryBakshySekhon.Paper.eq_1`, `DimmeryBakshySekhon.Paper.eq_1_card_three`, `DimmeryBakshySekhon.Paper.eq_1_card_lt_three` |
-| Section 2, dominance claim | Corrected | major | `DimmeryBakshySekhon.Paper.sec_2_dominance_counterexample`, `DimmeryBakshySekhon.Paper.sec_2_dominance_cx_js`, `DimmeryBakshySekhon.Paper.sec_2_dominance_cx_mle`, `DimmeryBakshySekhon.Paper.sec_2_dominance_repair`, `DimmeryBakshySekhon.Paper.sec_2_dominance_mle`, `DimmeryBakshySekhon.Paper.sec_2_dominance_canonical` |
-| Section 2, Stein inadmissibility | As stated | nit | `DimmeryBakshySekhon.Paper.sec_2_stein` |
-| Section 2, consistency | As stated | minor | `DimmeryBakshySekhon.Paper.sec_2_consistency`, `DimmeryBakshySekhon.Paper.sec_2_consistency_bound`, `DimmeryBakshySekhon.Paper.sec_2_consistency_gap` |
-| Equation (3) | Corrected | moderate | `DimmeryBakshySekhon.Paper.eq_3_vs_eq_9`, `DimmeryBakshySekhon.Paper.eq_3_middle`, `DimmeryBakshySekhon.Paper.eq_3_ge`, `DimmeryBakshySekhon.Paper.eq_3_example`, `DimmeryBakshySekhon.Paper.eq_3_repair` |
-| Section 3.1, three arms | False (counterexample) | minor | `DimmeryBakshySekhon.Paper.sec_3_1_three_arms` |
-| Appendix A, unbiased precision | As stated |  | `DimmeryBakshySekhon.Paper.app_A_precision` |
+| Section 2, dominance claim | Conditional | moderate | `DimmeryBakshySekhon.Paper.sec_2_dominance_repair`, `DimmeryBakshySekhon.Paper.sec_2_dominance_counterexample`, `DimmeryBakshySekhon.Paper.sec_2_dominance_cx_js`, `DimmeryBakshySekhon.Paper.sec_2_dominance_cx_mle`, `DimmeryBakshySekhon.Paper.sec_2_dominance_mle`, `DimmeryBakshySekhon.Paper.sec_2_dominance_canonical` |
+| Section 2, Stein inadmissibility | As stated | remark | `DimmeryBakshySekhon.Paper.sec_2_stein` |
+| Section 2, consistency | As stated | minor | `DimmeryBakshySekhon.Paper.sec_2_consistency`, `DimmeryBakshySekhon.Paper.sec_2_consistency_bound`, `DimmeryBakshySekhon.Paper.sec_2_consistency_gap`, `DimmeryBakshySekhon.Paper.sec_2_consistency_gap_limit` |
+| Equation (2) | As stated |  | `DimmeryBakshySekhon.Paper.eq_2` |
+| Equation (3) | Corrected | major | `DimmeryBakshySekhon.Paper.eq_3_vs_eq_9`, `DimmeryBakshySekhon.Paper.eq_3_collapse`, `DimmeryBakshySekhon.Paper.eq_3_collapse_bound`, `DimmeryBakshySekhon.Paper.eq_3_too_small`, `DimmeryBakshySekhon.Paper.eq_3_too_large`, `DimmeryBakshySekhon.Paper.eq_3_middle`, `DimmeryBakshySekhon.Paper.eq_3_ge`, `DimmeryBakshySekhon.Paper.eq_3_example`, `DimmeryBakshySekhon.Paper.eq_3_repair` |
+| Section 3.1, three arms | Corrected | minor | `DimmeryBakshySekhon.Paper.sec_3_1_three_arms_risk`, `DimmeryBakshySekhon.Paper.sec_3_1_three_arms`, `DimmeryBakshySekhon.Paper.sec_3_1_repair` |
+| Equation (4) | As stated |  | `DimmeryBakshySekhon.Paper.eq_4`, `DimmeryBakshySekhon.Paper.eq_4_precision` |
+| Equation (5) | As stated |  | `DimmeryBakshySekhon.Paper.eq_5` |
+| Appendix A, unbiased precision | Conditional | minor | `DimmeryBakshySekhon.Paper.app_A_precision`, `DimmeryBakshySekhon.Paper.app_A_precision_card_three`, `DimmeryBakshySekhon.Paper.app_A_mean` |
 | Equation (6) | As stated | nit | `DimmeryBakshySekhon.Paper.eq_6` |
-| Appendix A, positive part | As stated |  | `DimmeryBakshySekhon.Paper.app_A_positive_part` |
+| Appendix A, positive part | As stated |  | `DimmeryBakshySekhon.Paper.app_A_positive_part_def`, `DimmeryBakshySekhon.Paper.app_A_positive_part_eq_1`, `DimmeryBakshySekhon.Paper.app_A_positive_part_example`, `DimmeryBakshySekhon.Paper.app_A_positive_part` |
+| Equation (7) | As stated |  | `DimmeryBakshySekhon.Paper.eq_7` |
+| Equation (8) | Conditional | minor | `DimmeryBakshySekhon.Paper.eq_8`, `DimmeryBakshySekhon.Paper.eq_8_card_three` |
 | Equation (10) | As stated | remark | `DimmeryBakshySekhon.Paper.eq_10` |
 | Equation (11) | As stated | remark | `DimmeryBakshySekhon.Paper.eq_11` |
-| Equation (9) | As stated | remark | `DimmeryBakshySekhon.Paper.eq_9` |
+| Equation (9) | As stated | remark | `DimmeryBakshySekhon.Paper.eq_9`, `DimmeryBakshySekhon.Paper.eq_9_exact`, `DimmeryBakshySekhon.Paper.eq_9_negative` |
 | Appendix B, mixture view | As stated |  | `DimmeryBakshySekhon.Paper.app_B_mixture_mean`, `DimmeryBakshySekhon.Paper.app_B_mixture_var` |
+| Appendix B, alternative prior | As stated | nit | `DimmeryBakshySekhon.Paper.app_B_alternative_prior`, `DimmeryBakshySekhon.Paper.app_B_alternative_moments` |
 
 ### Non-vacuity witnesses
 
-- `DimmeryBakshySekhon.Paper.witness_sec_2_consistency` (Section 2, consistency): The hypotheses of `tendstoInMeasure_js` are satisfiable.
+- `DimmeryBakshySekhon.Paper.witness_sec_2_consistency` (Section 2, consistency): Consistency applied to four arms with means `0, 1, 2, 3` and `σₖ² = 1/(n + 1)`.
 
 ### Not formalized
 
-- **Equation (2)**: Eq. (2): the Normal–Normal posterior variance with known hyperparameters (standard).
 - **Section 3.1, maximum of two normals**: §3.1, the expected maximum of two normals (Nadarajah & Kotz 2008), cited.
 - **Section 3, simulations**: §3.1–3.2 simulations (MSE, coverage, regret, best-arm play) are empirical.
 - **Section 3.2, Thompson sampling**: §3.2 sequential decisions: no theorem. The bandit uses a beta prior fitted to the arm means, not Eq. (1).
-- **Equation (4)**: Eq. (4): Normal–Normal conjugate posterior (standard). Eq. (5): the marginal `N(μ, τ²)`.
-- **Equation (8)**: Eq. (8): the posterior of `(μ, τ²)` under flat priors (Inverse-Gamma((K − 3)/2, s²/2) for `τ²`), derived by hand; checked, not formalized.
-- **Appendix B, alternative prior**: Appendix B, the prior `p(τ²) ∝ 1/τ²` replaces `K − 3` by `K − 1` (checked by hand).
 
 ## Build and checks
 
@@ -52,25 +54,33 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The paper's guarantee that Eq. (1) is "consistent and more accurate than the naive estimator"
-holds only under a common standard error, which the paper says it assumes but does not use in the
-printed estimator. With unequal standard errors it fails, and the variance estimator recommended for
-intervals has a formula slip. Other results hold as stated. The full argument is in
+The variance formula the paper recommends for intervals, Eq. (3), has a wrong symbol, which changes
+the interval a reader computes. The claim that Eq. (1) is more accurate than the sample means holds
+in the equal-variance setting where the paper makes it, for `K >= 4`, but not for Eq. (1) as printed
+with arm-specific `sigma_k`. The full argument is in
 [`docs/notes/dimmery-bakshy-sekhon-proof-check.md`](../../../docs/notes/dimmery-bakshy-sekhon-proof-check.md).
 
-- **The dominance claim (Section 2)** fails with arm-specific `sigma_k` (major). A 20-arm instance
-  has compound MSE above `8/5` for Eq. (1) against `1 + 19 x 10^-6` for the sample means
-  (`sec_2_dominance_counterexample`). With a common `sigma` and `K >= 4`, Lean proves strict
-  dominance for every mean vector (`sec_2_dominance_repair`).
-- **Eq. (3)** (moderate) prints `xi_k s^2/K` where the derivation in Eq. (9) gives `xi_k
-  sigma_k^2/K`. With the unclipped `xi_k`, the printed Eq. (3) is no smaller than the unshrunk
-  variance whenever `s^2 >= K sigma^2`. Eq. (9) holds exactly under the untruncated Gamma posterior
-  (`eq_3_vs_eq_9`, `eq_3_repair`). The note cannot tell which formula the simulations used.
-- **Section 3.1's three-arm claim** is off by one (minor). At `K = 3`, Eq. (1) equals the sample
-  mean, so the gain starts at four arms, as the paper's own Figure 4 shows (`sec_3_1_three_arms`).
-- **The consistency argument (Section 2)** has a gap when all true means are equal (minor), but the
-  conclusion holds by a bound that needs no such step (`sec_2_consistency_bound`).
+- **Eq. (3)** (major) prints `xi_k s^2/K` where the derivation in Eq. (9) gives `xi_k sigma_k^2/K`.
+  For `K = 4`, `sigma = 1`, and sample means `(-0.1, 0, 0, 0.1)` it gives `1/40` against `27/100` for
+  arm 1 (`eq_3_collapse`). When the cap on `xi` does not bind it is too large instead
+  (`eq_3_too_large`). In simulations its average coverage stayed at or above 95.7%. The repair
+  derives Eq. (9) from the hierarchical posterior (`eq_3_repair`). The note cannot tell which formula
+  the paper's simulations used.
+- **The dominance claim (Section 2)** (moderate) is proved for a common `sigma` and `K >= 4`
+  (`sec_2_dominance_repair`). The paper assumes a common variance and says unequal variances "will
+  not be addressed here", yet prints Eq. (1) with `sigma_k`. Read that way, a 20-arm instance has
+  compound MSE above `8/5` for Eq. (1) against `1 + 19 x 10^-6` for the sample means
+  (`sec_2_dominance_counterexample`).
+- **Section 3.1's three-arm claim** (minor) is off by one. At `K = 3`, Eq. (1) equals the sample mean,
+  so the gain starts at four arms, as the paper's own Figure 4 shows (`sec_3_1_three_arms`).
+- **The appendices need `K >= 4`** (minor) and do not say so. At `K = 3`, `E[(K - 3)/s^2]` is zero
+  (`app_A_precision_card_three`) and the flat-prior posterior is improper (`eq_8_card_three`).
+- **The consistency argument (Section 2)** (minor) has a gap when all true means are equal
+  (`sec_2_consistency_gap_limit`), but the conclusion holds by a bound that needs no such step
+  (`sec_2_consistency_bound`).
 
-The remaining rows hold as stated, including Stein inadmissibility, Appendix A, and the mixture view
-of Appendix B. Not formalized: Eqs. (2), (4), (5), and (7), the standard Normal-Normal conjugate
-posterior, and the sequential results of Section 3.2, which are simulations.
+Eq. (9) is proved as the paper means it: the posterior variance is exact as a function of the
+moments of `1/tau^2` under the constraint `tau^2 >= sigma^2`, and the paper's formula puts in the
+moments of the unconstrained Gamma law. No bound on that approximation is given, in the paper or
+here. Not formalized: the simulations of Section 3, including the sequential results of Section 3.2,
+and the cited fact about the maximum of two normals.

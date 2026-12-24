@@ -5,7 +5,8 @@ and the cold-start bounds of §4.3 (Eqs. (12)–(14)).
 The prior is `a • δ₀ + b • P₁`: a point mass at zero (the null `H₀`, "practically negligible
 effect") and an alternative `P₁` (`H₁`). Write `w = P(H₁ | Δ)` (`postWeight`), `m₁ = E(μ | Δ, H₁)`
 and `V₁ = Var(μ | Δ, H₁)`. Then
-* Eq. (12): `E(μ | Δ) = w m₁`, so `m₁ ≤ Δ` gives `E(μ | Δ) ≤ w Δ`;
+* Eq. (12): `E(μ | Δ) = w m₁`, so `m₁ ≤ Δ` gives `E(μ | Δ) ≤ w Δ`. Log-concavity of `P₁` does not
+  give `m₁ ≤ Δ`; `Symmetric.lean` has the counterexample and the proof for symmetric `P₁`;
 * Eq. (13), first line: `Var(μ | Δ) = w V₁ + w(1 − w) m₁²`;
 * Eq. (13), second line, is wrong: from `V₁ ≤ v` and `0 ≤ m₁ ≤ Δ` the bound is
   `w v + w(1 − w) Δ²`, not the printed `w v + w³(1 − w) Δ²`. The paper substituted the bound
@@ -214,7 +215,8 @@ noncomputable def varBound (w v Δ : ℝ) : ℝ := w * v + w * (1 - w) * Δ ^ 2
 /-- §4.3 plugs an upper bound for `P(H₁ | Δ)` (from Eq. (14)) into Eq. (13). That does not bound
 the variance, because `w v + w(1 − w) Δ²` is not monotone in `w`: it decreases once
 `w > 1/2 + v/(2Δ²)`. In the Eq. (13) example (`w = 1/2`, `Var(μ | Δ) = 21/8`) the upper bound
-`w̄ = 1 ≥ w` gives `1 < 21/8`. -/
+`w̄ = 1 ≥ w` gives `1 < 21/8`. This `w̄` is not the paper's; `plugIn_counterexample` (`PlugIn.lean`)
+uses the value from Eq. (14). -/
 theorem varBound_not_mono :
     postWeight wNull wAlt (Measure.dirac 0) altPrior 1 4 ≤ 1 ∧ varBound 1 1 4 = 1 ∧
       varBound 1 1 4 < postVar (wNull • Measure.dirac 0 + wAlt • altPrior) 1 4 ∧

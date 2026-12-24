@@ -182,10 +182,19 @@ theorem postVar_le_of_logConcave [NeZero P] (hv : v ≠ 0) (x : ℝ)
   have := mul_nonpos_of_nonneg_of_nonpos (mul_nonneg h0 h0) hl
   nlinarith
 
+/-- §4.2, strict form: if `l''(Δ) < 0`, the posterior variance is smaller than `v = σ²/N`. -/
+theorem postVar_lt_of_deriv2_neg [NeZero P] (hv : v ≠ 0) (x : ℝ)
+    (hl : deriv (deriv fun y ↦ Real.log (marg P v y)) x < 0) :
+    postVar P v x < v := by
+  have hv' : (0 : ℝ) < v := by positivity
+  rw [tweedie_var hv]
+  have := mul_neg_of_pos_of_neg (mul_pos hv' hv') hl
+  nlinarith
+
 /-- §4.3, the hypothesis the mean bound needs: if the marginal log-likelihood is non-increasing at
-`Δ` (`l'(Δ) ≤ 0`), then `E(μ | Δ) ≤ Δ`. For a prior symmetric and unimodal about zero the marginal
-is too, so this holds at every `Δ > 0`; log-concavity alone does not give it
-(`postMean_gt_of_shifted`). -/
+`Δ` (`l'(Δ) ≤ 0`), then `E(μ | Δ) ≤ Δ`. It holds at every `Δ ≥ 0` for a prior that is log-concave
+and symmetric about zero (`deriv_log_marg_nonpos_of_symmetric`); log-concavity alone does not give
+it (`postMean_gt_of_shifted`). -/
 theorem postMean_le_of_deriv_nonpos [NeZero P] (hv : v ≠ 0) (x : ℝ)
     (hl : deriv (fun y ↦ Real.log (marg P v y)) x ≤ 0) :
     postMean P v x ≤ x := by

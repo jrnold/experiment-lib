@@ -18,69 +18,81 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | Eq. DN-assignment-view | As stated |  | `DiffNbrs.Paper.eq_dn_assignment_view` |
-| Eq. DN-equal-probability | As stated |  | `DiffNbrs.Paper.eq_dn_half`, `DiffNbrs.Paper.eq_dn_half_aoe` |
-| Eq. basic-property | As stated |  | `DiffNbrs.Paper.eq_basic_eta`, `DiffNbrs.Paper.eq_basic_abs_eta`, `DiffNbrs.Paper.eq_basic_xi`, `DiffNbrs.Paper.eq_basic_eta_sq`, `DiffNbrs.Paper.eq_basic_xi_sq`, `DiffNbrs.Paper.eq_basic_xi_eq` |
+| Eq. DN-equal-probability | As stated |  | `DiffNbrs.Paper.eq_dn_half` |
+| Eq. basic-property | As stated |  | `DiffNbrs.Paper.eq_basic_eta`, `DiffNbrs.Paper.eq_basic_abs_eta`, `DiffNbrs.Paper.eq_basic_xi`, `DiffNbrs.Paper.eq_basic_eta_sq`, `DiffNbrs.Paper.eq_basic_xi_sq` |
 | §3.3 first-order expansion | As stated |  | `DiffNbrs.Paper.sec_3_3_E_dn`, `DiffNbrs.Paper.sec_3_3_weight`, `DiffNbrs.Paper.sec_3_3_margEffect` |
 | HT estimator | Corrected | major | `DiffNbrs.Paper.ht_E_printed`, `DiffNbrs.Paper.ht_printed_counterexample`, `DiffNbrs.Paper.ht_closed_unbiased` |
 | Theorem 1 | As stated | remark | `DiffNbrs.Paper.thm_1_taylor`, `DiffNbrs.Paper.thm_1_insert`, `DiffNbrs.Paper.thm_1_sharp`, `DiffNbrs.Paper.thm_1`, `DiffNbrs.Paper.thm_1_exact` |
-| Multiplicative outcome model | Corrected | moderate | `DiffNbrs.Paper.mult_model_sdiff`, `DiffNbrs.Paper.mult_model_eps` |
-| Theorem 2 | Partial | moderate | `DiffNbrs.Paper.thm_2`, `DiffNbrs.Paper.thm_2_adjacent_counterexample`, `DiffNbrs.Paper.thm_2_depSet` |
-| Lemma 1 | As stated | nit | `DiffNbrs.Paper.lemma_1`, `DiffNbrs.Paper.lemma_1_const` |
-| §4 definition of N_i^C | Corrected | moderate | `DiffNbrs.Paper.sec_4_mainText_bias` |
-| Theorem 3 | As stated | remark | `DiffNbrs.Paper.thm_3_exact`, `DiffNbrs.Paper.thm_3_sdiff`, `DiffNbrs.Paper.thm_3`, `DiffNbrs.Paper.thm_3_cut` |
-| Tables 1 and 2 | Partial | minor | `DiffNbrs.Paper.tables_1_2_dn_bias_tight` |
+| Multiplicative outcome model | Corrected | moderate | `DiffNbrs.Paper.mult_model_sdiff`, `DiffNbrs.Paper.mult_model_eps`, `DiffNbrs.Paper.mult_model_L`, `DiffNbrs.Paper.mult_model_counterexample` |
+| Corollary 1 | As stated |  | `DiffNbrs.Paper.corollary_1`, `DiffNbrs.Paper.corollary_1_sdiff` |
+| Theorem 2 | Partial | minor | `DiffNbrs.Paper.thm_2`, `DiffNbrs.Paper.thm_2_sq`, `DiffNbrs.Paper.thm_2_adjacent_counterexample`, `DiffNbrs.Paper.thm_2_depSet` |
+| Lemma 1 | As stated | nit | `DiffNbrs.Paper.lemma_1_smooth`, `DiffNbrs.Paper.lemma_1`, `DiffNbrs.Paper.lemma_1_const` |
+| §4 definition of N_i^C | Corrected | moderate | `DiffNbrs.Paper.sec_4_mainText_bias`, `DiffNbrs.Paper.sec_4_appendix_unbiased` |
+| Theorem 3 | As stated | remark | `DiffNbrs.Paper.thm_3_smooth`, `DiffNbrs.Paper.thm_3_exact`, `DiffNbrs.Paper.thm_3_sdiff`, `DiffNbrs.Paper.thm_3`, `DiffNbrs.Paper.thm_3_cut` |
+| Theorem 4 | Corrected | major | `DiffNbrs.Paper.thm_4_counterexample`, `DiffNbrs.Paper.thm_4_hub`, `DiffNbrs.Paper.thm_4`, `DiffNbrs.Paper.thm_4_balanced` |
+| Tables 1 and 2 | Corrected | moderate | `DiffNbrs.Paper.tables_1_2_dn_bias_tight`, `DiffNbrs.Paper.tables_1_2_dn_bias_smooth`, `DiffNbrs.Paper.tables_1_2_dn_cluster_bias_zero`, `DiffNbrs.Paper.tables_1_2_dm_counterexample`, `DiffNbrs.Paper.tables_1_2_ht_counterexample`, `DiffNbrs.Paper.tables_1_2_dm`, `DiffNbrs.Paper.tables_1_2_ht`, `DiffNbrs.Paper.tables_1_2_dm_cluster`, `DiffNbrs.Paper.tables_1_2_ht_cluster` |
+| §5 DM variance bound | Corrected | minor | `DiffNbrs.Paper.sec_5_dm_variance_counterexample`, `DiffNbrs.Paper.sec_5_dm_variance` |
 
 ### Non-vacuity witnesses
 
 - `DiffNbrs.Paper.witness_thm_1` (Theorem 1): The triangle with the extremal outcome satisfies the hypotheses of Theorem 1.
 - `DiffNbrs.Paper.witness_thm_3` (Theorem 3): Singleton clusters on the triangle satisfy the hypotheses of Theorem 3.
-- `DiffNbrs.Paper.witness_ht` (HT estimator): The repaired HT estimator is unbiased on the triangle with singleton clusters.
+- `DiffNbrs.Paper.witness_ht` (HT estimator): The repaired HT estimator is unbiased on the triangle for the extremal outcome.
+- `DiffNbrs.Paper.witness_corollary_1` (Corollary 1): The extremal outcome on the triangle satisfies Assumption 2, and Corollary 1 applies.
+- `DiffNbrs.Paper.witness_thm_3_smooth` (Theorem 3): Singleton clusters on the triangle satisfy the hypotheses of Theorem 3 with Assumption 2.
+- `DiffNbrs.Paper.witness_lemma_1` (Lemma 1): Lemma 1 applies to one unit of the triangle and the clusters of its two neighbors.
+- `DiffNbrs.Paper.witness_thm_4` (Theorem 4): Singleton clusters on the complete graph on three units satisfy the hypotheses of the repaired Theorem 4.
 
 ### Not formalized
 
+- **§2.1 interference graph** (minor): The paper says its estimators and results "generalize immediately to directed" graphs. With `Nᵢ` the in-neighbors, that needs a reading: the form eq. DN-p-probability must sum over out-neighbors, and Theorem 2 needs the out-degree bounded too. Shown by exact computation, not in Lean (proof-check note, finding 10).
 - **Low-order polynomial model** (nit): The smoothness constant of the low-order polynomial model needs `\|c_{k,S}\|`, and `Sᵢᵏ` is defined with `\|S\| ≤ k` but described as "size `k` subsets"; the bound itself is not formalized.
-- **Corollary 1**: The step from a bound `L` on continuous second derivatives to `ε = δ² L` needs calculus on `g : [0, δ]^N → ℝ`; the discrete `ε` statements carry the content.
-- **Theorem 4**: The cluster variance bound: the `var_dn_le` argument transfers to cluster coins with dependency sets built from cluster neighborhoods; not checked in detail and not formalized.
-- **§5 small-world rates and optimal cluster sizes**: The small-world rates are `Õ` statements about a random graph model (Watts–Strogatz rewiring); there is no random-graph layer here. The RMSE-optimal cluster sizes were checked by hand.
-- **§6 experiments**: The experiments.
+- **§5 small-world rates and optimal cluster sizes**: The small-world rates are `Õ` statements about a random graph model (Watts–Strogatz rewiring), which the library does not have. The RMSE-optimal cluster sizes were checked by hand. The claim that the DN variance is exponentially smaller than that of any unbiased estimator is not proved in the paper and was not checked.
+- **§6 experiments** (minor): The experiments. The stated second difference of the outcome model, `c₂²`, is wrong: it is `c₁ c₂²` times the product of `1 + c₂ zₗ` over the other units (by hand and exact computation).
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.DifferencesInNeighbors.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.Model.DirectIndirectBernoulli`, `ExperimentLib.Core.Probability.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.BernoulliDepGraph`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.Model.DirectIndirectBernoulli`, `ExperimentLib.Core.Probability.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.BernoulliDepGraph`, `ExperimentLib.Statistics.DesignBased.DependencyVariance`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_differences_in_neighbors.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
-The estimator in the equal-probability case (`p = 1/2`), the first-order unbiasedness of §3.3,
-Theorem 1, and the cluster bias theorem hold as stated, with the cluster definition of the
-appendix. The points below are places where the printed statements and the formal versions
-differ. Each one comes with a Lean counterexample and, where one exists, the repair that the
-formalization proves. The full argument is in
+The bias theory holds: Theorem 1, Corollary 1, Lemma 1, and the cluster bias theorem (Theorem 3) are
+proved from the paper's assumptions, with the appendix's definition of `N_i^C`. The cluster variance
+bound (Theorem 4) is false as printed, and is proved with a condition on the clusters. Unless a point
+below says otherwise, its counterexample and its repair are both in Lean. The full argument is in
 [`docs/notes/differences-in-neighbors-proof-check.md`](../../../docs/notes/differences-in-neighbors-proof-check.md).
 
+- **Theorem 4.** `d_C` limits how many clusters a unit sees, not how many units see one cluster. With
+  a hub cluster of `m` units, each adjacent to the `m` units of its own leaf cluster, `d_C = 1`,
+  all clusters have the same size, and constant outcomes give a variance of `4 + 4/m` at `p = 1/2`,
+  against a bound of order `1/m`. The repair is `(d_C + 1)³ Y²/(p(1 − p))² · n/N`, with `n` the most
+  units whose closed cluster neighborhood contains one cluster.
 - **The Horvitz–Thompson estimator** of §3.1 is biased as printed, because the products run over
-  `Nᵢ` and leave `zᵢ` random. With `yᵢ = zᵢ` its expectation is `0` while the ATE is `1`
-  (`htPrinted_counterexample`). With the products over `Nᵢ ∪ {i}` it is unbiased
-  (`htClosed_unbiased`), so Table 1's "bias 0" holds for the repaired estimator.
-- **The multiplicative model.** In the `g(x)` parameterization the second derivative is
-  `O(c²e^{δc}/d²)` and does not shrink with `δ`, so `L = O(1/d²)` and `ε = O(δ²/d²)`, not
-  `L = O(δ²)`. The conclusion that the bias bound does not grow with the degree survives and is
-  stronger: `d²ε ≤ |c₀|(δc)² e^{δc}`.
+  `Nᵢ` and leave `zᵢ` random. With `yᵢ = zᵢ` its expectation is `0` while the ATE is `1`. With the
+  products over `Nᵢ ∪ {i}` it is unbiased.
+- **The multiplicative model.** The claim `L = O(δ²)` is false: with two neighbors and unit
+  coefficients every valid `L` is at least `1/4`. The bound is `L = O(1/d²)`, so `ε = O(δ²/d²)`, and
+  the conclusion that the bias bound does not grow with the degree survives.
 - **The definition of `N_i^C`** differs between the main text, where it includes the own cluster
   whenever a neighbor shares it, and the appendix, which excludes it. The main-text version is
   biased even without interference: two adjacent units in one cluster with `yᵢ = zᵢ` give
-  `E = 1/p` against `ATE = 1`. The cluster theorem holds with the appendix definition.
-- **The variance theorem's proof** says terms `i` and `j` are uncorrelated if they share no
-  neighbor. Adjacent units are dependent anyway: on one edge with `yᵢ = zᵢ` and `p = 1/2`, the
-  covariance is 3. The dependency count is `(d + 1)²`, not `d²`, and Lean proves
-  `Var(DN) ≤ (d + 1)⁴ κ⁴ Y²/N`, with `κ = 1/p + 1/(1 − p)`. This is the paper's order in `d` and
-  `N` at fixed `p`; the finer `p` dependence is not reproduced.
-- **Tables 1 and 2.** The `Θ` entries are proved only as upper bounds. Lean adds the matching
-  lower bound for the DN bias row: the bias is exactly `((1 − p)² + p²) C(dᵢ, 2) ε` averaged over
-  units for the extremal outcome. Theorem 1 itself is loose by a factor of at least 2; the sharp
-  bound is `((1 − p)² + p²) C(dᵢ, 2) εᵢ`.
-- Small points: `E[DN]` equals the average outcome effect only at `p = 1/2`, which is
-  consistent with the paper targeting the ATE; the low-order polynomial bound needs `|c_{k,S}|`
-  and has a `≤`/`=` slip in `S_i^k`; and Lemma 1 is stated one-sided where its induction works in
-  absolute value.
+  `E = 1/p` against `ATE = 1`.
+- **Tables 1 and 2, and §5.** The DM variance is not `Θ(1/N)` uniformly in the degree: it is 4 on
+  every complete graph for a product outcome at `p = 1/2`. The bound `Y²/(Np(1 − p))` of §5 fails on
+  the triangle, and needs a factor `(d + 1)²`. The HT variance also lacks a degree factor, and the
+  cluster entries a cluster-size condition; for cluster DM and HT the counterexample is an exact
+  computation. The DN bias entry is attained on every graph. The paper proves no lower bound for the
+  `Θ` entries.
+- **Theorem 2** is true for `d ≥ 1`. Lean proves `(d + 1)⁴ Y²/(N p²(1 − p)²)`, which does not separate
+  the paper's three terms in `p`; those were checked by hand. The main-text sketch says that units
+  sharing no neighbor have uncorrelated terms, which is false for adjacent units; the appendix proof
+  handles them correctly.
+- **Directed graphs.** The paper says its results generalize immediately. By exact computation, the
+  printed estimator is then biased unless a unit's weight attaches to its out-neighbors, and Theorem
+  2 needs the out-degree bounded too. The Lean covers undirected graphs only.
+- Small points: Theorem 1 is loose by a factor of at least 2; Lemma 1 is stated one-sided where its
+  induction works in absolute value; the low-order polynomial bound needs `|c_{k,S}|`; and the second
+  difference of the simulation model in §6 is misstated.
