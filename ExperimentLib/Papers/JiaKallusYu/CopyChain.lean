@@ -4,11 +4,11 @@ counterexamples, the *copy chain*.
 
 Each unit has a binary state. At every round, with probability `ρ` the state is kept, and with
 probability `1 − ρ` it is refreshed to the unit's own current treatment. The outcome is
-`Y_{it} = S_{it} W_{it}`. So `μ_{it}(s, w) = s · w_i ∈ {0, 1}` (Assumption 2.1, no noise) and the
-kernel depends only on the unit's own treatment (Assumption 2.3, `i ∈ nb i`).
+`Y_{it} = S_{it} W_{it}`. So `μ_{it}(s, w) = s · w_i ∈ {0, 1}` (Assumption 1, no noise) and the
+kernel depends only on the unit's own treatment (Assumption 3, `i ∈ nb i`).
 
 * `copyP`, `push_copyP`: `fP = ρ f + (1 − ρ) δ_{w_i}` for a probability vector `f`.
-* `copy_contraction`: `d_TV(fP, gP) = ρ d_TV(f, g)`, so rapid mixing (Assumption 2.4) holds with
+* `copy_contraction`: `d_TV(fP, gP) = ρ d_TV(f, g)`, so rapid mixing (Assumption 4) holds with
   exactly `ρ = e^{−1/t_mix}`.
 * `copyChain`: the Markov model; `law_zero_true`, `law_succ_true`: the probability of state `1`
   follows `p₀ = ρ D(1) + (1 − ρ) w₀`, `p_{n+1} = ρ pₙ + (1 − ρ) w_{n+1}`; `mean_eq`:

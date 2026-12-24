@@ -9,13 +9,16 @@ Regression-Adjusted Causal Inference" (arXiv:2210.08589v5). Rational identities 
 `Fraction` arithmetic; identities with square roots, powers, logs, or integrals use mpmath at
 50 digits.
 
-Lean names: `bf_closedForm`, `bayesFactor_eq_tDens_ratio` (Theorem 4.1), `bayesFactor_le_inv_iff`
-(Corollary 4.3), `printedQuad_counterexample`, `sq_mul_correctedGram_eq_classicalQuad` (Corollary 4.4),
-`gPriorBF_eq_bayesFactor`, `gPrior_cs_iff`, `log_bayesFactor_sub_gPriorBF_zero` (Theorem 4.6, eq. (18)),
-`gram_inv_zero_zero_eq_inv_norm_sq` (Proposition 4.7), `lemma_5_1` (Lemma 5.1), `lemma_B_1` (Lemma B.1),
-`lrStat_eq_one_add_fStat_pow`, `printed_lrStat_counterexample` (Theorem A.1), `lemma_6_1`, `lemma_6_2`
-(Lemmas 6.1 and 6.2), `rpow_sub_rpow_one_sub_le` (Lemma C.3), `margAlt_div_margNull_eq_bayesFactor` (Theorem 4.1 from the
-likelihood).
+Lean names: `bf_closedForm`, `bayesFactor_eq_tDens_ratio`, `margAlt_div_margNull_eq_bayesFactor`
+(Theorem 4.1), `bayesFactor_le_inv_iff` (Corollary 4.3), `printedQuad_counterexample`,
+`sq_mul_correctedGram_eq_classicalQuad`, `printed_counterexample`, `bayesFactor_lt_bfSup`
+(Corollary 4.4), `shift_eq_iff`, `printed_shift_counterexample`, `corrected_shift` (the point null
+after Corollary 4.4), `gPriorBF_eq_bayesFactor`, `gPrior_cs_iff`, `log_bayesFactor_sub_gPriorBF_zero`
+(Theorem 4.6, eq. (18)), `gram_inv_zero_zero_eq_inv_norm_sq` (Proposition 4.7),
+`gaussMixE_eq_normalMixLR` (Lemma 5.1), `radius_gap_endpoint_pos`, `gaussRadius_lt_tRadius`
+(Theorem 5.5), `popEx_lsResStar_sq_le`, `lsResStar_orthogonal` (Lemmas 6.1 and 6.2),
+`lrStat_eq_one_add_fStat_pow`, `printed_lrStat_counterexample` (Theorem A.1), `fConfSet_coverage`
+(Corollary A.2), `norm_sub_sub_smul_sq_eq` (Lemma B.1), `rpow_sub_rpow_one_sub_le` (Lemma C.3).
 """
 
 from __future__ import annotations
@@ -256,7 +259,7 @@ def test_thm_5_5_radius_dominates_gaussian_radius():
 
 
 def test_thm_5_5_missing_step_F1_nonnegative():
-    """The unproved step F(1) >= 0 reduces to f(v, lam) >= 0 on (0, 1)^2; it holds on a grid."""
+    """The step the paper asserts, F(1) >= 0 (`radius_gap_endpoint_pos`), is f(v, lam) >= 0 on (0, 1)^2; it holds on a grid."""
     vals = []
     for i in range(1, 100):
         lam = mp.mpf(i) / 100
@@ -466,3 +469,179 @@ def test_thm_A_1_corrected_exact():
     nu = n - p - d
     f = (sqnorm([a - b for a, b in zip(r0, r1)]) / d) / (s1 / nu)
     assert s0 / s1 == 1 + F(d, nu) * f
+
+
+# ---------------------------------------------------------------- findings of the 2026-12-24 review
+
+
+def test_contrast_point_null_counterexample_and_repair():
+    """`Y - Z E' e0` keeps a true null only if `E E' e0 = e0`; `Y - Z E'(EE')^-1 e0` always does."""
+    # E = 2, e0 = 1, true delta = 1/2
+    assert 2 * (F(1, 2) - 2 * 1) == -3
+    assert 2 * (F(1, 2) - 2 * F(1, 4) * 1) == 0
+    rng = random.Random(11)
+    for _ in range(20):
+        E = rand_matrix(rng, 2, 3)
+        EEt = matmul(E, transpose(E))
+        if EEt[0][0] * EEt[1][1] - EEt[0][1] ** 2 == 0:
+            continue
+        delta = rand_matrix(rng, 3, 1)
+        e0 = matmul(E, delta)  # the null E delta = e0 is true
+        fixed = matmul(transpose(E), matmul(inv(EEt), e0))
+        left = matmul(E, [[d[0] - f[0]] for d, f in zip(delta, fixed)])
+        assert left == [[0], [0]]
+        printed = matmul(transpose(E), e0)
+        left = matmul(E, [[d[0] - f[0]] for d, f in zip(delta, printed)])
+        assert (left == [[0], [0]]) == (matmul(EEt, e0) == e0)
+
+
+def _regression():
+    rng = random.Random(3)
+    n = 12
+    W = [[F(1), F(i % 2), F(rng.randint(-4, 4))] for i in range(n)]
+    y = [[F(rng.randint(-9, 9))] for _ in range(n)]
+    G = matmul(transpose(W), W)
+    gam = matmul(inv(G), matmul(transpose(W), y))
+    e = [y[i][0] - sum(W[i][j] * gam[j][0] for j in range(3)) for i in range(n)]
+    return n, W, G, gam, e, n - 3
+
+
+def _q_over_r(n, G, gam, Sigma, j=1):
+    """Q_n of Theorem 5.4 (with `gamma = 0`) for the single coefficient `j`."""
+    Oinv = [[n * x for x in row] for row in inv(G)]
+    V = matmul(matmul(Oinv, Sigma), Oinv)
+    return n * gam[j][0] ** 2 / V[j][j]
+
+
+def test_section_5_homoskedastic_plug_in_has_a_spurious_n():
+    n, _, G, gam, e, nu = _regression()
+    s2 = sum(x * x for x in e) / nu
+    f = gam[1][0] ** 2 / (s2 * inv(G)[1][1])
+    correct = [[s2 * x / n for x in row] for row in G]  # s^2 * Omega-hat
+    printed = [[n * x for x in row] for row in correct]
+    assert f != 0
+    assert _q_over_r(n, G, gam, correct) == f
+    assert _q_over_r(n, G, gam, printed) == f / n
+
+
+def test_section_7_standard_errors():
+    """se^2 = s^2 [(W'W)^-1]_jj, not s^2 ([(W'W)^-1]_jj)^2; the rse^2 that agrees with Q_n is
+    n [(W'W)^-1 Sigma-hat (W'W)^-1]_jj."""
+    n, W, G, gam, e, nu = _regression()
+    s2, g = sum(x * x for x in e) / nu, inv(G)[1][1]
+    assert (s2 * g**2) != s2 * g
+    assert gam[1][0] ** 2 / (s2 * g) == _q_over_r(n, G, gam, [[s2 * x / n for x in r] for r in G])
+    Sigma = [
+        [sum(e[i] ** 2 * W[i][a] * W[i][b] for i in range(n)) / nu for b in range(3)]
+        for a in range(3)
+    ]
+    rse2 = n * matmul(matmul(inv(G), Sigma), inv(G))[1][1]
+    assert gam[1][0] ** 2 / rse2 == _q_over_r(n, G, gam, Sigma)
+    # the printed product W' Sigma-hat W does not conform: W' is 3 x n, Sigma-hat is 3 x 3
+    assert len(W) != len(Sigma)
+
+
+def test_thm_5_5_key_step_is_the_sinh_inequality():
+    """With v = exp(-2a), F(1) > 0 is S(a) S(l a) > S((1 - l) a), S(x) = sinh(x)/x."""
+
+    def S(x):
+        return mp.sinh(x) / x
+
+    for i in range(1, 20):
+        lam = mp.mpf(i) / 20
+        for a in ["0.001", "0.1", 1, 5, 40]:
+            a = mp.mpf(a)
+            v = mp.exp(-2 * a)
+            f1 = (1 - lam) * (1 - v**lam) * (1 - v) + lam * (v**lam - v) * mp.log(v)
+            gap = S(a) * S(lam * a) - S((1 - lam) * a)
+            assert gap > 0
+            scaled = 4 * lam * (1 - lam) * a**2 * mp.exp(-(1 + lam) * a) * gap
+            assert f1 == pytest.approx(scaled, rel=1e-25)
+
+
+def test_cor_4_4_printed_process_limit():
+    """The design of `printed_counterexample`: as the nuisance coefficient grows, the mean of the
+    printed statistic tends to bfSup, which exceeds one and grows with n."""
+
+    def bf_sup(phi, m, nu):
+        return (mp.mpf(phi) / (phi + m)) ** (-mp.mpf(nu) / 2)
+
+    sups = []
+    for n in [4, 5]:
+        X = [[F(1)] for _ in range(n)]
+        z1 = [[F({0: 1, 1: -1}.get(i, 0))] for i in range(n)]
+        z2 = [[F({0: 1, 2: -1}.get(i, 0))] for i in range(n)]
+        r1, r2 = resid(X, z1), resid(X, z2)
+        assert sum(a[0] * b[0] for a, b in zip(r1, r2)) == 1  # not orthogonal
+        m, nu = sqnorm([r[0] for r in r1]), n - 3
+        assert m == 2
+        sup = bf_sup(1, m, nu)
+        assert bayes_factor(1, m, nu, 10**20) == pytest.approx(sup, rel=1e-20)
+        assert all(bayes_factor(1, m, nu, x) < sup for x in [0, 1, 10, 1000])
+        sups.append(sup)
+    assert 1 < sups[0] < sups[1]
+
+
+def test_thm_4_5_second_moment_and_limit():
+    """E[(Z + a)^4] = a^4 + 6 a^2 + 3 (the proof prints + 4), and the exact maximizer of
+    E[log E_n], the root of E[X/(1+X)] = 1/(nu + 1), tends to 1/xi^2."""
+    integrate = pytest.importorskip("scipy.integrate")
+    optimize = pytest.importorskip("scipy.optimize")
+    stats = pytest.importorskip("scipy.stats")
+    moments = [1, 0, 1, 0, 3]
+    for a in [F(1, 2), F(2), F(-3)]:
+        binom = [1, 4, 6, 4, 1]
+        assert sum(c * a ** (4 - k) * m for k, (c, m) in enumerate(zip(binom, moments))) == (
+            a**4 + 6 * a**2 + 3
+        )
+    xi, errs = 0.4, []
+    for n in [100, 1000]:
+        nu, m = n - 2, float(n)
+        t = stats.nct(nu, xi * m**0.5)
+        lo, hi = t.ppf(1e-12), t.ppf(1 - 1e-12)
+
+        def foc(phi, nu=nu, m=m, t=t, lo=lo, hi=hi):
+            a = phi / (phi + m)
+            val = integrate.quad(
+                lambda x, a=a: a * x * x / (nu + a * x * x) * t.pdf(x), lo, hi, limit=200
+            )[0]
+            return (nu + 1) * val - 1
+
+        errs.append(abs(optimize.brentq(foc, 1, 40) - xi**-2))
+    assert errs[1] < errs[0] < 0.2
+    assert errs[1] < 0.02
+
+
+def test_cor_A_2_confidence_set_is_the_inverted_test():
+    """delta is in the classical set exactly when f(Y - Z delta) is at most the cutoff (d = 2)."""
+    rng = random.Random(8)
+    n, d = 9, 2
+    X = [[F(1), F(i)] for i in range(n)]
+    Z = rand_matrix(rng, n, d)
+    Y = rand_matrix(rng, n, 1)
+    Zt = resid(X, Z)
+    G = matmul(transpose(Zt), Zt)
+    dh = matmul(inv(G), matmul(transpose(Zt), Y))
+    W = [x + z for x, z in zip(X, Z)]
+    nu = n - 4
+    s2 = sqnorm([r[0] for r in resid(W, Y)]) / nu
+    for _ in range(10):
+        delta = rand_matrix(rng, d, 1)
+        Ys = [[Y[i][0] - sum(Z[i][j] * delta[j][0] for j in range(d))] for i in range(n)]
+        r0, r1 = resid(X, Ys), resid(W, Ys)
+        f = (sqnorm([a[0] - b[0] for a, b in zip(r0, r1)]) / d) / (sqnorm([r[0] for r in r1]) / nu)
+        diff = [[a[0] - b[0]] for a, b in zip(dh, delta)]
+        assert matmul(transpose(diff), matmul(G, diff))[0][0] / (d * s2) == f
+
+
+def test_section_6_sample_centering_gives_zero_standard_error():
+    """y(1) = m, y(0) = 0: centering the covariate at its sample mean makes the interacted
+    regression fit exactly, so tau-hat is the sample mean of m and every residual is zero."""
+    m = [F(x) for x in (3, -1, 4, 1, -5, 9, 2, -6)]
+    T = [1, 0, 1, 1, 0, 1, 0, 0]
+    n, mbar = len(m), sum(m) / len(m)
+    W = [[F(1), a - mbar, F(t) - F(1, 2), t * (a - mbar)] for a, t in zip(m, T)]
+    y = [[t * a] for a, t in zip(m, T)]
+    gam = matmul(inv(matmul(transpose(W), W)), matmul(transpose(W), y))
+    assert gam[2][0] == mbar
+    assert resid(W, y) == [[0]] * n

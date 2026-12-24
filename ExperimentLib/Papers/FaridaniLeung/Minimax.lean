@@ -11,11 +11,13 @@ Faridani & Leung (arXiv 2609.08335 v1), §3.2: the finite core of the minimax lo
   `wₖ ↦ |wₖ|` is needed: the moment bounds hold for signed weights.
 * `exists_signs` (Step 3): averaging over the signs gives a fixed sign vector `r` with
   `P(∑ₖ wₖ(𝐒)rₖ ≥ t) ≥ P(∑|wₖ(𝐒)| ≥ C)/24`, for any design of `𝐒` and any linear weights.
-* `stepY` (Step 1): the outcome `Yₓ(S) = h^{−γ}·1{S ∩ B(k(x), h) ≠ ∅}` with `‖x − k(x)‖ ≤ h`, the
-  paper's `a⁻¹D_{k(x)}` with `h = a^{1/γ}`. It satisfies Assumption 1 if `c ≥ 2^γ`
-  (`stepY_spillover`), and not for `γ = 1`, `c < 2` (`stepY_not_spillover`): the paper asserts
-  Assumption 1 for every `c`. Scaling the outcome by `min(1, c/2^γ)` repairs the proof without
-  changing the rate.
+* `stepY` (Step 1): the paper's outcome `a⁻¹D_{k(x)}`, that is
+  `Yₓ(S) = h^{−γ}·1{S ∩ B(k(x), h) ≠ ∅}` with `h = a^{1/γ}`. The cover puts `x` within `h` of
+  `k(x)` only near the region, while Assumption 1 is about every point of the space, and for units
+  farther away the outcome satisfies it with no constant (`stepY_not_spillover`). Setting the
+  outcome to zero at those units (`stepYLocal`) repairs it with `c = 2^γ` (`stepYLocal_spillover`),
+  and no smaller constant works for `γ = 1` (`stepYLocal_not_spillover`). Assumption 1 lets the
+  proof choose `c`.
 * `optBeta_balance` (eq. `optr`): with `β = λ^{−1/(1 + d/(2γ))}`, the bias rate `(βλ)^{−γ}` equals
   the standard-deviation rate `β^{d/2} = λ^{−d/(2 + d/γ)}`. `four_fifths_lt_rate_exp_iff` (Remark
   1): the rate-optimal `β` meets Ross's condition `β = o(n^{−4/(5d)})` when `λ = n^{1/d}` iff `γ >
@@ -24,6 +26,7 @@ Faridani & Leung (arXiv 2609.08335 v1), §3.2: the finite core of the minimax lo
 module
 
 public import ExperimentLib.Papers.FaridaniLeung.Design
+public import ExperimentLib.Papers.FaridaniLeung.Setting
 public import Mathlib.Algebra.Order.Chebyshev
 
 @[expose] public section
@@ -354,30 +357,34 @@ section Step1
 
 variable {E : Type*} [PseudoMetricSpace E]
 
-/-- **Assumption 1** for outcomes indexed by finite sets of points: for [outcomes](hyp:Y) and
-[constants](hyp:c,γ), [if two treatment sets agree on `B(x, s)`, unit `x`'s outcomes differ by
-at most `c·s^{−γ}`](goal). -/
-def PtSpillover (Y : E → Finset E → ℝ) (c γ : ℝ) : Prop :=
-  ∀ x (s : ℝ), 0 < s → ∀ S S' : Finset E,
-    (∀ y, dist x y ≤ s → (y ∈ S ↔ y ∈ S')) → |Y x S - Y x S'| ≤ c * s ^ (-γ)
-
 /-- [The Step 1 outcome `Yₓ(S) = h^{−γ}·1{S ∩ B(k(x), h) ≠ ∅}`](goal), for [a cover map](hyp:k),
 [the cover radius `h = a^{1/γ}`](hyp:h), [the exponent](hyp:γ), [a unit position](hyp:x) and [a
 treatment set](hyp:S). With `h^{−γ} = a⁻¹` this is the paper's `a⁻¹D_{k(x)}`. -/
 noncomputable def stepY (k : E → E) (h γ : ℝ) (x : E) (S : Finset E) : ℝ :=
   h ^ (-γ) * (if ∃ y ∈ S, dist (k x) y ≤ h then 1 else 0)
 
-/-- **The Step 1 outcome satisfies Assumption 1 if `c ≥ 2^γ`.** For [`h > 0`](hyp:hh),
-[`γ ≥ 0`](hyp:hγ), [a cover map within `h`](hyp:hk) and [`c ≥ 2^γ`](hyp:hc), [`stepY` satisfies
-Assumption 1 with constants `c, γ`](goal). -/
-theorem stepY_spillover {k : E → E} {h γ c : ℝ} (hh : 0 < h) (hγ : 0 ≤ γ)
-    (hk : ∀ x, dist x (k x) ≤ h) (hc : 2 ^ γ ≤ c) : PtSpillover (stepY k h γ) c γ := by
+open Classical in
+/-- [The Step 1 outcome with a local cover condition](goal): `stepY` for units within `h` of their
+cover point and `0` for the others, for [a cover map](hyp:k), [the cover radius](hyp:h), [the
+exponent](hyp:γ), [a unit position](hyp:x) and [a treatment set](hyp:S). -/
+noncomputable def stepYLocal (k : E → E) (h γ : ℝ) (x : E) (S : Finset E) : ℝ :=
+  if dist x (k x) ≤ h then stepY k h γ x S else 0
+
+/-- **The repaired Step 1 outcome satisfies Assumption 1 with `c = 2^γ`.** For [`h > 0`](hyp:hh),
+[`γ ≥ 0`](hyp:hγ), [`c ≥ 2^γ`](hyp:hc), and any map `k`, [`stepYLocal` satisfies Assumption 1 with
+constants `c, γ`](goal). No unit has to be within `h` of its cover point. -/
+theorem stepYLocal_spillover (k : E → E) {h γ c : ℝ} (hh : 0 < h) (hγ : 0 ≤ γ)
+    (hc : 2 ^ γ ≤ c) : PtSpillover (stepYLocal k h γ) c γ := by
   intro x s hs S S' hagree
   have hcs : 0 ≤ c * s ^ (-γ) :=
     mul_nonneg ((Real.rpow_pos_of_pos (by norm_num) γ).le.trans hc) (Real.rpow_pos_of_pos hs _).le
+  by_cases hk : dist x (k x) ≤ h
+  swap
+  · simpa [stepYLocal, hk] using hcs
+  simp only [stepYLocal, hk, if_true]
   by_cases hs2 : 2 * h ≤ s
   · have near : ∀ y, dist (k x) y ≤ h → dist x y ≤ s := fun y hy => by
-      linarith [dist_triangle x (k x) y, hk x]
+      linarith [dist_triangle x (k x) y, hk]
     have hiff : (∃ y ∈ S, dist (k x) y ≤ h) ↔ (∃ y ∈ S', dist (k x) y ≤ h) :=
       ⟨fun ⟨y, hy, hd⟩ => ⟨y, (hagree y (near y hd)).mp hy, hd⟩,
         fun ⟨y, hy, hd⟩ => ⟨y, (hagree y (near y hd)).mpr hy, hd⟩⟩
@@ -401,12 +408,53 @@ theorem stepY_spillover {k : E → E} {h γ c : ℝ} (hh : 0 < h) (hγ : 0 ≤ �
           mul_le_mul hc hmono (Real.rpow_pos_of_pos (by positivity) _).le
             ((Real.rpow_pos_of_pos (by norm_num) γ).le.trans hc)
 
-/-- **The Step 1 outcome violates Assumption 1 if `c < 2^γ` (`γ = 1`).** On the line, with
-[cover radius `h > 0`](hyp:hh), the cover map `k ≡ 0` (so `|x − k(x)| ≤ h` for `x ∈ [−h, h]`) and
-[`c < 2`](hyp:hc), [`stepY` does not satisfy Assumption 1 with constants `c` and `γ = 1`](goal):
-the unit at `x = h` sees the treatment at `−h`, at distance `2h`, through `D_{k(x)}`. -/
-theorem stepY_not_spillover {h c : ℝ} (hh : 0 < h) (hc : c < 2) :
+/-- **The printed Step 1 outcome satisfies Assumption 1 when every point is covered.** For
+[`h > 0`](hyp:hh), [`γ ≥ 0`](hyp:hγ), [a map with `‖x − k(x)‖ ≤ h` for every `x`](hyp:hk) and
+[`c ≥ 2^γ`](hyp:hc), [`stepY` satisfies Assumption 1 with constants `c, γ`](goal). -/
+theorem stepY_spillover {k : E → E} {h γ c : ℝ} (hh : 0 < h) (hγ : 0 ≤ γ)
+    (hk : ∀ x, dist x (k x) ≤ h) (hc : 2 ^ γ ≤ c) : PtSpillover (stepY k h γ) c γ := by
+  have := stepYLocal_spillover k hh hγ hc
+  simpa only [PtSpillover, stepYLocal, hk, if_true] using this
+
+/-- **The printed Step 1 outcome violates Assumption 1 for every constant.** On the line, with
+[cover radius `h > 0`](hyp:hh) and the one-point cover `{0}` of `[−h, h]`, so that `0` is the
+nearest cover point of every unit, [`stepY` satisfies Assumption 1 with `γ = 1` for no
+constant `c`](goal). A unit at `x > h` depends, through `D₀`, on a treatment at `−h`, at distance
+`x + h`, and the effect `1/h` does not decrease as `x` grows. -/
+theorem stepY_not_spillover {h : ℝ} (hh : 0 < h) (c : ℝ) :
     ¬ PtSpillover (stepY (fun _ : ℝ => (0 : ℝ)) h 1) c 1 := by
+  intro hY
+  set c' := max c 0
+  have hc0 : 0 ≤ c' := le_max_right _ _
+  have hs : 0 < (c' + 1) * h := by positivity
+  have hagree : ∀ y, dist ((c' + 1) * h) y ≤ (c' + 1) * h →
+      (y ∈ ({-h} : Finset ℝ) ↔ y ∈ (∅ : Finset ℝ)) := by
+    intro y hy
+    simp only [Finset.mem_singleton, Finset.notMem_empty, iff_false]
+    rintro rfl
+    rw [Real.dist_eq, abs_of_pos (by linarith)] at hy
+    linarith
+  have h1 := hY _ _ hs {-h} ∅ hagree
+  have hin : ∃ y ∈ ({-h} : Finset ℝ), dist (0 : ℝ) y ≤ h :=
+    ⟨-h, Finset.mem_singleton_self _, by rw [Real.dist_eq]; simp [abs_of_pos hh]⟩
+  have hout : ¬ ∃ y ∈ (∅ : Finset ℝ), dist (0 : ℝ) y ≤ h := by simp
+  simp only [stepY, hin, hout, if_true, if_false, mul_one, mul_zero, sub_zero,
+    Real.rpow_neg_one] at h1
+  rw [abs_of_pos (inv_pos.mpr hh)] at h1
+  have hcs : c * ((c' + 1) * h)⁻¹ ≤ c' * ((c' + 1) * h)⁻¹ :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) (inv_pos.mpr hs).le
+  have hlt : c' * ((c' + 1) * h)⁻¹ < h⁻¹ := by
+    rw [← div_eq_mul_inv, div_lt_iff₀ hs]
+    field_simp
+    linarith
+  linarith
+
+/-- **The constant `2^γ` cannot be lowered (`γ = 1`).** On the line, with [cover radius
+`h > 0`](hyp:hh), the cover map `k ≡ 0`, and [`c < 2`](hyp:hc), [even the repaired outcome
+`stepYLocal` does not satisfy Assumption 1 with constants `c` and `γ = 1`](goal): the unit at
+`x = h` sees the treatment at `−h`, at distance `2h`, through `D_{k(x)}`. -/
+theorem stepYLocal_not_spillover {h c : ℝ} (hh : 0 < h) (hc : c < 2) :
+    ¬ PtSpillover (stepYLocal (fun _ : ℝ => (0 : ℝ)) h 1) c 1 := by
   intro hY
   set c' := max c 0
   have hc' : c' < 2 := max_lt hc (by norm_num)
@@ -421,10 +469,11 @@ theorem stepY_not_spillover {h c : ℝ} (hh : 0 < h) (hc : c < 2) :
     rw [Real.dist_eq, show h - -h = 2 * h by ring, abs_of_pos (by linarith)] at hy
     linarith
   have h1 := hY h s hs {-h} ∅ hagree
+  have hloc : dist h (0 : ℝ) ≤ h := by rw [Real.dist_eq, sub_zero, abs_of_pos hh]
   have hin : ∃ y ∈ ({-h} : Finset ℝ), dist (0 : ℝ) y ≤ h :=
     ⟨-h, Finset.mem_singleton_self _, by rw [Real.dist_eq]; simp [abs_of_pos hh]⟩
   have hout : ¬ ∃ y ∈ (∅ : Finset ℝ), dist (0 : ℝ) y ≤ h := by simp
-  simp only [stepY, hin, hout, if_true, if_false, mul_one, mul_zero, sub_zero,
+  simp only [stepYLocal, hloc, stepY, hin, hout, if_true, if_false, mul_one, mul_zero, sub_zero,
     Real.rpow_neg_one] at h1
   rw [abs_of_pos (inv_pos.mpr hh)] at h1
   -- `1/h ≤ c/s ≤ c'/s < 1/h`

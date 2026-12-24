@@ -11,8 +11,9 @@ threshold family, and every closed form below is a statement about such a family
 * `dkwEps n α = √(log(2/α)/(2n))` (eq. (6)); `two_mul_exp_dkwEps`: `2 exp(−2nε²) = α`.
 * `pValueOf_dkw_eq` (**eq. (12), corrected**): with `n_a = n_b = n` the p-value is
   `min(1, 4 exp(−nD²/2))`, the `p_n(D)` of eq. (13). The printed `2 exp(−nD²/2)` is half of
-  it (`printedPValue_mul_two`), and at the level equal to the printed value the test does not
-  reject (`not_reject_at_printedPValue`).
+  it (`printedPValue_mul_two`). At the level equal to the printed value the test does not reject
+  (`not_reject_at_printedPValue`); since rejection is strict, that alone does not refute (12), and
+  `TestPValues.lean` proves the refutation (`printedPValue_false_rejection`).
 * `pValueOf_sandwich_dkw` (**eq. (13)**): for unequal sample sizes the p-value lies between
   `p_{max(n_a,n_b)}(D)` and `p_{min(n_a,n_b)}(D)`.
 * `pValueOf_or` (§3.2.6): the p-value of the test of `A =ᵈ B` is `min(p^≼, p^≽)`;
@@ -206,9 +207,10 @@ noncomputable def printedPValue (n D : ℝ) : ℝ := 2 * exp (-(n * D ^ 2 / 2))
 theorem printedPValue_mul_two (n D : ℝ) : printedPValue n D * 2 = 4 * exp (-(n * D ^ 2 / 2)) := by
   unfold printedPValue; ring
 
-/-- **Eq. (12) as printed is not the p-value.** At the level `α` equal to the printed value
-`2 exp(−nD²/2)`, the test of Theorem 3.4 does not reject: rejecting when the printed value is at
-most `α` is the level-`2α` test. -/
+/-- At the level `α` equal to the printed value `2 exp(−nD²/2)` of eq. (12), the test of Theorem 3.4
+does not reject. Rejection is strict, so the test does not reject at the true root either, and this
+by itself does not show that eq. (12) is wrong; `printedPValue_lt_pLE` and
+`printedPValue_false_rejection` do. -/
 theorem not_reject_at_printedPValue {n D : ℝ} (hn : 0 < n) (hD : 0 ≤ D) :
     ¬ 2 * dkwEps n (printedPValue n D / 2) < D := by
   have hp : 0 < printedPValue n D := by unfold printedPValue; positivity

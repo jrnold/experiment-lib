@@ -17,78 +17,72 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Assumption 2.1 | As stated |  | `JiaKallusYu.Paper.assumption_2_1` |
-| Assumption 2.2 | Conditional | minor | `JiaKallusYu.Paper.assumption_2_2_second_moment`, `JiaKallusYu.Paper.assumption_2_2_cond_cov` |
-| Assumption 2.3 | As stated | nit | `JiaKallusYu.Paper.assumption_2_3` |
-| Assumption 2.4 | As stated |  | `JiaKallusYu.Paper.assumption_2_4` |
-| Proposition 2.2 (part 1) | As stated |  | `JiaKallusYu.Paper.prop_2_2_part_1`, `JiaKallusYu.Paper.prop_2_2_part_1_mean` |
-| Proposition 2.2 (part 2) | False (counterexample) | moderate | `JiaKallusYu.Paper.prop_2_2_part_2_counterexample` |
-| Lemma 2.8 | Corrected | moderate | `JiaKallusYu.Paper.lemma_2_8_counterexample`, `JiaKallusYu.Paper.lemma_2_8_independent` |
-| Equation (p_min) | Corrected | minor | `JiaKallusYu.Paper.eq_p_min_ge`, `JiaKallusYu.Paper.eq_p_min_eq`, `JiaKallusYu.Paper.eq_p_min_counterexample` |
-| Proposition 3.2 | As stated |  | `JiaKallusYu.Paper.prop_3_2`, `JiaKallusYu.Paper.prop_3_2_exp` |
-| Proposition 3.3 | Corrected | major | `JiaKallusYu.Paper.prop_3_3_counterexample`, `JiaKallusYu.Paper.prop_3_3_corrected`, `JiaKallusYu.Paper.prop_3_3_card_gap` |
-| Theorem 3.1 | Corrected | major | `JiaKallusYu.Paper.thm_3_1_counterexample`, `JiaKallusYu.Paper.thm_3_1_corrected`, `JiaKallusYu.Paper.thm_3_1_pmin` |
-| Corollary 3.6 | Corrected | minor | `JiaKallusYu.Paper.cor_3_6_counterexample`, `JiaKallusYu.Paper.cor_3_6_corrected` |
-| Lemma 6.1 | As stated |  | `JiaKallusYu.Paper.lemma_6_1` |
-| Lemma 6.2 | As stated |  | `JiaKallusYu.Paper.lemma_6_2` |
-| Lemma 7.1 | As stated | remark | `JiaKallusYu.Paper.lemma_7_1` |
-| Lemma 7.3 | Corrected | moderate | `JiaKallusYu.Paper.lemma_7_3_counterexample`, `JiaKallusYu.Paper.lemma_7_3_single_assignment` |
-| Lemma 7.4 | Corrected | moderate | `JiaKallusYu.Paper.lemma_7_4_counterexample`, `JiaKallusYu.Paper.lemma_7_4_mean_model`, `JiaKallusYu.Paper.lemma_7_4_corrected` |
+| Assumption 1 | As stated |  | `JiaKallusYu.Paper.assumption_1` |
+| Assumption 2 | As stated | nit | `JiaKallusYu.Paper.assumption_2` |
+| Assumption 3 | As stated | nit | `JiaKallusYu.Paper.assumption_3`, `JiaKallusYu.Paper.assumption_3_kernels` |
+| Assumption 4 | As stated |  | `JiaKallusYu.Paper.assumption_4` |
+| Proposition 1 (part 1) | As stated |  | `JiaKallusYu.Paper.prop_1_part_1`, `JiaKallusYu.Paper.prop_1_part_1_state_laws` |
+| Proposition 1 (part 2) | False (counterexample) | moderate | `JiaKallusYu.Paper.prop_1_part_2_counterexample` |
+| Lemma 1 | As stated | nit | `JiaKallusYu.Paper.lemma_1`, `JiaKallusYu.Paper.lemma_1_needs_independent_starts` |
+| Equation (p_min) | Conditional | minor | `JiaKallusYu.Paper.eq_p_min`, `JiaKallusYu.Paper.eq_p_min_ge`, `JiaKallusYu.Paper.eq_p_min_cells`, `JiaKallusYu.Paper.eq_p_min_short_horizon` |
+| Theorem 1 | As stated | moderate | `JiaKallusYu.Paper.thm_1`, `JiaKallusYu.Paper.thm_1_explicit`, `JiaKallusYu.Paper.thm_1_explicit_pmin`, `JiaKallusYu.Paper.thm_1_needs_independent_starts` |
+| Proposition 2 | As stated |  | `JiaKallusYu.Paper.prop_2` |
+| Proposition 3 | As stated | moderate | `JiaKallusYu.Paper.prop_3`, `JiaKallusYu.Paper.prop_3_explicit`, `JiaKallusYu.Paper.prop_3_round_count`, `JiaKallusYu.Paper.prop_3_needs_independent_starts` |
+| Corollary 4 | Not formalized | nit | `JiaKallusYu.Paper.cor_4_count`, `JiaKallusYu.Paper.cor_4_count_counterexample` |
+| Lemma 2 | As stated |  | `JiaKallusYu.Paper.lemma_2` |
+| Lemma 3 | As stated |  | `JiaKallusYu.Paper.lemma_3` |
+| Lemma 4 | As stated | remark | `JiaKallusYu.Paper.lemma_4` |
+| Lemma 5 | Specialization |  | `JiaKallusYu.Paper.lemma_5` |
+| Lemma 6 | Corrected | moderate | `JiaKallusYu.Paper.lemma_6_counterexample`, `JiaKallusYu.Paper.lemma_6_diagonal_counterexample`, `JiaKallusYu.Paper.lemma_6_repaired` |
+| Lemma 7 | Corrected | moderate | `JiaKallusYu.Paper.lemma_7_counterexample`, `JiaKallusYu.Paper.lemma_7_mean_model`, `JiaKallusYu.Paper.lemma_7_repaired` |
 
 ### Non-vacuity witnesses
 
-- `JiaKallusYu.Paper.witness_prop_3_2` (Proposition 3.2): Proposition 3.2 on the non-vacuity witness.
-- `JiaKallusYu.Paper.witness_thm_3_1` (Theorem 3.1): Theorem 3.1 on the non-vacuity witness.
+- `JiaKallusYu.Paper.witness_thm_1` (Theorem 1): Theorem 1 applied to a two-unit instance with global effect 1 and noise.
+- `JiaKallusYu.Paper.witness_thm_1_explicit` (Theorem 1): The explicit bound applied to a two-unit copy chain with serially correlated states and noise.
+- `JiaKallusYu.Paper.witness_prop_2` (Proposition 2): Proposition 2 applied to a two-unit instance.
+- `JiaKallusYu.Paper.witness_prop_3` (Proposition 3): Proposition 3 applied to a two-unit instance.
 
 ### Not formalized
 
-- **Corollary 3.4**: Corollary 3.4 and the choice `r*` optimize the bound over `r`: calculus on top of the minimum-exposure MSE bound, whose constants change after the corrections.
-- **Corollary 3.5**: Corollary 3.5 is a rate for `κ`-growth graphs with a 3-net clustering and needs graph-specific counting.
-- **Corollary 3.7**: Corollary 3.7 is a rate for a specific graph and needs graph-specific counting, which inherits the `D + 1` correction.
-- **Corollary 3.8**: Corollary 3.8 is a rate for a spatial grid and needs graph-specific counting, which inherits the `D + 1` correction.
-- **Corollary 3.9** (remark): Corollary 3.9 (randomized graph cluster randomization) relies on Ugander and Yin's Lemma B.6, which `ugander-yin-proof-check.md` shows is false for paired complete randomization.
-- **Theorem 3.10**: Theorem 3.10 and the minimax discussion are heavy probability results, out of scope.
-- **Extensions and simulations**: The Hájek estimator, the exposure-mapping extensions and the simulations are out of scope.
+- **Corollary 1**: Corollary 1 and the choice `r*` optimize the bound of Theorem 1 over `r`. This is calculus on top of `thm_1` and is not formalized.
+- **Corollary 2**: Corollary 2 (no interference) is a rate that follows from Corollary 1 by counting dependent pairs.
+- **Corollary 3**: Corollary 3 (pure switchback) is a rate that follows from Corollary 1 with one cluster.
+- **Corollary 5**: Corollary 5 is a rate for `κ`-restricted growth graphs with a 3-net clustering. It needs counts that the paper cites from Ugander et al. (2013), which are not formalized here.
+- **Corollary 6**: Corollary 6 is a rate for a spatial grid and needs the grid's dependent-pair count.
+- **Corollary 7**: Corollary 7 (a clustering redrawn for each time block) needs the 1-hop-max exposure probabilities and the independence of far-apart units under that design. The `UganderYin` folder has versions of both for one period; the switchback version is not formalized here.
+- **Extensions and simulations** (minor): The Hájek estimator, the extensions and the simulations are not formalized. As printed, the simulation's competition term `min{0.25, max(0.75, x)}` is always `0.25`, so the simulated model would have no interference; the text describes `max{0.25, min(0.75, x)}`.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.JiaKallusYu.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Designs.Bernoulli`, `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Designs.Bernoulli`, `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Stat.FiniteDesign.FiniteDesignMeasure`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Statistics.DesignBased.Variance`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
-The bias result (Proposition 3.2) holds as stated. The variance result (Proposition 3.3) and the
-MSE result (Theorem 3.1) need two lemmas repaired and an independence assumption that the
-statements leave implicit. Each point comes with a Lean counterexample and the repair that the
-formalization proves, and with the repairs the bounds keep their shape. The full argument is in
+Theorem 1 (MSE), Proposition 2 (bias), and Proposition 3 (variance) of arXiv v6 hold as printed. They
+are proved with the paper's constants for the paper's own model: any measurable state space, Markov
+states that are independent across units, and noise with conditional mean zero, no cross-correlation,
+and bounded second moment (`Realization.mse_le`, `Realization.bias_le`, `Realization.var_le`). The
+full argument, and a table of the labels used here before 2026-12-24, are in
 [`docs/notes/jia-kallus-yu-proof-check.md`](../../../docs/notes/jia-kallus-yu-proof-check.md).
 
-- **Initial states.** Assumption 2.3 makes transitions independent across units, but
-  Definition 2.2 lets the initial law on `S^N` be arbitrary. With copy chains (`ρ = 1/2`) that all
-  start in one shared state, `T = ℓ = 1` and no interference, `Var Δ̂^r = 1/16 + (14/16)/N`.
-  Proposition 3.3 then fails for `N ≥ 755`, and Theorem 3.1 fails for `r = 5` and `N ≥ 1624`.
-  Lemma 2.8 fails already at `N = 2`. With independent initial states (a product law), every
-  hypothesis of the corrected bound is derived from the model.
-- **Lemma 7.3** claims `|Cov(Y_{it}, Y_{i't'} | W ∈ A)| ≤ e^{−|t−t'|/t_mix}`, but the conditioning
-  event leaves the shared block random. With one unit, one state, `T = ℓ = 2` and `Y_t = W_t`, the
-  covariance is `1/4` against a bound of `1/8`. The lemma holds when `A` is a single assignment,
-  which is the form the proofs use.
-- **Lemma 7.4** claims `|Cov(Δ̂_t, Δ̂_{t'})| ≤ 8e^{−|t−t'|/t_mix}` once `t + ℓ < t' − r`, but the
-  influence of a block decays only from its end. For the copy chain with `ρ = 1/2`, `T = 9`,
-  `ℓ = 7` and `r = 0`, `Cov(Δ̂_0, Δ̂_8) = 129/2048` against `8ρ⁸ = 64/2048`. The corrected bound is
-  `4ρ^{t'−t}[i = i'] + 8ρ^{t'−t−ℓ}` for `t + ℓ + r ≤ t'`.
-- **The proof of Proposition 3.3** counts up to `r + ℓ` rounds where there are `2(r + ℓ) + 1`, and
-  its integral step gives `16τe^{−(r+ℓ)/τ}` rather than `8τ`. The corrected Theorem 3.1 has the
-  factor `2(r + ℓ) + 1`, an explicit far-pair term `24ρ^{r+1}/((1 − ρ)T) · N^{−2}|{i ≁ i'}|`, and
-  no `r ≥ t_mix` hypothesis.
-- **Proposition 2.2, part 2** is false: with copy chains and `T = 1`, starting all units in state
-  0 versus 1 changes the GATE by exactly `ρ` for every `N`. The bound from part 1,
-  `2ρ/((1 − ρ)T)`, is `O(t_mix/T)`, not `O(t_mix log(NT)/(NT))`.
-- **Corollary 3.6** counts with `D` where it needs `D + 1`, since every unit depends on itself;
-  for `D ≥ 1` the rates are unchanged. Equation `p_min` is an equality only for untruncated
-  windows, and `≥` is what the bound uses.
-- Small points: Assumption 2.2 asks `E[ε ε'] ≤ 0` off the diagonal while the proofs use
-  independence; Assumption 2.3 has an off-by-one in which round `W_t` acts on; equation 121723
-  has `X_{it1}` for `X_{i't'1}`; and the final absorption step of Proposition 3.3 needs `r` large
-  relative to `t_mix`.
+- **The printed proof of Proposition 3 fails.** It uses Lemmas 6 and 7, which are false, and counts
+  `r + ℓ` near rounds where there can be `2(r + ℓ) + 1`. The constant 8 absorbs the repairs,
+  because Lemma 4 holds with half its constant and some window meets two blocks.
+- **Lemma 6** claims `|Cov(Y_{it}, Y_{i't'} | W ∈ A)| ≤ e^{−|t−t'|/t_mix}`, but the event leaves a
+  shared block's treatment random. With one state, `T = ℓ = 2`, and `Y_t = W_t`, the covariance is
+  `1/4` against a bound of `1/8`. It also fails on the diagonal, where noise `±2` gives variance 4
+  against 1. It holds for a single assignment and distinct unit-rounds.
+- **Lemma 7** claims decay from round `t`, but a block's influence decays only from its end. For a copy
+  chain with `ρ = 1/2`, `ℓ = 7`, and rounds 0 and 8, the covariance is `129/2048` against `64/2048`.
+  The repaired bound is `4ρ^{t'−t}[i = i'] + 8ρ^{t'−t−ℓ}`.
+- **Proposition 1, second display,** is false. With copy chains and one round, starting all units in
+  state 0 rather than 1 moves the GATE by exactly `ρ` for every `N`, so there is no factor `1/N`.
+- **Independence across units is needed.** The paper assumes it. With a shared initial state, which
+  the assumption excludes, Proposition 3's bound fails for `N ≥ 755` (`r = 2`) and Theorem 1's for
+  `N ≥ 1624` (`r = 5`).
+- **Equation (p_min)** is proved for a horizon `T ≥ r + ℓ`; it can fail for shorter ones.
+- **Not formalized:** the rates in Corollaries 1 to 7, the Hájek estimator, the extensions, and the
+  simulations. As printed, the simulation's competition term is always `0.25`.

@@ -38,6 +38,10 @@ extend-ignore-re = [
   # Verbatim quotes of Ogburn et al. (arXiv:1705.08527)
   "asymptotically neglible",
   "variance esitmation",
+  # Label in a verbatim quote of Faridani & Leung (arXiv:2609.08335)
+  "wass2",
+  # Verbatim quote of Lindon & Malek (arXiv:2011.03567)
+  "observation having occured",
   # Verbatim quotes of Peng, Ye & Zheng (arXiv:2503.02271)
   "z_iz_j",
   "assum:second-order-finite-difference",

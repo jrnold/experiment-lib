@@ -1,5 +1,5 @@
 /-
-Jia, Kallus & Yu (arXiv:2312.15574v6): the minimum-exposure form of the corrected Theorem 3.1,
+Jia, Kallus & Yu (arXiv:2312.15574v6): the minimum-exposure form of `Model.mse_le`,
 and non-vacuity witnesses.
 
 * `Setup.vt_le_pmin`: `v_{it} = 1/p_{it1} + 1/p_{it0} ≤ q^{−k_i} + (1 − q)^{−k_i}` with
@@ -10,7 +10,7 @@ and non-vacuity witnesses.
   `ℓ = 2`, the fair design, and the full model (`FullModel.lean`) of the copy chain with
   `ρ = 1/2` started in state 0, with random states and independent noise `±1/2` (`σ² = 1/4`).
   `W.hyps` derives every hypothesis of `mse_le` (`MeanBounded`, `Causal`, `Mixing`, `CondCov`,
-  `SecondMoment (1 + σ²)`, `0 ≤ ρ < 1`) from the model: `Mixing` by Lemma 6.1, `CondCov` from
+  `SecondMoment (1 + σ²)`, `0 ≤ ρ < 1`) from the model: `Mixing` by Lemma 2, `CondCov` from
   rapid mixing and independence across units (`Markov.full_condCov`). `W.cc_ne_zero`: the
   conditional covariances are not trivial (`1/8`). `W.dep`: the units are adjacent in the
   dependence graph. `W.gate_ge`: the effect is not trivial (`Δ ≥ 1/2`). `W.mse` and `W.bias`
@@ -55,7 +55,7 @@ namespace Model
 
 variable {S : Setup U K} {Ω : Type*} [Fintype Ω] (M : Model S Ω)
 
-/-- **Theorem 3.1, corrected, minimum-exposure form.** Under the model hypotheses with
+/-- **The explicit MSE bound, minimum-exposure form.** Under the model hypotheses with
 [`0 ≤ ρ < 1`](hyp:hρ0,hρ1), [`MSE(Δ̂^r) ≤ 4ρ^{2r} + ((2(r+ℓ)+1)/T) M₂ N^{−2} Σ_{i≁i'} √(V_i V_{i'})
 + 24ρ^{r+1}/((1 − ρ)T) · N^{−2} |{i ≁ i'}|`](goal) with `V_i = q^{−k_i} + (1 − q)^{−k_i}`. -/
 theorem mse_le_pmin {ρ M2 : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hB : M.MeanBounded)
@@ -187,7 +187,7 @@ theorem gate_ge : 1 / 2 ≤ M.gate := by
   rw [h8]
   linarith
 
-/-- [The corrected MSE bound applies to the witness](goal). -/
+/-- [The explicit MSE bound applies to the witness](goal). -/
 theorem mse (r : ℕ) :
     M.joint.E (fun z => (M.est r z - M.gate) ^ 2)
       ≤ 4 * (1 / 2 : ℝ) ^ (2 * r)

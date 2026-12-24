@@ -10,19 +10,20 @@ the cell assignment `A` from the clustered switchback design, then `ω ~ κ (tre
 
 * `m i t w = E[Y_{it} | W = w]`, `cc = Cov(Y_{it}, Y_{i't'} | W = w)`.
 * `gHT r i t A = X_{it1}/p_{it1} − X_{it0}/p_{it0}`, `hY` (the paper's `Ŷ^r_{ita}`), `hD`
-  (`Δ̂^r_{it} = gHT · Y_{it}`), `est` (`Δ̂^r`), `gate` (`Δ`, Definition 2.2).
+  (`Δ̂^r_{it} = gHT · Y_{it}`), `est` (`Δ̂^r`), `gate` (`Δ`, Definition 2).
 * Hypotheses on the model, each a consequence of the paper's assumptions (the map is in
   `docs/notes/jia-kallus-yu-proof-check.md`):
-  - `MeanBounded`: `0 ≤ m ≤ 1` (Assumption 2.1, `μ ∈ [0, 1]`, with `E[ε | S, W] = 0`);
+  - `MeanBounded`: `0 ≤ m ≤ 1` (Assumption 1, `μ ∈ [0, 1]`, with `E[ε | S, W] = 0`);
   - `Causal`: `m i t` depends only on the treatments of `nb i` up to round `t` (eq. 2.1);
   - `Mixing ρ`: if `w, w'` agree on `nb i × [t − n, t]` then `|m i t w − m i t w'| ≤ ρⁿ`
-    (Lemma 6.1 with `μ ∈ [0, 1]`, `ρ = e^{−1/t_mix}`; derived from a finite Markov model in
+    (Lemma 2 with `μ ∈ [0, 1]`, `ρ = e^{−1/t_mix}`; derived from a finite Markov model in
     `Markov.lean`);
   - `SecondMoment M₂`: `E[Y_{it}² | W] ≤ M₂` (`M₂ = 1 + σ²`: `μ² ≤ 1`, `E[ε² | S, W] ≤ σ²`);
   - `CondCov ρ`: for distinct `(i, t) ≠ (i', t')`, `|Cov(Y_{it}, Y_{i't'} | W)| ≤ ρ^{|t − t'|}`
-    if `i = i'` and `= 0` if `i ≠ i'`. `FullModel.lean` derives it for the paper's model with
-    independent initial states (`Markov.full_condCov`). The second half fails with a joint
-    initial law, which the paper's Definition 2.2 allows (`ExShared` in `Counterexamples.lean`).
+    if `i = i'` and `= 0` if `i ≠ i'`. `FullModel.lean` derives it for finite Markov
+    models (`Markov.full_condCov`) and `General.lean` for the paper's model
+    (`Realization.condCov`). The second half uses the paper's independence across units given
+    `W`; a shared initial state breaks it (`ExShared` in `Counterexamples.lean`).
 * Design facts: `E_X_div` (`E[X/p] = 1`), `abs_gHT`, `E_abs_gHT` (`E|gHT| = 2`), `E_gHT_sq`
   (`E[gHT²] = 1/p₁ + 1/p₀`), `E_joint` (expectations average the conditional ones).
 -/
@@ -158,11 +159,11 @@ lemma hD_eq (r : ℕ) (i : U) (t : Fin S.T) (z : (K × Fin S.T → Bool) × Ω) 
     M.hD r i t z = M.hY r true i t z - M.hY r false i t z := by
   unfold hD hY Setup.gHT; ring
 
-/-- The [radius-`r` truncated Horvitz–Thompson estimator `Δ̂^r`](goal) (Definition 2.3). -/
+/-- The [radius-`r` truncated Horvitz–Thompson estimator `Δ̂^r`](goal) (Definition 5). -/
 noncomputable def est (r : ℕ) (z : (K × Fin S.T → Bool) × Ω) : ℝ :=
   (1 / ((Fintype.card U : ℝ) * S.T)) * ∑ i, ∑ t, M.hD r i t z
 
-/-- The [global average treatment effect `Δ`](goal) (Definition 2.2). -/
+/-- The [global average treatment effect `Δ`](goal) (Definition 2). -/
 noncomputable def gate : ℝ :=
   (1 / ((Fintype.card U : ℝ) * S.T)) *
     ∑ i, ∑ t, (M.m i t (fun _ _ => true) - M.m i t (fun _ _ => false))
@@ -178,7 +179,7 @@ def Causal : Prop :=
   ∀ i t w w', (∀ j ∈ S.nb i, ∀ s : Fin S.T, s.val ≤ t.val → w j s = w' j s) →
     M.m i t w = M.m i t w'
 
-/-- **Decaying temporal interference** (the conclusion of Lemma 6.1 for the mean): [agreement
+/-- **Decaying temporal interference** (the conclusion of Lemma 2 for the mean): [agreement
 on `nb i × [t − n, t]` moves `m i t` by at most `ρⁿ`](goal). -/
 def Mixing (ρ : ℝ) : Prop :=
   ∀ i t (n : ℕ) w w', (∀ j ∈ S.nb i, ∀ s : Fin S.T, t.val - n ≤ s.val → s.val ≤ t.val →

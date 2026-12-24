@@ -17,12 +17,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
+| Section 3.1, stochastic order | Specialization |  | `LindonSandenShirikian.Paper.sec_3_1` |
+| Equation (1) | Specialization |  | `LindonSandenShirikian.Paper.eq_1` |
 | Equation (2) | As stated |  | `LindonSandenShirikian.Paper.eq_2` |
 | Equation (3) | As stated |  | `LindonSandenShirikian.Paper.eq_3` |
 | Equation (4) | As stated |  | `LindonSandenShirikian.Paper.eq_4` |
 | Equation (5) | As stated |  | `LindonSandenShirikian.Paper.eq_5`, `LindonSandenShirikian.Paper.eq_5_iid` |
 | Equation (6) | As stated |  | `LindonSandenShirikian.Paper.eq_6` |
-| Equation (7) | As stated |  | `LindonSandenShirikian.Paper.eq_7`, `LindonSandenShirikian.Paper.eq_7_right`, `LindonSandenShirikian.Paper.eq_7_prob` |
+| Equation (7) | As stated |  | `LindonSandenShirikian.Paper.eq_7`, `LindonSandenShirikian.Paper.eq_7_right`, `LindonSandenShirikian.Paper.eq_7_prob`, `LindonSandenShirikian.Paper.eq_7_right_prob` |
+| Section 3.2.2, order statistics | As stated |  | `LindonSandenShirikian.Paper.sec_3_2_2` |
 | Equation (8) | As stated |  | `LindonSandenShirikian.Paper.eq_8` |
 | Proposition 3.1 | As stated |  | `LindonSandenShirikian.Paper.prop_3_1`, `LindonSandenShirikian.Paper.prop_3_1_event` |
 | Equation (9) | As stated |  | `LindonSandenShirikian.Paper.eq_9` |
@@ -30,29 +33,30 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Corollary 3.3 | Corrected | moderate | `LindonSandenShirikian.Paper.cor_3_3`, `LindonSandenShirikian.Paper.cor_3_3_counterexample`, `LindonSandenShirikian.Paper.cor_3_3_printed_excludes` |
 | Equation (10) | Corrected | moderate | `LindonSandenShirikian.Paper.eq_10`, `LindonSandenShirikian.Paper.eq_10_counterexample` |
 | Theorem 3.4 | As stated | nit | `LindonSandenShirikian.Paper.thm_3_4`, `LindonSandenShirikian.Paper.thm_3_4_iid`, `LindonSandenShirikian.Paper.thm_3_4_reject_iff`, `LindonSandenShirikian.Paper.thm_3_4_pvalue`, `LindonSandenShirikian.Paper.thm_3_4_root`, `LindonSandenShirikian.Paper.thm_3_4_nonempty`, `LindonSandenShirikian.Paper.thm_3_4_empty` |
-| Equation (11) | As stated |  | `LindonSandenShirikian.Paper.eq_11` |
-| Equation (12) | Corrected | minor | `LindonSandenShirikian.Paper.eq_12`, `LindonSandenShirikian.Paper.eq_12_half`, `LindonSandenShirikian.Paper.eq_12_counterexample` |
-| Equation (13) | As stated |  | `LindonSandenShirikian.Paper.eq_13` |
-| Corollary 3.5 | As stated | nit | `LindonSandenShirikian.Paper.cor_3_5`, `LindonSandenShirikian.Paper.cor_3_5_reject_iff` |
-| Equation (14) | As stated |  | `LindonSandenShirikian.Paper.eq_14` |
-| Section 3.2.6, test of A = B | As stated |  | `LindonSandenShirikian.Paper.sec_3_2_6_typeI`, `LindonSandenShirikian.Paper.sec_3_2_6_min`, `LindonSandenShirikian.Paper.sec_3_2_6_closed` |
-| Section 3.2.6, equivalent statements | Corrected | moderate | `LindonSandenShirikian.Paper.sec_3_2_6_bullets_12`, `LindonSandenShirikian.Paper.sec_3_2_6_bullets_23`, `LindonSandenShirikian.Paper.sec_3_2_6_bullets_34`, `LindonSandenShirikian.Paper.sec_3_2_6_counterexample` |
+| Equation (11) | As stated | nit | `LindonSandenShirikian.Paper.eq_11`, `LindonSandenShirikian.Paper.eq_11_exists` |
+| Equation (12) | Corrected | minor | `LindonSandenShirikian.Paper.eq_12`, `LindonSandenShirikian.Paper.eq_12_half`, `LindonSandenShirikian.Paper.eq_12_printed_lt`, `LindonSandenShirikian.Paper.eq_12_counterexample` |
+| Equation (13) | As stated | nit | `LindonSandenShirikian.Paper.eq_13`, `LindonSandenShirikian.Paper.eq_13_closed` |
+| Corollary 3.5 | As stated | nit | `LindonSandenShirikian.Paper.cor_3_5`, `LindonSandenShirikian.Paper.cor_3_5_reject_iff`, `LindonSandenShirikian.Paper.cor_3_5_root` |
+| Equation (14) | As stated | nit | `LindonSandenShirikian.Paper.eq_14` |
+| Section 3.2.6, test of A = B | As stated | nit | `LindonSandenShirikian.Paper.sec_3_2_6_typeI`, `LindonSandenShirikian.Paper.sec_3_2_6_min`, `LindonSandenShirikian.Paper.sec_3_2_6_closed`, `LindonSandenShirikian.Paper.sec_3_2_6_sandwich` |
+| Section 3.2.6, equivalent statements | Corrected | moderate | `LindonSandenShirikian.Paper.sec_3_2_6_bullets_12`, `LindonSandenShirikian.Paper.sec_3_2_6_bullets_23`, `LindonSandenShirikian.Paper.sec_3_2_6_bullets_34`, `LindonSandenShirikian.Paper.sec_3_2_6_bullet_5`, `LindonSandenShirikian.Paper.sec_3_2_6_counterexample` |
 | Equation (15) | As stated |  | `LindonSandenShirikian.Paper.eq_15`, `LindonSandenShirikian.Paper.eq_15_le` |
-| Section 3.2.7, tolerance | As stated | nit | `LindonSandenShirikian.Paper.sec_3_2_7`, `LindonSandenShirikian.Paper.sec_3_2_7_width` |
+| Section 3.2.7, tolerance | As stated | remark | `LindonSandenShirikian.Paper.sec_3_2_7`, `LindonSandenShirikian.Paper.sec_3_2_7_up`, `LindonSandenShirikian.Paper.sec_3_2_7_width` |
 | Equation (16) | As stated |  | `LindonSandenShirikian.Paper.eq_16`, `LindonSandenShirikian.Paper.eq_16_two` |
+| Equation (17) | As stated |  | `LindonSandenShirikian.Paper.eq_17`, `LindonSandenShirikian.Paper.eq_17_iid` |
 | Equation (18) | As stated |  | `LindonSandenShirikian.Paper.eq_18`, `LindonSandenShirikian.Paper.eq_18_valid`, `LindonSandenShirikian.Paper.eq_18_valid_iid` |
-| Equation (19) | Conditional | minor | `LindonSandenShirikian.Paper.eq_19`, `LindonSandenShirikian.Paper.eq_19_anti` |
+| Equation (19) | Conditional | minor | `LindonSandenShirikian.Paper.eq_19`, `LindonSandenShirikian.Paper.eq_19_range`, `LindonSandenShirikian.Paper.eq_19_anti` |
 | Section 3.3.1, closed form | Corrected | minor | `LindonSandenShirikian.Paper.sec_3_3_1`, `LindonSandenShirikian.Paper.sec_3_3_1_printed`, `LindonSandenShirikian.Paper.sec_3_3_1_counterexample`, `LindonSandenShirikian.Paper.sec_3_3_1_sandwich` |
 | Equation (20) | Conditional | minor | `LindonSandenShirikian.Paper.eq_20` |
 | Equation (21) | Conditional | minor | `LindonSandenShirikian.Paper.eq_21`, `LindonSandenShirikian.Paper.eq_21_valid`, `LindonSandenShirikian.Paper.eq_21_anytime`, `LindonSandenShirikian.Paper.eq_21_stopping` |
-| Section 3.3.2, approximate null | As stated |  | `LindonSandenShirikian.Paper.sec_3_3_2_le`, `LindonSandenShirikian.Paper.sec_3_3_2_ge`, `LindonSandenShirikian.Paper.sec_3_3_2_eq` |
+| Section 3.3.2, approximate null | Conditional | minor | `LindonSandenShirikian.Paper.sec_3_3_2_le_prob`, `LindonSandenShirikian.Paper.sec_3_3_2_ge_prob`, `LindonSandenShirikian.Paper.sec_3_3_2_eq_prob`, `LindonSandenShirikian.Paper.sec_3_3_2_le`, `LindonSandenShirikian.Paper.sec_3_3_2_ge`, `LindonSandenShirikian.Paper.sec_3_3_2_eq` |
 | Table 1 | Corrected | moderate | `LindonSandenShirikian.Paper.table_1_le`, `LindonSandenShirikian.Paper.table_1_ge`, `LindonSandenShirikian.Paper.table_1_eq`, `LindonSandenShirikian.Paper.table_1_counterexample` |
-| Section 3.3.3, maximum sample size | Corrected | nit | `LindonSandenShirikian.Paper.sec_3_3_3` |
+| Section 3.3.3, maximum sample size | As stated | remark | `LindonSandenShirikian.Paper.sec_3_3_3`, `LindonSandenShirikian.Paper.sec_3_3_3_exists`, `LindonSandenShirikian.Paper.sec_3_3_3_band` |
 | Equation (23) | As stated |  | `LindonSandenShirikian.Paper.eq_23`, `LindonSandenShirikian.Paper.eq_23_event` |
 | Equation (24) | As stated | nit | `LindonSandenShirikian.Paper.eq_24`, `LindonSandenShirikian.Paper.eq_24_empty` |
-| Equation (25) | As stated |  | `LindonSandenShirikian.Paper.eq_25` |
-| Equation (26) | As stated |  | `LindonSandenShirikian.Paper.eq_26` |
-| Equation (27) | As stated |  | `LindonSandenShirikian.Paper.eq_27` |
+| Equation (25) | Corrected | nit | `LindonSandenShirikian.Paper.eq_25`, `LindonSandenShirikian.Paper.eq_25_counterexample` |
+| Equation (26) | Conditional | minor | `LindonSandenShirikian.Paper.eq_26` |
+| Equation (27) | Conditional | minor | `LindonSandenShirikian.Paper.eq_27` |
 | Equation (28) | Corrected | moderate | `LindonSandenShirikian.Paper.eq_28`, `LindonSandenShirikian.Paper.eq_28_counterexample` |
 
 ### Non-vacuity witnesses
@@ -70,7 +74,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LindonSandenShirikian.Paper.witness_eq_8_applied` (Equation (8)): The hypotheses of Equation (8) are satisfiable.
 - `LindonSandenShirikian.Paper.witness_prop_3_1_eq_9_applied` (Proposition 3.1, Equation (9)): The hypotheses of Proposition 3.1 and Equation (9) are satisfiable.
 - `LindonSandenShirikian.Paper.witness_cor_3_2_applied` (Corollary 3.2): The hypotheses of Corollary 3.2 are satisfiable.
-- `LindonSandenShirikian.Paper.witness_cor_3_3_applied` (Corollary 3.3): The hypotheses of Corollary 3.3 are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_7_right_prob_applied` (Equation (7)): The hypotheses of Equation (7) (`eq_7_right_prob`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_sec_3_2_2_applied` (Section 3.2.2, order statistics): The order-statistic identity at the sample `0, 1, 2`.
+- `LindonSandenShirikian.Paper.witness_sec_3_2_6_bullet_5_applied` (Section 3.2.6, equivalent statements): The quantile bands of two separated samples are disjoint.
+- `LindonSandenShirikian.Paper.witness_sec_3_2_7_applied` (Section 3.2.7, tolerance): The hypotheses of Section 3.2.7 are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_17_applied` (Equation (17)): The hypotheses of Equation (17) (`eq_17`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_17_iid_applied` (Equation (17)): The hypotheses of Equation (17) (`eq_17_iid`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_eq_19_applied` (Equation (19)): Howard & Ramdas's bound, the hypothesis of Equation (19), is satisfiable.
+- `LindonSandenShirikian.Paper.witness_cor_3_3_applied` (Corollary 3.3, Equation (10)): The hypotheses of Corollary 3.3 and Equation (10) are satisfiable.
 - `LindonSandenShirikian.Paper.witness_thm_3_4_applied` (Theorem 3.4): The hypotheses of Theorem 3.4 (`thm_3_4`) are satisfiable.
 - `LindonSandenShirikian.Paper.witness_thm_3_4_iid_applied` (Theorem 3.4): The hypotheses of Theorem 3.4 (`thm_3_4_iid`) are satisfiable.
 - `LindonSandenShirikian.Paper.witness_eq_16_applied` (Equation (16)): The hypotheses of Equation (16) (`eq_16`) are satisfiable.
@@ -82,18 +93,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LindonSandenShirikian.Paper.witness_eq_21_valid_applied` (Equation (21)): The hypotheses of Equation (21) (`eq_21_valid`) are satisfiable.
 - `LindonSandenShirikian.Paper.witness_eq_21_anytime_applied` (Equation (21)): The hypotheses of Equation (21) (`eq_21_anytime`) are satisfiable.
 - `LindonSandenShirikian.Paper.witness_eq_21_stopping_applied` (Equation (21)): The hypotheses of Equation (21) (`eq_21_stopping`) are satisfiable.
-- `LindonSandenShirikian.Paper.witness_table_1_le_applied` (Table 1): The hypotheses of Table 1 (`table_1_le`) are satisfiable.
-- `LindonSandenShirikian.Paper.witness_table_1_ge_applied` (Table 1): The hypotheses of Table 1 (`table_1_ge`) are satisfiable.
-- `LindonSandenShirikian.Paper.witness_table_1_eq_applied` (Table 1): The hypotheses of Table 1 (`table_1_eq`) are satisfiable.
+- `LindonSandenShirikian.Paper.witness_table_1_le_applied` (Table 1, Section 3.3.2, approximate null): The hypotheses of Table 1 (`table_1_le`) and Section 3.3.2 are satisfiable.
+- `LindonSandenShirikian.Paper.witness_table_1_ge_applied` (Table 1, Section 3.3.2, approximate null): The hypotheses of Table 1 (`table_1_ge`) and Section 3.3.2 are satisfiable.
+- `LindonSandenShirikian.Paper.witness_table_1_eq_applied` (Table 1, Section 3.3.2, approximate null): The hypotheses of Table 1 (`table_1_eq`) and Section 3.3.2 are satisfiable.
 - `LindonSandenShirikian.Paper.witness_eq_23_applied` (Equation (23)): The hypotheses of Equation (23) are satisfiable.
 - `LindonSandenShirikian.Paper.witness_eq_26_28_applied` (Equation (26), Equation (27), Equation (28)): The hypotheses of Equations (26), (27) and (28) are satisfiable.
 
 ### Not formalized
 
-- **Equation (1)**: The risk difference `E L(B) − E L(A)`, a definition; the claim that `B ≼ A` iff `E L(B) ≤ E L(A)` for every nondecreasing `L` is classical (Hadar & Russell 1969), cited.
-- **Section 3.2.2, order statistics**: The order-statistic description `Q_n(p) = x_(⌊np⌋+1)`, `Q_n^→(p) = x_(⌈np⌉)`: checked by hand and in the Python mirror.
-- **Equation (17)**: Darling & Robbins's radius, cited; not checked.
-- **Equation (22)** (nit): The renewal likelihood of a censored sequence of waiting times. The product runs to `n` where `n_a` is meant, and a parenthesis is missing.
+- **Equation (22)** (nit): The renewal likelihood of a censored sequence of waiting times. The product runs to `n − 1` where `n_a − 1` is meant, and a parenthesis is missing.
 - **Section 4**: Case studies on Netflix data.
 - **Appendix E**: Simulation study.
 
@@ -107,37 +115,39 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 The tests are built from confidence bands on the two distribution functions, with no martingales
 or mixtures. Proposition 3.1, Corollary 3.2, Theorem 3.4, Corollary 3.5, the two-sided test of
-Section 3.2.6, the sandwich (13), the sample size (15), Szörényi et al.'s radius (18), and the
-one-sided rows of Table 1 hold as stated. The errors are in the lower bound for `‖F_b − F_a‖∞`
-and in a few constants and ranges. The full argument is in
+Section 3.2.6, the sandwich (13), the sample size (15), Darling and Robbins's radius (17), Szörényi
+et al.'s radius (18), and the one-sided rows of Table 1 hold. The errors are in the lower bound for
+`‖F_b − F_a‖∞` and in a few constants and ranges. The full argument is in
 [`docs/notes/lindon-sanden-shirikian-proof-check.md`](../../../docs/notes/lindon-sanden-shirikian-proof-check.md).
 
 - **Corollary 3.3's lower bound** is wrong (moderate). The printed `l = max(|inf d^u|, |sup d^l|)`
   should be `max(0, sup d^l, −inf d^u)`. If the two empirical distribution functions coincide, the
-  printed `l` is at least `min(1, ε_a, ε_b) > 0` while `‖d‖∞ = 0` (`supNorm_lt_normLowPrinted`), and in
-  the point-mass model the printed interval never covers `0` (`normLowPrinted_never_covers`). The
-  error carries into Table 1, whose third row rejects a true null at every sample size
-  (`normLowPrinted_const_rejects`), into the first bullet of Section 3.2.6
-  (`normLowPrinted_pos_not_reject`), and into eq. (28). The text describes the correct rule, so this
-  looks like a slip in the formula.
+  printed `l` is positive while `‖d‖∞ = 0` (`supNorm_lt_normLowPrinted`), and in the point-mass model
+  the printed interval misses `0` (`normLowPrinted_never_covers`). The error carries into Table 1,
+  whose third row rejects a true null at every sample size, and into eq. (28)
+  (`normLowPrinted_const_rejects`), and into the first bullet of Section 3.2.6
+  (`normLowPrinted_pos_not_reject`). The text describes the correct rule, so this looks like a slip in
+  the formula.
 - **Eq. (12)** gives half the root of (11) (minor). The p-value is `min(1, 4 exp(−nD²/2))`
-  (`pValueOf_dkw_eq`), not the printed `2 exp(−nD²/2)` (`printedPValue_mul_two`). Rejecting when the
-  printed value is at most `α` is the level-`2α` test; at the level equal to the printed value the
-  Theorem 3.4 test does not reject (`not_reject_at_printedPValue`).
+  (`pLE_equal_eq`), not the printed `2 exp(−nD²/2)`, which is strictly smaller whenever it is below `1`
+  (`printedPValue_lt_pLE`). With eight observations per arm and completely separated samples the
+  printed value is below `0.05` but the level-`0.05` test does not reject
+  (`printedPValue_false_rejection`).
 - **Section 3.3.1's closed form** prints `3624` where the root has `3224 = 2 · 1612` (minor). The
   printed value is conservative and still valid (`printedSeq_eq`, `pValueOf_howard_eq`), but the
-  printed bracket for `n_a ≠ n_b` need not contain the root.
+  printed bracket for `n_a ≠ n_b` need not contain the root (numerical example).
 - **Eq. (19)** is used above the level cap `α ≤ 1612e^{−35/4} ≈ 0.2554` of Howard and Ramdas's
-  (2022) theorem (minor, so conditional; `howard_range_iff`). The sequential p-values (20) and (21)
-  are proved valid only for `s < 2αmax ≈ 0.51` (`measure_pSeq_le`, `measure_runMin_le`). With Szörényi et al.'s
-  radius the cap is `1`.
-- **Nits.** Appendix B's claim that the rejection set is nonempty can fail, so the p-value is
-  `min(1, root)` (`never_rejects_one`). Section 3.2.7 needs `r < τ/2`, not `r ≤ τ/2`
-  (`stops_of_band_lt`), and eq. (22) has an index typo.
+  (2022) theorem (minor; `howard_range_iff`). Their theorem is a hypothesis here
+  (`HowardRamdasBound`, `timeUniform_howard`). With (19), the sequential results (20), (21), Section
+  3.3.2, Table 1, and (26)–(28) are proved only for levels below `2αmax ≈ 0.51`. With Szörényi et
+  al.'s radius the cap is `1` and the DKW inequality suffices.
+- **Nits and remarks.** Appendix B's claim that the rejection set is nonempty is false
+  (`appendixB_nonempty_false`), so the p-value is `min(1, root)`. The radius (19), called tighter than
+  (18), is wider for `n ≤ 186` at `α = 0.05` (numerical). Eq. (22) has an index typo. The root of (11)
+  has a closed form for unequal sample sizes (`pLE_eq_closedRoot`).
 
 Eq. (4), the DKW inequality with Massart's constant, is proved for i.i.d. real data from PaperLib's
-Massart bound, with no continuity assumption (`dkw_iid`); eqs. (5) and (18) and Theorem 3.4 are
-restated for i.i.d. data (`eq_5_iid`, `eq_18_valid_iid`, `thm_3_4_iid`), and the other results keep
-the weaker hypothesis `DKW`. Not formalized: eq. (17), Howard and Ramdas's Theorem 2 (a hypothesis
-`TimeUniform`), eq. (22) and the renewal model, and the case studies and simulations. The order
-statistics after eq. (7) and bullet 5 of Section 3.2.6 were checked by hand and in Python only.
+Massart bound, with no continuity assumption (`dkw_iid`); eqs. (5), (17), and (18) and Theorem 3.4 are
+restated for i.i.d. data, and the other results keep the weaker hypothesis `DKW`. Not formalized:
+Howard and Ramdas's Theorem 2 (a hypothesis), eq. (22) and the renewal model, and the case studies
+and simulations.

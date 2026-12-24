@@ -140,6 +140,28 @@ lemma sigmaInt_one_pos {a : ℝ} (ha : 0 < a) : 0 < sigmaInt a 1 := by
   rw [sigmaInt_one ha]
   exact mul_pos (rpow_pos_of_pos two_pos a) (Gamma_pos_of_pos ha)
 
+/-- The numerator of eq. (9) after both integrals over `δ` and `σ²`. -/
+theorem bfNum_eq_sigmaInt {φ m : ℝ} (hφ : 0 < φ) (hm : 0 < m) (ν δh rss : ℝ) :
+    bfNum φ m ν δh rss =
+      √(φ / (φ + m)) * sigmaInt ((ν + 1) / 2) (rss + (m - m * m / (φ + m)) * δh ^ 2) := by
+  have hexp : -(ν + 1) / 2 = -((ν + 1) / 2) := by ring
+  unfold bfNum sigmaInt
+  rw [← integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+  have ht : 0 < t := ht
+  have hfun : (fun δ => t ^ (-(ν + 1) / 2) * exp (-(m * (δh - δ) ^ 2 + rss) / (2 * t)) *
+      priorDens φ t δ) = fun δ => t ^ (-(ν + 1) / 2) *
+        (exp (-(m * (δh - δ) ^ 2 + rss) / (2 * t)) * priorDens φ t δ) := by
+    funext δ; ring
+  rw [hfun, integral_const_mul, integral_delta hφ hm ht, hexp]
+  ring
+
+/-- The denominator of eq. (9) is a `σ²`-integral. -/
+theorem bfDen_eq_sigmaInt (m ν δh rss : ℝ) :
+    bfDen m ν δh rss = sigmaInt ((ν + 1) / 2) (m * δh ^ 2 + rss) := by
+  unfold bfDen sigmaInt
+  rw [show -(ν + 1) / 2 = -((ν + 1) / 2) by ring]
+
 /-- **Theorem 4.1, eq. (9), `d = 1`.** The ratio of the alternative's and the null's marginal
 likelihoods under the right-Haar prior `1/σ²` and the `N(0, σ²/φ)` prior on `δ` equals the
 closed form `bayesFactor φ m ν ξ̂` with `ξ̂ = δ̂/s` and `s² = RSS/ν`. -/
@@ -151,23 +173,8 @@ theorem bf_closedForm {φ m ν rss : ℝ} (hφ : 0 < φ) (hm : 0 < m) (hν : 0 <
   have hk := shrink_pos hφ hm
   have hB1 : 0 < rss + (m - m * m / (φ + m)) * δh ^ 2 := by positivity
   have hB0 : 0 < m * δh ^ 2 + rss := by positivity
-  have hnum : bfNum φ m ν δh rss =
-      √(φ / (φ + m)) * sigmaInt ((ν + 1) / 2) (rss + (m - m * m / (φ + m)) * δh ^ 2) := by
-    unfold bfNum sigmaInt
-    rw [← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
-    have ht : 0 < t := ht
-    have hfun : (fun δ => t ^ (-(ν + 1) / 2) * exp (-(m * (δh - δ) ^ 2 + rss) / (2 * t)) *
-        priorDens φ t δ) = fun δ => t ^ (-(ν + 1) / 2) *
-          (exp (-(m * (δh - δ) ^ 2 + rss) / (2 * t)) * priorDens φ t δ) := by
-      funext δ; ring
-    rw [hfun, integral_const_mul, integral_delta hφ hm ht, hexp]
-    ring
-  have hden : bfDen m ν δh rss = sigmaInt ((ν + 1) / 2) (m * δh ^ 2 + rss) := by
-    unfold bfDen sigmaInt
-    rw [hexp]
   have hJ := sigmaInt_one_pos ha
-  rw [hnum, hden, sigmaInt_scale _ hB1, sigmaInt_scale _ hB0]
+  rw [bfNum_eq_sigmaInt hφ hm, bfDen_eq_sigmaInt, sigmaInt_scale _ hB1, sigmaInt_scale _ hB0]
   unfold bayesFactor
   have hξ : (δh / √(rss / ν)) ^ 2 = δh ^ 2 * ν / rss := by
     rw [div_pow, sq_sqrt (by positivity)]

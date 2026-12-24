@@ -18,38 +18,44 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | Definition 1 | As stated |  | `HuWager.Paper.definition1` |
-| Definition 2 | As stated |  | `HuWager.Paper.definition2` |
+| Definition 2 | As stated |  | `HuWager.Paper.definition2`, `HuWager.Paper.definition2_design`, `HuWager.Paper.definition2_estimator` |
 | Assumption 2 | As stated |  | `HuWager.Paper.assumption2` |
 | §2 estimands | As stated |  | `HuWager.Paper.fateEstimand`, `HuWager.Paper.gateEstimand` |
 | Proofs of Lemmas 11 and 16, mixing step | As stated |  | `HuWager.Paper.mixing_tv`, `HuWager.Paper.mixing_mean` |
-| Proof of Lemma 11, per-period step | As stated |  | `HuWager.Paper.lemma_11_per_period`, `HuWager.Paper.lemma_11_per_period_attained`, `HuWager.Paper.lemma_11_copy_chain_contraction` |
-| Proof of Lemma 16, burn-in step | As stated |  | `HuWager.Paper.lemma_16_burnin` |
+| Proof of Lemma 11, per-period step | As stated | nit | `HuWager.Paper.lemma_11_per_period`, `HuWager.Paper.lemma_11_per_period_attained`, `HuWager.Paper.lemma_11_copy_chain_contraction` |
+| Proof of Lemma 16, burn-in step | As stated | nit | `HuWager.Paper.lemma_16_burnin` |
 | Proof of Lemma 11, Hájek weights | As stated |  | `HuWager.Paper.lemma_11_hajek_treated`, `HuWager.Paper.lemma_11_hajek_control` |
 | Theorem 1, mixing bias | As stated | remark | `HuWager.Paper.thm_1_no_carryover`, `HuWager.Paper.thm_1_carry`, `HuWager.Paper.thm_1_bias`, `HuWager.Paper.thm_1_bias_paper` |
 | Theorem 1, burn-in bias | As stated |  | `HuWager.Paper.thm_1_gate_eq`, `HuWager.Paper.thm_1_fate_sub_gate`, `HuWager.Paper.thm_1_burnin` |
-| Corollary 2 | Partial |  | `HuWager.Paper.cor_2_rate` |
-| Corollary 7 | Partial | moderate | `HuWager.Paper.cor_7_at_paper_l`, `HuWager.Paper.cor_7_at_paper_l_cube`, `HuWager.Paper.cor_7_bias_only`, `HuWager.Paper.cor_7_lead_ge`, `HuWager.Paper.cor_7_lead_opt`, `HuWager.Paper.cor_7_constant_below` |
-| Corollary 3 | Partial |  | `HuWager.Paper.cor_3_bound` |
-| Corollary 8 | Partial | moderate | `HuWager.Paper.cor_8_bound`, `HuWager.Paper.cor_8_coefficient` |
-| Theorem 5, mixing bias | As stated |  | `HuWager.Paper.thm_5_carry`, `HuWager.Paper.thm_5_bias`, `HuWager.Paper.thm_5_bias_design` |
-| Theorem 5, O(1/k) bias | Partial |  | `HuWager.Paper.thm_5_no_carryover`, `HuWager.Paper.thm_5_design_eq`, `HuWager.Paper.thm_5_weights_le`, `HuWager.Paper.thm_5_weights_flip`, `HuWager.Paper.thm_5_weight_zero` |
+| Corollary 2 | Partial |  | `HuWager.Paper.cor_2_sq_bias`, `HuWager.Paper.cor_2_rate` |
+| Corollary 7 | Partial | minor | `HuWager.Paper.cor_7_sq_bias`, `HuWager.Paper.cor_7_at_paper_l`, `HuWager.Paper.cor_7_at_paper_l_cube`, `HuWager.Paper.cor_7_bias_only`, `HuWager.Paper.cor_7_lead_ge`, `HuWager.Paper.cor_7_lead_opt`, `HuWager.Paper.cor_7_constant_below` |
+| Corollary 3 | Partial |  | `HuWager.Paper.cor_3_sq_bias`, `HuWager.Paper.cor_3_bound` |
+| Corollary 8 | Partial | minor | `HuWager.Paper.cor_8_sq_bias`, `HuWager.Paper.cor_8_bound`, `HuWager.Paper.cor_8_coefficient` |
+| Theorem 5, mixing bias | As stated |  | `HuWager.Paper.thm_5_bias_paper`, `HuWager.Paper.thm_5_carry`, `HuWager.Paper.thm_5_bias`, `HuWager.Paper.thm_5_bias_design` |
+| Theorem 5, O(1/k) bias | As stated | remark | `HuWager.Paper.thm_5_design_le`, `HuWager.Paper.thm_5_weights_sum`, `HuWager.Paper.thm_5_no_carryover`, `HuWager.Paper.thm_5_design_eq`, `HuWager.Paper.thm_5_weights_le`, `HuWager.Paper.thm_5_weights_flip`, `HuWager.Paper.thm_5_weight_zero` |
 
 ### Non-vacuity witnesses
 
-- `HuWager.Paper.witness_copy_chain` (Theorem 1, mixing bias, Proof of Lemma 11, per-period step): The copy chain satisfies Assumption 2 and `\|μ\| ≤ 1`, and attains the per-period bound: the hypotheses of Theorem 1's mixing bias and of the per-period step are satisfiable.
+- `HuWager.Paper.witness_copy_chain` (Theorem 1, mixing bias, Proof of Lemma 11, per-period step, Assumption 2): The copy chain satisfies Assumption 2 and `\|μ\| ≤ 1`, and attains the per-period bound: the hypotheses of Theorem 1's mixing bias and of the per-period step are satisfiable.
 - `HuWager.Paper.witness_fate_applied` (§2 estimands): `τ_FATE = τ_GATE = 1` for the constant effect `τ ≡ 1` on one block of length 2 with burn-in 1.
 - `HuWager.Paper.witness_tv_law_le_applied` (Proofs of Lemmas 11 and 16, mixing step): The hypotheses of `Chain.tv_law_le` are satisfiable.
+- `HuWager.Paper.witness_burnin_applied` (Proof of Lemma 16, burn-in step): The burn-in step applied to two treated blocks of the copy chain.
 - `HuWager.Paper.witness_abs_fate_sub_gate_le_applied` (Theorem 1, burn-in bias): The hypotheses of `abs_fate_sub_gate_le` are satisfiable.
 - `HuWager.Paper.witness_dm_bias_le_applied` (Theorem 1, mixing bias): The hypotheses of `dm_bias_le` are satisfiable.
+- `HuWager.Paper.witness_bc_bias_applied` (Theorem 5, mixing bias, Theorem 5, O(1/k) bias): Theorem 5's bias bound applied to the copy chain with two blocks of length 2.
+- `HuWager.Paper.witness_cor_2_applied` (Corollary 2): Corollary 2's squared-bias bound applied to the copy chain.
+- `HuWager.Paper.witness_cor_7_applied` (Corollary 7): Corollary 7's squared-bias bound applied at the printed `l` (`ρ = 1/2`, `k = 3`, `l = 4`).
+- `HuWager.Paper.witness_cor_8_applied` (Corollary 8): Corollary 8's squared-bias bound applied with `t_mix = 1`, `k = 1`, and `b = C₁ = 1`.
+- `HuWager.Paper.witness_cor_3_applied` (Corollary 3): Corollary 3's squared-bias bound applied to the same chain and design.
 
 ### Not formalized
 
 - **Theorem 1, variance (Lemma 12)**: Theorem 1's variance bound (Lemma 12) needs the joint law of states, the noise and second moments of the self-normalized weights. The proof was read and its design-only inputs checked exactly in Python; no gap was found.
 - **Theorem 5, variance (Lemma 17)**: Theorem 5's variance bound (Lemma 17) and the resulting `44Λ² t_mix log T/T`. The proof was read and its design-only inputs checked exactly in Python; no gap was found.
-- **Corollaries 2 and 7, lower bound** (moderate): The lower bound of Corollaries 2 and 7 (no regular switchback beats `T^{−2/3}`) is unproved in the paper: the "A Lower Bound" appendix comes after `\end{document}` and is an unfinished Le Cam sketch.
+- **Corollaries 2 and 7, lower bound** (minor): The lower bound of Corollaries 2 and 7 (no regular switchback beats `T^{−2/3}`) has no proof in the paper: the "A Lower Bound" appendix comes after `\end{document}` and is an unfinished Le Cam sketch. The claim is true for `Λ, Ψ > 0` and `0 < ρ < 1` by a hand argument with three finite chains (note).
 - **Theorems 4 and 6 (CLTs)**: The CLTs (Theorems 4 and 6) and their lemmas (13 to 15, 18 to 20) are asymptotic. The design-only input of Lemma 19, `Var Σ Z_i Z_{i−1} = (5k − 2)/16`, is checked in Python.
 - **Lemma 9 and Theorem 10 (jackknife)**: Jackknife variance estimation (Lemma 9, Theorem 10).
-- **§5 numerical experiments**: Section 5's numerical experiments.
+- **§5 numerical experiments** (remark): Section 5's numerical experiments. The random-walk chain of Section 5.1 does not contract total variation in one step, as Assumption 2 asks, only over 4 steps (exact check); the paper does not claim the assumption for it.
 
 ## Build and checks
 
@@ -59,32 +65,33 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ## Formalization Notes
 
-The bias analysis holds. The mixing bias and the burn-in bias of Theorem 1, and the mixing part
-of Theorem 5's bias, are proved with explicit constants and no `O(·)` terms. The per-period mixing
-step in the proof of Lemma 11 is attained with equality by a copy chain, so it cannot be improved.
-The variance bounds (Lemmas 12 and 17) were read and their design-only inputs checked exactly in
-Python; no gap was found, but they are not formalized. The full argument is in
+The bias analysis holds. For Markov kernels on any measurable state space, the mixing bias and the
+burn-in bias of Theorem 1 and the whole bias bound of Theorem 5 are proved with explicit constants
+and no `O(·)` terms. The per-period mixing step in the proof of Lemma 11 is attained with equality by
+a copy chain in the first block, so the bound cannot be improved for all chains. The variance bounds
+(Lemmas 12 and 17) were read and their design-only inputs checked exactly in Python; no gap was
+found, but they are not formalized. The full argument is in
 [`docs/notes/hu-wager-proof-check.md`](../../../docs/notes/hu-wager-proof-check.md).
 
+- **Corollaries 2, 3, 7, and 8** bound a mean squared error. Lean proves the squared-bias part of
+  each for the chain at the corollary's block length and burn-in. The variance part is missing.
 - **Corollary 7's constant** does not follow from Theorem 1. Write `c = 1 − e^{−1/t_mix}`. At
   `b = 0` and the stated `l = (4/3)^{1/3} c^{−2/3} T^{1/3}`, Theorem 1's leading terms sum to
   about `30.82 Λ² c^{−2/3} T^{−2/3}`, and their minimum over `l` is `24 · 2^{1/3} ≈ 30.24` in the
   same units. The stated `48^{2/3} ≈ 13.21` is exactly the squared-bias term alone at the stated
-  `l`, so the variance term appears to have been dropped. The `T^{−2/3}` rate of Corollary 2 is
-  unaffected. The constant may still hold, but v5 gives no proof of it.
-- **Corollary 8's `6Λ²`** appears to come from an older variance bound, `12Λ²/k` at `π = 1/2`,
-  that v5 keeps commented out after Lemma 12. With Lemma 12's current `16Λ²/k`, Theorem 1 gives
-  `(8Λ² + 2σ²/C) t_mix log T/T`. The rate and the `2σ²/C` term still hold. The step from
-  `l = b + C`, `b = (t_mix/2) log T` to a multiple of `t_mix log T/T` is informal here.
+  `l`, so the variance term appears to have been dropped. The corollary is still true: a sharper
+  argument by hand gives about `7.70`.
+- **Corollary 8's `6Λ²`** does not follow from Theorem 1 either, which gives
+  `(8Λ² + 2σ²/C) t_mix log T/T` with Lemma 12's `16Λ²/k`. The same hand argument gives
+  `2Λ² + 2σ²/C`, so the printed bound is true.
 - **The lower bound of Corollaries 2 and 7**, that no regular switchback estimator beats
   `T^{−2/3}`, is not proved in the paper. The "A Lower Bound" appendix in the source comes after
-  `\end{document}` and is an unfinished Le Cam sketch that stops at a bound of order `2^{−Q}` with
-  `Q = log T`.
-- **Theorem 5's `O(1/k)` term** is needed. Its exact form without carryover is proved, and the
-  `O(1/k)` rate is checked numerically for `k ≤ 12`. The burn-in weights are not uniform (the
-  first block has no predecessor), so in an example the term is of exact order `1/k`, not
+  `\end{document}` and is an unfinished sketch. The claim is true for `Λ, Ψ > 0` and `0 < ρ < 1` by a
+  hand argument with three finite chains, given in the note.
+- **Theorem 5's `O(1/k)` term** is at most `78Λ/k`. It is needed: the burn-in weights are not uniform
+  (the first block has no predecessor), and in an exact example the term is of order `1/k`, not
   `O(2^{−k})`.
 - **Theorem 1's `O(2^{−k})` term** is at most `2Λ 2^{−k}`; without carryover the bias for
   `τ_FATE` is exactly `−2^{−k} τ_FATE`.
-- The formalization uses a finite state space and requires `|μ| ≤ Λ` at every state, which is
-  slightly stronger than the paper's almost-sure bound. It also takes `l` to divide `T`.
+- The horizon is `T = k l`, as the paper assumes. The mean outcomes are measurable, and `|μ| ≤ Λ` is
+  required almost surely over the horizon.

@@ -18,26 +18,27 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | Equation (1) | As stated |  | `LindonMalek.Paper.eq_1` |
-| Equation (3) | Partial | nit | `LindonMalek.Paper.eq_3`, `LindonMalek.Paper.eq_3_poch`, `LindonMalek.Paper.eq_3_dirRatio_poch`, `LindonMalek.Paper.eq_3_pos` |
-| Equation (4) | As stated | nit | `LindonMalek.Paper.eq_4`, `LindonMalek.Paper.eq_4_block`, `LindonMalek.Paper.eq_4_predictive`, `LindonMalek.Paper.eq_4_unrolled` |
+| Equation (3) | As stated | nit | `LindonMalek.Paper.eq_3_marginal`, `LindonMalek.Paper.eq_3`, `LindonMalek.Paper.eq_3_poch`, `LindonMalek.Paper.eq_3_dirRatio_poch`, `LindonMalek.Paper.eq_3_pos` |
+| Equation (4) | As stated | nit | `LindonMalek.Paper.eq_4`, `LindonMalek.Paper.eq_4_block`, `LindonMalek.Paper.eq_4_bayesFactor_block`, `LindonMalek.Paper.eq_4_predictive`, `LindonMalek.Paper.eq_4_unrolled` |
 | Theorem 2.1 | Corrected | minor | `LindonMalek.Paper.thm_2_1`, `LindonMalek.Paper.thm_2_1_supermartingale`, `LindonMalek.Paper.thm_2_1_boundary_counterexample`, `LindonMalek.Paper.thm_2_1_predLR` |
 | Lemma A.1 | Corrected | nit | `LindonMalek.Paper.lemma_A_1`, `LindonMalek.Paper.lemma_A_1_const` |
 | Theorem 2.2 | As stated | remark | `LindonMalek.Paper.thm_2_2`, `LindonMalek.Paper.thm_2_2_zero` |
 | Equation (7) | As stated |  | `LindonMalek.Paper.eq_7`, `LindonMalek.Paper.eq_7_isAlwaysValid`, `LindonMalek.Paper.eq_7_running_sup` |
 | Theorem 2.3 | Conditional | moderate | `LindonMalek.Paper.thm_2_3` |
-| Remark after Theorem 2.3 | Conditional | remark | `LindonMalek.Paper.thm_2_3_power_one`, `LindonMalek.Paper.thm_2_3_power_one_measure`, `LindonMalek.Paper.catKL_pos` |
+| Remark after Theorem 2.3 | Conditional | remark | `LindonMalek.Paper.thm_2_3_power_one`, `LindonMalek.Paper.thm_2_3_power_one_measure`, `LindonMalek.Paper.thm_2_3_diverges`, `LindonMalek.Paper.thm_2_3_seqP_zero`, `LindonMalek.Paper.catKL_pos` |
 | Theorem 2.4 | As stated |  | `LindonMalek.Paper.thm_2_4`, `LindonMalek.Paper.thm_2_4_pos`, `LindonMalek.Paper.thm_2_4_zero`, `LindonMalek.Paper.thm_2_4_confSet` |
 | Remark after Theorem 2.4 | As stated |  | `LindonMalek.Paper.convex_confSet` |
 | Corollary 2.5 | As stated |  | `LindonMalek.Paper.cor_2_5` |
-| Equation (11) | As stated | remark | `LindonMalek.Paper.eq_11`, `LindonMalek.Paper.eq_11_constraint` |
-| Equation (12) | As stated |  | `LindonMalek.Paper.eq_12`, `LindonMalek.Paper.eq_12_first_success` |
+| Equation (11) | As stated | remark | `LindonMalek.Paper.eq_11`, `LindonMalek.Paper.eq_11_constraint`, `LindonMalek.Paper.eq_11_lower`, `LindonMalek.Paper.eq_11_convex` |
+| Equation (12) | As stated |  | `LindonMalek.Paper.eq_12_next_success`, `LindonMalek.Paper.eq_12_unit`, `LindonMalek.Paper.eq_12_success_arms`, `LindonMalek.Paper.eq_12`, `LindonMalek.Paper.eq_12_first_success` |
 | Section 3, identifiability | As stated |  | `LindonMalek.Paper.softmax_eq_iff`, `LindonMalek.Paper.contrast_identified`, `LindonMalek.Paper.softmax_eq_self_iff` |
 | Theorem 3.1 | As stated |  | `LindonMalek.Paper.thm_3_1` |
 | Corollary 3.2 | As stated | remark | `LindonMalek.Paper.cor_3_2`, `LindonMalek.Paper.cor_3_2_noncontrast` |
 | Section 3, composite hypotheses | As stated |  | `LindonMalek.Paper.composite_test`, `LindonMalek.Paper.contrastSet_anti` |
-| Equation (14) | As stated | remark | `LindonMalek.Paper.eq_14` |
+| Equation (14) | As stated | remark | `LindonMalek.Paper.eq_14_value`, `LindonMalek.Paper.eq_14_lower`, `LindonMalek.Paper.eq_14_convex`, `LindonMalek.Paper.eq_14` |
 | Equation (15) | Corrected | minor | `LindonMalek.Paper.eq_15_unbounded`, `LindonMalek.Paper.eq_15_constraint`, `LindonMalek.Paper.eq_15_min`, `LindonMalek.Paper.eq_15_pvalue` |
-| Theorem 4.1 | Corrected | minor | `LindonMalek.Paper.thm_4_1`, `LindonMalek.Paper.thm_4_1_conditional`, `LindonMalek.Paper.thm_4_1_finite`, `LindonMalek.Paper.thm_4_1_counterexample` |
+| Section 4, Poisson processes | As stated | nit | `LindonMalek.Paper.poisson_waiting_time`, `LindonMalek.Paper.poisson_memoryless` |
+| Theorem 4.1 | Corrected | minor | `LindonMalek.Paper.thm_4_1`, `LindonMalek.Paper.thm_4_1_general`, `LindonMalek.Paper.thm_4_1_conditional`, `LindonMalek.Paper.thm_4_1_finite`, `LindonMalek.Paper.thm_4_1_counterexample` |
 | Lemma A.2 | As stated |  | `LindonMalek.Paper.lemma_A_2` |
 | Lemma A.3 | Corrected | minor | `LindonMalek.Paper.lemma_A_3_counterexample`, `LindonMalek.Paper.lemma_A_3`, `LindonMalek.Paper.lemma_A_3_race` |
 
@@ -57,7 +58,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LindonMalek.Paper.witness_confSet_coverage_of_nonneg_applied` (Theorem 2.4): The hypotheses of `confSet_coverage_of_nonneg` are satisfiable.
 - `LindonMalek.Paper.witness_jInterval_coverage_applied` (Corollary 2.5): The hypotheses of `jInterval_coverage` are satisfiable.
 - `LindonMalek.Paper.witness_sSup_closedConfSet_eq_jUpper_applied` (Equation (11)): The hypotheses of `sSup_closedConfSet_eq_jUpper` are satisfiable.
-- `LindonMalek.Paper.witness_first_success_arm_prob_eq_applied` (Equation (12)): The hypotheses of `first_success_arm_prob_eq` are satisfiable.
+- `LindonMalek.Paper.witness_cond_firstSuccess_arm_applied` (Equation (12)): The hypotheses of `IsBernoulliArms.cond_firstSuccess_arm` are satisfiable.
+- `LindonMalek.Paper.witness_bfProc_eq_marginal_div_applied` (Equation (3)): The hypotheses of `bfProc_eq_marginal_div` are satisfiable.
+- `LindonMalek.Paper.witness_ae_tendsto_bfProc_atTop_applied` (Remark after Theorem 2.3): The hypotheses of `ae_tendsto_bfProc_atTop` are satisfiable.
+- `LindonMalek.Paper.witness_sSup_closedContrastSet_eq_lUpper_applied` (Equation (14)): The hypotheses of `sSup_closedContrastSet_eq_lUpper` are satisfiable.
+- `LindonMalek.Paper.witness_poisson_nextMark_eq_applied` (Theorem 4.1): The hypotheses of `poisson_nextMark_eq` are satisfiable.
+- `LindonMalek.Paper.witness_poisson_two_nextMark_eq_applied` (Lemma A.3): The hypotheses of `poisson_two_nextMark_eq` are satisfiable.
+- `LindonMalek.Paper.witness_poisson_cond_nextTime_eq_integral_applied` (Lemma A.2): The hypotheses of `poisson_cond_nextTime_eq_integral` are satisfiable.
 - `LindonMalek.Paper.witness_contrastSet_coverage_applied` (Theorem 3.1): The hypotheses of `contrastSet_coverage` are satisfiable.
 - `LindonMalek.Paper.witness_contrast_interval_coverage_applied` (Corollary 3.2): The hypotheses of `contrast_interval_coverage` are satisfiable.
 - `LindonMalek.Paper.witness_composite_test_applied` (Section 3, composite hypotheses): The hypotheses of `composite_test` are satisfiable.
@@ -65,10 +72,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Not formalized
 
-- **Equation (2)**: The Dirichlet mixture over alternatives. It enters only through the closed form (3); the Dirichlet integral is not proved.
-- **Section 4, Poisson processes** (nit): Background on Poisson processes (Mathlib has none). `∫_B λ ≤ ∞` should read `< ∞`, and in `g(s) = λ(t+s) exp(−∫_0^s λ(t+s) ds)` the variable of integration clashes with `s`.
-- **Section 3.1, simulation** (nit): Simulation. With `μ(i) = ½ sin(7πi/n) + ½` the success probability `e^{μ(i)} · 0.4` of arm 2 reaches `0.4e ≈ 1.087 > 1` (Python mirror), and `n` is not defined.
-- **Section 4.1, simulation** (nit): Simulation. `λ₁ = (ρ₁/ρ₀) e^{1.5} λ₀ ≈ 1.12 λ₀` exceeds the thinning rate 2000 on parts of `[0, 1]` (first at `t ≈ 0.64`, up to about 2201 at `t = 1`), so thinning a rate-2000 process cannot produce it (Python mirror).
+- **Equation (2)**: The model under the alternative, a definition. Its joint law of `θ` and the data is not built; the Dirichlet prior enters through the marginal likelihood of eq. (3) (`TauCeti.Probability.dirichletMeasure`).
+- **Section 3.1, simulation** (minor): Simulation. With `μ(i) = ½ sin(7πi/n) + ½` the success probability `e^{μ(i)} · 0.4` of arm 2 reaches `0.4e ≈ 1.087`, and exceeds 1 for about 21.4% of the units (Python mirror), so the stated model does not exist; `n` is not defined. The caption of the confidence set figure gives the contrast `(0, −1, 1)` for lines that bound `δ₁ − δ₀`, contrast `(−1, 1, 0)` (nit).
+- **Section 4.1, simulation** (minor): Simulation. `λ₁ = (ρ₁/ρ₀) e^{1.5} λ₀ ≈ 1.12 λ₀` exceeds the thinning rate 2000 on about 23.9% of `[0, 1]` (first at `t ≈ 0.643`, up to about 2200.5 at `t = 1`), so thinning a rate-2000 process cannot produce it (Python mirror).
+- **Section 4.2, case study** (minor): Case study. The caption reads `λ₁(t)/λ₀(t) = e^{δ₁−δ₀}`, but `λᵢ = ρᵢ e^{δᵢ} λ` gives `(ρ₁/ρ₀) e^{δ₁−δ₀}`: for `ρ = (.8, .2)` and `δ₀ = δ₁`, `1/4` against `1` (Python mirror). Harmless under equal allocation, which the paper does not state.
 
 ## Build and checks
 
@@ -81,7 +88,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 The sequential multinomial test holds: the Bayes factor of eq. (3) is a nonnegative supermartingale
 under the null, so Ville's inequality gives Theorem 2.2, the p-value of eq. (7) is anytime valid,
 and the confidence sequences of Theorem 2.4, Corollary 2.5, Theorem 3.1, and Corollary 3.2 follow.
-The findings below are minor or concern proofs. The Theorem 2.1 slip does not affect Theorem 2.2;
+The findings below are minor or concern a proof. The Theorem 2.1 slip does not affect Theorem 2.2;
 the printed program (15) and the statements of Theorem 4.1 and Lemma A.3 need the repairs below. The
 full argument is in
 [`docs/notes/lindon-malek-proof-check.md`](../../../docs/notes/lindon-malek-proof-check.md).
@@ -92,19 +99,25 @@ full argument is in
   (`tendsto_log_bfProc_div`) under `D_KL(θ ‖ θ₀) < ∞`, which the real-valued statement needs, so the verdict is
   conditional. The hypothesis `θ ≠ θ₀` is not needed.
 - **Theorem 2.1** is false for a null on the boundary of the simplex (minor). With `θ₀ⱼ = 0`
-  the process is a strict supermartingale (`not_martingale_bfProc_boundary`: `E[O_1] = 1/2` while
+  the process need not be a martingale (`not_martingale_bfProc_boundary`: `E[O_1] = 1/2` while
   `O_0 = 1`). It is a martingale when every `θ₀ⱼ > 0` and a supermartingale on the closed simplex
   (`supermartingale_bfProc`), which is all Theorem 2.2 uses.
 - **Program (15)** maximizes `q`, which is unbounded (`exists_feasible_q_ge`). The correct program
   minimizes `q` (`sInf_feasible_q_eq`), and the p-value `1/max(1, min q)` is valid for the composite null.
-- **Theorem 4.1 and Lemma A.3** need `Λ(T, ∞) = ∞` (minor). With `λ(t) = e^{−t}` and two equal
-  processes, the next point has a given mark with probability `(1 − e^{−2})/2 ≈ 0.432`, not
-  `1/2` (`raceDensity_finite_mass_counterexample`). The claim holds when the cumulative intensity diverges
-  (`integral_raceDensity_eq_softmaxρ`) and, conditional on a point in `(T, t]`, for every continuous `λ`
-  (`integral_raceDensity_div_sum_eq`). Independence of the `d` processes is also unstated.
+- **Theorem 4.1 and Lemma A.3** need `Λ(T, ∞) = ∞` (minor). For two independent Poisson processes with
+  intensity `e^{−t}`, the next point has a given mark with probability `(1 − e^{−2})/2 ≈ 0.432`, not
+  `1/2`, because there may be no next point (`poisson_thm_4_1_counterexample`). The claim holds when
+  the cumulative intensity diverges (`poisson_nextMark_eq`) and, for every intensity, given that there
+  is a next point (`poisson_cond_nextMark`). Independence of the `d` processes is also unstated.
+- **Section 4.2's figure caption** writes `λ₁/λ₀ = e^{δ₁−δ₀}` and drops the factor `ρ₁/ρ₀` (minor).
+  It is harmless under equal allocation, which the paper does not state.
+- **Both simulation settings** violate their models (minor): a success probability above one in §3.1
+  and an intensity above the thinning rate in §4.1.
 - **Lemma A.1** bounds by `Z_0/u` where `E[Z_0]/u` is meant (nit). The printed form holds for the
   paper's use with `Z_0 = 1` (`ville_maximal_of_const`).
 
-Not formalized: the Dirichlet prior and the Dirichlet integral behind eq. (3), Poisson processes
-(Theorem 4.1 is proved through the race densities), the convexity of programs (14) and (15), and
-the simulations.
+Eq. (3) is derived from the Dirichlet prior with TauCeti's Dirichlet integral, eq. (12) is stated for
+random arms and outcomes, and §4 is stated for Poisson random measures from TauCeti.
+
+Not formalized: the joint law of eq. (2), the independence of the marks of successive points after
+Theorem 4.1, the convexity of program (15), and the simulations and case studies.
