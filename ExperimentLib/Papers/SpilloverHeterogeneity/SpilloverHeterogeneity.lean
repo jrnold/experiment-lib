@@ -1,7 +1,7 @@
 /-
 M34: the variance that heterogeneous (random) spillover strengths add to the difference in
-means (Shirani, Luo, Overman, Xiong & Bayati, arXiv:2502.01106, Theorem 3 and eq.
-(var_inflation_DM)), as an exact, finite second-moment computation for any design, any
+means (Shirani, Luo, Overman, Xiong & Bayati, arXiv:2502.01106v2, Theorem 4.2 and eq.
+(4.7), `var_inflation_DM`), as an exact, finite second-moment computation for any design, any
 clustering and any graph. No state evolution and no Gaussianity: only the first two moments of
 the spillover weights enter.
 
@@ -15,11 +15,13 @@ a design `DM` on a finite type `Ξ`, independent of the assignment (the joint la
 distinct entries. Every choice of `m` and `s² ≥ 0` is realized by independent two-point weights
 (`twoPoint_moments`), so these hypotheses are never vacuous.
 
-**Scope.** The paper's model is dynamic, `Y_{t+1} = (A + A_t) g_t(Y_t, W_{t+1}, X) + h_t(…) + ε_t`
+**Scope.** The paper's model is dynamic, `Y_{t+1} = (A + B_t) g_t(Y_t, W_{t+1}, X) + h_t(…) + ε_t`
 with Gaussian `A_{ij} ~ N(μ^{ij}/N, σ²/N)`. Here the messages `gₖ(d)` are fixed functions of the
 assignment, independent of the weights. That is the paper's first step (`t = 0`, with `Y_0`
 independent of `A`), or any step with a fresh interference matrix. For `t ≥ 1` with a persistent
-`A` the messages depend on `A` and the paper needs AMP state evolution; that is not formalized.
+`A` the messages and the direct terms can depend on `A`; the paper then uses approximate message
+passing, which is not formalized. `Dynamic.lean` has the recursion itself, the condition under which
+the formulas hold at later periods, and a counterexample without it.
 
 **Results.**
 * `dim_eq_sum_dimWeight`: the difference in means is `∑ᵢ cᵢ Yᵢ`, with `cᵢ = 1/n_T` for treated
@@ -679,10 +681,11 @@ theorem var_dim_spill_dense_balanced (msz n₁ : ℕ)
     (card_filter_decide_mem S)), hT, hC]
   ring
 
-/-- **The paper's setting.** Under [complete randomization of `n_T` of the `N` units](hyp:hn) with
-[`0 < n_T < N`](hyp:h0,h1) and independent weights of [mean `m̄`](hyp:hmean), [zero covariance
-between distinct entries](hyp:hcov) and [variance `σ²/N`](hyp:hvar), [`Var(DM) = (σ²/N)(1/n_T +
-1/n_C) E‖g‖² + Var(DM under m̄)`](goal). -/
+/-- **Complete randomization of units** (the paper's own examples use Bernoulli assignment, of
+which this is the law given the number treated). Under [complete randomization of `n_T` of the `N`
+units](hyp:hn) with [`0 < n_T < N`](hyp:h0,h1) and independent weights of [mean `m̄`](hyp:hmean),
+[zero covariance between distinct entries](hyp:hcov) and [variance `σ²/N`](hyp:hvar),
+[`Var(DM) = (σ²/N)(1/n_T + 1/n_C) E‖g‖² + Var(DM under m̄)`](goal). -/
 theorem var_dim_spill_dense_complete (nT : ℕ) (hn : nT ≤ Fintype.card U) (h0 : 0 < nT)
     (h1 : nT < Fintype.card U) (DM : FiniteDesign Ξ) (M : Ξ → U → U → ℝ) (mbar : U → U → ℝ)
     (σ2 : ℝ) (g : U → (U → Bool) → ℝ) (a : U → (U → Bool) → ℝ)

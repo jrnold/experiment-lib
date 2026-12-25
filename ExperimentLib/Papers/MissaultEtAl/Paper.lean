@@ -18,7 +18,10 @@ of the finding) for the results index (`lake exe results_index`, `docs/notes/res
 -/
 module
 
+public import ExperimentLib.Papers.MissaultEtAl.Breakpoints
+public import ExperimentLib.Papers.MissaultEtAl.CoinSampler
 public import ExperimentLib.Papers.MissaultEtAl.Counterexamples
+public import ExperimentLib.Papers.MissaultEtAl.StandardError
 public import ExperimentLib.Papers.MissaultEtAl.Variance
 public import ExperimentLib.Meta.ResultsIndex
 
@@ -39,6 +42,8 @@ open ExperimentLib.ResultsIndex
   license := "CC BY 4.0"
   formalPapers := .eligible
   linear := ["JRN-643"]
+  source := .latex
+  review := .rederivation
   note := "docs/notes/missault-et-al-proof-check.md"
   folders := ["ExperimentLib/Papers/MissaultEtAl"]
 
@@ -51,30 +56,29 @@ alias assumptions_1_3_now := MissaultEtAl.depends_only_now
 @[paper_result "Assumption 4" (verdict := asStated) (severity := nit)]
 alias assumption_4_window := MissaultEtAl.depends_only_window
 
-/-- Theorem 1: `E[τ̂] = τ` for every design with marginals in `(0, 1)`. -/
+/-- Theorem 1: `E[τ̂] = τ` for every design with marginals in `(0, 1)`. The theorem's sentence on
+the standard error has its own label. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
 alias thm_1 := MissaultEtAl.E_tauHat_eq_tau
 
-/-- Theorem 2 corrected: `E[τ̂_ℓ] = τ_ℓ` when the lag is at least the carryover order (`m ≤ ℓ`)
-and both window probabilities are nonzero; the paper assumes neither. -/
-@[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
+/-- Theorem 2 with both window probabilities nonzero, which the paper does not state (marginals in
+`(0, 1)` are not enough), and with `m ≤ ℓ`, which §3.3 and the proof assume but the statement
+omits. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2 := MissaultEtAl.E_tauLagHat_eq_tauLag
-/-- Theorem 2 fails when the lag is below the carryover order: one unit, two steps, fair coins,
-`m = 1`, `ℓ = 0`, `Y_2 = W_1` give `E[τ̂_0] = 0` and `τ_0 = 1/2`. -/
-@[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
-alias thm_2_lag_counterexample := MissaultEtAl.lag_below_m_counterexample
 /-- Theorem 2 fails when a window probability is zero: the alternating design has every marginal
-`1/2`, yet `τ̂_ℓ` is identically `0` while `τ_ℓ = 1`. -/
-@[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
+`1/2`, yet both window probabilities are `0` for every lag `1 ≤ ℓ < S`, so `τ̂_ℓ` divides by zero.
+(Under Lean's `x/0 = 0` it is `0`, while `τ_ℓ = 1`.) -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2_alternating_counterexample := MissaultEtAl.alternating_counterexample
+/-- Why the lag must be at least the carryover order, a condition §3.3 supplies: one unit, two
+steps, fair coins, `m = 1`, `ℓ = 0`, and `Y_2 = W_1` give `E[τ̂_0] = 0` and `τ_0 = 1/2`. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
+alias thm_2_lag_counterexample := MissaultEtAl.lag_below_m_counterexample
 /-- Theorem 2 with `ℓ ≥ m` holds whenever the all-treated and all-control matrices both have
-positive mass, as under the paper's independent block-coin sampler. -/
-@[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
+positive mass. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := moderate)]
 alias thm_2_of_const := MissaultEtAl.E_tauLagHat_eq_tauLag_of_const
-
-/-- Positive mass on both constant matrices makes every window probability positive. -/
-@[paper_result "Coin sampler after Definition 4" (verdict := asStated)]
-alias def_4_sampler_window_pos := MissaultEtAl.piL_pos_of_const
 
 /-- With lag `0` the lagged estimator is the plain estimator: `τ̂_0 = τ̂`. -/
 @[paper_result "§3.3 lag zero" (verdict := asStated)]
@@ -82,16 +86,35 @@ alias sec_3_3_lag_zero := MissaultEtAl.tauLagHat_zero
 
 /-! ### Variance estimator -/
 
-/-- The exact bias of `σ̂²` in every design:
-`E[σ̂²] − Var(τ̂) = (Σ_n (μ_n − μ̄)² − Σ_{n≠n'} Cov(ITÊ_n, ITÊ_n'))/(N(N − 1))`. The paper calls
-`σ̂` consistent but sets up no asymptotic regime. -/
-@[paper_result "Theorems 1–2 variance estimator" (verdict := partialProof) (severity := minor)]
+/-- `σ̂` is not a consistent estimator of the standard error of `τ̂` for every design. Under the
+paper's own switchback design (all units share the time assignment) with `S = 2`, `p = 1/2`, and
+identical units, `σ̂ = 0` on every draw while `Var(τ̂) = 1/4`, for every `N ≥ 2`. -/
+@[paper_result "Theorems 1–2 variance estimator" (verdict := corrected) (severity := major)]
+alias thm_1_standard_error_counterexample := MissaultEtAl.standard_error_counterexample
+/-- The same for Theorem 2's `σ̂_ℓ`: the switchback design with `S = 4`, `p = 1/2`, `m = ℓ = 1` has
+positive window probabilities, `σ̂_1 = 0` on every draw, and `Var(τ̂_1) = 5/9`, for every `N ≥ 2`.
+-/
+@[paper_result "Theorems 1–2 variance estimator" (verdict := corrected) (severity := major)]
+alias thm_2_standard_error_counterexample := MissaultEtAl.standard_error_counterexample_lag
+/-- What does hold for Theorem 1: when units are assigned independently, `σ̂²` is conservative in
+expectation, `Var(τ̂) ≤ E[σ̂²]`. This is not consistency. -/
+@[paper_result "Theorems 1–2 variance estimator" (verdict := corrected) (severity := major)]
+alias thm_1_conservative := MissaultEtAl.conservative_independent_rows
+/-- What does hold for Theorem 2: when units are assigned independently, `Var(τ̂_ℓ) ≤ E[σ̂_ℓ²]` at
+every lag. This is not consistency. -/
+@[paper_result "Theorems 1–2 variance estimator" (verdict := corrected) (severity := major)]
+alias thm_2_conservative := MissaultEtAl.conservative_independent_rows_lag
+/-- The exact bias, for any design and any statistics `X_n` with means `μ_n`: `E[σ̂²] − Var(X̄) =
+(Σ_n (μ_n − μ̄)² − Σ_{n≠n'} Cov(X_n, X_n'))/(N(N − 1))`. Take `X_n = ITÊ_n` or `ITÊ_n^{(ℓ)}`. -/
+@[paper_result "Theorems 1–2 variance estimator" (verdict := corrected) (severity := major)]
 alias thm_1_2_sig2_bias := MissaultEtAl.E_sig2_sub_Var
 
-/-- `σ̂²` is conservative when the unit-level estimates are uncorrelated, e.g. with independent
-rows. -/
+/-- `σ̂²` is conservative for `τ̂` when units are assigned independently. -/
 @[paper_result "§5 conservative variance estimator" (verdict := corrected) (severity := moderate)]
 alias sec_5_conservative := MissaultEtAl.conservative_independent_rows
+/-- `σ̂_ℓ²` is conservative for `τ̂_ℓ` when units are assigned independently. -/
+@[paper_result "§5 conservative variance estimator" (verdict := corrected) (severity := moderate)]
+alias sec_5_conservative_lag := MissaultEtAl.conservative_independent_rows_lag
 /-- Under the paper's own Lemma 2 + 3 design (`N = 2`, `S = 4`, `pS = 2`), `σ̂²` is
 anti-conservative: `E[σ̂²] = 1/48` against `Var(τ̂) = 1/24`. -/
 @[paper_result "§5 conservative variance estimator" (verdict := corrected) (severity := moderate)]
@@ -99,71 +122,118 @@ alias sec_5_anticonservative := MissaultEtAl.complement_anticonservative_four
 
 /-! ### §4: regular and balanced designs -/
 
-/-- Definition 4, regular designs. -/
+/-- Definition 4, regular designs, as printed: one-step marginals and constancy within blocks. It
+does not require independence across blocks or units. -/
 @[paper_result "Definition 4" (verdict := asStated)]
 alias definition4 := MissaultEtAl.IsRegular
 /-- Definition 5, balanced assignment matrices. -/
 @[paper_result "Definition 5" (verdict := asStated)]
 alias definition5 := MissaultEtAl.Balanced
+/-- Definition 6, regular balanced switchback designs: a draw from a regular design (Definition 4
+as printed), retained only if it is balanced. -/
+@[paper_result "Definition 6" (verdict := asStated)]
+alias definition6 := MissaultEtAl.IsRBSD
 
-/-- The remark after Definition 4 is false: the alternating design is regular (`K = [S]`,
-`Q = 1/2`) yet cyclical, and `τ̂_ℓ` from it is biased. -/
+/-- Flipping one independent coin per unit and block draws from a regular design. -/
+@[paper_result "Coin sampler after Definition 4" (verdict := asStated)]
+alias def_4_coin_sampler := MissaultEtAl.isRegular_coinSampler
+/-- Under the coin sampler every all-ones and all-zeros window has positive probability. -/
+@[paper_result "Coin sampler after Definition 4" (verdict := asStated)]
+alias def_4_sampler_window_pos := MissaultEtAl.piL_coinSampler_pos
+/-- Under the coin sampler Theorem 2 holds for every `ℓ ≥ m`. -/
+@[paper_result "Coin sampler after Definition 4" (verdict := asStated)]
+alias def_4_coin_sampler_unbiased := MissaultEtAl.E_tauLagHat_coinSampler
+
+/-- Definition 4 does not exclude cyclical patterns: the alternating design is regular with
+`K = [S]` and `Q = 1/2`. -/
 @[paper_result "Remark after Definition 4" (verdict := falseCounterexample) (severity := moderate)]
 alias def_4_remark_counterexample := MissaultEtAl.altDesign_regular
+/-- Nor is `τ̂_ℓ` from every regular design unbiased: under the alternating design both window
+probabilities are `0` for every `1 ≤ ℓ < S`, so `τ̂_ℓ` is undefined. -/
+@[paper_result "Remark after Definition 4" (verdict := falseCounterexample) (severity := moderate)]
+alias def_4_remark_unbiased_counterexample := MissaultEtAl.alternating_counterexample
 
 /-- Balanced designs are regular with `K = [S]` and `Q = p`. -/
 @[paper_result "Remark after Definition 5" (verdict := asStated)]
 alias def_5_remark := MissaultEtAl.bsd_regular
 
-/-- The §4.2.3 example is empty: with `S = 10`, `K = {1, 2, 3}`, `p = 1/2` no draw is balanced,
-so the regular balanced switchback design of Definition 6 does not exist. -/
-@[paper_result "§4.2.3 example" (verdict := asStated) (severity := moderate)]
+/-- The §4.2.3 example is regular and not balanced, as the paper says. More is true: with
+`S = 10`, `K = {1, 2, 3}`, and `p = 1/2`, a draw is balanced with probability `0`. -/
+@[paper_result "§4.2.3 example" (verdict := asStated) (severity := minor)]
 alias sec_4_2_3_example_empty := MissaultEtAl.paper_example_rbsd_empty
+/-- So Definition 6 defines no design for these breakpoints, although the text offers it "for an
+arbitrary choice of `K`". -/
+@[paper_result "§4.2.3 example" (verdict := asStated) (severity := minor)]
+alias sec_4_2_3_example_no_rbsd := MissaultEtAl.not_isRBSD_paper_example
 
 /-- Lemma 2: the stacked-permutation design is regular with `K = [S]` and `Q = p` whenever
 `0 < pS < S`, weaker than the paper's `1 < pS < S − 1`. -/
 @[paper_result "Lemma 2" (verdict := asStated) (severity := remark)]
 alias lemma_2 := MissaultEtAl.isRegular_permDesign
 
-/-- Lemma 3 is false as stated: stacking `W̃ = (1, 1)` on its complement gives rows with 2 and 0
-ones. -/
-@[paper_result "Lemma 3" (verdict := corrected) (severity := moderate)]
+/-- Lemma 3 is false for an arbitrary `W̃`, as printed: stacking `W̃ = (1, 1)` on its complement
+gives rows with 2 and 0 ones. -/
+@[paper_result "Lemma 3" (verdict := corrected) (severity := minor)]
 alias lemma_3_counterexample := MissaultEtAl.not_balanced_stack_ones
-/-- Lemma 3 corrected: with `p = 1/2` and every row of `W̃` having `S/2` ones, the stacked
-matrix is balanced. -/
-@[paper_result "Lemma 3" (verdict := corrected) (severity := moderate)]
+/-- Lemma 3 corrected: with `p = 1/2` and every row of `W̃` having `S/2` ones, which the paper's
+proof uses, the stacked matrix is balanced. -/
+@[paper_result "Lemma 3" (verdict := corrected) (severity := minor)]
 alias lemma_3_balanced := MissaultEtAl.balanced_half_stack
-/-- Lemma 3 corrected: with `W̃` from Lemma 2 the stacked design is regular with `Q = 1/2`. -/
-@[paper_result "Lemma 3" (verdict := corrected) (severity := moderate)]
+/-- Lemma 3 corrected: with `W̃` from Lemma 2 and `p = 1/2` the stacked design is regular with
+`Q = 1/2`. -/
+@[paper_result "Lemma 3" (verdict := corrected) (severity := minor)]
 alias lemma_3_regular := MissaultEtAl.isRegular_compDesign_half
 
-/-- The complement sampler of Lemmas 2–3 does not sample the RBSD law: with `N = 4`, `S = 4` it
-never produces the balanced matrix `1100, 0011, 1100, 0011`. -/
-@[paper_result "§4.2.3 sampler" (verdict := falseCounterexample) (severity := moderate)]
+/-- The sampler of Lemmas 2 and 3 with `p = 1/2` does what the text says: every draw is balanced,
+the design is regular, and it is an RBSD under Definitions 4 and 6 as printed. -/
+@[paper_result "§4.2.3 sampler" (verdict := asStated) (severity := remark)]
+alias sec_4_2_3_sampler := MissaultEtAl.isRBSD_compDesign_half
+/-- A caveat, not an error: the sampler's law is not uniform on the balanced matrices. With
+`N = 4`, `S = 4` it never produces `1100, 0011, 1100, 0011`. -/
+@[paper_result "§4.2.3 sampler" (verdict := asStated) (severity := remark)]
 alias sec_4_2_3_sampler_misses := MissaultEtAl.complement_sampler_misses_four
 
-/-- Lemma 4 for original rows: a run of `j + 1` ones has probability `C(pS, j+1)/C(S, j+1)`;
-complement rows need `p = 1/2`. -/
-@[paper_result "Lemma 4" (verdict := corrected) (severity := minor)]
+/-- Lemma 4 with `p = 1/2`, as its premise needs: in every row a run of `j + 1` ones has
+probability `C(pS, j+1)/C(S, j+1)`. The display writes `1_{s−m:s}` for `1_{s−j:s}`. -/
+@[paper_result "Lemma 4" (verdict := asStated) (severity := nit)]
+alias lemma_4_all_rows := MissaultEtAl.piL_compDesign_half
+/-- For any number `r` of ones per original row, an original row has a run of `j + 1` ones, and a
+complement row a run of `j + 1` zeros, with probability `C(r, j+1)/C(S, j+1)`. -/
+@[paper_result "Lemma 4" (verdict := asStated) (severity := nit)]
 alias lemma_4 := MissaultEtAl.piL_compDesign_eq
-/-- Lemma 4 for the ones of complement rows: `C((1 − p)S, j+1)/C(S, j+1)`. -/
-@[paper_result "Lemma 4" (verdict := corrected) (severity := minor)]
+/-- For any `r`, a complement row has a run of `j + 1` ones with probability
+`C(S − r, j+1)/C(S, j+1)`. This is outside the lemma's premise unless `2r = S`. -/
+@[paper_result "Lemma 4" (verdict := asStated) (severity := nit)]
 alias lemma_4_complement := MissaultEtAl.piL_compDesign_inr_true
 
-/-- After Lemma 4: with `p = 1/2` and `j = 1` the window probability is `(S − 2)/(4(S − 1))`. -/
+/-- After Lemma 4: with `p = 1/2` and `j = 1` the window probability is `(S − 2)/(4(S − 1))`, for
+every row, and for controls as for treatments. -/
 @[paper_result "Display after Lemma 4" (verdict := asStated)]
-alias lemma_4_half_two := MissaultEtAl.piL_compDesign_half_one
+alias lemma_4_half_two := MissaultEtAl.piL_compDesign_half_two
+/-- The limits after Lemma 4: `(S − 2)/(4(S − 1)) → 1/4`, and for every `j` the probability of
+`j + 1` equal assignments in a row tends to `(1/2)^{j+1}`. -/
+@[paper_result "Display after Lemma 4" (verdict := asStated)]
+alias lemma_4_half_limit := MissaultEtAl.tendsto_window_prob
+/-- The display applied at `S = 4` (probability `1/6`), and its limit at `j = 1`. -/
+@[paper_witness "Display after Lemma 4"]
+alias witness_lemma_4_display := MissaultEtAl.window_prob_model
 
-/-- The proof of Lemma 1 splits `Var(τ̂_ℓ)` into per-unit variances, which Definition 4 does not
-justify: a time-only switchback is regular and doubles the variance. -/
-@[paper_result "Proof of Lemma 1" (verdict := falseCounterexample) (severity := minor)]
+/-- With `K` fixed, Lemma 1's program picks the wrong breakpoints. For `S = 6`, `m = 2`, `K = 1`
+its only solution is `{1, 4}`, whose variance at `Y ≡ B` is `72B²/(16N)`; under `{1, 2}` the
+variance is at most `68B²/(16N)` for every `|Y| ≤ B`. -/
+@[paper_result "Lemma 1" (verdict := falseCounterexample) (severity := moderate)]
+alias lemma_1_counterexample := MissaultEtAl.breakpoint_program_counterexample
+
+/-- The proof of Lemma 1 splits `Var(τ̂_ℓ)` into per-unit variances. This holds when units are
+assigned independently, as the proof says they are. -/
+@[paper_result "Proof of Lemma 1" (verdict := asStated) (severity := nit)]
+alias lemma_1_decomposition := MissaultEtAl.Var_tauLagHat_of_independent_rows
+/-- Definition 4 does not state that independence: a time-only switchback is regular, and its
+variance is twice the per-unit sum (`3` against `3/2`). -/
+@[paper_result "Proof of Lemma 1" (verdict := asStated) (severity := nit)]
 alias lemma_1_decomposition_fails := MissaultEtAl.var_decomposition_counterexample
 
 /-! ### Not formalized -/
-
-/-- Lemma 1 (minimax breakpoints, `Q* = 1/2`) rests on Bojinov, Simchi-Levi & Zhao's single-unit
-theorems, which are not formalized; only the decomposition step of its proof is checked. -/
-paper_not_formalized "Lemma 1"
 
 /-- The proof of Lemma 2 counts `pS(S − 1)` permutations where `pS · (S − 1)!` is meant; the
 count is checked in Python (`tests/test_exact_missault_et_al.py`). -/
@@ -177,8 +247,10 @@ paper_not_formalized "§4.2.3 conditioned coins"
 normalization; it is not formalized. -/
 paper_not_formalized "Appendix A" (severity := nit)
 
-/-- Simulations and the e-commerce application. -/
-paper_not_formalized "§5–6 simulations and application"
+/-- Simulations and the e-commerce application, not formalized. The application reports an RBSD with
+`N = 40,581` and `S = 14`; these are coprime, so no `p` in `(0, 1)` makes both `pN` and `pS`
+integers, as Definition 6 requires. The paper does not say how balance was imposed. -/
+paper_not_formalized "§5–6 simulations and application" (severity := remark)
 
 end Paper
 end MissaultEtAl

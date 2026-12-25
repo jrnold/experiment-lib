@@ -9,15 +9,14 @@ Source paper attribution (adapted work):
    endorsement by the original authors is implied. See ExperimentLib/Papers/LuShiDing/README.md.
 END ATTRIBUTION -/
 /-
-Satisfiability witnesses for Lu, Shi & Ding (arXiv:2603.19573v2) that apply Corollary 5.1 and
-Theorem S1 to concrete models: the paper's saturation design on four villages (`D4`, `d4` of
-`Witness.lean`) at the cell `(a, a, a)`, and the one-unit coin design of `Conservative.lean`,
-both with unit weights and outcomes.
+A satisfiability witness for Lu, Shi & Ding (arXiv:2603.19573v2): the finite-sample identity behind
+Corollary 5.1 applied to the paper's saturation design on four villages (`D4`, `d4` of
+`Witness.lean`) at the cell `(a, a, a)`, with unit weights and outcomes. The witnesses for the
+asymptotic results and Theorem S1 are in `WitnessReplicated.lean`.
 -/
 module
 
 public import ExperimentLib.Papers.LuShiDing.Witness
-public import ExperimentLib.Papers.LuShiDing.Conservative
 
 @[expose] public section
 
@@ -36,13 +35,6 @@ theorem E_seSq_model (a : Bool) :
       = D4.Var (htW D4 d4 (fun _ _ => 1) (fun _ _ => 1) (a, a, a)) :=
   E_seSq D4 d4 (fun _ _ => 1) (fun _ _ => 1) (a, a, a) (fun i => (pi4_pos i _).ne')
     (fun i j _ => (witness_joint_pos a i j).ne')
-
-/-- Theorem S1, corrected, on the one-unit coin design with `Γ ≡ 1`, `Y ≡ 1` and the contrast
-`Ŷ(1,1,1) − Ŷ(0,0,1)`: the variance is at most `V̄`. -/
-theorem var_sum_htW_le_vbar_coin :
-    coinD.Var (fun ω => ∑ e, wCoin e * htW coinD coinExpo (fun _ _ => 1) (fun _ _ => 1) e ω)
-      ≤ vbar coinD coinExpo (fun _ _ => 1) (fun _ _ => 1) wCoin :=
-  var_sum_htW_le_vbar coinD coinExpo (fun _ _ => 1) (fun _ _ => 1) wCoin
 
 end WitnessApplied
 end LuShiDing

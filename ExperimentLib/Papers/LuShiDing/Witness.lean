@@ -20,9 +20,9 @@ Non-vacuity witnesses for Lu, Shi & Ding (arXiv:2603.19573v2).
   - Corollary 5.1's `πᵢⱼ(e; e) > 0` holds for the cells `(a, a, a)` (`witness_joint_pos`), so
     `E ŝe² = Var` there (`E_seSq`).
   - It fails for the other cells: cluster-mates can never share a cell with `a ≠ s`
-    (`witness_joint_zero_mates`, since `S₀ = A₁` and `S₁ = A₀`), and mutual neighbours can never
-    share a cell with `a ≠ h` (`witness_joint_zero_near`). So Remark 5.1's case is not a corner
-    case in small clusters and sparse neighbourhoods; `E_seSq_bias` gives the bias.
+    (`witness_joint_zero_mates`, since `S₀ = A₁` and `S₁ = A₀`), and villages that are
+    each other's only close village can never share a cell with `a ≠ h`
+    (`witness_joint_zero_near`). `E_seSq_bias` gives the bias of `ŝe²` in those cells.
 * **The CLT hypotheses hold jointly** (`witness_clt`). For `n` units with independent exposures
   uniform on the eight cells (one block per unit), `γ ≡ 1`, `Y ≡ 1`, `w = 𝟙_{(1,1,1)}`:
   `πᵢ(e) = 1/8`, `M = 1`, and `Var Ŷᴴᵀ(1,1,1) = 7/n ≥ 1/n`, so every hypothesis of

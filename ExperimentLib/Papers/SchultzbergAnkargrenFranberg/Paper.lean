@@ -49,6 +49,8 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-676"]
   note := "docs/notes/schultzberg-ankargren-franberg-proof-check.md"
   folders := ["ExperimentLib/Papers/SchultzbergAnkargrenFranberg"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §3: union–intersection and intersection–union testing, Decision Rule 1 -/
 
@@ -65,13 +67,14 @@ inequalities. -/
 @[paper_result "Lemma 3.1" (verdict := asStated) (severity := minor)]
 alias lemma_3_1_I := measure_anyRej_le
 /-- Lemma 3.1, power: one test with power `1 − β` suffices. The printed hypothesis, every test
-with power `1 − β` on all of `Θ_A`, cannot hold on a union alternative; the proof uses only one. -/
+with power `1 − β` on all of `Θ_A`, is one that valid tests cannot satisfy on the whole union
+alternative; the proof uses only one. -/
 @[paper_result "Lemma 3.1" (verdict := asStated) (severity := minor)]
 alias lemma_3_1_II := le_measure_anyRej
 
-/-- Lemma 3.2, type I: the test whose null holds at level `α` gives the all-or-none test level
-`α`; the printed hypothesis asks this of every test on all of `Θ₀`, which cannot hold on a union
-null. -/
+/-- Lemma 3.2, type I: the test whose null holds at level `α` gives the all-or-none test level `α`.
+The printed hypothesis asks this of every test on all of `Θ₀`, which useful tests do not satisfy on
+the whole union null, where some metrics may be under their alternatives. -/
 @[paper_result "Lemma 3.2" (verdict := asStated) (severity := minor)]
 alias lemma_3_2_I := measure_allRej_le
 /-- Lemma 3.2, power: power `1 − β/M` per test gives the all-or-none test power `1 − β`, under any
@@ -99,9 +102,9 @@ alias prop_3_1_II := le_measure_ship1
 @[paper_result "Proposition 3.1" (verdict := asStated) (severity := remark)]
 alias prop_3_1_II_no_success := le_measure_allRej_of_guardrails
 
-/-- §3.3 and Figure 1: independent guardrails at power `0.8` give joint power `0.8^G`, below `0.11`
+/-- §3.4 and Figure 1: independent guardrails at power `0.8` give joint power `0.8^G`, below `0.11`
 at `G = 10`. -/
-@[paper_result "Section 3.3, power decay" (verdict := asStated)]
+@[paper_result "Section 3.4, power decay" (verdict := asStated)]
 alias sec_3_3 := measure_allRej_eq_pow
 
 /-! ### §4: Decision Rule 2 -/
@@ -110,25 +113,48 @@ alias sec_3_3 := measure_allRej_eq_pow
 @[paper_result "Decision Rule 2" (verdict := asStated)]
 alias decision_rule_2 := ship2
 
-/-- Proposition 4.1, type I: deterioration and quality tests only lower the probability of
-shipping, so `α/S` across success metrics still bounds the type I error by `α`. -/
+/-- Proposition 4.1, type I, success null: success tests at level `α/S` bound Decision Rule 2's
+type I error by `α`; deterioration and quality tests only lower the probability of shipping. -/
 @[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
-alias prop_4_1_I := measure_ship2_le
-/-- Proposition 4.1, power, counterexample: the printed `β* = (β − α₋)/((1 − α₋)(G + 1))` with
-four quality tests inside the success region gives power `59/100 < 1 − β = 3/5` (with
-`α = α₋ = 1/5`, so the printed `α` and the derived `α₋` agree). The proof bounds conditional
-rejection probabilities by marginal levels. -/
+alias prop_4_1_I := measure_ship2_le_of_success
+/-- Proposition 4.1, type I, guardrail null: one guardrail null with its test at level `α` bounds
+Decision Rule 2's type I error by `α`. -/
+@[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
+alias prop_4_1_I_guardrail := measure_ship2_le_of_guardrail
+/-- Proposition 4.1, type I with `S = 0`: the guardrail bound when the rule has no success clause.
+-/
+@[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
+alias prop_4_1_I_noS := measure_ship2G_le_of_guardrail
+/-- Proposition 4.1, power, counterexample: `β* = (β − α₋)/((1 − α₋)(G + 1))` with four quality
+tests inside the success region gives power `59/100 < 1 − β = 3/5` (take `α = α₋ = 1/5`, so the
+printed `α` and the derived `α₋` agree). The proof bounds conditional rejection probabilities by
+marginal levels. -/
 @[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
 alias prop_4_1_II_counterexample := printed_power_counterexample
-/-- Proposition 4.1, power, corrected: `β* = (β − α₋)/(G + 1)` gives power `1 − β` under any
-dependence. -/
+/-- Proposition 4.1, power, counterexample to the `α` in the printed `β*`: with
+`α = 1/10 < α₋ = 3/10` and `β = 2/5`, power `17/30 < 3/5` even though the quality test is
+independent of the success test. The proof derives `α₋`, not `α`. -/
+@[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
+alias prop_4_1_II_counterexample_alpha := printed_alpha_power_counterexample
+/-- Proposition 4.1, power, corrected, `S > 0`: `β* = (β − α₋)/(G + 1)` gives power `1 − β` under
+any dependence. -/
 @[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
 alias prop_4_1_II_corrected := le_measure_ship2
-/-- Proposition 4.1, power, as printed: holds when the deterioration and quality block is
-independent of Decision Rule 1's event. -/
+/-- Proposition 4.1, power, corrected, `S = 0`: `β* = (β − α₋)/G` gives power `1 − β` under any
+dependence. -/
+@[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
+alias prop_4_1_II_corrected_noS := le_measure_ship2G
+/-- Proposition 4.1, power, `S > 0`, with the proof's `β* = (β − α₋)/((1 − α₋)(G + 1))` (the
+statement prints `α` for `α₋`): holds when the deterioration and quality block is independent of
+Decision Rule 1's event, or positively dependent on it. -/
 @[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
 alias prop_4_1_II_indep := le_measure_ship2_of_indep
-/-- Proposition 4.1: Mathlib independence gives the product hypothesis of the printed version. -/
+/-- Proposition 4.1, power, `S = 0`, with the proof's `β* = (β − α₋)/((1 − α₋)G)`, under the same
+independence condition. -/
+@[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
+alias prop_4_1_II_indep_noS := le_measure_ship2G_of_indep
+/-- Beside Proposition 4.1: Mathlib independence gives the product form of the independence
+condition. -/
 @[paper_result "Proposition 4.1" (verdict := corrected) (severity := moderate)]
 alias prop_4_1_II_indepSet := ship2_indep_of_indepSet
 
@@ -139,9 +165,10 @@ alias prop_4_1_II_indepSet := ship2_indep_of_indepSet
 @[paper_result "Lemma A.1" (verdict := asStated) (severity := nit)]
 alias lemma_A_1_disjoint := superiority_inter_compl_deterioration
 /-- Lemma A.2: if the deterioration size at `δ = 0` is below the non-inferiority test's type II
-error there, the rejection regions are disjoint, for any distribution. The printed derivation of
-the critical value sets a rejection probability to `1 − α₊` and mixes quantiles of two laws. -/
-@[paper_result "Lemma A.2" (verdict := asStated) (severity := minor)]
+error there, the rejection regions are disjoint, for any distribution. The conclusion is right and
+the printed derivation is wrong: it sets a rejection probability to `1 − α₊` under the null and ends
+with the region `T > c_{1−α₊}`, which, with the one `F` it uses, does not move with the margin. -/
+@[paper_result "Lemma A.2" (verdict := asStated) (severity := moderate)]
 alias lemma_A_2_disjoint := noninferiority_inter_compl_deterioration
 
 /-- Proposition A.1, type I, counterexample: the inflated `α* = α/((1 − α₋/N)S)` gives type I
@@ -149,10 +176,14 @@ error `1/10 > α = 9/100` when the extra deterioration metric has improved. The 
 `P(no deterioration | ψ) ≤ 1 − α₋*` reverses a level inequality. -/
 @[paper_result "Proposition A.1" (verdict := corrected) (severity := moderate)]
 alias prop_A_1_I_counterexample := printed_level_counterexample
-/-- Proposition A.1, type I, repaired: with Proposition 4.1's `α* = α/S`, the type I error is at
-most `α`. -/
+/-- Proposition A.1, type I, repaired, success null: with Proposition 4.1's `α* = α/S`, the type I
+error is at most `α`. -/
 @[paper_result "Proposition A.1" (verdict := corrected) (severity := moderate)]
-alias prop_A_1_I_repaired := measure_ship2_le
+alias prop_A_1_I_repaired := measure_ship2_le_of_success
+/-- Proposition A.1, type I, guardrail null: a guardrail test at level `α` bounds the type I error
+by `α`, as printed. -/
+@[paper_result "Proposition A.1" (verdict := corrected) (severity := moderate)]
+alias prop_A_1_I_repaired_guardrail := measure_ship2_le_of_guardrail
 /-- Proposition A.1, power, counterexample with `S = 0` and no other tests: `φ = −α₋/G` makes
 `β* = 1/3 > β = 1/5` and the power `2/3`. -/
 @[paper_result "Proposition A.1" (verdict := corrected) (severity := moderate)]
@@ -165,10 +196,23 @@ alias prop_A_1_II_counterexample_indep := noSuccess_indep_power_counterexample
 power `11/20 < 3/5`. -/
 @[paper_result "Proposition A.1" (verdict := corrected) (severity := moderate)]
 alias prop_A_1_II_counterexample_dep := dependent_power_counterexample
-/-- Proposition A.1, power, repaired: tests disjoint from Decision Rule 1's event drop out, and
-`β* = (β − φ')/(G + 1)` with `φ'` the total level of the rest gives power `1 − β`. -/
+/-- Proposition A.1, power, counterexample with `S = 2` and no other tests: `φ` counts `S − 1`
+deterioration tests, but either metric's can reject beside the other's superiority; power
+`71/90 < 4/5`. -/
+@[paper_result "Proposition A.1" (verdict := corrected) (severity := moderate)]
+alias prop_A_1_II_counterexample_twoS := twoSuccess_power_counterexample
+/-- Proposition A.1, power, repaired, `S > 0`: tests assumed disjoint from Decision Rule 1's event
+drop out, and `β* = (β − φ')/(G + 1)` with `φ'` the total level of the rest gives power `1 − β`. -/
 @[paper_result "Proposition A.1" (verdict := corrected) (severity := moderate)]
 alias prop_A_1_II_repaired := le_measure_ship2_of_disjoint
+/-- Proposition A.1, power, repaired, `S > 0`: the disjointness comes from Lemma A.2 when each
+dropped test shares a guardrail's statistic and has level below that guardrail's type II error. For
+the repaired `β*` and `S ≥ 2` that needs `β > (1 + 1/N)α₋`, not only `α₋ ≤ β`. -/
+@[paper_result "Proposition A.1" (verdict := corrected) (severity := moderate)]
+alias prop_A_1_II_repaired_same_statistic := le_measure_ship2_of_sameStatistic
+/-- Proposition A.1, power, repaired, `S = 0`: `β* = (β − φ')/G` gives power `1 − β`. -/
+@[paper_result "Proposition A.1" (verdict := corrected) (severity := moderate)]
+alias prop_A_1_II_repaired_noS := le_measure_ship2G_of_disjoint
 
 /-- Remark A.1: an approximation (`≲ β`) under normal statistics. Table 6 reproduces exactly in
 Python with `G = D = Q = 0`, `α* = α₊/S`, `α₋* = α₋/S`, `β* = β`, settings the caption omits; the
@@ -178,41 +222,58 @@ paper_not_formalized "Remark A.1" (severity := minor)
 
 /-! ### Appendix B: Tables 7 and 8 -/
 
-/-- Table 7, success metrics only, independent: `1 − (1 − α/S)^S ≤ α`. -/
+/-- Table 7, success metrics only, independent, corrected: the type I error is
+`1 − (1 − α/S)^S ≤ α`. -/
 @[paper_result "Table 7" (verdict := asStated) (severity := nit)]
-alias table_7_success := one_sub_one_sub_div_pow_le
-/-- Table 7, all independent: `α^G (1 − (1 − α/S)^S) ≤ α^{G+1}`. -/
+alias table_7_success := typeI_success_of_independent
+/-- Table 7, all independent, corrected: the type I error is `α^G (1 − (1 − α/S)^S) ≤ α^{G+1}`. -/
 @[paper_result "Table 7" (verdict := asStated) (severity := nit)]
-alias table_7_both := pow_mul_one_sub_le_pow_succ
-/-- Table 8, guardrails only, independent: `(1 − β/G)^G ≥ 1 − β`. -/
+alias table_7_both := typeI_both_of_independent
+/-- Table 7, the three independent rows, both columns: `α^G`, `1 − (1 − q)^S`, and `α^G (1 − (1 −
+q)^S)`, with `q = α` or `q = α/S`. The caption defines `a ≲ b` as `a < b + ε` for some `ε > 0`,
+which every pair satisfies; the entries are plain inequalities. -/
+@[paper_result "Table 7" (verdict := asStated) (severity := nit)]
+alias table_7_independent := rates_of_independent
+/-- Table 7, the three perfectly correlated rows, both columns: `α`, `q`, and `min q α = q`, with
+`q = α` or `q = α/S`. -/
+@[paper_result "Table 7" (verdict := asStated) (severity := nit)]
+alias table_7_perfect := rates_of_perfectlyDependent
+/-- Beside Table 8, guardrails only: the inequality `(1 − β/G)^G ≥ 1 − β` for real numbers. -/
 @[paper_result "Table 8" (verdict := asStated) (severity := nit)]
 alias table_8_guardrail := one_sub_le_one_sub_div_pow
-/-- Table 8, guardrails only, independent: joint power at least `1 − β` with the `β/G` correction.
--/
+/-- Table 8, guardrails only, independent, corrected: the power is `(1 − β/G)^G`, more than `1 − β`
+for `G ≥ 2`. The caption's `≳` is a strict inequality, and at `G = 1` the two sides are equal. -/
 @[paper_result "Table 8" (verdict := asStated) (severity := nit)]
-alias table_8_guardrail_power := le_measure_allRej_of_iIndep
-/-- Table 8, both, independent, corrected: `(1 − x)^G (1 − x^S) > 1 − β`, `x = β/(G + 1)`. The
-caption says "under the null" for a table of powers. -/
+alias table_8_guardrail_power := power_guardrails_of_independent
+/-- Table 8, both, independent, corrected: the power is `(1 − x)^G (1 − x^S) > 1 − β`,
+`x = β/(G + 1)`. The caption says "under the null" for a table of powers. -/
 @[paper_result "Table 8" (verdict := asStated) (severity := nit)]
-alias table_8_both := one_sub_lt_pow_mul_one_sub_pow
-/-- Table 8, both, independent, uncorrected: `(1 − β)^G (1 − β^S) < 1 − β`, for `G ≥ 1`, not only
-`G > 1`. -/
+alias table_8_both := power_both_of_independent
+/-- Table 8, the independent rows at power `1 − β` per test: `(1 − β)^G < 1 − β` (for `G ≥ 2`; equal
+at `G = 1`), `1 − β^S`, and `(1 − β)^G (1 − β^S) < 1 − β` (for `G ≥ 1`, not only the printed `G >
+1`). -/
 @[paper_result "Table 8" (verdict := asStated) (severity := nit)]
-alias table_8_uncorrected := pow_mul_one_sub_pow_lt_one_sub
+alias table_8_uncorrected := power_uncorrected_of_independent
+/-- Table 8, the three perfectly correlated rows, both columns: every entry is `1 − b`, with `b` the
+per-test type II error `β`, `β/G`, or `β/(G + 1)`. -/
+@[paper_result "Table 8" (verdict := asStated) (severity := nit)]
+alias table_8_perfect := rates_of_perfectlyDependent
 
 /-! ### Not formalized -/
 
 /-- Table 2: the hypotheses for each metric type; the formalization works with rejection events,
 so the hypotheses enter only through the levels and powers. -/
 paper_not_formalized "Table 2"
-/-- Tables 3–5 and §5: Monte Carlo results; three entries spot-checked in Python against closed
-forms (`1 − 0.95⁵`, `0.8⁵`, `(1 − β*)⁵`). -/
-paper_not_formalized "Tables 3-5"
+/-- Tables 3–5 and §5: Monte Carlo results; a few entries checked in Python against closed forms.
+The text's definitions of Block 1 and Block 2 are swapped relative to the tables: in every table
+Block 1 has the rejection rates of independent success metrics and correlated guardrails. -/
+paper_not_formalized "Tables 3-5" (severity := nit)
 /-- Appendix C and Table 9: Monte Carlo results for sequential deterioration tests. -/
 paper_not_formalized "Table 9"
 /-- Appendix D: Nyholt's effective number of tests, a heuristic. The paper takes the eigenvalues of
 the covariance matrix, where Nyholt (2004) uses the correlation matrix, and its `β*` reuses
-Proposition A.1's `φ`. -/
+Proposition A.1's `φ`. The method carries no familywise guarantee: at `α = 0.05`, five success
+metrics with correlation `0.99` have familywise error `0.058`, as the paper's own tables show. -/
 paper_not_formalized "Appendix D" (severity := minor)
 
 end Paper

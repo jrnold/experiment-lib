@@ -18,12 +18,13 @@ and Theorem S1.
   `Var(∑ₑ wₑ Ŷᴴᵀ(e; Γ)) ≤ V̄ = ∑_{e,e'} |wₑ||wₑ'| avar(e)^{1/2} avar(e')^{1/2}`. The proof of
   Theorem S1 uses this `V̄`; the statement prints `∑ |wₑ||wₑ'| avar(e) avar(e')`, a product of
   variances (`vbarPrinted`).
-* `coin_printed_vbar_lt`: the printed `V̄` is not an upper bound. On a one-unit coin design it is
-  `1/256` while the variance is `1/16`; the printed quantity scales as variance squared.
+  The printed `V̄` is not an upper bound (`WitnessReplicated.printed_vbar_lt`): it scales as
+  variance squared.
+* `Var_htW_le_E_seSqAS`: the Aronow–Samii correction of Remark 5.1 is conservative in expectation.
 * `coin_E_vhat_lt_var`: the plug-in Cauchy–Schwarz estimator `(ŝe₁ + ŝe₀)²` of §5.1 has no finite
-  conservativeness, even with every `πᵢ > 0` and every `πᵢⱼ > 0` (the hypotheses of Corollary 5.1):
-  on the same one-unit design `E[(ŝe₁ + ŝe₀)²] = 2 < 4 = Var(Ŷ₁ − Ŷ₀)`. The paper claims only
-  asymptotic validity, which this does not contradict: `E[ŝe₁ ŝe₀] ≤ √(E ŝe₁²)√(E ŝe₀²)` makes
+  conservativeness: on a one-unit coin design, with positive probabilities at the two cells used,
+  `E[(ŝe₁ + ŝe₀)²] = 2 < 4 = Var(Ŷ₁ − Ŷ₀)`. The paper claims only asymptotic validity, which this
+  does not contradict (`wald_coverage_vhatCS`): `E[ŝe₁ ŝe₀] ≤ √(E ŝe₁²)√(E ŝe₀²)` makes
   `E V̂ ≤ V̄`, with equality only when the `ŝe`'s are degenerate.
 -/
 module
@@ -99,6 +100,28 @@ theorem var_sum_htW_le_vbar (D : FiniteDesign Ω) (d : U → Ω → Expo) (γ y 
   have h := var_lin_le_cs D w (fun e => htW D d γ y e)
   simpa only [Var_htW] using h
 
+/-- **The Aronow–Samii estimator** that Remark 5.1 points to: [`ŝe²` plus the Young correction
+`n⁻² ∑ᵢ ∑_{j ≠ i, πᵢⱼ = 0} {𝕀ᵢ(γᵢYᵢ)²/(2πᵢ) + 𝕀ⱼ(γⱼYⱼ)²/(2πⱼ)}`](goal). -/
+noncomputable def seSqAS (D : FiniteDesign Ω) (d : U → Ω → Expo) (γ y : U → Expo → ℝ) (e : Expo)
+    (ω : Ω) : ℝ :=
+  (htVarEst D (wy γ y) (fx d) id e ω + htA2 D (wy γ y) (fx d) id e ω) / nn U ^ 2
+
+/-- **Remark 5.1, the conservative estimator (Horvitz–Thompson).** With
+[every `πᵢ(e) > 0`](hyp:hpos) and no condition on the joint probabilities,
+[`Var Ŷᴴᵀ(e; Γ) ≤ E V̂`](goal) for the Aronow–Samii estimator `V̂`. -/
+theorem Var_htW_le_E_seSqAS (D : FiniteDesign Ω) (d : U → Ω → Expo) (γ y : U → Expo → ℝ)
+    (e : Expo) (hpos : ∀ i, pi D d i e ≠ 0) :
+    D.Var (htW D d γ y e) ≤ D.E (seSqAS D d γ y e) := by
+  have h := E_htVarEst_add_htA2_ge D (wy γ y) (fx d) id e hpos
+  unfold seSqAS
+  rw [show (fun ω => (htVarEst D (wy γ y) (fx d) id e ω + htA2 D (wy γ y) (fx d) id e ω)
+        / nn U ^ 2)
+      = fun ω => (htVarEst D (wy γ y) (fx d) id e ω + htA2 D (wy γ y) (fx d) id e ω)
+        * (1 / nn U ^ 2) by funext; ring,
+    FiniteDesign.E_mul_const, Var_htW_eq_total]
+  rw [mul_one_div]
+  exact div_le_div_of_nonneg_right h (by positivity)
+
 /-! ### The one-unit coin design -/
 
 /-- The [one-unit coin design](goal): a fair coin `ω`. -/
@@ -164,8 +187,9 @@ lemma abs_lin_wCoin (X : Expo → ℝ) :
   simp only [Fintype.sum_prod_type, Fintype.sum_bool, wCoin]
   simp
 
-/-- Both exposures of the coin unit have positive probability (`1/2`), and with one unit every
-joint probability `πᵢⱼ`, `i ≠ j`, is vacuously positive: the hypotheses of Corollary 5.1 hold. -/
+/-- Both exposures that the coin unit can take have probability `1/2`, and with one unit every joint
+probability `πᵢⱼ`, `i ≠ j`, is vacuously positive. The other six cells have probability zero, so
+Assumption 2 fails for this design. -/
 theorem coin_positivity :
     (∀ i, pi coinD coinExpo i (true, true, true) = 1 / 2)
       ∧ (∀ i, pi coinD coinExpo i (false, false, true) = 1 / 2)
@@ -187,29 +211,6 @@ theorem coin_E_vhat_lt_var :
   · simp only [lin_wCoin, coin_htW_111, coin_htW_001]
     rw [FiniteDesign.Var_eq, coinD_E, coinD_E]
     norm_num
-
-/-- **Theorem S1 as printed fails.** On [the one-unit coin design with `Y(1,1,1) = 1/4`](hyp:coinD)
-and the single-cell contrast `w = 𝟙_{(1,1,1)}`, [the printed `V̄ = avar² = 1/256` is below the
-variance `1/16`](goal), while the corrected `V̄ = avar = 1/16` is not. -/
-theorem coin_printed_vbar_lt :
-    vbarPrinted coinD coinExpo (fun _ _ => 1) (fun _ _ => 1 / 4)
-        (fun e => if e = (true, true, true) then 1 else 0) = 1 / 256
-      ∧ coinD.Var (fun ω => ∑ e, (if e = (true, true, true) then (1 : ℝ) else 0)
-          * htW coinD coinExpo (fun _ _ => 1) (fun _ _ => 1 / 4) e ω) = 1 / 16 := by
-  have hvar : coinD.Var (htW coinD coinExpo (fun _ _ => 1) (fun _ _ => 1 / 4) (true, true, true))
-      = 1 / 16 := by
-    rw [FiniteDesign.Var_eq, coinD_E, coinD_E]
-    simp only [coin_htW_111]
-    norm_num
-  constructor
-  · unfold vbarPrinted
-    simp only [Fintype.sum_prod_type, Fintype.sum_bool]
-    simp only [← Var_htW, hvar]
-    norm_num
-  · rw [← hvar]
-    refine coinD.Var_congr fun ω => ?_
-    simp only [Fintype.sum_prod_type, Fintype.sum_bool]
-    simp
 
 end LuShiDing
 end ExperimentLib

@@ -25,22 +25,22 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Lemma 3.2 | As stated | minor | `SchultzbergAnkargrenFranberg.Paper.lemma_3_2_I`, `SchultzbergAnkargrenFranberg.Paper.lemma_3_2_II` |
 | Decision Rule 1 | As stated |  | `SchultzbergAnkargrenFranberg.Paper.decision_rule_1` |
 | Proposition 3.1 | As stated | remark | `SchultzbergAnkargrenFranberg.Paper.prop_3_1_I_success`, `SchultzbergAnkargrenFranberg.Paper.prop_3_1_I_guardrail`, `SchultzbergAnkargrenFranberg.Paper.prop_3_1_II`, `SchultzbergAnkargrenFranberg.Paper.prop_3_1_II_no_success` |
-| Section 3.3, power decay | As stated |  | `SchultzbergAnkargrenFranberg.Paper.sec_3_3` |
+| Section 3.4, power decay | As stated |  | `SchultzbergAnkargrenFranberg.Paper.sec_3_3` |
 | Decision Rule 2 | As stated |  | `SchultzbergAnkargrenFranberg.Paper.decision_rule_2` |
-| Proposition 4.1 | Corrected | moderate | `SchultzbergAnkargrenFranberg.Paper.prop_4_1_I`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_counterexample`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_corrected`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_indep`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_indepSet` |
+| Proposition 4.1 | Corrected | moderate | `SchultzbergAnkargrenFranberg.Paper.prop_4_1_I`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_I_guardrail`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_I_noS`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_counterexample`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_counterexample_alpha`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_corrected`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_corrected_noS`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_indep`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_indep_noS`, `SchultzbergAnkargrenFranberg.Paper.prop_4_1_II_indepSet` |
 | Lemma A.1 | As stated | nit | `SchultzbergAnkargrenFranberg.Paper.lemma_A_1_disjoint` |
-| Lemma A.2 | As stated | minor | `SchultzbergAnkargrenFranberg.Paper.lemma_A_2_disjoint` |
-| Proposition A.1 | Corrected | moderate | `SchultzbergAnkargrenFranberg.Paper.prop_A_1_I_counterexample`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_I_repaired`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_counterexample_noS`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_counterexample_indep`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_counterexample_dep`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_repaired` |
-| Table 7 | As stated | nit | `SchultzbergAnkargrenFranberg.Paper.table_7_success`, `SchultzbergAnkargrenFranberg.Paper.table_7_both` |
-| Table 8 | As stated | nit | `SchultzbergAnkargrenFranberg.Paper.table_8_guardrail`, `SchultzbergAnkargrenFranberg.Paper.table_8_guardrail_power`, `SchultzbergAnkargrenFranberg.Paper.table_8_both`, `SchultzbergAnkargrenFranberg.Paper.table_8_uncorrected` |
+| Lemma A.2 | As stated | moderate | `SchultzbergAnkargrenFranberg.Paper.lemma_A_2_disjoint` |
+| Proposition A.1 | Corrected | moderate | `SchultzbergAnkargrenFranberg.Paper.prop_A_1_I_counterexample`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_I_repaired`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_I_repaired_guardrail`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_counterexample_noS`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_counterexample_indep`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_counterexample_dep`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_counterexample_twoS`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_repaired`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_repaired_same_statistic`, `SchultzbergAnkargrenFranberg.Paper.prop_A_1_II_repaired_noS` |
+| Table 7 | As stated | nit | `SchultzbergAnkargrenFranberg.Paper.table_7_success`, `SchultzbergAnkargrenFranberg.Paper.table_7_both`, `SchultzbergAnkargrenFranberg.Paper.table_7_independent`, `SchultzbergAnkargrenFranberg.Paper.table_7_perfect` |
+| Table 8 | As stated | nit | `SchultzbergAnkargrenFranberg.Paper.table_8_guardrail`, `SchultzbergAnkargrenFranberg.Paper.table_8_guardrail_power`, `SchultzbergAnkargrenFranberg.Paper.table_8_both`, `SchultzbergAnkargrenFranberg.Paper.table_8_uncorrected`, `SchultzbergAnkargrenFranberg.Paper.table_8_perfect` |
 
 ### Not formalized
 
 - **Remark A.1** (minor): Remark A.1: an approximation (`≲ β`) under normal statistics. Table 6 reproduces exactly in Python with `G = D = Q = 0`, `α* = α₊/S`, `α₋* = α₋/S`, `β* = β`, settings the caption omits; the text's "only 0.02" is `0.010188` in the table. It inherits Proposition A.1's conditional-bound flaw.
 - **Table 2**: Table 2: the hypotheses for each metric type; the formalization works with rejection events, so the hypotheses enter only through the levels and powers.
-- **Tables 3-5**: Tables 3–5 and §5: Monte Carlo results; three entries spot-checked in Python against closed forms (`1 − 0.95⁵`, `0.8⁵`, `(1 − β*)⁵`).
+- **Tables 3-5** (nit): Tables 3–5 and §5: Monte Carlo results; a few entries checked in Python against closed forms. The text's definitions of Block 1 and Block 2 are swapped relative to the tables: in every table Block 1 has the rejection rates of independent success metrics and correlated guardrails.
 - **Table 9**: Appendix C and Table 9: Monte Carlo results for sequential deterioration tests.
-- **Appendix D** (minor): Appendix D: Nyholt's effective number of tests, a heuristic. The paper takes the eigenvalues of the covariance matrix, where Nyholt (2004) uses the correlation matrix, and its `β*` reuses Proposition A.1's `φ`.
+- **Appendix D** (minor): Appendix D: Nyholt's effective number of tests, a heuristic. The paper takes the eigenvalues of the covariance matrix, where Nyholt (2004) uses the correlation matrix, and its `β*` reuses Proposition A.1's `φ`. The method carries no familywise guarantee: at `α = 0.05`, five success metrics with correlation `0.99` have familywise error `0.058`, as the paper's own tables show.
 
 ## Build and checks
 
@@ -54,41 +54,52 @@ The paper's main message holds with no assumption on the joint law of the tests:
 Rule 1, success metrics tested at `α/S` and guardrails at `α` bound the type I error by `α`, and
 designing each success and guardrail test for power `1 − β/(G + 1)` bounds the type II error by
 `β` (Proposition 3.1). Guardrails need a `β` correction, not an `α` correction. Proposition 4.1
-and Proposition A.1 are corrected in the table (both moderate); the lemmas and the table
-inequalities hold. The full argument is in
+and Proposition A.1 are corrected in the table (both moderate). The full argument is in
 [`docs/notes/schultzberg-ankargren-franberg-proof-check.md`](../../../docs/notes/schultzberg-ankargren-franberg-proof-check.md).
 
 - **Proposition 4.1's power claim needs independence (moderate).** Its type I part is right
-  (`measure_ship2_le`). The proof bounds each deterioration or quality test's conditional rejection
-  probability given the success region by its marginal level, but a level bounds an unconditional
-  probability. With four quality tests rejecting inside the success region, the printed design
-  ships with probability `59/100` where it promises `3/5` (`printed_power_counterexample`). The printed
-  `β*` is correct when the deterioration and quality block is independent of Decision Rule 1's
-  event (`le_measure_ship2_of_indep`), and `β* = (β − α₋)/(G + 1)` works under any dependence
-  (`le_measure_ship2`). At `α₋ = 0.05` and `β = 0.2` the union bound limits the shortfall
-  to about 0.008.
+  (`measure_ship2_le_of_success`, `measure_ship2_le_of_guardrail`). The proof bounds each deterioration
+  or quality test's conditional rejection probability given the success region by its marginal
+  level, but a level bounds an unconditional probability. With four quality tests rejecting inside
+  the success region, the printed design ships with probability `59/100` where it promises `3/5`
+  (`printed_power_counterexample`). The statement also prints `α` in `β*` where the proof derives
+  `α₋`, which fails even with an independent quality test when `α < α₋`
+  (`printed_alpha_power_counterexample`). The proof's `β*` is correct when the deterioration and
+  quality block is independent of Decision Rule 1's event (`le_measure_ship2_of_indep`), and
+  `β* = (β − α₋)/(G + 1)` works under any dependence (`le_measure_ship2`; `le_measure_ship2G` with no
+  success metrics). At `α₋ = 0.05` and `β = 0.2` the union bound limits the shortfall to about 0.008.
 - **Proposition A.1 is false in both parts (moderate).** The inflated `α*` exceeds the type I
   bound when a further deterioration metric has improved (`printed_level_counterexample`). The
-  `φ` has `S − 1 = −1` when `S = 0`, which leaves guardrail power below target, even when the
-  extra tests are independent (`noSuccess_power_counterexample`,
-  `noSuccess_indep_power_counterexample`). With `S ≥ 1` and dependent quality tests the
-  proof's conditional bound fails as in Proposition 4.1 (`dependent_power_counterexample`).
-  `le_measure_ship2_of_disjoint` proves a repaired version. The paper's further saving, dropping one
-  success metric's deterioration test, is not justified without conditioning; the note suspects a
-  further counterexample but did not build one.
-- **Lemmas 3.1 and 3.2 (minor)** state their hypotheses as equalities on whole null and
-  alternative sets, where they cannot hold for union hypotheses. The proofs use only the part
-  that can hold, and Lean states each part with that hypothesis (`measure_anyRej_le`,
-  `measure_allRej_le`).
+  `φ` counts `S − 1` of the success metrics' deterioration tests. That is one too few when `S = 2`,
+  where either metric's test can reject beside the other's superiority (`71/90 < 4/5`,
+  `twoSuccess_power_counterexample`), and negative when `S = 0`, even when the extra tests are
+  independent (`noSuccess_power_counterexample`, `noSuccess_indep_power_counterexample`). With
+  `S = 1` and dependent quality tests the proof's conditional bound fails as in Proposition 4.1
+  (`dependent_power_counterexample`). `le_measure_ship2_of_disjoint` and `le_measure_ship2G_of_disjoint`
+  prove a repaired version. It drops the guardrails' own deterioration tests, which for `S ≥ 2` needs
+  `β > (1 + 1/N)α₋` for `N` deterioration and quality tests (`level_lt_repaired_beta_iff`), not only
+  the paper's `α₋ ≤ β`.
+- **Lemma A.2 (moderate)** has a correct conclusion that needs no distributional assumption
+  (`noninferiority_inter_compl_deterioration`), but its derivation of the critical value is wrong: the
+  printed rejection region does not depend on the non-inferiority margin.
+- **Lemmas 3.1 and 3.2 (minor)** state their hypotheses as equalities on whole null and alternative
+  sets, where they are not satisfied for union hypotheses. The proofs use only the part that can
+  hold, and Lean states each part with that hypothesis (`le_measure_anyRej`, `measure_allRej_le`).
 - **Proposition 3.1 holds in a stronger form (remark).** The type I bound holds under the success
   null or under any single guardrail null, and the power bound needs only one powered success
   test (`le_measure_ship1`).
-- **Lemma A.2 (minor)** is correct and needs no distributional assumption (`noninferiority_inter_compl_deterioration`), but its
-  printed critical-value derivation is garbled.
-- **Appendix D (minor):** Nyholt's method uses the correlation matrix (Nyholt 2004), where the
-  paper uses the covariance matrix, and its `β*` inherits Proposition A.1's `φ`.
+- **Tables 7 and 8 (nit).** Every entry is proved as the probability of a rejection event, for
+  independent tests (`rates_of_independent`) and for tests that threshold one common statistic
+  (`rates_of_perfectlyDependent`). The strict inequalities for guardrails alone need `G ≥ 2`.
+- **The `φ` for over-powered guardrails (minor)**, in the paragraph after Proposition A.1, leaves out
+  the quality tests, so it is too small when `Q > 0` (checked in Python).
+- **Appendix D (minor):** Nyholt's correction is approximate and can exceed the nominal level: `0.058`
+  at `α = 0.05` for five success metrics with correlation `0.99`. The method uses the correlation
+  matrix (Nyholt 2004), where the paper uses the covariance matrix, and the paper's `β*` inherits
+  Proposition A.1's `φ`.
 
 Not formalized: Remark A.1 (an approximation under normal statistics; Table 6 reproduces in
-Python), Table 2, the Monte Carlo simulations, and Appendix D. The simulations use independent
-deterioration and quality metrics, the case where Proposition 4.1 holds, so they do not
+Python), Table 2, the Monte Carlo simulations, and Appendix D. In the simulations the text's
+definitions of Block 1 and Block 2 are swapped relative to the tables (nit). Only the additional
+deterioration and quality metrics are independent of the rest there, and the results do not
 contradict the counterexamples.

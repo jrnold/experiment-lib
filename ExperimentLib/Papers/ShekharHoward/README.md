@@ -18,12 +18,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | Definition 2 | As stated |  | `ShekharHoward.Paper.def_2` |
-| Definition 3 | Conditional |  | `ShekharHoward.Paper.def_3` |
-| Theorem 4.1 | As stated |  | `ShekharHoward.Paper.thm_4_1`, `ShekharHoward.Paper.thm_4_1_W1`, `ShekharHoward.Paper.thm_4_1_coupling` |
+| Definition 3 | As stated |  | `ShekharHoward.Paper.def_3`, `ShekharHoward.Paper.def_3_finite` |
+| Empirical exposure geometry (Eq. 4) | As stated | moderate | `ShekharHoward.Paper.eq_4`, `ShekharHoward.Paper.eq_4_mean`, `ShekharHoward.Paper.eq_4_population`, `ShekharHoward.Paper.eq_4_realized` |
+| Theorem 4.1 | As stated | remark | `ShekharHoward.Paper.thm_4_1`, `ShekharHoward.Paper.thm_4_1_W1`, `ShekharHoward.Paper.thm_4_1_coupling` |
 | Theorem 4.2 | As stated |  | `ShekharHoward.Paper.thm_4_2`, `ShekharHoward.Paper.thm_4_2_signed`, `ShekharHoward.Paper.thm_4_2_bias`, `ShekharHoward.Paper.thm_4_2_iSup`, `ShekharHoward.Paper.thm_4_2_le`, `ShekharHoward.Paper.thm_4_2_dirac_right`, `ShekharHoward.Paper.thm_4_2_dirac_left`, `ShekharHoward.Paper.thm_4_2_bias_le`, `ShekharHoward.Paper.thm_4_2_bias_dirac_right`, `ShekharHoward.Paper.thm_4_2_bias_dirac_left` |
 | Proposition 4.3 | As stated |  | `ShekharHoward.Paper.prop_4_3`, `ShekharHoward.Paper.prop_4_3_lipschitz` |
-| Proposition 4.4 | As stated | remark | `ShekharHoward.Paper.prop_4_4`, `ShekharHoward.Paper.prop_4_4_surrogate` |
+| Proposition 4.4 | As stated | remark | `ShekharHoward.Paper.prop_4_4`, `ShekharHoward.Paper.prop_4_4_surrogate`, `ShekharHoward.Paper.prop_4_4_risk_order` |
 | Theorem 4.5 | As stated |  | `ShekharHoward.Paper.thm_4_5`, `ShekharHoward.Paper.thm_4_5_eq_10`, `ShekharHoward.Paper.thm_4_5_eq_11`, `ShekharHoward.Paper.thm_4_5_recovery`, `ShekharHoward.Paper.thm_4_5_shortlist`, `ShekharHoward.Paper.thm_4_5_coverage` |
+| Lemma B.1 | As stated |  | `ShekharHoward.Paper.lemma_B_1` |
 
 ### Non-vacuity witnesses
 
@@ -32,34 +34,49 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `ShekharHoward.Paper.witness_thm_4_2_general` (Theorem 4.2): The general duality applies on `ℝ` to `P = (δ₀ + δ₁)/2` and `Q = (δ₀ + δ₂)/2`, neither a Dirac mass: the largest absolute gap is `W1(P, Q)`.
 - `ShekharHoward.Paper.witness_thm_4_2_bias` (Theorem 4.2): With `E = 1/4` the worst-case bias is `3/4`.
 - `ShekharHoward.Paper.witness_prop_4_3` (Proposition 4.3): The catalog `{0, 1}` is a `1/2`-net of `[0, 1]`.
-- `ShekharHoward.Paper.witness_thm_4_5` (Theorem 4.5, Definition 2, Definition 3): Every hypothesis of Theorem 4.5 holds on a two-design, two-mechanism instance.
+- `ShekharHoward.Paper.witness_thm_4_5` (Theorem 4.5, Definition 2): Every hypothesis of Theorem 4.5 holds on a two-design, two-mechanism instance.
+- `ShekharHoward.Paper.witness_def_3` (Definition 3): Design `false` is the robust target of the same instance.
+- `ShekharHoward.Paper.witness_lemma_B_1` (Lemma B.1): Lemma B.1 applies to the same instance, where design `false` is optimal for all weights.
+- `ShekharHoward.Paper.witness_eq_4` (Empirical exposure geometry (Eq. 4)): Treating a whole cluster and treating one unit per cluster both have expected score `1/2`.
 
 ### Not formalized
 
 - **Definition 1**: Exposure mappings: a modelling definition.
-- **Lemma B.1**: No uniformly best design without componentwise dominance.
+- **Assignment-unit variance score (Section 3)** (moderate): The score `V̂_d` is the variance of an assignment-unit outcome, not of the estimator: it changes with the size of the units when precision doesn't. Checked exactly in Python.
+- **Shortlist tolerance (Algorithm 1)** (moderate): Algorithm 1 sets `ε_T` to a tenth of the smallest estimated risk, which nothing ties to the estimation errors, so Theorem 4.5 doesn't certify the reported shortlists. Checked exactly in Python.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.ShekharHoward.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_shekhar_howard.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-Section 4's results are right and the note found no errors. Theorem 4.2's equality is
-Kantorovich-Rubinstein duality, and Lean proves it on Polish spaces with the supremum attained.
-Proposition 4.4 holds as an equivalence. The full argument is in
+Every numbered theorem, proposition, and lemma is true as printed, and Lean proves each one. The
+findings concern the scores that feed the theorems and what the paper concludes from them. The full
+argument is in
 [`docs/notes/shekhar-howard-proof-check.md`](../../../docs/notes/shekhar-howard-proof-check.md).
 
-- **Theorem 4.2** holds as stated on a Polish metric space, as the paper assumes (`thm_4_2`,
-  `thm_4_2_bias`), for any Lipschitz constant `L ≥ 0`. The proof shows the folder's `W1` equals
-  TauCeti's Wasserstein distance (`W1_eq_wassersteinEDist_one`), then uses TauCeti's duality and
-  PaperLib's attainment of the supremum. The earlier `≤` and Dirac-mass forms remain (`thm_4_2_le`,
-  `thm_4_2_dirac_right`).
-- **Proposition 4.4 is an equivalence.** For `g₂ < g₁` and `w_g > 0`, `d₂` has smaller surrogate
-  risk iff `γ` exceeds the threshold (`surrogate_lt_iff`); the paper states only "if".
-- **Definition 3** is "Conditional": the robust objective is formalized as a maximum over a
-  finite ambiguity set, minimized over a finite catalog, while the paper allows a general feasible
-  set and a supremum.
+- **The geometry score of eq. (4)** has expectation `1 − p` for every design that treats each unit with
+  probability `p`, now and in the previous period, whatever the clustering, the graph, and the grid
+  point (`integral_empiricalGeometry`). The population Wasserstein term under the same `L¹` metric
+  behaves the same way (`W1_designExposure`). So the score can't separate user from cluster
+  randomization at the same treated fraction, although the paper explains the cluster result by it.
+  Designs with different treated fractions do differ, and a single draw can differ from its mean. We
+  have not seen the authors' code.
+- **The variance score** is the variance of an assignment-unit outcome, not of the estimator, so it
+  changes with the size of the units when precision doesn't (exact computation).
+- **The reported shortlists** use a tolerance of a tenth of the smallest estimated risk. Theorem 4.5
+  needs a bound on the estimation errors, so it doesn't certify them (exact computation).
+- **Theorem 4.1** assumes that the design estimand is the mean response over all units' exposures. A
+  treated-minus-control estimator need not satisfy this, and the bound can then fail (exact
+  computation). The theorem states the assumption; the abstract and introduction omit it.
+- **Theorem 4.2** holds on a Polish metric space, as the paper assumes, for any `L ≥ 0` (`thm_4_2`,
+  `thm_4_2_bias`). The folder's `W1` equals TauCeti's Wasserstein distance
+  (`W1_eq_wassersteinEDist_one`), and the proof uses TauCeti's duality and PaperLib's attainment of the
+  supremum.
+- **Proposition 4.4** orders upper bounds on the risks, not the risks (`surrogate_order_ne_risk_order`).
+- **Definition 3** is the argmin itself (`IsRobustTarget`), for any feasible set and ambiguity set.
 
-Not formalized: Definition 1 (exposure mappings, a modelling definition), Lemma B.1 (no uniformly
-best design without componentwise dominance), and the empirical sections.
+Not formalized: Definition 1 (exposure mappings, a modelling definition), the variance score, the
+shortlist tolerance, and the empirical results.

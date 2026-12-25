@@ -25,11 +25,13 @@ the stated marginal levels, whatever their joint law (normal or not, sequential 
 * `measure_ship1_le_of_success`, `measure_ship1_le_of_guardrail`, `le_measure_ship1`,
   `le_measure_allRej_of_guardrails` (**Proposition 3.1**): `α/S` across success metrics only,
   `β/(G + 1)` across all of them.
-* `measure_ship2_le` and the power results for **Proposition 4.1**: `le_measure_ship2`
-  (any dependence, `β* = (β − α₋)/(G + 1)`) and `le_measure_ship2_of_indep` (the printed
-  `β* = (β − α₋)/((1 − α₋)(G + 1))` when the deterioration and quality block is independent of
-  the success and guardrail block).
-* `ship2_ge_of_disjoint`, `le_measure_ship2_of_disjoint`: the repair of **Proposition A.1**.
+* `measure_ship2_le_of_success`, `measure_ship2_le_of_guardrail` and the power results for
+  **Proposition 4.1**: `le_measure_ship2` (any dependence, `β* = (β − α₋)/(G + 1)`) and
+  `le_measure_ship2_of_indep` (the proof's `β* = (β − α₋)/((1 − α₋)(G + 1))` when the
+  deterioration and quality block is independent of the success and guardrail block).
+* `le_measure_ship2_of_disjoint`, `le_measure_ship2_of_sameStatistic`: the repair of
+  **Proposition A.1**; `level_lt_repaired_beta_iff` says when Lemma A.2 applies to it.
+* `ship2G` and the `_ship2G_` theorems: the same results with no success metrics (`S = 0`).
 * `superiority_inter_compl_deterioration`, `noninferiority_inter_compl_deterioration`: the rejection
   regions of a superiority (non-inferiority) test and the deterioration test on the same statistic
   are disjoint (**Lemmas A.1 and A.2**).
@@ -69,13 +71,21 @@ def ship1 {ι κ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G : Finset κ) (
     Set Ω :=
   anyRej S Rs ∩ allRej G Rg
 
-/-- **Decision Rule 2**: Decision Rule 1 and no deterioration or quality test rejects. `K`
-indexes all `S + G + D + Q` deterioration and quality tests (one per success metric, one per
-guardrail metric, `D` further deterioration metrics, `Q` quality tests), `Rd k` their rejection
-events. -/
+/-- **Decision Rule 2**: Decision Rule 1 and no deterioration or quality test rejects. `K` is any
+finite index set, `Rd k` the rejection event of test `k`. In the paper `K` holds
+`S + G + D + Q` tests: one per success metric, one per guardrail metric, `D` further
+deterioration metrics, and `Q` quality tests. -/
 def ship2 {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G : Finset κ) (Rg : κ → Set Ω)
     (K : Finset τ) (Rd : τ → Set Ω) : Set Ω :=
   ship1 S Rs G Rg ∩ (anyRej K Rd)ᶜ
+
+/-- **Decision Rule 2 without success metrics** (`S = 0`): every guardrail non-inferior and no
+deterioration or quality test rejects. Read literally, the rule's first clause ("at least one
+success metric is significantly superior") never holds when `S = 0`; the paper's `S = 0` cases
+drop it. -/
+def ship2G {κ τ : Type*} (G : Finset κ) (Rg : κ → Set Ω) (K : Finset τ) (Rd : τ → Set Ω) :
+    Set Ω :=
+  allRej G Rg ∩ (anyRej K Rd)ᶜ
 
 lemma ship2_subset {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G : Finset κ)
     (Rg : κ → Set Ω) (K : Finset τ) (Rd : τ → Set Ω) :
@@ -140,7 +150,8 @@ theorem measure_anyRej_le {ι : Type*} (s : Finset ι) (R : ι → Set Ω) {α :
 
 /-- **Lemma 3.1, power.** One test with power `1 − β` gives the at-least-one test power
 `1 − β`: no `β` correction. The paper's hypothesis asks every test to have power `1 − β` on all of
-`Θ_A`, which cannot hold (on `Θ_A` some coordinates may be null); one powered test suffices. -/
+`Θ_A`, which valid tests cannot satisfy on the whole union alternative (some coordinates may be
+null there); one powered test suffices. -/
 theorem le_measure_anyRej {ι : Type*} (s : Finset ι) (R : ι → Set Ω) {β : ℝ} {i : ι}
     (hi : i ∈ s) (h : 1 - β ≤ μ.real (R i)) : 1 - β ≤ μ.real (anyRej s R) :=
   h.trans (measureReal_mono (fun _ hx => Set.mem_biUnion hi hx))
@@ -232,12 +243,33 @@ theorem le_measure_allRej_of_guardrails {κ : Type*} (G : Finset κ) (Rg : κ �
 
 /-! ### Proposition 4.1: Decision Rule 2 -/
 
-/-- **Proposition 4.1, type I.** Adding deterioration and quality tests can only lower the
-probability of shipping, so both type I bounds of Proposition 3.1 carry over. -/
+/-- Adding deterioration and quality tests can only lower the probability of shipping, so a bound
+on Decision Rule 1's probability of shipping is a bound on Decision Rule 2's. -/
 theorem measure_ship2_le {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G : Finset κ)
     (Rg : κ → Set Ω) (K : Finset τ) (Rd : τ → Set Ω) {α : ℝ}
     (h : μ.real (ship1 S Rs G Rg) ≤ α) : μ.real (ship2 S Rs G Rg K Rd) ≤ α :=
   (measureReal_mono (ship2_subset S Rs G Rg K Rd)).trans h
+
+/-- **Proposition 4.1, type I (success null).** If every success test has level `α/S`, Decision
+Rule 2 ships with probability at most `α`, whatever the other tests do. -/
+theorem measure_ship2_le_of_success {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω)
+    (G : Finset κ) (Rg : κ → Set Ω) (K : Finset τ) (Rd : τ → Set Ω) {α : ℝ} (hα : 0 ≤ α)
+    (h : ∀ i ∈ S, μ.real (Rs i) ≤ α / S.card) : μ.real (ship2 S Rs G Rg K Rd) ≤ α :=
+  measure_ship2_le μ S Rs G Rg K Rd (measure_ship1_le_of_success μ S Rs G Rg hα h)
+
+/-- **Proposition 4.1, type I (guardrail null).** If one guardrail test has level `α`, Decision
+Rule 2 ships with probability at most `α`, whatever the other tests do. -/
+theorem measure_ship2_le_of_guardrail {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω)
+    (G : Finset κ) (Rg : κ → Set Ω) (K : Finset τ) (Rd : τ → Set Ω) {α : ℝ} {j : κ} (hj : j ∈ G)
+    (h : μ.real (Rg j) ≤ α) : μ.real (ship2 S Rs G Rg K Rd) ≤ α :=
+  measure_ship2_le μ S Rs G Rg K Rd (measure_ship1_le_of_guardrail μ S Rs G Rg hj h)
+
+/-- **Proposition 4.1, type I, no success metrics.** If one guardrail test has level `α`, Decision
+Rule 2 without success metrics ships with probability at most `α`. -/
+theorem measure_ship2G_le_of_guardrail {κ τ : Type*} (G : Finset κ) (Rg : κ → Set Ω)
+    (K : Finset τ) (Rd : τ → Set Ω) {α : ℝ} {j : κ} (hj : j ∈ G) (h : μ.real (Rg j) ≤ α) :
+    μ.real (ship2G G Rg K Rd) ≤ α :=
+  (measureReal_mono Set.inter_subset_left).trans (measure_allRej_le μ G Rg hj h)
 
 /-- The general power bound for Decision Rule 2: `P(ship₂) ≥ P(ship₁) − ∑ₖ P(Dₖ)`. -/
 lemma real_ship2_ge {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G : Finset κ)
@@ -248,8 +280,9 @@ lemma real_ship2_ge {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G :
 /-- **Proposition 4.1, power, corrected.** If the deterioration and quality tests have total
 level `α₋` under the alternative, and one success test and every guardrail test have power
 `1 − (β − α₋)/(G + 1)`, Decision Rule 2 ships with probability at least `1 − β`, whatever the
-joint law of the tests. The printed `β* = (β − α₋)/((1 − α₋)(G + 1))` is larger and needs
-independence (`le_measure_ship2_of_indep`). -/
+joint law of the tests. The proof's `β* = (β − α₋)/((1 − α₋)(G + 1))` is larger and is not
+enough under dependence (`printed_power_counterexample`); it is under independence
+(`le_measure_ship2_of_indep`). -/
 theorem le_measure_ship2 {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω)
     (G : Finset κ) (Rg : κ → Set Ω) (K : Finset τ) (Rd : τ → Set Ω) {β αm : ℝ} {i : ι}
     (hi : i ∈ S) (hRs : MeasurableSet (Rs i)) (hRg : ∀ j ∈ G, MeasurableSet (Rg j))
@@ -261,11 +294,31 @@ theorem le_measure_ship2 {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω)
   have h2 := real_ship2_ge μ S Rs G Rg K Rd
   linarith
 
-/-- **Proposition 4.1, power, as printed under independence.** If the event "no deterioration or
-quality test rejects" is independent of Decision Rule 1's event (`hind`), the tests in `K` have
-total level `α₋ < 1`, and one success test and every guardrail test have power `1 − β*` with the
-printed `β* = (β − α₋)/((1 − α₋)(G + 1))`, Decision Rule 2 ships with probability at least
-`1 − β`. -/
+/-- If the event "no test in `K` rejects" has probability at least `1 − α₋`, meets `A` at least as
+often as independence would give, and `P(A) ≥ 1 − (β − α₋)/(1 − α₋)`, then `A` holds and no test
+in `K` rejects with probability at least `1 − β`. -/
+lemma le_inter_compl_of_indep {τ : Type*} (A : Set Ω) (K : Finset τ) (Rd : τ → Set Ω)
+    {β αm : ℝ} (hαm : αm < 1) (hβ : β ≤ 1) (hA : 1 - (β - αm) / (1 - αm) ≤ μ.real A)
+    (hD : ∑ k ∈ K, μ.real (Rd k) ≤ αm)
+    (hind : μ.real A * μ.real (anyRej K Rd)ᶜ ≤ μ.real (A ∩ (anyRej K Rd)ᶜ)) :
+    1 - β ≤ μ.real (A ∩ (anyRej K Rd)ᶜ) := by
+  have h1m : (0 : ℝ) < 1 - αm := by linarith
+  have h2 : 1 - αm ≤ μ.real (anyRej K Rd)ᶜ := by
+    have := one_sub_compl_le μ (anyRej K Rd)ᶜ
+    rw [compl_compl] at this
+    linarith [real_anyRej_le μ K Rd]
+  have h3 : 1 - (β - αm) / (1 - αm) = (1 - β) / (1 - αm) := by field_simp; ring
+  rw [h3] at hA
+  have h4 : 0 ≤ (1 - β) / (1 - αm) := div_nonneg (by linarith) h1m.le
+  calc 1 - β = (1 - β) / (1 - αm) * (1 - αm) := by field_simp
+    _ ≤ μ.real A * μ.real (anyRej K Rd)ᶜ := mul_le_mul hA h2 h1m.le (h4.trans hA)
+    _ ≤ _ := hind
+
+/-- **Proposition 4.1, power, the proof's `β*` under independence.** If "no deterioration or
+quality test rejects" is independent of Decision Rule 1's event, or positively dependent on it
+(`hind`), the tests in `K` have total level `α₋ < 1`, and one success test and every guardrail
+test have power `1 − β*` with `β* = (β − α₋)/((1 − α₋)(G + 1))`, Decision Rule 2 ships with
+probability at least `1 − β`. The statement prints `α` where its proof derives `α₋`. -/
 theorem le_measure_ship2_of_indep {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω)
     (G : Finset κ) (Rg : κ → Set Ω) (K : Finset τ) (Rd : τ → Set Ω) {β αm : ℝ} {i : ι}
     (hαm : αm < 1) (hβ : β ≤ 1)
@@ -273,26 +326,12 @@ theorem le_measure_ship2_of_indep {ι κ τ : Type*} (S : Finset ι) (Rs : ι �
     (hpS : 1 - (β - αm) / ((1 - αm) * (G.card + 1)) ≤ μ.real (Rs i))
     (hpG : ∀ j ∈ G, 1 - (β - αm) / ((1 - αm) * (G.card + 1)) ≤ μ.real (Rg j))
     (hD : ∑ k ∈ K, μ.real (Rd k) ≤ αm)
-    (hind : μ.real (ship2 S Rs G Rg K Rd) =
-      μ.real (ship1 S Rs G Rg) * μ.real (anyRej K Rd)ᶜ) :
+    (hind : μ.real (ship1 S Rs G Rg) * μ.real (anyRej K Rd)ᶜ ≤
+      μ.real (ship2 S Rs G Rg K Rd)) :
     1 - β ≤ μ.real (ship2 S Rs G Rg K Rd) := by
-  have hc : (0 : ℝ) < G.card + 1 := by positivity
-  have h1m : (0 : ℝ) < 1 - αm := by linarith
-  have e : (β - αm) / ((1 - αm) * (G.card + 1)) = ((β - αm) / (1 - αm)) / (G.card + 1) := by
-    rw [div_div]
-  rw [e] at hpS hpG
-  have h1 := le_measure_ship1 μ S Rs G Rg hi hRs hRg hpS hpG
-  have h2 : 1 - αm ≤ μ.real (anyRej K Rd)ᶜ := by
-    have := one_sub_compl_le μ (anyRej K Rd)ᶜ
-    rw [compl_compl] at this
-    linarith [real_anyRej_le μ K Rd]
-  have h3 : 1 - (β - αm) / (1 - αm) = (1 - β) / (1 - αm) := by field_simp; ring
-  rw [h3] at h1
-  have h4 : 0 ≤ (1 - β) / (1 - αm) := div_nonneg (by linarith) h1m.le
-  rw [hind]
-  calc 1 - β = (1 - β) / (1 - αm) * (1 - αm) := by field_simp
-    _ ≤ μ.real (ship1 S Rs G Rg) * μ.real (anyRej K Rd)ᶜ :=
-        mul_le_mul h1 h2 h1m.le (h4.trans h1)
+  rw [← div_div] at hpS hpG
+  exact le_inter_compl_of_indep μ _ K Rd hαm hβ (le_measure_ship1 μ S Rs G Rg hi hRs hRg hpS hpG)
+    hD hind
 
 /-- Independence in Mathlib's sense gives the product hypothesis of `le_measure_ship2_of_indep`. -/
 lemma ship2_indep_of_indepSet {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G : Finset κ)
@@ -301,6 +340,33 @@ lemma ship2_indep_of_indepSet {ι κ τ : Type*} (S : Finset ι) (Rs : ι → Se
     μ.real (ship2 S Rs G Rg K Rd) =
       μ.real (ship1 S Rs G Rg) * μ.real (anyRej K Rd)ᶜ := by
   simp only [ship2, measureReal_def, h.measure_inter_eq_mul, ENNReal.toReal_mul]
+
+/-- **Proposition 4.1, power, corrected, no success metrics.** With power `1 − (β − α₋)/G` for every
+guardrail test and total level `α₋ ≤ β` for the deterioration and quality tests, Decision Rule 2
+without success metrics ships with probability at least `1 − β`, whatever the joint law. -/
+theorem le_measure_ship2G {κ τ : Type*} (G : Finset κ) (Rg : κ → Set Ω) (K : Finset τ)
+    (Rd : τ → Set Ω) {β αm : ℝ} (hβ : αm ≤ β) (hRg : ∀ j ∈ G, MeasurableSet (Rg j))
+    (hpG : ∀ j ∈ G, 1 - (β - αm) / G.card ≤ μ.real (Rg j))
+    (hD : ∑ k ∈ K, μ.real (Rd k) ≤ αm) :
+    1 - β ≤ μ.real (ship2G G Rg K Rd) := by
+  have h1 := le_measure_allRej_of_guardrails μ G Rg hRg (sub_nonneg.2 hβ) hpG
+  have h2 := real_inter_compl_anyRej_ge μ (allRej G Rg) K Rd
+  simp only [ship2G]
+  linarith
+
+/-- **Proposition 4.1, power, the proof's `β*` under independence, no success metrics.** As
+`le_measure_ship2_of_indep`, with `β* = (β − α₋)/((1 − α₋)G)` for every guardrail test. -/
+theorem le_measure_ship2G_of_indep {κ τ : Type*} (G : Finset κ) (Rg : κ → Set Ω) (K : Finset τ)
+    (Rd : τ → Set Ω) {β αm : ℝ} (hαm : αm < 1) (hβ : β ≤ 1) (hle : αm ≤ β)
+    (hRg : ∀ j ∈ G, MeasurableSet (Rg j))
+    (hpG : ∀ j ∈ G, 1 - (β - αm) / ((1 - αm) * G.card) ≤ μ.real (Rg j))
+    (hD : ∑ k ∈ K, μ.real (Rd k) ≤ αm)
+    (hind : μ.real (allRej G Rg) * μ.real (anyRej K Rd)ᶜ ≤ μ.real (ship2G G Rg K Rd)) :
+    1 - β ≤ μ.real (ship2G G Rg K Rd) := by
+  rw [← div_div] at hpG
+  have h0 : 0 ≤ (β - αm) / (1 - αm) := div_nonneg (by linarith) (by linarith)
+  exact le_inter_compl_of_indep μ _ K Rd hαm hβ
+    (le_measure_allRej_of_guardrails μ G Rg hRg h0 hpG) hD hind
 
 /-! ### Proposition A.1, repaired -/
 
@@ -323,10 +389,11 @@ lemma inter_compl_ge_of_disjoint {τ : Type*} [DecidableEq τ] (A : Set Ω) (K K
       (fun _ _ _ => measureReal_nonneg)
   linarith [measureReal_mono (μ := μ) he]
 
-/-- **Proposition A.1, power, repaired.** Deterioration tests disjoint from Decision Rule 1's
-event (the guardrails' own deterioration tests, by Lemma A.2) drop out, so with `K'` the remaining
-tests (total level `φ'`, at most `(S + D + Q)α₋/(S + G + D + Q)`), power `1 − (β − φ')/(G + 1)`
-for one success test and every guardrail gives power `1 − β`, whatever the joint law. -/
+/-- **Proposition A.1, power, repaired.** Suppose the tests in `K` outside `K'` never reject
+together with Decision Rule 1's event (`hdisj`), and the tests in `K'` have total level `φ'`. Then
+power `1 − (β − φ')/(G + 1)` for one success test and every guardrail gives power `1 − β`, whatever
+the joint law. Lemma A.2 supplies `hdisj` for a guardrail's own deterioration test when that test's
+level is below the guardrail's type II error (`le_measure_ship2_of_sameStatistic`). -/
 theorem le_measure_ship2_of_disjoint {ι κ τ : Type*} [DecidableEq τ] (S : Finset ι)
     (Rs : ι → Set Ω) (G : Finset κ) (Rg : κ → Set Ω) (K K' : Finset τ) (Rd : τ → Set Ω)
     {β φ : ℝ} {i : ι} (hi : i ∈ S) (hRs : MeasurableSet (Rs i))
@@ -340,6 +407,35 @@ theorem le_measure_ship2_of_disjoint {ι κ τ : Type*} [DecidableEq τ] (S : Fi
   have h2 := inter_compl_ge_of_disjoint μ (ship1 S Rs G Rg) K K' Rd hdisj
   simp only [ship2]
   linarith
+
+/-- **Proposition A.1, power, repaired, no success metrics.** As `le_measure_ship2_of_disjoint`,
+with power `1 − (β − φ')/G` for every guardrail and `φ' ≤ β`. -/
+theorem le_measure_ship2G_of_disjoint {κ τ : Type*} [DecidableEq τ] (G : Finset κ)
+    (Rg : κ → Set Ω) (K K' : Finset τ) (Rd : τ → Set Ω) {β φ : ℝ} (hφ : φ ≤ β)
+    (hRg : ∀ j ∈ G, MeasurableSet (Rg j))
+    (hpG : ∀ j ∈ G, 1 - (β - φ) / G.card ≤ μ.real (Rg j))
+    (hdisj : ∀ k ∈ K \ K', Disjoint (Rd k) (allRej G Rg))
+    (hD : ∑ k ∈ K', μ.real (Rd k) ≤ φ) :
+    1 - β ≤ μ.real (ship2G G Rg K Rd) := by
+  have h1 := le_measure_allRej_of_guardrails μ G Rg hRg (sub_nonneg.2 hφ) hpG
+  have h2 := inter_compl_ge_of_disjoint μ (allRej G Rg) K K' Rd hdisj
+  simp only [ship2G]
+  linarith
+
+/-- When the repaired design meets the hypothesis of Lemma A.2. With `N = S + G + D + Q` tests at
+level `α₋/N` and `β* = (β − (S + D + Q)α₋/N)/(G + 1)`, the deterioration level is below `β*` exactly
+when `β > (1 + 1/N)α₋`. The paper's condition `α₋ ≤ β` is not enough. -/
+lemma level_lt_repaired_beta_iff {S G D Q : ℕ} (hN : 0 < S + G + D + Q) {β αm : ℝ} :
+    αm / (S + G + D + Q) <
+        (β - (S + D + Q) * (αm / (S + G + D + Q))) / (G + 1) ↔
+      (1 + 1 / (S + G + D + Q : ℝ)) * αm < β := by
+  have hN' : (0 : ℝ) < S + G + D + Q := by exact_mod_cast hN
+  have hG : (0 : ℝ) < G + 1 := by positivity
+  have e : (1 + 1 / (S + G + D + Q : ℝ)) * αm =
+      αm / (S + G + D + Q) * (G + 1) + (S + D + Q) * (αm / (S + G + D + Q)) := by
+    field_simp; ring
+  rw [lt_div_iff₀ hG, e]
+  constructor <;> intro h <;> linarith
 
 /-! ### Lemmas A.1 and A.2: one statistic, two tests -/
 
@@ -376,6 +472,30 @@ theorem noninferiority_inter_compl_deterioration (T : Ω → ℝ) (a b : ℝ) (�
     and_iff_left_iff_imp]
   intro hT
   exact hba.trans hT.le
+
+/-- **Proposition A.1, power, repaired, with Lemma A.2 applied.** Every deterioration test in `K`
+outside `K'` is a guardrail's own: guardrail `j` rejects on `T > a`, its deterioration test on
+`T < b`, and the latter's rejection probability is below the guardrail's type II error `P(T ≤ a)`.
+Then the tests in `K'`, with total level `φ'`, are the only ones to correct for: power
+`1 − (β − φ')/(G + 1)` for one success test and every guardrail gives power `1 − β`. -/
+theorem le_measure_ship2_of_sameStatistic {ι κ τ : Type*} [DecidableEq τ] (S : Finset ι)
+    (Rs : ι → Set Ω) (G : Finset κ) (Rg : κ → Set Ω) (K K' : Finset τ) (Rd : τ → Set Ω)
+    {β φ : ℝ} {i : ι} (hi : i ∈ S) (hRs : MeasurableSet (Rs i))
+    (hRg : ∀ j ∈ G, MeasurableSet (Rg j))
+    (hpS : 1 - (β - φ) / (G.card + 1) ≤ μ.real (Rs i))
+    (hpG : ∀ j ∈ G, 1 - (β - φ) / (G.card + 1) ≤ μ.real (Rg j))
+    (hown : ∀ k ∈ K \ K', ∃ j ∈ G, ∃ (T : Ω → ℝ) (a b : ℝ), Rg j = {ω | a < T ω} ∧
+      Rd k = {ω | T ω < b} ∧ μ.real {ω | T ω < b} < μ.real {ω | T ω ≤ a})
+    (hD : ∑ k ∈ K', μ.real (Rd k) ≤ φ) :
+    1 - β ≤ μ.real (ship2 S Rs G Rg K Rd) := by
+  refine le_measure_ship2_of_disjoint μ S Rs G Rg K K' Rd hi hRs hRg hpS hpG (fun k hk => ?_) hD
+  obtain ⟨j, hj, T, a, b, hg, hd, hlt⟩ := hown k hk
+  have hba := (noninferiority_inter_compl_deterioration T a b μ hlt).1
+  refine Set.disjoint_left.2 fun ω h1 h2 => ?_
+  have h3 : ω ∈ Rg j := Set.mem_iInter₂.1 h2.2 j hj
+  rw [hd, Set.mem_ofPred_eq] at h1
+  rw [hg, Set.mem_ofPred_eq] at h3
+  linarith
 
 end SchultzbergAnkargrenFranberg
 end ExperimentLib

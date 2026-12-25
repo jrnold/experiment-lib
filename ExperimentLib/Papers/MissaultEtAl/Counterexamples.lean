@@ -14,7 +14,8 @@ Missault, Masoero, Delbé, Richardson & Imbens (arXiv:2506.12654v1): Theorem 2 a
 false.
 
 Theorem 2 claims `E[τ̂_ℓ] = τ_ℓ` under Assumptions 1, 2 and 4 for any design with marginals in
-`(0, 1)`. It needs two more hypotheses (`E_tauLagHat_eq_tauLag` in `Model.lean`).
+`(0, 1)`. It needs two more hypotheses (`E_tauLagHat_eq_tauLag` in `Model.lean`). The paper supplies
+the first in §3.3 ("bounded by `ℓ`") and in the proof; it states the second nowhere.
 
 * `lag_below_m_counterexample`: **the lag must be at least `m`.** One unit, two steps, iid fair
   coins, `m = 1`, lag `ℓ = 0`, and the outcome at step 2 equal to the assignment at step 1. All

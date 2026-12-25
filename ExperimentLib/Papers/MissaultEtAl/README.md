@@ -22,70 +22,77 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Assumptions 1–3 | As stated |  | `MissaultEtAl.Paper.assumptions_1_3_now` |
 | Assumption 4 | As stated | nit | `MissaultEtAl.Paper.assumption_4_window` |
 | Theorem 1 | As stated |  | `MissaultEtAl.Paper.thm_1` |
-| Theorem 2 | Corrected | major | `MissaultEtAl.Paper.thm_2`, `MissaultEtAl.Paper.thm_2_lag_counterexample`, `MissaultEtAl.Paper.thm_2_alternating_counterexample`, `MissaultEtAl.Paper.thm_2_of_const` |
-| Coin sampler after Definition 4 | As stated |  | `MissaultEtAl.Paper.def_4_sampler_window_pos` |
+| Theorem 2 | Corrected | moderate | `MissaultEtAl.Paper.thm_2`, `MissaultEtAl.Paper.thm_2_alternating_counterexample`, `MissaultEtAl.Paper.thm_2_lag_counterexample`, `MissaultEtAl.Paper.thm_2_of_const` |
 | §3.3 lag zero | As stated |  | `MissaultEtAl.Paper.sec_3_3_lag_zero` |
-| Theorems 1–2 variance estimator | Partial | minor | `MissaultEtAl.Paper.thm_1_2_sig2_bias` |
-| §5 conservative variance estimator | Corrected | moderate | `MissaultEtAl.Paper.sec_5_conservative`, `MissaultEtAl.Paper.sec_5_anticonservative` |
+| Theorems 1–2 variance estimator | Corrected | major | `MissaultEtAl.Paper.thm_1_standard_error_counterexample`, `MissaultEtAl.Paper.thm_2_standard_error_counterexample`, `MissaultEtAl.Paper.thm_1_conservative`, `MissaultEtAl.Paper.thm_2_conservative`, `MissaultEtAl.Paper.thm_1_2_sig2_bias` |
+| §5 conservative variance estimator | Corrected | moderate | `MissaultEtAl.Paper.sec_5_conservative`, `MissaultEtAl.Paper.sec_5_conservative_lag`, `MissaultEtAl.Paper.sec_5_anticonservative` |
 | Definition 4 | As stated |  | `MissaultEtAl.Paper.definition4` |
 | Definition 5 | As stated |  | `MissaultEtAl.Paper.definition5` |
-| Remark after Definition 4 | False (counterexample) | moderate | `MissaultEtAl.Paper.def_4_remark_counterexample` |
+| Definition 6 | As stated |  | `MissaultEtAl.Paper.definition6` |
+| Coin sampler after Definition 4 | As stated |  | `MissaultEtAl.Paper.def_4_coin_sampler`, `MissaultEtAl.Paper.def_4_sampler_window_pos`, `MissaultEtAl.Paper.def_4_coin_sampler_unbiased` |
+| Remark after Definition 4 | False (counterexample) | moderate | `MissaultEtAl.Paper.def_4_remark_counterexample`, `MissaultEtAl.Paper.def_4_remark_unbiased_counterexample` |
 | Remark after Definition 5 | As stated |  | `MissaultEtAl.Paper.def_5_remark` |
-| §4.2.3 example | As stated | moderate | `MissaultEtAl.Paper.sec_4_2_3_example_empty` |
+| §4.2.3 example | As stated | minor | `MissaultEtAl.Paper.sec_4_2_3_example_empty`, `MissaultEtAl.Paper.sec_4_2_3_example_no_rbsd` |
 | Lemma 2 | As stated | remark | `MissaultEtAl.Paper.lemma_2` |
-| Lemma 3 | Corrected | moderate | `MissaultEtAl.Paper.lemma_3_counterexample`, `MissaultEtAl.Paper.lemma_3_balanced`, `MissaultEtAl.Paper.lemma_3_regular` |
-| §4.2.3 sampler | False (counterexample) | moderate | `MissaultEtAl.Paper.sec_4_2_3_sampler_misses` |
-| Lemma 4 | Corrected | minor | `MissaultEtAl.Paper.lemma_4`, `MissaultEtAl.Paper.lemma_4_complement` |
-| Display after Lemma 4 | As stated |  | `MissaultEtAl.Paper.lemma_4_half_two` |
-| Proof of Lemma 1 | False (counterexample) | minor | `MissaultEtAl.Paper.lemma_1_decomposition_fails` |
+| Lemma 3 | Corrected | minor | `MissaultEtAl.Paper.lemma_3_counterexample`, `MissaultEtAl.Paper.lemma_3_balanced`, `MissaultEtAl.Paper.lemma_3_regular` |
+| §4.2.3 sampler | As stated | remark | `MissaultEtAl.Paper.sec_4_2_3_sampler`, `MissaultEtAl.Paper.sec_4_2_3_sampler_misses` |
+| Lemma 4 | As stated | nit | `MissaultEtAl.Paper.lemma_4_all_rows`, `MissaultEtAl.Paper.lemma_4`, `MissaultEtAl.Paper.lemma_4_complement` |
+| Display after Lemma 4 | As stated |  | `MissaultEtAl.Paper.lemma_4_half_two`, `MissaultEtAl.Paper.lemma_4_half_limit` |
+| Lemma 1 | False (counterexample) | moderate | `MissaultEtAl.Paper.lemma_1_counterexample` |
+| Proof of Lemma 1 | As stated | nit | `MissaultEtAl.Paper.lemma_1_decomposition`, `MissaultEtAl.Paper.lemma_1_decomposition_fails` |
+
+### Non-vacuity witnesses
+
+- `MissaultEtAl.Paper.witness_lemma_4_display` (Display after Lemma 4): The display applied at `S = 4` (probability `1/6`), and its limit at `j = 1`.
 
 ### Not formalized
 
-- **Lemma 1**: Lemma 1 (minimax breakpoints, `Q* = 1/2`) rests on Bojinov, Simchi-Levi & Zhao's single-unit theorems, which are not formalized; only the decomposition step of its proof is checked.
 - **Proof of Lemma 2** (nit): The proof of Lemma 2 counts `pS(S − 1)` permutations where `pS · (S − 1)!` is meant; the count is checked in Python (`tests/test_exact_missault_et_al.py`).
 - **§4.2.3 conditioned coins**: That iid coins conditioned on balance give the uniform balanced design, and the counts of balanced and reachable matrices, are checked in Python only.
 - **Appendix A** (nit): Appendix A (the Aronow–Samii equivalence) has typos in the exposure `d10` and the normalization; it is not formalized.
-- **§5–6 simulations and application**: Simulations and the e-commerce application.
+- **§5–6 simulations and application** (remark): Simulations and the e-commerce application, not formalized. The application reports an RBSD with `N = 40,581` and `S = 14`; these are coprime, so no `p` in `(0, 1)` makes both `pN` and `pS` integers, as Definition 6 requires. The paper does not say how balance was imposed.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.MissaultEtAl.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.DesignCore`, `Causalean.Stat.FiniteDesign.Product`, `ExperimentLib.Statistics.DesignBased.CompleteRandomizationMoments`, `ExperimentLib.Statistics.DesignBased.Designs`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Designs.Bernoulli`, `Causalean.Stat.FiniteDesign.DesignCore`, `Causalean.Stat.FiniteDesign.Product`, `ExperimentLib.Statistics.DesignBased.CompleteRandomizationMoments`, `ExperimentLib.Statistics.DesignBased.Designs`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_missault_et_al.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
-Theorem 1 holds for every design whose marginals lie in `(0, 1)`. The other points below are
-places where the printed statements and the formal versions differ. Each one comes with a Lean
-counterexample and, where one exists, the repair that the formalization proves. The full argument
-is in [`docs/notes/missault-et-al-proof-check.md`](../../../docs/notes/missault-et-al-proof-check.md).
+Theorem 1's unbiasedness claim holds for every design whose marginals lie in `(0, 1)`. The points
+below are places where the printed statements and the formal versions differ. Unless a point says
+otherwise, Lean proves the counterexample and the repair. The full argument is in
+[`docs/notes/missault-et-al-proof-check.md`](../../../docs/notes/missault-et-al-proof-check.md).
 
-- **Theorem 2** needs two hypotheses that the statement leaves implicit. The first is that the
-  lag is at least the carryover order (`ℓ ≥ m`); §3.3's motivation ("bounded by `ℓ`") suggests
-  this is intended. The second is that both window probabilities are nonzero. Marginals in
-  `(0, 1)` do not guarantee this: under the alternating design `W_{n,s} = Z_n ⊕ (s mod 2)` every
-  marginal is `1/2`, yet every window of length two has probability zero. With both hypotheses,
-  `τ̂_ℓ` is unbiased for every design. The block-coin sampler described after Definition 4
-  satisfies the second hypothesis automatically.
+- **The standard error `σ̂`.** Theorems 1 and 2 call it consistent under any randomization design.
+  Under the paper's own switchback design, where all units share the time assignment, identical
+  units give `σ̂ = 0` on every draw while the standard error is `1/2`, for every `N ≥ 2`. When units
+  are assigned independently `σ̂²` is conservative in expectation, at every lag. It is still not
+  consistent when unit effects differ (exact computation and a hand argument).
+- **Section 5's "conservative" claim** fails under the design of Lemmas 2 and 3: with `N = 2`,
+  `S = 4`, and `pS = 2`, `E[σ̂²] = 1/48` while `Var(τ̂) = 1/24`.
+- **Lemma 1** fixes the number of breakpoints `K`, and its program then picks the wrong ones. For
+  `S = 6`, `m = 2`, and `K = 1` it picks `{1, 4}`, whose worst-case variance is larger than that of
+  `{1, 2}`. The cited theorem of Bojinov, Simchi-Levi, and Zhao leaves `K` free.
+- **Theorem 2** needs both window probabilities to be nonzero, which the paper does not state.
+  Under the alternating design `W_{n,s} = Z_n ⊕ (s mod 2)` every marginal is `1/2`, yet every
+  constant window of length two has probability zero. The theorem also needs `ℓ ≥ m`, which §3.3 and
+  the proof supply. The coin sampler described after Definition 4 has positive window
+  probabilities.
 - **Definition 4** does not rule out cyclical patterns: the alternating design is regular with
-  `K = [S]` and `Q = 1/2`. Read as the block-coin sampler in the text, it does.
-- **The variance estimator `σ̂²`.** The paper calls it consistent, but no asymptotic regime is
-  set up, so the formalization proves the exact finite-sample bias instead. `σ̂²` is conservative
-  when the unit-level estimates are uncorrelated, for example with independent rows. Under the
-  design of Lemmas 2 and 3 it can be anti-conservative: with `N = 2`, `S = 4` and `pS = 2`,
-  `E[σ̂²] = 1/48` while `Var(τ̂) = 1/24`.
-- **The §4.2.3 example** (`S = 10`, `K = {1, 2, 3}`, `p = 1/2`) has no balanced draws, so its
-  regular balanced switchback design is empty rather than merely unbalanced.
+  `K = [S]` and `Q = 1/2`. The coin sampler does rule them out.
+- **The §4.2.3 example** (`S = 10`, `K = {1, 2, 3}`, `p = 1/2`) has no balanced draws, so
+  Definition 6 defines no design for it.
+- **The sampler of Lemmas 2 and 3** delivers regular and balanced assignments for `p = 1/2` and
+  `K = [S]`, as the paper says, and it is a regular balanced design under Definitions 4 and 6 as
+  printed. Its law is not uniform on the balanced matrices.
 - **Lemma 2** holds under the weaker condition `0 < pS < S`.
-- **Lemma 3** holds for `p = 1/2` when every row of `W̃` has `S/2` ones; for an arbitrary `W̃`, or
-  for `p ≠ 1/2`, the stacked matrix need not be balanced. The complement sampler produces regular
-  balanced matrices, but not with the RBSD law: some balanced matrices are never produced (with
-  `N = 4` and `S = 4`, it reaches 36 of 90).
-- **Lemma 4's** formula holds for the original rows. For complement rows it needs `p = 1/2`,
-  which the corrected Lemma 3 provides.
-- **The proof of Lemma 1** splits the variance into per-unit terms, which uses independence across
-  units. That holds for the independent-coin designs the paper has in mind, but Definition 4 does
-  not require it: a time-only switchback is regular and has twice the per-unit variance.
-- Small typos: the permutation count in the proof of Lemma 2 (`pS · (S − 1)!`), the index range
+- **Lemma 3** needs `p = 1/2` and `S/2` ones in every row of `W̃`. The proof uses both and the
+  statement gives neither.
+- **Lemma 4** is right for every row when `p = 1/2`, which its premise requires.
+- **The proof of Lemma 1** splits the variance into per-unit terms. That is right for units
+  assigned independently, which the coin sampler gives and Definition 4 does not state.
+- Small slips: the permutation count in the proof of Lemma 2 (`pS · (S − 1)!`), the index range
   in Assumption 4, and the exposure `d10` in Appendix A.

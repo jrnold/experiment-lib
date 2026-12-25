@@ -14,6 +14,7 @@ its own location, so the dependency degree is `m = 1`.
   `∑ b = 0` and `b² = 1`.
 * `tauHat_sub_tauTilde_witness`, `tauTilde_clt_witness`: the two theorems along this sequence.
 * `typeMean_sq_err_witness`: Theorem 4 with a single location type.
+* `typeMean_rate_and_zero_witness`: Theorem 4 with a second type that is never treated.
 -/
 module
 
@@ -217,6 +218,36 @@ theorem typeMean_sq_err_witness :
   simp only [hc]
   exact tendsto_const_nhds.div_atTop
     (Real.tendsto_sqrt_atTop.comp tendsto_card_WU)
+
+/-- **Theorem 4 with locations outside the candidate set is not vacuous**: `4(n + 1)` known
+locations of two types, one with `π = 1/2` and one with `π = 0`. -/
+theorem typeMean_rate_and_zero_witness :
+    (∀ n, ∃ s : WU n × Bool, ¬ (0 : ℝ) < if s.2 then 1 / 2 else 0)
+      ∧ FiniteDesign.TendstoInProb
+        (fun n => bern (fun s : WU n × Bool => if s.2 then (1 / 2 : ℝ) else 0)
+          (fun s => by split_ifs <;> norm_num) (fun s => by split_ifs <;> norm_num))
+        (fun n z => Real.sqrt ((univ.filter fun s : WU n × Bool =>
+              (0 : ℝ) < if s.2 then 1 / 2 else 0).card)
+            / (univ.filter fun s : WU n × Bool => (0 : ℝ) < if s.2 then 1 / 2 else 0).card
+          * ∑ s ∈ univ.filter (fun s : WU n × Bool => (0 : ℝ) < if s.2 then 1 / 2 else 0),
+              (typeMean (fun s : WU n × Bool => s.2) z s - if s.2 then 1 / 2 else 0) ^ 2)
+        (fun _ => 0) := by
+  refine ⟨fun n => ⟨((0, true), false), by simp⟩,
+    (typeMean_rate_and_zero (C := fun n => WU n × Bool) (T := fun _ => Bool) (fun n s => s.2)
+      (fun n s => if s.2 then (1 / 2 : ℝ) else 0) (fun n s => by split_ifs <;> norm_num)
+      (fun n s => by split_ifs <;> norm_num) (fun n s t h => by simp only [h]) ?_).1⟩
+  have hS : ∀ n, (univ.filter fun s : WU n × Bool => (0 : ℝ) < if s.2 then 1 / 2 else 0)
+      = univ ×ˢ {true} := fun n => by
+    ext ⟨u, a⟩; cases a <;> simp
+  have hcard : ∀ n, (((univ.filter fun s : WU n × Bool =>
+      (0 : ℝ) < if s.2 then 1 / 2 else 0)).card : ℝ) = Fintype.card (WU n) := fun n => by
+    rw [hS, Finset.card_product]; simp
+  simp only [hcard]
+  refine squeeze_zero (fun n => by positivity) (fun n => ?_)
+    ((tendsto_const_nhds (x := (2 : ℝ))).div_atTop
+      (Real.tendsto_sqrt_atTop.comp tendsto_card_WU))
+  refine div_le_div_of_nonneg_right ?_ (Real.sqrt_nonneg _)
+  exact_mod_cast (Finset.card_le_univ _).trans (by simp)
 
 end ExperimentLib.Witness.Pollmann
 
