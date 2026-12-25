@@ -17,21 +17,28 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Eq. (4) | As stated |  | `WangJetsupphasuk.Paper.eq_4_self_eate`, `WangJetsupphasuk.Paper.eq_4_univ_aoe` |
+| Eq. (4) | As stated |  | `WangJetsupphasuk.Paper.eq_4_amr`, `WangJetsupphasuk.Paper.eq_4_self_eate`, `WangJetsupphasuk.Paper.eq_4_univ_aoe` |
 | Eq. (5) | As stated |  | `WangJetsupphasuk.Paper.eq_5_saturated` |
 | Table 1 | As stated |  | `WangJetsupphasuk.Paper.table_1`, `WangJetsupphasuk.Paper.table_1_inverse` |
-| Proposition 1 | Conditional | moderate | `WangJetsupphasuk.Paper.prop_1_g_formula`, `WangJetsupphasuk.Paper.prop_1_no_feedback`, `WangJetsupphasuk.Paper.prop_1_amr`, `WangJetsupphasuk.Paper.prop_1_product`, `WangJetsupphasuk.Paper.prop_1_iff`, `WangJetsupphasuk.Paper.prop_1_spillover_counterexample`, `WangJetsupphasuk.Paper.prop_1_complete_counterexample` |
-| Assumption A.1 | Conditional |  | `WangJetsupphasuk.Paper.assumption_A1_g_formula` |
+| Assumption 1 | As stated |  | `WangJetsupphasuk.Paper.assumption_1` |
+| Assumption 2 | As stated | nit | `WangJetsupphasuk.Paper.assumption_2` |
+| Assumption 3 | As stated |  | `WangJetsupphasuk.Paper.assumption_3` |
+| Proposition 1 | As stated | minor | `WangJetsupphasuk.Paper.prop_1`, `WangJetsupphasuk.Paper.prop_1_g_formula`, `WangJetsupphasuk.Paper.assumption_A1_g_formula`, `WangJetsupphasuk.Paper.prop_1_no_feedback`, `WangJetsupphasuk.Paper.prop_1_amr`, `WangJetsupphasuk.Paper.prop_1_product`, `WangJetsupphasuk.Paper.prop_1_iff`, `WangJetsupphasuk.Paper.prop_1_spillover_counterexample`, `WangJetsupphasuk.Paper.prop_1_complete_counterexample` |
 | Eq. (8) | Corrected | minor | `WangJetsupphasuk.Paper.eq_8_stab_ratio`, `WangJetsupphasuk.Paper.eq_8_corrected`, `WangJetsupphasuk.Paper.eq_8_counterexample`, `WangJetsupphasuk.Paper.eq_8_wls_saturated` |
-| Theorem 1 | Partial | moderate | `WangJetsupphasuk.Paper.thm_1_gram`, `WangJetsupphasuk.Paper.thm_1_numerator`, `WangJetsupphasuk.Paper.thm_1_normal_eq`, `WangJetsupphasuk.Paper.thm_1_gram_inv`, `WangJetsupphasuk.Paper.thm_1_limit_T2`, `WangJetsupphasuk.Paper.thm_1_appendix_swap` |
+| Assumption 4 | As stated | moderate | `WangJetsupphasuk.Paper.assumption_4` |
+| Assumption 5 | As stated |  | `WangJetsupphasuk.Paper.assumption_5` |
+| Theorem 1 | False (counterexample) | major | `WangJetsupphasuk.Paper.thm_1_false`, `WangJetsupphasuk.Paper.thm_1_false_vector`, `WangJetsupphasuk.Paper.thm_1_inconsistent`, `WangJetsupphasuk.Paper.thm_1_false_gram_invertible`, `WangJetsupphasuk.Paper.thm_1_gram`, `WangJetsupphasuk.Paper.thm_1_numerator`, `WangJetsupphasuk.Paper.thm_1_normal_eq`, `WangJetsupphasuk.Paper.thm_1_gram_inv`, `WangJetsupphasuk.Paper.thm_1_limit_T2`, `WangJetsupphasuk.Paper.thm_1_appendix_swap` |
 | Lemma B.1 | Corrected | minor | `WangJetsupphasuk.Paper.lemma_B1_seq`, `WangJetsupphasuk.Paper.lemma_B1_one_unit`, `WangJetsupphasuk.Paper.lemma_B1_product`, `WangJetsupphasuk.Paper.lemma_B1_counterexample` |
-| Lemma B.2 | Partial | nit | `WangJetsupphasuk.Paper.lemma_B2_cov_zero`, `WangJetsupphasuk.Paper.lemma_B2_counterexample`, `WangJetsupphasuk.Paper.lemma_B2_linear` |
-| Eq. (9) | As stated |  | `WangJetsupphasuk.Paper.eq_9_anticonservative` |
-| Theorem 2 | Partial | minor | `WangJetsupphasuk.Paper.thm_2_finite`, `WangJetsupphasuk.Paper.thm_2_conservative`, `WangJetsupphasuk.Paper.thm_2_posPart_psd`, `WangJetsupphasuk.Paper.thm_2_posPart_sub_psd`, `WangJetsupphasuk.Paper.thm_2_bias` |
+| Lemma B.2 | False (counterexample) | moderate | `WangJetsupphasuk.Paper.lemma_B2_false`, `WangJetsupphasuk.Paper.lemma_B2_false_star`, `WangJetsupphasuk.Paper.lemma_B2_false_block`, `WangJetsupphasuk.Paper.lemma_B2_false_assumptions`, `WangJetsupphasuk.Paper.lemma_B2_cov_zero`, `WangJetsupphasuk.Paper.lemma_B2_counterexample`, `WangJetsupphasuk.Paper.lemma_B2_linear` |
+| Eq. (9) | As stated |  | `WangJetsupphasuk.Paper.eq_9_hac` |
+| Eq. (10) | As stated |  | `WangJetsupphasuk.Paper.eq_10_hac_pos` |
+| Theorem 2 | False (counterexample) | major | `WangJetsupphasuk.Paper.thm_2_false`, `WangJetsupphasuk.Paper.thm_2_finite`, `WangJetsupphasuk.Paper.thm_2_conservative`, `WangJetsupphasuk.Paper.thm_2_posPart_psd`, `WangJetsupphasuk.Paper.thm_2_posPart_sub_psd`, `WangJetsupphasuk.Paper.thm_2_bias`, `WangJetsupphasuk.Paper.eq_9_anticonservative` |
 | Appendix A.2 | Partial | minor | `WangJetsupphasuk.Paper.app_A2_partial`, `WangJetsupphasuk.Paper.app_A2_T1`, `WangJetsupphasuk.Paper.app_A2_T1_const` |
 
 ### Non-vacuity witnesses
 
+- `WangJetsupphasuk.Paper.witness_prop_1_hub` (Proposition 1): Proposition 1 applied to the hub design: the IPW mean is the AMR `1/2` for every history.
+- `WangJetsupphasuk.Paper.witness_assumption_4` (Assumption 4): The hub design satisfies Assumption 4 with `θ_p = 1{p = 0}`, and the other assumptions.
 - `WangJetsupphasuk.Paper.witness_prop_1` (Proposition 1): An own-past design with history-dependent kernels (`1/2`, then `3/4` or `1/4`) satisfies positivity and no feedback, and Proposition 1 and the Theorem 1 centering hold.
 - `WangJetsupphasuk.Paper.witness_lemma_B1` (Lemma B.1): The confounder-spillover design is positive and Lemma B.1 holds in it.
 - `WangJetsupphasuk.Paper.witness_thm_2` (Theorem 2): Three fair coins with correlated terms and the indefinite kernel `hacCexK` satisfy the hypotheses of the Theorem 2 core.
@@ -42,61 +49,51 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Not formalized
 
-- **Assumption 1**: Assumption 1 (sequential exchangeability) is encoded as `SeqDesign`: given the past, units draw their period-`t` treatments independently, each from a kernel of the whole past history. That is stronger than the printed assumption, which does not make treatments independent across units (the gap is the Lemma B.1 finding).
-- **Assumption 2** (nit): Assumption 2 (positivity) is `SeqDesign.Positive`. The printed bound `1 − η < P < η` has the ends swapped relative to the usual `η < P < 1 − η`, and `η` may depend on `j` and `t`, so it is not the uniform bound the asymptotics need.
-- **Assumption 3**: Assumption 3 (no anticipation) is `SeqDesign.adapted`: period-`t` kernels read only the first `t` periods.
-- **Assumption 4** (moderate): Assumption 4 (approximate neighborhood interference): an asymptotic condition on a sequence of populations. The text says it implies ψ-dependence of `Zᵢ(d)Yᵢ`, but `Zᵢ(d)` is built from the weights and confounders, about which Assumption 4 says nothing.
-- **Assumption 5**: Assumption 5 (bounded potential outcomes): used only in the asymptotics.
-- **Assumption 6**: Assumption 6 (root-`N` propensity estimation): used only in the asymptotics.
-- **Assumption A.2** (remark): Assumption A.2 (design mixing): an asymptotic condition. Complete randomization satisfies it, but at finite `N` the IPW term then targets something other than the AMR (`ipwAMR_unbiased_fails_complete`), so it supports Theorem 1 only in the limit.
+- **Assumption 6**: Assumption 6 (root-`N` propensity estimation): the counterexamples use the known propensity, the assumption's first alternative.
+- **Assumption A.1** (nit): Assumption A.1 (exchangeability with treatment diffusion): no theorem of ours uses it. The g-formula identity `assumption_A1_g_formula` allows kernels that read other units' histories. The printed conditioning set stops at `L^{(1:(t-1))}` and drops the current `L_j^{(t)}`.
+- **Assumption A.2** (remark): Assumption A.2 (design mixing): an asymptotic condition. The paper says complete randomization satisfies it (not checked); at finite `N` the IPW term then targets something other than the AMR (`ipwAMR_unbiased_fails_complete`).
 - **Assumption A.3**: Assumption A.3 (two-dimensional approximate neighborhood interference): asymptotic.
 - **Assumption B.4**: Assumption B.4 (strong mixing of the stochastic factors): asymptotic.
-- **Eq. (A.1)** (minor): The structural equations (A.1): the independence condition, read with `i = j`, asks that `A_j^{(1:T)}` be independent of `ε_{Aj}^{(t)}`, which `A_j^{(t)} = f_A(…, ε_{Aj}^{(t)})` contradicts unless `f_A` ignores the noise. The intended condition excludes `i = j` or drops `A_i` from the left side.
+- **Eq. (A.1)** (minor): The structural equations (A.1): the independence condition, read with `i = j`, asks that `A_j^{(1:T)}` be independent of `ε_{Aj}^{(t)}` given unit `j`'s past, which `A_j^{(t)} = f_A(…, ε_{Aj}^{(t)})` contradicts unless `f_A` ignores the noise. The intended condition excludes `i = j` or drops `A_i` from the left side. For `i ≠ j` it also rules out the confounder spillovers that the equations allow.
 - **Eq. (11)**: Eq. (11), the population AMR marginalized over the non-treatment factors: needs a law over those factors, which the design-based formalization conditions on.
-- **Eq. (10)**: Eq. (10), the `K⁺` HAC estimator with plug-in residuals: its finite core is Theorem 2's; the plug-in residuals depend on `β̂(d)` and are asymptotic.
+- **Appendix B.2 Sigma_adj** (moderate): `Σ_adj`, the correction for an estimated propensity score. By hand: `Σ_γ` is the information instead of its inverse, one term of `H_t` has the wrong sign, the product over `s ≠ t` uses `P(A = 1)` where the probability of the received treatment is needed, and `V'm` does not conform.
 - **Appendix A.3** (remark): Appendix A.3 (MSMs in a summary statistic of the history): `Y_{i;j}(𝒯)` sets a summary of unit `j`'s history without saying which history in the class, so it needs a law over histories within the class, which the text does not give.
 - **Table C.1**: Table C.1 (examples of `d_ij` and `Ω_j(d)`): descriptive.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.WangJetsupphasuk.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Variance.Conservative`, `ExperimentLib.Core.Design.OneOfTwo`, `ExperimentLib.Core.GraphBall`, `ExperimentLib.Core.Model.DirectIndirectBernoulli`, `ExperimentLib.ForMathlib.LinearAlgebra.Matrix.PosPart`, `ExperimentLib.Results.DiffInMeans`, `ExperimentLib.Statistics.DesignBased.DependencyVariance`, `ExperimentLib.Statistics.DesignBased.ProductCoordinate`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Designs.Coin`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Experimentation.DesignBased.ProductVariance`, `Causalean.Experimentation.DesignBased.Variance.Conservative`, `Causalean.Stat.FiniteDesign.Chebyshev`, `ExperimentLib.Core.Design.OneOfTwo`, `ExperimentLib.Core.GraphBall`, `ExperimentLib.Core.Model.DirectIndirectBernoulli`, `ExperimentLib.ForMathlib.LinearAlgebra.Matrix.PosPart`, `ExperimentLib.Results.DiffInMeans`, `ExperimentLib.Statistics.DesignBased.DependencyVariance`, `ExperimentLib.Statistics.DesignBased.ProductCoordinate`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_wang_jetsupphasuk.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
-The structure of the paper holds: the AMR and the saturated MSM check as stated, and Lean proves
-Proposition 1 for `T`-period sequential designs with confounder feedback, together with the finite
-core of Theorem 2. The points below are places where the printed statements and the formal ones
-differ. Each one comes with a Lean counterexample where one exists. The full argument is in
+Theorem 1, Theorem 2, and Lemma B.2 are false under the assumptions as displayed; Lean proves each
+refutation. Proposition 1, the AMR, and the saturated MSM hold as stated. The full argument is in
 [`docs/notes/wang-jetsupphasuk-proof-check.md`](../../../docs/notes/wang-jetsupphasuk-proof-check.md).
 
-- **Proposition 1** needs `A_{-j} ⊥ A_j | V_j` in its fifth equality, which Assumption 1 does not
-  give. In every sequential design the IPW term identifies the g-formula, `E[Yᵢ]` under the
-  intervention `A_j = a` with the other units' treatments responding through their confounders. The
-  literal reading `E[Yᵢ(a, A_{-j})]` agrees with it when no other unit's kernel reads unit `j`'s
-  history. Eq. (A.1) allows such spillovers: in a two-unit example with every propensity in
-  `[1/4, 3/4]`, the IPW term is `3/4` and the literal `μ_{1;0}(a)` is `1/2`. The phrase "generated
-  independently from the policy" admits the nested reading, so a definition may be all that is
-  needed.
-- **Theorem 1's** ψ-dependence step needs an assumption that bounds how far the weights `Zᵢ(d)`
-  reach, since each `w_k` depends on confounders that (A.1) lets depend on neighbors' histories.
-  This is by reasoning only. The proof's limits use `E[w m m'] = ∑_h m(h)m(h)'`, which holds only for
-  `w = 1/e`, so Lean proves the centering for unstabilized weights. The CLT is not formalized.
-- **Eq. (8)** has a numerator with a subscript `j`. Read as unit-specific, the WLS fit targets an
-  `s`-weighted mean: with two units at `P(A = 1) = 9/10` and `1/10`, it targets `9/10` while
-  `μ(1; 0) = 1/2`. The usual pooled numerator gives the AMR.
-- **Lemma B.1** follows from the structural equations (A.1), not from Assumption 1. Under complete
-  randomization of two units with `f = 1{a = 1}`, the left side is `0` and the right side is `1`.
-- **Lemma B.2's** covariance aside needs `d_ij > 2d`, not `≥`: on the path `0–1–2` with `d = 1`,
-  `Cov[Q₀, Q₂] = 1/36`.
-- **Theorem 2's** truncation is an approximation at finite `N`. The omitted propensity-estimation
-  term has a negative semidefinite sign, so using the known-propensity variance stays conservative.
-  Lean proves the finite core for `K⁺`.
+- **Theorems 1 and 2.** In the counterexample one unit's period-1 treatment is the period-2 confounder
+  of every other unit. The display of Assumption 1 holds, as do Assumptions 2 to 6 and the rate
+  conditions, yet a fitted AMR tends to `1/4` or `3/4` when the truth is `1/2`, and the HAC estimate
+  falls below the true variance with probability tending to one. The sentence after Assumption 1
+  excludes "any form of diffusion or dependence in treatment across units"; under that reading the
+  example does not apply. The display does not imply the sentence, and other passages of the paper
+  allow the dependence.
+- **Lemma B.2.** With independent coins on a star, the statistic is `±1/2` for every `N`. With `√N`
+  blocks of `√N` units its variance is `1/4` for every `N`. This holds under every reading.
+- **Proposition 1** is proved for `T` periods with `A_{-j}` the realized treatments, the reading under
+  which Assumption 1 is the step the proof takes. If `A_{-j}` is an independent draw, confounder
+  spillovers break the identity (`3/4` against `1/2`). If the other units respond to `a`, it holds in
+  every sequential design.
+- **`Σ_adj`**, the variance correction for an estimated propensity score, is wrong as printed: it uses
+  the information in place of its inverse, one sign is wrong, and so are a product and the matrix
+  dimensions. This is a hand check.
+- **Eq. (8)** has a numerator with a subscript `j`. Read as unit-specific, the WLS fit targets a
+  weighted mean (`9/10` against `1/2` in a two-unit example). The usual pooled numerator gives the AMR.
+- **Lemma B.1** needs independence of treatments across units within a period, which the display of
+  Assumption 1 does not give.
 - **Appendix A.2's** welfare identity needs the proximity spheres to partition the units; Lean
-  proves the `T = 1` case. The independence condition in (A.1) fails at `i = j`, where the
-  intended condition excludes `A_i`.
-- Small typos: the displayed `β(d)` swaps `β₁` and `β₂`; Assumption 2 prints `1 − η < P < η`;
-  `Σ_γ` is written as the Fisher information where its inverse is meant; and `K⁻ = Q min|Λ, 0| Q`
-  lacks transposes.
+  proves the `T = 1` case.
+- No repaired version of Theorem 1, Theorem 2, or Lemma B.2 is proved. That `Σ_N` is nonsingular in
+  the counterexample, which the vector form of the Theorem 1 refutation needs, is a hand argument.

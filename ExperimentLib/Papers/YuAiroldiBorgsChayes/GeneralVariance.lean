@@ -35,13 +35,15 @@ Results.
   `L̃_τ = Σ_{π i = τ} L_i + Σ_{i<j, π i = π j = τ} H_ij` (`clusterL`) and
   `H̃_ττ' = Σ_{i<j, {π i, π j} = {τ, τ'}} H_ij` (`clusterH`, zero on the diagonal), so the variance
   is `crdVarFormula` at cluster level (`T ≥ 4`). It needs no self-edge assumption: any `H_ii` is
-  absorbed into `L̃`. **Errors in the paper's cluster display** (stated here, not formalized):
+  absorbed into `L̃`. **Errors in the paper's cluster display** (`paperClusterVar`):
   its first term uses `(1/T) Σ (L'_τ + H'_ττ)²` but `((1/T) Σ L'_τ)²`, where the mean must also
   include `H'_ττ`. Its `L–H` and `H–H` terms use `H'_ττ' + H'_τ'τ` as the cluster pair
   coefficient. With `H'` as the paper defines it (symmetric in `τ, τ'`) that is `2 H̃_ττ'`, which
   leaves the `L–H` terms right but multiplies every `H–H` term by 4. With an oriented reading it
   is `H̃_ττ'`, and the `L–H` term then lacks the factor 2, as in the CRD case. Neither reading
-  gives the variance (checked in `tests/test_exact_yu_airoldi_borgs_chayes.py`).
+  gives the variance: `paperClusterVar_mean_ne` (one edge inside a cluster, where only the squared
+  mean is wrong) and `paperClusterVar_pair_ne` (one edge between clusters, where only the pair terms
+  are).
 
 Skipped: the cluster-stratified decomposition (appendix D.3, optional).
 -/
@@ -551,7 +553,8 @@ def exθ : Params (Fin 4) where
 
 /-- **The printed CRD formula is not the variance.** With [`n = 4` units, `k = 2` treated,
 `w = 1`, `v = 0` and one edge](hyp:exθ), [the variance of the estimator
-`est(1, 0)` differs from the paper's printed formula](goal) (by `1/12`). -/
+`est(1, 0)` differs from the paper's printed formula](goal). The values are `5/9` and `17/36`, a
+difference of `1/12` (computed in the Python mirror, not part of this statement). -/
 theorem paperCRDVar_ne :
     (crd (U := Fin 4) 2 (by simp)).Var (linEst (fun _ => 1) (fun _ => 0) exθ) ≠
       paperCRDVar (Fin 4) 2 (coefL (fun _ => 1) (fun _ => 0) exθ)
@@ -677,6 +680,111 @@ theorem Var_clusterCRD_linEst (k : ℕ) (hk : k ≤ Fintype.card C) (hT : 4 ≤ 
   rw [Var_map', (crd k hk).Var_congr (fun z' => by rw [linEst_eq, qstat_cluster]),
     Var_const_add]
   exact Var_crd_qstat k hk hT _ _ (clusterH_symm π _ (coefH_symm w v θ)) (clusterH_diag π _)
+
+/-- The paper's [printed cluster-randomized variance](goal) (appendix D.2) with [`k` of the `T`
+clusters treated](hyp:k), `p = k/T`, in terms of [the cluster sums `L'_τ`](hyp:Lp), [the
+within-cluster pair sums `H'_ττ`](hyp:Hd) and [the coefficient `G_ττ' = H'_ττ' + H'_τ'τ` of a pair
+of clusters](hyp:G). The sums over `τ < τ'` are written with `lhSum`, `pairS` and `pairQ`. The
+squared mean in the first term omits `H'_ττ`, as printed. -/
+noncomputable def paperClusterVar (C : Type*) [Fintype C] (k : ℕ) (Lp Hd : C → ℝ)
+    (G : C → C → ℝ) : ℝ :=
+  (1 - crdP C k) * crdP C k * nU C ^ 2 / (nU C - 1) *
+      ((1 / nU C) * ∑ τ, (Lp τ + Hd τ) ^ 2 - ((1 / nU C) * ∑ τ, Lp τ) ^ 2) +
+    nU C * (1 - crdP C k) * crdP C k * (nU C * crdP C k - 1) / ((nU C - 1) * (nU C - 2)) *
+      lhSum (fun τ => Lp τ + Hd τ) G -
+    2 * (1 - crdP C k) * crdP C k * (nU C * crdP C k - 1) / ((nU C - 1) * (nU C - 2)) *
+      ((∑ τ, (Lp τ + Hd τ)) * pairS G) +
+    crdP C k * ((nU C * crdP C k - 1) / (nU C - 1)) *
+      (((nU C * crdP C k - 2) / (nU C - 2)) * ((nU C * crdP C k - 3) / (nU C - 3)) -
+        crdP C k * ((nU C * crdP C k - 1) / (nU C - 1))) * pairS G ^ 2 +
+    nU C * crdP C k * (1 - crdP C k) * (nU C * crdP C k - 1) * (nU C * crdP C k - 2) /
+      ((nU C - 1) * (nU C - 2) * (nU C - 3)) * degSq G +
+    nU C * crdP C k * (1 - crdP C k) * (nU C * crdP C k - 1) / ((nU C - 1) * (nU C - 2)) *
+      (1 - (nU C * crdP C k - 2) / (nU C - 3)) * pairQ G
+
+/-- Four clusters of two units: [one edge inside cluster `0`](goal), of effect `1`. -/
+def exIn : Params (Fin 4 × Bool) where
+  α := fun _ => 0
+  β := fun _ => 0
+  γ := fun a b => if a = (0, true) ∧ b = (0, false) then 1 else 0
+
+/-- Four clusters of two units: [baseline `1` at one unit of cluster `0`, and one edge into it from
+cluster `1`](goal), of effect `1`. -/
+def exOut : Params (Fin 4 × Bool) where
+  α := fun a => if a = (0, false) then 1 else 0
+  β := fun _ => 0
+  γ := fun a b => if a = (1, false) ∧ b = (0, false) then 1 else 0
+
+/-- **The printed cluster display is not the variance: the squared mean.** Four clusters of two
+units, two treated, `w = 1`, `v = 0`, and [one edge inside a cluster](hyp:exIn). Every `H'_ττ'` with
+`τ ≠ τ'` is zero, so for [every multiple `c`](hyp:c), and hence under both readings of the pair
+coefficient, [the variance of `est(1, 0)` differs from the printed formula](goal). -/
+theorem paperClusterVar_mean_ne (c : ℝ) :
+    (clusterCRD (U := Fin 4 × Bool) (C := Fin 4) Prod.fst 2 (by simp)).Var
+        (linEst (fun _ => 1) (fun _ => 0) exIn) ≠
+      paperClusterVar (Fin 4) 2
+        (fun τ => ∑ i ∈ univ.filter (fun i : Fin 4 × Bool => i.1 = τ),
+          coefL (fun _ => 1) (fun _ => 0) exIn i)
+        (fun τ => (1 / 2) * blockSum Prod.fst (coefH (fun _ => 1) (fun _ => 0) exIn) τ τ)
+        (fun τ τ' => c * clusterH Prod.fst (coefH (fun _ => 1) (fun _ => 0) exIn) τ τ') := by
+  rw [Var_clusterCRD_linEst Prod.fst 2 (by simp) (by simp)]
+  have hB : ∀ τ τ' : Fin 4, blockSum Prod.fst (coefH (fun _ => 1) (fun _ => 0) exIn) τ τ' =
+      if τ = 0 ∧ τ' = 0 then 2 else 0 := by
+    intro τ τ'
+    unfold blockSum
+    simp only [Finset.sum_filter, Fintype.sum_prod_type, Fintype.sum_bool, Fin.sum_univ_four]
+    fin_cases τ <;> fin_cases τ' <;> simp [coefH, exIn]
+    norm_num
+  have hL : ∀ i, coefL (fun _ => 1) (fun _ => 0) exIn i = 0 := fun i => by simp [coefL, exIn]
+  have hH : ∀ τ τ' : Fin 4,
+      clusterH Prod.fst (coefH (fun _ => 1) (fun _ => 0) exIn) τ τ' = 0 := by
+    intro τ τ'
+    unfold clusterH
+    rw [hB]
+    split_ifs with h1 h2
+    · rfl
+    · exact absurd (h2.1.trans h2.2.symm) h1
+    · rfl
+  simp only [crdVarFormula, paperClusterVar, clusterL, hH, hB, hL, crdP, nU, sumL, sumL2, pairS,
+    pairQ, lhSum, degSq, deg, Fin.sum_univ_four, Fintype.card_fin, Finset.sum_const_zero]
+  norm_num
+
+/-- **The printed cluster display is not the variance: the pair terms.** Four clusters of two units,
+two treated, `w = 1`, `v = 0`, and [one edge between two clusters](hyp:exOut). Every `H'_ττ` is
+zero. [The variance of `est(1, 0)` differs from the printed formula both when `H'_ττ' + H'_τ'τ` is
+read as the cluster pair coefficient `H̃_ττ'` (`c = 1`) and when it is read as `2 H̃_ττ'` (`c =
+2`)](goal).
+-/
+theorem paperClusterVar_pair_ne (c : ℝ) (hc : c = 1 ∨ c = 2) :
+    (clusterCRD (U := Fin 4 × Bool) (C := Fin 4) Prod.fst 2 (by simp)).Var
+        (linEst (fun _ => 1) (fun _ => 0) exOut) ≠
+      paperClusterVar (Fin 4) 2
+        (fun τ => ∑ i ∈ univ.filter (fun i : Fin 4 × Bool => i.1 = τ),
+          coefL (fun _ => 1) (fun _ => 0) exOut i)
+        (fun τ => (1 / 2) * blockSum Prod.fst (coefH (fun _ => 1) (fun _ => 0) exOut) τ τ)
+        (fun τ τ' => c * clusterH Prod.fst (coefH (fun _ => 1) (fun _ => 0) exOut) τ τ') := by
+  rw [Var_clusterCRD_linEst Prod.fst 2 (by simp) (by simp)]
+  have hB : ∀ τ τ' : Fin 4, blockSum Prod.fst (coefH (fun _ => 1) (fun _ => 0) exOut) τ τ' =
+      if (τ = 0 ∧ τ' = 1) ∨ (τ = 1 ∧ τ' = 0) then 1 else 0 := by
+    intro τ τ'
+    unfold blockSum
+    simp only [Finset.sum_filter, Fintype.sum_prod_type, Fintype.sum_bool, Fin.sum_univ_four]
+    fin_cases τ <;> fin_cases τ' <;> simp [coefH, exOut]
+  have hL : ∀ τ : Fin 4, ∑ i ∈ univ.filter (fun i : Fin 4 × Bool => i.1 = τ),
+      coefL (fun _ => 1) (fun _ => 0) exOut i = if τ = 0 then 1 else 0 := by
+    intro τ
+    simp only [Finset.sum_filter, Fintype.sum_prod_type, Fintype.sum_bool, Fin.sum_univ_four]
+    fin_cases τ <;> simp [coefL, exOut]
+  have hH : ∀ τ τ' : Fin 4,
+      clusterH Prod.fst (coefH (fun _ => 1) (fun _ => 0) exOut) τ τ' =
+        if (τ = 0 ∧ τ' = 1) ∨ (τ = 1 ∧ τ' = 0) then 1 else 0 := by
+    intro τ τ'
+    unfold clusterH
+    rw [hB]
+    fin_cases τ <;> fin_cases τ' <;> simp
+  simp only [crdVarFormula, paperClusterVar, clusterL, hH, hB, hL, crdP, nU, sumL, sumL2, pairS,
+    pairQ, lhSum, degSq, deg, Fin.sum_univ_four, Fintype.card_fin]
+  rcases hc with rfl | rfl <;> simp <;> norm_num
 
 end Cluster
 

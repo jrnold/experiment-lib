@@ -37,7 +37,7 @@ theorem quadForm_nonneg {M : Matrix ι ι ℝ} (hM : M.PosSemidef) (v : ι → �
 variable [DecidableEq ι]
 
 /-- The [positive part](goal) `K⁺ = Q max(Λ, 0) Q'` of [a symmetric matrix](hyp:hK), the
-paper's `K − K⁻`. -/
+paper's `K + K⁻`. -/
 noncomputable def posPart {K : Matrix ι ι ℝ} (hK : K.IsHermitian) : Matrix ι ι ℝ :=
   (hK.eigenvectorUnitary : Matrix ι ι ℝ) * Matrix.diagonal (fun i => max (hK.eigenvalues i) 0)
     * star (hK.eigenvectorUnitary : Matrix ι ι ℝ)
@@ -55,7 +55,7 @@ theorem posPart_posSemidef {K : Matrix ι ι ℝ} (hK : K.IsHermitian) :
   rw [Matrix.star_eq_conjTranspose]
   exact (Matrix.posSemidef_diagonal_iff.mpr fun i => le_max_right _ _).mul_mul_conjTranspose_same _
 
-/-- [`K⁺ − K = −K⁻` is positive semidefinite](goal) for [a symmetric matrix](hyp:hK). -/
+/-- [`K⁺ − K = K⁻` is positive semidefinite](goal) for [a symmetric matrix](hyp:hK). -/
 theorem posPart_sub_posSemidef {K : Matrix ι ι ℝ} (hK : K.IsHermitian) :
     (posPart hK - K).PosSemidef := by
   have h : posPart hK - K = (hK.eigenvectorUnitary : Matrix ι ι ℝ)

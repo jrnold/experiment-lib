@@ -11,14 +11,16 @@ printed statement is false, the alias names the counterexample and the repair.
 Each alias carries a `paper_result` tag (label, verdict, severity of the finding) for the results
 index (`lake exe results_index`, `docs/notes/results-index.md`).
 
-Not formalized: the cluster-stratified closed forms (appendix D.3), the "≈" simplifications of
-appendices B and C, and the §8 discussion of when cluster or saturation designs beat complete
-randomization.
+Not formalized: the cluster-stratified closed forms (appendix D.3, wrong as printed; checked by
+exact enumeration), the "≈" simplifications of appendices B and C, and the §8.0.3 advice on when the
+saturation design beats complete randomization.
 -/
 module
 
 public import ExperimentLib.Papers.YuAiroldiBorgsChayes.Unbiased
 public import ExperimentLib.Papers.YuAiroldiBorgsChayes.Variance
+public import ExperimentLib.Papers.YuAiroldiBorgsChayes.VarianceBounds
+public import ExperimentLib.Papers.YuAiroldiBorgsChayes.DesignComparison
 public import ExperimentLib.Papers.YuAiroldiBorgsChayes.ATEAIE
 public import ExperimentLib.Papers.YuAiroldiBorgsChayes.CRDMoments
 public import ExperimentLib.Papers.YuAiroldiBorgsChayes.GeneralVariance
@@ -45,15 +47,18 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-640"]
   note := "docs/notes/yu-airoldi-borgs-chayes-proof-check.md"
   folders := ["ExperimentLib/Papers/YuAiroldiBorgsChayes"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §6: total treatment effect without a baseline, and with one -/
 
-/-- Theorem 1: an unbiased `est(w, v)` must be Horvitz–Thompson with `P(z_k = z_i) = 1` on
-edges, proved as an iff in the coefficient equations. -/
+/-- Theorem 1, first step: `est(w, v)` is unbiased iff its weights and the design's moments solve
+the coefficient equations for `α`, `β` and `γ`. -/
 @[paper_result "Theorem 1" (verdict := corrected) (severity := moderate)]
 alias thm_1_coef := unbiasedTTE_iff_coef
 
-/-- Theorem 1, the characterization as an iff. -/
+/-- Theorem 1, the characterization as an iff: `est(w, v)` is unbiased iff `0 < E z_i < 1`, the
+weights are Horvitz–Thompson, and `P(z_k = z_i) = 1` on every edge. -/
 @[paper_result "Theorem 1" (verdict := corrected) (severity := moderate)]
 alias thm_1 := thm_TTE
 
@@ -62,7 +67,9 @@ on any network. -/
 @[paper_result "Theorem 1" (verdict := corrected) (severity := moderate)]
 alias thm_1_all_or_nothing := aon_unbiasedTTE
 
-/-- Theorem 1, last sentence, is false on a fully connected network. -/
+/-- Theorem 1, last sentence, is false: on two units joined in both directions some design has an
+unbiased estimator. (A hard cap `p < 1` on every realized treated fraction would exclude that
+design; the theorem states none.) -/
 @[paper_result "Theorem 1" (verdict := corrected) (severity := moderate)]
 alias thm_1_last_sentence_false := thm_TTE_last_sentence_false
 
@@ -84,17 +91,19 @@ randomization treating one. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_printed_biased := thm_TTE_2_printed_biased
 
-/-- Theorem 2, necessity: the ratio condition is also necessary, as an iff. -/
+/-- Theorem 2, coefficient matching: `est_{−α}(w, v)` is unbiased iff `w_i E z_i = 1/n` and the
+coefficient of every edge effect is `1/n`. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_iff := thm_TTE_2_iff
 
-/-- Corollary 3: equal marginals on edges make the simple estimator unbiased; needs
-`E z_i > 0`. -/
-@[paper_result "Corollary 3" (verdict := conditional) (severity := minor)]
+/-- Corollary 3: equal marginals on edges make the simple estimator unbiased. `E z_i > 0` is
+presupposed by the estimator, which divides by it. -/
+@[paper_result "Corollary 3" (verdict := asStated) (severity := remark)]
 alias cor_3 := thm_TTE_corr
 
-/-- Corollary 3, second part: with every marginal `p`, `(1/p)(mean Y − mean α)` is unbiased. -/
-@[paper_result "Corollary 3" (verdict := conditional) (severity := minor)]
+/-- Corollary 3, second part: with every marginal `p`, the simple estimator equals
+`(1/p)(mean Y − mean α)` at every assignment. -/
+@[paper_result "Corollary 3" (verdict := asStated) (severity := remark)]
 alias cor_3_const := thm_TTE_corr_const
 
 /-! ### §7 and §8: bias, influences and variance -/
@@ -133,9 +142,14 @@ alias sec_8_0_1_crd := var_simpleEst_crd
 alias sec_8_0_1_cov_crd := cov_crd
 
 /-- §8.0.1: the variance bound `B² d_max²` is off by one: two units with no edges and `β = ±B`
-give `B²`. -/
+give `B²` where the bound gives `0`. -/
 @[paper_result "Section 8.0.1 (variance bound)" (verdict := corrected) (severity := minor)]
 alias sec_8_0_1_bound_false := popVar_bound_paper_false
+
+/-- §8.0.1: the printed bound fails at every out-degree `d`: two complete groups of `d + 1` units
+with effects `B` and `−B` give `popVar L = B²(d + 1)²`, so the corrected bound is attained. -/
+@[paper_result "Section 8.0.1 (variance bound)" (verdict := corrected) (severity := minor)]
+alias sec_8_0_1_bound_false_all := popVar_infl_crd_clique
 
 /-- §8.0.1: the corrected bound `popVar L ≤ B²(d_max + 1)²`. -/
 @[paper_result "Section 8.0.1 (variance bound)" (verdict := corrected) (severity := minor)]
@@ -152,6 +166,26 @@ alias sec_8_0_2_pr := pr_clusterRD
 /-- §8.0.2: `Var = (1 − p)/(p(T − 1)) · popVar L'`, for any cluster sizes. -/
 @[paper_result "Section 8.0.2 (cluster randomization)" (verdict := asStated)]
 alias sec_8_0_2_variance := var_simpleEst_clusterRD
+
+/-- §8.0.2: the bound `B² (max_τ d̄_τ)²` is off by one, at every average out-degree `d`: two
+clusters of `d + 1` units with effects `B` and `−B` give `popVar L' = B²(d + 1)²`. -/
+@[paper_result "Section 8.0.2 (variance bound)" (verdict := corrected) (severity := minor)]
+alias sec_8_0_2_bound_false := popVar_clusterInfl_clique
+
+/-- §8.0.2: the corrected bound `popVar L' ≤ B² (max_τ d̄_τ + 1)²`, for clusters of equal size. -/
+@[paper_result "Section 8.0.2 (variance bound)" (verdict := corrected) (severity := minor)]
+alias sec_8_0_2_bound_corrected := popVar_clusterInfl_le
+
+/-- §8.0.2: the corrected variance bound under cluster randomization. -/
+@[paper_result "Section 8.0.2 (variance bound)" (verdict := corrected) (severity := minor)]
+alias sec_8_0_2_variance_bound := var_simpleEst_clusterRD_le
+
+/-- §8.0.2: the claim that cluster randomization has the larger variance when `d_max` is constant
+and `T` is of smaller order than `n` is false: clusters made of pairs with direct effects `1` and
+`−1` give variance `0`, against a positive variance under complete randomization. -/
+@[paper_result "Section 8.0.2 (design comparison)" (verdict := falseCounterexample)
+  (severity := moderate)]
+alias sec_8_0_2_comparison_false := clusterRD_larger_false
 
 /-- §8.0.3: the saturation design's assignment probabilities. -/
 @[paper_result "Section 8.0.3 (saturation design)" (verdict := asStated)]
@@ -171,12 +205,14 @@ alias sec_8_0_3_unbiased := simpleEst_satRD_unbiased
 
 /-! ### Appendix B and C: the ATE and the AIE -/
 
-/-- Theorem 4: unbiased for the ATE iff HT with `z_k ⊥ z_i` on edges; needs no self-edges. -/
-@[paper_result "Theorem 4" (verdict := conditional) (severity := minor)]
+/-- Theorem 4, first step: `est(w, v)` is unbiased for the ATE iff its weights and the design's
+moments solve the coefficient equations; the coefficient of every edge effect is zero. -/
+@[paper_result "Theorem 4" (verdict := asStated) (severity := remark)]
 alias thm_4_coef := unbiasedATE_iff_coef
 
-/-- Theorem 4, the characterization as an iff, for a network without self-edges. -/
-@[paper_result "Theorem 4" (verdict := conditional) (severity := minor)]
+/-- Theorem 4, the characterization as an iff: Horvitz–Thompson weights with `0 < E z_i < 1`, and
+`E z_i z_k = E z_i E z_k` on every edge. The paper's networks have no self-edges. -/
+@[paper_result "Theorem 4" (verdict := asStated) (severity := remark)]
 alias thm_4 := thm_ATE
 
 /-- Corollary 5: HT with pairwise uncorrelated treatments is unbiased for the ATE. -/
@@ -188,35 +224,42 @@ alias cor_5 := cor_ATE
 alias cor_5_bernoulli := cor_ATE_bernoulli
 
 /-- Theorem 6: with `P(z_i = 1 | z_k = 1) = ρ_i` the baseline-adjusted estimator is unbiased for
-the ATE; needs `ρ_i ≠ 1` and `E z_i > 0`. -/
-@[paper_result "Theorem 6" (verdict := conditional) (severity := minor)]
+the ATE. `ρ_i ≠ 1` and `E z_i > 0` are presupposed by its denominators. -/
+@[paper_result "Theorem 6" (verdict := asStated) (severity := remark)]
 alias thm_6 := thm_ATE_2
 
 /-- Theorem 6 under complete randomization: `ρ = (pn − 1)/(n − 1)`. -/
-@[paper_result "Theorem 6" (verdict := conditional) (severity := minor)]
+@[paper_result "Theorem 6" (verdict := asStated) (severity := remark)]
 alias thm_6_crd := thm_ATE_2_crd
 
-/-- Theorem 7: no unbiased `est(w, v)` for the AIE; holds iff the network has an edge. -/
-@[paper_result "Theorem 7" (verdict := conditional) (severity := minor)]
+/-- Theorem 7 for an unknown network, the paper's setting: with at least two units, no `est(w, v)`
+is unbiased for the AIE over all parameters without self-effects. -/
+@[paper_result "Theorem 7" (verdict := asStated) (severity := remark)]
+alias thm_7_unknown := thm_AIE_unknown
+
+/-- Theorem 7 for any given network with at least one edge: no `est(w, v)` is unbiased for the
+AIE. -/
+@[paper_result "Theorem 7" (verdict := asStated) (severity := remark)]
 alias thm_7 := thm_AIE
 
-/-- Theorem 7 fails for the empty network: `AIE = 0` and zero weights are unbiased. -/
-@[paper_result "Theorem 7" (verdict := conditional) (severity := minor)]
+/-- The degenerate empty network, which Theorem 7 has to exclude when the network is given: there
+`AIE = 0` and zero weights are unbiased. -/
+@[paper_result "Theorem 7" (verdict := asStated) (severity := remark)]
 alias thm_7_empty := thm_AIE_empty
 
 /-- Theorem 8: with `P(z_k = 1 | z_i = 0) = ρ_i` the baseline-adjusted estimator is unbiased for
-the AIE; needs `ρ_i ≠ 0` and `E z_i < 1`. -/
-@[paper_result "Theorem 8" (verdict := conditional) (severity := minor)]
+the AIE. `ρ_i ≠ 0` and `E z_i < 1` are presupposed by its denominators. -/
+@[paper_result "Theorem 8" (verdict := asStated) (severity := remark)]
 alias thm_8 := thm_AIE_2
 
 /-- Theorem 8 under complete randomization: `ρ = pn/(n − 1)`. -/
-@[paper_result "Theorem 8" (verdict := conditional) (severity := minor)]
+@[paper_result "Theorem 8" (verdict := asStated) (severity := remark)]
 alias thm_8_crd := thm_AIE_2_crd
 
 /-! ### Appendix D: the general variance -/
 
-/-- Appendix D: the decomposition `est = ∑ v α + ∑ L z + ∑_{i<j} H z z`; `H_ii = 0` needs no
-self-edges. -/
+/-- Appendix D: the decomposition, with the pair sum written over all ordered pairs:
+`est = ∑ v α + ∑ L z + (1/2) ∑_{i,j} H_ij z_i z_j`. -/
 @[paper_result "Appendix D (decomposition)" (verdict := asStated)]
 alias app_d_decomposition := linEst_eq
 
@@ -236,12 +279,13 @@ alias app_d_general_variance := Var_linEst_general
 @[paper_result "Appendix D.1 (moments)" (verdict := asStated)]
 alias app_d_1_moments := E_crd_prod
 
-/-- Appendix D.1: the fourth moment under complete randomization. -/
+/-- Appendix D.1: the closed form of the fourth falling-factorial ratio, the value of the fourth
+moment in `app_d_1_moments`. -/
 @[paper_result "Appendix D.1 (moments)" (verdict := asStated)]
 alias app_d_1_moment_four := ExperimentLib.Statistics.DesignBased.crdMom_four
 
-/-- Appendix D.1: the printed closed form is not the variance (`n = 4`, `k = 2`, differing by
-`1/12`). -/
+/-- Appendix D.1: the printed closed form is not the variance (`n = 4`, `k = 2`, one edge). The
+values, `17/36` printed against `5/9`, are computed in the Python test. -/
 @[paper_result "Appendix D.1 (variance)" (verdict := corrected) (severity := moderate)]
 alias app_d_1_variance_printed := paperCRDVar_ne
 
@@ -254,8 +298,19 @@ alias app_d_1_variance_sub := paperCRDVar_sub
 @[paper_result "Appendix D.1 (variance)" (verdict := corrected) (severity := moderate)]
 alias app_d_1_variance := Var_crd_linEst
 
-/-- Appendix D.2: the cluster randomization formula is wrong as printed; the correct statement
-reduces to complete randomization at the cluster level. -/
+/-- Appendix D.2: the printed formula is not the variance, because its squared mean omits `H'_ττ`:
+four clusters of two units with one edge inside a cluster. This does not depend on how the
+coefficient of a pair of clusters is read. -/
+@[paper_result "Appendix D.2 (cluster randomization)" (verdict := corrected) (severity := moderate)]
+alias app_d_2_printed_mean := paperClusterVar_mean_ne
+
+/-- Appendix D.2: the printed pair terms are also wrong, under both readings of the coefficient
+`H'_ττ' + H'_τ'τ`: four clusters of two units with one edge between two clusters. -/
+@[paper_result "Appendix D.2 (cluster randomization)" (verdict := corrected) (severity := moderate)]
+alias app_d_2_printed_pair := paperClusterVar_pair_ne
+
+/-- Appendix D.2: at a cluster assignment the unit-level statistic equals the cluster-level one,
+with the within-cluster pair terms moved into the linear coefficients. -/
 @[paper_result "Appendix D.2 (cluster randomization)" (verdict := corrected) (severity := moderate)]
 alias app_d_2_reduction := qstat_cluster
 
@@ -266,14 +321,20 @@ alias app_d_2_variance := Var_clusterCRD_linEst
 /-! ### Not formalized -/
 
 /-- Appendix D.3 (cluster-stratified variance): the decomposition omits the factor 2 on
-`∑ Cov(A_τ, B_ττ')`, and `Var A_τ` and `Cov(A_τ, B_ττ')` are wrong while `Var B_ττ'` is right.
-Checked in Python only (`test_stratified_decomposition_missing_factor_two`). -/
+`∑ Cov(A_τ, B_ττ')`; `Var A_τ` has a wrong `L–H` term, and `Cov(A_τ, B_ττ')` prints one term twice.
+`Var B_ττ'` and `Cov(B_ττ', B_ττ'')` are right, up to an index in the latter. Checked by exact
+enumeration in Python, not in Lean (`test_stratified_decomposition_missing_factor_two`,
+`test_stratified_block_formulas`). -/
 paper_not_formalized "Appendix D.3 (stratified randomization)" (severity := moderate)
 
-/-- The "≈" simplifications of appendices B and C replace the treated units' average baseline
-with the population average; they are heuristics. -/
-paper_not_formalized "Appendices B and C (approximations)"
+/-- The "≈" simplifications replace the average baseline of the treated units (appendix B) or of the
+control units (appendix C, where the text says treated) with the population average. They are
+heuristics as approximations. The simplified estimators are still exactly unbiased under complete
+randomization (hand derivation, and exact enumeration at `n = 5`). -/
+paper_not_formalized "Appendices B and C (approximations)" (severity := nit)
 
-/-- The §8 discussion of when cluster or saturation designs beat complete randomization is stated
-informally. -/
-paper_not_formalized "Section 8 (design comparison)"
+/-- The §8.0.3 advice on when the saturation design beats complete randomization is informal. The
+comparison depends on the cluster sizes: with random matched pairs the average within-pair variance
+is about half the population variance, and the two designs have the same variance on average (exact
+enumeration at `n = 6`). -/
+paper_not_formalized "Section 8.0.3 (design advice)" (severity := remark)

@@ -18,8 +18,11 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | §2 exposure conditions | As stated |  | `UganderKarrerBackstromKleinberg.Paper.sec_2_full_iff_thresh`, `UganderKarrerBackstromKleinberg.Paper.sec_2_thresh_mono` |
-| Definition 2.1 | As stated |  | `UganderKarrerBackstromKleinberg.Paper.def_2_1` |
-| §2 core exposure implies neighborhood exposure | As stated |  | `UganderKarrerBackstromKleinberg.Paper.sec_2_core_imp_nbhd` |
+| Definition 2.1 | As stated | nit | `UganderKarrerBackstromKleinberg.Paper.def_2_1`, `UganderKarrerBackstromKleinberg.Paper.def_2_1_maximal` |
+| §2 core exposure implies neighborhood exposure | As stated |  | `UganderKarrerBackstromKleinberg.Paper.sec_2_core_imp_nbhd`, `UganderKarrerBackstromKleinberg.Paper.sec_2_component_imp_nbhd`, `UganderKarrerBackstromKleinberg.Paper.sec_2_not_vice_versa` |
+| §2 component exposure | As stated |  | `UganderKarrerBackstromKleinberg.Paper.sec_2_component`, `UganderKarrerBackstromKleinberg.Paper.sec_2_one_core_iff_component` |
+| §2 core exposure strictly stronger | Corrected | nit | `UganderKarrerBackstromKleinberg.Paper.sec_2_core_not_strict`, `UganderKarrerBackstromKleinberg.Paper.sec_2_core_contained` |
+| §3.1 max-degree core exposure | Corrected | minor | `UganderKarrerBackstromKleinberg.Paper.sec_2_max_core_infeasible`, `UganderKarrerBackstromKleinberg.Paper.sec_2_min_core_feasible` |
 | §3 Horvitz–Thompson unbiasedness | As stated |  | `UganderKarrerBackstromKleinberg.Paper.sec_3_ht_unbiased` |
 | §3.1 full-exposure probability | As stated | nit | `UganderKarrerBackstromKleinberg.Paper.sec_3_1_prob_treat`, `UganderKarrerBackstromKleinberg.Paper.sec_3_1_prob_control` |
 | Proposition 3.1 | Corrected | moderate | `UganderKarrerBackstromKleinberg.Paper.prop_3_1_counterexample`, `UganderKarrerBackstromKleinberg.Paper.prop_3_1_treat`, `UganderKarrerBackstromKleinberg.Paper.prop_3_1_control`, `UganderKarrerBackstromKleinberg.Paper.prop_3_1_recursion` |
@@ -27,11 +30,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Equations (3)–(5) | As stated | nit | `UganderKarrerBackstromKleinberg.Paper.eq_3_5_decomp`, `UganderKarrerBackstromKleinberg.Paper.eq_3_5_var_mean`, `UganderKarrerBackstromKleinberg.Paper.eq_3_5_cov_means`, `UganderKarrerBackstromKleinberg.Paper.eq_3_5_var_all_pairs` |
 | Proposition 3.3 | As stated | moderate | `UganderKarrerBackstromKleinberg.Paper.prop_3_3`, `UganderKarrerBackstromKleinberg.Paper.prop_3_3_proof_iff_false`, `UganderKarrerBackstromKleinberg.Paper.prop_3_3_proof_if` |
 | §4.1 cycle variances | Corrected | moderate | `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_singleton`, `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_singleton_false`, `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_singleton_not_bigO`, `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_blocks`, `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_blocks_false`, `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_blocks_not_bigO`, `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_bracket` |
-| §4.1 cycle, c = 3 is optimal | As stated |  | `UganderKarrerBackstromKleinberg.Paper.sec_4_1_c_three_optimal` |
-| §4.1 cycle powers bound | As stated | remark | `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_power_bound`, `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_power_exact` |
+| §4.1 cycle, c = 3 is optimal | As stated |  | `UganderKarrerBackstromKleinberg.Paper.sec_4_1_c_three_optimal`, `UganderKarrerBackstromKleinberg.Paper.sec_4_1_c_three_constants` |
+| §4.1 cycle powers bound | As stated | nit | `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_power_bound`, `UganderKarrerBackstromKleinberg.Paper.sec_4_1_cycle_power_exact` |
 | Proposition 4.2 | As stated |  | `UganderKarrerBackstromKleinberg.Paper.prop_4_2`, `UganderKarrerBackstromKleinberg.Paper.prop_4_2_exists` |
 | Remark after Proposition 4.2 | As stated |  | `UganderKarrerBackstromKleinberg.Paper.remark_prop_4_2_general` |
-| Proposition 4.3 | As stated | nit | `UganderKarrerBackstromKleinberg.Paper.prop_4_3`, `UganderKarrerBackstromKleinberg.Paper.prop_4_3_stated`, `UganderKarrerBackstromKleinberg.Paper.prop_4_3_proof`, `UganderKarrerBackstromKleinberg.Paper.prop_4_3_vertex`, `UganderKarrerBackstromKleinberg.Paper.prop_4_3_any_clustering` |
+| Proposition 4.3 | As stated | nit | `UganderKarrerBackstromKleinberg.Paper.prop_4_3`, `UganderKarrerBackstromKleinberg.Paper.prop_4_3_stated`, `UganderKarrerBackstromKleinberg.Paper.prop_4_3_proof`, `UganderKarrerBackstromKleinberg.Paper.prop_4_3_any_clustering` |
+| Remark after Proposition 4.3 | Corrected | minor | `UganderKarrerBackstromKleinberg.Paper.remark_prop_4_3_false`, `UganderKarrerBackstromKleinberg.Paper.remark_prop_4_3_edgeless`, `UganderKarrerBackstromKleinberg.Paper.prop_4_3_vertex` |
 | Proposition 4.4 | As stated | remark | `UganderKarrerBackstromKleinberg.Paper.prop_4_4`, `UganderKarrerBackstromKleinberg.Paper.prop_4_4_sharp`, `UganderKarrerBackstromKleinberg.Paper.prop_4_4_full`, `UganderKarrerBackstromKleinberg.Paper.prop_4_4_general` |
 
 ### Non-vacuity witnesses
@@ -43,9 +47,6 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Not formalized
 
-- **§3.1 max-degree core exposure** (minor): "A parsimonious solution … `max(degree, k)`-core exposure" should read `min`: with `max`, a vertex of degree below `k` can never be exposed. A check on the printed text, not formalized.
-- **§2 core exposure strictly stronger** (nit): "Core exposure conditions are strictly stronger" than neighborhood exposure: containment holds (`threshExp_of_coreExp`) but is not always strict (for example `q = 0`). A check on the printed text.
-- **§2 component exposure**: Component exposure and "fractional 1-core = component exposure": nothing else in the paper uses it, and it needs connected components.
 - **§3.1 Monte Carlo core-exposure probabilities**: Monte Carlo estimation of core-exposure probabilities (§3.1): the paper only mentions it.
 - **§4.2 greedy marking procedure**: The greedy marking procedure of §4.2 as an algorithm; `ThreeNet` records its output properties and `ThreeNet.exists_` constructs one non-algorithmically.
 - **Figure 2(c)**: Figure 2(c), simulated variance for cycle powers: a simulation, not a claim.
@@ -54,15 +55,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - Build: `lake build ExperimentLib.Papers.UganderKarrerBackstromKleinberg.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Source folders outside this one: `ExperimentLib/Core/Exposure`.
-- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Core.GraphExamples`, `ExperimentLib.Core.PairGraphBall`.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Core.GraphExamples`, `ExperimentLib.Core.PairGraphBall`, `ExperimentLib.Statistics.DesignBased.DependencyVariance`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_ugander.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
 Most of the paper checks as stated, including the exposure conditions, the unbiasedness of the HT
 estimator, Propositions 3.2, 4.2, and 4.4, and the cycle-power bound. The points below are places
-where the printed statements and the formal ones differ. Each one comes with a Lean counterexample
-and, where one exists, the repair that the formalization proves. The full argument is in
+where the printed statements and the formal ones differ. The counterexamples and repairs are proved
+in Lean except where a point says otherwise. The check read the arXiv version, not the published KDD
+text. The full argument is in
 [`docs/notes/ugander-proof-check.md`](../../../docs/notes/ugander-proof-check.md).
 
 - **Proposition 3.1** needs a different base case for its dynamic program. `f(j, T)` must equal
@@ -79,15 +82,26 @@ and, where one exists, the repair that the formalization proves. The full argume
   lost in "This reduces to": the paper's own bracketed sum does equal `n(c + 4 + 8/c)`. Figure
   2(b) and the claim that `c = 3` is optimal survive, since the same factor applies to every `c`.
 - **The proof of Proposition 3.3** claims `π^{xx}_{ij} = πˣᵢπˣⱼ` if and only if `i` and `j` have no
-  common cluster neighbors. Only the "if" direction holds: absolute `k = 0` exposure on two
-  adjacent singleton clusters has `S₀ ∩ S₁ ≠ ∅` yet independent exposures. The proposition needs
-  only the "if" direction, so its conclusion stands.
+  common cluster neighbors. Only the "if" direction holds in general: with absolute `k = 1` exposure,
+  a unit with a neighbor in its own cluster ignores the other cluster it touches, so two units can
+  share a cluster and still have independent exposures. The proposition needs only the "if"
+  direction, so its conclusion stands. The formal bound is explicit and allows outcomes of either
+  sign with `|Y| ≤ Y_M`.
+- **The §4.1 cycle-power bound** is printed with `Yᵢ(σ¹) ≤ Y_M` only. It needs `|Yᵢ(σ¹)| ≤ Y_M`, and
+  zero control outcomes as in the cycle example (exact computation shows that it fails without
+  either).
 - **Proposition 4.3** writes `O` where `Ω` is meant, and its statement and proof end with
   different constants. Both are valid, and keeping the diagonal of eq. (5) gives the sharper
   `Var ≥ (Y_m²/n)(p^{-(d+1)} + (1−p)^{-(d+1)})`.
+- **The remark after Proposition 4.3**, for arbitrary degrees, prints a factor `1/n` in front of a sum
+  over all units. It should be `1/n²`: with no edges, `p = 1/2`, and all outcomes 1, the variance is
+  `4/n` while the printed right side does not shrink with `n`.
 - **Core exposure.** "max(degree, `k`)-core" should read `min`, since with `max` a vertex of degree
   below `k` can never be exposed. "Strictly stronger" than neighborhood exposure holds as
-  containment but is not always strict (for example `q = 0`).
+  containment but is not always strict: absolute 1-core and 1-neighborhood exposure coincide on every
+  graph. Fractional core thresholds use degrees in the original graph; read literally on the
+  subgraph of treated units, the condition would be trivial. Component exposure is formalized and
+  equals fractional 1-core exposure.
 - Small typos: `σ⁰` and `σ¹` are swapped in the §3.1 probabilities, and `π^{xy}_{ij}` is defined
   with `∪` where `∩` is meant. Proposition 4.4's exponent `p^{−2κ³−1}` is looser than the
   `p^{1−2κ³}` the steps give, which is still valid.

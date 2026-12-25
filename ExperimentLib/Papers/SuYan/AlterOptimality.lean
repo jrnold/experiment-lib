@@ -24,7 +24,16 @@ the larger weight (ties to treatment).
 * `olrC_le_one_sub_olrT`: under the argmax rule (nonnegative weights, both arms with positive
   weight), the weight-aggregated treated fractions are ordered, `OLR_C ≤ 1 − OLR_T`, so the
   §6.4 correction's denominator `(1 − OLR_T) − OLR_C` is nonnegative. `gap_le_one`: it is at most
-  1 for any alter assignment (the §6.3 "attenuation").
+  1 for any alter assignment.
+* `one_sub_alpha_gap`, `alpha_gap_lt_one_iff`: the paper's §6.3 claim `α_T − α_C < 1` "due to
+  spillover". `1 − (α_T − α_C)` is the sum of the two arms' mean ego loss rates, so it is positive
+  if and only if some experimental ego has positive loss weight.
+* `contrast_eq_sub_loss`, `naive_lt_of_spillover`: the naive contrast is attenuated relative to
+  the contrast the same arms would give without spillover.
+
+`SuDuan/LossRate.lean` proves the total-loss optimality (`totalLoss_le_of_isMajority`) for Su and
+Duan (2024) with any tie-breaking; papers do not import each other's folders, so it is proved
+here for this paper's definitions.
 -/
 module
 
@@ -85,7 +94,7 @@ theorem totalLoss_argmax_le (w : E → A → ℝ) (S : Finset E) (z : E → Bool
   refine Finset.sum_le_sum fun j _ => ?_
   unfold argmaxRule
   by_cases h : WC w S z j ≤ WT w S z j
-  · simp only [h, decide_true, if_true]
+  · simp only [h, decide_true, ite_true]
     cases a j <;> simp [h]
   · simp only [h, decide_false]
     cases a j <;> simp; linarith
@@ -166,5 +175,116 @@ theorem gap_le_one {w : E → A → ℝ} (hw : ∀ i j, 0 ≤ w i j) (S : Finset
   have h2 : 0 ≤ olrC S w z a := div_nonneg (Finset.sum_nonneg fun i _ => lossW_nonneg hw z a i)
     (Finset.sum_nonneg fun i _ => deg_nonneg hw i)
   linarith
+
+/-! ### The §6.3 attenuation claim -/
+
+lemma amean_nonneg {s : Finset E} {f : E → ℝ} (hf : ∀ i ∈ s, 0 ≤ f i) : 0 ≤ amean s f :=
+  div_nonneg (Finset.sum_nonneg hf) (Nat.cast_nonneg _)
+
+lemma amean_pos_iff {s : Finset E} {f : E → ℝ} (hf : ∀ i ∈ s, 0 ≤ f i) :
+    0 < amean s f ↔ ∃ i ∈ s, 0 < f i := by
+  constructor
+  · intro h
+    by_contra hne
+    push Not at hne
+    have h0 : ∑ i ∈ s, f i = 0 :=
+      Finset.sum_eq_zero fun i hi => le_antisymm (hne i hi) (hf i hi)
+    rw [amean, h0, zero_div] at h
+    exact lt_irrefl _ h
+  · rintro ⟨i, hi, hpos⟩
+    exact div_pos (Finset.sum_pos' hf ⟨i, hi, hpos⟩)
+      (Nat.cast_pos.2 (Finset.card_pos.2 ⟨i, hi⟩))
+
+/-- **The shortfall of `α_T − α_C` is the two arms' mean loss rates.** With [a nonempty treatment
+arm](hyp:hT) and [nonzero degrees](hyp:hd),
+[`1 − (α_T − α_C) = mean_T LRᵢ + mean_C LRᵢ`](goal), where `LRᵢ` is ego `i`'s loss rate. -/
+theorem one_sub_alpha_gap (S : Finset E) (w : E → A → ℝ) (z : E → Bool) (a : A → Bool)
+    (hT : (armT S z).Nonempty) (hd : ∀ i ∈ S, deg w i ≠ 0) :
+    1 - (alphaT S w z a - alphaC S w z a)
+      = amean (armT S z) (fun i => lossW w z a i / deg w i)
+        + amean (armC S z) (fun i => lossW w z a i / deg w i) := by
+  have hc : ((armT S z).card : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Finset.card_pos.2 hT).ne'
+  have e1 : amean (armT S z) (fun i => lossW w z a i / deg w i) = 1 - alphaT S w z a := by
+    unfold alphaT amean
+    rw [eq_sub_iff_add_eq, ← add_div, ← Finset.sum_add_distrib, div_eq_one_iff_eq hc]
+    rw [Finset.sum_congr rfl (g := fun _ => (1 : ℝ)) fun i hi => ?_]
+    · simp
+    · have hi' := Finset.mem_filter.1 hi
+      rw [lossW_of_true w a hi'.2, ← add_div, sub_add_cancel, div_self (hd i hi'.1)]
+  have e2 : amean (armC S z) (fun i => lossW w z a i / deg w i) = alphaC S w z a := by
+    unfold alphaC amean
+    rw [Finset.sum_congr rfl fun i hi => ?_]
+    simp only [lossW_of_false w a (Finset.mem_filter.1 hi).2]
+  rw [e1, e2]; ring
+
+/-- **The §6.3 claim `α_T − α_C < 1` "due to spillover"**, for the paper's unweighted `α` in each
+realization. With [nonnegative weights](hyp:hw), [a nonempty treatment arm](hyp:hT) and [positive
+degrees](hyp:hd), [the gap is below 1 if and only if some experimental ego has positive loss
+weight](goal). -/
+theorem alpha_gap_lt_one_iff {w : E → A → ℝ} (hw : ∀ i j, 0 ≤ w i j) (S : Finset E)
+    (z : E → Bool) (a : A → Bool) (hT : (armT S z).Nonempty) (hd : ∀ i ∈ S, 0 < deg w i) :
+    alphaT S w z a - alphaC S w z a < 1 ↔ ∃ i ∈ S, 0 < lossW w z a i := by
+  have hS : ∀ i ∈ S, 0 ≤ lossW w z a i / deg w i := fun i hi =>
+    div_nonneg (lossW_nonneg hw z a i) (hd i hi).le
+  have hTS : ∀ i ∈ armT S z, i ∈ S := fun i hi => (Finset.mem_filter.1 hi).1
+  have hCS : ∀ i ∈ armC S z, i ∈ S := fun i hi => (Finset.mem_filter.1 hi).1
+  have pT := amean_pos_iff fun i hi => hS i (hTS i hi)
+  have pC := amean_pos_iff fun i hi => hS i (hCS i hi)
+  have nT := amean_nonneg fun i hi => hS i (hTS i hi)
+  have nC := amean_nonneg fun i hi => hS i (hCS i hi)
+  rw [← sub_pos, one_sub_alpha_gap S w z a hT fun i hi => (hd i hi).ne']
+  constructor
+  · intro h
+    rcases nT.lt_or_eq with h1 | h1
+    · obtain ⟨i, hi, hp⟩ := pT.1 h1
+      exact ⟨i, hTS i hi, (div_pos_iff_of_pos_right (hd i (hTS i hi))).1 hp⟩
+    · rw [← h1, zero_add] at h
+      obtain ⟨i, hi, hp⟩ := pC.1 h
+      exact ⟨i, hCS i hi, (div_pos_iff_of_pos_right (hd i (hCS i hi))).1 hp⟩
+  · rintro ⟨i, hi, hp⟩
+    have hq := div_pos hp (hd i hi)
+    cases hz : z i
+    · exact add_pos_of_nonneg_of_pos nT (pC.2 ⟨i, Finset.mem_filter.2 ⟨hi, hz⟩, hq⟩)
+    · exact add_pos_of_pos_of_nonneg (pT.2 ⟨i, Finset.mem_filter.2 ⟨hi, hz⟩, hq⟩) nC
+
+/-- **The contrast loses exactly the arms' mean loss weights**:
+[`mean_T nᵀ − mean_C nᵀ = n̄_T − (mean_T loss + mean_C loss)`](goal). -/
+theorem contrast_eq_sub_loss (S : Finset E) (w : E → A → ℝ) (z : E → Bool) (a : A → Bool) :
+    contrast S w z a = amean (armT S z) (deg w)
+      - (amean (armT S z) (lossW w z a) + amean (armC S z) (lossW w z a)) := by
+  unfold contrast amean
+  rw [sum_lossW_armT, sum_lossW_armC]; ring
+
+/-- **The naive estimator is attenuated.** With [nonnegative weights](hyp:hw), [a positive
+effect](hyp:hτ) and [some experimental ego with positive loss weight](hyp:hs),
+[`μ̂_naive` is below `baseline + τ n̄_T`](goal), the value the same arms would give with every
+treatment ego's alters treated and every control ego's alters in control. -/
+theorem naive_lt_of_spillover {w : E → A → ℝ} (hw : ∀ i j, 0 ≤ w i j) (S : Finset E)
+    (z : E → Bool) (a : A → Bool) (y0 : E → ℝ) {τ : ℝ} (hτ : 0 < τ)
+    (hs : ∃ i ∈ S, 0 < lossW w z a i) :
+    naive S z (outcome y0 τ w a) < baseline S z y0 + τ * amean (armT S z) (deg w) := by
+  have nT := amean_nonneg (s := armT S z) fun i _ => lossW_nonneg hw z a i
+  have nC := amean_nonneg (s := armC S z) fun i _ => lossW_nonneg hw z a i
+  have hpos : 0 < amean (armT S z) (lossW w z a) + amean (armC S z) (lossW w z a) := by
+    obtain ⟨i, hi, hp⟩ := hs
+    cases hz : z i
+    · exact add_pos_of_nonneg_of_pos nT ((amean_pos_iff fun i _ => lossW_nonneg hw z a i).2
+        ⟨i, Finset.mem_filter.2 ⟨hi, hz⟩, hp⟩)
+    · exact add_pos_of_pos_of_nonneg ((amean_pos_iff fun i _ => lossW_nonneg hw z a i).2
+        ⟨i, Finset.mem_filter.2 ⟨hi, hz⟩, hp⟩) nC
+  rw [naive_decomp, contrast_eq_sub_loss]
+  nlinarith [mul_pos hτ hpos]
+
+/-! ### The single-realization examples of `BiasCorrection.lean` use the argmax rule -/
+
+lemma Ex1.a_eq_argmax : Ex1.a = argmaxRule Ex1.w univ Ex1.z := by
+  funext j
+  rw [argmaxRule, WC, WT, Ex1.armT_eq, Ex1.armC_eq, Finset.sum_singleton, Finset.sum_singleton]
+  fin_cases j <;> simp [Ex1.a, Ex1.w]
+
+lemma Ex2.a_eq_argmax : Ex2.a = argmaxRule Ex2.w univ Ex2.z := by
+  funext j
+  rw [argmaxRule, WC, WT, Ex2.armT_eq, Ex2.armC_eq, Ex2.sum_T, Ex2.sum_C]
+  fin_cases j <;> simp [Ex2.a, Ex2.w]
 
 end SuYan

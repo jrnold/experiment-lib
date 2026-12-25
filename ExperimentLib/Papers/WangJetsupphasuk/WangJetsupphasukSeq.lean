@@ -18,18 +18,19 @@ Assumption 2 is `SeqDesign.Positive`; Assumption 3 (no anticipation) is `SeqDesi
 * **Proposition 1, sequential**: `E_ipw_seq_eq_E_doSet` (`E[1{A_j = a} Y/e_j] = E_{do(A_j = a)}[Y]`,
   the g-formula, for every sequential design). This is `μ_{i;j}(a)` read as the nested potential
   outcome `E[Y_i(a, A_{-j}(a))]`, in which the other units' histories respond to `a` through
-  their confounders, as the paper's footnotes on Table 1 describe. Read literally ("all other
-  units' treatment histories are generated independently from the policy"), `μ_{i;j}(a) =
-  E[Y_i(a, A_{-j})]` with `A_{-j}` drawn from the policy; the two agree when no other unit's
+  their confounders, as the paper's footnotes on Table 1 describe. If `A_{-j}` is an
+  independent draw ("all other units' treatment histories are generated independently from the
+  policy"), `μ_{i;j}(a) = E[Y_i(a, A_{-j})]`; the two agree when no other unit's
   kernel reads unit `j`'s history (`NoFeedback`; `E_do_eq_update`,
   `E_ipw_seq_eq_E_update_of_noFeedback`, AMR level `E_ipwAMRseq_eq_amr`; own-past kernels
   `noFeedback_of_ownPast`), and differ otherwise (`ipw_seq_update_fails_diffusion`: `3/4` vs `1/2`,
-  every kernel positive).
+  every kernel positive; that design violates Assumption 1 with the realized `A_{-j}`).
+  Proposition 1 under Assumption 1 as displayed is `ipwAMR_pscore_eq_amr` in `Assumptions.lean`.
 * **Lemma B.1, sequential**: `E_div_prop_mul_prop_seq`
   (`E[g(A_i, A_j)/(e_i e_j)] = ∑_{h,h'} g(h, h')` for `i ≠ j`, any positive sequential design,
-  feedback allowed) and the one-unit form `E_div_prop_seq`. The independence it needs is the
-  within-period conditional independence of units given the past, which `SeqDesign` builds in and
-  Assumption 1 does not imply.
+  cross-unit feedback allowed) and the one-unit form `E_div_prop_seq`. The independence it
+  needs is the within-period conditional independence of units given the past, which `SeqDesign`
+  builds in and Assumption 1 does not imply.
 * **Theorem 1, centering** (unstabilized weights): the expected Gram matrix is `∑_h m(h)m(h)'`
   (`E_gram_seq`), the expected outcome term is `∑_h m(h) μ(h; d)` (`E_num_seq`), and the MSM
   coefficients solve the resulting normal equations (`msm_normal_eq_of_saturated`).
@@ -406,7 +407,7 @@ theorem E_num_seq (hnf : ∀ j, S.NoFeedback j) (hpos : S.Positive) (P : Finset 
 saturated MSM](hyp:hβ) (`m(h)'β = μ(h; d)` for every history), then [`β` solves the population
 normal equations `E[Gram] β = E[outcome term]`](goal) of the WLS estimator with unstabilized
 weights (`E_gram_seq`, `E_num_seq`). With `msmEval_bijective` such a `β` exists and is unique, so
-the estimator is centered at the MSM coefficients of eq. (5). -/
+the population normal equations are solved by the MSM coefficients of eq. (5). -/
 theorem msm_normal_eq_of_saturated (μ : (Fin T → Bool) → ℝ) (β : Finset (Fin T) → ℝ)
     (hβ : ∀ h, ∑ P, msmReg P h * β P = μ h) (P : Finset (Fin T)) :
     ∑ P', (∑ h, msmReg P h * msmReg P' h) * β P' = ∑ h, msmReg P h * μ h := by
@@ -429,7 +430,8 @@ lemma sum_fin_two_fun {X : Type*} [Fintype X] (f : (Fin 2 → X) → ℝ) :
 
 /-- **Confounder-spillover example** (two units, two periods). Unit `0` flips a fair coin in each
 period. Unit `1` flips a fair coin in period 1; in period 2 its confounder is unit `0`'s period-1
-treatment (`L_1^{(2)} = A_0^{(1)}`, as the structural equations of Appendix A.1 allow) and it is
+treatment (`L_1^{(2)} = A_0^{(1)}`, as the equations of Appendix A.1 allow, though their
+independence line does not) and it is
 treated with probability `3/4` if `A_0^{(1)} = 1`, else `1/4`. Every propensity is positive. -/
 noncomputable def diffDesign : SeqDesign (Fin 2) 2 where
   κ k t ω b := if k = 1 ∧ t = 1 then

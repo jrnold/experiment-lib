@@ -17,10 +17,16 @@ form. See `docs/notes/weinstein-nevo-proof-check.md`.
 floor at every `n`) and [a variance estimator that does not asymptotically undershoot
 `Var τ̂_𝒜`](hyp:hVhat), the Wald interval `τ̂_𝒜 ± z √V̂` has liminf coverage at least `1 − α`.
 
-The undershoot condition is a hypothesis here. The paper derives it from the claim
-`Var(V̂) = O(n⁻² D²)`, which has the wrong scale (`Var τ̂` itself is of order `1/n`, so the
-needed bound is `Var(V̂) = o(n⁻²)`, and the correct count with a bounded-degree dependency graph is
-`O(D³/n³)`); a proof of that concentration is not formalized. The paper also claims the coverage
+This is the last step of the paper's proof (the CLT and the variance ratio give coverage), not a
+repair of the theorem: the undershoot condition is a hypothesis here, and it can fail for the
+paper's `V̂` under every other hypothesis of the theorem. The paper derives it from "by positivity
+... each `φ_ij` is bounded", but positivity bounds `1/p_i`, not the `1/p_ij` in the weights of `V̂`.
+With matched pairs and `p_ij → 0`, `V̂ / Var τ̂ → 7/9` in probability (note, finding 7; exact
+computation in Python). The paper's bound `Var(V̂) = O(n⁻² D²)` also has the wrong scale (`Var τ̂`
+itself is of order `1/n`, so the needed bound is `Var(V̂) = o(n⁻²)`; with the `φ_ij` bounded and a
+dependency graph the count is `O(D³/n³)`). `ExperimentLib/Papers/AronowSamii/WaldInterval.lean`
+proves the concentration for the same estimator under a bound on `1/p_ij`; it is not applied
+here. The paper also claims the coverage
 converges to a limit `≥ 1 − α`, which need not exist; the correct conclusion is the liminf bound.
 The hypotheses beyond the paper's are needed: `nmr_ci_counterexample`.
 -/
@@ -42,7 +48,8 @@ variable {Ω : ℕ → Type*} [∀ n, Fintype (Ω n)] [∀ n, MeasurableSpace (�
   {Θ M : ℕ → Type*} [∀ n, Fintype (M n)] {C : Type*} [DecidableEq C]
   (D : ∀ n, FiniteDesign (Ω n)) (f : ∀ n, Ω n → Θ n → C) (θs : ∀ n, M n → ι n → Θ n)
 
-/-- **Theorem 5, repaired (conditional on the variance estimator).** Along [a sequence of
+/-- **Theorem 5, the last step of its proof: coverage from the CLT and a variance estimator that
+does not undershoot.** Along [a sequence of
 populations](hyp:D,f,θs) where [network `m n` specifies the outcomes](hyp:hspec), [joint
 probabilities at both exposures are at least `δ > 0`](hyp:hδ,hposl,hposk), [outcomes are bounded by
 `κ`](hyp:hκ), [the unit contributions have a dependency graph](hyp:Dep) [of degree at most
@@ -50,7 +57,7 @@ probabilities at both exposures are at least `δ > 0`](hyp:hδ,hposl,hposk), [ou
 grows](hyp:hN), let [`V̂` be a variance estimator](hyp:vhat) whose [probability of falling below
 `(1 − η) Var τ̂_𝒜` tends to `0` for every `η > 0`](hyp:hVhat). Then for [`z ≥ 0` with
 `Φ(z) = 1 − α/2`](hyp:hz0,hz), [the interval `τ̂_𝒜 ± z √V̂` covers `τ` with liminf probability at
-least `1 − α`](goal). -/
+least `1 − α`](goal). The condition on `V̂` is assumed, not derived for the paper's estimator. -/
 theorem le_liminf_nmr_ci_coverage {Y : ∀ n, ι n → C → ℝ} {yr : ∀ n, ι n → Ω n → ℝ} {m : ∀ n, M n}
     (hspec : ∀ n, ProperlySpecified (Y n) (yr n) (f n) (θs n (m n))) (cl ck : C) {κ δ : ℝ}
     (hδ : 0 < δ) (hposl : ∀ n i, δ ≤ nmrProp (D n) (f n) (θs n) i cl)

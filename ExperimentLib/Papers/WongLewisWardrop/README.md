@@ -17,16 +17,16 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Section 2.1, Claim | As stated | remark | `WongLewisWardrop.Paper.claim_slope`, `WongLewisWardrop.Paper.claim_coef`, `WongLewisWardrop.Paper.claim_score`, `WongLewisWardrop.Paper.claim_rss`, `WongLewisWardrop.Paper.claim_se`, `WongLewisWardrop.Paper.claim_tstat` |
+| Section 2.1, Claim | As stated | remark | `WongLewisWardrop.Paper.claim_slope`, `WongLewisWardrop.Paper.claim_coef`, `WongLewisWardrop.Paper.claim_ate`, `WongLewisWardrop.Paper.claim_score`, `WongLewisWardrop.Paper.claim_rss`, `WongLewisWardrop.Paper.claim_se`, `WongLewisWardrop.Paper.claim_tstat` |
 | Equation (1) | As stated |  | `WongLewisWardrop.Paper.eq_1` |
 | Equation (2) | As stated |  | `WongLewisWardrop.Paper.eq_2` |
 | Equation (3) | As stated |  | `WongLewisWardrop.Paper.eq_3` |
 | Equation (4) | As stated | remark | `WongLewisWardrop.Paper.eq_4_dot`, `WongLewisWardrop.Paper.eq_4` |
-| Section 3, additive model | As stated |  | `WongLewisWardrop.Paper.sec_3_ate`, `WongLewisWardrop.Paper.sec_3_var` |
+| Section 3, additive model | As stated |  | `WongLewisWardrop.Paper.sec_3_arm`, `WongLewisWardrop.Paper.sec_3_pop`, `WongLewisWardrop.Paper.sec_3_ate`, `WongLewisWardrop.Paper.sec_3_var` |
 | Section 3.1, interaction model estimate | As stated |  | `WongLewisWardrop.Paper.sec_3_1_deltaM`, `WongLewisWardrop.Paper.sec_3_1_ate` |
 | Section 3.1, interaction model variance | Corrected | minor | `WongLewisWardrop.Paper.sec_3_1_var`, `WongLewisWardrop.Paper.sec_3_1_var_quad`, `WongLewisWardrop.Paper.sec_3_1_var_iff`, `WongLewisWardrop.Paper.sec_3_1_var_counterexample` |
 | Section 3.1, CATE | As stated |  | `WongLewisWardrop.Paper.sec_3_1_cate`, `WongLewisWardrop.Paper.sec_3_1_cate_var`, `WongLewisWardrop.Paper.sec_3_1_ate_is_cate`, `WongLewisWardrop.Paper.sec_3_1_cate_int`, `WongLewisWardrop.Paper.sec_3_1_cate_int_var` |
-| Section 3.2, HC-robust covariance | As stated | remark | `WongLewisWardrop.Paper.sec_3_2_hc0` |
+| Section 3.2, HC-robust covariance | As stated | remark | `WongLewisWardrop.Paper.sec_3_2_change`, `WongLewisWardrop.Paper.sec_3_2_hc0` |
 | Section 5.1, multiresponse regression | As stated |  | `WongLewisWardrop.Paper.sec_5_1_coef`, `WongLewisWardrop.Paper.sec_5_1_resid`, `WongLewisWardrop.Paper.sec_5_1_cov` |
 | Section 5.3, compression to sufficient statistics | As stated |  | `WongLewisWardrop.Paper.sec_5_3_normal`, `WongLewisWardrop.Paper.sec_5_3_coef`, `WongLewisWardrop.Paper.sec_5_3_homo`, `WongLewisWardrop.Paper.sec_5_3_ehw`, `WongLewisWardrop.Paper.sec_5_3_multi` |
 | Section 5.4, aggregating without materializing | As stated |  | `WongLewisWardrop.Paper.sec_5_4`, `WongLewisWardrop.Paper.sec_5_4_add`, `WongLewisWardrop.Paper.sec_5_4_int` |
@@ -34,14 +34,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Not formalized
 
 - **Section 2.2, consistency** (remark): OLS consistency under exogeneity and full rank is asymptotic and cited from Wooldridge. Randomization makes `X` uncorrelated with pre-treatment variables only, not with "all possible variables".
-- **Section 3.3, clustered covariance**: The section says only that clustered covariances change `Cov(β̂)` and nothing else. The cluster-robust meat and its compressed forms are in `YocoCluster.lean`.
+- **Section 3.3, clustered covariance** (remark): The section states a panel regression with user fixed effects, says that its ATE is still the average difference of counterfactual scores, and that clustered covariances change only `Cov(β̂)`. If treatment is constant within user, `X` is a combination of the user dummies, so `β₁` and the ATE are not identified; they need treatment that varies within user. The cluster-robust meat and its compressed forms are in `YocoCluster.lean`.
 - **Section 5.2, sparse data structures**: The operation count `(n·s)p²` for a sparse `MᵀM` is a cost model, not a theorem.
 - **Section 5.5, sorting** (remark): The costs `O(n log n + n)` with sorting and `O(nG)` without are operation counts for one implementation; a single hashing pass also groups the rows in `O(n)`.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.WongLewisWardrop.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.DesignCore`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_wong_lewis_wardrop.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
@@ -54,32 +53,41 @@ only the 2019 paper (the results index keys a paper by its folder), so the YOCO 
 have no table row. The full argument is in
 [`docs/notes/wong-lewis-wardrop-proof-check.md`](../../../docs/notes/wong-lewis-wardrop-proof-check.md).
 
-- **Interaction-model variance, Section 3.1 (minor).** The printed cross term is
-  `2 w̄² Cov(β̂₃, β̂₁)`; it should be `2 w̄ Cov(β̂₁, β̂₃)` (`Var_ateHat_int`, `teVar_int`). The two
-  agree only when `w̄ = 0`, `w̄ = 1`, or the covariance is zero (`printedVarInt_eq_iff`), and the
-  printed expression can be negative (`printed_var_counterexample`). The paper's general formula
-  `K Cov(β̂) Kᵀ` is right, so a system built on Definitions 1 is unaffected.
-- **The Claim's proof covers the point estimate only (remark).** `β̂₁` is the difference in means
-  (`slopeOLS_eq_diffMeans`), but the inference part is asserted without proof. It holds for
-  Student's pooled test with the homoskedastic covariance (`tStat_twoSample`). With the HC0
-  covariance of Section 3.2 the same regression gives an unequal-variance statistic instead
-  (`covEHW_twoSample`).
-- **Equation (4) is the variance for a fixed `ΔM` (remark).** It is exact for a fixed `K`
-  (`Var_dot`). In the interaction model `K` contains the sample mean `w̄`, so the formula is the
-  variance given the covariates. The note did not formalize the unconditional variance.
-- **YOCO Section 7.3, logistic covariance (minor).** The printed `M̃ᵀ W M̃` is the Fisher
+Wong, Lewis, and Wardrop (2019):
+
+- **W1. Interaction-model variance, Section 3.1 (minor).** The printed cross term is
+  `2 w̄² Cov(β̂₁, β̂₃)`; it should be `2 w̄ Cov(β̂₁, β̂₃)` (`Var_ateHat_int`, `teVar_int`, and
+  `Var_cateHat_int` for a block of covariates). The two agree only when `w̄ = 0`, `w̄ = 1`, or the
+  covariance is zero (`printedVarInt_eq_iff`), and the printed expression can be negative
+  (`printed_var_counterexample`). The paper's general formula `K Cov(β̂) Kᵀ` is right, so a system
+  built on Definitions 1 is unaffected.
+- **W2. The Claim's proof covers the point estimate only (remark).** `ATE = β₁` holds when
+  `E[ε | X] = 0` (`ate_simple`), and `β̂₁` is the difference in means (`slopeOLS_eq_diffMeans`), but
+  the inference part is asserted without proof. It holds for Student's pooled test with the
+  homoskedastic covariance (`tStat_twoSample`). With the HC0 covariance of Section 3.2 the same
+  regression gives an unequal-variance statistic instead (`covEHW_twoSample`).
+- **W3. Equation (4) is the variance for a fixed `ΔM` (remark).** It is exact for a fixed `K` and any
+  `β̂` with finite second moments (`Var_dot`). In the interaction model `K` contains the sample mean
+  `w̄`, so the formula is the variance given the covariates.
+- **W4. User fixed effects, Section 3.3 (remark).** If treatment is constant within user, the user
+  dummies absorb it and the ATE is not identified. By hand and by exact computation, not in Lean.
+
+YOCO (2021):
+
+- **Y1. Section 7.3, logistic covariance (minor).** The printed `M̃ᵀ W M̃` is the Fisher
   information, not the covariance, which is its inverse (`logitInfo_compress`,
   `logit_printed_counterexample`). The printed weight also uses `s⁻¹` where `s` is meant; that
   reading is argued in prose only.
-- **YOCO Section 5.3.3, balanced-panel `(1,2)` block (nit).** The block is the outer product
-  `(M̃₁ᵀ 1_C)(1_Tᵀ M̃₂)`, not the printed form (`panel_gram_inl_inr`; `kron_gram` covers the
-  `(3,3)` block).
-- **YOCO Section 5.3 (remark).** The claim that homoskedastic and EHW covariances are the case
+- **Y2. Section 5.3.3, balanced-panel blocks (nit).** The `(1,2)` block is the outer product
+  `(M̃₁ᵀ 1_C)(1_Tᵀ M̃₂)`, not the printed form (`panel_gram_inl_inr`). The `(1,3)` block has an extra
+  transpose (exact computation, not in Lean).
+- **Y3. Section 5.3 (remark).** The claim that homoskedastic and EHW covariances are the case
   `n = C` of the cluster-robust one holds for the error structure, but for the estimator only
   for EHW (`meatNW_id`).
-- **YOCO Section 7.2 (nit),** from reading only: `σ̂² = WSS/(n − p)` needs `n`, which is not among
-  the stored weighted statistics.
+- **Y4. Section 7.2 (remark).** The EHW meat with `w²` is right for the weights the section defines,
+  but not for frequency weights, which need `w` (`meatEHW_replicate`, `freq_weight_counterexample`).
 
 Not formalized: OLS consistency and consistency after binning (asymptotic, cited or informal),
-the cost and timing models, the reshaping identities in YOCO Appendix A, Welch's test (HC2
-equivalence and degrees of freedom), and the unconditional variance of the interaction-model ATE.
+the cost and timing models, the reshaping identities in YOCO Appendix A, the null distribution of
+the t-statistic, Welch's test (HC2 equivalence and degrees of freedom), and the unconditional
+variance of the interaction-model ATE.

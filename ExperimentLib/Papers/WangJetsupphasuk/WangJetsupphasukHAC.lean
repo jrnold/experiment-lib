@@ -21,9 +21,8 @@ finite core of Theorem 2 (the HAC variance estimator with `K⁺`). See
 * Without the `K⁺` step the estimator can be anticonservative (`hac_plain_anticonservative`:
   eigenvalues `1, 1 ± √2`, expectation `0` against variance `1`).
 
-Not here: the plug-in residuals `ε̂` (the paper's terms involve the unknown `β(d)`), the
-truncation of the variance at the bandwidth, and the propensity-estimation term; all three are
-asymptotic and are discussed in the proof-check note.
+Theorem 2 itself is false under the displayed assumptions: see `HubLimit.lean`, which uses the
+plug-in residuals. The propensity-estimation term is discussed in the proof-check note.
 -/
 module
 
@@ -101,7 +100,8 @@ def wjPath : Graph (Fin 3) where
 proximity sets `Ω_k = N(k)` (distance exactly one, inside `B₁(k)`), Bernoulli(1/2) assignment
 and the IPW weights for `a = 1`: [units `0` and `2` are exactly `2d = 2` hops apart, yet
 `Cov[Q₀, Q₂] = 1/36`](goal) (`(1 − π)/(4πN²)` in general), since both outcomes enter through unit
-`1`'s proximity set. -/ theorem wj_covQ_counterexample :
+`1`'s proximity set. -/
+theorem wj_covQ_counterexample :
     (∀ k, wjPath.N k ⊆ wjPath.ball 1 k) ∧ (2 : Fin 3) ∉ wjPath.ball 1 0
       ∧ (2 : Fin 3) ∈ wjPath.ball 2 0
       ∧ (bernoulliDesign (fun _ : Fin 3 => (1 / 2 : ℝ)) (fun _ => by norm_num)

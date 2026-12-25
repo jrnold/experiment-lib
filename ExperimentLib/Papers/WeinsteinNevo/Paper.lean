@@ -31,6 +31,7 @@ public import ExperimentLib.Papers.WeinsteinNevo.Conforming
 public import ExperimentLib.Papers.WeinsteinNevo.Variance
 public import ExperimentLib.Papers.WeinsteinNevo.Uniqueness
 public import ExperimentLib.Papers.WeinsteinNevo.ExposureRobust
+public import ExperimentLib.Papers.WeinsteinNevo.StatedHypotheses
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -52,6 +53,8 @@ open ExperimentLib.ResultsIndex
   license := "CC BY 4.0"
   formalPapers := .eligible
   linear := ["JRN-624"]
+  source := .latex
+  review := .rederivation
   note := "docs/notes/weinstein-nevo-proof-check.md"
   folders := ["ExperimentLib/Papers/WeinsteinNevo"]
 
@@ -129,8 +132,8 @@ alias cor_1_cond_self := condProp_self
 
 /-! ### Theorem 2: unbiasedness of the NMR estimator -/
 
-/-- Per-network positivity does not give unbiasedness: with `Ỹ ≡ 1` both networks are correct and
-the estimator is still biased. -/
+/-- Per-network positivity does not give unbiasedness: with `Ỹ ≡ 1`, two positive networks and one
+of them correct, `E μ̂_𝒜(c) = 2/3` while `μ(c) = 1`. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_counterexample := nmr_joint_pos_counterexample
 
@@ -138,7 +141,8 @@ alias thm_2_counterexample := nmr_joint_pos_counterexample
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_counterexample_strict := nmr_joint_pos_counterexample_strict
 
-/-- The failure does not depend on the `0/0` convention: unit `i`'s term is identically zero. -/
+/-- The failure does not depend on the `0/0` convention: whatever weight unit `i` gets, the
+estimator is the same for two outcome tables that differ only in unit `i`. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_counterexample_blind := nmr_joint_pos_counterexample_blind
 
@@ -163,10 +167,20 @@ holds. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_iff := nmr_unbiased_iff
 
-/-- Without joint positivity the NMR mean averages `Ỹᵢ(c)` over the units with positive joint
-probability. -/
+/-- Without joint positivity `E μ̂_𝒜(c)` is `1/n` times the sum of `Ỹᵢ(c)` over the units with
+positive joint probability. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias thm_2_expectation := E_nmrMean
+
+/-- For the paper's threshold mapping (7) and a design giving every assignment positive probability,
+positivity of each network implies joint positivity. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
+alias thm_2_threshold_joint_pos := nmrProp_thresholdExpo_pos
+
+/-- So Theorem 2 holds with the printed positivity condition for the mapping (7) and a design with
+full support. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
+alias thm_2_threshold := E_nmrMean_thresholdExpo_eq_muTrue
 
 
 /-! ### Web Appendices B, C and A: Hájek bound, variance, uniqueness -/
@@ -180,7 +194,7 @@ alias webapp_B_hajek_counterexample_conforming := wn_hajek_bound_counterexample_
 @[paper_result "Web Appendix B Hájek bound" (verdict := corrected) (severity := moderate)]
 alias webapp_B_hajek_counterexample := wn_hajek_bound_counterexample
 
-/-- The Hartley–Ross bound `|E μ̂ᴴ − μ| ≤ √(Var(V₂/n) · Var μ̂ᴴ)` holds. -/
+/-- The Hartley–Ross bound `|E μ̂ᴴ − μ| ≤ √(Var(V₂/n) · Var μ̂ᴴ)` holds under joint positivity. -/
 @[paper_result "Web Appendix B Hájek bound" (verdict := corrected) (severity := moderate)]
 alias webapp_B_hajek_bias_le := nmr_hajek_bias_le
 
@@ -204,8 +218,8 @@ alias webapp_C_var_paper := Var_nmrTotal_paper
 @[paper_result "Web Appendix C variance" (verdict := asStated)]
 alias webapp_C_cov_paper := Cov_nmrTotal_paper
 
-/-- The Young-inequality variance estimator is conservative (the printed estimator has a typo in its
-second term). -/
+/-- The Young-inequality variance estimator is conservative under joint positivity, which its
+formula presupposes (the printed estimator has a typo in its second term). -/
 @[paper_result "Proposition C.1" (verdict := asStated) (severity := nit)]
 alias prop_C_1 := var_nmrEffect_le_E_varEst
 
@@ -213,7 +227,8 @@ alias prop_C_1 := var_nmrEffect_le_E_varEst
 @[paper_result "Assumption A.3" (verdict := asStated)]
 alias assA3Distinguishable := Distinguishable
 
-/-- Assumption A.3: distinguishability with positive probability. -/
+/-- Assumption A.3: any two distinct positive networks of the admissible set are distinguishable at
+some assignment. -/
 @[paper_result "Assumption A.3" (verdict := asStated)]
 alias assA3 := DistinguishesNetworks
 
@@ -221,7 +236,7 @@ alias assA3 := DistinguishesNetworks
 @[paper_result "Proposition A.1" (verdict := asStated)]
 alias prop_A_1 := eq_of_properlySpecified_of_injective
 
-/-- Proposition A.1 from Assumption A.3. -/
+/-- Proposition A.1 from Assumption A.3 on the admissible set. -/
 @[paper_result "Proposition A.1" (verdict := asStated)]
 alias prop_A_1_of_ass_3 := eq_of_correctlySpecifies
 
@@ -229,13 +244,18 @@ alias prop_A_1_of_ass_3 := eq_of_correctlySpecifies
 @[paper_result "Proposition A.2" (verdict := asStated) (severity := remark)]
 alias prop_A_2_split := exists_threshold_split
 
-/-- The threshold exposure mapping (10). -/
+/-- The threshold exposure mapping (7), which the appendix cites as (10). -/
 @[paper_result "Proposition A.2" (verdict := asStated) (severity := remark)]
 alias propA2Expo := thresholdExpo
 
-/-- The threshold mapping satisfies Assumption A.3. -/
+/-- Two distinct positive networks without self-loops are distinguishable under the threshold
+mapping. -/
 @[paper_result "Proposition A.2" (verdict := asStated) (severity := remark)]
 alias prop_A_2 := distinguishable_nbrTraits
+
+/-- The threshold mapping satisfies Assumption A.3 on the undirected networks. -/
+@[paper_result "Proposition A.2" (verdict := asStated) (severity := remark)]
+alias prop_A_2_ass_3 := distinguishesNetworks_thresholdExpo
 
 /-- Uniqueness of the correct network under the threshold mapping. -/
 @[paper_result "Proposition A.2" (verdict := asStated) (severity := remark)]
@@ -244,10 +264,10 @@ alias prop_A_2_unique := wn_threshold_unique
 
 /-! ### Web Appendix D: consistency, CLT and confidence intervals -/
 
-/-- The covariance sum of the exposure indicators; as printed it is a signed sum, too weak for
-Theorem 3. -/
-@[paper_result "Assumption 5" (verdict := corrected) (severity := moderate)]
-alias ass5 := nmrCov
+/-- Assumption 5 as printed: the signed covariance sum is `o(n²)`. Without absolute values it is too
+weak for Theorem 3. -/
+@[paper_result "Assumption 5" (verdict := asStated) (severity := moderate)]
+alias ass5 := PairwiseDependence
 
 /-- Consistency fails with a signed Assumption 5 (own-treatment exposure): `|τ̂ − τ| = 1` at every
 assignment. -/
@@ -258,6 +278,10 @@ alias thm_3_counterexample_signed := nmr_signed_cov_counterexample
 `some neighbour treated`). -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
 alias thm_3_counterexample_signed_conforming := nmr_signed_cov_counterexample_conforming
+
+/-- That counterexample satisfies Assumption 5 as printed. -/
+@[paper_result "Theorem 3" (verdict := corrected) (severity := major)]
+alias thm_3_counterexample_ass_5 := pairwiseDependence_signedExample
 
 /-- Consistency fails without uniform overlap even with absolute covariances (own-treatment
 exposure). -/
@@ -295,23 +319,40 @@ alias thm_4_counterexample_degenerate := nmr_clt_counterexample
 @[paper_result "Theorem 4" (verdict := corrected) (severity := moderate)]
 alias thm_4_counterexample_degenerate_conforming := nmr_clt_counterexample_conforming
 
+/-- In that counterexample the exposure indicators of different units are uncorrelated, so
+Assumption 5 holds and the paper's dependence graph has no edges. -/
+@[paper_result "Theorem 4" (verdict := corrected) (severity := moderate)]
+alias thm_4_counterexample_cov := nmrCov_pairExample
+
 /-- The CLT under uniform joint positivity, a bounded-degree dependency graph and a variance floor;
 a sufficient condition. -/
 @[paper_result "Theorem 4" (verdict := corrected) (severity := moderate)]
 alias thm_4_repaired := tendsto_cdf_std_nmrEffect
 
-/-- The Wald interval is `{0}` and misses `τ` whenever unit 0's partner is untreated, so coverage is
-at most `1/2`. -/
-@[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := moderate)]
+/-- In the Theorem 4 example, coverage is at most `1/2` for every variance estimator that is `0`
+when all observed outcomes are `0`. -/
+@[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := major)]
 alias thm_5_counterexample_conforming := nmr_ci_counterexample_conforming
 
-/-- The liminf coverage is below `1 − α` for every `α < 1/2`. -/
-@[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := moderate)]
+/-- For such variance estimators the liminf coverage is below `1 − α` for every `α < 1/2`. -/
+@[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := major)]
 alias thm_5_counterexample_conforming_liminf := nmr_ci_liminf_counterexample_conforming
 
-/-- Liminf coverage at least `1 − α`, conditional on the open claim that `Var̂` does not undershoot
-`Var τ̂`; not an unconditional repair. The repair only reduces the claim to an open one. -/
-@[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := moderate)]
+/-- The paper's variance estimator is `0` when all observed outcomes are `0`. -/
+@[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := major)]
+alias thm_5_varEst_zero := nmrVarEst_eq_zero_of_yr
+
+/-- With the paper's variance estimator the liminf coverage is below `1 − α` for every `α < 1/2`. A
+second counterexample, with a variance floor and `p_ij → 0`, is an exact computation in Python: the
+nominal 95% interval covers about 0.916 in the limit (limit by hand). -/
+@[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := major)]
+alias thm_5_counterexample_varEst := nmr_ci_liminf_counterexample_varEst
+
+/-- The last step of the proof, not a repair: under the hypotheses of `thm_4_repaired` (with the
+variance floor at every `n`), liminf coverage is at least `1 − α` if `Var̂` does not undershoot
+`Var τ̂`. The paper's `Var̂` can undershoot when joint probabilities `p_ij` tend to
+zero. -/
+@[paper_result "Theorem 5" (verdict := falseCounterexample) (severity := major)]
 alias thm_5_repaired := le_liminf_nmr_ci_coverage
 
 
@@ -354,6 +395,10 @@ positivity. -/
 @[paper_witness "Theorem 1" "Theorem 2"]
 alias wit_thm_1_2 := witness_nmr_unbiased
 
+/-- Assumption 5 holds in the matched-pairs example, where every off-diagonal covariance is `0`. -/
+@[paper_witness "Assumption 5"]
+alias wit_ass_5 := pairwiseDependence_pairExample
+
 /-- The repaired Theorem 3 applies to a non-trivial instance (the constant-effect sequence). -/
 @[paper_witness "Theorem 3"]
 alias wit_thm_3 := witness_tendstoInProb_nmrEffect
@@ -362,14 +407,16 @@ alias wit_thm_3 := witness_tendstoInProb_nmrEffect
 @[paper_witness "Theorem 4"]
 alias wit_thm_4 := witness_tendsto_cdf_std_nmrEffect
 
-/-- The hypotheses of the repaired Theorem 5 are consistent; the instance takes the oracle variance
-as `Var̂`, so it does not test the open concentration claim. -/
+/-- The hypotheses of the coverage step of Theorem 5 are consistent; the instance takes the oracle
+variance as `Var̂`, so it does not test whether the paper's `Var̂` undershoots. -/
 @[paper_witness "Theorem 5"]
 alias wit_thm_5 := witness_le_liminf_nmr_ci_coverage
 
-/-- Concentration of the variance estimator `Var̂` (Theorem 5): `le_liminf_nmr_ci_coverage` takes
-the claim that `Var̂` does not undershoot as a hypothesis. Proving it for the paper's estimator
-needs a fourth-moment count over the dependency graph and `p_ij ∈ {0} ∪ [δ₂, 1]`. -/
+/-- Concentration of the variance estimator `Var̂` (Theorem 5). As printed it fails: positivity does
+not bound `1/p_ij` (exact computation in Python; counted under Theorem 5). Under a bound on `1/p_ij`
+and a dependency graph for the exposure indicators,
+`ExperimentLib/Papers/AronowSamii/WaldInterval.lean` proves it for the same estimator
+(`Var_sum_vhatPair_le`, `htEffect_wald_coverage`); it is not carried over to the NMR setting. -/
 paper_not_formalized "Concentration of the variance estimator"
 
 /-- The pairwise-dependence counterexample (G2) to Theorem 4: `k` fair coins, units the nonempty
@@ -378,6 +425,13 @@ independent, so the paper's graph has no edges, but `P(T ≤ 0) = 2^{-k} → 0`,
 exact enumeration in Python; the degenerate counterexample (G1) is in Lean. This is the same flaw as
 the Theorem 4 finding, checked in Python only, so it adds no severity of its own. -/
 paper_not_formalized "Theorem 4 pairwise dependence" (severity := none)
+
+/-- The sentence of Web Appendix E.1 that results of Sävje (2023) can be adapted to give
+consistency for the expected exposure effect under bounded outcomes, positivity, Assumption 5, and
+limits on the dependence of specification errors. With a correct network there are no specification
+errors, and the signed-sum counterexample to Theorem 3 applies, so the conditions as listed are not
+enough. The same flaw as Theorem 3, so it adds no severity of its own. -/
+paper_not_formalized "Web Appendix E.1 consistency" (severity := none)
 
 /-- The growing-degree relaxation after Assumption 6 ("`κ₃` may grow at a sub-linear rate"): a
 remark without a precise rate. -/

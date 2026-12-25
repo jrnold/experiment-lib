@@ -43,6 +43,8 @@ open ExperimentLib.ResultsIndex
   doi := some "10.1145/3770855.3828560"
   license := "CC BY 4.0"
   formalPapers := .eligible
+  source := .latex
+  review := .rederivation
   linear := ["JRN-617"]
   note := "docs/notes/su-yan-proof-check.md"
   folders := ["ExperimentLib/Papers/SuYan"]
@@ -51,90 +53,125 @@ open ExperimentLib.ResultsIndex
 
 /-- The exact decomposition of the naive contrast: baseline difference plus `τ` times the
 exposure contrast. -/
-@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := major)]
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
 alias sec_6_3_naive_decomp := SuYan.naive_decomp
 /-- The exposure contrast is `n̄_T (1 − OLR_T) − n̄_C OLR_C`, with arm-specific mean degrees. -/
-@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := major)]
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
 alias sec_6_3_contrast_eq_olr := SuYan.contrast_eq_olr
 /-- For any design, `E[μ̂_naive] = E[baseline] + τ E[contrast]`. -/
-@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := major)]
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
 alias sec_6_3_E_naive_decomp := SuYan.E_naive_decomp
 /-- Under an arm-swapping design symmetry that fixes the filter, `E[μ̂_naive] = τ E[contrast]`
 (the identity with the paper's `n̄ (α_T − α_C)` replaced by the exact contrast). -/
-@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := major)]
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
 alias sec_6_3_E_naive_symm := SuYan.E_naive_symm_inv
 /-- Under the same symmetry, the ratio of means `E[μ̂_naive] / E[contrast]` equals `τ`. -/
-@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := major)]
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
 alias sec_6_3_ratio_of_means := SuYan.ratio_of_means_eq_tau_inv
-/-- The identity is false with 0/1 weights and the argmax rule: three egos, the paired design,
-`α_T − α_C = 0` in every realization, yet `E[μ̂_naive] = τ/2`. -/
-@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := major)]
+/-- The identity is false under the paper's independent assignment (three egos, probability 1/2
+each, both arms nonempty), with 0/1 weights, the argmax rule and zero baseline:
+`E[μ̂_naive] = 2τ/3` against `10τ/27`. -/
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
+alias sec_6_3_independent_counterexample := SuYan.independent_expectation_counterexample01
+/-- On the same graph under a paired design (not the paper's independent assignment),
+`α_T − α_C = 0` in both realizations, yet `E[μ̂_naive] = τ/2`. -/
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
 alias sec_6_3_counterexample := SuYan.expectation_identity_counterexample01
-/-- The identity is false under balanced complete randomization of four egos: `E[μ̂_naive] = 3τ/4`
-against `5τ/8`. -/
-@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := major)]
+/-- The identity is false under balanced complete randomization of four egos (not the paper's
+independent assignment): `E[μ̂_naive] = 3τ/4` against `5τ/8`. -/
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
 alias sec_6_3_cr_counterexample := SuYan.cr_expectation_counterexample01
 /-- Two-ego counterexample, needing weight 2 on the shared alter, so it refutes the weighted
 reading only. -/
-@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := major)]
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
 alias sec_6_3_weighted_counterexample := SuYan.expectation_identity_counterexample
 /-- Conditional on an assignment, the identity fails when degree is correlated with the treated
-fraction within an arm: `μ̂_naive = 1/2` against `τ n̄ (α_T − α_C) = 1`. -/
-@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := major)]
+fraction within an arm: under the argmax rule with equal arm mean degrees, `μ̂_naive = 3τ/2`
+against `τ n̄ (α_T − α_C) = τ`. -/
+@[paper_result "§6.3 expectation identity" (verdict := corrected) (severity := moderate)]
 alias sec_6_3_alpha_counterexample := SuYan.alpha_identity_counterexample
 
-/-- The baseline difference has mean zero when an involution of the assignment space preserves
+/-- The baseline difference has mean zero when a bijection of the assignment space preserves
 the design, swaps the arms and fixes the filter: the hypothesis the paper uses silently. -/
 @[paper_result "§6.3 baseline balance after filtering" (verdict := conditional)
   (severity := minor)]
 alias sec_6_3_baseline_zero := SuYan.E_baseline_eq_zero_inv
-/-- The baseline-balance hypothesis is necessary: a filter that drops one ego only when it is in
+/-- The filter hypothesis cannot simply be dropped: a filter that drops one ego only when it is in
 control gives `E[μ̂_naive] = 1/4` with no interference. -/
 @[paper_result "§6.3 baseline balance after filtering" (verdict := conditional)
   (severity := minor)]
 alias sec_6_3_filter_selection_bias := SuYan.filter_selection_bias
 
-/-- Nonnegative weights give `(1 − OLR_T) − OLR_C ≤ 1`: the attenuation claim holds in the
-weighted form. -/
+/-- `α_T − α_C < 1` holds in a realization if and only if some experimental ego has an alter in the
+other variant: the printed strict inequality, for the paper's unweighted `α`. -/
+@[paper_result "§6.3 attenuation claim" (verdict := asStated) (severity := remark)]
+alias sec_6_3_alpha_gap_lt_one := SuYan.alpha_gap_lt_one_iff
+/-- `1 − (α_T − α_C)` is the sum of the two arms' mean ego loss rates. -/
+@[paper_result "§6.3 attenuation claim" (verdict := asStated) (severity := remark)]
+alias sec_6_3_one_sub_alpha_gap := SuYan.one_sub_alpha_gap
+/-- For `τ > 0`, any spillover puts the naive contrast below the value the same arms would give with
+no spillover. This does not use the false §6.3 identity. -/
+@[paper_result "§6.3 attenuation claim" (verdict := asStated) (severity := remark)]
+alias sec_6_3_naive_attenuated := SuYan.naive_lt_of_spillover
+/-- Nonnegative weights give `(1 − OLR_T) − OLR_C ≤ 1`, the weak bound for the weighted gap. -/
 @[paper_result "§6.3 attenuation claim" (verdict := asStated) (severity := remark)]
 alias sec_6_3_gap_le_one := SuYan.gap_le_one
-/-- Under the argmax rule the gap is nonnegative (not stated in the paper); it can be exactly
-zero with a nonzero naive effect, so the correction can divide by zero. -/
+/-- Under the argmax rule the weighted gap is nonnegative (not stated in the paper). -/
 @[paper_result "§6.3 attenuation claim" (verdict := asStated) (severity := remark)]
 alias sec_6_3_gap_nonneg := SuYan.olrC_le_one_sub_olrT
 
 /-! ### §6.4: the corrected estimator -/
 
-/-- The paper's `τ̂_corrected` returns `τ` exactly when both arms have mean degree `n̄`, both have
+/-- The Interpretation paragraph's factor `1/(α̂_T − α̂_C)` contradicts the displayed formula, which
+also divides by `n̄`: in one example the paragraph gives `2τ` and the display gives `τ`. -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
+alias sec_6_4_interpretation_counterexample := SuYan.interpretation_counterexample
+/-- The displayed estimator multiplies the naive contrast by `1/(n̄ (α̂_T − α̂_C))`, that is, by
+`1/n̄` times the Interpretation paragraph's factor. -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
+alias sec_6_4_factor := SuYan.paperCorrected_eq_factor
+/-- With no spillover the displayed factor is `1/n̄`, not the 1 the paragraph states. -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
+alias sec_6_4_no_spillover := SuYan.paperCorrected_no_spillover
+/-- The paper's `τ̂_corrected` returns `τ` when both arms have mean degree `n̄`, both have
 nonzero weight, the contrast is nonzero and the baseline difference is zero. -/
-@[paper_result "§6.4 corrected estimator" (verdict := conditional) (severity := moderate)]
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
 alias sec_6_4_exact := SuYan.paperCorrected_exact
+/-- The exact error of `τ̂_corrected`: the baseline difference and the two arm-degree imbalances,
+over `n̄ (α̂_T − α̂_C)`. -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
+alias sec_6_4_error := SuYan.paperCorrected_sub
+/-- A bound on that error by the absolute baseline difference and the absolute degree imbalances. -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
+alias sec_6_4_error_bound := SuYan.abs_paperCorrected_sub_le
 /-- Under equal arm mean degrees, the paper's estimator equals the arm-specific one. -/
-@[paper_result "§6.4 corrected estimator" (verdict := conditional) (severity := moderate)]
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
 alias sec_6_4_eq_arm := SuYan.paperCorrected_eq_correctedArm
 /-- The arm-specific corrected estimator equals `τ` plus baseline over contrast. -/
-@[paper_result "§6.4 corrected estimator" (verdict := conditional) (severity := moderate)]
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
 alias sec_6_4_arm_eq := SuYan.correctedArm_eq
 /-- The arm-specific corrected estimator is exact when the baseline difference is zero. -/
-@[paper_result "§6.4 corrected estimator" (verdict := conditional) (severity := moderate)]
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
 alias sec_6_4_arm_exact := SuYan.correctedArm_exact
-/-- The estimator returns the per-alter slope `τ`; the ego-level full-treatment effect has mean
-`τ n̄`. -/
-@[paper_result "§6.4 corrected estimator" (verdict := conditional) (severity := moderate)]
+/-- The mean ego-level effect of treating every alter against none is `τ n̄`. -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
 alias sec_6_4_full_effect_mean := SuYan.amean_fullEffect
-/-- `μ̂_naive / (α̂_T − α̂_C)`, without `n̄`, returns the mean full-treatment effect. -/
-@[paper_result "§6.4 corrected estimator" (verdict := conditional) (severity := moderate)]
+/-- `μ̂_naive / (α̂_T − α̂_C)`, the quantity the Interpretation paragraph describes, returns the
+mean full-treatment effect `τ n̄` under the same conditions, not `τ`. -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
 alias sec_6_4_full_effect_estimator := SuYan.fullEffect_estimator_exact
 /-- One treated ego with one alter and one control ego with three: the realized arm mean degrees
-differ from `n̄` and the paper's estimator returns `τ/2`. -/
-@[paper_result "§6.4 corrected estimator" (verdict := conditional) (severity := moderate)]
+differ from `n̄` and, at `τ = 1`, the paper's estimator returns `1/2`. -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
 alias sec_6_4_counterexample := SuYan.paperCorrected_counterexample
-/-- Two-ego counterexample in expectation (weighted reading): the estimator has mean `4τ/3`. -/
-@[paper_result "§6.4 corrected estimator" (verdict := conditional) (severity := moderate)]
+/-- Two-ego example in expectation (weighted reading): unequal arm degrees give the estimator mean
+`4τ/3`. -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
 alias sec_6_4_expectation_counterexample := SuYan.paperCorrected_expectation_counterexample
-/-- With no spillover and a symmetric baseline, the arm-specific ratio estimator still has mean
-`τ + 1/4`: a ratio with a random denominator (finite-sample caveat, not a claim of the paper). -/
-@[paper_result "§6.4 ratio bias caveat" (verdict := asStated) (severity := remark)]
+/-- With no spillover and a mean-zero baseline difference, the arm-specific ratio estimator still
+has mean `τ + 1/4`: a ratio with a random denominator (finite-sample caveat, not a claim of the
+paper). -/
+@[paper_result "§6.4 corrected estimator" (verdict := corrected) (severity := moderate)]
 alias sec_6_4_ratio_bias := SuYan.correctedArm_ratio_bias
 
 /-! ### §6.5: site-wide impact by reweighting -/
@@ -153,8 +190,8 @@ alias sec_6_5_swi_sub := SuYan.swi_sub_popATE
 population CATE. -/
 @[paper_result "§6.5 SWI generalizes" (verdict := conditional) (severity := moderate)]
 alias sec_6_5_swi_eq := SuYan.swi_eq_popATE
-/-- With uncorrected stratum contrasts `τ · contrast_s`, SWI is off by `τ ∑ₛ wₛ (contrast_s −
-n̄ₛ)`: it inherits the spillover attenuation. -/
+/-- If the stratum estimates are `τ D_s` and the unit effects are `τ nᵢ`, then
+`SWI − τ_pop = τ ∑ₛ wₛ (D_s − n̄ₛ)`: with raw contrasts `D_s`, SWI is not spillover-corrected. -/
 @[paper_result "§6.5 SWI generalizes" (verdict := conditional) (severity := moderate)]
 alias sec_6_5_swi_attenuation := SuYan.swi_naive_attenuation
 
@@ -186,6 +223,14 @@ invariant, `E[μ̂_naive] = 0` for every `τ`: §9.1's "individual alter randomi
 effect". -/
 @[paper_result "§9.1 alter randomization" (verdict := asStated)]
 alias sec_9_1_fixed_alters := SuYan.E_naive_fixed_alters
+/-- The per-alter `τ` is not unidentified under individual alter randomization: under the paper's
+§6.2 model, `∑ᵢ (nᵢᵀ − p nᵢ) Yᵢ` over a known constant is unbiased for `τ`. -/
+@[paper_result "§9.1 identification claim" (verdict := corrected) (severity := minor)]
+alias sec_9_1_unbiased := SuYan.exposureRegression_unbiased
+/-- `E[∑ᵢ (nᵢᵀ − p nᵢ) Yᵢ] = τ p (1 − p) ∑ᵢ ∑ⱼ wᵢⱼ²` for every baseline; the double sum is `∑ᵢ nᵢ`
+with 0/1 weights. -/
+@[paper_result "§9.1 identification claim" (verdict := corrected) (severity := minor)]
+alias sec_9_1_score_mean := SuYan.E_exposureScore
 
 /-! ### Witnesses -/
 
@@ -193,6 +238,9 @@ alias sec_9_1_fixed_alters := SuYan.E_naive_fixed_alters
 difference: every hypothesis of the §6.4 exactness theorems holds. -/
 @[paper_witness "§6.4 corrected estimator"]
 alias witness_corrected_exact := SuYan.paperCorrected_exact_witness
+/-- The same instance satisfies the hypotheses of the strict-inequality theorem. -/
+@[paper_witness "§6.3 attenuation claim"]
+alias witness_alpha_gap := SuYan.alpha_gap_witness
 /-- The same instance satisfies the hypotheses of the gap lemma. -/
 @[paper_witness "§6.3 attenuation claim"]
 alias witness_gap := SuYan.olrC_le_one_sub_olrT_witness
@@ -210,14 +258,19 @@ alias witness_swi := SuYan.swi_eq_popATE_witness
 @[paper_witness "§6.5 trimming"]
 alias witness_trimming := SuYan.trimmed_sub_popATE_witness
 
+/-- Ex8's 0/1 graph with `p = 1/2` satisfies the hypotheses of the unbiasedness theorem. -/
+@[paper_witness "§9.1 identification claim"]
+alias witness_exposure_regression := SuYan.exposureRegression_witness
+
 /-! ### Not formalized -/
 
 /-- The clustering algorithms (§4–5) are heuristics; only the argmax step that the appendix
 theorem is about is formalized. -/
 paper_not_formalized "§4–5 clustering algorithms"
 
-/-- §5.4's justification of MultiEgoCluster is informal: a shared alter can still carry
-spillover between egos in one multi-ego. -/
+/-- §5.4's justification of MultiEgoCluster is informal and conditional: egos in one multi-ego
+share a variant, but a shared alter can still go to the other variant when other multi-egos
+outweigh them. -/
 paper_not_formalized "§5.4 MultiEgoCluster justification"
 
 /-- The confidence interval from per-stratum standard errors treats strata as independent,
@@ -227,8 +280,8 @@ paper_not_formalized "§6.5 confidence interval"
 /-- The bootstrap and the ablation heuristic are not mathematical claims. -/
 paper_not_formalized "§6.5 bootstrap and ablation"
 
-/-- The displayed Horvitz–Thompson estimator pairs an ego's own assignment with an exposure
-probability; the correct exposure-based version is in the Aronow & Samii folder. -/
+/-- The display uses `Zᵢ`, which the paper never defines, so no claim is formalized; exposure-based
+Horvitz–Thompson estimators are in the Aronow & Samii folder. -/
 paper_not_formalized "§9.3 Horvitz-Thompson estimator"
 
 /-- Computational complexity (§4.4) and the MDE ∝ 1/√n heuristic (§4.5): implementation and

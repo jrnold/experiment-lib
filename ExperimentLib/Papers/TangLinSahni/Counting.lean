@@ -12,15 +12,19 @@ END ATTRIBUTION -/
 /-
 Tang, Lin & Sahni (arXiv:2311.14698v2), Section 2: the counting and sensitivity claims of the
 factorial framework, and the scalar identities behind Eqs. (11), (14), (15) and (17).
+The statements about random outcomes are in `Variance.lean`, `SampleSize.lean` and
+`Estimators.lean`.
 
 * `card_policies` (**Eq. (1)**): there are `∏ L_f` policies.
-* `full_param_count` (**Eq. (3)**): the full model as printed, with a coefficient for every
-  level combination of every nonempty set of factors, has `∏ (1 + L_f) − 1` coefficients, not
-  `n = ∏ L_f`. For the paper's `2 × 3 × 2 × 2` case that is `107` against `24`
-  (`full_param_count_usecase`).
+* `full_param_count` (**Eq. (3)**): a coefficient for every level combination of every nonempty
+  set of factors, each set counted once, makes `∏ (1 + L_f) − 1` coefficients. For the paper's
+  `2 × 3 × 2 × 2` case that is `107` against `n = 24` (`full_param_count_usecase`). The printed sums
+  run over ordered tuples of factors, which gives more (`909`, checked in Python).
+  `reduced_param_count`: with one level of each factor as the baseline, and an intercept, the
+  coefficients number `∏ L_f = n`.
 * `additive_shift` (**Eq. (4)**): the additive model is unchanged when a constant is moved from one
   factor's coefficients to another's, so its `∑ L_f` coefficients are not identified one by one.
-* `variance_ratio` (**Eq. (5)**): `(2σ²n/I)/(2σ²∑L_f/I) = n/∑L_f`.
+* `variance_ratio` (**Eq. (5)**): the cancellation `(2σ²n/I)/(2σ²∑L_f/I) = n/∑L_f`.
 * `sum_le_prod`, `sum_lt_prod`, `two_factor_lt` (**Section 2.3.1**, corrected): if every factor
   has at least two levels then `∑ L_f ≤ ∏ L_f`, strictly once there are three factors, or two
   factors that are not both two-level. The printed condition, "a
@@ -32,13 +36,15 @@ factorial framework, and the scalar identities behind Eqs. (11), (14), (15) and 
   ratio. `speed_usecase`: `24/9` is `2.67` times the speed, an increase of `5/3`, not of `267%`.
 * `transformed_outcome`, `transformed_outcome_three_arms` (**Eq. (11)**): the transformed outcome
   has mean `y_A − y_B` with two arms; with a third arm it compares `A` with the pooled rest.
-* `erupt_unbiased`, `erupt_eq`, `erupt_ne_matched_mean` (**Eq. (14)**): the inverse-probability
-  form is unbiased; it equals the mean of the matched units times `m/(eN)`, so the two differ
-  unless exactly a share `e` of the units match.
+* `erupt_unbiased`, `erupt_eq`, `erupt_eq_matched_mean_iff`, `erupt_ne_matched_mean`
+  (**Eq. (14)**): each inverse-probability term is unbiased; the average equals the mean of the
+  matched units times `m/(eN)`, so the two differ unless exactly a share `e` of the units match or
+  the matched outcomes sum to zero.
 * `argmax_additive` (**Eq. (15)**): under additivity the best level of each factor gives the best
   policy.
-* `sample_size`, `sample_size_printed` (**Eq. (17)**, corrected): a two-level comparison with `n`
-  units per level detects `d` when `n = 2((z_α + z_β)σ/d)²`; the printed `n` detects `√2 d`.
+* `sample_size`, `sample_size_printed` (**Eq. (17)**): the algebra of a detectable effect
+  `d = zσ√(2/n)`: it gives `n = 2(zσ/d)²`, and `n = (zσ/d)²` detects `√2 d`. `SampleSize.lean`
+  derives the variance `2σ²/n` and the power.
 -/
 module
 
@@ -70,24 +76,32 @@ theorem card_policies {ι : Type*} [Fintype ι] [DecidableEq ι] (L : ι → ℕ
     Fintype.card (∀ f, Fin (L f)) = ∏ f, L f := by
   simp [Fintype.card_pi]
 
-/-- **Eq. (3).** The full model as printed has one coefficient for each choice of a nonempty
-set `t` of factors and a level of each factor in `t`: `∑_{t ≠ ∅} ∏_{f ∈ t} L f` in all. With the
-empty set added this is `∏ (1 + L f)`. -/
+/-- **Eq. (3).** One coefficient for each choice of a nonempty set `t` of factors and a level of
+each factor in `t` makes `∑_{t ≠ ∅} ∏_{f ∈ t} L f` in all. With the empty set added this is
+`∏ (1 + L f)`. The printed sums run over ordered tuples of factors, so they have more terms. -/
 theorem full_param_count {ι : Type*} [DecidableEq ι] (s : Finset ι) (L : ι → ℕ) :
     ∑ t ∈ s.powerset.erase ∅, ∏ f ∈ t, L f + 1 = ∏ f ∈ s, (1 + L f) := by
   rw [Finset.prod_one_add, ← Finset.sum_erase_add _ _ (Finset.empty_mem_powerset s)]
   simp
 
-/-- **Eq. (3)**, the paper's case: `2 × 3 × 2 × 2` has `107` coefficients as printed and `24`
-policies, so the coefficients are not "the same as" the `n` policies in number. -/
+/-- **Eq. (3)**, the paper's case: `2 × 3 × 2 × 2` has `107` coefficients, counting each set of
+factors once, and `24` policies. -/
 theorem full_param_count_usecase :
     (1 + 2) * (1 + 3) * (1 + 2) * (1 + 2) - 1 = 107 ∧ 2 * 3 * 2 * 2 = 24 := by
   constructor <;> norm_num
 
+/-- **Eq. (3), corrected.** With one level of each factor as the baseline, there is one coefficient
+for each set `t` of factors (the empty set is the intercept) and each non-baseline level of the
+factors in `t`. These number `∏ L f`, the number of policies. -/
+theorem reduced_param_count {ι : Type*} [DecidableEq ι] (s : Finset ι) (L : ι → ℕ)
+    (hL : ∀ f ∈ s, 1 ≤ L f) :
+    ∑ t ∈ s.powerset, ∏ f ∈ t, (L f - 1) = ∏ f ∈ s, L f := by
+  rw [← Finset.prod_one_add]
+  exact Finset.prod_congr rfl fun f hf => by have := hL f hf; omega
+
 /-- **Eq. (4).** The additive model `∑_f β f (p f)` does not change when a constant `c` is added
 to every level of factor `f₀` and subtracted from every level of `f₁`. So the `∑ L_f`
-coefficients are not identified one by one; only level differences within a factor (and one
-overall mean) are. -/
+coefficients are not identified one by one. -/
 theorem additive_shift {ι K : Type*} [Fintype ι] [DecidableEq ι] (β : ι → K → ℝ) (p : ι → K)
     {f₀ f₁ : ι} (_h : f₀ ≠ f₁) (c : ℝ) :
     ∑ f, (β f (p f) + (if f = f₀ then c else 0) - (if f = f₁ then c else 0)) = ∑ f, β f (p f) := by
@@ -96,8 +110,8 @@ theorem additive_shift {ι K : Type*} [Fintype ι] [DecidableEq ι] (β : ι →
 
 /-! ### Sensitivity -/
 
-/-- **Eq. (5).** The ratio of the A/B/n variance `2σ²n/I` to the factorial variance
-`2σ²(∑ L_f)/I` is `n/∑ L_f`. -/
+/-- **Eq. (5)**, the cancellation: `(2σ²/I) n` over `(2σ²/I) S` is `n/S`. `variance_ratio_policy`
+(`Variance.lean`) is the statement about the two estimators. -/
 theorem variance_ratio {σ2 I n S : ℝ} (hσ : σ2 ≠ 0) (hI : I ≠ 0) (hS : S ≠ 0) :
     (2 * σ2 / I * n) / (2 * σ2 / I * S) = n / S := by
   field_simp
@@ -121,7 +135,7 @@ theorem sum_le_prod {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (L : ι → �
     nlinarith
 
 /-- **Section 2.3.1, corrected.** With at least three factors of at least two levels each,
-`∑ L_f < ∏ L_f`: the factorial estimator's variance is strictly below the A/B/n variance. -/
+`∑ L_f < ∏ L_f`, so the ratio in Eq. (5) is strictly above one. -/
 theorem sum_lt_prod {ι : Type*} (s : Finset ι) (hs : 3 ≤ s.card) (L : ι → ℕ)
     (hL : ∀ f ∈ s, 2 ≤ L f) : ∑ f ∈ s, L f < ∏ f ∈ s, L f := by
   classical
@@ -190,8 +204,9 @@ theorem speed_usecase :
 
 /-! ### Transformed outcome, ERUPT, the best policy and the sample size -/
 
-/-- **Eq. (11).** With two arms, `P(A) = e ∈ (0, 1)`, the transformed outcome
-`Y* = (W − e)/(e(1 − e)) Y` has mean `y_A − y_B`. -/
+/-- **Eq. (11)**, the two-arm algebra: with `P(A) = e ≠ 0, 1` and constant outcomes `y_A`, `y_B`,
+the transformed outcome `Y* = (W − e)/(e(1 − e)) Y` has mean `y_A − y_B`.
+`condExp_transformedOutcome` (`Estimators.lean`) is the statement given the characteristics. -/
 theorem transformed_outcome {e yA yB : ℝ} (h0 : e ≠ 0) (h1 : e ≠ 1) :
     e * ((1 - e) / (e * (1 - e)) * yA) + (1 - e) * ((0 - e) / (e * (1 - e)) * yB) = yA - yB := by
   have h1' : 1 - e ≠ 0 := sub_ne_zero.2 (Ne.symm h1)
@@ -200,8 +215,7 @@ theorem transformed_outcome {e yA yB : ℝ} (h0 : e ≠ 0) (h1 : e ≠ 1) :
 
 /-- **Eq. (11)** with a third arm: if the units outside `A` are in `B` with probability `eB` and
 in `C` with probability `eC`, `eA + eB + eC = 1`, the mean of `Y*` is
-`y_A − (eB y_B + eC y_C)/(1 − eA)`: `A` against the pooled rest, not `A` against `B`. In the
-eight-arm experiment the formula must be applied to the units in arms `A` and `B` only. -/
+`y_A − (eB y_B + eC y_C)/(1 − eA)`: `A` against the pooled rest. -/
 theorem transformed_outcome_three_arms {eA eB eC yA yB yC : ℝ} (h0 : eA ≠ 0) (h1 : eA ≠ 1)
     (_hsum : eA + eB + eC = 1) :
     eA * ((1 - eA) / (eA * (1 - eA)) * yA) + eB * ((0 - eA) / (eA * (1 - eA)) * yB)
@@ -232,8 +246,17 @@ theorem erupt_eq {U : Type*} (M : Finset U) (Y : U → ℝ) {e N : ℝ} (he : e 
 users whose observed policy is the same as the model suggested policy" fails. Two units, both
 matched, `e = 1/2`, `Y = 1`: ERUPT is `2`, the matched mean is `1`. -/
 theorem erupt_ne_matched_mean :
-    (∑ _i : Fin 2, (1 : ℝ) / (1 / 2)) / 2 = 2 ∧ (∑ _i : Fin 2, (1 : ℝ)) / 2 = 1 := by
-  constructor <;> simp
+    (∑ _i : Fin 2, (1 : ℝ) / (1 / 2)) / 2 = 2 ∧ (∑ _i : Fin 2, (1 : ℝ)) / 2 = 1 ∧
+      (∑ _i : Fin 2, (1 : ℝ) / (1 / 2)) / 2 ≠ (∑ _i : Fin 2, (1 : ℝ)) / 2 := by
+  refine ⟨by simp, by simp, by simp⟩
+
+/-- **Eq. (14), corrected.** With a constant probability `e`, the adjusted ERUPT equals the mean of
+the matched units exactly when `|M| = eN` or the matched outcomes sum to zero. -/
+theorem erupt_eq_matched_mean_iff {U : Type*} (M : Finset U) (Y : U → ℝ) {e N : ℝ} (he : e ≠ 0)
+    (hN : N ≠ 0) (hM : (M.card : ℝ) ≠ 0) :
+    (∑ i ∈ M, Y i / e) / N = (∑ i ∈ M, Y i) / M.card
+      ↔ (M.card : ℝ) = e * N ∨ ∑ i ∈ M, Y i = 0 := by
+  rw [← Finset.sum_div, div_div, div_eq_div_iff (mul_ne_zero he hN) hM, mul_eq_mul_left_iff]
 
 /-- **Eq. (15).** Under the additive model, choosing the best level of each factor gives a best
 policy. -/
@@ -242,9 +265,9 @@ theorem argmax_additive {ι K : Type*} [Fintype ι] (β : ι → K → ℝ) (lst
     ∑ f, β f (p f) ≤ ∑ f, β f (lstar f) :=
   Finset.sum_le_sum fun f _ => h f (p f)
 
-/-- **Eq. (17), corrected.** Comparing two levels with `n` units each, the difference in means
-has variance `2σ²/n` (Section 2.3.1), so the detectable effect is `d = z σ √(2/n)` with
-`z = z_α + z_β`. Then `n = 2 (z σ/d)²`. -/
+/-- **Eq. (17)**, the algebra: if the detectable effect is `d = z σ √(2/n)`, then
+`n = 2 (z σ/d)²`. `sample_size_power` (`SampleSize.lean`) derives the condition from the variance
+and the power. -/
 theorem sample_size {n σ z d : ℝ} (hn : 0 < n) (hσ : 0 < σ) (hz : 0 < z)
     (hd : d = z * σ * Real.sqrt (2 / n)) : n = 2 * (z * σ / d) ^ 2 := by
   have hs : 0 < Real.sqrt (2 / n) := Real.sqrt_pos.2 (by positivity)
@@ -255,7 +278,7 @@ theorem sample_size {n σ z d : ℝ} (hn : 0 < n) (hσ : 0 < σ) (hz : 0 < z)
   rw [e, hsq]
   field_simp
 
-/-- **Eq. (17)** as printed, `n = (z σ/d)²` per level, detects `√2 d`, not `d`. -/
+/-- **Eq. (17)** as printed: at `n = (z σ/d)²` per level, `z σ √(2/n)` is `√2 d`. -/
 theorem sample_size_printed {n σ z d : ℝ} (hσ : 0 < σ) (hz : 0 < z) (hd : 0 < d)
     (hn : n = (z * σ / d) ^ 2) : z * σ * Real.sqrt (2 / n) = Real.sqrt 2 * d := by
   have hq : 0 < z * σ / d := by positivity

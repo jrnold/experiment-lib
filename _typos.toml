@@ -57,6 +57,14 @@ extend-ignore-re = [
   "Offen2007",
   "fpr_and_power",
   "casesFPR",
+  # Verbatim quotes of Tang, Lin & Sahni (arXiv:2311.14698)
+  "\\bopitmal\\b",
+  "\\bHTE\\b",
+  # LaTeX labels in verbatim quotes of Wang & Jetsupphasuk (arXiv:2106.15074)
+  "assum:\\w+",
+  # Verbatim quotes of Yu et al. (arXiv:2205.12803)
+  "\\babitrary\\b",
+  "\\bindepedent\\b",
   # The LaTeX environment, in verbatim displays
   "\\{multline\\*?\\}",
 ]

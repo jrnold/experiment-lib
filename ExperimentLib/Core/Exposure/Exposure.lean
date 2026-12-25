@@ -1,5 +1,5 @@
 /-
-M15a: exposure conditions and the Horvitz–Thompson estimator under an exposure model.
+Exposure conditions and the Horvitz–Thompson estimator under an exposure model.
 
 Paper-independent definitions behind Ugander, Karrer, Backstrom & Kleinberg (2013), "Graph
 cluster randomization: network exposure to multiple universes" (KDD 2013, arXiv:1305.6979),
@@ -19,7 +19,8 @@ cluster randomization: network exposure to multiple universes" (KDD 2013, arXiv:
 * `var_htExp_le`: a generic finite-sample upper bound from exposure-probability lower bounds, a
   bound on pairwise inflation `π_ij/(π_iπ_j)`, and dependency sets; `var_htExp_ge`: a lower
   bound under positive association. These carry the arguments of the paper's Propositions 4.3
-  and 4.4 without any graph assumptions.
+  and 4.4 without any graph assumptions. (Proposition 3.3 uses `SignedVariance.lean` in the
+  paper's folder, which needs no sign condition.)
 
 `ExposureMapping.lean` shows that this two-condition model is an instance of Causalean's
 exposure mappings (Aronow & Samii): `htExp_eq_htEffectObs`, `hatY_eq_htMean_true`.
@@ -153,9 +154,10 @@ theorem absExp_of_deg_le (G : Graph U) (k : ℕ) (x : Bool) (i : U) (hk : G.deg 
 /-- **Core exposure** (§2, heterogeneous `k`-core of the induced subgraph). [Unit `i`](hyp:i) is
 [core-exposed to condition `x`](goal) under [the assignment](hyp:z) when it lies in a set `W` of
 units that all receive `x` and in which each `v ∈ W` has at least `t v` neighbors in `W`. The
-union of such sets has the same property, so this is membership of `i` in the maximal one: the
-heterogeneous `t`-core of `G[{v : z v = x}]`. Absolute `k`-core and fractional `q`-core
-exposure are the thresholds `k` and `q dᵢ`. -/
+union of such sets has the same property (`exists_max_core` in
+`Papers/UganderKarrerBackstromKleinberg/CoreExposure.lean`), so this is membership of `i` in the
+maximal one. Absolute `k`-core and fractional `q`-core exposure are the thresholds `k` and
+`q dᵢ`, with `dᵢ` the degree in `G`, not in `G[{v : z v = x}]`. -/
 def coreExp (G : Graph U) (t : U → ℝ) (x : Bool) (i : U) (z : U → Bool) : Prop :=
   ∃ W : Finset U, i ∈ W ∧ ∀ v ∈ W, z v = x ∧ t v ≤ (((G.N v).filter (· ∈ W)).card : ℝ)
 

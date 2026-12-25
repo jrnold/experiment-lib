@@ -18,6 +18,8 @@ module
 public import ExperimentLib.Papers.SussmanAiroldi.Witness
 public import ExperimentLib.Papers.SussmanAiroldi.SussmanAiroldiSANASIA
 public import ExperimentLib.Papers.SussmanAiroldi.SussmanAiroldiSnipe
+public import ExperimentLib.Papers.SussmanAiroldi.SussmanAiroldiUnique
+public import ExperimentLib.Papers.SussmanAiroldi.SussmanAiroldiExamples
 public import ExperimentLib.Papers.SussmanAiroldi.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 
@@ -41,6 +43,8 @@ open ExperimentLib.ResultsIndex
   linear := []
   note := "docs/notes/sussman-airoldi-proof-check.md"
   folders := ["ExperimentLib/Papers/SussmanAiroldi"]
+  source := .latex
+  review := .rederivation
 
 /-! ### Sections 3 and 4: assumptions and parametrizations -/
 
@@ -80,6 +84,13 @@ alias prop_4_1 := sanasia_param
 /-- Proposition 4.1, sharpened to an iff along `h`-edges. -/
 @[paper_result "Proposition 4.1" (verdict := asStated) (severity := remark)]
 alias prop_4_1_iff := sanasia_iff
+/-- §4.2: under NIA, `β̄` is the mean of the `βᵢ` in
+`Yᵢ(z) = αᵢ + βᵢ zᵢ + Γᵢ(z_{Nᵢ}) + zᵢ Δᵢ(z_{Nᵢ})`. -/
+@[paper_result "§4.2, β̄ is the mean of the βᵢ" (verdict := asStated)]
+alias sec_4_2_nia := dirEffect_niaOut
+/-- §4.2: the NIA parametrization the previous alias uses, as an iff. -/
+@[paper_result "§4.2, β̄ is the mean of the βᵢ" (verdict := asStated)]
+alias sec_4_2_nia_iff := nia_iff
 /-- §4.2: under SANIA, `β̄` is the mean of the `βᵢ`. -/
 @[paper_result "§4.2, β̄ is the mean of the βᵢ" (verdict := asStated)]
 alias sec_4_2_sania := dirEffect_saniaOut
@@ -118,20 +129,51 @@ says it has not found. -/
 @[paper_result "§5.1.3, existence under SANASIA" (verdict := asStated) (severity := remark)]
 alias sec_5_1_3_exists := sanasia_exists_lue_iff
 /-- Example 5.6: on the complete graph no design supported on `k` treated has an unbiased linear
-estimator, even under SANASIA. -/
-@[paper_result "Example 5.6" (verdict := asStated)]
-alias example_5_6 := complete_no_lue_sanasia
-/-- Example 5.7: triangle plus tail, no design supported on two-treated assignments has an
-unbiased linear estimator under SANIA. -/
+estimator under NIA, SANIA, or SANASIA. -/
+@[paper_result "Example 5.6" (verdict := corrected) (severity := minor)]
+alias example_5_6 := complete_no_lue
+/-- Example 5.6: under NIA an unbiased linear estimator exists iff every `p(eᵢ)` and `p(0)` are
+positive. -/
+@[paper_result "Example 5.6" (verdict := corrected) (severity := minor)]
+alias example_5_6_exists := complete_nia_exists_lue_iff
+/-- Example 5.6: a Bernoulli trial admits an unbiased linear estimator (on every network). -/
+@[paper_result "Example 5.6" (verdict := corrected) (severity := minor)]
+alias example_5_6_bernoulli := bernoulli_exists_lue
+/-- Example 5.6: the Horvitz–Thompson weights as displayed, without the factor `1/n`, estimate
+`n β̄`, so they are biased for `β̄` when `n ≥ 2`. -/
+@[paper_result "Example 5.6" (verdict := corrected) (severity := minor)]
+alias example_5_6_ht_printed := completeHtPrinted_not_isLUE
+/-- Example 5.6, corrected: with the factor `1/n` the Horvitz–Thompson weights are unbiased. -/
+@[paper_result "Example 5.6" (verdict := corrected) (severity := minor)]
+alias example_5_6_ht := completeHtW_isLUE
+/-- Example 5.6: on the complete graph with `n ≥ 2` the difference in means is never unbiased under
+NIA. -/
+@[paper_result "Example 5.6" (verdict := corrected) (severity := minor)]
+alias example_5_6_naive := complete_dimW_not_isLUE
+/-- Example 5.6: a design that gives every assignment with `k` or `k + 1 ≤ n` treated positive
+probability admits an unbiased linear estimator under SANIA. -/
+@[paper_result "Example 5.6, CRD mixture" (verdict := asStated)]
+alias example_5_6_mixture := complete_mixture_exists_lue
+/-- Example 5.7: triangle plus tail, no design supported on `k` treated has an unbiased linear
+estimator under SANIA, for any `k`. -/
 @[paper_result "Example 5.7" (verdict := asStated)]
-alias example_5_7 := tt_no_lue_sania
+alias example_5_7 := tt_no_lue_sania_card
+/-- Example 5.7: a Bernoulli trial admits an unbiased linear estimator under SANIA (on every
+network). -/
+@[paper_result "Example 5.7" (verdict := asStated)]
+alias example_5_7_bernoulli := bernoulli_exists_lue
 
 /-! ### Section 6: minimum integrated variance estimators -/
 
-/-- Theorem 6.1, part 1: HT is the MIV LUE under SUTVA for every prior uncorrelated across units;
-the displayed weights omit the factor `1/n`. -/
-@[paper_result "Theorem 6.1 part 1" (verdict := asStated) (severity := nit)]
-alias thm_6_1_part_1 := ht_isMIV_sutva
+/-- Theorem 6.1, part 1, corrected: with the factor `1/n`, HT is unbiased and is the MIV LUE under
+SUTVA for every prior uncorrelated across units, unique wherever the prior second moment is
+positive. -/
+@[paper_result "Theorem 6.1 part 1" (verdict := corrected) (severity := minor)]
+alias thm_6_1_part_1 := ht_isMIV_unique_sutva
+/-- Theorem 6.1, part 1: the displayed weights omit the factor `1/n`, so they estimate `n β̄` and
+are biased for `β̄` when `n ≥ 2`. -/
+@[paper_result "Theorem 6.1 part 1" (verdict := corrected) (severity := minor)]
+alias thm_6_1_part_1_printed := sutvaHtPrinted_not_isLUE
 /-- Theorem 6.1, part 2: the difference in means attains the minimum under a constant prior, but
 trivially (zero integrated variance). -/
 @[paper_result "Theorem 6.1 part 2" (verdict := corrected) (severity := minor)]
@@ -139,38 +181,53 @@ alias thm_6_1_part_2 := dim_isMIV_sutva
 /-- Theorem 6.1, part 2: "the" MIV LUE is not unique. -/
 @[paper_result "Theorem 6.1 part 2" (verdict := corrected) (severity := minor)]
 alias thm_6_1_part_2_not_unique := miv_not_unique
-/-- Theorem 6.2: the MIV LUE under SANIA for a prior uncorrelated across units. -/
+/-- Theorem 6.2: the printed weights are the MIV LUE under SANIA for a prior uncorrelated across
+units, unique at every visited assignment. -/
 @[paper_result "Theorem 6.2" (verdict := asStated)]
-alias thm_6_2 := sania_isMIV
+alias thm_6_2 := sania_isMIV_unique
 /-- Theorem 6.2: the MIV weights are the inverse-variance-weighted average of degree-stratified
 HT estimators. -/
 @[paper_result "Theorem 6.2" (verdict := asStated)]
 alias thm_6_2_sum := mivSania_eq_sum
 /-- Proposition 6.5: the stratified naive estimator is unbiased under heterogeneous SANIA on a
 vertex-transitive network. -/
-@[paper_result "Proposition 6.5" (verdict := asStated) (severity := remark)]
+@[paper_result "Proposition 6.5" (verdict := corrected) (severity := minor)]
 alias prop_6_5 := stratNaive_isLUE
 /-- Proposition 6.5: the stratified naive estimator is exact under equal parameters. -/
-@[paper_result "Proposition 6.5" (verdict := asStated) (severity := remark)]
+@[paper_result "Proposition 6.5" (verdict := corrected) (severity := minor)]
 alias prop_6_5_exact := stratNaive_exact
-/-- Proposition 6.5: the stratified naive estimator is an MIV LUE. -/
-@[paper_result "Proposition 6.5" (verdict := asStated) (severity := remark)]
-alias prop_6_5_miv := stratNaive_isMIV
+/-- Proposition 6.5, corrected: the stratified naive estimator is an MIV LUE, with zero integrated
+variance. -/
+@[paper_result "Proposition 6.5" (verdict := corrected) (severity := minor)]
+alias prop_6_5_miv := stratNaive_isLUE_isMIV
+/-- Proposition 6.5: "the" MIV LUE is not unique. On three units with no edges and one unit
+treated at random, a second unbiased estimator also has zero integrated variance. -/
+@[paper_result "Proposition 6.5" (verdict := corrected) (severity := minor)]
+alias prop_6_5_not_unique := stratNaive_not_unique
+/-- Lemma B.4 (Appendix B, in the proof of Proposition 6.5): on a vertex-transitive network, as many
+automorphisms map `i` to `j` as map `i` to `k`. -/
+@[paper_result "Lemma B.4" (verdict := asStated)]
+alias lemma_B_4 := card_aut_map_eq
+/-- Lemma B.5 (Appendix B): on a vertex-transitive network, for an automorphism-invariant design
+supported on one orbit, unit `i` falls in the cell `(z, d)` with probability `n_{z,d}/n`. -/
+@[paper_result "Lemma B.5" (verdict := asStated)]
+alias lemma_B_5 := Pr_cell_eq_cellCount_div
 /-- The hypotheses of `stratNaive_exact` are satisfiable. -/
 @[paper_witness "Proposition 6.5"]
 alias witness_prop_6_5_exact := ExperimentLib.Witness.SussmanAiroldi.witness_stratNaive_exact
-/-- Theorem 6.6: under NIA, HT on the cells `dᵢᶻ = 0` is the MIV LUE. The §6.3 text has a
-notational slip in the NIA outcome (`Γᵢ`, `Δᵢ` take `z_{Nᵢ}`, not `dᵢᶻ`). -/
+/-- Theorem 6.6: under NIA, HT on the cells `dᵢᶻ = 0` is unbiased and is the MIV LUE for a prior
+uncorrelated across units, unique wherever the prior second moment is positive. The §6.3 text has
+a notational slip in the NIA outcome (`Γᵢ`, `Δᵢ` take `z_{Nᵢ}`, not `dᵢᶻ`). -/
 @[paper_result "Theorem 6.6" (verdict := asStated) (severity := nit)]
-alias thm_6_6_nia := nia_isMIV
+alias thm_6_6_nia := nia_isMIV_unique
 /-- Theorem 6.6: the same under SNIA. -/
 @[paper_result "Theorem 6.6" (verdict := asStated) (severity := nit)]
-alias thm_6_6_snia := snia_isMIV
+alias thm_6_6_snia := snia_isMIV_unique
 
 /-! ### Appendix C: the MIV LUE under SANASIA -/
 
-/-- Theorem C.1 is false: the interference term of the integrated variance is a diagonal
-surrogate for `σ_γ(∑ᵢ wᵢdᵢᶻ)²`. -/
+/-- Theorem C.1: the exact integrated variance, whose interference term is `σ_γ(∑ᵢ wᵢdᵢᶻ)²`. The
+appendix minimizes a diagonal surrogate for it. -/
 @[paper_result "Theorem C.1" (verdict := corrected) (severity := major)]
 alias thm_C_1_ivar := sanasiaPrior_ivar
 /-- Theorem C.1: on the triangle plus tail, the exact MIV weights `wStar` are unbiased. -/
@@ -188,7 +245,8 @@ alias thm_C_1_not_paper_form := tt_wStar_not_paper_form
 /-- Theorem C.1: no unbiased estimator of the printed form is the MIV LUE. -/
 @[paper_result "Theorem C.1" (verdict := corrected) (severity := major)]
 alias thm_C_1_counterexample := tt_paper_form_not_MIV
-/-- Theorem C.1, corrected: the Karush–Kuhn–Tucker condition for the MIV LUE under SANASIA. -/
+/-- Theorem C.1, corrected: a sufficient Karush–Kuhn–Tucker condition for an MIV LUE under
+SANASIA. -/
 @[paper_result "Theorem C.1" (verdict := corrected) (severity := major)]
 alias thm_C_1_kkt := sanasia_isMIV_of_kkt
 
@@ -197,23 +255,26 @@ alias thm_C_1_kkt := sanasia_isMIV_of_kkt
 /-- A model satisfying the hypotheses of Theorem 6.2. -/
 @[paper_witness "Theorem 6.2"]
 alias witness_thm_6_2 := ExperimentLib.Witness.SussmanAiroldi.sania_isMIV_witness
+/-- The same model, applied to the statement with uniqueness. -/
+@[paper_witness "Theorem 6.2"]
+alias witness_thm_6_2_unique := sania_isMIV_unique_witness
 
 /-! ### Not formalized -/
 
 /-- Designs from a proper coloring plus `0` satisfy Proposition 5.2: correct by inspection. -/
 paper_not_formalized "Remark 5.3"
-/-- The CRD(`k`) and CRD(`k + 1`) mixture admits an unbiased estimator under SANIA; checked in
-Python only. -/
-paper_not_formalized "Example 5.6, CRD mixture"
-/-- Under SANASIA an unbiased estimator exists for CRD(2) on the triangle plus tail; checked in
+/-- Not a claim of the published text (the sentence is commented out in the source). Under SANASIA
+an unbiased estimator exists for one, two, or three treated on the triangle plus tail; checked in
 Python only. -/
 paper_not_formalized "Example 5.7, under SANASIA"
-/-- The weight table was not checked: its graph description contradicts Example 5.7 and the prior
-leaves the covariance across `d` unspecified. -/
+/-- The weight table is not formalized. An exact solve in Python, with the tail at unit 1 as the
+example's text says and `α`, `β`, `Γ(1)`, `Γ(2)`, `Γ(3)` independent, reproduces it to within
+0.05. -/
 paper_not_formalized "Example 6.3"
-/-- The other Appendix A parametrizations, the parameter counts and the bipartite remark after
-Proposition 4.1. -/
-paper_not_formalized "Appendix A, other parametrizations"
+/-- The other Appendix A parametrizations, the parameter counts, and the bipartite remark after
+Proposition 4.1. The NASIA and SNASIA forms do not satisfy Definition 3.6 as printed, which
+compares units with different own treatments; checked by hand and in Python. -/
+paper_not_formalized "Appendix A, other parametrizations" (severity := minor)
 /-- The general (correlated-prior) Lagrange system, beyond what the Gauss–Markov criterion
 covers. -/
 paper_not_formalized "Appendix B, general Lagrange system"

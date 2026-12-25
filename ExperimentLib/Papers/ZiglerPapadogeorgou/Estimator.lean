@@ -20,10 +20,11 @@ covariates, which under ignorability (Assumption 2) does not depend on the poten
   potential outcome (§5.1) is the cluster average, and eq. (16) is unbiased for it by design. In
   general `D̄E^* = ∑_k (|M^k|/M) DE^{k*}` (`DEstar_eq_weighted`), so the text's "(8)–(9) can be
   constructed from (11)–(12) as" (13)–(14), and §6's per-zip-code reading, hold for equal cluster
-  sizes (`DEstar_eq_DEstarK`). An unbiased estimator of the per-unit eq. (8) exists
-  (`E_hatY_DEstar`). Eq. (8) is estimated without bias by the 2025 paper's `Ŷ_h`
-  (`E_hatY_DEstar`), and so is the `ℳ`-indexed `D̄E_ℳ` (`E_hatY_DEbarM`), for which the paper
-  gives no estimator.
+  sizes (`DEstar_eq_DEstarK`), or when cluster effects are uncorrelated with cluster size, but not
+  in general (`Clustered.DEstar_ne_DEstarK`, `Clustered.IEstar_ne_IEstarK`). An unbiased estimator
+  of the per-unit eq. (8) exists (`E_hatY_DEstar`). Eq. (8) is estimated without bias by the 2025
+  paper's `Ŷ_h` (`E_hatY_DEstar`), and so is the `ℳ`-indexed `D̄E_ℳ` (`E_hatY_DEbarM`), for which
+  the paper gives no estimator.
 -/
 module
 
@@ -274,7 +275,8 @@ omit [Fintype N] [DecidableEq M] in
 /-- **Eqs. (8) and (13).** [The per-unit population effect of eq. (8) is the cluster-size-weighted
 average `∑_k (|M^k|/M) DE^{k*}(α)`](goal). Eq. (13)'s unweighted `K⁻¹ ∑_k DE^{k*}(α)` is a
 different, cluster-averaged estimand; the text's "(8) can be constructed from (11) as (13)" holds
-only for equal cluster sizes. -/
+for equal cluster sizes (`DEstar_eq_DEstarK`) but can fail otherwise
+(`Clustered.DEstar_ne_DEstarK`). -/
 theorem DEstar_eq_weighted (Y : (j : M) → Loc S j → ℝ) (π : Alloc S) (key : (j : M) → ↥(S j))
     (cM : M → κ) :
     DEstar key Y π = ∑ k, ((Mk cM k).card / (Fintype.card M : ℝ)) * DEk Y π key cM k := by

@@ -25,19 +25,22 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Eq. (4.2) | As stated |  | `SussmanAiroldi.Paper.eq_4_2` |
 | Appendix A, ANAIA parametrization | As stated | nit | `SussmanAiroldi.Paper.appA_anaia`, `SussmanAiroldi.Paper.appA_anaia_linB` |
 | Proposition 4.1 | As stated | remark | `SussmanAiroldi.Paper.prop_4_1`, `SussmanAiroldi.Paper.prop_4_1_iff` |
-| §4.2, β̄ is the mean of the βᵢ | As stated |  | `SussmanAiroldi.Paper.sec_4_2_sania`, `SussmanAiroldi.Paper.sec_4_2_sanasia` |
+| §4.2, β̄ is the mean of the βᵢ | As stated |  | `SussmanAiroldi.Paper.sec_4_2_nia`, `SussmanAiroldi.Paper.sec_4_2_nia_iff`, `SussmanAiroldi.Paper.sec_4_2_sania`, `SussmanAiroldi.Paper.sec_4_2_sanasia` |
 | Proposition 5.1 | As stated |  | `SussmanAiroldi.Paper.prop_5_1` |
 | §5.1.2, SANIA constraints | As stated | nit | `SussmanAiroldi.Paper.sec_5_1_2` |
 | Proposition 5.2 | As stated | nit | `SussmanAiroldi.Paper.prop_5_2`, `SussmanAiroldi.Paper.prop_5_2_stratHT` |
 | Proposition 5.4 | As stated |  | `SussmanAiroldi.Paper.prop_5_4`, `SussmanAiroldi.Paper.prop_5_4_stratHT` |
 | §5.1.3, constraint C3″ | As stated |  | `SussmanAiroldi.Paper.sec_5_1_3` |
 | §5.1.3, existence under SANASIA | As stated | remark | `SussmanAiroldi.Paper.sec_5_1_3_exists` |
-| Example 5.6 | As stated |  | `SussmanAiroldi.Paper.example_5_6` |
-| Example 5.7 | As stated |  | `SussmanAiroldi.Paper.example_5_7` |
-| Theorem 6.1 part 1 | As stated | nit | `SussmanAiroldi.Paper.thm_6_1_part_1` |
+| Example 5.6 | Corrected | minor | `SussmanAiroldi.Paper.example_5_6`, `SussmanAiroldi.Paper.example_5_6_exists`, `SussmanAiroldi.Paper.example_5_6_bernoulli`, `SussmanAiroldi.Paper.example_5_6_ht_printed`, `SussmanAiroldi.Paper.example_5_6_ht`, `SussmanAiroldi.Paper.example_5_6_naive` |
+| Example 5.6, CRD mixture | As stated |  | `SussmanAiroldi.Paper.example_5_6_mixture` |
+| Example 5.7 | As stated |  | `SussmanAiroldi.Paper.example_5_7`, `SussmanAiroldi.Paper.example_5_7_bernoulli` |
+| Theorem 6.1 part 1 | Corrected | minor | `SussmanAiroldi.Paper.thm_6_1_part_1`, `SussmanAiroldi.Paper.thm_6_1_part_1_printed` |
 | Theorem 6.1 part 2 | Corrected | minor | `SussmanAiroldi.Paper.thm_6_1_part_2`, `SussmanAiroldi.Paper.thm_6_1_part_2_not_unique` |
 | Theorem 6.2 | As stated |  | `SussmanAiroldi.Paper.thm_6_2`, `SussmanAiroldi.Paper.thm_6_2_sum` |
-| Proposition 6.5 | As stated | remark | `SussmanAiroldi.Paper.prop_6_5`, `SussmanAiroldi.Paper.prop_6_5_exact`, `SussmanAiroldi.Paper.prop_6_5_miv` |
+| Proposition 6.5 | Corrected | minor | `SussmanAiroldi.Paper.prop_6_5`, `SussmanAiroldi.Paper.prop_6_5_exact`, `SussmanAiroldi.Paper.prop_6_5_miv`, `SussmanAiroldi.Paper.prop_6_5_not_unique` |
+| Lemma B.4 | As stated |  | `SussmanAiroldi.Paper.lemma_B_4` |
+| Lemma B.5 | As stated |  | `SussmanAiroldi.Paper.lemma_B_5` |
 | Theorem 6.6 | As stated | nit | `SussmanAiroldi.Paper.thm_6_6_nia`, `SussmanAiroldi.Paper.thm_6_6_snia` |
 | Theorem C.1 | Corrected | major | `SussmanAiroldi.Paper.thm_C_1_ivar`, `SussmanAiroldi.Paper.thm_C_1_wStar_lue`, `SussmanAiroldi.Paper.thm_C_1_wStar_miv`, `SussmanAiroldi.Paper.thm_C_1_wStar_unique`, `SussmanAiroldi.Paper.thm_C_1_not_paper_form`, `SussmanAiroldi.Paper.thm_C_1_counterexample`, `SussmanAiroldi.Paper.thm_C_1_kkt` |
 
@@ -45,14 +48,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - `SussmanAiroldi.Paper.witness_prop_6_5_exact` (Proposition 6.5): The hypotheses of `stratNaive_exact` are satisfiable.
 - `SussmanAiroldi.Paper.witness_thm_6_2` (Theorem 6.2): A model satisfying the hypotheses of Theorem 6.2.
+- `SussmanAiroldi.Paper.witness_thm_6_2_unique` (Theorem 6.2): The same model, applied to the statement with uniqueness.
 
 ### Not formalized
 
 - **Remark 5.3**: Designs from a proper coloring plus `0` satisfy Proposition 5.2: correct by inspection.
-- **Example 5.6, CRD mixture**: The CRD(`k`) and CRD(`k + 1`) mixture admits an unbiased estimator under SANIA; checked in Python only.
-- **Example 5.7, under SANASIA**: Under SANASIA an unbiased estimator exists for CRD(2) on the triangle plus tail; checked in Python only.
-- **Example 6.3**: The weight table was not checked: its graph description contradicts Example 5.7 and the prior leaves the covariance across `d` unspecified.
-- **Appendix A, other parametrizations**: The other Appendix A parametrizations, the parameter counts and the bipartite remark after Proposition 4.1.
+- **Example 5.7, under SANASIA**: Not a claim of the published text (the sentence is commented out in the source). Under SANASIA an unbiased estimator exists for one, two, or three treated on the triangle plus tail; checked in Python only.
+- **Example 6.3**: The weight table is not formalized. An exact solve in Python, with the tail at unit 1 as the example's text says and `α`, `β`, `Γ(1)`, `Γ(2)`, `Γ(3)` independent, reproduces it to within 0.05.
+- **Appendix A, other parametrizations** (minor): The other Appendix A parametrizations, the parameter counts, and the bipartite remark after Proposition 4.1. The NASIA and SNASIA forms do not satisfy Definition 3.6 as printed, which compares units with different own treatments; checked by hand and in Python.
 - **Appendix B, general Lagrange system**: The general (correlated-prior) Lagrange system, beyond what the Gauss–Markov criterion covers.
 - **No uniformly MVLUE under SUTVA**: The claim that no uniformly minimum variance LUE exists even under SUTVA was not checked.
 - **§7**: Simulations; skimmed, not checked.
@@ -61,14 +64,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - Build: `lake build ExperimentLib.Papers.SussmanAiroldi.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Core.Exposure.ExposureMapping`, `ExperimentLib.Core.Model.NeighborhoodInterference`, `ExperimentLib.Core.Probability.Witness`, `ExperimentLib.Results.LinearInterference`, `ExperimentLib.Results.Snipe`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_sussman_airoldi.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
-Most of the paper checks as stated: the parametrizations, the existence results of §5, Theorems 6.1,
-6.2, and 6.6, and Proposition 6.5. The points below are places where the printed statements and the
-formal ones differ. Each one comes with a Lean counterexample and, where one exists, the repair that
-the formalization proves. The full argument is in
+Most of the paper checks as stated: the parametrizations, the existence results of §5, and Theorems
+6.2 and 6.6. One result is false (Theorem C.1), and four need a small repair (Theorem 6.1 parts 1 and
+2, Example 5.6, and Proposition 6.5). Each of these has a Lean counterexample and a proved repair.
+The full argument is in
 [`docs/notes/sussman-airoldi-proof-check.md`](../../../docs/notes/sussman-airoldi-proof-check.md).
 
 - **Theorem C.1** (the MIV LUE under SANASIA) does not hold as printed, for two reasons. The common
@@ -80,17 +84,24 @@ the formalization proves. The full argument is in
   closed form for any constants. The integrated second moment is `15/4` for `wStar` and `4.721` for
   the sign-corrected closed form. The repair is `sanasia_isMIV_of_kkt`: the solution couples units
   at each assignment, so it is a per-assignment linear solve rather than a per-unit formula.
-- **Theorem 6.1, part 2** is true, but "the" MIV LUE should be "an" MIV LUE. Under a constant prior
-  the difference in means has zero integrated variance, and on 3 units with the design uniform on
-  `{e₁, e₂, e₃}` a second, different LUE does equally well (`miv_not_unique`).
-- **Example 6.3** is not checked. Its text attaches the fourth node to the first triangle node,
-  while Example 5.7 and its figure attach it to the third, and the prior `Γᵢ(d) ~ N(0, d)` leaves
-  the covariance across `d` unspecified.
+- **Theorem 6.1, part 1, and Example 5.6** display Horvitz–Thompson weights without the factor `1/n`
+  that the paper's own eq. (5.2) carries. The estimator is a plain sum, so as displayed it estimates
+  `n β̄` (`sutvaHtPrinted_not_isLUE`, `completeHtPrinted_not_isLUE`). With `1/n` both hold
+  (`ht_isMIV_unique_sutva`, `completeHtW_isLUE`).
+- **Theorem 6.1, part 2, and Proposition 6.5** are true, but "the" MIV LUE should be "an" MIV LUE.
+  Under a constant prior the estimator has zero integrated variance, and on 3 units with the design
+  uniform on `{e₁, e₂, e₃}` a second, different LUE does equally well (`miv_not_unique`,
+  `stratNaive_not_unique`). For priors uncorrelated across units (Theorems 6.1 part 1, 6.2, and 6.6)
+  uniqueness is proved wherever the prior second moment is positive (`eq_of_isMIV_of_uncorr`).
+- **Appendix A, NASIA and SNASIA.** These forms do not satisfy Definition 3.6 as printed, because the
+  definition compares out-neighbors whose own treatments may differ. Checked in Python and by hand,
+  not in Lean.
+- **Example 6.3** is not formalized, but its weight table reproduces to within 0.05 (a floating-point
+  solve) with the tail attached to unit 1 and the `Γ(d)` independent across `d`.
 - **Beyond the paper.** The formalization answers the question the paper leaves open: an LUE exists
   under SANASIA exactly when `sanasia_exists_lue_iff` holds. It also shows that under SANASIA an LUE
   exists for CRD(2) on the triangle plus tail (checked in Python), so Proposition 5.4's condition is
   sufficient but not necessary there. Proposition 6.5 holds under heterogeneous SANIA, and the
   exposure HT estimator is the MIV LUE for every prior uncorrelated across units.
-- Small typos: Theorem 6.1 part 1 omits the factor `1/n` in the displayed weights; the proof of
-  Proposition 5.2 writes `p(z)⁻¹` for `p(z')⁻¹`; Appendix A writes `g_ij` for `g_ji`; §5.1.2 restates
-  SANIA with `βᵢ` for `βᵢzᵢ`; the §6.3 NIA outcome takes `dᵢᶻ` where `z_{Nᵢ}` is meant.
+- Small typos: the proof of Proposition 5.2 writes `p(z)⁻¹` for `p(z')⁻¹`; Appendix A writes `g_ij`
+  for `g_ji`; §5.1.2 restates SANIA with `βᵢ` for `βᵢzᵢ`; the §6.3 NIA outcome takes `dᵢᶻ` where `z_{Nᵢ}` is meant.

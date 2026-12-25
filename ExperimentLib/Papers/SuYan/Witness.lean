@@ -19,9 +19,13 @@ Non-vacuity witnesses for the Su & Yan (arXiv:2606.08923) formalization.
   `fullEffect_estimator_exact`, `correctedArm_exact`, `olr_argmax_le` and `olrC_le_one_sub_olrT`
   (`paperCorrected_exact_witness`, `olrC_le_one_sub_olrT_witness`, `olr_argmax_le_witness`).
 * `ratio_of_means_witness`: balanced complete randomization of four egos (Ex8 of
-  Expectation.lean), which never leaves an arm empty, with the involution `ω ↦ 5 − ω` and no
+  Expectation.lean), which never leaves an arm empty, with the bijection `ω ↦ 5 − ω` and no
   filtering, satisfies the hypotheses of `ratio_of_means_eq_tau_inv`, including a nonzero mean
   contrast (`E[contrast] = 3/4`, nondegenerate in every realization).
+* `interpretation_counterexample`: on `W2`, the §6.4 Interpretation paragraph's factor gives `2τ`
+  and the displayed estimator gives `τ`.
+* `alpha_gap_witness`: on `W2`, `α_T − α_C < 1`, through `alpha_gap_lt_one_iff`.
+* `exposureRegression_witness`: `exposureRegression_unbiased` on Ex8's graph with `p = 1/2`.
 * `swi_eq_popATE_witness`: three egos in two strata, per-stratum estimates from a strict
   subsample that happens to match the population CATEs; `SWI = τ_pop = 4/3`.
 * `trimmed_sub_popATE_witness`: the trimming hypotheses hold for the trimming caveat's population.
@@ -30,6 +34,7 @@ module
 
 public import ExperimentLib.Papers.SuYan.Expectation
 public import ExperimentLib.Papers.SuYan.SWI
+public import ExperimentLib.Papers.SuYan.AlterRandomization
 
 @[expose] public section
 
@@ -129,6 +134,44 @@ theorem olrC_le_one_sub_olrT_witness :
 theorem olr_argmax_le_witness (a : Fin 4 → Bool) :
     olr univ W2.w W2.z (argmaxRule W2.w univ W2.z) ≤ olr univ W2.w W2.z a :=
   olr_argmax_le W2.w univ W2.z a (Finset.sum_nonneg fun i _ => deg_nonneg W2.hw i)
+
+/-- **The §6.4 Interpretation paragraph contradicts the display.** 0/1 weights, the argmax rule
+with no ties (`W2.a_eq_argmax`), equal arm mean degrees and zero baseline difference. Here
+[`α̂_T − α̂_C = 1/2` and `n̄ = 2`; the naive contrast is `τ`; inflating it by the paragraph's factor
+`1/(α̂_T − α̂_C)` gives `2τ`; the displayed estimator gives `τ`](goal). -/
+theorem interpretation_counterexample (τ : ℝ) :
+    (1 - olrT univ W2.w W2.z W2.a) - olrC univ W2.w W2.z W2.a = 1 / 2 ∧
+    nbar univ W2.w = 2 ∧
+    naive univ W2.z (outcome W2.y0 τ W2.w W2.a) = τ ∧
+    1 / ((1 - olrT univ W2.w W2.z W2.a) - olrC univ W2.w W2.z W2.a)
+        * naive univ W2.z (outcome W2.y0 τ W2.w W2.a) = 2 * τ ∧
+    paperCorrected univ W2.w W2.z W2.a (outcome W2.y0 τ W2.w W2.a) = τ := by
+  obtain ⟨hT, hC, -, hp, -⟩ := paperCorrected_exact_witness τ
+  have hg : (1 - olrT univ W2.w W2.z W2.a) - olrC univ W2.w W2.z W2.a = 1 / 2 := by
+    rw [hT, hC]; norm_num
+  have hn : nbar (univ : Finset (Fin 4)) W2.w = 2 := by
+    simp [nbar, amean, Fin.sum_univ_four, W2.deg_val]; norm_num
+  have hnaive : naive univ W2.z (outcome W2.y0 τ W2.w W2.a) = τ := by
+    have h := hp
+    rw [paperCorrected, hg, hn] at h
+    norm_num at h
+    exact h
+  exact ⟨hg, hn, hnaive, by rw [hg, hnaive]; ring, hp⟩
+
+/-- **`alpha_gap_lt_one_iff` is not vacuous**: [on `W2`, `α_T − α_C < 1`](goal), because ego 1 has
+an alter in control. -/
+theorem alpha_gap_witness : alphaT univ W2.w W2.z W2.a - alphaC univ W2.w W2.z W2.a < 1 :=
+  (alpha_gap_lt_one_iff W2.hw univ W2.z W2.a (by rw [W2.armT_eq]; decide)
+    (fun i _ => by rw [W2.deg_val]; split_ifs <;> norm_num)).2
+    ⟨1, mem_univ _, by rw [W2.loss_val]; norm_num⟩
+
+/-- **`exposureRegression_unbiased` is not vacuous**: [its hypotheses hold on Ex8's 0/1 graph with
+`p = 1/2`](goal). -/
+theorem exposureRegression_witness (y0 : Fin 4 → ℝ) (τ : ℝ) :
+    (alterDesign (Fin 3) (1 / 2) (by norm_num) (by norm_num)).E
+      (fun a => exposureRegression Ex8.w (1 / 2) a (outcome y0 τ Ex8.w a)) = τ :=
+  exposureRegression_unbiased (1 / 2) (by norm_num) (by norm_num) Ex8.w
+    ⟨0, 2, by simp [Ex8.w]⟩ y0 τ
 
 /-! ### A randomized witness with arms that are never empty -/
 

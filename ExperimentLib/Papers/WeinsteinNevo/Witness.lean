@@ -242,7 +242,7 @@ theorem witness_tendsto_cdf_std_nmrEffect (s : ℝ) :
     (wnOwnDep wnWY) 1 (wnOwnDep_deg wnWY) one_pos
     (Eventually.of_forall fun n => by simp [wnW_var n]) wnW_card_tendsto s
 
-/-- **Witness for repaired Theorem 5 (confidence interval).** In [the constant-effect
+/-- **Witness for the coverage step of Theorem 5.** In [the constant-effect
 sequence](goal), with the oracle variance as `V̂` (which never undershoots), [for `z ≥ 0` with
 `Φ(z) = 1 − α/2`](hyp:hz0,hz) [the interval `τ̂_𝒜 ± z √V̂` has liminf coverage at least
 `1 − α`](goal). -/
