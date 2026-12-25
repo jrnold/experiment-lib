@@ -18,14 +18,14 @@ names the counterexample and the repair. `docs/notes/lu-shi-ding-proof-check.md`
 verdicts.
 
 Not formalized:
-* Assumptions 1–3 (bounded outcomes, positivity, bounded degree) appear as hypotheses
-  (`hY`, `hπ`, the `depCount` bound) of the asymptotic results.
+* Assumptions 1–4 appear as the fields of `SeqAssumptions`, with symmetric closeness.
 * Equation (4) (non-degeneracy) appears as the hypothesis `hσv`, in one direction `w`.
-* Theorem 4.2 for the Hájek estimators and the joint statement for the 8-vector: only the HT
-  linear combinations `∑ₑ wₑ Ŷᴴᵀ(e; Γ)` are formalized (consistency and a Cramér–Wold direction of
-  the CLT). The exact Hájek decomposition `Ŷᴴᵃʲ − Ȳ = A_n/B_n` is proved (`hajW_sub_target`).
-* Corollary 5.1 asymptotic parts (consistency of `n ŝe²` and coverage): the finite-sample core
-  (`E ŝe² = Var` when all `πᵢⱼ > 0`) is proved, and the conservative bound `V̄` is proved exactly.
+* Theorem 4.2(2) for the Hájek estimators and the joint statement for the 8-vector: only the HT
+  linear combinations `∑ₑ wₑ Ŷᴴᵀ(e; Γ)` are formalized, one fixed Cramér–Wold direction at a time.
+  Consistency (part 1) is proved for both estimators.
+* Corollary 5.1 for the Hájek estimators, whose `ŝe` uses estimated residuals, and the exact limit
+  `1 − α` for a single cell (`≥` is proved).
+* The consistency clauses of Theorem S1.
 * Lemma A.2 (Chen & Shao Berry–Esseen bound, cited); the library's dependency-graph Stein CLT is
   used instead. Lemma A.3 (a fourth-moment count, not needed by anything formalized).
 * Section 5.3 (covariate adjustment), Section 6 (data), Section 7 (discussion).
@@ -33,6 +33,7 @@ Not formalized:
 module
 
 public import ExperimentLib.Papers.LuShiDing.WitnessSat
+public import ExperimentLib.Papers.LuShiDing.WitnessReplicated
 public import ExperimentLib.Papers.LuShiDing.WitnessApplied
 public import ExperimentLib.Papers.LuShiDing.DependencyRange
 public import ExperimentLib.Papers.LuShiDing.Conservative
@@ -59,10 +60,16 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-669"]
   note := "docs/notes/lu-shi-ding-proof-check.md"
   folders := ["ExperimentLib/Papers/LuShiDing"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §1–2: design, exposure mapping and estimands -/
 
-/-- Design Mechanism: every village is treated with probability `1/2`. -/
+/-- Design Mechanism: each sublocation is high or low with probability `1/2`, then its villages are
+treated independently with probability `2/3` or `1/3`. -/
+@[paper_result "Design Mechanism" (verdict := asStated)]
+alias design_mechanism_def := ExperimentLib.Saturation.eggerDesign
+/-- Under the Design Mechanism every village is treated with probability `1/2`. -/
 @[paper_result "Design Mechanism" (verdict := asStated)]
 alias design_mechanism := ExperimentLib.Saturation.Pr_treat_egger
 /-- Eqs. (1)–(2): the threshold exposure mapping `(Aᵢ, Sᵢ, Hᵢ)`. -/
@@ -80,7 +87,8 @@ alias sec_2_2_wie := WIE_eq
 /-- §2.2: the display for `BIE(a)`. -/
 @[paper_result "Section 2.2, BIE display" (verdict := asStated)]
 alias sec_2_2_bie := BIE_eq
-/-- §2.2 under the saturation design: `H ⊥ (A, S)`, so `π(a,s,h) = P(A=a,S=s) P(H=h)`. -/
+/-- §2.2 under the saturation design: `H ⊥ (A, S)`, so `π(a,s,h) = P(A=a,S=s) P(H=h)`. The paper
+does not state this; it is the formalization's own remark. -/
 @[paper_result "Section 2.2, H independent of (A,S)" (verdict := asStated) (severity := remark)]
 alias sec_2_2_indep := indep_H_AS
 /-- §2.2 under the saturation design: `BIE(a) = n⁻¹∑ᵢ∑ₛ P(Sᵢ=s | Aᵢ=a)[Yᵢ(a,s,1) − Yᵢ(a,s,0)]`. -/
@@ -95,6 +103,9 @@ alias sec_2_2_wie_sat := WIE_sat
 /-- §3.1: `Ŷᴴᵀ(a,s,h;Γ)` is unbiased for `Ȳ(a,s,h;Γ)` when `πᵢ(a,s,h) > 0`. -/
 @[paper_result "Section 3.1, unbiasedness" (verdict := asStated)]
 alias sec_3_1_unbiased := E_htW
+/-- §3.1: the Hájek estimator is consistent for `Ȳ(a,s,h)`, under Assumptions 1–4. -/
+@[paper_result "Section 3.1, unbiasedness" (verdict := asStated)]
+alias sec_3_1_hajek_consistent := tendstoInProb_hajW
 /-- §3.2: `D̂E_ψ` is unbiased for `DE_ψ`. -/
 @[paper_result "Section 3.2, unbiasedness" (verdict := asStated)]
 alias sec_3_2_de := E_DEhat
@@ -104,28 +115,51 @@ alias sec_3_2_wie := E_WIEhat
 /-- §3.2: `B̂IE_ψ(a)` is unbiased for `BIE_ψ(a)`. -/
 @[paper_result "Section 3.2, unbiasedness" (verdict := asStated)]
 alias sec_3_2_bie := E_BIEhat
-/-- §3.1: the Hájek error is `Ŷᴴᵃʲ − Ȳ = A_n/B_n` (HT of centred outcomes over HT of weights). -/
+/-- Proof of Theorem 4.1: the Hájek error is `Ŷᴴᵃʲ − Ȳ = A_n/B_n` (HT of centred outcomes over HT of
+weights). -/
 @[paper_result "Section 3.1, Hájek decomposition" (verdict := asStated)]
 alias sec_3_1_hajek := hajW_sub_target
+/-- Proof of Theorem 4.1: `E A_n = 0` and `E B_n = 1`. -/
+@[paper_result "Section 3.1, Hájek decomposition" (verdict := asStated)]
+alias sec_3_1_hajek_means := E_hajek_num_den
+/-- Proof of Theorem 4.1: the remainder is `Ŷᴴᵃʲ − Ȳ − A_n = A_n (1 − B_n)/B_n`. -/
+@[paper_result "Section 3.1, Hájek decomposition" (verdict := asStated)]
+alias sec_3_1_hajek_remainder := hajW_sub_target_sub
 
 /-! ### §4: theory -/
 
-/-- Assumption 4, corrected: exposures of units whose footprints use disjoint clusters are
-uncorrelated (range `2m + 1`). -/
+/-- Assumption 4, corrected: under the two-stage design, exposures of units more than `2m + 1` steps
+apart are uncorrelated, for any dependence order `m`. -/
+@[paper_result "Assumption 4" (verdict := corrected) (severity := moderate)]
+alias assumption_4_range := lam_eq_zero_of_not_mem_ball
+/-- Assumption 4, corrected, for the running example (`m = 1`): exposures of units whose footprints
+use disjoint clusters are uncorrelated. -/
 @[paper_result "Assumption 4" (verdict := corrected) (severity := moderate)]
 alias assumption_4 := lam_eq_zero_of_disjoint
-/-- Assumption 4: units `0` and `5` at distance 3 have `Cov(1{H₀=1}, 1{H₅=1}) = 1/36` under the
-Design Mechanism. -/
+/-- Assumption 4: units `0` and `5` at distance `3 = 2m + 1` have
+`Cov(1{H₀=1}, 1{H₅=1}) = 1/36` under the two-stage Design Mechanism. -/
 @[paper_result "Assumption 4" (verdict := corrected) (severity := moderate)]
 alias assumption_4_counterexample := Range.cov_H0_H5
+/-- Assumption 4: "separated by two or more steps" also fails conditionally on the saturations,
+since villages `0` and `3` are two steps apart and `H₀ = S₃` always. -/
+@[paper_result "Assumption 4" (verdict := corrected) (severity := moderate)]
+alias assumption_4_distance_two := Range.H0_eq_S3
 /-- Assumption 4: the distance between units `0` and `5` is exactly 3. -/
 @[paper_result "Assumption 4" (verdict := corrected) (severity := moderate)]
 alias assumption_4_distance := Range.dist_0_5
-/-- Assumption 4, corrected row count: at most `(1 + Δ)(C + C Δin)` units have footprints
-sharing a cluster with unit `i`'s (cluster size `C`, out-degree `Δ`, in-degree `Δin`). -/
+/-- Assumption 4: the six-village counterexample satisfies Assumption 2, `1/9 ≤ πᵢ(e) ≤ 8/9`. -/
+@[paper_result "Assumption 4" (verdict := corrected) (severity := moderate)]
+alias assumption_4_overlap := Range.overlap6
+/-- Assumption 4, the row count in the paper's `Δ`: at most `Δ^{2m+1}` units read a cluster that
+unit `i` reads. -/
+@[paper_result "Assumption 4" (verdict := corrected) (severity := moderate)]
+alias assumption_4_row_count_ball := depCount_ball_le
+/-- Assumption 4, row count for `m = 1` without symmetry: at most `(1 + Δ)(C + C Δin)` units have
+footprints sharing a cluster with unit `i`'s (cluster size `C`, `|𝒢ᵢ| ≤ Δ`, in-degree `Δin`). -/
 @[paper_result "Assumption 4" (verdict := corrected) (severity := moderate)]
 alias assumption_4_row_count := depCount_foot_le
-/-- Assumption 4, corrected row count for a symmetric closeness relation: `(Δ + 1)³`. -/
+/-- Assumption 4, row count for `m = 1` and symmetric closeness: `(Δ + 1)³` when clusters have at
+most `Δ + 1` units and `|𝒢ᵢ| ≤ Δ` (not the paper's `Δ`, which counts `i`). -/
 @[paper_result "Assumption 4" (verdict := corrected) (severity := moderate)]
 alias assumption_4_row_count_sym := depCount_foot_le_sym
 /-- Theorem 4.1 (HT), exact: `n Cov(Ŷᴴᵀ(e;Γ), Ŷᴴᵀ(e';Γ)) = n⁻¹ (ΓY(e))ᵀ Λ(e;e') ΓY(e')`, an
@@ -135,58 +169,104 @@ alias thm_4_1 := Cov_htW
 /-- Theorem 4.1: the variance of any linear combination. -/
 @[paper_result "Theorem 4.1" (verdict := asStated) (severity := remark)]
 alias thm_4_1_lin := Var_lin_htW
-/-- Theorem 4.2(1), consistency of HT linear combinations (finite Chebyshev form, with an abstract
-row count `M`; see `assumption_4_row_count`). -/
-@[paper_result "Theorem 4.2" (verdict := partialProof)]
+/-- Theorem 4.1 (Hájek): under Assumptions 1–4, `Ŷᴴᵃʲ − Ȳ` equals `A_n`, whose variance is the
+printed formula at the centred outcomes (`thm_4_1`), up to `oₚ` of its standard deviation. -/
+@[paper_result "Theorem 4.1" (verdict := asStated) (severity := remark)]
+alias thm_4_1_hajek := hajW_linearization
+/-- Theorem 4.2(1), Horvitz–Thompson: consistency at every cell under Assumptions 1–4 and bounded
+weights. -/
+@[paper_result "Theorem 4.2" (verdict := partialProof) (severity := moderate)]
+alias thm_4_2_consistency_ht := tendstoInProb_htW
+/-- Theorem 4.2(1), Hájek: consistency at every cell, when the mean weight is also bounded away from
+zero. -/
+@[paper_result "Theorem 4.2" (verdict := partialProof) (severity := moderate)]
+alias thm_4_2_consistency_hajek := tendstoInProb_hajW
+/-- Theorem 4.2(1), a finite-sample Chebyshev bound for HT linear combinations, with an abstract row
+count `M`. -/
+@[paper_result "Theorem 4.2" (verdict := partialProof) (severity := moderate)]
 alias thm_4_2_consistency := LuShiDing.pr_abs_htW_sub_target_ge_le
 /-- Theorem 4.2(2), HT only: one Cramér–Wold direction `w`, under an assumed variance floor
 `Var T_n ≥ σ²/n` in that direction, not Eq. (4) for the full 8-vector. Its `M_n⁴/n → 0` mildly
 generalizes the paper's fixed `Δ`. -/
-@[paper_result "Theorem 4.2" (verdict := partialProof)]
+@[paper_result "Theorem 4.2" (verdict := partialProof) (severity := moderate)]
 alias thm_4_2_clt := LuShiDing.tendsto_cdf_std_htW
+/-- Theorem 4.2(2), HT only, in one direction `w`, under Assumptions 1–4 for any `m`. The dependency
+graph has range `2m + 1`; the printed proof takes `2m`, which is too short. -/
+@[paper_result "Theorem 4.2" (verdict := partialProof) (severity := moderate)]
+alias thm_4_2_clt_ball := tendsto_cdf_std_htW_ball
 /-- Theorem 4.2(2) for randomized saturation designs with local exposure mappings. -/
-@[paper_result "Theorem 4.2" (verdict := partialProof)]
+@[paper_result "Theorem 4.2" (verdict := partialProof) (severity := moderate)]
 alias thm_4_2_clt_sat := LuShiDing.tendsto_cdf_std_htW_sat
-/-- Theorem 4.2(2) with Assumptions 3–4 discharged: fixed degree `Δ`, symmetric closeness, growing
-population, so `M_n = (Δ + 1)³` and `M_n⁴/n → 0`. -/
-@[paper_result "Theorem 4.2" (verdict := partialProof)]
+/-- Theorem 4.2(2) with Assumptions 3–4 discharged for `m = 1`: clusters of at most `Δ + 1` units,
+`|𝒢ᵢ| ≤ Δ`, symmetric closeness, and a growing population, so `M_n = (Δ + 1)³`. -/
+@[paper_result "Theorem 4.2" (verdict := partialProof) (severity := moderate)]
 alias thm_4_2_clt_sat_deg := LuShiDing.tendsto_cdf_std_htW_sat_of_degree
 
 /-! ### §5: variance estimation -/
 
+/-- Corollary 5.1(1), HT only: `n ŝe² − n Var Ŷᴴᵀ → 0` in probability, with `πᵢⱼ(e;e)` bounded below
+uniformly (the paper asks only for `πᵢⱼ > 0`). -/
+@[paper_result "Corollary 5.1" (verdict := partialProof) (severity := remark)]
+alias cor_5_1_consistency := tendstoInProb_nn_seSq
+/-- Corollary 5.1(1), HT only: the single-cell interval has asymptotic coverage at least `1 − α`. -/
+@[paper_result "Corollary 5.1" (verdict := partialProof) (severity := remark)]
+alias cor_5_1_coverage := wald_coverage_se
+/-- Corollary 5.1(2), HT only: the Cauchy–Schwarz interval for any contrast `∑ₑ wₑ Ŷᴴᵀ(e; Γ)` has
+asymptotic coverage at least `1 − α`. -/
+@[paper_result "Corollary 5.1" (verdict := partialProof) (severity := remark)]
+alias cor_5_1_coverage_cs := wald_coverage_vhatCS
 /-- Corollary 5.1, finite-sample core: `E ŝe² = Var Ŷᴴᵀ` when all `πᵢⱼ(e;e) > 0`. -/
 @[paper_result "Corollary 5.1" (verdict := partialProof) (severity := remark)]
 alias cor_5_1_core := E_seSq
-/-- Corollary 5.1: in size-2 sublocations, cluster-mates never share a cell with `a ≠ s`, so the
-hypothesis `πᵢⱼ > 0` fails for those cells (a missing caveat; Remark 5.1 covers the case). -/
+/-- Corollary 5.1: on the four-village example, cluster-mates never share a cell with `a ≠ s`, so
+the hypothesis `πᵢⱼ > 0` fails for those cells. -/
 @[paper_result "Corollary 5.1" (verdict := partialProof) (severity := remark)]
 alias cor_5_1_joint_zero := Witness.witness_joint_zero_mates
-/-- Remark 5.1: when some `πᵢⱼ = 0`, `E ŝe² − Var` is the sum of the dropped `ΓY` products. -/
-@[paper_result "Remark 5.1" (verdict := asStated)]
+/-- Remark 5.1, second sentence, HT only: the Aronow–Samii corrected estimator has mean at least the
+variance. The first sentence, no consistent estimator if `πᵢⱼ = 0` for *some* pair, is false as
+printed (exact computation and a hand argument, not Lean; see the note). -/
+@[paper_result "Remark 5.1" (verdict := partialProof) (severity := minor)]
+alias remark_5_1_conservative := Var_htW_le_E_seSqAS
+/-- Remark 5.1: when some `πᵢⱼ = 0`, `E ŝe² − Var` is `n⁻²` times the sum of the dropped `ΓY`
+products. The paper does not state this formula. -/
+@[paper_result "Remark 5.1" (verdict := partialProof) (severity := minor)]
 alias remark_5_1 := E_seSq_bias
-/-- §5.1: the Cauchy–Schwarz estimator `(∑|w| ŝe)²` is not conservative in finite samples
-(`E V̂ = 2 < 4 = Var`). -/
-@[paper_result "Section 5.1, conservative estimator" (verdict := asStated) (severity := remark)]
+/-- §5.1, HT only: the Cauchy–Schwarz estimator gives asymptotic coverage at least `1 − α`. -/
+@[paper_result "Section 5.1, conservative estimator" (verdict := partialProof)
+  (severity := remark)]
+alias sec_5_1_coverage := wald_coverage_vhatCS
+/-- §5.1: `(∑|w| ŝe)²` is not conservative in finite samples: `E V̂ = 2 < 4 = Var` on a one-unit
+coin design. That design violates Assumption 2; the mirror test has a four-village instance. -/
+@[paper_result "Section 5.1, conservative estimator" (verdict := partialProof)
+  (severity := remark)]
 alias sec_5_1_not_finite_conservative := coin_E_vhat_lt_var
 
 /-! ### Supplement -/
 
-/-- Lemma A.1: the row count of `Λ` is `Δ^{2m+1}`, not `Δ^{2m}`; the distance-3 dependence. -/
-@[paper_result "Lemma A.1" (verdict := corrected) (severity := moderate)]
+/-- Lemma A.1: the printed bound `‖Λ‖ ≤ Δ^{2m}(1/c + 1/c²)` is true. Its proof is not: it counts
+`Δ^{2m}` nonzero entries per row, and the range is `2m + 1`. -/
+@[paper_result "Lemma A.1" (verdict := asStated) (severity := moderate)]
+alias lemma_A_1 := opNorm_lam_le
+/-- Lemma A.1: a nonzero entry of `Λ` at distance `3 > 2m`, which refutes the proof's support step
+and not the norm bound. -/
+@[paper_result "Lemma A.1" (verdict := asStated) (severity := moderate)]
 alias lemma_A_1_counterexample := Range.lam_0_5_ne_zero
-/-- Lemma A.1, corrected support: `Λᵢⱼ = 0` once the footprints' clusters are disjoint. -/
-@[paper_result "Lemma A.1" (verdict := corrected) (severity := moderate)]
+/-- Lemma A.1, support of `Λ`: `Λᵢⱼ = 0` once the footprints' clusters are disjoint. -/
+@[paper_result "Lemma A.1" (verdict := asStated) (severity := moderate)]
 alias lemma_A_1_support := lam_eq_zero_of_disjoint
-/-- Lemma A.1, corrected row count: `(Δ + 1)³` nonzeros per row for a symmetric closeness
-relation, in place of `Δ^{2m} = Δ²`. -/
-@[paper_result "Lemma A.1" (verdict := corrected) (severity := moderate)]
+/-- Lemma A.1, row count for `m = 1` and symmetric closeness: `(Δ + 1)³` when clusters have at most
+`Δ + 1` units and `|𝒢ᵢ| ≤ Δ`. -/
+@[paper_result "Lemma A.1" (verdict := asStated) (severity := moderate)]
 alias lemma_A_1_row_count := depCount_foot_le_sym
-/-- Theorem S1, corrected: `Var(∑ₑ wₑ Ŷ(e)) ≤ V̄ = (∑ₑ |wₑ| √avar(e))²`. -/
-@[paper_result "Theorem S1" (verdict := corrected) (severity := nit)]
+/-- Theorem S1, the inequality only, corrected: `Var(∑ₑ wₑ Ŷ(e)) ≤ V̄ = (∑ₑ |wₑ| √avar(e))²`. The
+theorem's consistency claims are not formalized. -/
+@[paper_result "Theorem S1" (verdict := corrected) (severity := minor)]
 alias thm_S1 := var_sum_htW_le_vbar
-/-- Theorem S1: the printed `V̄ = ∑∑ |w||w'| avar·avar` is below the variance (`1/256 < 1/16`). -/
-@[paper_result "Theorem S1" (verdict := corrected) (severity := nit)]
-alias thm_S1_counterexample := coin_printed_vbar_lt
+/-- Theorem S1: the printed `V̄ = ∑∑ |w||w'| avar·avar` is below the variance on seven copies of the
+four-village Design Mechanism example with non-degenerate outcomes (`(487/560)² < 487/560`), and on
+any larger number. -/
+@[paper_result "Theorem S1" (verdict := corrected) (severity := minor)]
+alias thm_S1_counterexample := WitnessReplicated.printed_vbar_lt
 
 /-! ### Non-vacuity -/
 
@@ -200,18 +280,33 @@ alias witness_clt := Witness.witness_clt
 together on the four-village Design Mechanism example replicated `n + 1` times. -/
 @[paper_witness "Theorem 4.2"]
 alias witness_clt_sat := WitnessSat.witness_clt_sat
+/-- Assumptions 1–4 (`SeqAssumptions`) hold on the replicated four-village example. -/
+@[paper_witness "Theorem 4.2"]
+alias witness_assumptions := WitnessReplicated.seqAssumptions
+/-- The CLT for general `m` applied to the replicated four-village example. -/
+@[paper_witness "Theorem 4.2"]
+alias witness_clt_ball := WitnessReplicated.witness_clt_ball
+/-- Consistency of both estimators on the replicated four-village example. -/
+@[paper_witness "Section 3.1, unbiasedness"]
+alias witness_consistency := WitnessReplicated.witness_consistency
+/-- The Hájek linearization on the replicated four-village example. -/
+@[paper_witness "Theorem 4.1"]
+alias witness_hajek := WitnessReplicated.witness_hajek
 /-- `πᵢⱼ((a,a,a);(a,a,a)) > 0` on the four-village example, so Corollary 5.1's core applies. -/
 @[paper_witness "Corollary 5.1"]
 alias witness_joint_pos := Witness.witness_joint_pos
-/-- Positivity on the one-unit coin design, used by the Theorem S1 counterexamples. -/
-@[paper_witness "Theorem S1"]
-alias witness_coin := coin_positivity
 /-- Corollary 5.1's core applied to the four-village design at the cell `(a, a, a)`. -/
 @[paper_witness "Corollary 5.1"]
 alias witness_cor_5_1_applied := WitnessApplied.E_seSq_model
-/-- Theorem S1, corrected, applied to the one-unit coin design. -/
+/-- Corollary 5.1 for the HT estimator on the replicated four-village example at `(1,1,1)`. -/
+@[paper_witness "Corollary 5.1"]
+alias witness_coverage := WitnessReplicated.witness_coverage
+/-- The Cauchy–Schwarz interval on the replicated four-village example. -/
+@[paper_witness "Section 5.1, conservative estimator"]
+alias witness_sec_5_1_coverage := WitnessReplicated.witness_coverage
+/-- Theorem S1's inequality, corrected, on the replicated four-village example. -/
 @[paper_witness "Theorem S1"]
-alias witness_thm_S1_applied := WitnessApplied.var_sum_htW_le_vbar_coin
+alias witness_thm_S1_applied := WitnessReplicated.var_le_vbar
 
 /-! ### Not formalized -/
 
@@ -222,8 +317,9 @@ paper_not_formalized "Assumption 1"
 cluster-mates or no out-of-cluster neighbours (`S` or `H` constant). -/
 paper_not_formalized "Assumption 2"
 
-/-- Bounded degree: enters through the `depCount` bound `M`, at most `(Δ + 1)³` for a symmetric
-closeness relation (`depCount_foot_le_sym`). -/
+/-- Bounded degree: the field `degree` of `SeqAssumptions`, with symmetric closeness. The printed
+display bounds `|{j : k_j = k_i} ∪ 𝒢ᵢ|` and not the number of units close to `i` when closeness is
+asymmetric. -/
 paper_not_formalized "Assumption 3"
 
 /-- Non-degeneracy: the hypothesis `Var T_n ≥ σ²/n` in direction `w`. -/
@@ -233,8 +329,8 @@ paper_not_formalized "Equation (4)"
 dependency-graph Stein CLT replaces it. -/
 paper_not_formalized "Lemma A.2"
 
-/-- A fourth-moment count for a double sum (the count is `4nD³`, not `nD³`); not needed by
-anything formalized. -/
+/-- A variance bound for a double sum. The proof's tuple count `nD³` is too small (at most `4nD³`);
+whether the printed inequality fails is undecided. Not needed by anything formalized. -/
 paper_not_formalized "Lemma A.3" (severity := nit)
 
 /-- Covariate adjustment: asymptotic claims about an OLS-adjusted estimator. -/

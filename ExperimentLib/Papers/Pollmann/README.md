@@ -22,74 +22,79 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Eq. (3) | As stated |  | `Pollmann.Paper.eq3` |
 | Estimator τ̃ | As stated | nit | `Pollmann.Paper.tauTildeEstimate` |
 | Online Appendix 5, τ_marg = μ_t − μ_c | As stated |  | `Pollmann.Paper.app5_tauMarg` |
-| Theorem 1(i) | As stated | remark | `Pollmann.Paper.thm_1_i`, `Pollmann.Paper.thm_1_i_identity`, `Pollmann.Paper.thm_1_i_bound` |
+| Theorem 1(i) | Conditional | minor | `Pollmann.Paper.thm_1_i`, `Pollmann.Paper.thm_1_i_identity`, `Pollmann.Paper.thm_1_i_bound`, `Pollmann.Paper.thm_1_i_rare_counterexample` |
 | Theorem 1(ii) | As stated |  | `Pollmann.Paper.thm_1_ii`, `Pollmann.Paper.thm_1_ii_marg` |
 | Theorem 1(iii) | As stated |  | `Pollmann.Paper.thm_1_iii` |
 | Theorem 1(iv) | As stated | nit | `Pollmann.Paper.thm_1_iv`, `Pollmann.Paper.thm_1_iv_exposure` |
 | Remark after Theorem 1 | As stated |  | `Pollmann.Paper.remark_1_conservative`, `Pollmann.Paper.remark_1_VAA`, `Pollmann.Paper.remark_1_VCT` |
-| Theorem 1(v) | Partial | minor | `Pollmann.Paper.thm_1_v` |
-| Assumption 4 | Corrected | minor | `Pollmann.Paper.assumption_4_printed_const`, `Pollmann.Paper.assumption_4_printed_zero` |
+| Theorem 1(v) | Partial | minor | `Pollmann.Paper.thm_1_v`, `Pollmann.Paper.thm_1_v_rare_counterexample` |
+| Assumption 4 | Corrected | minor | `Pollmann.Paper.assumption_4_printed_const`, `Pollmann.Paper.assumption_4_printed_zero`, `Pollmann.Paper.assumption_4_repaired` |
 | Theorem 2 | As stated | remark | `Pollmann.Paper.thm_2`, `Pollmann.Paper.thm_2_full_support` |
-| Online Appendix 6, event Nᵢ(0) | Corrected | moderate | `Pollmann.Paper.app6_noneNear_counterexample` |
-| Online Appendix 6, conditional probabilities | Corrected | nit | `Pollmann.Paper.app6_isNearest`, `Pollmann.Paper.app6_noneNear` |
-| Definition of π̂ | Corrected | nit | `Pollmann.Paper.pi_hat_printed` |
-| Theorem 4 | As stated |  | `Pollmann.Paper.thm_4_bound`, `Pollmann.Paper.thm_4` |
-| Assumption 6(iii) | False (counterexample) | minor | `Pollmann.Paper.assumption_6_iii_fails` |
+| Online Appendix 6, event Nᵢ(0) | Corrected | nit | `Pollmann.Paper.app6_noneNear_counterexample`, `Pollmann.Paper.app6_noneNear_repair` |
+| Online Appendix 6, conditional probabilities | Corrected | nit | `Pollmann.Paper.app6_isNearest_cond`, `Pollmann.Paper.app6_noneNear_cond`, `Pollmann.Paper.app6_isNearest`, `Pollmann.Paper.app6_noneNear` |
+| Definition of π̂ | Corrected | nit | `Pollmann.Paper.pi_hat_printed`, `Pollmann.Paper.pi_hat` |
+| Theorem 4 | As stated | remark | `Pollmann.Paper.thm_4_full`, `Pollmann.Paper.thm_4_bound`, `Pollmann.Paper.thm_4`, `Pollmann.Paper.thm_4_off_support`, `Pollmann.Paper.thm_4_propBound_fails` |
 
 ### Non-vacuity witnesses
 
 - `Pollmann.Paper.witness_thm_1_i` (Theorem 1(i)): A sequence satisfying the hypotheses of Theorem 1(i).
 - `Pollmann.Paper.witness_thm_1_v` (Theorem 1(v)): A sequence satisfying the hypotheses of Theorem 1(v).
 - `Pollmann.Paper.witness_thm_4` (Theorem 4): A sequence satisfying the hypotheses of Theorem 4.
+- `Pollmann.Paper.witness_thm_4_full` (Theorem 4): A sequence satisfying the hypotheses of Theorem 4, with locations outside the candidate set.
 
 ### Not formalized
 
 - **Theorem 1(v) under Assumption 3(b)**: The 3(b) version needs the conditional-expectation exposure outcomes, a variance identity for the new summands and a Slutsky step in CDF form; feasible, not done.
 - **Theorem 1(i) at rate o_p(σ)**: The rate `τ̂ − τ̃ = o_p(σ)` needs `T/W_t − μ_t →p 0` at rate `\|𝕊\|^{-1/2}`, a ratio estimator.
-- **Theorem 3** (remark): Cross-fitted estimator with spatial folds; a large formalization, and the theorem assumes the CLT it would most need.
-- **Theorem 5**: The LASSO rate needs the LASSO basic inequality and restricted-eigenvalue theory, which neither Mathlib nor Causalean has.
+- **Theorem 3** (remark): Cross-fitted estimator with spatial folds; a large formalization. The theorem assumes the CLT it would most need, and its proof uses that `π̂_s` depends on `s` only through `Z_s` and the fold, which the statement does not say.
+- **Theorem 5**: The LASSO rate under restricted eigenvalues is upstream (PaperLib `SparseRegression`, TauCeti `Lasso/Rates`). The noise bound over clusters and the design-based assembly are not done.
 - **Online Appendix 6, τ̂_nearest**: Online Appendix 6 only claims `E τ̂_nearest ≈ τ(d)`, with no statement to check.
+- **Online Appendix 2, second example** (nit): The second Conley example says `σ²_rect < n Var(β̃₁)` except at `a₂ = 1`. By the paper's own formulas the gap is `(1 + a₂)²/32`, so equality is at `a₂ = −1` (exact enumeration in the mirror test).
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.Pollmann.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Designs.BernoulliMoments`, `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.ProductMeasure`, `ExperimentLib.Core.Design.BernoulliPoly`, `ExperimentLib.Core.Probability.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.Conditional`, `ExperimentLib.Statistics.DesignBased.GrowingDegreeCLT`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_pollmann.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-Equations (1) to (3), Theorem 1(i), (ii), (iii), and (iv), the conservative-variance remark, and
-Theorem 4 hold as stated, and the identification result of Theorem 2 holds once Assumption 4 is
-read as intended. The points below are places where the printed statements and the formal
-versions differ. Each one comes with a Lean counterexample and, where one exists, the repair that
-the formalization proves. The full argument is in
+These notes are about arXiv v3. The published version (Econometrica) was not read, so a finding may
+not apply to it.
+
+Equations (1) to (3), Theorem 1(ii), (iii), and (iv), the conservative-variance remark, and Theorem 4
+hold as stated, and the identification result of Theorem 2 holds once Assumption 4 is read as
+intended. Theorem 1(i) is proved under one added condition, and Theorem 1(v) in part. The full
+argument, with what each finding rests on, is in
 [`docs/notes/pollmann-proof-check.md`](../../../docs/notes/pollmann-proof-check.md).
 
-- **Online Appendix 6** defines `Nᵢ(0)` with the strict inequality `d(s, rᵢ) < d₀`, but
-  Assumption 3(a) only rules out effects from locations with `d(s, rᵢ) > d₀`. A realized location
-  at exactly `d₀` can move `Yᵢ` while `Nᵢ(0) = 1`: with one location at distance `d₀ = 1` and
-  effect 1, `Pr(Nᵢ(0) = 1) = 1` and `E[Yᵢ ∣ Nᵢ(0) = 1] = 1/2 ≠ 0 = Yᵢ(∅)`. The event needs
-  `d(s, rᵢ) ≤ d₀`. The two conditional probabilities below it have typos in the products and
-  exponents; the formalization proves the unconditional forms
-  `Pr(Nᵢ(0) = 1) = ∏_{s': d(s', rᵢ) ≤ d₀} (1 − π_{s'})` and
-  `Pr(Nᵢ(s) = 1) = π_s ∏_{s': d(s', rᵢ) < d(s, rᵢ)} (1 − π_{s'})`.
+- **Theorem 1(i) and 1(v)** need the average expected number treated `n̄(d)` to stay away from zero,
+  which v3 does not state. With one individual at each of `K` locations, no effect, outcomes `±1`,
+  and `π_s = 2/K`, the paper's Assumptions 1, 3(a), and 8(a) to (c) hold, but `τ̂ − τ̃` does not vanish
+  and `τ̃` equals `τ_marg` with probability tending to `e⁻²`, so it has no normal limit
+  (`RareTreatment.lean`). Theorem 1(i) is proved with the bound.
+- **Theorem 1(v)** is proved under Assumption 3(a), with that bound, `|𝕀| ≤ ρ|𝕊|`, and
+  `√|𝕊| σ ≥ σ_min`. The paper's own non-degeneracy condition, Assumption 8(c), is scaled by the number of
+  individuals; it should be scaled by the number of locations, because individuals with zero weight
+  count in the first (an example is computed exactly in the mirror test). The version under
+  Assumption 3(b) is not formalized.
+- **Theorem 1(i)** is also weaker than what the paper uses it for: carrying the CLT of part (v) over to
+  `τ̂` needs `τ̂ − τ̃ = o_p(σ)`. The formalization proves the exact identity
+  `τ̂ − τ̃ = (T/W_t − μ_t)(1 − W_t/W̄) − (C/W_c − μ_c)(1 − W_c/W̄)` and convergence in probability, not that
+  rate.
 - **Assumption 4** as printed does not exclude `s' = s`. With `s' = s` it says that removing any
   realized location leaves `Yᵢ` unchanged, so every outcome equals `Yᵢ(∅)` and `τ(d) = 0`. Theorem
-  2 holds under the intended reading `s' ≠ s`, and in a finite population it holds without
-  Assumptions 3(a) and 4.
-- **Theorem 1(v)** is proved under Assumption 3(a) with explicit rate and variance conditions. The
-  paper's proof also needs a non-degeneracy condition that the statement omits, and the version
-  under Assumption 3(b) is not formalized.
-- **Assumption 6(iii)** requires `π̂_s ∈ [0, 1 − c]` with probability one, but the type-mean
-  estimator offered as the example for Theorem 4 equals 1 whenever every location of a type is
-  realized, which has positive probability. A singleton type gives `π̂_s = 1` whenever `s` is
-  treated, so no `c > 0` works, and Theorem 3 cannot be applied to this `π̂` without trimming.
-  Theorem 4's rate for `π̂` is correct.
-- **Theorem 1(i)** states `τ̂ − τ̃ →p 0`, which is weaker than what the paper uses it for: carrying
-  the CLT of part (v) over to `τ̂` needs `τ̂ − τ̃ = o_p(σ)`. The proof's argument gives
-  `O_p(1/|𝕊|)`, which is enough but is not recorded. The formalization proves the exact identity
-  `τ̂ − τ̃ = (T/W_t − μ_t)(1 − W_t/W̄) − (C/W_c − μ_c)(1 − W_c/W̄)` and the `o_p(1)` rate
-  `|𝕊|^{−1/2}`.
+  2 holds under the intended reading `s' ≠ s` (`OnlyNearest`), and in a finite population it holds
+  without Assumptions 3(a) and 4.
+- **Theorem 4** is proved in full: the rate over the candidate set, and `π̂_s = 0` with probability one
+  outside it. A remark: this `π̂` equals 1 with positive probability, so it needs clipping to satisfy
+  Assumption 6(iii). The paper does not claim otherwise.
+- **Online Appendix 6** displays `Nᵢ(0)` with `d(s, rᵢ) < d₀`, while the sentence before it says "within
+  `d₀`". The event needs `d(s, rᵢ) ≤ d₀`: a location at exactly `d₀` can move `Yᵢ`. The two conditional
+  probabilities below it have typos; the correct ones are `condE_isNearest_eq` and
+  `condE_noneNear_eq`.
 - Small typos: in Theorem 1(iv), the display of `Ṽ_aa` carries its own `∑_{a ∈ {c, t}}`, so
   `Ṽ_tt` and `Ṽ_cc` are the same two-arm sum, and the inner sums over `m'` should run over `𝕄_{i'}`;
   `τ̃` prints `1{s ∋ S}` for `1{S ∋ s}`; and the definition of `π̂` has `1{S ∋ s}` for `1{S ∋ s'}`.
-  Independence (Assumption 1) is listed in Theorem 1(iv) but never used.
+  Independence (Assumption 1) is listed in Theorem 1(iv) but never used. In the second example of
+  Online Appendix 2, the rectangular-kernel limit equals the variance at `a₂ = −1`, not at `a₂ = 1`.

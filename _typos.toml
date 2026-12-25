@@ -49,6 +49,14 @@ extend-ignore-re = [
   "eigenvector assoicated",
   # Verbatim quote of Deng et al. (arXiv:2112.13299)
   "\\bCompliers\\b",
+  # Verbatim quote of Lu, Shi & Ding (arXiv:2603.19573)
+  "\\bexpecatation\\b",
+  # Abbreviation in a verbatim quote of Missault et al. (arXiv:2506.12654)
+  "\\bFPR\\b",
+  # Citation key and labels in verbatim quotes of Schultzberg et al. (arXiv:2402.11609)
+  "Offen2007",
+  "fpr_and_power",
+  "casesFPR",
   # The LaTeX environment, in verbatim displays
   "\\{multline\\*?\\}",
 ]

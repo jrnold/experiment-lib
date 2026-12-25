@@ -17,52 +17,90 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Outcome model | As stated |  | `SpilloverHeterogeneity.Paper.outcomeModel`, `SpilloverHeterogeneity.Paper.outcome_model_linEst` |
-| Assumption (Gaussian interference structure) | As stated |  | `SpilloverHeterogeneity.Paper.assumption_gaussian` |
-| Eq. var_endogenous_noise | As stated |  | `SpilloverHeterogeneity.Paper.eq_var_endogenous_noise`, `SpilloverHeterogeneity.Paper.eq_var_endogenous_noise_rowConst` |
-| Eq. var_inflation_DM | As stated | remark | `SpilloverHeterogeneity.Paper.eq_var_inflation_DM`, `SpilloverHeterogeneity.Paper.eq_var_inflation_DM_design`, `SpilloverHeterogeneity.Paper.eq_var_inflation_DM_balanced`, `SpilloverHeterogeneity.Paper.eq_var_inflation_DM_complete` |
-| Cancellation of the mean spillover | As stated | remark | `SpilloverHeterogeneity.Paper.cancellation_weights`, `SpilloverHeterogeneity.Paper.cancellation_common`, `SpilloverHeterogeneity.Paper.cancellation_rowConstMean` |
-| Mean drives bias, variance drives variance | As stated |  | `SpilloverHeterogeneity.Paper.bias_means`, `SpilloverHeterogeneity.Paper.bias_E_cond`, `SpilloverHeterogeneity.Paper.variance_only` |
-| Subtracting the mean spillover | As stated |  | `SpilloverHeterogeneity.Paper.subtract_mean_no_help` |
-| Variance does not vanish | As stated | remark | `SpilloverHeterogeneity.Paper.variance_not_vanishing`, `SpilloverHeterogeneity.Paper.variance_order_bounds` |
+| Outcome model | As stated |  | `SpilloverHeterogeneity.Paper.outcomeModel`, `SpilloverHeterogeneity.Paper.outcomeModel_period`, `SpilloverHeterogeneity.Paper.outcome_model_linEst` |
+| Assumption (Gaussian interference structure) | Not formalized |  | `SpilloverHeterogeneity.Paper.assumption_gaussian` |
+| Eq. var_endogenous_noise | Conditional |  | `SpilloverHeterogeneity.Paper.eq_var_endogenous_noise`, `SpilloverHeterogeneity.Paper.eq_var_endogenous_noise_outcome`, `SpilloverHeterogeneity.Paper.eq_var_endogenous_noise_rows`, `SpilloverHeterogeneity.Paper.eq_var_endogenous_noise_rowConst` |
+| Eq. var_inflation_DM | Conditional | moderate | `SpilloverHeterogeneity.Paper.eq_var_inflation_DM`, `SpilloverHeterogeneity.Paper.eq_var_inflation_DM_first`, `SpilloverHeterogeneity.Paper.eq_var_inflation_DM_counterexample`, `SpilloverHeterogeneity.Paper.eq_var_inflation_DM_carried_const`, `SpilloverHeterogeneity.Paper.eq_var_inflation_DM_design`, `SpilloverHeterogeneity.Paper.eq_var_inflation_DM_balanced`, `SpilloverHeterogeneity.Paper.eq_var_inflation_DM_complete` |
+| Cancellation of the mean spillover | As stated |  | `SpilloverHeterogeneity.Paper.cancellation_weights`, `SpilloverHeterogeneity.Paper.cancellation_common`, `SpilloverHeterogeneity.Paper.cancellation_rowConstMean` |
+| Mean drives bias, variance drives variance | Conditional |  | `SpilloverHeterogeneity.Paper.bias_means`, `SpilloverHeterogeneity.Paper.bias_tte`, `SpilloverHeterogeneity.Paper.bias_rowConst`, `SpilloverHeterogeneity.Paper.bias_E_cond`, `SpilloverHeterogeneity.Paper.variance_added`, `SpilloverHeterogeneity.Paper.variance_only` |
+| Subtracting the mean spillover | As stated | remark | `SpilloverHeterogeneity.Paper.subtract_common`, `SpilloverHeterogeneity.Paper.subtract_common_estimate`, `SpilloverHeterogeneity.Paper.subtract_mean_no_help` |
+| Variance does not vanish | As stated | remark | `SpilloverHeterogeneity.Paper.variance_not_vanishing`, `SpilloverHeterogeneity.Paper.variance_not_vanishing_unit`, `SpilloverHeterogeneity.Paper.variance_dim_bounds`, `SpilloverHeterogeneity.Paper.variance_order_bounds` |
+
+### Non-vacuity witnesses
+
+- `SpilloverHeterogeneity.Paper.witness_outcomePath` (Outcome model): A path of eq. (3.2) with two units, always treated, in which every outcome grows by one each period.
+- `SpilloverHeterogeneity.Paper.witness_networkNoise` (Eq. var_endogenous_noise): The paper's simulated messages `g_t = W_{t+1}` meet the condition for eq. (4.6) at every period.
+- `SpilloverHeterogeneity.Paper.witness_simulation` (Eq. var_inflation_DM): The paper's simulated model (`g_t = W_{t+1}`, `h_t = 1 − 1.2 W_{t+1}`) meets the condition for eq. (4.7) at every period, for any `N`, `μ`, and `σ² ≥ 0`.
+- `SpilloverHeterogeneity.Paper.witness_unit_noise` (Variance does not vanish): Messages `1` and `σ² = 1` on `2(n + 1)` units.
+- `SpilloverHeterogeneity.Paper.witness_var_unit` (Variance does not vanish): The same units with independent two-point weights of variance `1/N`.
 
 ### Not formalized
 
-- **Theorem 3 (Unit-level decomposition rule)**: State evolution and the Wasserstein bound `c√(t log N / N)` for `t ≥ 1`: these need approximate message passing, which the scope decision excludes.
-- **Gaussian weights as such**: `FiniteDesign` has finite support, so a Gaussian weight matrix is not an instance. Every exact result uses only means, variances and zero covariances, so it applies to any law with those moments; the CLTs use bounded weights.
-- **CLT for DM around its overall mean**: A CLT for DM around its overall mean needs a design CLT for the difference in means under the mean weights, which the library lacks for the balanced cluster design. `clt_dim_spill_mix` standardizes by the conditional mean and standard deviation instead.
-- **§4.3 to §5 methods and simulation**: The simulation (Figure `dm_simulation`) and the batching and cross-validation methods of §§4.3 to 5 are outside the scoped result.
+- **Proposition 3.1** (moderate): Outside the scope, and false as printed; checked by exact computation in the mirror test and by hand, not in Lean. (i) Eq. (3.6) puts the factor `M + M_t` in the coefficient `λ` of the interaction term, but that term belongs to `h_t`, which eq. (3.2) does not multiply by the interference matrix. (ii) Eq. (3.7) replaces the average of `Y_t W_{t+1}` by the product of averages, which fails under staggered rollout (`1/4` against `3/16`). (iii) Two distinct treatment probabilities do not identify the four coefficients of Algorithm 1.
+- **Theorem 4.2 (Unit-level decomposition rule)**: State evolution and the Wasserstein bound `c√(t log N / N)` for `t ≥ 1`: these need approximate message passing, which the scope decision excludes.
+- **Gaussian weights as such**: `FiniteDesign` has finite support, so a Gaussian weight matrix is not an instance. Every exact result uses only means, variances and zero covariances, so the same algebra applies to any law with those moments; the CLTs use bounded weights.
+- **CLT for DM around its overall mean**: The paper states no such theorem. It would need a design CLT for the difference in means under the mean weights; PaperLib has one for complete randomization with fixed potential outcomes, not with spillovers or for the balanced cluster design. `clt_dim_spill_mix` standardizes by the conditional mean and standard deviation instead.
+- **§4.2 simulation and §4.3 to §5 methods**: The simulation (Figure `dm_simulation`) and the batching and cross-validation methods are outside the scoped result.
+- **Assumption 3.2**: `asmp:Stable Interference Pattern`, convergent interference pattern. Outside the scoped result; not checked.
+- **Theorem 3.1**: `thm:consistency_informal`, the informal consistency statement. Outside the scoped result; not checked.
+- **Assumption 3.3**: `asmp:SE_decomposition`, weakly additive time trend. Outside the scoped result; not checked.
+- **Theorem 4.1**: State evolution for subpopulations. Outside the scoped result; not checked.
+- **Corollary 4.1**: `crl:SampleMean_decomposition`, the subpopulation-level decomposition rule. Outside the scoped result; not checked.
+- **Assumption B.1**: `asmp:apndx_Gaussian Interference Matrice`, Assumption 3.1 with the means moved out. Outside the scoped result; not checked.
+- **Assumption B.2**: `asmp:BL`, regularity conditions for state evolution. Outside the scoped result; not checked.
+- **Assumption B.3**: `asmp:weak_limits`, weak limits of the model's inputs. Outside the scoped result; not checked.
+- **Lemma B.1**: `lm:outcome_decomposition`, a step in the proof of Theorem 4.2. Outside the scoped result; not checked.
+- **Lemma B.2**: `lm:new_IM_distribution`, a step in the proof of Theorem 4.2. Outside the scoped result; not checked.
+- **Lemma B.3**: `lm:apndx_outcome_decomposition`, a step in the proof of Theorem 4.2. Outside the scoped result; not checked.
+- **Theorem B.1**: `thm:Batch_SE`, the formal state evolution for subpopulations. Outside the scoped result; not checked.
+- **Lemma B.4**: `lm:conditional dist of IM`, a step in the proof of Theorem B.1. Outside the scoped result; not checked.
+- **Lemma B.5**: `lm:conditional dist of outcome`, a step in the proof of Theorem B.1. Outside the scoped result; not checked.
+- **Lemma B.6**: `lm:Big lemma`, the main induction for Theorem B.1. Outside the scoped result; not checked.
+- **Corollary B.1**: `cl:alpha is bounded`, a step in the proof of Theorem B.1. Outside the scoped result; not checked.
+- **Lemma B.7**: `lm:finite variance`, a step in the proof of Theorem B.1. Outside the scoped result; not checked.
+- **Assumption C.1**: `asmp:independent_interference_mean`. Outside the scoped result; not checked.
+- **Assumption C.2**: `asmp:continuous_parameterization`. Outside the scoped result; not checked.
+- **Assumption C.3**: `asmp:affine_functions`. Outside the scoped result; not checked.
+- **Assumption C.4**: `asmp:consistent_parameter_estimation`. Outside the scoped result; not checked.
+- **Assumption C.5**: `asmp:all_control_initialization`. Outside the scoped result; not checked.
+- **Theorem C.1**: `thm:consistency`, the formal consistency theorem. Outside the scoped result; not checked.
+- **Proposition C.1**: `prp:BRD_consistency`, consistency of least squares when `X'X` is invertible. Outside the scoped result; not checked.
+- **Assumption D.1**: `asmp:additive_baseline`. Outside the scoped result; not checked.
+- **Theorem E.1**: `thm:SLLN`, a strong law used in the appendix proofs. Outside the scoped result; not checked.
+- **Theorem E.2**: `thm:SLLN-2`, a strong law used in the appendix proofs. Outside the scoped result; not checked.
+- **Lemma E.1**: `lm:Gap_with_Gaussian_vector`, an auxiliary bound. Outside the scoped result; not checked.
+- **Lemma E.2**: `lm:Gap_with_Gaussian`, an auxiliary bound. Outside the scoped result; not checked.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.SpilloverHeterogeneity.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.TwoStageInterference.Variance`, `Causalean.Mathlib.Probability.SteinMethod.DepGraphCLT`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.ProductMeasure`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Results.DiffInMeans`, `ExperimentLib.Statistics.DesignBased.Designs`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_spillover_heterogeneity.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
-The one-step results check as stated, and the formalization proves them in a more general form (any
-weight law with given first two moments, any design, any clustering, and sparse graphs). The points
-below are places where a printed remark needs a condition or a reading to be exactly true. The full
-argument is in
+At one step the paper's variance formulas hold exactly, and the formalization proves them for any
+weight law with given first two moments, any design, any clustering, and sparse graphs. `Dynamic.lean`
+states the paper's recursion and says when the formulas hold at later periods. The full argument is in
 [`docs/notes/spillover-heterogeneity-proof-check.md`](../../../docs/notes/spillover-heterogeneity-proof-check.md).
 
-- **Eq. `var_inflation_DM`** is exact at `t = 0`, not only approximate. The paper approximates `ξᵢ`
-  as `N(0, 1/N)`, but with `Y_0` independent of `A` the rows of `A` are independent given the
-  assignment, so `(A g)ᵢ` has variance `(σ²/N)‖g‖²` exactly and the rows are uncorrelated. The
-  approximation matters only for `t ≥ 1`, where `g_t` depends on the same `A`.
-- **The cancellation of `μ Ḡ`** in the difference in means needs row-constant means. With
-  `μ^{ij} ≡ μ` it holds. For general `μ^{ij}`, unit `i`'s mean spillover is `(1/N)∑ⱼ μ^{ij} gⱼ`,
-  which differs across units and does not cancel. The Lean statement takes the weakest condition,
-  that `∑ₖ mᵢₖ gₖ` is the same for every unit, and `bias_dim_spill` gives the bias in general.
-- **"The variance term does not vanish as `N → ∞`"** refers to the per-unit noise `(σ²/N)‖g‖²`,
-  which is of order one because `‖g‖² ≍ N`. The difference-in-means inflation multiplies it by
-  `1/n_T + 1/n_C`, so it is `Θ(1/N)` when both arms are a fixed share of `N`, the same order as the
-  observation-noise contribution. For arms of size at least `a`,
-  `4σ²‖g‖²/N² ≤ hetVar ≤ 2σ²‖g‖²/(aN)`.
-- **Scope.** The state-evolution and Wasserstein bound of the decomposition theorem (`t ≥ 1`) is not
-  formalized, since it needs approximate message passing. Gaussian weights as such are not an
-  instance of `FiniteDesign`, so the exact results use only means, variances, and zero covariances,
-  and the CLTs use bounded weights.
-- Small typo: the discussion after eq. `var_inflation_DM` calls it the variance inflation of
-  `τ̂^DM_t`, where the estimator just defined is `τ̂^DM_{t+1}`.
+- **Eq. (4.7), `var_inflation_DM`, leaves out carried noise at later periods (moderate).** It is
+  exact when the period's messages `g_t` and direct terms `h_t` do not depend on the interference
+  matrix, which is always so at `t = 0` and holds throughout the paper's simulation. If `h_t` depends
+  on the past outcome and the matrix persists, noise from earlier periods arrives through `h_t(Y_t)`.
+  With `N = 4`, `σ² = 3`, and `h_t = Y_t`, the variance at time 2 is `9/2` and the formula gives
+  `3/2`; with equal treatments in both periods the ratio is 4 for every `N`. The paper calls the
+  formula approximate, but the approximation it names does not account for this term.
+- **Proposition 3.1 is false as printed (moderate, not formalized).** The interaction coefficient
+  should not carry `M + M_t`, the recursion fails under staggered rollout, and two distinct treatment
+  probabilities do not identify the four coefficients. The instances are computed exactly in the
+  mirror test; the limit in `N` is by hand.
+- **Subtracting `μ Ḡ_t`** does not change the difference in means, so it cannot reduce that
+  estimator's bias. The paper's sentence names no estimator (remark).
+- **"Does not vanish"** refers to the per-unit noise `(σ²/N)‖g‖²`, which tends to a positive limit when
+  `‖g‖²/N` does. The inflation of the difference in means is of order `1/N` (remark).
+- **Scope.** The unit-level decomposition rule (Theorem 4.2) and state evolution are not formalized,
+  since they need approximate message passing. Gaussian weights are not an instance of
+  `FiniteDesign`, so the exact results use only means, variances, and zero covariances, and the CLTs
+  use bounded weights.

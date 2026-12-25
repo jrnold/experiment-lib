@@ -35,18 +35,22 @@ regular balanced switchback designs, and Lemmas 2–4.
   `W̃` have `pS` ones and `p ≠ 1/2`; `balanced_half_stack`: balanced with `p = 1/2` when every row
   of `W̃` has `S/2` ones; `isRegular_compDesign_half`: the stacked Lemma 2 design is regular with `Q
   = 1/2` when `2r = S`.
+* `IsRBSD`: **Definition 6**, a regular design conditioned on balance.
+  `isRBSD_compDesign_half`: the stacked Lemma 2 design with `2r = S` is an RBSD, and every draw is
+  balanced. `not_isRBSD_paper_example`: no RBSD exists for the paper's example.
 * `sampler_misses`, `complement_sampler_misses` (`S = 2`), `complement_sampler_misses_four`
   (`S = 4`, inside Lemma 2's range): a balanced matrix that the complement sampler never
-  produces, while the uniform balanced design gives it positive mass.
+  produces, while the uniform balanced design gives it positive mass. So the sampler's RBSD is
+  not the uniform one.
 * `design_ext`, `E_crd_two`, `E_compDesign_unit`: tools for computing under `compDesign`.
 * `piL_compDesign_inl_ne_zero_iff`, `piL_compDesign_inr_ne_zero_iff`: the run-of-ones probability is
   nonzero iff `j + 1 ≤ r` (original rows) or `j + 1 ≤ S − r` (complement rows).
-* `compDesign`: the stacked Lemma 2 design. **Lemma 4**: `lemma4_top` (window of ones in an
-  original row, `C(r, j+1)/C(S, j+1)`), `lemma4_bottom_zero` (window of zeros in a complement
-  row, the same), `piL_compDesign_inr_true` (window of ones in a complement row,
-  `C(S − r, j+1)/C(S, j+1)`), and `piL_compDesign_half_one`, the `p = 1/2`, `j = 1` value
-  `(S − 2)/(4(S − 1))`. All need `j ≤ s − 1` (index `j ≤ s`), so that the window has `j + 1`
-  steps.
+* `compDesign`: the stacked Lemma 2 design. **Lemma 4**: `piL_compDesign_half` (every row, when
+  `2r = S`). For any `r`: `piL_compDesign_eq` (window of ones in an original row, and of zeros in a
+  complement row, `C(r, j+1)/C(S, j+1)`) and `piL_compDesign_inr_true` (window of ones in a
+  complement row, `C(S − r, j+1)/C(S, j+1)`). `piL_compDesign_half_two` is the `p = 1/2`, `j = 1`
+  value `(S − 2)/(4(S − 1))`, and `tendsto_window_prob` gives the limits. All need `j ≤ s − 1`
+  (index `j ≤ s`), so that the window has `j + 1` steps.
 -/
 module
 
@@ -63,6 +67,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FinCases
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 @[expose] public section
 
@@ -70,7 +75,8 @@ open scoped BigOperators
 open Finset Causalean.Experimentation.DesignBased
 open Causalean.Experimentation.TwoStageInterference (crdOn)
 open ExperimentLib.Statistics.DesignBased (uniformOn E_uniformOn crdMom crdMom_one crdMom_two
-  crdMom_eq_choose crdMom_ne_zero_iff crdOn_prob crdOn_prob_pair E_crdOn_all_true E_crdOn_not)
+  crdMom_eq_choose crdMom_ne_zero_iff cast_descFactorial_real crdOn_prob crdOn_prob_pair
+  E_crdOn_all_true E_crdOn_not)
 
 set_option linter.unusedSectionVars false
 
@@ -391,7 +397,7 @@ theorem balanced_half_stack {V : Type*} [Fintype V] (Wt : Assign V S)
     rw [hc, Fintype.card_sum]
     push_cast; ring
 
-/-! ### The complement sampler is not uniform on the balanced set -/
+/-! ### The complement sampler's law is not uniform on the balanced set -/
 
 /-- A `4 × 2` balanced matrix in which units `n` and `n + 2` have the same row. -/
 def wStar : Assign (Fin 2 ⊕ Fin 2) 2 := Sum.elim (fun v s => decide (s = v))
@@ -439,7 +445,7 @@ theorem sampler_misses (w : Assign (Fin 2 ⊕ Fin 2) S)
     simp only [hw, ↓reduceIte, mul_one]
     positivity
 
-/-- **The complement sampler does not sample the balanced design** (`N = 4`, `S = 2`): [`wStar`
+/-- **The complement sampler's law is not the uniform balanced design** (`N = 4`, `S = 2`): [`wStar`
 is never produced by a stacked design but has positive probability under the uniform balanced
 design](goal), for [any law `D'` of `W̃`](hyp:D'). `S = 2` is outside Lemma 2's range; see
 `complement_sampler_misses_four`. -/
@@ -600,6 +606,179 @@ theorem isRegular_compDesign_half {V : Type*} [Fintype V] [DecidableEq V] (r : �
       Nat.cast_sub hr, hS']
     field_simp
     ring
+
+/-! ### The complement design as a regular balanced design (Definition 6) -/
+
+/-- An [outcome of a pushed-forward design with positive mass comes from one with positive
+mass](goal), for [a map `f`](hyp:f). -/
+lemma exists_of_map_p_ne_zero {Ω Ω' : Type*} [Fintype Ω] [Fintype Ω'] (D : FiniteDesign Ω)
+    (f : Ω → Ω') (y : Ω') (h : (D.map f).p y ≠ 0) : ∃ z, f z = y ∧ D.p z ≠ 0 := by
+  by_contra hne
+  push Not at hne
+  apply h
+  rw [FiniteDesign.map_p]
+  refine Finset.sum_eq_zero fun z _ => ?_
+  split_ifs with hz
+  · exact hne z hz
+  · rfl
+
+/-- An [event that contains the support has probability one](goal). -/
+lemma Pr_eq_one_of_support {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (A : Ω → Prop)
+    [DecidablePred A] (h : ∀ z, D.p z ≠ 0 → A z) : D.Pr A = 1 := by
+  rw [← D.p_sum]
+  unfold FiniteDesign.Pr FiniteDesign.E
+  refine Finset.sum_congr rfl fun z _ => ?_
+  by_cases hz : D.p z = 0
+  · simp [hz]
+  · simp [FiniteDesign.ind, h z hz]
+
+/-- **Definition 6.** [`D` is a regular balanced switchback design (RBSD)](goal) with
+[breakpoints `K` and weights `Q = (p, …, p)`](hyp:K,p): it is the law of a draw from some
+`(K, Q)`-regular design (Definition 4 as printed), retained only if it is `p`-balanced. The
+retained event must have positive probability, or the law does not exist. -/
+def IsRBSD (D : FiniteDesign (Assign U S)) (K : Finset (Fin S)) (p : ℝ) : Prop :=
+  ∃ D₀ : FiniteDesign (Assign U S), IsRegular D₀ K (fun _ => p) ∧ 0 < D₀.Pr (Balanced p) ∧
+    ∀ W, D.p W = if Balanced p W then D₀.p W / D₀.Pr (Balanced p) else 0
+
+/-- [No RBSD exists for the paper's §4.2.3 breakpoints](goal) `K = {1, 2, 3}` with `S = 10` and
+`p = 1/2`, for [any nonempty set of units](hyp:U). -/
+theorem not_isRBSD_paper_example [Nonempty U] (D : FiniteDesign (Assign U 10)) :
+    ¬ IsRBSD D K10 (1 / 2) := by
+  rintro ⟨D₀, hreg, hpos, -⟩
+  exact hpos.ne' (paper_example_rbsd_empty D₀ _ hreg)
+
+/-- [A supported draw of Lemma 2's design has `r` ones in every row](goal). -/
+lemma rowCount_of_permDesign (r : ℕ) (hr : r ≤ S) (W : Assign U S)
+    (hW : (permDesign U S r hr).p W ≠ 0) (n : U) : rowCount W n = r := by
+  have hn : (crdOn (U := Fin S) r (by simpa using hr)).p (W n) ≠ 0 := by
+    unfold permDesign at hW
+    rw [prodDesign_p] at hW
+    exact Finset.prod_ne_zero_iff.1 hW n (mem_univ n)
+  obtain ⟨T, hT, -⟩ := exists_of_map_p_ne_zero _ _ _ hn
+  unfold rowCount
+  rw [← hT]
+  have : (univ.filter fun s =>
+      Causalean.Experimentation.TwoStageInterference.crdToBoolOn r T s = true) = T.val := by
+    ext s; simp [Causalean.Experimentation.TwoStageInterference.crdToBoolOn]
+  rw [this, T.2]
+
+/-- [Every supported draw of the complement design is `1/2`-balanced](goal) when [`S =
+2r`](hyp:hS). -/
+theorem balanced_of_compDesign_half {V : Type*} [Fintype V] [DecidableEq V] (r : ℕ) (hr : r ≤ S)
+    (hS : 2 * r = S) (W : Assign (V ⊕ V) S) (hW : (compDesign V S r hr).p W ≠ 0) :
+    Balanced (1 / 2) W := by
+  obtain ⟨Wt, rfl, hWt⟩ := exists_of_map_p_ne_zero _ _ _ hW
+  exact balanced_half_stack Wt fun v => by rw [rowCount_of_permDesign r hr Wt hWt v, hS]
+
+/-- **What the sampler of Lemmas 2 and 3 delivers.** When [`S = 2r` with `r ≥ 1`](hyp:hS,hr1),
+[every draw of the complement design is `1/2`-balanced, the design is regular with every step a
+breakpoint and `Q = 1/2`, and it is an RBSD in the sense of Definition 6](goal): it is regular
+and the retention step of that definition leaves it unchanged. -/
+theorem isRBSD_compDesign_half {V : Type*} [Fintype V] [DecidableEq V] (r : ℕ) (hr : r ≤ S)
+    (hS : 2 * r = S) (hr1 : 1 ≤ r) :
+    (∀ W, (compDesign V S r hr).p W ≠ 0 → Balanced (1 / 2) W) ∧
+      IsRegular (compDesign V S r hr) univ (fun _ => (1 : ℝ) / 2) ∧
+      IsRBSD (compDesign V S r hr) univ (1 / 2) := by
+  have hbal := balanced_of_compDesign_half (V := V) r hr hS
+  have hreg := isRegular_compDesign_half (V := V) r hr hS hr1
+  have hone := Pr_eq_one_of_support (compDesign V S r hr) (Balanced (1 / 2)) hbal
+  refine ⟨hbal, hreg, compDesign V S r hr, hreg, by rw [hone]; norm_num, fun W => ?_⟩
+  rw [hone, div_one]
+  split_ifs with h
+  · rfl
+  · by_contra hne
+    exact h (hbal W hne)
+
+/-! ### Lemma 4 for every row when `p = 1/2` -/
+
+/-- A window of zeros in an original row is [a window of ones in its complement](goal). -/
+lemma pr_compDesign_inl_false {V : Type*} [Fintype V] [DecidableEq V] (r : ℕ) (hr : r ≤ S)
+    (A : Finset (Fin S)) (v : V) :
+    (compDesign V S r hr).Pr (fun W => ∀ t ∈ A, W (Sum.inl v) t = false) =
+      crdMom S (S - r) A.card := by
+  rw [← pr_compDesign_inr_true r hr A v, compDesign, FiniteDesign.Pr_map, FiniteDesign.Pr_map]
+  exact FiniteDesign.Pr_congr _ _ _ fun W => by simp
+
+/-- **Lemma 4 for `p = 1/2`, every row.** When [`S = 2r`](hyp:hS), at [a step whose lag-`j` window
+lies inside the experiment](hyp:hj), [every unit has a run of `j + 1` ones, and a run of `j + 1`
+zeros, with probability `C(r, j+1)/C(S, j+1)`](goal). -/
+theorem piL_compDesign_half {V : Type*} [Fintype V] [DecidableEq V] (r : ℕ) (hr : r ≤ S)
+    (hS : 2 * r = S) (j : ℕ) (s : Fin S) (hj : j ≤ s.val) (b : Bool) (u : V ⊕ V) :
+    piL (compDesign V S r hr) b j u s =
+      ((r.choose (j + 1) : ℕ) : ℝ) / (S.choose (j + 1)) := by
+  have hSr : S - r = r := by omega
+  unfold piL allOn
+  rcases u with v | v <;> cases b
+  · rw [pr_compDesign_inl_false, card_winSet j s hj, crdMom_eq_choose, hSr]
+  · rw [pr_compDesign_inl_true, card_winSet j s hj, crdMom_eq_choose]
+  · rw [pr_compDesign_inr_false, card_winSet j s hj, crdMom_eq_choose]
+  · rw [pr_compDesign_inr_true, card_winSet j s hj, crdMom_eq_choose, hSr]
+
+/-- **The `p = 1/2`, `j = 1` display, every row.** With [`S = 2r ≥ 2`](hyp:hS,hr1) and [`s ≥ 2`
+(index `≥ 1`)](hyp:hs), [every unit has two treatments in a row, and two controls in a row, with
+probability `(S − 2)/(4(S − 1))`](goal). -/
+theorem piL_compDesign_half_two {V : Type*} [Fintype V] [DecidableEq V] (r : ℕ) (hr : r ≤ S)
+    (hS : 2 * r = S) (hr1 : 1 ≤ r) (s : Fin S) (hs : 1 ≤ s.val) (b : Bool) (u : V ⊕ V) :
+    piL (compDesign V S r hr) b 1 u s = ((S : ℝ) - 2) / (4 * ((S : ℝ) - 1)) := by
+  obtain ⟨v⟩ : Nonempty V := by rcases u with v | v <;> exact ⟨v⟩
+  rw [← piL_compDesign_half_one r hr hS hr1 s hs v, piL_compDesign_half r hr hS 1 s hs b u,
+    piL_compDesign_half r hr hS 1 s hs true (Sum.inl v)]
+
+/-- **The limits after Lemma 4.** [`(S − 2)/(4(S − 1)) → 1/4` as `S → ∞`, and, with `S = 2r`, the
+probability `C(r, j+1)/C(S, j+1)` of `j + 1` equal assignments in a row tends to `(1/2)^{j+1}`,
+that of `j + 1` heads](goal), for [every `j`](hyp:j). -/
+theorem tendsto_window_prob (j : ℕ) :
+    Filter.Tendsto (fun S : ℕ => ((S : ℝ) - 2) / (4 * ((S : ℝ) - 1))) Filter.atTop
+        (nhds (1 / 4)) ∧
+      Filter.Tendsto (fun r : ℕ => ((r.choose (j + 1) : ℕ) : ℝ) / ((2 * r).choose (j + 1)))
+        Filter.atTop (nhds ((1 / 2) ^ (j + 1))) := by
+  have hinv : ∀ c : ℝ, Filter.Tendsto (fun n : ℕ => c / (n : ℝ)) Filter.atTop (nhds 0) :=
+    fun c => tendsto_const_div_atTop_nhds_zero_nat c
+  constructor
+  · have h : Filter.Tendsto (fun n : ℕ => (1 - 2 / (n : ℝ)) / (4 * (1 - 1 / (n : ℝ))))
+        Filter.atTop (nhds ((1 - 0) / (4 * (1 - 0)))) :=
+      (tendsto_const_nhds.sub (hinv 2)).div
+        (tendsto_const_nhds.mul (tendsto_const_nhds.sub (hinv 1))) (by norm_num)
+    rw [show ((1 : ℝ) - 0) / (4 * (1 - 0)) = 1 / 4 by norm_num] at h
+    refine h.congr' ?_
+    filter_upwards [Filter.eventually_gt_atTop 0] with n hn
+    have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    rw [show (1 : ℝ) - 2 / n = (n - 2) / n by field_simp,
+      show 4 * ((1 : ℝ) - 1 / n) = 4 * (n - 1) / n by field_simp, div_div_div_cancel_right₀ hn']
+  · have hfac : ∀ t : ℕ, Filter.Tendsto
+        (fun r : ℕ => ((r : ℝ) - t) / (((2 * r : ℕ) : ℝ) - t)) Filter.atTop (nhds (1 / 2)) := by
+      intro t
+      have h : Filter.Tendsto (fun r : ℕ => (1 - (t : ℝ) / r) / (2 - (t : ℝ) / r))
+          Filter.atTop (nhds ((1 - 0) / (2 - 0))) :=
+        (tendsto_const_nhds.sub (hinv t)).div (tendsto_const_nhds.sub (hinv t)) (by norm_num)
+      rw [show ((1 : ℝ) - 0) / (2 - 0) = 1 / 2 by norm_num] at h
+      refine h.congr' ?_
+      filter_upwards [Filter.eventually_gt_atTop 0] with r hr
+      have hr' : (r : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
+      rw [show (1 : ℝ) - t / r = (r - t) / r by field_simp,
+        show (2 : ℝ) - t / r = (2 * r - t) / r by field_simp, div_div_div_cancel_right₀ hr']
+      push_cast
+      rfl
+    have hprod := tendsto_finsetProd (range (j + 1)) fun t _ => hfac t
+    simp only [prod_const, card_range] at hprod
+    refine hprod.congr fun r => ?_
+    rw [← crdMom_eq_choose, crdMom, cast_descFactorial_real, cast_descFactorial_real,
+      prod_div_distrib]
+
+/-- **Lemma 4 and its display at `S = 4`, `p = 1/2`.** [Two equal assignments in a row have
+probability `1/6 = (4 − 2)/(4 · 3)` for every one of four units, and the limits of
+`tendsto_window_prob` hold at `j = 1`](goal). It shows that the hypotheses can hold together. -/
+theorem window_prob_model :
+    (∀ (b : Bool) (u : Fin 2 ⊕ Fin 2),
+        piL (compDesign (Fin 2) 4 2 (by norm_num)) b 1 u 3 = 1 / 6) ∧
+      Filter.Tendsto (fun r : ℕ => ((r.choose 2 : ℕ) : ℝ) / ((2 * r).choose 2)) Filter.atTop
+        (nhds (1 / 4)) := by
+  refine ⟨fun b u => ?_, ?_⟩
+  · rw [piL_compDesign_half_two 2 (by norm_num) rfl (by norm_num) 3 (by decide) b u]
+    norm_num
+  · have h := (tendsto_window_prob 1).2
+    norm_num at h ⊢
+    exact h
 
 /-! ### When Lemma 4's probabilities vanish -/
 

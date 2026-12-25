@@ -11,9 +11,13 @@ Non-vacuity checks for `ExperimentLib.ShekharHoward`.
 * Proposition 4.3 on `D = [0, 1]` with the catalog `{0, 1}` (a `1/2`-net) and `R(d) = d`.
 * Theorem 4.5 with two designs and two mechanisms: true geometry risks `1, 2` (design `false`) and
   `3, 4` (design `true`), each estimated `1/10` too high. The margin `2 > 2 ε_T = 1/5`, so the
-  empirical minimizer `false` is robust-optimal.
+  empirical minimizer `false` is robust-optimal. On the same instance `false` is the robust target
+  of Definition 3 and is componentwise minimal (Lemma B.1).
+* Eq. (4) with four units in two clusters of two: treating one whole cluster, and treating one unit
+  per cluster, each chosen by a fair coin. Both expected scores are `1/2`.
 -/
 public import ExperimentLib.Papers.ShekharHoward.Duality
+public import ExperimentLib.Papers.ShekharHoward.Geometry
 
 open MeasureTheory Set ExperimentLib.ShekharHoward
 open scoped ENNReal NNReal
@@ -99,7 +103,7 @@ lemma cat_net : ∀ d : Icc (0 : ℝ) 1, ∃ d' ∈ cat, dist d d' ≤ 1 / 2 := 
 [`min_{cat} R ≤ inf R + 1/2`](goal). -/
 theorem witness_catalog :
     cat.inf' cat_nonempty Subtype.val ≤ (⨅ d : Icc (0 : ℝ) 1, d.1) + (1 : ℝ≥0) * (1 / 2) :=
-  finiteCatalog_le cat_nonempty cat_net (LipschitzWith.subtype_val _)
+  finiteCatalog_le cat_nonempty cat_net (LipschitzWith.subtypeVal _)
 
 /-! ### Theorem 4.5 -/
 
@@ -164,5 +168,61 @@ theorem witness_selector :
     · norm_num
   · have := hshort (1 / 5) d hd
     rwa [risk_εc] at this
+
+/-- **Definition 3.** On the same instance [design `false` is the robust target](goal). -/
+theorem witness_target : IsRobustTarget (fun d θ => risk w (x d θ)) univ univ false :=
+  (isRobustTarget_univ_iff _ _).2 (by rw [robustRisk_x, optRisk_x]; simp)
+
+/-- **Lemma B.1.** On the same instance design `false` is optimal for every nonnegative weight
+vector, so [its geometry score is the smaller one](goal). -/
+theorem witness_dominance (θ : Bool) : (x false θ).G ≤ (x true θ).G := by
+  refine (componentwise_le_of_forall_weights x false (fun θ w hw d => ?_) true θ).1
+  have h : geo false θ ≤ geo d θ := by cases d <;> simp [geo]
+  simpa [risk, nonGeo, x] using mul_le_mul_of_nonneg_left h hw.1
+
+/-! ### Eq. (4) -/
+
+/-- A fair coin. -/
+noncomputable def coin : Measure Bool :=
+  (2⁻¹ : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true)
+
+instance : IsProbabilityMeasure coin := ⟨by simp [coin, ENNReal.inv_two_add_inv_two]⟩
+
+/-- Treat one whole cluster `{(c, false), (c, true)}`, chosen by the coin. -/
+def zCluster (ω : Bool) (i : Bool × Bool) : ℝ := if i.1 = ω then 1 else 0
+
+/-- Treat one unit in each cluster, chosen by the coin. -/
+def zWithin (ω : Bool) (i : Bool × Bool) : ℝ := if i.2 = ω then 1 else 0
+
+lemma integral_coin (f : Bool → ℝ) : ∫ ω, f ω ∂coin = (f false + f true) / 2 := by
+  rw [coin, integral_smul_measure, integral_add_measure .of_finite .of_finite, integral_dirac,
+    integral_dirac]
+  simp; ring
+
+/-- **Eq. (4).** At the grid point `γ_g = 3/10`, `γ_b = 1/2`, `λ = 1/5`, with cluster shares, one
+budget pool of all four units, and an unchanged lagged assignment,
+[treating a whole cluster and treating one unit per cluster both have expected score
+`1/2`](goal). -/
+theorem witness_geometry :
+    ∫ ω, empiricalGeometry (3 / 10) (1 / 2) (1 / 5) (groupWeights Prod.fst)
+        (groupWeights fun _ : Bool × Bool => ()) (zCluster ω) (zCluster ω) ∂coin = 1 / 2 ∧
+      ∫ ω, empiricalGeometry (3 / 10) (1 / 2) (1 / 5) (groupWeights Prod.fst)
+        (groupWeights fun _ : Bool × Bool => ()) (zWithin ω) (zWithin ω) ∂coin = 1 / 2 := by
+  have key : ∀ Z : Bool → Bool × Bool → ℝ, (∀ ω i, Z ω i ∈ Icc (0 : ℝ) 1) →
+      (∀ i, Z false i + Z true i = 1) →
+      ∫ ω, empiricalGeometry (3 / 10) (1 / 2) (1 / 5) (groupWeights Prod.fst)
+        (groupWeights fun _ : Bool × Bool => ()) (Z ω) (Z ω) ∂coin = 1 / 2 := fun Z h01 hZ => by
+    have hp : ∀ i, ∫ ω, Z ω i ∂coin = 1 / 2 := fun i => by rw [integral_coin, hZ]
+    rw [integral_empiricalGeometry (p := 1 / 2) (by norm_num) (isShare_groupWeights _)
+      (isShare_groupWeights _) (fun _ => measurable_from_top) h01 (fun _ => measurable_from_top) h01
+      hp hp]
+    norm_num
+  constructor
+  · refine key _ (fun ω i => ?_) fun i => ?_
+    · unfold zCluster; split <;> simp
+    · rcases i with ⟨_ | _, _⟩ <;> simp [zCluster]
+  · refine key _ (fun ω i => ?_) fun i => ?_
+    · unfold zWithin; split <;> simp
+    · rcases i with ⟨_, _ | _⟩ <;> simp [zWithin]
 
 end ExperimentLib.ShekharHoward.Witness

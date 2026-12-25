@@ -10,24 +10,29 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/SchultzbergAnkargrenFranberg/README.md.
 END ATTRIBUTION -/
 /-
-Schultzberg, Ankargren & Frånberg (arXiv:2402.11609v1): §3.3 and Appendix B (Tables 7 and 8), the
-error rates of Decision Rule 1 when the tests are independent.
+Schultzberg, Ankargren & Frånberg (arXiv:2402.11609v1): §3.4 and Appendix B (Tables 7 and 8), the
+error rates of Decision Rule 1 when the tests are independent or perfectly dependent.
 
-* `real_allRej_of_iIndepSet`: for independent rejection events, `P(all reject) = ∏ P(reject)`.
+* `real_allRej_of_iIndepSet`, `real_ship1_of_iIndepSet`: for independent rejection events,
+  `P(all reject) = ∏ P(reject)` and `P(ship₁) = ∏ⱼ P(Rgⱼ) · (1 − ∏ᵢ (1 − P(Rsᵢ)))`.
+* `PerfectlyDependent`: every test thresholds one common statistic.
 * `measure_allRej_eq_pow`: `G` independent guardrails with power `0.8` each give power `0.8^G`, and
-  `0.8^10 < 0.11` (§3.3, Figure 1).
-* `one_sub_one_sub_div_pow_le`, `pow_mul_one_sub_le_pow_succ`: `1 − (1 − α/S)^S ≤ α` and
-  `α^G (1 − (1 − α/S)^S) ≤ α^{G+1}`.
-* `one_sub_le_one_sub_div_pow`: `(1 − β/G)^G ≥ 1 − β`, so with the `β/G` correction `G` independent
-  guardrails have joint power at least `1 − β` (`le_measure_allRej_of_iIndep`).
-* `one_sub_lt_pow_mul_one_sub_pow`, `pow_mul_one_sub_pow_lt_one_sub`: `(1 − x)^G (1 − x^S) > 1 − β`
-  for `x = β/(G + 1)`, and `(1 − β)^G (1 − β^S) < 1 − β`, for `G, S ≥ 1` and `0 < β < 1`. The
-  paper's "for all `G > 1`" holds for `G = 1` too.
+  `0.8^10 < 0.11` (§3.4, Figure 1).
+* `rates_of_independent`, `rates_of_perfectlyDependent`: every entry of Tables 7 and 8 as the
+  probability of a rejection event, for per-test rejection probabilities `p` (guardrails) and
+  `q` (success metrics).
+* `typeI_success_of_independent`, `typeI_both_of_independent`: the corrected independent entries of
+  Table 7 with their bounds, `1 − (1 − α/S)^S ≤ α` and `α^G (1 − (1 − α/S)^S) ≤ α^{G+1}`.
+* `power_guardrails_of_independent`, `power_both_of_independent`,
+  `power_uncorrected_of_independent`: the independent entries of Table 8 with their bounds. The
+  guardrail-only bounds are strict for `G ≥ 2` and equalities at `G = 1`; the paper's "for all
+  `G > 1`" in the last row but one holds for `G = 1` too.
 -/
 module
 
 public import ExperimentLib.Papers.SchultzbergAnkargrenFranberg.Events
 public import Mathlib.Algebra.Order.Ring.Pow
+public import PaperLib.Probability.Independence.BorelCantelli
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 
@@ -48,7 +53,131 @@ lemma real_allRej_of_iIndepSet {ι : Type*} (s : Finset ι) (R : ι → Set Ω)
     μ.real (allRej s R) = ∏ i ∈ s, μ.real (R i) := by
   simp only [allRej, measureReal_def, h.meas_biInter s, ENNReal.toReal_prod]
 
-/-- **§3.3 and Figure 1.** `G` independent guardrails, each with power `p`, are jointly
+/-- Independent tests, Decision Rule 1:
+`P(⋃ Rs ∩ ⋂ Rg) = ∏ⱼ P(Rgⱼ) · (1 − ∏ᵢ (1 − P(Rsᵢ)))`. -/
+theorem real_ship1_of_iIndepSet {ι κ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G : Finset κ)
+    (Rg : κ → Set Ω) (h : ProbabilityTheory.iIndepSet (Sum.elim Rs Rg) μ)
+    (hRs : ∀ i ∈ S, MeasurableSet (Rs i)) :
+    μ.real (ship1 S Rs G Rg) =
+      (∏ j ∈ G, μ.real (Rg j)) * (1 - ∏ i ∈ S, (1 - μ.real (Rs i))) := by
+  classical
+  have hset : allRej G Rg \ anyRej S Rs =
+      ⋂ k ∈ S.disjSum G, Sum.elim (fun i => (Rs i)ᶜ) Rg k := by
+    ext x
+    simp only [Set.mem_sdiff, allRej, anyRej, Set.mem_iInter, Set.mem_iUnion, Finset.mem_disjSum,
+      not_exists]
+    constructor
+    · rintro ⟨h1, h2⟩ (i | j) hk
+      · exact fun hx => h2 i (by simpa using hk) hx
+      · exact h1 j (by simpa using hk)
+    · intro hx
+      exact ⟨fun j hj => hx (Sum.inr j) (by simpa using hj),
+        fun i hi hxi => hx (Sum.inl i) (by simpa using hi) hxi⟩
+  have hprod := (ProbabilityTheory.iIndepSet_iff (Sum.elim Rs Rg) μ).1 h (S.disjSum G)
+    (f := Sum.elim (fun i => (Rs i)ᶜ) Rg) (by
+      rintro (i | j) _
+      · exact (MeasurableSpace.measurableSet_generateFrom (Set.mem_singleton (Rs i))).compl
+      · exact MeasurableSpace.measurableSet_generateFrom (Set.mem_singleton (Rg j)))
+  have hnone : μ.real (allRej G Rg \ anyRej S Rs) =
+      (∏ i ∈ S, (1 - μ.real (Rs i))) * ∏ j ∈ G, μ.real (Rg j) := by
+    rw [hset, measureReal_def, hprod, ENNReal.toReal_prod, Finset.prod_disjSum]
+    congr 1
+    exact Finset.prod_congr rfl fun i hi => probReal_compl_eq_one_sub (hRs i hi)
+  have hall : μ.real (allRej G Rg) = ∏ j ∈ G, μ.real (Rg j) :=
+    real_allRej_of_iIndepSet μ G Rg (h.precomp (s := Sum.elim Rs Rg) Sum.inr_injective)
+  have hmeas : MeasurableSet (anyRej S Rs) := S.measurableSet_biUnion hRs
+  have hsplit := measureReal_inter_add_sdiff (μ := μ) (s := allRej G Rg) hmeas
+  rw [hnone, hall, Set.inter_comm] at hsplit
+  simp only [ship1]
+  linarith
+
+/-- The tests in the family `R` are **perfectly dependent**: each rejects when one common statistic
+`T` exceeds the test's own critical value. This is the paper's "perfect linear dependence" of
+test statistics that all reject for large values (`perfectlyDependent_of_affine`). -/
+def PerfectlyDependent {ι : Type*} (R : ι → Set Ω) : Prop :=
+  ∃ (T : Ω → ℝ) (c : ι → ℝ), ∀ i, R i = {ω | c i < T ω}
+
+omit [MeasurableSpace Ω] in
+/-- Statistics `aᵢ + bᵢ T` with `bᵢ > 0`, each compared with a critical value `cᵢ`, are perfectly
+dependent. -/
+lemma perfectlyDependent_of_affine {ι : Type*} (T : Ω → ℝ) (a b c : ι → ℝ) (hb : ∀ i, 0 < b i) :
+    PerfectlyDependent fun i => {ω | c i < a i + b i * T ω} := by
+  refine ⟨T, fun i => (c i - a i) / b i, fun i => ?_⟩
+  ext ω
+  simp only [Set.mem_ofPred_eq, div_lt_iff₀ (hb i)]
+  constructor <;> intro h <;> linarith
+
+/-- **Tables 7 and 8, the perfectly correlated rows.** Let all guardrail tests reject with
+probability `p` and all success tests with probability `q`, with one common statistic behind all of
+them. Then all guardrails reject with probability `p`, some success test rejects with probability
+`q`, and Decision Rule 1 ships with probability `min q p`. Table 7: `p = α` with `q = α` or
+`q = α/S`. Table 8: `p = q = 1 − b` with `b` one of `β`, `β/G`, and `β/(G + 1)`. -/
+theorem rates_of_perfectlyDependent {ι κ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G : Finset κ)
+    (Rg : κ → Set Ω) (h : PerfectlyDependent (Sum.elim Rs Rg)) {p q : ℝ}
+    (hp : ∀ j ∈ G, μ.real (Rg j) = p) (hq : ∀ i ∈ S, μ.real (Rs i) = q) :
+    (G.Nonempty → μ.real (allRej G Rg) = p) ∧
+    (S.Nonempty → μ.real (anyRej S Rs) = q) ∧
+    (S.Nonempty → G.Nonempty → μ.real (ship1 S Rs G Rg) = min q p) := by
+  obtain ⟨T, c, hR⟩ := h
+  have hs : ∀ i, Rs i = {ω | c (Sum.inl i) < T ω} := fun i => hR (Sum.inl i)
+  have hg : ∀ j, Rg j = {ω | c (Sum.inr j) < T ω} := fun j => hR (Sum.inr j)
+  -- the all-or-none event is that of the guardrail with the largest critical value
+  have hall : G.Nonempty → ∃ j ∈ G, allRej G Rg = Rg j := by
+    intro hne
+    obtain ⟨j, hj, hmax⟩ := G.exists_max_image (fun j => c (Sum.inr j)) hne
+    refine ⟨j, hj, Set.Subset.antisymm (fun x hx => Set.mem_iInter₂.1 hx j hj) fun x hx => ?_⟩
+    refine Set.mem_iInter₂.2 fun k hk => ?_
+    rw [hg, Set.mem_ofPred_eq] at hx ⊢
+    exact (hmax k hk).trans_lt hx
+  -- the at-least-one event is that of the success test with the smallest critical value
+  have hany : S.Nonempty → ∃ i ∈ S, anyRej S Rs = Rs i := by
+    intro hne
+    obtain ⟨i, hi, hmin⟩ := S.exists_min_image (fun i => c (Sum.inl i)) hne
+    refine ⟨i, hi, Set.Subset.antisymm (fun x hx => ?_) fun x hx => Set.mem_biUnion hi hx⟩
+    obtain ⟨k, hk, hxk⟩ := Set.mem_iUnion₂.1 hx
+    rw [hs, Set.mem_ofPred_eq] at hxk ⊢
+    exact (hmin k hk).trans_lt hxk
+  refine ⟨fun hG => ?_, fun hS => ?_, fun hS hG => ?_⟩
+  · obtain ⟨j, hj, he⟩ := hall hG
+    rw [he, hp j hj]
+  · obtain ⟨i, hi, he⟩ := hany hS
+    rw [he, hq i hi]
+  · obtain ⟨j, hj, hej⟩ := hall hG
+    obtain ⟨i, hi, hei⟩ := hany hS
+    rw [ship1, hej, hei, ← hp j hj, ← hq i hi]
+    rcases le_total (c (Sum.inl i)) (c (Sum.inr j)) with hle | hle
+    · have hsub : Rg j ⊆ Rs i := by
+        rw [hg, hs]; exact fun x hx => lt_of_le_of_lt hle hx
+      rw [Set.inter_eq_right.2 hsub, min_eq_right (measureReal_mono hsub)]
+    · have hsub : Rs i ⊆ Rg j := by
+        rw [hg, hs]; exact fun x hx => lt_of_le_of_lt hle hx
+      rw [Set.inter_eq_left.2 hsub, min_eq_left (measureReal_mono hsub)]
+
+/-- **Tables 7 and 8, the independent rows.** Let the tests be independent, all guardrail tests
+reject with probability `p`, and all success tests with probability `q`. Then all guardrails
+reject with probability `p^G`, some success test rejects with probability `1 − (1 − q)^S`, and
+Decision Rule 1 ships with probability `p^G (1 − (1 − q)^S)`. Table 7: `p = α` with `q = α` or
+`q = α/S`. Table 8: `p = q = 1 − b` with `b` one of `β`, `β/G`, and `β/(G + 1)`. -/
+theorem rates_of_independent {ι κ : Type*} (S : Finset ι) (Rs : ι → Set Ω) (G : Finset κ)
+    (Rg : κ → Set Ω) (h : ProbabilityTheory.iIndepSet (Sum.elim Rs Rg) μ)
+    (hRs : ∀ i ∈ S, MeasurableSet (Rs i)) {p q : ℝ}
+    (hp : ∀ j ∈ G, μ.real (Rg j) = p) (hq : ∀ i ∈ S, μ.real (Rs i) = q) :
+    μ.real (allRej G Rg) = p ^ G.card ∧
+    μ.real (anyRej S Rs) = 1 - (1 - q) ^ S.card ∧
+    μ.real (ship1 S Rs G Rg) = p ^ G.card * (1 - (1 - q) ^ S.card) := by
+  have hS : ∏ i ∈ S, (1 - μ.real (Rs i)) = (1 - q) ^ S.card := by
+    rw [Finset.prod_congr rfl fun i hi => by rw [hq i hi], prod_const]
+  have hG : ∏ j ∈ G, μ.real (Rg j) = p ^ G.card := by
+    rw [Finset.prod_congr rfl hp, prod_const]
+  have hs : ProbabilityTheory.iIndepSet Rs μ :=
+    h.precomp (s := Sum.elim Rs Rg) Sum.inl_injective
+  have hg : ProbabilityTheory.iIndepSet Rg μ :=
+    h.precomp (s := Sum.elim Rs Rg) Sum.inr_injective
+  refine ⟨by rw [real_allRej_of_iIndepSet μ G Rg hg, hG], ?_, ?_⟩
+  · rw [anyRej, hs.measureReal_biUnion_eq_one_sub_prod hRs, hS]
+  · rw [real_ship1_of_iIndepSet μ S Rs G Rg h hRs, hS, hG]
+
+/-- **§3.4 and Figure 1.** `G` independent guardrails, each with power `p`, are jointly
 significant with probability `p^G`; at `p = 0.8` and `G = 10` this is below `0.11`. -/
 theorem measure_allRej_eq_pow {κ : Type*} (G : Finset κ) (Rg : κ → Set Ω)
     (h : ProbabilityTheory.iIndepSet Rg μ) {p : ℝ} (hp : ∀ j ∈ G, μ.real (Rg j) = p) :
@@ -56,7 +185,7 @@ theorem measure_allRej_eq_pow {κ : Type*} (G : Finset κ) (Rg : κ → Set Ω)
   refine ⟨?_, by norm_num⟩
   rw [real_allRej_of_iIndepSet μ G Rg h, Finset.prod_congr rfl hp, prod_const]
 
-/-- **Table 7, success metrics only, independent.** `1 − (1 − α/S)^S ≤ α`. -/
+/-- **Table 7, success metrics only**, the inequality `1 − (1 − α/S)^S ≤ α`. -/
 theorem one_sub_one_sub_div_pow_le {α : ℝ} (hα1 : α ≤ 1) {S : ℕ} (hS : 1 ≤ S) :
     1 - (1 - α / S) ^ S ≤ α := by
   have hSpos : (0 : ℝ) < S := by exact_mod_cast hS
@@ -67,13 +196,37 @@ theorem one_sub_one_sub_div_pow_le {α : ℝ} (hα1 : α ≤ 1) {S : ℕ} (hS : 
   rw [e, ← sub_eq_add_neg, ← sub_eq_add_neg] at h
   linarith
 
-/-- **Table 7, all independent.** `α^G (1 − (1 − α/S)^S) ≤ α^{G+1}`. -/
+/-- **Table 7, both kinds of metric**, the inequality `α^G (1 − (1 − α/S)^S) ≤ α^{G+1}`. -/
 theorem pow_mul_one_sub_le_pow_succ {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) {S G : ℕ} (hS : 1 ≤ S) :
     α ^ G * (1 - (1 - α / S) ^ S) ≤ α ^ (G + 1) := by
   rw [pow_succ]
   exact mul_le_mul_of_nonneg_left (one_sub_one_sub_div_pow_le hα1 hS) (pow_nonneg hα0 G)
 
-/-- **Table 8, guardrails only, independent.** `(1 − β/G)^G ≥ 1 − β`. -/
+/-- **Table 7, success metrics only, independent, corrected.** With independent success tests at
+level `α/S`, some test rejects with probability `1 − (1 − α/S)^S ≤ α`. -/
+theorem typeI_success_of_independent {ι : Type*} (S : Finset ι) (hS : S.Nonempty)
+    (Rs : ι → Set Ω) (h : ProbabilityTheory.iIndepSet Rs μ) (hRs : ∀ i ∈ S, MeasurableSet (Rs i))
+    {α : ℝ} (hα1 : α ≤ 1) (hq : ∀ i ∈ S, μ.real (Rs i) = α / S.card) :
+    μ.real (anyRej S Rs) = 1 - (1 - α / S.card) ^ S.card ∧ μ.real (anyRej S Rs) ≤ α := by
+  have e : μ.real (anyRej S Rs) = 1 - (1 - α / S.card) ^ S.card := by
+    rw [anyRej, h.measureReal_biUnion_eq_one_sub_prod hRs,
+      Finset.prod_congr rfl fun i hi => by rw [hq i hi], prod_const]
+  exact ⟨e, e ▸ one_sub_one_sub_div_pow_le hα1 hS.card_pos⟩
+
+/-- **Table 7, success and guardrail metrics, independent, corrected.** With independent tests,
+success metrics at level `α/S` and guardrails at level `α`, Decision Rule 1 ships with probability
+`α^G (1 − (1 − α/S)^S) ≤ α^{G+1}`. -/
+theorem typeI_both_of_independent {ι κ : Type*} (S : Finset ι) (hS : S.Nonempty)
+    (Rs : ι → Set Ω) (G : Finset κ) (Rg : κ → Set Ω)
+    (h : ProbabilityTheory.iIndepSet (Sum.elim Rs Rg) μ)
+    (hRs : ∀ i ∈ S, MeasurableSet (Rs i)) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (hp : ∀ j ∈ G, μ.real (Rg j) = α) (hq : ∀ i ∈ S, μ.real (Rs i) = α / S.card) :
+    μ.real (ship1 S Rs G Rg) = α ^ G.card * (1 - (1 - α / S.card) ^ S.card) ∧
+      μ.real (ship1 S Rs G Rg) ≤ α ^ (G.card + 1) := by
+  have e := (rates_of_independent μ S Rs G Rg h hRs hp hq).2.2
+  exact ⟨e, e ▸ pow_mul_one_sub_le_pow_succ hα0 hα1 hS.card_pos⟩
+
+/-- **Table 8, guardrails only**, the inequality `(1 − β/G)^G ≥ 1 − β`. -/
 theorem one_sub_le_one_sub_div_pow {β : ℝ} (hβ1 : β ≤ 1) {G : ℕ} (hG : 1 ≤ G) :
     1 - β ≤ (1 - β / G) ^ G := by
   have hGpos : (0 : ℝ) < G := by exact_mod_cast hG
@@ -84,7 +237,37 @@ theorem one_sub_le_one_sub_div_pow {β : ℝ} (hβ1 : β ≤ 1) {G : ℕ} (hG : 
   rw [e, ← sub_eq_add_neg, ← sub_eq_add_neg] at h
   exact h
 
-/-- **Table 8, guardrails only, independent, as a probability.** With the `β/G` correction and
+/-- **Table 8, guardrails only**, strict for two or more guardrails: `(1 − β/G)^G > 1 − β`. At
+`G = 1` the two sides are equal. -/
+theorem one_sub_lt_one_sub_div_pow {β : ℝ} (hβ0 : 0 < β) (hβ1 : β ≤ 1) {G : ℕ} (hG : 2 ≤ G) :
+    1 - β < (1 - β / G) ^ G := by
+  obtain ⟨n, rfl⟩ : ∃ n, G = n + 1 := ⟨G - 1, by omega⟩
+  have hn : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+  have hc : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by positivity
+  set x := β / ((n + 1 : ℕ) : ℝ) with hx
+  have hx0 : 0 < x := div_pos hβ0 hc
+  have hx1 : x ≤ 1 := (div_le_one hc).2 (by push_cast; linarith)
+  have hβx : β = (n + 1) * x := by rw [hx]; push_cast; field_simp
+  have hb := one_add_mul_le_pow (a := -x) (by linarith) n
+  rw [← sub_eq_add_neg, mul_neg, ← sub_eq_add_neg] at hb
+  calc 1 - β < (1 - n * x) * (1 - x) := by
+        rw [hβx]; nlinarith [mul_pos (by linarith : (0 : ℝ) < n) (mul_pos hx0 hx0)]
+    _ ≤ (1 - x) ^ n * (1 - x) := mul_le_mul_of_nonneg_right hb (by linarith)
+    _ = (1 - x) ^ (n + 1) := (pow_succ _ _).symm
+
+/-- **Table 8, guardrails only, independent, corrected.** With independent guardrail tests at power
+`1 − β/G`, all of them reject with probability `(1 − β/G)^G`, which is at least `1 − β` and, for two
+or more guardrails, more than `1 − β`. -/
+theorem power_guardrails_of_independent {κ : Type*} (G : Finset κ) (Rg : κ → Set Ω)
+    (h : ProbabilityTheory.iIndepSet Rg μ) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β ≤ 1)
+    (hG : G.Nonempty) (hp : ∀ j ∈ G, μ.real (Rg j) = 1 - β / G.card) :
+    μ.real (allRej G Rg) = (1 - β / G.card) ^ G.card ∧ 1 - β ≤ μ.real (allRej G Rg) ∧
+      (2 ≤ G.card → 1 - β < μ.real (allRej G Rg)) := by
+  have e := (measure_allRej_eq_pow μ G Rg h hp).1
+  exact ⟨e, e ▸ one_sub_le_one_sub_div_pow hβ1 hG.card_pos,
+    fun h2 => e ▸ one_sub_lt_one_sub_div_pow hβ0 hβ1 h2⟩
+
+/-- **Table 8, guardrails only, independent, as a probability bound.** With the `β/G` correction and
 independent guardrails the joint power is at least `1 − β`. -/
 theorem le_measure_allRej_of_iIndep {κ : Type*} (G : Finset κ) (Rg : κ → Set Ω)
     (h : ProbabilityTheory.iIndepSet Rg μ) {β : ℝ} (hβ1 : β ≤ 1)
@@ -93,7 +276,7 @@ theorem le_measure_allRej_of_iIndep {κ : Type*} (G : Finset κ) (Rg : κ → Se
   rw [(measure_allRej_eq_pow μ G Rg h hp).1]
   exact one_sub_le_one_sub_div_pow hβ1 hG
 
-/-- **Table 8, success and guardrail metrics, independent, corrected.** With
+/-- **Table 8, success and guardrail metrics, corrected**, the inequality: with
 `x = β/(G + 1)`, `(1 − x)^G (1 − x^S) > 1 − β` for `G, S ≥ 1` and `0 < β < 1`. -/
 theorem one_sub_lt_pow_mul_one_sub_pow {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) {G S : ℕ} (hG : 1 ≤ G)
     (hS : 1 ≤ S) :
@@ -118,7 +301,7 @@ theorem one_sub_lt_pow_mul_one_sub_pow {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1
     _ ≤ (1 - x) ^ G * (1 - x ^ S) :=
         mul_le_mul hb (by linarith) (by linarith) (pow_nonneg (by linarith) G)
 
-/-- **Table 8, success and guardrail metrics, independent, uncorrected.**
+/-- **Table 8, success and guardrail metrics, uncorrected**, the inequality
 `(1 − β)^G (1 − β^S) < 1 − β` for `G ≥ 1`, any `S`, and `0 < β < 1` (the paper says `G > 1`). -/
 theorem pow_mul_one_sub_pow_lt_one_sub {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) {G S : ℕ}
     (hG : 1 ≤ G) :
@@ -131,6 +314,41 @@ theorem pow_mul_one_sub_pow_lt_one_sub {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1
   calc (1 - β) ^ G * (1 - β ^ S) < (1 - β) ^ G * 1 := by
         apply mul_lt_mul_of_pos_left _ h3; linarith
     _ ≤ 1 - β := by rw [mul_one]; exact h1
+
+/-- **Table 8, success and guardrail metrics, independent, corrected.** With independent tests, all
+at power `1 − β/(G + 1)`, Decision Rule 1 ships with probability
+`(1 − β/(G + 1))^G (1 − (β/(G + 1))^S) > 1 − β`. -/
+theorem power_both_of_independent {ι κ : Type*} (S : Finset ι) (hS : S.Nonempty) (Rs : ι → Set Ω)
+    (G : Finset κ) (hG : G.Nonempty) (Rg : κ → Set Ω)
+    (h : ProbabilityTheory.iIndepSet (Sum.elim Rs Rg) μ)
+    (hRs : ∀ i ∈ S, MeasurableSet (Rs i)) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
+    (hp : ∀ j ∈ G, μ.real (Rg j) = 1 - β / (G.card + 1))
+    (hq : ∀ i ∈ S, μ.real (Rs i) = 1 - β / (G.card + 1)) :
+    μ.real (ship1 S Rs G Rg) =
+        (1 - β / (G.card + 1)) ^ G.card * (1 - (β / (G.card + 1)) ^ S.card) ∧
+      1 - β < μ.real (ship1 S Rs G Rg) := by
+  have e := (rates_of_independent μ S Rs G Rg h hRs hp hq).2.2
+  rw [sub_sub_cancel] at e
+  exact ⟨e, e ▸ one_sub_lt_pow_mul_one_sub_pow hβ0 hβ1 hG.card_pos hS.card_pos⟩
+
+/-- **Table 8, independent, uncorrected.** With independent tests, all at power `1 − β`: all
+guardrails reject with probability `(1 − β)^G`, less than `1 − β` for two or more guardrails; some
+success test rejects with probability `1 − β^S` (the success-only entry in both columns, since
+success metrics need no `β` correction); and Decision Rule 1 ships with probability
+`(1 − β)^G (1 − β^S)`, less than `1 − β` for one or more guardrails. -/
+theorem power_uncorrected_of_independent {ι κ : Type*} (S : Finset ι) (Rs : ι → Set Ω)
+    (G : Finset κ) (Rg : κ → Set Ω) (h : ProbabilityTheory.iIndepSet (Sum.elim Rs Rg) μ)
+    (hRs : ∀ i ∈ S, MeasurableSet (Rs i)) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
+    (hp : ∀ j ∈ G, μ.real (Rg j) = 1 - β) (hq : ∀ i ∈ S, μ.real (Rs i) = 1 - β) :
+    (μ.real (allRej G Rg) = (1 - β) ^ G.card ∧ (2 ≤ G.card → μ.real (allRej G Rg) < 1 - β)) ∧
+    μ.real (anyRej S Rs) = 1 - β ^ S.card ∧
+    (μ.real (ship1 S Rs G Rg) = (1 - β) ^ G.card * (1 - β ^ S.card) ∧
+      (1 ≤ G.card → μ.real (ship1 S Rs G Rg) < 1 - β)) := by
+  obtain ⟨e1, e2, e3⟩ := rates_of_independent μ S Rs G Rg h hRs hp hq
+  rw [sub_sub_cancel] at e2 e3
+  refine ⟨⟨e1, fun h2 => ?_⟩, e2, e3, fun h1 => e3 ▸ pow_mul_one_sub_pow_lt_one_sub hβ0 hβ1 h1⟩
+  rw [e1]
+  exact pow_lt_self_of_lt_one₀ (by linarith) (by linarith) (by omega)
 
 end SchultzbergAnkargrenFranberg
 end ExperimentLib
