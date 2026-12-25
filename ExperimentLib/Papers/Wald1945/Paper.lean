@@ -6,20 +6,28 @@ into the blocks the paper argues in. `docs/notes/wald-1945-proof-check.md` gives
 
 Setting: observations `X 0, X 1, …` on a measurable space with two laws `P₀`, `P₁`. A
 log-likelihood-ratio process `L` (`IsLogLRProcess`) gives `dP₁ = e^{L n} dP₀` on events decided
-by the first `n` observations; Wald's §3.2 dependent case is this hypothesis, and the i.i.d.
+by the first `n` observations, so the joint densities vanish together; the i.i.d.
 case is `isLogLRProcess_walk` / `iid_isLogLRProcess`. The SPRT continues while `L n ∈ (a, b)`
 with `a = log B < 0 < b = log A`.
+
+Wald lets either density vanish (p. 127). The error bounds of §3.2, §3.3 and §6.1 are therefore
+proved for joint densities that may be zero (`DensitySPRT.lean`, `Densities.lean`); those aliases
+carry the verdicts. The forms with a log-likelihood ratio cover densities that vanish together, and
+are Wald's test when `B < 1 < A`.
 
 Not formalized: the approximations that neglect the excess over the boundaries ((3.35)-type
 approximations, (4.8), (4.36)–(4.52), (5.11), (5.14), (5.23)–(5.25), (5.34)–(5.36)); the normal
 approximations of §4.5–§4.6 ((4.59)–(4.62), (4.67)–(4.70)) and Tables 1–3, checked numerically
-in `tests/test_exact_wald_1945.py`; and the outline of §6 beyond the one-coordinate example.
+in `tests/test_exact_wald_1945.py`; and the outline of §6 beyond the mixture
+test of §6.1 ((6.1)–(6.5)) and the one-coordinate example (6.15).
 -/
 module
 
 public import ExperimentLib.Papers.Wald1945.Model
 public import ExperimentLib.Papers.Wald1945.Counterexamples
 public import ExperimentLib.Papers.Wald1945.Examples
+public import ExperimentLib.Papers.Wald1945.Mixture
+public import ExperimentLib.Papers.Wald1945.Densities
 public import ExperimentLib.Papers.Wald1945.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
 public import PaperLib.Statistics.Sequential.LikelihoodRatioTest
@@ -60,6 +68,11 @@ paper_not_formalized "Equation (1.1)" (scope := definition)
 
 /-! ### §3.1–§3.3: the SPRT and Wald's error bounds -/
 
+/-- Eqs. (3.8)–(3.10): Wald's test on the ratio itself. It looks at `m = 1, 2, …`, continues while
+the ratio is in `(B, A)`, and accepts `H₁` on this event (`densityAcceptZero` for `H₀`). The ratio
+is `densityRatio`, with the convention that it is `1` when both densities vanish (p. 127). -/
+@[paper_result "Equations (3.1)–(3.10)" (verdict := asStated) (scope := definition)]
+alias eq_3_8_10_density := densityAcceptOne
 /-- Eqs. (3.1)–(3.10): the SPRT with thresholds `B < 1 < A`, on the log scale
 `a = log B < 0 < b = log A`. -/
 @[paper_result "Equations (3.1)–(3.10)" (verdict := asStated) (scope := definition)]
@@ -88,42 +101,61 @@ alias eq_3_11_paperlib := ProbabilityTheory.measure_logSprtStoppingTime_lt_top_e
 @[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark) (scope := cited)]
 alias eq_3_11_counterexample := bernoulli_sprt_eq_never_stops
 
-/-- Eq. (3.12): `P₁(accept H₁) ≥ A · P₀(accept H₁)`. -/
+/-- Eq. (3.12): `P₁(accept H₁) ≥ A · P₀(accept H₁)`, for joint densities that may vanish. For
+independent observations the joint densities are products (`iid_hasJointDensities`). -/
+@[paper_result "Equation (3.12)" (verdict := asStated)]
+alias eq_3_12_density := density_accept_one_le
+/-- Eq. (3.12) for a real log-likelihood ratio (densities that vanish together). -/
 @[paper_result "Equation (3.12)" (verdict := asStated)]
 alias eq_3_12 := sprt_accept_one_le
 
-/-- Eq. (3.13): `P₁(accept H₀) ≤ B · P₀(accept H₀)`. -/
+/-- Eq. (3.13): `P₁(accept H₀) ≤ B · P₀(accept H₀)`, for joint densities that may vanish. -/
+@[paper_result "Equation (3.13)" (verdict := asStated)]
+alias eq_3_13_density := density_accept_zero_le
+/-- Eq. (3.13) for a real log-likelihood ratio (densities that vanish together). -/
 @[paper_result "Equation (3.13)" (verdict := asStated)]
 alias eq_3_13 := sprt_accept_zero_le
 
-/-- Eq. (3.12) in PaperLib's form, for a likelihood-ratio process `L` (not its log):
-`P₀(reject) ≤ (1 - P₁(accept))/B`, which is the rearranged form (3.18). PaperLib's thresholds are
-named the other way round from Wald's: it requires `A < B`, with its `A` Wald's `B` and its `B`
-Wald's `A`. -/
-@[paper_result "Equation (3.12)" (verdict := asStated)]
-alias eq_3_12_paperlib := ProbabilityTheory.wald_sprt_reject_bounds
-
-/-- Eq. (3.13) in PaperLib's form: `P₁(accept) ≤ A (1 - P₀(reject))`, the rearranged form
-(3.19). PaperLib's `A < B` are Wald's `B < A`: its `A` is Wald's `B`. -/
-@[paper_result "Equation (3.13)" (verdict := asStated)]
-alias eq_3_13_paperlib := ProbabilityTheory.wald_sprt_accept_bounds
-
-/-- Eqs. (3.14)–(3.21): with termination, `A α ≤ 1 - β` and `β ≤ B(1 - α)`; (3.18)–(3.21)
-are rearrangements. Derived from PaperLib's `wald_sprt_reject_bounds` and
-`wald_sprt_accept_bounds`, which show that termination is not needed. -/
+/-- Eqs. (3.14)–(3.21): `A α ≤ 1 - β` and `β ≤ B(1 - α)`, for joint densities that may vanish;
+(3.18)–(3.21) are rearrangements. Wald assumes termination; it is not needed. -/
+@[paper_result "Equations (3.14)–(3.21)" (verdict := asStated)]
+alias eq_3_14_21_density := density_error_bounds
+/-- Eq. (3.15): if the test terminates almost surely, the two decisions have total probability one,
+for joint densities that may vanish. -/
+@[paper_result "Equations (3.14)–(3.21)" (verdict := asStated)]
+alias eq_3_15_density := measureReal_densityAccept_add_eq_one
+/-- Eqs. (3.14)–(3.21) for a real log-likelihood ratio (densities that vanish together). Derived
+from PaperLib's `wald_sprt_reject_bounds` and `wald_sprt_accept_bounds`, which show that
+termination is not needed. -/
 @[paper_result "Equations (3.14)–(3.21)" (verdict := asStated)]
 alias eq_3_14_21 := sprt_error_bounds
-/-- Eq. (3.15): the two decisions have total probability one. -/
+/-- Eq. (3.15) for a real log-likelihood ratio. -/
 @[paper_result "Equations (3.14)–(3.21)" (verdict := asStated)]
 alias eq_3_15 := measureReal_acceptZero_add_acceptOne
 
-/-- §3.2, dependent observations: the bounds (3.18), (3.19) hold for any joint densities once
-the test terminates. Here the change of measure at the stopping time for any
-log-likelihood-ratio process; `sprt_error_bounds` is already stated at this generality. Wald's
-claim that (3.11) holds for dependent observations "under very general conditions" is not a
-theorem. -/
+/-- Eqs. (3.18), (3.20) in PaperLib's form, for a likelihood-ratio process `L` (not its log):
+`P₀(reject) ≤ (1 - P₁(accept))/B ≤ 1/B`. PaperLib's thresholds are named the other way round from
+Wald's: it requires `A < B`, with its `A` Wald's `B` and its `B` Wald's `A`. -/
+@[paper_result "Equations (3.14)–(3.21)" (verdict := asStated)]
+alias eq_3_12_paperlib := ProbabilityTheory.wald_sprt_reject_bounds
+/-- Eqs. (3.19), (3.21) in PaperLib's form: `P₁(accept) ≤ A (1 - P₀(reject)) ≤ A`. PaperLib's
+`A < B` are Wald's `B < A`: its `A` is Wald's `B`. -/
+@[paper_result "Equations (3.14)–(3.21)" (verdict := asStated)]
+alias eq_3_13_paperlib := ProbabilityTheory.wald_sprt_accept_bounds
+
+/-- §3.2, dependent observations: the bounds (3.18), (3.19) for any joint densities, which may
+vanish, without independence. Wald assumes termination (3.11); it is not needed. His claim that
+(3.11) holds for dependent observations "under very general conditions" is not a theorem. -/
 @[paper_result "Section 3.2, dependent observations" (verdict := asStated) (severity := remark)]
-alias sec_3_2_dependent := IsLogLRProcess.measure_stoppedEvent
+alias sec_3_2_density := density_error_bounds
+/-- §3.2, dependent observations, for a real log-likelihood ratio (densities that vanish
+together). -/
+@[paper_result "Section 3.2, dependent observations" (verdict := asStated) (severity := remark)]
+alias sec_3_2_dependent := sprt_error_bounds'
+/-- §3.2, the step behind the bounds: the change of measure at the stopping time, for any
+log-likelihood-ratio process and any decision event. -/
+@[paper_result "Section 3.2, dependent observations" (verdict := asStated) (severity := remark)]
+alias sec_3_2_change_of_measure := IsLogLRProcess.measure_stoppedEvent
 
 /-- Eqs. (3.22)–(3.23): the lines `Aα = 1 - β` and `β = B(1 - α)` bounding the feasible
 `(α, β)` region of Fig. 1. Elementary plane geometry, equivalent to (3.18)–(3.19). -/
@@ -135,11 +167,19 @@ thresholds need not exist (checked in the Python mirror for a Bernoulli SPRT); t
 hold for any thresholds that do attain `(α, β)`. -/
 paper_not_formalized "Equations (3.24)–(3.25)" (severity := remark)
 
-/-- Eqs. (3.26)–(3.30): with `A = (1-β)/α`, `B = β/(1-α)`, the actual errors satisfy
-`α' ≤ α/(1-β)`, `β' ≤ β/(1-α)` and `α' + β' ≤ α + β`; hence at most one error can exceed its
-nominal value. -/
+/-- Eqs. (3.26)–(3.30): the SPRT with `A = (1-β)/α`, `B = β/(1-α)` has error probabilities
+`α'`, `β'` with `α'/(1-β') ≤ α/(1-β)`, `β'/(1-α') ≤ β/(1-α)`, `α' ≤ α/(1-β)`, `β' ≤ β/(1-α)` and
+`α' + β' ≤ α + β`; hence at most one error can exceed its nominal value. The joint densities may
+vanish. -/
 @[paper_result "Equations (3.26)–(3.30)" (verdict := asStated)]
-alias eq_3_26_30 := errors_le_of_wald_thresholds
+alias eq_3_26_30_density := density_errors_le_of_wald_thresholds
+/-- Eqs. (3.26)–(3.30) for a real log-likelihood ratio (densities that vanish together). -/
+@[paper_result "Equations (3.26)–(3.30)" (verdict := asStated)]
+alias eq_3_26_30 := sprt_errors_le_of_wald_thresholds
+/-- Eqs. (3.26)–(3.30), the algebra: if numbers `α'`, `β'` satisfy (3.18), (3.19) at
+`A = (1-β)/α`, `B = β/(1-α)`, then `α' ≤ α/(1-β)`, `β' ≤ β/(1-α)`, and `α' + β' ≤ α + β`. -/
+@[paper_result "Equations (3.26)–(3.30)" (verdict := asStated)]
+alias eq_3_26_30_algebra := errors_le_of_wald_thresholds
 /-- §3.3: `α + β < 1` gives `log B < 0 < log A`. -/
 @[paper_result "Equations (3.26)–(3.30)" (verdict := asStated)]
 alias eq_3_26_30_thresholds := wald_thresholds_log
@@ -159,16 +199,17 @@ paper_not_formalized "Section 3.3, practical claims" (severity := remark) (scope
 `E e^{hz} = 1`, split over the two decisions (the OC equation (3.33)). -/
 @[paper_result "Equations (3.31)–(3.34)" (verdict := asStated)]
 alias eq_3_31_34 := oc_identity
-/-- Eq. (3.32): the fundamental identity at the stopping time, `E[e^{tZ_N}/φ(t)^N] = 1`. -/
+/-- Eq. (3.32) at the stopping time: `E[e^{tZ_N}/φ(t)^N] = 1` for `φ(t) ≥ 1`; at `φ(t) = 1` this
+is `E e^{Z_N t} = 1`. -/
 @[paper_result "Equations (3.31)–(3.34)" (verdict := asStated)]
 alias eq_3_32 := lintegral_exp_walk_stopped
 
 /-- Eqs. (3.35)–(3.44), partly. `oc_bounds_of_identity` is the algebra from the brackets
 `ηB^h ≤ E* ≤ B^h` and `A^h ≤ E** ≤ δA^h` ((3.40), (3.41)) to the bound (3.42) on `γ`, for
 `h > 0`; the brackets are hypotheses there. `oc_identity` proves the SPRT-level identity (3.33)
-and the outer halves `E* ≤ B^h`, `E** ≥ A^h`. Missing: the definitions of `δ`, `η`
-((3.38)–(3.39)) and the inner halves of (3.40)–(3.41) that use them, so (3.42) is not proved for
-the SPRT itself, and the `h < 0` case (3.44) is not stated (it is checked in the Python mirror
+and the outer halves `E* ≤ B^h`, `E** ≥ A^h`. Missing: the inner halves of (3.40)–(3.41), through
+the `δ`, `η` of (3.38)–(3.39) (the bounds of `deltaValues`, `etaValues`), so (3.42) is not proved
+for the SPRT itself, and the `h < 0` case (3.44) is not stated (it is checked in the Python mirror
 against exact dynamic programming). -/
 @[paper_result "Equations (3.35)–(3.44)" (verdict := partialProof)]
 alias eq_3_35_44 := oc_bounds_of_identity
@@ -183,12 +224,17 @@ alias eq_3_36_37 := oc_identity
 are multiples of `d`. Checked in Python against dynamic programming for a Bernoulli SPRT. -/
 paper_not_formalized "Equations (3.45)–(3.48)"
 
-/-- Eqs. (3.49)–(3.52): for the binomial, `e^{hz}` above (below) `1` only on a success (failure),
-so `δ = (p₁/p₀)^h`, `η = (q₁/q₀)^h` for `h > 0` and the reverse for `h < 0`. The sign pattern
-of `z` is proved; the lub/glb computation of `δ`, `η` from their definitions (3.38)–(3.39) is
-not. -/
-@[paper_result "Equations (3.49)–(3.52)" (verdict := partialProof)]
-alias eq_3_49_52 := bernoulliLLR_pos_iff
+/-- Eqs. (3.49)–(3.50): for the binomial and `h > 0`, the least upper bound `δ` (3.39) is
+`(p₁/p₀)^h` and the greatest lower bound `η` (3.38) is `(q₁/q₀)^h`, under any true `p` in
+`(0, 1)`. -/
+@[paper_result "Equations (3.49)–(3.52)" (verdict := asStated)]
+alias eq_3_49_50 := bernoulli_delta_eta_of_pos
+/-- Eqs. (3.51)–(3.52): for `h < 0` the two values change places. -/
+@[paper_result "Equations (3.49)–(3.52)" (verdict := asStated)]
+alias eq_3_51_52 := bernoulli_delta_eta_of_neg
+/-- Eqs. (3.49)–(3.52), the first step: `z > 0` exactly on a success. -/
+@[paper_result "Equations (3.49)–(3.52)" (verdict := asStated)]
+alias eq_3_49_52_sign := bernoulliLLR_pos_iff
 
 /-- Eqs. (3.53)–(3.57): for normal observations the mgf of `z` is (3.56) and its root is
 `h = -θ/Δ` (3.57). -/
@@ -216,7 +262,8 @@ alias eq_4_4 := integral_stoppedSum
 filtration; `eq_4_4` applies its general-filtration form to `z(X k)`. -/
 @[paper_result "Equations (4.1)–(4.5)" (verdict := asStated) (severity := moderate)]
 alias eq_4_4_paperlib := ProbabilityTheory.integral_stoppedValue_partialSumProcess_of_iIndepFun
-/-- Eq. (4.3): the bound used in Wald's proof fails. -/
+/-- The bound `|Z'_n| < 2(log A + |log B|)` used to prove (4.3) fails on a path. A step of the
+proof, not (4.3) or (4.4). -/
 @[paper_result "Equations (4.1)–(4.5)" (verdict := asStated) (severity := moderate)]
 alias eq_4_3_counterexample := overshoot_counterexample
 
@@ -239,11 +286,14 @@ alias eq_4_9_14 := asn_bounds
 @[paper_result "Equations (4.9)–(4.14)" (verdict := partialProof)]
 alias eq_4_11 := walk_stopIndex_lt_add
 
-/-- Eqs. (4.15)–(4.16), partly: for the binomial, `z > 0` exactly on a success. The conclusion
-`ξ = log(p₁/p₀)`, `ξ' = log(q₁/q₀)` is not proved, since `ξ`, `ξ'` ((4.9)–(4.10)) are not
-defined here. -/
-@[paper_result "Equations (4.15)–(4.16)" (verdict := partialProof)]
-alias eq_4_15_16 := bernoulliLLR_pos_iff
+/-- Eqs. (4.15)–(4.16): for the binomial, `ξ = max_r E(z - r | z ≥ r) = log(p₁/p₀)` and
+`ξ' = min_r E(z + r | z + r ≤ 0) = log(q₁/q₀)`, both attained at `r = 0`, under any true `p` in
+`(0, 1)`. -/
+@[paper_result "Equations (4.15)–(4.16)" (verdict := asStated)]
+alias eq_4_15_16 := bernoulli_xi_eq
+/-- Eqs. (4.15)–(4.16), the first step: `z > 0` exactly on a success. -/
+@[paper_result "Equations (4.15)–(4.16)" (verdict := asStated)]
+alias eq_4_15_16_sign := bernoulliLLR_pos_iff
 
 /-- Eqs. (4.17)–(4.24): `ξ`, `ξ'` for the normal case. The closed forms (4.18), (4.22) are
 checked numerically in Python; the monotonicity in `r` rests on (3.70). -/
@@ -293,15 +343,21 @@ paper_not_formalized "Equations (4.56)–(4.62)" (severity := minor) (scope := i
 /-- Table 2: approximate lower bounds on the probability of termination within `n₀`. -/
 paper_not_formalized "Table 2" (severity := minor) (scope := numerical)
 
-/-- Eq. (4.63): `α(n₀) ≤ α + p₀(n₀)`, as a set inclusion off `{n = ∞}`. -/
+/-- Eq. (4.63): `α(n₀) ≤ α + ρ₀(n₀)`, as a set inclusion off `{n = ∞}`. -/
 @[paper_result "Equations (4.63)–(4.66)" (verdict := asStated)]
 alias eq_4_63 := truncatedRejectOne_subset_of_terminates
+/-- Eq. (4.63): `α(n₀) ≤ α + ρ₀(n₀)` for probabilities, when the SPRT terminates almost surely. -/
+@[paper_result "Equations (4.63)–(4.66)" (verdict := asStated)]
+alias eq_4_63_measure := measure_truncatedRejectOne_le_of_terminates
 /-- Eq. (4.64): `α(n₀) ≤ α + P₀(0 < Z_{n₀} < log A)`. -/
 @[paper_result "Equations (4.63)–(4.66)" (verdict := asStated)]
 alias eq_4_64 := measure_truncatedRejectOne_le
-/-- Eq. (4.65): `β(n₀) ≤ β + p₁(n₀)`, as a set inclusion off `{n = ∞}`. -/
+/-- Eq. (4.65): `β(n₀) ≤ β + ρ₁(n₀)`, as a set inclusion off `{n = ∞}`. -/
 @[paper_result "Equations (4.63)–(4.66)" (verdict := asStated)]
 alias eq_4_65 := truncatedAcceptZero_subset_of_terminates
+/-- Eq. (4.65): `β(n₀) ≤ β + ρ₁(n₀)` for probabilities, when the SPRT terminates almost surely. -/
+@[paper_result "Equations (4.63)–(4.66)" (verdict := asStated)]
+alias eq_4_65_measure := measure_truncatedAcceptZero_le_of_terminates
 /-- Eq. (4.66): `β(n₀) ≤ β + P₁(log B < Z_{n₀} ≤ 0)`. -/
 @[paper_result "Equations (4.63)–(4.66)" (verdict := asStated)]
 alias eq_4_66 := measure_truncatedAcceptZero_le
@@ -363,9 +419,14 @@ paper_not_formalized "Section 4.7, optimality of the SPRT" (severity := remark)
 
 /-! ### §5: one-sided alternatives -/
 
-/-- Eqs. (5.1)–(5.5): the binomial SPRT for lot inspection, an instance of (3.8)–(3.10). -/
+/-- Eqs. (5.1)–(5.5): the likelihood ratio of i.i.d. observations with one-step density `e^z`;
+the binomial case (5.2) is the instance with Bernoulli laws. -/
 @[paper_result "Equations (5.1)–(5.5)" (verdict := specialization) (scope := definition)]
 alias eq_5_1_5 := iid_isLogLRProcess
+/-- Eqs. (5.2)–(5.5): the binomial SPRT in terms of the number `d_m` of defectives, with
+`A = (1-β)/α`, `B = β/(1-α)`. The binomial probability (5.1) of `d_m` is not stated. -/
+@[paper_result "Equations (5.1)–(5.5)" (verdict := specialization) (scope := definition)]
+alias eq_5_2_5 := binomial_sprt
 
 /-- Eqs. (5.6)–(5.10): acceptance and rejection numbers. -/
 @[paper_result "Equations (5.6)–(5.10)" (verdict := asStated)]
@@ -378,6 +439,10 @@ alias eq_5_6_10_accept := binomial_accept_iff
 form is exact algebra. -/
 @[paper_result "Equations (5.12)–(5.13)" (verdict := asStated)]
 alias eq_5_12_13 := binomial_oc_param
+/-- Eqs. (5.12)–(5.13): for `h ≠ 0`, `h` solves (5.12) at `p` if and only if `p` is given by
+(5.13). -/
+@[paper_result "Equations (5.12)–(5.13)" (verdict := asStated)]
+alias eq_5_12_13_iff := binomial_root_iff
 
 /-- Eqs. (5.11) and (5.14): approximate OC and ASN of the binomial test (from (3.35) and (4.8)).
 Approximations. -/
@@ -410,14 +475,26 @@ alias eq_5_37 := integral_exp_normalLLR_root
 
 /-! ### §6: outline of a general theory -/
 
-/-- Eqs. (6.1)–(6.5), conditionally: the SPRT against a weighted mixture of alternatives. The
-densities (6.1) do not factor, and Wald appeals to the §3.2 dependent case. `sprt_error_bounds`
-gives the error bounds for any log-likelihood-ratio process, but two hypotheses are not
-discharged for the mixture: that the log of the mixture ratio (6.1) is an `IsLogLRProcess`, and
-that the test terminates under the non-i.i.d. mixture law. The Fubini identity (6.5) for the
-mixture error probability is not stated. (6.5) is exact only with exact `A`, `B`. -/
-@[paper_result "Equations (6.1)–(6.5)" (verdict := conditional) (severity := remark)]
-alias eq_6_1_5 := sprt_error_bounds
+/-- Eqs. (6.1)–(6.5): the test of `f₀` against a weighted mixture of alternatives, for densities
+that may vanish. `∫ w(θ)β(θ) dθ` is the mixture probability `β` of accepting `H₀` (6.5), and the
+bounds (3.18), (3.19) hold for `α` and this `β`; no termination hypothesis is needed. With
+`A = (1-β)/α`, `B = β/(1-α)` the nominal `β` is attained only approximately, as Wald says. -/
+@[paper_result "Equations (6.1)–(6.5)" (verdict := asStated) (severity := remark)]
+alias eq_6_1_5_density := mixture_density_sprt
+/-- Eq. (6.1): `∫ f(x₁, θ) ⋯ f(x_n, θ) dw(θ)` is the joint density of the mixture. -/
+@[paper_result "Equations (6.1)–(6.5)" (verdict := asStated) (severity := remark)]
+alias eq_6_1_density := mixture_hasJointDensities
+/-- Eqs. (6.1)–(6.5) for a real log-likelihood ratio: the SPRT against a weighted mixture of
+alternatives. `∫ β(θ) dw(θ) = β` (6.5), where `β` is the probability under the mixture that the
+test accepts `H₀`, and the error bounds (3.18), (3.19) hold for `α` and this `β`; no termination
+hypothesis is needed. With `A = (1-β)/α`, `B = β/(1-α)` in place of exact thresholds, the weighted
+average equals the nominal `β` only approximately. -/
+@[paper_result "Equations (6.1)–(6.5)" (verdict := asStated) (severity := remark)]
+alias eq_6_1_5 := mixture_sprt
+/-- Eq. (6.1): the ratio `∫ ∏ₖ e^{z θ (xₖ)} dw(θ)` is the likelihood ratio of the mixture, so
+the mixture is a case of §3.2, dependent observations. -/
+@[paper_result "Equations (6.1)–(6.5)" (verdict := asStated) (severity := remark)]
+alias eq_6_1 := isLogLRProcess_mixtureWalk
 
 /-- Eqs. (6.6)–(6.9): the class of mixture tests and the choice of weights; a programme, not a
 theorem. -/
@@ -449,6 +526,22 @@ both laws and `E₀ N < ∞`. -/
   "Equations (4.1)–(4.5)"]
 alias witness_bernoulli := bernoulli_sprt_witness
 
+/-- The error bounds applied to a coin that always shows `true` against a fair coin: the null
+density vanishes after a `false`. -/
+@[paper_witness "Equation (3.12)" "Equation (3.13)" "Equations (3.14)–(3.21)"
+  "Section 3.2, dependent observations"]
+alias witness_density := density_model
+/-- (3.15) applied to the same two coins, for which the test always stops by `m = 2`. -/
+@[paper_witness "Equations (3.14)–(3.21)" "Equations (3.1)–(3.10)"]
+alias witness_density_total := density_total_model
+/-- The bounds (3.26)–(3.30) applied to the same two coins. -/
+@[paper_witness "Equations (3.26)–(3.30)"]
+alias witness_density_thresholds := density_thresholds_model
+/-- The mixture test applied to a fair coin against "every toss shows the same face", whose joint
+density vanishes on mixed sequences. -/
+@[paper_witness "Equations (6.1)–(6.5)" "Section 3.2, dependent observations"]
+alias witness_mixture_density := mixture_density_model
+
 /-! #### Satisfiability: each theorem applied to the Bernoulli SPRT (`WitnessApplied.lean`) -/
 
 /-- The hypotheses of Equations (3.1)–(3.10) (`eq_3_1_10_iid`) are satisfiable. -/
@@ -471,19 +564,52 @@ alias witness_eq_3_12_applied := WitnessApplied.sprt_accept_one_le_model
 @[paper_witness "Equation (3.13)"]
 alias witness_eq_3_13_applied := WitnessApplied.sprt_accept_zero_le_model
 
-/-- The hypotheses of Equations (3.14)–(3.21), (6.1)–(6.5) and (3.1)–(3.10) (`sprt`) are
-satisfiable. -/
-@[paper_witness "Equations (3.14)–(3.21)" "Equations (6.1)–(6.5)" "Equations (3.1)–(3.10)"]
+/-- The hypotheses of Equations (3.14)–(3.21) and (3.1)–(3.10) (`sprt`) are satisfiable. -/
+@[paper_witness "Equations (3.14)–(3.21)" "Equations (3.1)–(3.10)"]
 alias witness_eq_3_14_21_applied := WitnessApplied.sprt_error_bounds_model
+
+/-- The hypotheses of Section 3.2, dependent observations (`sec_3_2_dependent`) are
+satisfiable. -/
+@[paper_witness "Section 3.2, dependent observations"]
+alias witness_sec_3_2_dependent_applied := WitnessApplied.sprt_error_bounds'_model
+
+/-- The hypotheses of Equations (3.26)–(3.30) (`eq_3_26_30`) are satisfiable. -/
+@[paper_witness "Equations (3.26)–(3.30)"]
+alias witness_eq_3_26_30_applied := WitnessApplied.sprt_errors_le_of_wald_thresholds_model
 
 /-- The hypotheses of Equations (3.26)–(3.30) (`eq_3_26_30_mono`) are satisfiable. -/
 @[paper_witness "Equations (3.26)–(3.30)"]
 alias witness_eq_3_26_30_mono_applied := WitnessApplied.exitRule_stopTime_mono_model
 
-/-- The hypotheses of Section 3.2, dependent observations, and Equations (4.71)–(4.74) are
-satisfiable. -/
+/-- The hypotheses of Equations (4.71)–(4.74), and of Section 3.2, dependent observations
+(`sec_3_2_change_of_measure`), are satisfiable. -/
 @[paper_witness "Section 3.2, dependent observations" "Equations (4.71)–(4.74)"]
-alias witness_sec_3_2_dependent_applied := WitnessApplied.measure_stoppedEvent_model
+alias witness_eq_4_71_74_applied := WitnessApplied.measure_stoppedEvent_model
+
+/-- The hypotheses of Equations (3.49)–(3.52) (`eq_3_49_50`) are satisfiable. -/
+@[paper_witness "Equations (3.49)–(3.52)"]
+alias witness_eq_3_49_50_applied := WitnessApplied.bernoulli_delta_eta_of_pos_model
+
+/-- The hypotheses of Equations (3.49)–(3.52) (`eq_3_51_52`) are satisfiable. -/
+@[paper_witness "Equations (3.49)–(3.52)"]
+alias witness_eq_3_51_52_applied := WitnessApplied.bernoulli_delta_eta_of_neg_model
+
+/-- The hypotheses of Equations (4.15)–(4.16) (`eq_4_15_16`) are satisfiable. -/
+@[paper_witness "Equations (4.15)–(4.16)"]
+alias witness_eq_4_15_16_applied := WitnessApplied.bernoulli_xi_eq_model
+
+/-- The hypotheses of Equations (5.1)–(5.5) (`eq_5_2_5`, `eq_5_1_5`) are satisfiable. -/
+@[paper_witness "Equations (5.1)–(5.5)"]
+alias witness_eq_5_2_5_applied := WitnessApplied.binomial_sprt_model
+
+/-- The hypotheses of Equations (6.1)–(6.5) (`eq_6_1_5`) and of Section 3.2 are satisfiable, by a
+mixture under which the observations are dependent. -/
+@[paper_witness "Equations (6.1)–(6.5)" "Section 3.2, dependent observations"]
+alias witness_eq_6_1_5_applied := WitnessApplied.mixture_sprt_model
+
+/-- The hypotheses of Equations (6.1)–(6.5) (`eq_6_1`) are satisfiable. -/
+@[paper_witness "Equations (6.1)–(6.5)"]
+alias witness_eq_6_1_applied := WitnessApplied.isLogLRProcess_mixtureWalk_model
 
 /-- The hypotheses of Equations (3.31)–(3.34) and (3.36)–(3.37) are satisfiable. -/
 @[paper_witness "Equations (3.31)–(3.34)" "Equations (3.36)–(3.37)"]
@@ -521,6 +647,11 @@ alias witness_eq_4_55_pointwise_applied := WitnessApplied.stopTime_le_of_walk_no
 @[paper_witness "Equations (4.63)–(4.66)"]
 alias witness_eq_4_63_applied := WitnessApplied.truncatedRejectOne_subset_model
 
+/-- The hypotheses of Equations (4.63)–(4.66) (`eq_4_63_measure`) are satisfiable. -/
+@[paper_witness "Equations (4.63)–(4.66)"]
+alias witness_eq_4_63_measure_applied :=
+  WitnessApplied.measure_truncatedRejectOne_le_of_terminates_model
+
 /-- The hypotheses of Equations (4.63)–(4.66) (`eq_4_64`) are satisfiable. -/
 @[paper_witness "Equations (4.63)–(4.66)"]
 alias witness_eq_4_64_applied := WitnessApplied.measure_truncatedRejectOne_le_model
@@ -528,6 +659,11 @@ alias witness_eq_4_64_applied := WitnessApplied.measure_truncatedRejectOne_le_mo
 /-- The hypotheses of Equations (4.63)–(4.66) (`eq_4_65`) are satisfiable. -/
 @[paper_witness "Equations (4.63)–(4.66)"]
 alias witness_eq_4_65_applied := WitnessApplied.truncatedAcceptZero_subset_model
+
+/-- The hypotheses of Equations (4.63)–(4.66) (`eq_4_65_measure`) are satisfiable. -/
+@[paper_witness "Equations (4.63)–(4.66)"]
+alias witness_eq_4_65_measure_applied :=
+  WitnessApplied.measure_truncatedAcceptZero_le_of_terminates_model
 
 /-- The hypotheses of Equations (4.63)–(4.66) (`eq_4_66`) are satisfiable. -/
 @[paper_witness "Equations (4.63)–(4.66)"]

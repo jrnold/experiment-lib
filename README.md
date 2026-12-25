@@ -14,7 +14,7 @@ Finding errors in papers is a by-product: the general results each paper needs g
 base of theorems that later papers build on.
 
 The library covers 82 papers and 1,355 of their results that could be formalized. 1,040 of these
-(77%) are formalized: 644 are proved as stated, and 262 are shown false as printed (226 of them
+(77%) are formalized: 650 are proved as stated, and 262 are shown false as printed (226 of them
 with a corrected statement proved). The rest are proved under extra hypotheses, in part, or as
 special cases.
 
@@ -40,7 +40,7 @@ Read this before relying on anything here.
 - **Not every formalization has been double-checked yet.** The process ends with two independent
   reviews: a re-derivation of the main findings from the paper, and a back-translation of every
   Lean statement into plain mathematics graded against the paper. So far 82 of the 82 papers have
-  the re-derivation review and 76 have the statement-by-statement grades. The results page marks
+  the re-derivation review and 82 have the statement-by-statement grades. The results page marks
   the papers without the re-derivation review *Unchecked*.
 - **Findings about papers are provisional.** A verdict such as "corrected" or "false as printed"
   has not been checked by the papers' authors or peer-reviewed. Read the paper's proof-check note

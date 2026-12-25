@@ -57,7 +57,7 @@ open ExperimentLib.ResultsIndex ExperimentLib.Statistics.Selective
 
 /-! ### Section 2: the false coverage rate -/
 
-/-- Lemma 2.1: conditional `(1 - α)` coverage gives `FCR ≤ α P(M̂ ≠ ∅) ≤ α`. -/
+/-- Lemma 2.1: conditional `(1 - α)` coverage gives `FCR ≤ α`. -/
 @[paper_result "Lemma 2.1" (verdict := asStated)]
 alias lemma_2_1 := falseCoverageRate_le_alpha
 /-- Lemma 2.1, sharper form: `FCR ≤ α P(M̂ ≠ ∅)` (the paper's `pFCR ≤ α` step). -/
@@ -102,8 +102,8 @@ alias theorem_4_3_counterexample := theorem_4_3_false
 /-- Theorem 4.3, repair: `{(Ê, ŝ) = (E, s)} = {A₁y ≤ b₁, A₀y < b₀}`. -/
 @[paper_result "Theorem 4.3" (verdict := corrected) (severity := minor)]
 alias theorem_4_3 := lassoSelects_iff_polyhedron
-/-- Theorem 4.3, repair: under a Gaussian law with `aᵀSa > 0` for the rows of `A₀`, the event
-and the closed polyhedron differ by a null set. -/
+/-- Theorem 4.3, repair: under a Gaussian law, if each row `a` of `A₀` has `aᵀSa > 0` or is zero
+with a nonzero offset, the event and the closed polyhedron differ by a null set. -/
 @[paper_result "Theorem 4.3" (verdict := corrected) (severity := minor)]
 alias theorem_4_3_ae := lassoSelects_ae_eq_polyhedron
 
@@ -111,10 +111,10 @@ alias theorem_4_3_ae := lassoSelects_ae_eq_polyhedron
 polyhedra fails at `y = (2, 1)`, for the reason Theorem 4.3 fails. -/
 @[paper_result "Corollary 4.4" (verdict := corrected) (severity := minor)]
 alias corollary_4_4_counterexample := corollary_4_4_false
-/-- Corollary 4.4, repair: `{Ê = E}` is the union over sign vectors of `{(Ê, ŝ) = (E, s)}`, each
-of which is `{A₁y ≤ b₁, A₀y < b₀}` (`theorem_4_3`). -/
+/-- Corollary 4.4, repair: `{Ê = E}` is the union over sign vectors of the polyhedra
+`{A₁y ≤ b₁, A₀y < b₀}`. -/
 @[paper_result "Corollary 4.4" (verdict := corrected) (severity := minor)]
-alias corollary_4_4 := lassoModel_iff
+alias corollary_4_4 := lassoModel_iff_exists_polyhedron
 
 /-! ### Section 5: the polyhedral lemma and the pivot -/
 
@@ -162,15 +162,16 @@ is shown numerically, not in Lean: in `test_theorem_6_1_lasso_counterexample` (`
 columns of correlation 0.6, `λ = 1`, `E = {0}`) the printed 90% interval covers with conditional
 probability 0.8614. What Lean proves is exact coverage of the inverted set
 `C = {β : α/2 ≤ F_β(ηᵀy) ≤ 1 - α/2}`, not of `[L, U]` with unique finite endpoints (`C` is an
-interval, `theorem_6_1_interval`), and the lasso version assumes `aᵀΣa > 0` for every row `a` of
-`A₀`, which the paper does not state and which fails when the columns of `X_E` span `ℝⁿ`. -/
-@[paper_result "Theorem 6.1" (verdict := corrected) (severity := moderate)]
+interval, `theorem_6_1_interval`), and the lasso version assumes that every row `a` of
+`A₀` has `aᵀΣa > 0` or is zero with nonzero offsets, which holds when `Σ = σ²I` and the
+columns are in general position (by hand, not in Lean). -/
+@[paper_result "Theorem 6.1" (verdict := corrected) (severity := major)]
 alias theorem_6_1 := lasso_model_coverage
 /-- Theorem 6.1, general form: exact coverage for any countable union of polyhedra. -/
-@[paper_result "Theorem 6.1" (verdict := corrected) (severity := moderate)]
+@[paper_result "Theorem 6.1" (verdict := corrected) (severity := major)]
 alias theorem_6_1_general := union_selectiveCI_coverage
 /-- Theorem 6.1: the inverted set `{β : α/2 ≤ F_β(ηᵀy) ≤ 1 - α/2}` is an interval. -/
-@[paper_result "Theorem 6.1" (verdict := corrected) (severity := moderate)]
+@[paper_result "Theorem 6.1" (verdict := corrected) (severity := major)]
 alias theorem_6_1_interval := ordConnected_selectiveCI
 
 /-! ### Appendix A -/

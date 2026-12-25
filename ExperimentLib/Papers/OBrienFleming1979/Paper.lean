@@ -65,16 +65,19 @@ alias sec_3_normal := Statistics.Sequential.GroupSequential.zStat_equalTimes
 @[paper_witness "Section 3, normal approximation"]
 alias witness_sec_3_normal := ExperimentLib.OBrienFleming1979.witness_sec_3_normal
 
-/-- Section 3: `max T_n` has the law of `max W(n / N)²`. In the model `T_n` is `B(n / N)²`
-exactly, and the rejection rule is the flat boundary `√P` for `|B(n / N)|`. The verdict rests on
-the model: the scaled partial sum `√(n / N) Z_n` has independent Gaussian increments with variance
-`1 / N` by construction, so it is `B(n / N)` at the looks; no separate covariance lemma is stated.
--/
+/-- Section 3: `max T_n` has the law of `max W(n / N)²`, for any process `W` with the
+finite-dimensional laws of Brownian motion. -/
+@[paper_result "Section 3, Brownian motion" (verdict := asStated)]
+alias sec_3_max := max_T_eq_max_brownian
+/-- Section 3: pointwise in the model, `T_n` is the square of the partial sum `B(n / N)`. -/
 @[paper_result "Section 3, Brownian motion" (verdict := asStated)]
 alias sec_3_T := T_eq
 /-- Section 3: the rule on `Z_n` is the flat rule on `|B(n / N)|`. -/
 @[paper_result "Section 3, Brownian motion" (verdict := asStated)]
 alias sec_3_partialSum := obf_rule_iff_partialSum
+/-- `max_T_eq_max_brownian` applied to a Brownian motion. -/
+@[paper_witness "Section 3, Brownian motion"]
+alias witness_sec_3_max := ExperimentLib.OBrienFleming1979.max_T_eq_max_brownian_model
 /-- The hypotheses of `T_eq` and `obf_rule_iff_partialSum` are satisfiable. -/
 @[paper_witness "Section 3, Brownian motion"]
 alias witness_sec_3_brownian := ExperimentLib.OBrienFleming1979.witness_sec_3_brownian
@@ -96,12 +99,12 @@ alias sec_3_strictAnti := obf_strictAntiOn
 a `2 × 2` table). Checked in exact rational arithmetic on random tables and on Table 7. -/
 paper_not_formalized "Section 3, Pearson statistic"
 
-/-- Table 1 (`P(N, α)`, 10,000 Monte Carlo samples). The proved bound `P(N, α) ≥ χ²_{1,1-α}`
-(the final test alone has size at most `α`) is violated by 12 printed entries, among them the whole
-`α = 0.001` row except `N = 4`. The exact values, computed by numerical integration, differ from
-the printed ones by at most 2.04 Monte Carlo standard errors (largest `α = 0.005`, `N = 3`, then
-`1.65` at `α = 0.03`, `N = 3`; `1.31` at `α = 0.001`, `N = 1`), so the violations are sampling
-noise, as the paper's Monte Carlo method allows. -/
+/-- Table 1 (`P(N, α)`, 10,000 Monte Carlo samples). The bound `P(N, α) ≥ χ²_{1,1-α}` (from the
+proved fact that the final test alone has size at most `α`) is violated by 12 printed entries,
+among them the whole `α = 0.001` row except `N = 4`. The exact values, computed by numerical
+integration, differ from the printed ones by at most 2.04 Monte Carlo standard errors (largest `α =
+0.005`, `N = 3`, then `1.65` at `α = 0.03`, `N = 3`; `1.31` at `α = 0.001`, `N = 1`), so the
+violations are sampling noise, as the paper's Monte Carlo method allows. -/
 @[paper_result "Table 1" (verdict := notFormalized) (severity := remark) (scope := numerical)]
 alias table_1_lower_bound := obf_nominal_le
 

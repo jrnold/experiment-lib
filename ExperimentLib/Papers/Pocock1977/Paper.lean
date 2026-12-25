@@ -46,11 +46,16 @@ open ExperimentLib.ResultsIndex
 
 /-! ### §2: the normal design with known variance -/
 
-/-- Section 2: the canonical statistic at equally spaced looks is `Z_i = (ξ_1 + ⋯ + ξ_i)/√i`
-with independent standard normal `ξ_j`, which is the law of `√(in) d̄_i / (√2 σ)` under the null
-hypothesis; the reduction from the data is recorded in the note's readings and ledger, and
-`sec_2_null` gives the algebra. The printed `P_i` omits the absolute value that a two-sided test
-needs (page 192). -/
+/-- Section 2: `d̄_i` is normal with mean `δ` and variance `2σ²/(in)`, for independent normal group
+differences with mean `δ` and variance `2σ²/n`. -/
+@[paper_result "Section 2, test statistic" (verdict := asStated) (severity := nit)]
+alias sec_2_dbar := hasLaw_dbar
+/-- Section 2: under the null hypothesis `|√(in) d̄_i / (√2 σ)| ≥ c` has probability
+`P(|N(0, 1)| ≥ c)`, the level of the two-sided test after `i` groups. The printed `P_i` omits the
+absolute value that a two-sided test needs (page 192). -/
+@[paper_result "Section 2, test statistic" (verdict := asStated) (severity := nit)]
+alias sec_2_level := single_look_level
+/-- Section 2: the canonical statistic at equally spaced looks is `Z_i = (ξ_1 + ⋯ + ξ_i)/√i`. -/
 @[paper_result "Section 2, test statistic" (verdict := asStated) (severity := nit)]
 alias sec_2_stat := Statistics.Sequential.GroupSequential.zStat_equalTimes
 
@@ -72,20 +77,25 @@ supporting fact the paper does not state; it backs the Table 1 discussion. -/
 @[paper_result "Section 2, nominal level" (verdict := asStated)]
 alias sec_2_nominal_le := pocock_nominal_le
 
-/-- Section 2: "given `N` and `α` the value of `α'` does not depend on `n`": under the null
-hypothesis the standardized statistic is `Z_i` at equally spaced times for every `n` and `σ`.
-Pointwise algebra; the probability statement follows by the reduction in the note but is not
-stated in Lean. -/
-@[paper_result "Section 2, independence of n" (verdict := partialProof)]
+/-- Section 2: "given `N` and `α` the value of `α'` does not depend on `n`": for every `n` and `σ`,
+the repeated test on the data has size `α` if and only if its critical value is the constant
+`pocockConstant N α`, so `α'` is that constant's nominal level. -/
+@[paper_result "Section 2, independence of n" (verdict := asStated)]
+alias sec_2_size_data := stop_prob_null_iff
+/-- Section 2: the pointwise identity behind it. The null statistic is `Z_i` at equally spaced times
+for every `n` and `σ`. -/
+@[paper_result "Section 2, independence of n" (verdict := asStated)]
 alias sec_2_null := standardized_null
 
-/-- Section 2: the power depends on `(n, δ, σ)` only through `Δ = √n δ / (√2 σ)`. Proved: the
-standardized statistic under the alternative is a function of `δ / (σ √(2 / n))` and the null
-noise, pointwise; the statement about the rejection probability itself is not stated in Lean. -/
-@[paper_result "Section 2, power depends on Δ" (verdict := partialProof)]
+/-- Section 2: the power is a function of `Δ = √n δ / (√2 σ)`. The probability that the test on the
+data stops within `N` groups is `power N c Δ`. -/
+@[paper_result "Section 2, power depends on Δ" (verdict := asStated)]
+alias sec_2_power := stop_prob_eq_power
+/-- Section 2: the pointwise identity behind it, with `s = σ √(2 / n)`. -/
+@[paper_result "Section 2, power depends on Δ" (verdict := asStated)]
 alias sec_2_alt := standardized_alt
 /-- Section 2: `δ / (σ √(2 / n)) = √n δ / (√2 σ) = Δ`. -/
-@[paper_result "Section 2, power depends on Δ" (verdict := partialProof)]
+@[paper_result "Section 2, power depends on Δ" (verdict := asStated)]
 alias sec_2_delta := delta_eq
 
 /-- Table 1, the constant `z` and nominal level `α'` for `N = 2, …, 20` and `α = 0.05, 0.01`:
@@ -140,6 +150,16 @@ reproduced. The simulation estimates are not. -/
 paper_not_formalized "Section 4.1" (scope := numerical)
 
 /-! ### Witnesses -/
+
+/-- The law of `d̄_i` and the single-look level on a concrete design. -/
+@[paper_witness "Section 2, test statistic"]
+alias witness_sec_2_dbar := WitnessApplied.hasLaw_dbar_model
+/-- The size statement on a concrete design. -/
+@[paper_witness "Section 2, independence of n"]
+alias witness_sec_2_size_data := WitnessApplied.stop_prob_null_iff_model
+/-- The power statement on a concrete design. -/
+@[paper_witness "Section 2, power depends on Δ"]
+alias witness_sec_2_power := WitnessApplied.stop_prob_eq_power_model
 
 /-- The statistic formula applied to `ω j = j` at `N = 4` looks: `Z_3 = 3`. -/
 @[paper_witness "Section 2, test statistic"]

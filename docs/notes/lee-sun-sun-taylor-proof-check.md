@@ -26,15 +26,15 @@ in its mean).
 
 The core of the paper is right. The polyhedral lemma (Lemma 5.1) and the pivot for a single
 polyhedron (Theorem 5.2) hold as stated, for any Gaussian law with `ηᵀΣη > 0`, singular `Σ`
-included, and so does its "Furthermore" clause (the conditional law given `z`). So does the
-interval obtained by conditioning on the model and the signs, for every design with `X_EᵀX_E`
-invertible. Lemma 2.1, Proposition 4.2 and Lemma A.1 also hold.
+included, and so does its "Furthermore" clause (the conditional law given `z`). The
+pivot conditional on the model and the signs is proved for every design with `X_EᵀX_E` invertible
+(`lasso_signs_pivot_uniform`); the interval obtained by inverting it is not stated in Lean. Lemma 2.1, Proposition 4.2 and Lemma A.1 also hold.
 
 I found four errors in the statements (Corollary 4.4 inherits Theorem 4.3's) and two gaps in
 proofs:
 
-1. **Theorem 5.3 drops the condition `V⁰ₛ(z) ≥ 0`, and Theorem 6.1 uses its set
-   (moderate).** The pivot for a union of polyhedra is truncated to `⋃ₛ [V⁻ₛ(z), V⁺ₛ(z)]`. The slice of polyhedron `s`
+1. **Theorem 5.3 drops the condition `V⁰ₛ(z) ≥ 0` (moderate), and Theorem 6.1 uses its set
+   (major: the paper's main interval undercovers).** The pivot for a union of polyhedra is truncated to `⋃ₛ [V⁻ₛ(z), V⁺ₛ(z)]`. The slice of polyhedron `s`
    through `z` is that interval only when `V⁰ₛ(z) ≥ 0`, and is empty otherwise. The printed
    pivot is not uniform: with `y ~ N(0, I₂)`, `η = e₀`, `P₁ = {y₀ ≤ 0}` and
    `P₂ = {y₀ ≥ 1, y₁ ≤ 0}`, the printed pivot is at most 1/2 with conditional probability
@@ -59,14 +59,13 @@ proofs:
    (`lassoSelects_iff_polyhedron`). Corollary 4.4 prints `{Ê = E}` as the union of the same
    closed polyhedra and fails at the same `y` (`corollary_4_4_false`); the union of the exact
    sign events is right (`lassoModel_iff`). Proposition 4.2, with strict inequalities in both
-   blocks, is right as stated. Items 2 and 3 change the event only on a null set when every row
-   `a` of `A₀` has `aᵀΣa > 0` (`lassoSelects_ae_eq_polyhedron`). Without that condition each
-   inactive row either has a null boundary or makes the sign event null
-   (`measure_dotProduct_eq_zero_or_lt_zero`), so the pivot for one sign pattern needs no
-   condition on `A₀` (`lasso_signs_pivot_uniform`). The coverage theorem for the model event
-   (`lasso_model_coverage`) still assumes `aᵀΣa > 0` for every row of `A₀`: when it fails (the
-   columns of `X_E` span `ℝⁿ`, for example `|E| = n < p`, so `A₀ = 0`), a sign pattern can have a
-   null event but a non-null closed polyhedron, and the truncation set would need to drop it.
+   blocks, is right as stated. Items 2 and 3 change the event
+   only on a null set when every row `a` of `A₀` has `aᵀΣa > 0`, or is zero with a nonzero offset
+   `b₀` (`lassoSelects_ae_eq_polyhedron`). In the paper's setting (general position and `Σ = σ²I`)
+   this always holds: a nonzero row has `aᵀΣa > 0`, and general position makes the offset of a zero
+   row nonzero (checked by hand, not in Lean). The pivot for one sign pattern needs no condition on
+   `A₀` (`lasso_signs_pivot_uniform`); the coverage theorem for the model event
+   (`lasso_model_coverage`) assumes the condition above for every sign pattern.
 4. **The proof of Lemma A.1 claims a strict inequality that fails (minor).** It concludes
    `F_{μ₀}(x) > F_{μ₁}(x)` for all `x`, but both sides are 0 below the truncation set and 1 above
    it. The lemma (monotone non-increasing) is true, and holds for any measurable truncation set,
@@ -179,8 +178,8 @@ results:
     depends_on: []
     readings:
       - choice: "what the proofs use"
-        reading: "X_E^T X_E invertible for the candidate E"
-        evidence: "the Lemma 4.1 proof inverts X_E^T X_E and uses nothing else"
+        reading: "X_E^T X_E invertible for the candidate E; Theorem 6.1 also needs |x_j^T X_E (X_E^T X_E)^-1 s| != 1 for x_j in the span of X_E"
+        evidence: "the Lemma 4.1 proof inverts X_E^T X_E and uses nothing else; the second condition makes the closed and exact events agree almost surely"
   - label: "Section 5.1 model"
     kind: assumption
     source: own
@@ -418,8 +417,9 @@ to v4.36.0, and their aliases `lemma_5_1_paperlib` and `theorem_5_2_paperlib` we
 - **The lasso.** Selection is defined through the KKT conditions (`LassoSelects`), with
   `isMinOn_lassoObj_of_kkt` and `IsLassoKKT.of_isMinOn` showing that KKT pairs are exactly the
   minimisers, and `IsLassoKKT.subgrad_eq` that the subgradient, hence `(Ê, ŝ)`, does not depend
-  on which minimiser is taken. "General position" is replaced by its only use, invertibility of
-  `X_EᵀX_E`.
+  on which minimiser is taken. Lean replaces general position by invertibility of
+  `X_EᵀX_E` and, in `lasso_model_coverage`, by the condition that each row of `A₀` has positive
+  variance or is zero with nonzero offsets.
 - **Unions.** `union_pivot_uniform` takes any countable family of polyhedra; they need not be
   disjoint, unlike the sign events of the lasso.
 
@@ -460,15 +460,15 @@ Proposition 4.2, but the event of Lemma 4.1 (corrected) is `{A₁y ≤ b₁, A�
 (`lassoSelects_iff_polyhedron`). Counterexample at `y = (2, 1)` above (`theorem_4_3_false`): the
 uniqueness of the subgradient (`IsLassoKKT.subgrad_eq`) pins `γ = (1, 1)` for every KKT pair.
 Under a Gaussian law the two events differ on `⋃_k {a_kᵀy = b₀ₖ}`, which is null when each
-`a_kᵀΣa_k > 0` (`lassoSelects_ae_eq_polyhedron`); `witness_lasso` shows the condition holds in
+`a_kᵀΣa_k > 0`, or `a_k = 0` and `b₀ₖ ≠ 0` (`lassoSelects_ae_eq_polyhedron`); `witness_lasso` shows the condition holds in
 the example.
 
 ## Corollary 4.4 (the model event)
 
 **Verdict: corrected, minor.** The printed union of closed polyhedra inherits Theorem 4.3's
 error: at `y = (2, 1)` the polyhedron for `s = +1` contains `y`, but `Ê = {0, 1}`
-(`corollary_4_4_false`). The union over `s ∈ {±1}^E` of the exact events `{(Ê, ŝ) = (E, s)}`,
-each `{A₁y ≤ b₁, A₀y < b₀}`, is `{Ê = E}` (`lassoModel_iff`, `lassoModel_iff_exists_signOf`).
+(`corollary_4_4_false`). The union over `s ∈ {±1}^E` of the polyhedra `{A₁y ≤ b₁, A₀y < b₀}` is
+`{Ê = E}` (`lassoModel_iff_exists_polyhedron`).
 
 ## Lemma 5.1 (the polyhedral lemma)
 
@@ -522,8 +522,9 @@ had at least one extra interval in 76% of the 1326 draws, but the share of print
 
 ## Theorem 6.1 (the confidence interval)
 
-**Verdict: corrected, moderate.** Lean proves exact coverage of the inverted set `C`, not of
-`[L, U]`, and the lasso version assumes `aᵀΣa > 0` for every row `a` of `A₀`. The interval is
+**Verdict: corrected, major.** Lean proves exact coverage of the inverted set `C`, not of
+`[L, U]`, and the lasso version assumes that every row `a` of `A₀` has `aᵀΣa > 0` or is zero with
+nonzero offsets. The interval is
 built from the truncation set of Theorem 5.3, which is wrong. The failure for a lasso event is shown numerically in the mirror
 (`test_theorem_6_1_lasso_counterexample`, closed form with mpmath and Monte Carlo through the
 generic `A₀, b₀, A₁, b₁` and `V` bounds). With `x₀ = e₀`, `x₁ = (ρ, k)`, `k = √(1 − ρ²)`, the event
@@ -559,7 +560,7 @@ row of `A₀` with `aᵀa = 1 > 0`, and a `y` at which the lasso selects `(E, +1
 | Theorems 5.2, 5.3, 6.1 | `0 < ηᵀΣη` | `c` divides by it | Regularity the paper's expressions presuppose |
 | Lemma 4.1 to Corollary 4.4 | `X_EᵀX_E` invertible | inverses in `w`, `u`, `A₁`, `b₁` | Implied by general position (stated) |
 | Lemma 4.1 to Corollary 4.4 | `λ > 0`, `s ∈ {±1}^E` | `u` divides by `λ`; signs | Implied by the setting |
-| Theorem 6.1 (`lasso_model_coverage`) and `lassoSelects_ae_eq_polyhedron` | `aᵀΣa > 0` for every row `a` of `A₀` | makes `{A₀y = b₀}` null, so the exact event is a.s. the closed polyhedron for every sign | Omitted by the paper (part of the Theorem 4.3 and 6.1 findings); fails when the columns of `X_E` span `ℝⁿ`. Not needed for `lasso_signs_pivot_uniform` |
+| Theorem 6.1 (`lasso_model_coverage`) and `lassoSelects_ae_eq_polyhedron` | every row `a` of `A₀` has `aᵀΣa > 0`, or is zero with nonzero offsets `b₀` | makes `{A₀y = b₀}` null, so the exact event is a.s. the closed polyhedron for every sign | Implied by general position when `Σ = σ²I` (by hand, not in Lean). Not needed for `lasso_signs_pivot_uniform` |
 | Theorem 5.3, 6.1 | the family of polyhedra is countable | countable unions of null sets | Implied by the setting (finitely many signs) |
 | All Gaussian results | `y` measurable with law `N(μ, Σ)`, `Σ` positive semidefinite | the model | Stated (Eq. 2.1 and Section 5) |
 
@@ -575,7 +576,7 @@ row of `A₀` with `aᵀa = 1 > 0`, and a `y` at which the lasso selects `(E, +1
 | Lemma 5.1 | `lemma_5_1`, `lemma_5_1_slice`, `lemma_5_1_indep` | as stated | none |
 | Theorem 5.2 | `theorem_5_2`, `theorem_5_2_furthermore`, `theorem_5_2_lasso` | as stated | nit |
 | Theorem 5.3 | `theorem_5_3_counterexample`, `theorem_5_3`, `theorem_5_3_set` | corrected | moderate |
-| Theorem 6.1 | `theorem_6_1`, `theorem_6_1_general`, `theorem_6_1_interval` | corrected (coverage of the inverted set `C`, not of `[L, U]`; assumes `aᵀΣa > 0` on the rows of `A₀`) | moderate |
+| Theorem 6.1 | `theorem_6_1`, `theorem_6_1_general`, `theorem_6_1_interval` | corrected (coverage of the inverted set `C`, not of `[L, U]`; assumes that each row of `A₀` has `aᵀΣa > 0` or is zero with nonzero offsets) | major |
 | Lemma A.1 | `lemma_A_1` | as stated | minor |
 
 ## What is not formalized, and why
@@ -585,9 +586,155 @@ row of `A₀` with `aᵀa = 1 > 0`, and a `y` at which the lasso selects `(E, +1
   to `∓∞`; Lean proves coverage of the inverted set and that it is an interval instead.
 - A Lean refutation of the printed Theorem 6.1 for a lasso event. The failure is shown in the
   mirror (`test_theorem_6_1_lasso_counterexample`); Lean refutes the Theorem 5.3 pivot it uses.
-- Lasso coverage without `aᵀΣa > 0` on the rows of `A₀`: it would need a truncation set that drops
-  sign patterns whose exact event is null.
+- That general position gives the condition on the rows of `A₀` in `lasso_model_coverage`: a zero row
+  with a zero offset would put `|E| + 1` signed columns in the affine hull of `|E|` of them. Checked
+  by hand only.
 - Sections 7 to 9 and the simulations.
+
+## Statement grades
+
+```yaml
+- alias: "lemma_2_1"
+  label: "Lemma 2.1"
+  grade: "side result"
+  back_translation: |
+    P a measure, Mhat a random subset of a finite index set with each {Mhat = M} measurable, miss_j measurable events, alpha in [0,inf], with P(Mhat = M, miss_j) ≤ alpha P(Mhat = M) for all M and j in M. FCR = E[#{j in Mhat : miss_j}/#Mhat ; Mhat nonempty]. If P is a probability measure then FCR ≤ alpha. (A corollary of the sharper alias; it does not give pFCR ≤ alpha.)
+- alias: "lemma_2_1_sharp"
+  label: "Lemma 2.1"
+  grade: "regularity"
+  back_translation: |
+    P a measure, Mhat a random subset of a finite index set with each {Mhat = M} measurable, miss_j measurable events, alpha in [0,inf], with P(Mhat = M, miss_j) ≤ alpha P(Mhat = M) for all M and j in M. FCR = E[#{j in Mhat : miss_j}/#Mhat ; Mhat nonempty]. Then FCR ≤ alpha P(Mhat nonempty), that is, pFCR ≤ alpha when 0 < P(Mhat nonempty). The only addition is measurability.
+- alias: "lemma_4_1_counterexample"
+  label: "Lemma 4.1"
+  grade: "counterexample"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. For X = I_2, lambda = 1, E = {0}, s = +1 it is false that for all y: lasso selects (E,s) iff (0 < s_i w_i on E and |u_k| < 1 off E). The proof uses y = (1,0).
+- alias: "lemma_4_1"
+  label: "Lemma 4.1"
+  grade: "repair"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. If 0 < lambda, G is invertible and |s_i| = 1, then for every y: lasso selects (E,s) iff s_i w_i ≥ 0 on E and |u_k| < 1 off E.
+- alias: "lemma_4_1_u"
+  label: "Lemma 4.1"
+  grade: "side result"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. For lambda != 0 and all s, y: u = X_-E' X_E G^-1 s + (1/lambda) X_-E'(I - P_E)y. (G^-1 is zero when G is singular.)
+- alias: "lemma_4_1_kkt_sufficient"
+  label: "Lemma 4.1"
+  grade: "side result"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. If lambda ≥ 0 and (beta,gamma) is a KKT pair, beta minimizes (1/2)||y - X b||^2 + lambda ||b||_1.
+- alias: "lemma_4_1_kkt_necessary"
+  label: "Lemma 4.1"
+  grade: "side result"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. If 0 < lambda and beta minimizes (1/2)||y - X b||^2 + lambda ||b||_1, then (beta, X'(y - X beta)/lambda) is a KKT pair.
+- alias: "lemma_4_1_unique"
+  label: "Lemma 4.1"
+  grade: "side result"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. If 0 < lambda and (beta1,gamma1), (beta2,gamma2) are KKT pairs at y, then gamma1 = gamma2.
+- alias: "lemma_4_1_kkt_paperlib"
+  label: "Lemma 4.1"
+  grade: "side result"
+  back_translation: |
+    For weights w_j ≥ 0, z minimizes (1/2)||y - A x||^2 + sum_j w_j |x_j| iff, with rho = A'(y - A z), for every j: z_j = 0 implies |rho_j| ≤ w_j, 0 < z_j implies rho_j = w_j, and z_j < 0 implies rho_j = -w_j.
+- alias: "proposition_4_2"
+  label: "Proposition 4.2"
+  grade: "matched"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. For lambda != 0 and all s, y: (0 < s_i w_i on E and |u_k| < 1 off E) iff (A1 y < b1 and A0 y < b0). For s in {+1,-1}^E the first condition is sign(w) = s.
+- alias: "theorem_4_3_counterexample"
+  label: "Theorem 4.3"
+  grade: "counterexample"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. For X = I_2, lambda = 1, E = {0}, s = +1 it is false that for all y: lasso selects (E,s) iff A y ≤ b. The proof uses y = (2,1).
+- alias: "theorem_4_3"
+  label: "Theorem 4.3"
+  grade: "repair"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. If 0 < lambda, G is invertible and |s_i| = 1, then for every y: lasso selects (E,s) iff A1 y ≤ b1 and A0 y < b0.
+- alias: "theorem_4_3_ae"
+  label: "Theorem 4.3"
+  grade: "repair"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. Let y be N(mu,S), S positive semidefinite, 0 < lambda, G invertible, |s_i| = 1 and every row a of A0 having a'S a positive, or being zero with its entry of b0 nonzero. Then the events {lasso selects (E,s)} and {A y ≤ b} agree almost surely.
+- alias: "corollary_4_4_counterexample"
+  label: "Corollary 4.4"
+  grade: "counterexample"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. For X = I_2, lambda = 1, E = {0} it is false that for all y: lasso selects E iff A(s)y ≤ b(s) for some s with |s_i| = 1. The proof uses y = (2,1).
+- alias: "corollary_4_4"
+  label: "Corollary 4.4"
+  grade: "repair"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. A1, b1, A0, b0 are the matrices and vectors of Theorem 4.3. If lambda > 0 and G is invertible, then for every y: lasso selects E iff for some s with |s_i| = 1, A1 y ≤ b1 and A0 y < b0 (strict).
+- alias: "lemma_5_1"
+  label: "Lemma 5.1"
+  grade: "matched"
+  back_translation: |
+    For any finite matrix A, offsets b and vectors c, eta, y, with z = y - (eta'y)c: A y ≤ b iff V^-(z) ≤ eta'y ≤ V^+(z) and V^0(z) ≥ 0, where with q = b - Az: V^- is the max of q_j/(Ac)_j over (Ac)_j < 0, V^+ the min over 0 < (Ac)_j, V^0 the min of q_j over (Ac)_j = 0 (values -inf, +inf, +inf on empty index sets).
+- alias: "lemma_5_1_slice"
+  label: "Lemma 5.1"
+  grade: "side result"
+  back_translation: |
+    For any A, b, c, z: {t : A(z + tc) ≤ b} = {t : V^-(z) ≤ t ≤ V^+(z) and V^0(z) ≥ 0}, with V^-, V^+, V^0 as in Lemma 5.1.
+- alias: "lemma_5_1_indep"
+  label: "Lemma 5.1"
+  grade: "side result"
+  back_translation: |
+    If y is N(mu,S), S positive semidefinite, eta'S eta != 0 and c = S eta/(eta'S eta), then eta'y and y - (eta'y)c are independent.
+- alias: "theorem_5_2"
+  label: "Theorem 5.2"
+  grade: "regularity"
+  back_translation: |
+    y is a random vector with law N(mu,S), S positive semidefinite (possibly singular), 0 < eta'S eta, c = S eta/(eta'S eta), z = y - (eta'y)c, and slice(A,b,c,z) = {t : A(z+tc) ≤ b}. F^T_{m,v}(x) is N(m,v)(T and (-inf,x]) / N(m,v)(T), zero if N(m,v)(T) = 0. For any A, b and t in [0,1]: P(A y ≤ b and F^{slice(A,b,c,z)}_{eta'mu, eta'S eta}(eta'y) ≤ t) = t P(A y ≤ b). On the event the slice is [V^-(z), V^+(z)].
+- alias: "theorem_5_2_furthermore"
+  label: "Theorem 5.2"
+  grade: "regularity"
+  back_translation: |
+    y is a random vector with law N(mu,S), S positive semidefinite (possibly singular), 0 < eta'S eta, c = S eta/(eta'S eta), z = y - (eta'y)c, and slice(A,b,c,z) = {t : A(z+tc) ≤ b}. F^T_{m,v}(x) is N(m,v)(T and (-inf,x]) / N(m,v)(T), zero if N(m,v)(T) = 0. For measurable B and real x, with nu = N(eta'mu, eta'S eta) and T(z) = slice(A,b,c,z): P(A y ≤ b, z(y) in B, eta'y ≤ x) = integral over B of nu(T(z)) F^{T(z)}(x) against the law of z. So given the event and z = z0, eta'y is nu truncated to T(z0).
+- alias: "theorem_5_2_lasso"
+  label: "Theorem 5.2"
+  grade: "side result"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. y is a random vector with law N(mu,S), S positive semidefinite (possibly singular), 0 < eta'S eta, c = S eta/(eta'S eta), z = y - (eta'y)c, and slice(A,b,c,z) = {t : A(z+tc) ≤ b}. F^T_{m,v}(x) is N(m,v)(T and (-inf,x]) / N(m,v)(T), zero if N(m,v)(T) = 0. If 0 < lambda, G invertible, |s_i| = 1 and t in [0,1]: P(lasso selects (E,s) and F^{slice(A,b,c,z)}_{eta'mu, eta'S eta}(eta'y) ≤ t) = t P(lasso selects (E,s)). No condition on the rows of A0.
+- alias: "theorem_5_3_counterexample"
+  label: "Theorem 5.3"
+  grade: "counterexample"
+  back_translation: |
+    F^T_{m,v}(x) is N(m,v)(T and (-inf,x]) / N(m,v)(T), zero if N(m,v)(T) = 0. Let (y0,y1) be independent N(0,1), U = {y0 ≤ 0} or {y0 ≥ 1 and y1 ≤ 0}, and T = (-inf,0] union [1,inf). Then P(y in U, F^T_{0,1}(y0) ≤ 1/2) != P(y in U)/2. (That U is a union of two polyhedra and T is the printed union of [V^-_s, V^+_s] for eta = e0, S = I is checked by hand, not in the statement.)
+- alias: "theorem_5_3"
+  label: "Theorem 5.3"
+  grade: "repair"
+  back_translation: |
+    y is a random vector with law N(mu,S), S positive semidefinite (possibly singular), 0 < eta'S eta, c = S eta/(eta'S eta), z = y - (eta'y)c, and slice(A,b,c,z) = {t : A(z+tc) ≤ b}. F^T_{m,v}(x) is N(m,v)(T and (-inf,x]) / N(m,v)(T), zero if N(m,v)(T) = 0. For a countable family of polyhedra {A_s y ≤ b_s}, T(z) = union of slice(A_s,b_s,c,z) and t in [0,1]: P(y in the union and F^{T(z)}_{eta'mu, eta'S eta}(eta'y) ≤ t) = t P(y in the union).
+- alias: "theorem_5_3_set"
+  label: "Theorem 5.3"
+  grade: "side result"
+  back_translation: |
+    For any family (A_s,b_s) and c, z: the union over s of {t : A_s(z+tc) ≤ b_s} equals the union, over those s with V^0_s(z) ≥ 0, of [V^-_s(z), V^+_s(z)].
+- alias: "theorem_6_1"
+  label: "Theorem 6.1"
+  grade: "repair"
+  back_translation: |
+    Setting: X a real n x p design, y in R^n, lambda real, E a set of columns, s a real vector on E, G = X_E'X_E. A KKT pair (beta, gamma) satisfies X'(X beta - y) + lambda gamma = 0, |gamma_i| ≤ 1 and gamma_i beta_i = |beta_i|. 'Lasso selects (E,s)' means some KKT pair has {i : |gamma_i| = 1} = E and gamma = s on E (E is the equicorrelation set); 'selects E' drops the signs. w = G^-1(X_E'y - lambda s), u = X_-E'(y - X_E w)/lambda. A1 = -diag(s) G^-1 X_E', b1 = -lambda diag(s) G^-1 s, A0 = (1/lambda)[X_-E'(I-P_E); -X_-E'(I-P_E)], b0 = [1 - X_-E' X_E G^-1 s; 1 + X_-E' X_E G^-1 s], P_E = X_E G^-1 X_E', A = [A0; A1], b = [b0; b1]. y is a random vector with law N(mu,S), S positive semidefinite (possibly singular), 0 < eta'S eta, c = S eta/(eta'S eta), z = y - (eta'y)c, and slice(A,b,c,z) = {t : A(z+tc) ≤ b}. F^T_{m,v}(x) is N(m,v)(T and (-inf,x]) / N(m,v)(T), zero if N(m,v)(T) = 0. If 0 < lambda, G invertible, every row a of A0 has a'S a positive or is zero with its entry of b0 nonzero for every sign vector, and alpha in [0,1], let T be the union over s in {+1,-1}^E of slice(A(s),b(s),c,z) and C = {beta : alpha/2 ≤ F^T_{beta, eta'S eta}(eta'y) ≤ 1 - alpha/2}. Then P(lasso selects E and eta'mu in C) = (1 - alpha) P(lasso selects E).
+- alias: "theorem_6_1_general"
+  label: "Theorem 6.1"
+  grade: "repair"
+  back_translation: |
+    y is a random vector with law N(mu,S), S positive semidefinite (possibly singular), 0 < eta'S eta, c = S eta/(eta'S eta), z = y - (eta'y)c, and slice(A,b,c,z) = {t : A(z+tc) ≤ b}. F^T_{m,v}(x) is N(m,v)(T and (-inf,x]) / N(m,v)(T), zero if N(m,v)(T) = 0. For a countable family of polyhedra, T the union of their slices through z, alpha in [0,1] and C = {beta : alpha/2 ≤ F^T_{beta, eta'S eta}(eta'y) ≤ 1 - alpha/2}. P(y in the union and eta'mu in C) = (1 - alpha) P(y in the union).
+- alias: "theorem_6_1_interval"
+  label: "Theorem 6.1"
+  grade: "side result"
+  back_translation: |
+    F^T_{m,v}(x) is N(m,v)(T and (-inf,x]) / N(m,v)(T), zero if N(m,v)(T) = 0. For v != 0, measurable T and reals x, alpha: {beta : alpha/2 ≤ F^T_{beta,v}(x) ≤ 1 - alpha/2} is an interval (possibly empty or unbounded).
+- alias: "lemma_A_1"
+  label: "Lemma A.1"
+  grade: "matched"
+  back_translation: |
+    F^T_{m,v}(x) is N(m,v)(T and (-inf,x]) / N(m,v)(T), zero if N(m,v)(T) = 0. For v != 0, measurable T and real x, mu → F^T_{mu,v}(x) is non-increasing. (Strict decrease is not stated.)
+```
 
 ## Proof sketches
 
@@ -625,8 +772,9 @@ row of `A₀` with `aᵀa = 1 > 0`, and a `y` at which the lasso selects `(E, +1
     holds but the equicorrelation set is `{0, 1}`, because `IsLassoKKT.subgrad_eq` forces
     `γ = (1, 1)` for every KKT pair (`theorem_4_3_false`). The repair
     `lassoSelects_iff_polyhedron` is `lassoSelects_iff` rewritten with `mul_lassoW_eq` and
-    `abs_lt_one_iff_rows`, giving `{A₁y ≤ b₁, A₀y < b₀}`. Under `y ~ N(μ, S)` with `aᵀSa` positive
-    for each row of `A₀`, the boundaries `{aᵀy = b₀ₖ}` are null (`measure_dotProduct_eq_zero`), and
+    `abs_lt_one_iff_rows`, giving `{A₁y ≤ b₁, A₀y < b₀}`. Under `y ~ N(μ, S)`, if each row of
+    `A₀` has `aᵀSa > 0` or is zero with `b₀ₖ ≠ 0`, the boundaries `{aᵀy = b₀ₖ}` are null
+    (`measure_dotProduct_eq_zero`, or empty for a zero row), and
     the event and the closed polyhedron differ only inside the union of these boundaries
     (`lassoSelects_ae_eq_polyhedron`).
 - label: "Corollary 4.4"
@@ -635,8 +783,9 @@ row of `A₀` with `aᵀa = 1 > 0`, and a `y` at which the lasso selects `(E, +1
     polyhedron for `s = +1` contains `y` but `Ê = {0, 1}` (`corollary_4_4_false`). The repair
     `lassoModel_iff` is a direct unfolding: a KKT pair for the model `E` has `γ_E` with
     `|γᵢ| = 1`, so take `s = γ_E`, and conversely forget the signs. Each term of the union is
-    `{A₁y ≤ b₁, A₀y < b₀}` by `lassoSelects_iff_polyhedron`, and `lassoModel_iff_exists_signOf`
-    indexes the signs by `E → Bool`.
+    `{A₁y ≤ b₁, A₀y < b₀}` by `lassoSelects_iff_polyhedron`, which gives
+    `lassoModel_iff_exists_polyhedron`; `lassoModel_iff_exists_signOf` indexes the signs by
+    `E → Bool`.
 - label: "Lemma 5.1"
   sketch: |
     For any `c`, `Ay = Az + (Ac)ηᵀy` with `z = y − cηᵀy`, so each row `j` is a linear inequality
@@ -678,7 +827,8 @@ row of `A₀` with `aᵀa = 1 > 0`, and a `y` at which the lasso selects `(E, +1
     `measure_truncCdf_mem_Icc_of_indepFun`, the interval version of the transform used for
     Theorem 5.2. For the lasso, `lasso_model_coverage` writes `{Ê = E}` as the union over
     `σ : E → Bool` of the sign events, replaces it by the union of closed polyhedra up to a null
-    set (`lassoSelects_ae_eq_polyhedron`, needing `aᵀSa` positive on rows of `A₀`), and applies the
+    set (`lassoSelects_ae_eq_polyhedron`, needing each row of `A₀` to have `aᵀSa > 0` or be zero with
+    nonzero offsets), and applies the
     general form. `ordConnected_selectiveCI` shows the set is an interval from
     `truncCdf_gaussianReal_antitone`. Existence of finite unique endpoints is not proved.
 - label: "Lemma A.1"
@@ -706,3 +856,8 @@ row of `A₀` with `aᵀa = 1 > 0`, and a `y` at which the lasso selects `(E, +1
   0.568465. A second, back-translation review graded the statements against the LaTeX with no
   drift and asked for the changes to Corollary 4.4, the `A₀` hypothesis, Theorem 5.2's
   "Furthermore" clause and the Theorem 6.1 finding made here.
+- Statement grades (2026-12-25): the repair of Corollary 4.4 did not mention the polyhedra, and now
+  does (`lassoModel_iff_exists_polyhedron`). The condition on the rows of `A₀` was stronger than the
+  paper's setting gives (it excluded `|E| = n < p`) and was weakened. The severity of Theorem 6.1
+  went from moderate to major, because the paper's main interval undercovers for the lasso itself.
+  No verdict changed.

@@ -29,7 +29,8 @@ reaches `[b, ∞)`, and accepts `H₀` when it first reaches `(-∞, a]`.
   error probabilities `α'`, `β'` (Wald's (3.16)–(3.21)), from PaperLib's
   `wald_sprt_reject_bounds` and `wald_sprt_accept_bounds`; termination is not needed.
 * `errors_le_of_wald_thresholds`: with `A = (1-β)/α` and `B = β/(1-α)`,
-  `α' ≤ α/(1-β)`, `β' ≤ β/(1-α)` and `α' + β' ≤ α + β` (Wald's (3.26)–(3.30)).
+  `α' ≤ α/(1-β)`, `β' ≤ β/(1-α)` and `α' + β' ≤ α + β` (the algebra of Wald's (3.26)–(3.30));
+  `sprt_errors_le_of_wald_thresholds` proves (3.26)–(3.30) for the SPRT's error probabilities.
 * `integral_stoppedWalk_le`, `le_integral_stoppedWalk`: Wald's lower bound on the expected
   sample size of any sequential test (the Theorem of [wald1945] §4.7, (4.80) and (4.81)).
 * `oc_identity`, `oc_bounds_of_identity`: the fundamental identity split over the two
@@ -228,6 +229,38 @@ theorem wald_thresholds_log {α₀ β₀ : ℝ} (hα : 0 < α₀) (hβ : 0 < β�
   constructor
   · exact Real.log_neg (div_pos hβ (by linarith)) ((div_lt_one (by linarith)).2 (by linarith))
   · exact Real.log_pos ((one_lt_div hα).2 (by linarith))
+
+/-- **Wald's choice of thresholds, for the SPRT** (3.26)–(3.30): the SPRT with
+`A = (1-β)/α`, `B = β/(1-α)` has error probabilities `α' = P₀(accept H₁)` and
+`β' = P₁(accept H₀)` with `α'/(1-β') ≤ α/(1-β)`, `β'/(1-α') ≤ β/(1-α)`, `α' ≤ α/(1-β)`,
+`β' ≤ β/(1-α)` and `α' + β' ≤ α + β`. -/
+theorem sprt_errors_le_of_wald_thresholds [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    (h : IsLogLRProcess P Q X L) (hX : ∀ n, Measurable (X n)) {α₀ β₀ : ℝ} (hα : 0 < α₀)
+    (hβ : 0 < β₀) (hαβ : α₀ + β₀ < 1) :
+    let τ := sprt X L hL (Real.log (β₀ / (1 - α₀))) (Real.log ((1 - β₀) / α₀))
+    let α' := P.real (stoppedEvent τ (acceptOne L (Real.log ((1 - β₀) / α₀))))
+    let β' := Q.real (stoppedEvent τ (acceptZero L (Real.log (β₀ / (1 - α₀)))))
+    α' / (1 - β') ≤ α₀ / (1 - β₀) ∧ β' / (1 - α') ≤ β₀ / (1 - α₀) ∧
+      α' ≤ α₀ / (1 - β₀) ∧ β' ≤ β₀ / (1 - α₀) ∧ α' + β' ≤ α₀ + β₀ := by
+  intro τ α' β'
+  have h1α : 0 < 1 - α₀ := by linarith
+  have h1β : 0 < 1 - β₀ := by linarith
+  obtain ⟨ha, hb⟩ := wald_thresholds_log hα hβ hαβ
+  obtain ⟨h1, h0⟩ := sprt_error_bounds' (hL := hL) h hX (ha.trans hb)
+  rw [Real.exp_log (div_pos h1β hα)] at h1
+  rw [Real.exp_log (div_pos hβ h1α)] at h0
+  change (1 - β₀) / α₀ * α' ≤ 1 - β' at h1
+  change β' ≤ β₀ / (1 - α₀) * (1 - α') at h0
+  have hα' : 0 ≤ α' := measureReal_nonneg
+  have hβ' : 0 ≤ β' := measureReal_nonneg
+  have hα1 : α' ≤ 1 := measureReal_le_one
+  have hβ1 : β' ≤ 1 := measureReal_le_one
+  refine ⟨?_, ?_, errors_le_of_wald_thresholds hα hβ hαβ hα' hβ' h1 h0⟩
+  · refine div_le_of_le_mul₀ (by linarith) (div_pos hα h1β).le ?_
+    rw [div_mul_eq_mul_div, div_le_iff₀ hα] at h1
+    rw [div_mul_eq_mul_div, le_div_iff₀ h1β]
+    linarith
+  · exact div_le_of_le_mul₀ (by linarith) (div_pos hβ h1α).le h0
 
 /-! ### Wald's lower bound on the expected sample size -/
 
@@ -465,7 +498,7 @@ theorem sub_lt_walk_stopIndex {M : ℝ} (hzM : ∀ x, -M ≤ z x) (ha : a < 0) (
 
 /-- **Wald's ASN bounds** ((4.11)–(4.14)) for bounded increments `-M₀ ≤ z ≤ M₁`:
 `(a - M₀) P(accept H₀) + b P(accept H₁) ≤ E N · E z ≤ a P(accept H₀) + (b + M₁) P(accept H₁)`.
-Dividing by `E z` gives (4.13) and (4.14), with `ξ ≤ M₁` and `ξ' ≥ -M₀`. -/
+Dividing by `E z` gives (4.13) and (4.14) with `M₁`, `-M₀` in place of `ξ`, `ξ'`. -/
 theorem asn_bounds (hX : ∀ n, Measurable (X n)) (hind : iIndepFun X P)
     (hid : ∀ n, IdentDistrib (X n) (X 0) P P) (hzi : Integrable (fun ω => z (X 0 ω)) P)
     (ha : a < 0) (hb : 0 < b) {M₀ M₁ : ℝ} (hz0 : ∀ x, -M₀ ≤ z x) (hz1 : ∀ x, z x ≤ M₁)
@@ -581,6 +614,31 @@ theorem measure_truncatedAcceptZero_le (μ : Measure Ω) (n₀ : ℕ) :
     μ (truncatedAcceptZero (sprt X L hL a b) L a n₀) ≤
       μ (stoppedEvent (sprt X L hL a b) (acceptZero L a)) + μ {ω | a < L n₀ ω ∧ L n₀ ω ≤ 0} :=
   (measure_mono (truncatedAcceptZero_subset n₀)).trans (measure_union_le _ _)
+
+/-- **Wald's (4.63)**: if the SPRT terminates `μ`-almost surely, `α(n₀) ≤ α + ρ₀(n₀)`, where
+`ρ₀(n₀)` is the probability that the SPRT is running at `n₀` with `0 < L n₀ < b` and later accepts
+`H₀`. -/
+theorem measure_truncatedRejectOne_le_of_terminates (μ : Measure Ω) (hab : a < b)
+    (hN : μ {ω | (sprt X L hL a b).stopTime ω = ⊤} = 0) (n₀ : ℕ) :
+    μ (truncatedRejectOne (sprt X L hL a b) L b n₀) ≤
+      μ (stoppedEvent (sprt X L hL a b) (acceptOne L b)) +
+        μ ((sprt X L hL a b).cont n₀ ∩ {ω | 0 < L n₀ ω ∧ L n₀ ω < b} ∩
+          stoppedEvent (sprt X L hL a b) (acceptZero L a)) := by
+  refine (measure_mono (truncatedRejectOne_subset_of_terminates hab n₀)).trans
+    ((measure_union_le _ _).trans (add_le_add_left ?_ _))
+  exact (measure_union_le _ _).trans (by rw [hN, add_zero])
+
+/-- **Wald's (4.65)**, the mirror of (4.63): `β(n₀) ≤ β + ρ₁(n₀)`, where `ρ₁(n₀)` is the
+probability that the SPRT is running at `n₀` with `a < L n₀ ≤ 0` and later accepts `H₁`. -/
+theorem measure_truncatedAcceptZero_le_of_terminates (μ : Measure Ω) (hab : a < b)
+    (hN : μ {ω | (sprt X L hL a b).stopTime ω = ⊤} = 0) (n₀ : ℕ) :
+    μ (truncatedAcceptZero (sprt X L hL a b) L a n₀) ≤
+      μ (stoppedEvent (sprt X L hL a b) (acceptZero L a)) +
+        μ ((sprt X L hL a b).cont n₀ ∩ {ω | a < L n₀ ω ∧ L n₀ ω ≤ 0} ∩
+          stoppedEvent (sprt X L hL a b) (acceptOne L b)) := by
+  refine (measure_mono (truncatedAcceptZero_subset_of_terminates hab n₀)).trans
+    ((measure_union_le _ _).trans (add_le_add_left ?_ _))
+  exact (measure_union_le _ _).trans (by rw [hN, add_zero])
 
 end Truncation
 
