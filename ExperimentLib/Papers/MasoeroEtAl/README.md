@@ -21,10 +21,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Assumption 2.2 | As stated |  | `MasoeroEtAl.Paper.assumption_2_2` |
 | Assumption 2.3 | As stated |  | `MasoeroEtAl.Paper.assumption_2_3` |
 | Assumption 2.4 | As stated |  | `MasoeroEtAl.Paper.assumption_2_4`, `MasoeroEtAl.Paper.assumption_2_4_of_2_1` |
-| Example 2.5 | As stated | minor | `MasoeroEtAl.Paper.example_2_5` |
+| Example 2.5 | As stated | minor | `MasoeroEtAl.Paper.example_2_5`, `MasoeroEtAl.Paper.example_2_5_profit` |
 | Definition 3.4 | As stated |  | `MasoeroEtAl.Paper.definition_3_4` |
 | Lemma 3.5 | As stated |  | `MasoeroEtAl.Paper.lemma_3_5`, `MasoeroEtAl.Paper.lemma_3_5_typeOutcomes` |
-| Lemma A.1 | Conditional | minor | `MasoeroEtAl.Paper.lemma_A_1` |
+| Lemma A.1 | As stated | minor | `MasoeroEtAl.Paper.lemma_A_1` |
 | Lemma 4.1 | As stated |  | `MasoeroEtAl.Paper.lemma_4_1` |
 | Lemma A.5 | As stated |  | `MasoeroEtAl.Paper.lemma_A_5` |
 | Theorem 4.2 | As stated |  | `MasoeroEtAl.Paper.thm_4_2` |
@@ -39,10 +39,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Theorem A.16 | Corrected | major | `MasoeroEtAl.Paper.thm_A_16`, `MasoeroEtAl.Paper.thm_A_16_counterexample` |
 | Theorem 4.5 | Corrected | moderate | `MasoeroEtAl.Paper.thm_4_5`, `MasoeroEtAl.Paper.thm_4_5_counterexample` |
 | Theorem A.17 | Corrected | moderate | `MasoeroEtAl.Paper.thm_A_17`, `MasoeroEtAl.Paper.thm_A_17_counterexample` |
-| Lemma A.18 | Corrected | major | `MasoeroEtAl.Paper.lemma_A_18_counterexample`, `MasoeroEtAl.Paper.lemma_A_18_unordered_counterexample`, `MasoeroEtAl.Paper.lemma_A_18` |
+| Lemma A.18 | Corrected | major | `MasoeroEtAl.Paper.lemma_A_18_printed_counterexample`, `MasoeroEtAl.Paper.lemma_A_18_counterexample`, `MasoeroEtAl.Paper.lemma_A_18_unordered_counterexample`, `MasoeroEtAl.Paper.lemma_A_18` |
 | Lemma A.10 | As stated |  | `MasoeroEtAl.Paper.lemma_A_10_mean`, `MasoeroEtAl.Paper.lemma_A_10_var`, `MasoeroEtAl.Paper.lemma_A_10_sampleVar`, `MasoeroEtAl.Paper.lemma_A_10_unbiased` |
 | Lemma A.11 | As stated |  | `MasoeroEtAl.Paper.lemma_A_11` |
-| Lemma A.12 | As stated | nit | `MasoeroEtAl.Paper.lemma_A_12` |
+| Lemma A.12 | As stated |  | `MasoeroEtAl.Paper.lemma_A_12` |
 | Lemma A.13 | As stated | nit | `MasoeroEtAl.Paper.lemma_A_13` |
 | Lemma A.14 | Corrected | nit | `MasoeroEtAl.Paper.lemma_A_14`, `MasoeroEtAl.Paper.lemma_A_14_counterexample` |
 | Lemma A.15 | As stated | nit | `MasoeroEtAl.Paper.lemma_A_15` |
@@ -77,7 +77,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Definitions and assumptions, not formalized
 
-- **Definition 3.1**: Definition 3.1 (general MRDs) is a definition with a side claim that condition (ii) rules out degenerate designs, which is true; the formalization works with the SMRD of Definition 3.4.
+- **Definition 3.1** (nit): Definition 3.1 (general MRDs) is a definition with a side claim that no design puts probability one on a single assignment. The text credits exchangeability (condition (i)), which alone does not exclude a point mass on a constant matrix; the codomain `[0,1)` does. The formalization works with the SMRD of Definition 3.4.
 - **Definition 3.2**: Definition 3.2 (homogeneous experience) is a definition used only to motivate the SMRD.
 - **Assumption 4.6**: Assumption 4.6 (balance and bounded outcomes) is a regularity condition for the asymptotic results.
 
@@ -105,21 +105,21 @@ argument is in [`docs/notes/masoero-mrd-proof-check.md`](../../../docs/notes/mas
   the proof have. A single treated cell in a `4 × 4` design with `I_T = J_T = 2` has
   `Var(Ȳ̂tt) = 3/256`; the printed formula gives `5/512`.
 - **Theorem 4.4.** The two correction terms of `Σ̂(γ)` need `J` and `I` where the statement has
-  `J − 1` and `I − 1`. With that change `Σ̂(γ)` is unbiased whenever `I_γ, J_γ ≥ 2` (a
-  hypothesis the paper omits; the estimator divides by `I_γ − 1` and `J_γ − 1`). As printed it
-  is biased downward in every design, strictly for a single-column outcome table.
+  `J − 1` and `I − 1`. With that change `Σ̂(γ)` is unbiased whenever `I_γ, J_γ ≥ 2` (which
+  the paper's range `1 < I_T < I − 1`, `1 < J_T < J − 1` gives). As printed it
+  is biased downward in every such design, strictly for a single-column outcome table.
 - **Theorem 4.5** holds with the corrected `Σ̂`, for any pair of types. With the printed `Σ̂` it
   fails: outcomes `1{j = j₀}` under `ib` and `−1{j = j₀}` under `cc` give `E[V̂^hi] = 5/24`
   against `Var = 1/4`.
 - **Lemma A.18** (eq. (15)) keeps the signs of `β_γ β_γ'`, so for the average treatment effect
   its expectation is `−(Var Ȳ̂cc + Var Ȳ̂tt) < 0` with the sum over ordered pairs and `0` with
-  unordered pairs, both below `Var(τ̂) > 0`. The estimator `(∑|β_γ|)(∑|β_γ| Σ̂_γ)` is
+  unordered pairs, both below `Var(τ̂) > 0`. With the printed `Σ̂` it is also negative for a single
+  treated column. The estimator `(∑|β_γ|)(∑|β_γ| Σ̂_γ)` is
   conservative for every `β`.
 - **Lemma A.8** misprints the `(tt, is)`, `(ib, cc)` and `(is, cc)` covariances, each refuted in
   Lean (the last whenever `I_T ≠ I − I_T`); Theorem A.9 states all six correctly.
-- Lemma A.1 needs the two assignments to come from the same design; Lemma A.14 prints `J` for
-  `I` on the column term; Example 2.5 has a typo in an intermediate step, and only its revenue
-  (not the profit) is formalized.
+- The proof of Lemma A.1 argues the converse of the claim, which holds; Lemma A.14 prints `J` for
+  `I` on the column term; Example 2.5 has a typo in an intermediate step.
 - The asymptotic results (Theorems 4.7, 4.8 and A.19, Lemmas A.20 to A.26, Appendix B) are
   not formalized. Of the cited ingredients, PaperLib has the two-arm Li–Ding CLT and
   Talagrand's product-space concentration, but not Shi–Ding's Berry–Esseen Theorem S4,

@@ -11,7 +11,7 @@ The hypotheses of the main theorems can all be met at once:
   semidefinite and `η = e₀` with `ηᵀSη = 1 > 0`, as `polyhedral_pivot_uniform`,
   `union_pivot_uniform` and `union_selectiveCI_coverage` require.
 * `witness_lasso`: for `X = I₂`, `λ = 1`, `E = {0}`, `s = +1`, the Gram matrix is invertible, every
-  row `a` of `A₀` has `aᵀ I₂ a > 0` (the hypothesis of `lasso_signs_pivot_uniform` and
+  row `a` of `A₀` has `aᵀ I₂ a > 0` (which meets the hypothesis of
   `lasso_model_coverage`), and the lasso selects `(E, s)` at `y = (1, 0)`.
 -/
 

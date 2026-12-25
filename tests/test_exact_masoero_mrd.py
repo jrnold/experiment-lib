@@ -369,6 +369,44 @@ def test_lemma_A18_false_and_repair():
     assert el1 >= tau_var
 
 
+@pytest.mark.parametrize("I, J, IT, JT", [(4, 4, 2, 2), (5, 4, 2, 2), (4, 5, 2, 3)])
+def test_lemma_A18_false_with_printed_sigma_hat(I, J, IT, JT):
+    """A single treated column: E[eq. (15)] = -(V - bias) < 0 < V, with bias / V as in Lean."""
+    ate = {"cc": F(-1), "ib": F(0), "is": F(0), "tt": F(1)}
+    y = {t: zero_table(I, J) for t in TYPES}
+    y["tt"] = col_table(I, J, 0)
+    ey = E(
+        I, J, IT, JT,
+        lambda a, b: young(ate, {t: sigma_hat(y, t, a, b, I, J, IT, JT, True) for t in TYPES}),
+    )
+    v = var(I, J, IT, JT, lambda a, b: ybar_hat(y, "tt", a, b, I, J))
+    assert ey < 0 < v
+    assert ey == -v * (1 - F(I - IT, I * (IT - 1) * (J - 1)))
+
+
+def test_example_2_5_revenue_and_profit():
+    """Equal w_ij, row count, and column count give equal revenue and profit, eq. (2)."""
+    I, J = 3, 3
+    rng = random.Random(9)
+    m = rand_y(I, J, rng)["tt"]
+    rc = [F(rng.randint(0, 3), 10) for _ in range(I)]
+    ra = [F(rng.randint(0, 3), 10) for _ in range(J)]
+    eta = F(1, 2)
+    seen = {}
+    for bits in range(2 ** (I * J)):
+        w = [[(bits >> (I * i + j)) & 1 for j in range(J)] for i in range(I)]
+        for i, j in ((0, 0), (1, 2)):
+            row, col = sum(w[i]), sum(w[k][j] for k in range(I))
+            # Equilibrium: each effort is the share times the sum of the pair factors.
+            qc = rc[i] * sum(m[i][k] + eta * w[i][k] for k in range(J))
+            qa = ra[j] * sum(m[k][j] + eta * w[k][j] for k in range(I))
+            y = (m[i][j] + eta * w[i][j]) * (qc + qa)
+            profit = (1 - rc[i] - ra[j]) * y - eta * w[i][j] * (qc + qa)
+            printed = ((1 - rc[i] - ra[j]) * m[i][j] - (rc[i] + ra[j]) * eta * w[i][j]) * (qc + qa)
+            assert profit == printed
+            assert seen.setdefault((i, j, w[i][j], row, col), (y, profit)) == (y, profit)
+
+
 def test_l1_conservative_random():
     I, J, IT, JT = 4, 4, 2, 2
     rng = random.Random(7)

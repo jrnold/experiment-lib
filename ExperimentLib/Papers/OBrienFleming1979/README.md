@@ -19,13 +19,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | :--- | :--- | :--- | :--- |
 | Section 2 | Partial |  | `OBrienFleming1979.Paper.sec_2` |
 | Section 3, normal approximation | As stated |  | `OBrienFleming1979.Paper.sec_3_normal` |
-| Section 3, Brownian motion | As stated |  | `OBrienFleming1979.Paper.sec_3_T`, `OBrienFleming1979.Paper.sec_3_partialSum` |
+| Section 3, Brownian motion | As stated |  | `OBrienFleming1979.Paper.sec_3_max`, `OBrienFleming1979.Paper.sec_3_T`, `OBrienFleming1979.Paper.sec_3_partialSum` |
 | Section 3, P(N, α) | As stated |  | `OBrienFleming1979.Paper.sec_3_size`, `OBrienFleming1979.Paper.sec_3_unique`, `OBrienFleming1979.Paper.sec_3_pos` |
 | Table 1 | Not formalized | remark | `OBrienFleming1979.Paper.table_1_lower_bound` |
 
 ### Non-vacuity witnesses
 
 - `OBrienFleming1979.Paper.witness_sec_3_normal` (Section 3, normal approximation): The hypotheses of `zStat_equalTimes` are satisfiable.
+- `OBrienFleming1979.Paper.witness_sec_3_max` (Section 3, Brownian motion): `max_T_eq_max_brownian` applied to a Brownian motion.
 - `OBrienFleming1979.Paper.witness_sec_3_brownian` (Section 3, Brownian motion): The hypotheses of `T_eq` and `obf_rule_iff_partialSum` are satisfiable.
 
 ### Not yet formalized
@@ -43,14 +44,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.OBrienFleming1979.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Sequential.GroupSequential.Boundary`.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Sequential.GroupSequential.Boundary`, `ExperimentLib.Statistics.Sequential.GroupSequential.Law`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_obrien_fleming_1979.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
 The procedure's normal-theory form is exact: `(n/N) χ²(n) ≥ P(N, α)` is the boundary
-`|Z_n| ≥ √P √(N/n)`, a flat boundary for `B(n/N)`, and `P(N, α)` exists and is unique. Lean also
-proves `P(N, α) ≥ χ²_{1,1-α}`, which twelve of Table 1's Monte Carlo values fall below, all
+`|Z_n| ≥ √P √(N/n)`, a flat boundary for `B(n/N)`, and `P(N, α)` exists and is unique. Lean proves
+that `max T_n` has the law of the maximum of a squared Brownian motion at the looks, and that the
+final test alone has size at most `α`. This gives `P(N, α) ≥ χ²_{1,1-α}`, which twelve of Table 1's Monte Carlo values fall below, all
 within Monte Carlo noise. Tables 1, 2 and 4 are
 recomputed exactly in `tests/test_exact_obrien_fleming_1979.py`. The full argument is in
 [`docs/notes/obrien-fleming-1979-proof-check.md`](../../../docs/notes/obrien-fleming-1979-proof-check.md).

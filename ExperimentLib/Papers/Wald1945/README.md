@@ -17,49 +17,61 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Equations (3.1)–(3.10) | As stated |  | `Wald1945.Paper.eq_3_1_10`, `Wald1945.Paper.eq_3_1_10_iid` |
+| Equations (3.1)–(3.10) | As stated |  | `Wald1945.Paper.eq_3_8_10_density`, `Wald1945.Paper.eq_3_1_10`, `Wald1945.Paper.eq_3_1_10_iid` |
 | Equation (3.11) | As stated | remark | `Wald1945.Paper.eq_3_11`, `Wald1945.Paper.eq_3_11_moments`, `Wald1945.Paper.eq_3_11_exp`, `Wald1945.Paper.eq_3_11_paperlib`, `Wald1945.Paper.eq_3_11_counterexample` |
-| Equation (3.12) | As stated |  | `Wald1945.Paper.eq_3_12`, `Wald1945.Paper.eq_3_12_paperlib` |
-| Equation (3.13) | As stated |  | `Wald1945.Paper.eq_3_13`, `Wald1945.Paper.eq_3_13_paperlib` |
-| Equations (3.14)–(3.21) | As stated |  | `Wald1945.Paper.eq_3_14_21`, `Wald1945.Paper.eq_3_15` |
-| Section 3.2, dependent observations | As stated | remark | `Wald1945.Paper.sec_3_2_dependent` |
-| Equations (3.26)–(3.30) | As stated |  | `Wald1945.Paper.eq_3_26_30`, `Wald1945.Paper.eq_3_26_30_thresholds`, `Wald1945.Paper.eq_3_26_30_mono` |
+| Equation (3.12) | As stated |  | `Wald1945.Paper.eq_3_12_density`, `Wald1945.Paper.eq_3_12` |
+| Equation (3.13) | As stated |  | `Wald1945.Paper.eq_3_13_density`, `Wald1945.Paper.eq_3_13` |
+| Equations (3.14)–(3.21) | As stated |  | `Wald1945.Paper.eq_3_14_21_density`, `Wald1945.Paper.eq_3_15_density`, `Wald1945.Paper.eq_3_14_21`, `Wald1945.Paper.eq_3_15`, `Wald1945.Paper.eq_3_12_paperlib`, `Wald1945.Paper.eq_3_13_paperlib` |
+| Section 3.2, dependent observations | As stated | remark | `Wald1945.Paper.sec_3_2_density`, `Wald1945.Paper.sec_3_2_dependent`, `Wald1945.Paper.sec_3_2_change_of_measure` |
+| Equations (3.26)–(3.30) | As stated |  | `Wald1945.Paper.eq_3_26_30_density`, `Wald1945.Paper.eq_3_26_30`, `Wald1945.Paper.eq_3_26_30_algebra`, `Wald1945.Paper.eq_3_26_30_thresholds`, `Wald1945.Paper.eq_3_26_30_mono` |
 | Equations (3.31)–(3.34) | As stated |  | `Wald1945.Paper.eq_3_31_34`, `Wald1945.Paper.eq_3_32` |
 | Equations (3.35)–(3.44) | Partial |  | `Wald1945.Paper.eq_3_35_44` |
 | Equations (3.36)–(3.37) | Partial |  | `Wald1945.Paper.eq_3_36_37` |
-| Equations (3.49)–(3.52) | Partial |  | `Wald1945.Paper.eq_3_49_52` |
+| Equations (3.49)–(3.52) | As stated |  | `Wald1945.Paper.eq_3_49_50`, `Wald1945.Paper.eq_3_51_52`, `Wald1945.Paper.eq_3_49_52_sign` |
 | Equations (3.53)–(3.57) | As stated |  | `Wald1945.Paper.eq_3_56`, `Wald1945.Paper.eq_3_57` |
 | Equations (4.1)–(4.5) | As stated | moderate | `Wald1945.Paper.eq_4_4`, `Wald1945.Paper.eq_4_4_paperlib`, `Wald1945.Paper.eq_4_3_counterexample` |
 | Equations (4.6)–(4.7) | As stated |  | `Wald1945.Paper.eq_4_6_7` |
 | Equations (4.9)–(4.14) | Partial |  | `Wald1945.Paper.eq_4_9_14`, `Wald1945.Paper.eq_4_11` |
-| Equations (4.15)–(4.16) | Partial |  | `Wald1945.Paper.eq_4_15_16` |
+| Equations (4.15)–(4.16) | As stated |  | `Wald1945.Paper.eq_4_15_16`, `Wald1945.Paper.eq_4_15_16_sign` |
 | Equation (4.35) | Partial |  | `Wald1945.Paper.eq_4_35` |
 | Equation (4.39) | As stated |  | `Wald1945.Paper.eq_4_39` |
 | Equations (4.53)–(4.55) | As stated |  | `Wald1945.Paper.eq_4_55`, `Wald1945.Paper.eq_4_55_pointwise` |
-| Equations (4.63)–(4.66) | As stated |  | `Wald1945.Paper.eq_4_63`, `Wald1945.Paper.eq_4_64`, `Wald1945.Paper.eq_4_65`, `Wald1945.Paper.eq_4_66` |
+| Equations (4.63)–(4.66) | As stated |  | `Wald1945.Paper.eq_4_63`, `Wald1945.Paper.eq_4_63_measure`, `Wald1945.Paper.eq_4_64`, `Wald1945.Paper.eq_4_65`, `Wald1945.Paper.eq_4_65_measure`, `Wald1945.Paper.eq_4_66` |
 | Equations (4.71)–(4.74) | As stated | remark | `Wald1945.Paper.eq_4_71_74` |
 | Lemma 1 | As stated | nit | `Wald1945.Paper.lemma_1`, `Wald1945.Paper.lemma_1_set` |
 | Lemma 2 | As stated |  | `Wald1945.Paper.lemma_2` |
 | Theorem | As stated | remark | `Wald1945.Paper.theorem_4_80`, `Wald1945.Paper.theorem_4_82`, `Wald1945.Paper.theorem_4_80_paperlib`, `Wald1945.Paper.theorem_4_81`, `Wald1945.Paper.theorem_core` |
-| Equations (5.1)–(5.5) | Specialization |  | `Wald1945.Paper.eq_5_1_5` |
+| Equations (5.1)–(5.5) | Specialization |  | `Wald1945.Paper.eq_5_1_5`, `Wald1945.Paper.eq_5_2_5` |
 | Equations (5.6)–(5.10) | As stated |  | `Wald1945.Paper.eq_5_6_10_reject`, `Wald1945.Paper.eq_5_6_10_accept` |
-| Equations (5.12)–(5.13) | As stated |  | `Wald1945.Paper.eq_5_12_13` |
+| Equations (5.12)–(5.13) | As stated |  | `Wald1945.Paper.eq_5_12_13`, `Wald1945.Paper.eq_5_12_13_iff` |
 | Equations (5.17)–(5.18) | As stated |  | `Wald1945.Paper.eq_5_17`, `Wald1945.Paper.eq_5_17_half` |
 | Equations (5.34)–(5.37) | Partial |  | `Wald1945.Paper.eq_5_37` |
-| Equations (6.1)–(6.5) | Conditional | remark | `Wald1945.Paper.eq_6_1_5` |
+| Equations (6.1)–(6.5) | As stated | remark | `Wald1945.Paper.eq_6_1_5_density`, `Wald1945.Paper.eq_6_1_density`, `Wald1945.Paper.eq_6_1_5`, `Wald1945.Paper.eq_6_1` |
 | Equation (6.15) | As stated |  | `Wald1945.Paper.eq_6_15`, `Wald1945.Paper.eq_6_12_k1` |
 
 ### Non-vacuity witnesses
 
 - `Wald1945.Paper.witness_bernoulli` (Equations (3.14)–(3.21), Equation (3.12), Equation (3.13), Theorem, Equations (4.1)–(4.5)): The Bernoulli model with `p₀ = 1/4`, `p₁ = 3/4` satisfies the hypotheses of the error bounds, Wald's identity and the lower bound: a log-likelihood-ratio process, termination under both laws and `E₀ N < ∞`.
+- `Wald1945.Paper.witness_density` (Equation (3.12), Equation (3.13), Equations (3.14)–(3.21), Section 3.2, dependent observations): The error bounds applied to a coin that always shows `true` against a fair coin: the null density vanishes after a `false`.
+- `Wald1945.Paper.witness_density_total` (Equations (3.14)–(3.21), Equations (3.1)–(3.10)): (3.15) applied to the same two coins, for which the test always stops by `m = 2`.
+- `Wald1945.Paper.witness_density_thresholds` (Equations (3.26)–(3.30)): The bounds (3.26)–(3.30) applied to the same two coins.
+- `Wald1945.Paper.witness_mixture_density` (Equations (6.1)–(6.5), Section 3.2, dependent observations): The mixture test applied to a fair coin against "every toss shows the same face", whose joint density vanishes on mixed sequences.
 - `Wald1945.Paper.witness_eq_3_1_10_iid_applied` (Equations (3.1)–(3.10)): The hypotheses of Equations (3.1)–(3.10) (`eq_3_1_10_iid`) are satisfiable.
 - `Wald1945.Paper.witness_eq_3_11_applied` (Equation (3.11)): The hypotheses of Equation (3.11) (under `H₀`) are satisfiable.
 - `Wald1945.Paper.witness_eq_3_11_h1_applied` (Equation (3.11)): The hypotheses of Equation (3.11) (under `H₁`) are satisfiable.
 - `Wald1945.Paper.witness_eq_3_12_applied` (Equation (3.12)): The hypotheses of Equation (3.12) are satisfiable.
 - `Wald1945.Paper.witness_eq_3_13_applied` (Equation (3.13)): The hypotheses of Equation (3.13) are satisfiable.
-- `Wald1945.Paper.witness_eq_3_14_21_applied` (Equations (3.14)–(3.21), Equations (6.1)–(6.5), Equations (3.1)–(3.10)): The hypotheses of Equations (3.14)–(3.21), (6.1)–(6.5) and (3.1)–(3.10) (`sprt`) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_14_21_applied` (Equations (3.14)–(3.21), Equations (3.1)–(3.10)): The hypotheses of Equations (3.14)–(3.21) and (3.1)–(3.10) (`sprt`) are satisfiable.
+- `Wald1945.Paper.witness_sec_3_2_dependent_applied` (Section 3.2, dependent observations): The hypotheses of Section 3.2, dependent observations (`sec_3_2_dependent`) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_26_30_applied` (Equations (3.26)–(3.30)): The hypotheses of Equations (3.26)–(3.30) (`eq_3_26_30`) are satisfiable.
 - `Wald1945.Paper.witness_eq_3_26_30_mono_applied` (Equations (3.26)–(3.30)): The hypotheses of Equations (3.26)–(3.30) (`eq_3_26_30_mono`) are satisfiable.
-- `Wald1945.Paper.witness_sec_3_2_dependent_applied` (Section 3.2, dependent observations, Equations (4.71)–(4.74)): The hypotheses of Section 3.2, dependent observations, and Equations (4.71)–(4.74) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_71_74_applied` (Section 3.2, dependent observations, Equations (4.71)–(4.74)): The hypotheses of Equations (4.71)–(4.74), and of Section 3.2, dependent observations (`sec_3_2_change_of_measure`), are satisfiable.
+- `Wald1945.Paper.witness_eq_3_49_50_applied` (Equations (3.49)–(3.52)): The hypotheses of Equations (3.49)–(3.52) (`eq_3_49_50`) are satisfiable.
+- `Wald1945.Paper.witness_eq_3_51_52_applied` (Equations (3.49)–(3.52)): The hypotheses of Equations (3.49)–(3.52) (`eq_3_51_52`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_15_16_applied` (Equations (4.15)–(4.16)): The hypotheses of Equations (4.15)–(4.16) (`eq_4_15_16`) are satisfiable.
+- `Wald1945.Paper.witness_eq_5_2_5_applied` (Equations (5.1)–(5.5)): The hypotheses of Equations (5.1)–(5.5) (`eq_5_2_5`, `eq_5_1_5`) are satisfiable.
+- `Wald1945.Paper.witness_eq_6_1_5_applied` (Equations (6.1)–(6.5), Section 3.2, dependent observations): The hypotheses of Equations (6.1)–(6.5) (`eq_6_1_5`) and of Section 3.2 are satisfiable, by a mixture under which the observations are dependent.
+- `Wald1945.Paper.witness_eq_6_1_applied` (Equations (6.1)–(6.5)): The hypotheses of Equations (6.1)–(6.5) (`eq_6_1`) are satisfiable.
 - `Wald1945.Paper.witness_eq_3_31_34_applied` (Equations (3.31)–(3.34), Equations (3.36)–(3.37)): The hypotheses of Equations (3.31)–(3.34) and (3.36)–(3.37) are satisfiable.
 - `Wald1945.Paper.witness_eq_3_32_applied` (Equations (3.31)–(3.34), Equation (4.35)): The hypotheses of Equations (3.31)–(3.34) (`eq_3_32`) and Equation (4.35) are satisfiable.
 - `Wald1945.Paper.witness_eq_4_4_applied` (Equations (4.1)–(4.5), Lemma 2): The hypotheses of Equations (4.1)–(4.5) and Lemma 2 are satisfiable.
@@ -69,8 +81,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Wald1945.Paper.witness_eq_4_55_applied` (Equations (4.53)–(4.55)): The hypotheses of Equations (4.53)–(4.55) (`eq_4_55`) are satisfiable.
 - `Wald1945.Paper.witness_eq_4_55_pointwise_applied` (Equations (4.53)–(4.55)): The hypotheses of Equations (4.53)–(4.55) (`eq_4_55_pointwise`) are satisfiable.
 - `Wald1945.Paper.witness_eq_4_63_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_63`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_63_measure_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_63_measure`) are satisfiable.
 - `Wald1945.Paper.witness_eq_4_64_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_64`) are satisfiable.
 - `Wald1945.Paper.witness_eq_4_65_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_65`) are satisfiable.
+- `Wald1945.Paper.witness_eq_4_65_measure_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_65_measure`) are satisfiable.
 - `Wald1945.Paper.witness_eq_4_66_applied` (Equations (4.63)–(4.66)): The hypotheses of Equations (4.63)–(4.66) (`eq_4_66`) are satisfiable.
 - `Wald1945.Paper.witness_theorem_4_80_applied` (Theorem): The hypotheses of the Theorem of §4.7 (`theorem_4_80`) are satisfiable.
 - `Wald1945.Paper.witness_theorem_4_82_applied` (Theorem): The hypotheses of the Theorem of §4.7 (`theorem_4_82`) are satisfiable.
@@ -113,22 +127,24 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.Wald1945.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Sequential.SPRT`.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Sequential.DensitySPRT`, `ExperimentLib.Statistics.Sequential.MixtureLikelihoodRatio`, `ExperimentLib.Statistics.Sequential.SPRT`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_wald_1945.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
 Part I of Wald (1945) holds up. Lean proves that the SPRT terminates with geometric tails, so
 every moment and an exponential moment of the sample number are finite (Stein). It proves the
-error bounds (3.12)–(3.21) for any log-likelihood-ratio process, without independence, and the
+error bounds (3.12)–(3.21) for any joint densities, either of which may vanish, without
+independence, and the
 consequences of `A = (1−β)/α`, `B = β/(1−α)`, including `α' + β' ≤ α + β`. It also proves
 Wald's identity (4.4), the fundamental identity (3.32) (and (4.35) for real `t` only), the exact
 part of the ASN formula, the truncation bounds (4.63)–(4.66), Lemmas 1 and 2, and the lower bound
-on the expected sample size of any sequential test (4.80)–(4.81). Partial: the OC bounds
-(3.35)–(3.44) (the algebra and the outer halves of the brackets, with `δ`, `η` and the `h < 0`
-case left to Python), the binomial `δ`, `η`, `ξ`, `ξ'` ((3.49)–(3.52), (4.15)–(4.16)) and the
-ASN bracket (4.9)–(4.14). §6.1 (6.1)–(6.5) is conditional on the mixture being a
-log-likelihood-ratio process that terminates. The approximations, such as the OC and ASN
+on the expected sample size of any sequential test (4.80)–(4.81). The binomial values of `δ`, `η`,
+`ξ`, `ξ'` ((3.49)–(3.52), (4.15)–(4.16)) are proved from their definitions, and so are the bounds
+for the weighted alternative of §6.1, with (6.5); neither §3.2 nor §6.1 needs the termination
+Wald assumes. Partial: the OC bounds (3.35)–(3.44) (the algebra and the outer halves of the
+brackets, with the inner halves and the `h < 0` case left to Python) and the ASN bracket
+(4.9)–(4.14). The approximations, such as the OC and ASN
 formulas with the excess neglected, are recorded but not proved. Table 1 and the normal-theory
 formulas reproduce in Python; Tables 2–3 are spot-checked. The full argument is in
 [`docs/notes/wald-1945-proof-check.md`](../../../docs/notes/wald-1945-proof-check.md).

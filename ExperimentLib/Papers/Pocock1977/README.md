@@ -17,13 +17,16 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Section 2, test statistic | As stated | nit | `Pocock1977.Paper.sec_2_stat` |
+| Section 2, test statistic | As stated | nit | `Pocock1977.Paper.sec_2_dbar`, `Pocock1977.Paper.sec_2_level`, `Pocock1977.Paper.sec_2_stat` |
 | Section 2, nominal level | As stated |  | `Pocock1977.Paper.sec_2_size`, `Pocock1977.Paper.sec_2_unique`, `Pocock1977.Paper.sec_2_nominal_le` |
-| Section 2, independence of n | Partial |  | `Pocock1977.Paper.sec_2_null` |
-| Section 2, power depends on Δ | Partial |  | `Pocock1977.Paper.sec_2_alt`, `Pocock1977.Paper.sec_2_delta` |
+| Section 2, independence of n | As stated |  | `Pocock1977.Paper.sec_2_size_data`, `Pocock1977.Paper.sec_2_null` |
+| Section 2, power depends on Δ | As stated |  | `Pocock1977.Paper.sec_2_power`, `Pocock1977.Paper.sec_2_alt`, `Pocock1977.Paper.sec_2_delta` |
 
 ### Non-vacuity witnesses
 
+- `Pocock1977.Paper.witness_sec_2_dbar` (Section 2, test statistic): The law of `d̄_i` and the single-look level on a concrete design.
+- `Pocock1977.Paper.witness_sec_2_size_data` (Section 2, independence of n): The size statement on a concrete design.
+- `Pocock1977.Paper.witness_sec_2_power` (Section 2, power depends on Δ): The power statement on a concrete design.
 - `Pocock1977.Paper.witness_sec_2_stat` (Section 2, test statistic): The statistic formula applied to `ω j = j` at `N = 4` looks: `Z_3 = 3`.
 - `Pocock1977.Paper.witness_sec_2_null` (Section 2, independence of n): The null reduction applied with scale `s = 2` to `ω j = j` at `N = 4` looks.
 - `Pocock1977.Paper.witness_sec_2_alt` (Section 2, power depends on Δ): The alternative reduction applied with `δ = 1`, `s = 2` to `ω j = j`.
@@ -44,7 +47,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.Pocock1977.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Sequential.GroupSequential.Boundary`.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Sequential.GroupSequential.Boundary`, `ExperimentLib.Statistics.Sequential.GroupSequential.Law`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_pocock_1977.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
@@ -52,8 +55,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 The theory of Section 2 holds. For every number of groups `N` and size `α ∈ (0, 1)` there is
 exactly one nominal critical value with size `α` (proved from continuity, strict monotonicity and
 the limits of the size, using full support of the canonical normal law), its nominal level is at
-most `α`, and it does not depend on `n` or `σ`; under the alternative the statistic depends only
-on `Δ = √n δ / (√2 σ)` (the power statement itself is not in Lean).
+most `α`, and it does not depend on `n` or `σ`; the power depends on `(n, δ, σ)` only through
+`Δ = √n δ / (√2 σ)`. Both are proved for normal data with group differences `N(δ, 2σ²/n)`.
 Tables 1–4 are recomputed by recursive numerical integration in
 `tests/test_exact_pocock_1977.py`. The full argument is in
 [`docs/notes/pocock-1977-proof-check.md`](../../../docs/notes/pocock-1977-proof-check.md).

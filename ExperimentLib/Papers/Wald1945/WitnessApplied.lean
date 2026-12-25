@@ -2,6 +2,7 @@ module
 
 public import ExperimentLib.Papers.Wald1945.Examples
 public import ExperimentLib.Papers.Wald1945.Counterexamples
+public import ExperimentLib.Papers.Wald1945.Mixture
 public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -15,7 +16,9 @@ the test terminates and `E N < ∞`.
 
 ## Main results
 
-One `*_model` theorem per alias: the SPRT error bounds (3.12)–(3.21) and (6.1)–(6.5),
+One `*_model` theorem per alias: the SPRT error bounds (3.12)–(3.21) and (3.26)–(3.30), the
+binomial `δ`, `η`, `ξ`, `ξ'` ((3.49)–(3.52), (4.15)–(4.16)), the binomial SPRT (5.2)–(5.5), the
+SPRT against a two-point mixture ((6.1)–(6.5), where the observations are dependent),
 termination (3.11), the fundamental identity (3.31)–(3.37) and (4.35), Wald's identity
 (4.1)–(4.5) and Lemma 2, the ASN identity and bounds (4.6)–(4.14), the truncation bounds
 (4.53)–(4.66), the change of measure (§3.2, (4.71)–(4.74)) and the lower bound on `E N` of the
@@ -140,7 +143,7 @@ theorem sprt_accept_zero_le_model :
       ENNReal.ofReal (Real.exp (-1)) * P₀ (stoppedEvent S (acceptZero Z (-1))) :=
   sprt_accept_zero_le isLogLRProcess_model measurable_coord
 
-/-- **Eqs. (3.14)–(3.21) and (6.1)–(6.5) applied**: `A α ≤ 1 − β` and `β ≤ B(1 − α)`. -/
+/-- **Eqs. (3.14)–(3.21) applied**: `A α ≤ 1 − β` and `β ≤ B(1 − α)`. -/
 theorem sprt_error_bounds_model :
     Real.exp 1 * P₀.real (stoppedEvent S (acceptOne Z 1)) ≤
         1 - P₁.real (stoppedEvent S (acceptZero Z (-1))) ∧
@@ -148,6 +151,22 @@ theorem sprt_error_bounds_model :
         Real.exp (-1) * (1 - P₀.real (stoppedEvent S (acceptOne Z 1))) :=
   sprt_error_bounds isLogLRProcess_model measurable_coord (by norm_num) measure_exit_eq_top_model
     measure_exit_eq_top_model₁
+
+/-- **§3.2 (dependent observations) applied**: the same bounds from the theorem for any
+log-likelihood-ratio process, which does not ask for termination. -/
+theorem sprt_error_bounds'_model :
+    Real.exp 1 * P₀.real (stoppedEvent S (acceptOne Z 1)) ≤
+        1 - P₁.real (stoppedEvent S (acceptZero Z (-1))) ∧
+      P₁.real (stoppedEvent S (acceptZero Z (-1))) ≤
+        Real.exp (-1) * (1 - P₀.real (stoppedEvent S (acceptOne Z 1))) :=
+  sprt_error_bounds' isLogLRProcess_model measurable_coord (by norm_num)
+
+/-- **Eqs. (3.26)–(3.30) applied** with targets `α = β = 1/20`. -/
+theorem sprt_errors_le_of_wald_thresholds_model :
+    type_of% (sprt_errors_le_of_wald_thresholds (hL := hL) isLogLRProcess_model measurable_coord
+      (by norm_num : (0 : ℝ) < 1 / 20) (by norm_num : (0 : ℝ) < 1 / 20) (by norm_num)) :=
+  sprt_errors_le_of_wald_thresholds (hL := hL) isLogLRProcess_model measurable_coord
+    (by norm_num : (0 : ℝ) < 1 / 20) (by norm_num : (0 : ℝ) < 1 / 20) (by norm_num)
 
 /-- **Eqs. (3.26)–(3.30), monotonicity, applied**: widening `(−1, 1)` to `(−2, 2)` only lengthens
 the test. -/
@@ -241,32 +260,90 @@ theorem walk_stopIndex_lt_add_model :
   walk_stopIndex_lt_add hzM1 (by norm_num) (by norm_num)
     (ne_top_of_le_ne_top (WithTop.coe_ne_top) stopTime_le_of_walk_not_mem_model)
 
+/-! ### The binomial examples (§3.5, §4.2, §5.2) -/
+
+/-- **Eqs. (3.49)–(3.50) applied** at `p = p₀ = 1/4`, `p₁ = 3/4`, where `h = 1`. -/
+theorem bernoulli_delta_eta_of_pos_model :
+    type_of% (bernoulli_delta_eta_of_pos (p := 1 / 4) (p₀ := 1 / 4) (p₁ := 3 / 4) (h := 1)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) :=
+  bernoulli_delta_eta_of_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+
+/-- **Eqs. (3.51)–(3.52) applied** at `p = p₁ = 3/4`, `p₀ = 1/4`, where `h = -1`. -/
+theorem bernoulli_delta_eta_of_neg_model :
+    type_of% (bernoulli_delta_eta_of_neg (p := 3 / 4) (p₀ := 1 / 4) (p₁ := 3 / 4) (h := -1)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) :=
+  bernoulli_delta_eta_of_neg (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+
+/-- **Eqs. (4.15)–(4.16) applied** at `p = p₀ = 1/4`, `p₁ = 3/4`. -/
+theorem bernoulli_xi_eq_model :
+    type_of% (bernoulli_xi_eq (p := 1 / 4) (p₀ := 1 / 4) (p₁ := 3 / 4)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) :=
+  bernoulli_xi_eq (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+/-- **Eqs. (5.2)–(5.5) applied** at `p₀ = 1/4`, `p₁ = 3/4`, `α = β = 1/20`. -/
+theorem binomial_sprt_model :
+    type_of% (binomial_sprt (p₀ := 1 / 4) (p₁ := 3 / 4) (α := 1 / 20) (β := 1 / 20)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)) :=
+  binomial_sprt (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+
 /-! ### The truncated SPRT (§4.6) -/
 
-/-- **Eq. (4.63) applied** at `n₀ = 3`. -/
+/-- The SPRT with `a = −3`, `b = 3`. Each step is `±log 3`, so the test can still be running after
+three observations. -/
+noncomputable abbrev S₃ : StoppingRule (coord (α := Bool)) := sprt coord Z hL (-3) 3
+
+lemma measure_exit_eq_top_model₃ (p : ℝ) (hp : 0 < p)
+    [IsProbabilityMeasure (bernoulli p)] :
+    iidModel (bernoulli p) {ω | S₃.stopTime ω = ⊤} = 0 :=
+  measure_exit_eq_top (hz := hz₀) (a := -3) (b := 3) measurable_coord (iIndepFun_coord _)
+    (identDistrib_coord _) (hpos p hp)
+
+/-- **Eq. (4.63) applied**, as an inequality between probabilities, at `n₀ = 3` with thresholds
+`±3`. -/
+theorem measure_truncatedRejectOne_le_of_terminates_model :
+    P₀ (truncatedRejectOne S₃ Z 3 3) ≤
+      P₀ (stoppedEvent S₃ (acceptOne Z 3)) +
+        P₀ (S₃.cont 3 ∩ {ω | 0 < Z 3 ω ∧ Z 3 ω < 3} ∩ stoppedEvent S₃ (acceptZero Z (-3))) :=
+  measure_truncatedRejectOne_le_of_terminates P₀ (by norm_num)
+    (measure_exit_eq_top_model₃ (1 / 4) (by norm_num)) 3
+
+/-- **Eq. (4.65) applied**, as an inequality between probabilities, at `n₀ = 3` with thresholds
+`±3`. -/
+theorem measure_truncatedAcceptZero_le_of_terminates_model :
+    P₁ (truncatedAcceptZero S₃ Z (-3) 3) ≤
+      P₁ (stoppedEvent S₃ (acceptZero Z (-3))) +
+        P₁ (S₃.cont 3 ∩ {ω | -3 < Z 3 ω ∧ Z 3 ω ≤ 0} ∩ stoppedEvent S₃ (acceptOne Z 3)) :=
+  measure_truncatedAcceptZero_le_of_terminates P₁ (by norm_num)
+    (measure_exit_eq_top_model₃ (3 / 4) (by norm_num)) 3
+
+/-- **Eq. (4.63) applied** at `n₀ = 3` with thresholds `±3`. -/
 theorem truncatedRejectOne_subset_model :
-    truncatedRejectOne S Z 1 3 ⊆
-      stoppedEvent S (acceptOne Z 1) ∪ {ω | S.stopTime ω = ⊤} ∪
-        (S.cont 3 ∩ {ω | 0 < Z 3 ω ∧ Z 3 ω < 1} ∩ stoppedEvent S (acceptZero Z (-1))) :=
+    truncatedRejectOne S₃ Z 3 3 ⊆
+      stoppedEvent S₃ (acceptOne Z 3) ∪ {ω | S₃.stopTime ω = ⊤} ∪
+        (S₃.cont 3 ∩ {ω | 0 < Z 3 ω ∧ Z 3 ω < 3} ∩ stoppedEvent S₃ (acceptZero Z (-3))) :=
   truncatedRejectOne_subset_of_terminates (by norm_num) 3
 
-/-- **Eq. (4.64) applied** at `n₀ = 3`. -/
+/-- **Eq. (4.64) applied** at `n₀ = 3` with thresholds `±3`. -/
 theorem measure_truncatedRejectOne_le_model :
-    P₀ (truncatedRejectOne S Z 1 3) ≤
-      P₀ (stoppedEvent S (acceptOne Z 1)) + P₀ {ω | 0 < Z 3 ω ∧ Z 3 ω < 1} :=
+    P₀ (truncatedRejectOne S₃ Z 3 3) ≤
+      P₀ (stoppedEvent S₃ (acceptOne Z 3)) + P₀ {ω | 0 < Z 3 ω ∧ Z 3 ω < 3} :=
   measure_truncatedRejectOne_le P₀ 3
 
-/-- **Eq. (4.65) applied** at `n₀ = 3`. -/
+/-- **Eq. (4.65) applied** at `n₀ = 3` with thresholds `±3`. -/
 theorem truncatedAcceptZero_subset_model :
-    truncatedAcceptZero S Z (-1) 3 ⊆
-      stoppedEvent S (acceptZero Z (-1)) ∪ {ω | S.stopTime ω = ⊤} ∪
-        (S.cont 3 ∩ {ω | -1 < Z 3 ω ∧ Z 3 ω ≤ 0} ∩ stoppedEvent S (acceptOne Z 1)) :=
+    truncatedAcceptZero S₃ Z (-3) 3 ⊆
+      stoppedEvent S₃ (acceptZero Z (-3)) ∪ {ω | S₃.stopTime ω = ⊤} ∪
+        (S₃.cont 3 ∩ {ω | -3 < Z 3 ω ∧ Z 3 ω ≤ 0} ∩ stoppedEvent S₃ (acceptOne Z 3)) :=
   truncatedAcceptZero_subset_of_terminates (by norm_num) 3
 
-/-- **Eq. (4.66) applied** at `n₀ = 3`. -/
+/-- **Eq. (4.66) applied** at `n₀ = 3` with thresholds `±3`. -/
 theorem measure_truncatedAcceptZero_le_model :
-    P₁ (truncatedAcceptZero S Z (-1) 3) ≤
-      P₁ (stoppedEvent S (acceptZero Z (-1))) + P₁ {ω | -1 < Z 3 ω ∧ Z 3 ω ≤ 0} :=
+    P₁ (truncatedAcceptZero S₃ Z (-3) 3) ≤
+      P₁ (stoppedEvent S₃ (acceptZero Z (-3))) + P₁ {ω | -3 < Z 3 ω ∧ Z 3 ω ≤ 0} :=
   measure_truncatedAcceptZero_le P₁ 3
 
 /-! ### The Theorem of §4.7 -/
@@ -285,6 +362,48 @@ theorem integral_stoppedWalk_le_model :
       (identDistrib_coord _) hz₀ hzi isLogLRProcess_model τ hR1 hN₀) :=
   integral_stoppedWalk_le measurable_coord (iIndepFun_coord (bernoulli (1 / 4)))
     (identDistrib_coord _) hz₀ hzi isLogLRProcess_model τ hR1 hN₀
+
+/-! ### The weighted alternative (§6.1) -/
+
+instance : IsProbabilityMeasure (bernoulli (1 / 2)) :=
+  isProbabilityMeasure_bernoulli (by norm_num) (by norm_num)
+
+/-- The alternatives: success probability `3/4` for `θ = true` and `1/2` for `θ = false`. -/
+noncomputable abbrev pAlt : Bool → ℝ
+  | true => 3 / 4
+  | false => 1 / 2
+
+/-- The law of one observation given `θ`. -/
+noncomputable def altKernel : Kernel Bool Bool where
+  toFun θ := bernoulli (pAlt θ)
+  measurable' := measurable_of_finite _
+
+instance : IsMarkovKernel altKernel where
+  isProbabilityMeasure θ := by
+    cases θ
+    · exact inferInstanceAs (IsProbabilityMeasure (bernoulli (1 / 2)))
+    · exact inferInstanceAs (IsProbabilityMeasure (bernoulli (3 / 4)))
+
+lemma measurable_zAlt : Measurable fun p : Bool × Bool => bernoulliLLR (1 / 4) (pAlt p.1) p.2 :=
+  measurable_of_finite _
+
+lemma altKernel_eq (θ : Bool) : altKernel θ = (bernoulli (1 / 4)).withDensity
+    fun x => ENNReal.ofReal (Real.exp (bernoulliLLR (1 / 4) (pAlt θ) x)) := by
+  cases θ <;> exact bernoulli_withDensity (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+/-- **Eqs. (6.1)–(6.5) and §3.2 (dependent observations) applied**: `H₀ : p = 1/4` against the
+alternatives `p = 3/4` and `p = 1/2` with weight `1/2` each, thresholds `a = -1`, `b = 1`. -/
+theorem mixture_sprt_model :
+    type_of% (mixture_sprt (w := bernoulli (1 / 2)) measurable_zAlt altKernel_eq
+      (by norm_num : (-1 : ℝ) < 1)) :=
+  mixture_sprt (w := bernoulli (1 / 2)) measurable_zAlt altKernel_eq (by norm_num : (-1 : ℝ) < 1)
+
+/-- **Eq. (6.1) applied**: the mixture ratio of `mixture_sprt_model` is a log-likelihood-ratio
+process. -/
+theorem isLogLRProcess_mixtureWalk_model :
+    IsLogLRProcess P₀ (mixtureModel (bernoulli (1 / 2)) altKernel) coord
+      (mixtureWalk (bernoulli (1 / 2)) fun θ => bernoulliLLR (1 / 4) (pAlt θ)) :=
+  isLogLRProcess_mixtureWalk measurable_zAlt altKernel_eq
 
 end WitnessApplied
 end Wald1945

@@ -27,6 +27,7 @@ open ExperimentLib.ResultsIndex
   arxiv := "2112.13495"
   arxivVersion := 4
   license := "arXiv non-exclusive distribution license 1.0"
+  source := .latex
   formalPapers := .ineligible
   linear := ["JRN-701"]
   note := "docs/notes/masoero-mrd-proof-check.md"
@@ -54,10 +55,14 @@ alias assumption_2_4 := ExperimentLib.MasoeroEtAl.LocalInterference
 alias assumption_2_4_of_2_1 := ExperimentLib.MasoeroEtAl.localInterference_of_strong
 
 /-- Example 2.5: the equilibrium revenue `y_ij` satisfies local interference. The final formula
-is right; an intermediate first-order condition drops the bracket `(m_ij + η w_ij)`. Only the
-revenue is formalized; the paper also claims local interference for the profit `π_ij`. -/
+is right; an intermediate first-order condition drops the bracket `(m_ij + η w_ij)`. The formula is
+taken from the paper; that it is the Nash equilibrium is not proved. -/
 @[paper_result "Example 2.5" (verdict := asStated) (severity := minor)]
 alias example_2_5 := ExperimentLib.MasoeroEtAl.example_2_5_localInterference
+/-- Example 2.5: the equilibrium profit `π_ij` satisfies local interference. As for the revenue, the
+formula is taken from the paper. -/
+@[paper_result "Example 2.5" (verdict := asStated) (severity := minor)]
+alias example_2_5_profit := ExperimentLib.MasoeroEtAl.example_2_5_profit_localInterference
 
 /-! ### §3: designs -/
 
@@ -74,10 +79,9 @@ alias lemma_3_5 := ExperimentLib.MasoeroEtAl.outcome_eq_of_tyOf_eq
 @[paper_result "Lemma 3.5" (verdict := asStated)]
 alias lemma_3_5_typeOutcomes := ExperimentLib.MasoeroEtAl.outcome_eq_typeOutcomes
 
-/-- Lemma A.1 restates Lemma 3.5 for arbitrary `w, w' ∈ {0,1}^{I×J}`, where types are not
-defined and the claim needs the same numbers of selected buyers and sellers; the proof argues
-the converse direction. Proved for assignments of one SMRD. -/
-@[paper_result "Lemma A.1" (verdict := conditional) (severity := minor)]
+/-- Lemma A.1 restates Lemma 3.5 under the appendix's standing restriction to one conjunctive SMRD.
+Its proof argues the converse direction (that (a) to (c) imply equal types). -/
+@[paper_result "Lemma A.1" (verdict := asStated) (severity := minor)]
 alias lemma_A_1 := ExperimentLib.MasoeroEtAl.outcome_eq_of_tyOf_eq
 
 /-! ### §4.2 and §4.3: unbiasedness and covariances -/
@@ -152,11 +156,12 @@ alias lemma_A_8_is_cc_counterexample := ExperimentLib.MasoeroEtAl.lemma_A_8_is_c
 terms: `E[Σ̂(γ)] = Var(Ȳ̂γ)` when `I_γ, J_γ ≥ 2`. -/
 @[paper_result "Theorem 4.4" (verdict := corrected) (severity := major)]
 alias thm_4_4 := ExperimentLib.MasoeroEtAl.E_sigmaHat
-/-- The printed `Σ̂(γ)` has bias `−biasB E[R̂^B] − biasS E[R̂^S] ≤ 0`. -/
+/-- The printed `Σ̂(γ)` has bias `−biasB E[R̂^B] − biasS E[R̂^S]` (nonpositive by
+`E_sigmaHatPrinted_le`). -/
 @[paper_result "Theorem 4.4" (verdict := corrected) (severity := major)]
 alias thm_4_4_bias := ExperimentLib.MasoeroEtAl.E_sigmaHatPrinted
 /-- For a single-column table the printed `Σ̂(γ)` is strictly biased downward, in every SMRD and
-for every type. -/
+for every type with `I_γ, J_γ ≥ 2`. -/
 @[paper_result "Theorem 4.4" (verdict := corrected) (severity := major)]
 alias thm_4_4_counterexample := ExperimentLib.MasoeroEtAl.thm_4_4_printed_false
 /-- Theorem A.16 restates Theorem 4.4 with the same coefficients. -/
@@ -181,9 +186,13 @@ alias thm_A_17 := ExperimentLib.MasoeroEtAl.thm_4_5
 @[paper_result "Theorem A.17" (verdict := corrected) (severity := moderate)]
 alias thm_A_17_counterexample := ExperimentLib.MasoeroEtAl.thm_4_5_printed_false
 
-/-- Lemma A.18 (and eq. (15) in §4.4) uses the signed products `β_γ β_γ'`, so for the
-average treatment effect, reading the sum over ordered pairs, its expectation is
-`−(Var(Ȳ̂cc) + Var(Ȳ̂tt)) < 0 < Var(τ̂)`. -/
+/-- Lemma A.18 (and eq. (15) in §4.4), with the printed `Σ̂` of Theorem A.16, uses the signed
+products `β_γ β_γ'`. For the average treatment effect, reading the sum over ordered pairs, its
+expectation can be negative while `Var(τ̂) > 0`. -/
+@[paper_result "Lemma A.18" (verdict := corrected) (severity := major)]
+alias lemma_A_18_printed_counterexample := ExperimentLib.MasoeroEtAl.lemma_A_18_printed_false
+/-- Lemma A.18 with the corrected, unbiased `Σ̂` fails too: for the average treatment effect the
+expectation over ordered pairs is `−(Var(Ȳ̂cc) + Var(Ȳ̂tt)) < 0 < Var(τ̂)`. -/
 @[paper_result "Lemma A.18" (verdict := corrected) (severity := major)]
 alias lemma_A_18_counterexample := ExperimentLib.MasoeroEtAl.lemma_A_18_false
 /-- Lemma A.18 read with unordered pairs: the expectation for the average treatment effect is
@@ -191,7 +200,8 @@ alias lemma_A_18_counterexample := ExperimentLib.MasoeroEtAl.lemma_A_18_false
 @[paper_result "Lemma A.18" (verdict := corrected) (severity := major)]
 alias lemma_A_18_unordered_counterexample :=
   ExperimentLib.MasoeroEtAl.lemma_A_18_unordered_false
-/-- The repair: `(∑|β|)(∑|β| Σ̂)` is conservative for every `β`. -/
+/-- The repair, eq. (15) with `|β_γ β_γ'|` over unordered pairs: `(∑|β|)(∑|β| Σ̂)` is conservative
+for every `β`. -/
 @[paper_result "Lemma A.18" (verdict := corrected) (severity := major)]
 alias lemma_A_18 := ExperimentLib.MasoeroEtAl.E_l1Hat_ge
 
@@ -211,9 +221,8 @@ alias lemma_A_10_unbiased := ExperimentLib.MasoeroEtAl.lemma_A_10_unbiased
 /-- Lemma A.11: `E[∑_{I_γ}(r̂ᵢ − ȳ)²] = I_γ(Σ^B + B^B)`, with `B^B` in closed form. -/
 @[paper_result "Lemma A.11" (verdict := asStated)]
 alias lemma_A_11 := ExperimentLib.MasoeroEtAl.lemma_A_11
-/-- Lemma A.12: `E[Σ̂^B] = Σ^B − Var(Ȳ̂γ) + B^B`. The proof writes `binom(J_γ, J)` for
-`binom(J, J_γ)`. -/
-@[paper_result "Lemma A.12" (verdict := asStated) (severity := nit)]
+/-- Lemma A.12: `E[Σ̂^B] = Σ^B − Var(Ȳ̂γ) + B^B`. -/
+@[paper_result "Lemma A.12" (verdict := asStated)]
 alias lemma_A_12 := ExperimentLib.MasoeroEtAl.lemma_A_12
 /-- Lemma A.13: `E[Σ̂^S] = Σ^S − Var(Ȳ̂γ) + B^S`. The proof's `B^S` step uses the sample mean
 where the population mean is meant. -/
@@ -222,7 +231,7 @@ alias lemma_A_13 := ExperimentLib.MasoeroEtAl.lemma_A_13
 /-- Lemma A.14 with `I` on the column term; the statement prints `J`. -/
 @[paper_result "Lemma A.14" (verdict := corrected) (severity := nit)]
 alias lemma_A_14 := ExperimentLib.MasoeroEtAl.lemma_A_14
-/-- Lemma A.14 as printed fails whenever `I ≠ J`, e.g. for a single-column table. -/
+/-- Lemma A.14 as printed fails when `I ≠ J` and `J ≥ 2`, for a single-column table. -/
 @[paper_result "Lemma A.14" (verdict := corrected) (severity := nit)]
 alias lemma_A_14_counterexample := ExperimentLib.MasoeroEtAl.lemma_A_14_printed_false
 /-- Lemma A.15: `E[Σ̂^{BS}] = Σ^{BS} + Var(Ȳ̂γ) − B^B − B^S`. A square is missing in one line
@@ -290,9 +299,11 @@ alias witness_lemma_A_14_two_three_applied :=
 
 /-! ### Not formalized -/
 
-/-- Definition 3.1 (general MRDs) is a definition with a side claim that condition (ii) rules out
-degenerate designs, which is true; the formalization works with the SMRD of Definition 3.4. -/
-paper_not_formalized "Definition 3.1" (scope := definition)
+/-- Definition 3.1 (general MRDs) is a definition with a side claim that no design puts probability
+one on a single assignment. The text credits exchangeability (condition (i)), which alone does not
+exclude a point mass on a constant matrix; the codomain `[0,1)` does. The formalization works with
+the SMRD of Definition 3.4. -/
+paper_not_formalized "Definition 3.1" (severity := nit) (scope := definition)
 /-- Definition 3.2 (homogeneous experience) is a definition used only to motivate the SMRD. -/
 paper_not_formalized "Definition 3.2" (scope := definition)
 /-- Remark 3.3 discusses design choices; no mathematical claim. -/

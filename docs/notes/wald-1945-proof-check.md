@@ -3,7 +3,8 @@
 Lean: `ExperimentLib/Papers/Wald1945/` (namespace `ExperimentLib.Wald1945`; the index is
 `ExperimentLib.Wald1945.Paper`), with the general pieces in
 `ExperimentLib/Probability/StoppingRule/` (`Basic.lean`, `Wald.lean`, `ExitTime.lean`) and
-`ExperimentLib/Statistics/Sequential/` (`LikelihoodRatio.lean`, `SPRT.lean`). It has no `sorry`, and
+`ExperimentLib/Statistics/Sequential/` (`LikelihoodRatio.lean`, `SPRT.lean`,
+`MixtureLikelihoodRatio.lean`). It has no `sorry`, and
 `scripts/axcheck.sh Wald1945` shows only `propext`, `Classical.choice` and `Quot.sound`. The glob
 `ExperimentLib.Papers.Wald1945.+` is in `lakefile.toml`. Python mirror:
 `tests/test_exact_wald_1945.py` (exact dynamic programming for Bernoulli SPRTs at 50 digits, and
@@ -24,15 +25,19 @@ finding was checked against the page images `pages/p-12.png` to `p-65.png`).
 
 The mathematics of Part I holds up. The SPRT terminates almost surely (3.11), Wald's error bounds
 (3.12)–(3.21) hold, and so do the consequences of the thresholds `A = (1−β)/α`, `B = β/(1−α)`: `α' ≤
-α/(1−β)`, `β' ≤ β/(1−α)` and `α' + β' ≤ α + β` (3.26)–(3.30). Lean proves the error bounds for any
-log-likelihood-ratio process, which is Wald's own claim in §3.2 that independence is not needed once
-the test terminates. Wald's identity (4.4), the fundamental identity (3.32) (and (4.35) for real
+α/(1−β)`, `β' ≤ β/(1−α)` and `α' + β' ≤ α + β` (3.26)–(3.30), proved for the SPRT's own error
+probabilities. Lean proves the error bounds for any joint densities, either of which may vanish,
+which is Wald's claim in §3.2 that independence is not needed; termination, which he assumes there, is
+not needed either. The bounds therefore hold for the weighted alternative of §6.1, with `∫ w(θ)β(θ) dθ = β`
+(6.5). The binomial values of `δ`, `η` (3.49)–(3.52) and `ξ`, `ξ'` (4.15)–(4.16) are proved from
+their definitions. Wald's identity (4.4), the fundamental identity (3.32) (and (4.35) for real
 `t`), the exact part of the ASN formula (4.6)–(4.7), the truncation bounds (4.63)–(4.66), Lemmas 1
 and 2 and the lower bound on the expected sample size of any sequential test (the Theorem of §4.7,
 (4.80)–(4.81)) are all formalized and true. The OC bounds (3.42)–(3.44) are formalized only in part:
 the algebra from the brackets (3.40)–(3.41) to (3.42), and the outer halves of the brackets for the
-SPRT; `δ`, `η` and the `h < 0` case are checked in Python. Termination comes with Stein's geometric
-tail: every moment and an exponential moment of `N` are finite.
+SPRT; the inner halves, through `δ` and `η`, and the `h < 0` case are checked in Python.
+Termination comes with Stein's geometric tail: every moment and an exponential moment of `N` are
+finite.
 
 One proof step is wrong but its conclusion survives (moderate). The proof of (4.3) bounds
 `|Z_N − Z_n| < 2(log A + |log B|)` when the test runs past `N`, but the stopped walk can overshoot
@@ -79,7 +84,7 @@ results:
     depends_on: []
     readings:
       - choice: "whether the test may stop before the first observation"
-        reading: "m runs over 1, 2, ...; the Lean rule indexes the ratio from L_0 = 0, which lies in (log B, log A) when B < 1 < A"
+        reading: "m runs over 1, 2, ...; the test of DensitySPRT.lean starts at m = 1, and the log-ratio rule indexes from L_0 = 0, which lies in (log B, log A) when B < 1 < A"
         evidence: "p. 127: n is the smallest integral value of m for which (3.8) or (3.9) holds, m = 1, 2, ..."
   - label: "(3.11)"
     kind: "result"
@@ -131,8 +136,8 @@ results:
     depends_on: ["(3.14)-(3.21)"]
     readings:
       - choice: "what the densities are with respect to"
-        reading: "P_1 restricted to sigma(x_1, ..., x_m) has density p_{1m}/p_{0m} with respect to P_0, i.e. P_1 << P_0 on each sigma(x_1, ..., x_m)"
-        evidence: "p. 127 sets the ratio to 1 when p_{1m} = p_{0m} = 0; the proof of (3.12) integrates the ratio against P_0"
+        reading: "a common measure for each m; either joint density may vanish, and the ratio is infinite where only p_{0m} does"
+        evidence: "p. 127 sets the ratio to 1 when p_{1m} = p_{0m} = 0, so one density may be zero alone; the proof of (3.12) and (3.13) on p. 128 is pointwise and needs no absolute continuity"
   - label: "(3.24)-(3.25)"
     kind: "result"
     source: "own"
@@ -474,9 +479,16 @@ symbols:
   convention).
 - **Likelihood ratio** (`Statistics/Sequential/LikelihoodRatio.lean`). `IsLogLRProcess P₀ P₁ X L`
   says `P₁(E) = ∫_E e^{L n} dP₀` for every `E` decided by the first `n` observations. This covers
-  Wald's §3.2 dependent case (densities `p_{in}`) and needs `P₁ ≪ P₀` on each `F_n`. For i.i.d.
+  Wald's §3.2 dependent case when `p₀ₙ` and `p₁ₙ` vanish together: it needs `P₁ ≪ P₀` and
+  `P₀ ≪ P₁` on each `F_n`. For i.i.d.
   observations with `law_{P₁}(X n) = e^z · law_{P₀}(X n)`, the walk `∑_{k<n} z(X k)` is such a
   process (`isLogLRProcess_walk`, by a π-system argument).
+- **Densities that may vanish** (`Statistics/Sequential/DensitySPRT.lean`). `HasJointDensities`
+  gives, for each `n`, the density of the first `n` observations with respect to some measure, with
+  no independence and no absolute continuity between the two laws. `densityRatio` is Wald's ratio
+  (p. 127): `1` if both densities vanish, `∞` if only `p₀ₘ` does. The test looks at `m = 1, 2, …` and
+  takes any thresholds `0 ≤ B < A`, so it is Wald's (3.8)–(3.10) exactly. The error bounds of §3.2,
+  §3.3 and §6.1 are proved in this form, and their verdicts rest on it.
 - **The SPRT** (`SPRT.lean`). `sprt X L hL a b` continues while `L k ∈ (a, b)` for all `k ≤ n`, with
   `a = log B`, `b = log A`. A decision is an event `R n` decided by the first `n` observations;
   `stoppedEvent τ R` is `{N < ∞, R(N) holds}`. The SPRT accepts `H₁` on `{L N ≥ b}` and `H₀` on
@@ -489,12 +501,14 @@ symbols:
 
 - **What is random.** Observations `x₁, x₂, …` drawn under `H₀` or `H₁`, i.i.d. in Part I except
   §3.2 (dependent observations, a joint density for each `n`). Wald's `f(x, θ)` is a density with
-  respect to a common measure; Lean states the likelihood ratio as a Radon–Nikodym relation on
-  `σ(x₁, …, x_n)`, which is Wald's `p₁ₙ/p₀ₙ` when both densities exist.
+  respect to a common measure; the `_density` statements take his `p₁ₙ/p₀ₙ` from
+  the joint densities. The log-ratio forms state the likelihood ratio as a Radon–Nikodym relation on
+  `σ(x₁, …, x_n)`, which is Wald's ratio when the two densities vanish together.
 - **Probabilities of error.** `α` is `P₀(accept H₁)` and `β` is `P₁(accept H₀)`, events of the form
   `{n < ∞, decision at n}`. Wald counts non-termination as no decision; with (3.11) it is null.
 - **Thresholds.** The test continues while `B < p₁ₙ/p₀ₙ < A` (strict), accepts `H₁` at `≥ A` and
-  `H₀` at `≤ B`. Lean uses the same strict continuation interval on the log scale.
+  `H₀` at `≤ B`. Lean uses the same strict continuation interval, on the ratio itself in the
+  `_density` statements and on the log scale in the others.
 - **Expectations.** `E n` is an extended-real expectation (`∫⁻`), finite under (3.11)'s
   hypotheses. Wald's identity is stated for integrable `z` and `E n < ∞`, the conditions his proof
   uses.
@@ -510,22 +524,39 @@ Hypotheses the Lean statements carry that the paper does not state:
 
 - `f₀ ≠ f₁`, as `P(z ≠ 0) > 0`, for termination (3.11) and Stein's tail (degenerate case;
   finding 2).
-- Termination as a hypothesis for the dependent case of §3.2 and for `IsLogLRProcess` results, as
-  Wald assumes it there.
-- `P₁ ≪ P₀` on each `σ(x₁, …, x_n)`, built into `IsLogLRProcess` (finding 6).
+- Termination for `sprt_error_bounds` (3.14)–(3.21), (3.15) and the probability forms of (4.63)
+  and (4.65), as (3.11) gives it. `measureReal_densityAccept_add_eq_one` (3.15, densities) assumes it
+  too. (3.11) is formalized only for a real `z`, as in Wald's proof (p. 128), so termination is not
+  proved in general when one density vanishes without the other. The bounds of §3.2 (dependent observations), (3.26)–(3.30) and
+  (6.1)–(6.5) do not assume it.
+- `P₁ ≪ P₀` and `P₀ ≪ P₁` on each `σ(x₁, …, x_n)`, built into `IsLogLRProcess` (finding 6), since
+  the log ratio is real-valued. From §3.4 on Wald works with `z = log(f₁/f₀)` and its moments,
+  which presuppose this. The error bounds (3.12)–(3.21), §3.2 (dependent observations),
+  (3.26)–(3.30) and (6.1)–(6.5) do not need it: their `_density` aliases allow either density to
+  vanish.
+- The null density is finite everywhere, and the alternative's may be infinite (the mixture (6.1) can
+  be, on a null set); all densities are measurable (regularity).
+- `0 < p < 1` for the true success probability in (3.49)–(3.52) and (4.15)–(4.16). It is
+  regularity: for `p ∈ {0, 1}` one of the events conditioned on is always null, so `δ`, `η` (or `ξ`,
+  `ξ'`) is undefined. The Lean takes any `h` of the stated sign, not only the root of `φ(h) = 1`. The l.u.b., g.l.b., max and min run over
+  the `ρ`, `ζ`, `r` whose conditioning event has positive probability, where the conditional
+  expectation is defined.
+- Joint measurability of `(θ, x) ↦ z θ x` and of the kernel `θ ↦ κ θ` for (6.1)–(6.5) (regularity).
+  The `_density` form takes `(θ, x) ↦ f θ x` jointly measurable, `κ θ = ν.withDensity (f θ)` with `ν`
+  σ-finite, and `w` a probability (regularity).
+- `α, β > 0` and `α + β < 1` for (3.26)–(3.30) and (5.2)–(5.5), Wald's own restriction (p. 134).
 - `E|z| < ∞` for Wald's identity, and `E₀z < 0 < E₁z` finite for the §4.7 Theorem (regularity the
   paper's expressions presuppose).
 - Measurability of `z` and of the observations (regularity).
 - Bounded increments `|z| ≤ c` for the ASN bracket `asn_bounds`. (4.9)–(4.14) stay
   `partialProof`: Lean replaces Wald's `ξ`, `ξ'` by the bounds `M₁`, `−M₀` on the increments,
   which is a weaker conclusion, not the same conclusion under an extra hypothesis.
-- For (6.1)–(6.5), tagged `conditional`: that the log of the mixture ratio (6.1) is an
-  `IsLogLRProcess`, and that the test terminates under the mixture law. Neither is proved; Wald
-  asserts both by appeal to §3.2.
 - `f₀ ≠ f₁` for (3.11) is regularity (two distinct hypotheses presuppose it), so (3.11) stays
   `asStated`, with the counterexample `bernoulli_sprt_eq_never_stops` and a remark.
 - `a < 0 < b` (Wald's `B < 1 < A`, p. 134) for the ASN bracket; the error bounds need only
-  `a < b`. With `0 ∉ (a, b)` the Lean `sprt` stops before the first observation.
+  `a < b`. With `0 ∉ (a, b)` the Lean `sprt` stops before the first observation, so it
+  is Wald's test only when `B < 1 < A`; the test of `DensitySPRT.lean` starts at `m = 1` and has no such
+  restriction.
 
 ## Findings
 
@@ -552,7 +583,7 @@ stops (`bernoulli_sprt_eq_never_stops`). Testing two distinct simple hypotheses 
 exponential moment of `N` are finite (`lintegral_exit_pow_ne_top`,
 `exists_lintegral_exit_exp_ne_top`). Wald's further claim that (3.11) holds for dependent
 observations "under very general conditions" (p. 130) has no precise statement; the Lean bounds
-for dependent observations take termination as a hypothesis, as Wald does.
+for dependent observations (`density_error_bounds`) do not need termination.
 
 ### 3. Exact thresholds need not exist (remark)
 
@@ -598,8 +629,10 @@ footnote 12 conjectures exact optimality in general; Wald and Wolfowitz proved i
 
 ### 8. §6 is an outline (remark)
 
-§6.1 reuses the §3.2 dependent case for a mixture alternative (6.1); the error bounds hold, and
-(6.5) holds with equality only for exact thresholds. The one-coordinate example (6.15) and its
+§6.1 reuses the §3.2 dependent case for a mixture alternative (6.1). The error bounds hold, and the
+weighted average of `β(θ)` equals the probability `β` that the test accepts `H₀` under the mixture
+(6.5); Lean proves both (`mixture_density_sprt`). With `A = (1−β)/α`, `B = β/(1−α)` in place of exact
+thresholds, that probability is only approximately the nominal `β`. The one-coordinate example (6.15) and its
 monotonicity in `|x̄|` are formalized (`twoPoint_ratio_eq`, `twoPoint_ratio_lt_iff`). For general
 `k`, (6.12)–(6.14) is sound, but the conclusion that `β(θ)` decreases in `|θ|` is asserted ("it can
 be shown"). In §6.2 the homogeneity of degree zero of (6.25) checks numerically; property (3),
@@ -610,7 +643,8 @@ monotone `β`, is asserted.
 Checked by hand against the page images and, where numerical, in Python:
 
 - (3.30): multiply (3.26) by `(1−β)(1−β')` and (3.27) by `(1−α)(1−α')` and add; the cross terms
-  cancel. Lean: `errors_le_of_wald_thresholds`.
+  cancel. Lean: `errors_le_of_wald_thresholds`, applied to the SPRT in
+  `density_errors_le_of_wald_thresholds`.
 - (3.40)–(3.44): from `ηB^h ≤ E* ≤ B^h` and `A^h ≤ E** ≤ δA^h` and `(1−γ)E* + γE** = 1` the bounds
   (3.42) follow by monotonicity of `(1 − e₀)/(e₁ − e₀)` in both arguments; (3.44) is the `h < 0`
   mirror. Lean: `oc_bounds_of_identity`; Python checks both signs of `h` against exact DP, with
@@ -621,16 +655,25 @@ Checked by hand against the page images and, where numerical, in Python:
   −2Ez/σ²`. Lean: `integral_exp_normalLLR`, `integral_exp_normalLLR_root`, `normal_mgf_root`.
 - (3.66)–(3.77): `χ(u) = e^{−2λu}G(u−λ)/G(u+λ)` is decreasing on `u ≥ 0`, so `δ = G(−λ)/G(λ)`;
   Birnbaum's inequality (3.71)–(3.72) and (3.70) hold on a grid of `u ∈ [−8, 8]`. Python.
-- (4.15)–(4.16): `z > 0` exactly on a success; Lean: `bernoulliLLR_pos_iff`. (4.18)–(4.20): the
+- (3.49)–(3.52): the bounds in (3.38)–(3.39) are approached as `ρ, ζ → 1` and not attained; Lean:
+  `bernoulli_delta_eta_of_pos`, `bernoulli_delta_eta_of_neg`.
+- (4.15)–(4.16): `z > 0` exactly on a success, and the extrema are attained at `r = 0`; Lean:
+  `bernoulliLLR_pos_iff`, `bernoulli_xi_eq`. (4.18)–(4.20): the
   normal `ξ` closed form and its monotonicity in `r`. Python.
 - (4.30), (4.33)–(4.34) and Table 1: all 25 cells of panel A within one unit of the printed
   integer; panel B is panel A transposed.
 - (4.41)–(4.43) solve (4.36)–(4.37). Python.
-- (4.63)–(4.66): exact set inclusions; Lean (`truncatedRejectOne_subset` and the three siblings),
-  and Python against DP for truncated Bernoulli SPRTs.
-- (5.6)–(5.10), (5.13), (5.17)–(5.18): exact algebra. Lean.
+- (4.63)–(4.66): exact set inclusions; Lean (`truncatedRejectOne_subset` and the three siblings,
+  with the inequalities between probabilities), and Python against DP for truncated Bernoulli SPRTs.
+- (5.2)–(5.10), (5.12) ⟺ (5.13), (5.17)–(5.18): exact algebra. Lean.
 - §4.3, p. 146: using `a(α, β)`, `b(α, β)` instead of the exact thresholds only increases `E n`.
   True pointwise: widening the continuation interval delays stopping (`exitRule_stopTime_mono`).
+
+Statement grades (2026-12-25). An independent reader of the first round of changes pointed out that a
+real log-likelihood ratio excludes densities that vanish separately, which p. 127 allows. The error
+bounds were therefore proved again for joint densities that may be zero. Verdicts changed in this
+round: (3.49)–(3.52) and (4.15)–(4.16) from `partialProof` to `asStated`, and (6.1)–(6.5) from
+`conditional` to `asStated`.
 
 ## Upstream search
 
@@ -704,8 +747,8 @@ Deleted, with no replacement needed (only the deleted proofs used them):
   `integral_stoppedValue_waldExpProcess_of_indep` needs `θ S_{τ∧n} ≤ B` a.s., which fails for the
   exit time of an interval (the overshoot is unbounded). Deriving ours from it would add that
   hypothesis.
-- Dependent observations (`IsLogLRProcess`, `IsLogLRProcess.measure_stoppedEvent`,
-  `integral_stopped_le`), OC bounds, the ASN identity and bracket, truncation, and threshold
+- Change of measure for arbitrary stopping rules and decision events
+  (`IsLogLRProcess.measure_stoppedEvent`, `integral_stopped_le`), OC bounds, the ASN identity and bracket, truncation, and threshold
   monotonicity: absent upstream (verdicts below).
 
 **Not used**: `wald_sprt_overshoot_bounds` brackets the errors when the stopped likelihood ratio
@@ -727,8 +770,19 @@ Ingredients:
 - **SPRT and error bounds (3.12)–(3.13): present.** `ProbabilityTheory.wald_sprt_reject_bounds`,
   `wald_sprt_accept_bounds` and the change of measure on `ℱ_τ`,
   `setIntegral_stoppedValue_eq_measureReal`, in `LikelihoodRatioTest.lean`. They take a
-  likelihood-ratio process `L` with `∫_F L n dP₀ = P₁(F)`, a stronger hypothesis than ours in form
-  but equivalent; ours works with `log L` and decision events of any stopping rule.
+  likelihood-ratio process `L` with `∫_F L n dP₀ = P₁(F)`, weaker than the hypothesis
+  of `sprt_error_bounds`, since it allows `L = 0` (it needs only `P₁ ≪ P₀`), but it still excludes a
+  null density that vanishes where the other does not. `density_error_bounds` covers that case, so
+  it is proved directly.
+- **SPRT error bounds for densities that may vanish separately: partial.** The nearest results are the
+  two PaperLib theorems above, which need `P₁ ≪ P₀`. Searched `joint densit(y|ies)`,
+  `sprtRejectSet|sprtAcceptSet`, `dominating measure`, and `likelihood ratio`; log
+  `~/data/experiment-lib/logs/upstream-search/2026-12-25-wald-1945-density.txt`. LMLExplore's
+  `isTestSupermartingale_rnDeriv_trim` (`EValues/TestSupermartingale/LikelihoodRatio.lean`) needs no
+  absolute continuity, but it gives a supermartingale under the null only, so it does not yield
+  (3.12) and (3.13) or Wald's convention for the ratio.
+- **Product of densities: present.** TauCeti's `TauCeti.pi_withDensity`, used by
+  `iid_hasJointDensities`.
 - **Termination (3.11), Stein's tail and all moments: present.**
   `measure_logSprtStoppingTime_lt_top_eq_one`, `exists_block_tail_logSprtStoppingTime`,
   `lintegral_logSprtStoppingTime_lt_top`, `integrable_untopA_logSprtStoppingTime_pow`
@@ -771,6 +825,18 @@ Ingredients:
   `isLogLRProcess_walk`: `ext_of_generate_finite`, `generateFrom_piiUnionInter_measurableSet`
   (Mathlib).
 - **Normal mgf: present.** `mgf_id_gaussianReal` (Mathlib).
+- **Likelihood ratio of a mixture (6.1): partial.** LMLExplore's
+  `MeasureTheory.Measure.rnDeriv_trim_bind_ae_eq`
+  (`MeasureTheory/Measure/Decomposition/RNDerivTrim.lean`) says the Radon–Nikodym derivative of a trimmed mixture is a.e. the mixture of
+  the derivatives. `IsLogLRProcess.mixture` is the set-integral form for given versions `L θ`, on
+  the log scale; it is proved directly by Tonelli's theorem, which is shorter than converting
+  between the two forms.
+- **Measurability of `θ ↦ (κ θ)^{⊗ℕ}`: present.** TauCeti's `measurable_infinitePi_const`
+  (`MeasureTheory/Measure/ProductKernel.lean`), used here; PaperLib's `Kernel.infinitePi`
+  (`Probability/Exchangeability/ProductKernel.lean`) is the same kernel with a much larger import.
+- **Binomial `δ`, `η`, `ξ`, `ξ'`: absent.** Terms `conditional overshoot` and `excess over`; the
+  hits for the second are unrelated. Log for this and the two items above:
+  `~/data/experiment-lib/logs/upstream-search/2026-12-25-wald-1945-mixture.txt`.
 - Statlib and LMLExplore (reference copies of their Wald files in `~/data/experiment-lib/`) were
   read for ideas; no code was copied.
 
@@ -778,27 +844,643 @@ Ingredients:
 
 `Paper.lean` tags every numbered block. Verdicts:
 
-- **As stated:** (3.1)–(3.21), (3.26)–(3.34), (3.53)–(3.57), (4.1)–(4.7), (4.39), (4.53)–(4.55),
-  (4.63)–(4.66), (4.71)–(4.74), Lemmas 1–2, the Theorem, (5.6)–(5.10), (5.12)–(5.13),
-  (5.17)–(5.18) and (6.15).
-- **Partial:** (3.35)–(3.44) (the algebra to (3.42) and the outer halves of the brackets; `δ`,
-  `η` and (3.44) missing), (3.36)–(3.37) (cited from Wald (1944); the outer halves only, from
-  the SPRT-level identity), (3.49)–(3.52) and (4.15)–(4.16) (the sign pattern of `z`; `δ`, `η`,
-  `ξ`, `ξ'` are not defined), (4.9)–(4.14) (bounded increments in place of `ξ`, `ξ'`), (4.35)
-  (real `t` only; the paper states complex `t` with `|φ(t)| ≥ 1`) and (5.34)–(5.37) (the root
-  only).
-- **Conditional:** (6.1)–(6.5), on the mixture being a log-likelihood-ratio process and the test
-  terminating; (6.5) itself is not stated.
-- **Specialization:** (5.1)–(5.5).
+- **As stated:** (3.1)–(3.21), §3.2 (dependent observations), (3.26)–(3.34), (3.49)–(3.57),
+  (4.1)–(4.7), (4.15)–(4.16), (4.39), (4.53)–(4.55), (4.63)–(4.66), (4.71)–(4.74), Lemmas 1–2, the
+  Theorem, (5.6)–(5.10), (5.12)–(5.13), (5.17)–(5.18), (6.1)–(6.5) and (6.15).
+- **Partial:** (3.35)–(3.44) (the algebra to (3.42) and the outer halves of the brackets; the inner
+  halves through `δ`, `η`, and (3.44), missing), (3.36)–(3.37) (cited from Wald (1944); the outer
+  halves only, from the SPRT-level identity), (4.9)–(4.14) (bounded increments in place of `ξ`,
+  `ξ'`), (4.35) (real `t` only; the paper states complex `t` with `|φ(t)| ≥ 1`) and (5.34)–(5.37)
+  (the root only).
+- **Specialization:** (5.1)–(5.5) (the rule (5.2)–(5.5); the binomial probability (5.1) is not
+  stated).
 - **Not formalized**, with reasons in `Paper.lean`: (1.1) and §2 (definitions), (3.22)–(3.25),
   (3.45)–(3.48) (Python), (3.58)–(3.77) (Python), (4.8), (4.17)–(4.34) (Python), (4.36)–(4.52),
   (4.56)–(4.62), (4.67)–(4.70), Tables 1–3 (Table 1 in Python, Tables 2–3 spot-checked), (5.11),
   (5.14)–(5.16), (5.19)–(5.33), (6.6)–(6.14) and (6.16)–(6.26).
 
-Possible follow-ups that would close algebra-only gaps: corollaries linking (5.6)–(5.10) and
-(3.26)–(3.30) to the random walk `walk`, definitions of `δ`, `η`, `ξ`, `ξ'`, the complex form of
-(4.35), and the mixture instance for §6.1. The PaperLib bridge and deduplication (JRN-712) is
+Possible follow-ups: a corollary linking (5.6)–(5.10) to the walk through `binomial_sprt`, the
+conditional-overshoot argument for the inner halves of (3.40)–(3.41) and for (4.11)–(4.12) with
+`ξ`, `ξ'`, and the complex form of (4.35). The PaperLib bridge and deduplication (JRN-712) is
 described under "Upstream search".
+
+## Statement grades
+
+```yaml
+- alias: "eq_3_8_10_density"
+  label: "Equations (3.1)–(3.10)"
+  grade: "matched"
+  back_translation: |
+    Given [0,inf]-valued ratios r_1, r_2, ... and thresholds B and A, the event D1 (accept H1) is
+    that for some n ≥ 1 the ratio r_n is not strictly between B and A, r_m is strictly between them
+    for every m with 1 ≤ m and m below n, and r_n ≥ A. (D0, accept H0, is the same with r_n ≤ B; r_m
+    = p1m/p0m, with 0/0 read as 1.)
+- alias: "eq_3_1_10"
+  label: "Equations (3.1)–(3.10)"
+  grade: "matched"
+  back_translation: |
+    Definition only. F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    Given observations X_n and a real process L with L_k F_n-measurable whenever k ≤ n,
+    and reals a, b, the rule continues after n observations iff a < L_k < b for all k ≤ n.
+    Its stopping time is N = inf{n ≥ 0 : L_n not in (a,b)}, or infinity.
+- alias: "eq_3_1_10_iid"
+  label: "Equations (3.1)–(3.10)"
+  grade: "regularity"
+  back_translation: |
+    P, Q probability measures; X_n measurable and independent under P and independent under Q;
+    z : alpha → R measurable; for every n, law_Q(X_n) = exp(z) . law_P(X_n) (density).
+    Then for every n and A in F_n, Q(A) = integral_A exp(sum_{k<n} z(X_k)) dP.
+- alias: "eq_3_11"
+  label: "Equation (3.11)"
+  grade: "regularity"
+  back_translation: |
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. a, b real; N = inf{n ≥ 0 : Z_n not in (a,b)} (infinity if none).
+    Assume P(z(X_0) != 0) > 0.
+    Then P(N = infinity) = 0.
+- alias: "eq_3_11_moments"
+  label: "Equation (3.11)"
+  grade: "side result"
+  back_translation: |
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. a, b real; N = inf{n ≥ 0 : Z_n not in (a,b)} (infinity if none).
+    Assume P(z(X_0) != 0) > 0.
+    Then for every natural k, E_P[N^k] (integral of the extended-valued N^k) is finite.
+- alias: "eq_3_11_exp"
+  label: "Equation (3.11)"
+  grade: "side result"
+  back_translation: |
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. a, b real; N = inf{n ≥ 0 : Z_n not in (a,b)} (infinity if none).
+    Assume P(z(X_0) != 0) > 0.
+    Then there is theta > 0 with E_P[exp(theta * N')] finite, where N' = N if N < inf and 0 if N = inf.
+- alias: "eq_3_11_paperlib"
+  label: "Equation (3.11)"
+  grade: "regularity"
+  back_translation: |
+    P a probability measure; Z_0, Z_1, ... real, measurable, independent, identically distributed;
+    P(Z_0 = 0) < 1; a < b; S_n = sum_{k<n} Z_k; tau = inf{n ≥ 0 : S_n not in (a,b)}.
+    Then P(tau < infinity) = 1.
+- alias: "eq_3_11_counterexample"
+  label: "Equation (3.11)"
+  grade: "side result"
+  back_translation: |
+    0 < p < 1, a < 0 < b. Observations are i.i.d. Bernoulli(p) on {true,false} (product measure),
+    and z(x) = log(p/p) on success, log((1-p)/(1-p)) on failure (so z = 0). N = inf{n : sum_{k<n} z(x_k) not in (a,b)}.
+    Then P(N = infinity) = 1.
+- alias: "eq_3_12_density"
+  label: "Equation (3.12)"
+  grade: "regularity"
+  back_translation: |
+    Setting: under P0, P1 the first n observations have joint densities p0n (finite) and p1n (values
+    in [0,inf]) with respect to some measure nu_n, for every n; no independence, and either density
+    may be zero. r_m = p1m/p0m at the observed x_1..x_m, with r_m = 1 if both are zero and r_m = inf
+    if only p0m is. For real thresholds 0 ≤ B and A, the test looks at m = 1, 2, ... and stops at
+    the first m with r_m ≤ B or r_m ≥ A; D1 is the event that it stops with r_m ≥ A, D0 that it
+    stops with r_m ≤ B. Then A P0(D1) ≤ P1(D1).
+- alias: "eq_3_12"
+  label: "Equation (3.12)"
+  grade: "side result"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q arbitrary measures; X_n measurable. L is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(L_n) dP.
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant), a,b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N < inf, L_N ≥ b}, D0 = {N < inf, L_N ≤ a}.
+    Then exp(b) * P(D1) ≤ Q(D1).
+- alias: "eq_3_13_density"
+  label: "Equation (3.13)"
+  grade: "regularity"
+  back_translation: |
+    Setting: under P0, P1 the first n observations have joint densities p0n (finite) and p1n (values
+    in [0,inf]) with respect to some measure nu_n, for every n; no independence, and either density
+    may be zero. r_m = p1m/p0m at the observed x_1..x_m, with r_m = 1 if both are zero and r_m = inf
+    if only p0m is. For real thresholds 0 ≤ B and A, the test looks at m = 1, 2, ... and stops at
+    the first m with r_m ≤ B or r_m ≥ A; D1 is the event that it stops with r_m ≥ A, D0 that it
+    stops with r_m ≤ B. Then P1(D0) ≤ B P0(D0).
+- alias: "eq_3_13"
+  label: "Equation (3.13)"
+  grade: "side result"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q arbitrary measures; X_n measurable. L is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(L_n) dP.
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant), a,b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N < inf, L_N ≥ b}, D0 = {N < inf, L_N ≤ a}.
+    Then Q(D0) ≤ exp(a) * P(D0).
+- alias: "eq_3_14_21_density"
+  label: "Equations (3.14)–(3.21)"
+  grade: "regularity"
+  back_translation: |
+    Setting: under P0, P1 the first n observations have joint densities p0n (finite) and p1n (values
+    in [0,inf]) with respect to some measure nu_n, for every n; no independence, and either density
+    may be zero. r_m = p1m/p0m at the observed x_1..x_m, with r_m = 1 if both are zero and r_m = inf
+    if only p0m is. For real thresholds 0 ≤ B and A, the test looks at m = 1, 2, ... and stops at
+    the first m with r_m ≤ B or r_m ≥ A; D1 is the event that it stops with r_m ≥ A, D0 that it
+    stops with r_m ≤ B. If P0, P1 are probabilities and A exceeds B, then with alpha = P0(D1) and
+    beta = P1(D0): A alpha ≤ 1 - beta and beta ≤ B (1 - alpha). Termination is not assumed.
+- alias: "eq_3_15_density"
+  label: "Equations (3.14)–(3.21)"
+  grade: "regularity"
+  back_translation: |
+    For any [0,inf]-valued measurable ratios r_1, r_2, ..., thresholds with A above B, and a
+    probability mu under which the test that stops at the first m ≥ 1 with r_m ≤ B or r_m ≥ A stops
+    almost surely: mu(D1) + mu(D0) = 1, with D1, D0 the events of stopping with r_m ≥ A, r_m ≤ B.
+- alias: "eq_3_14_21"
+  label: "Equations (3.14)–(3.21)"
+  grade: "side result"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q probability measures; X_n measurable. L is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(L_n) dP.
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant), a,b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N < inf, L_N ≥ b}, D0 = {N < inf, L_N ≤ a}. Assume a < b, P(N=inf) = 0, and Q(N=inf) = 0.
+    Let alpha' = P(D1), beta' = Q(D0).
+    Then exp(b) * alpha' ≤ 1 - beta' and beta' ≤ exp(a) * (1 - alpha').
+- alias: "eq_3_15"
+  label: "Equations (3.14)–(3.21)"
+  grade: "side result"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    mu a probability measure; X_n measurable. L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant), a,b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N < inf, L_N ≥ b}, D0 = {N < inf, L_N ≤ a}. Assume a < b and mu(N=inf) = 0.
+    Then mu(D0) + mu(D1) = 1.
+- alias: "eq_3_12_paperlib"
+  label: "Equations (3.14)–(3.21)"
+  grade: "side result"
+  back_translation: |
+    P0, P1 probability measures; F_n a filtration; L_n adapted, L_n ≥ 0 P0-a.e.,
+    and integral_F L_n dP0 = P1(F) for all F in F_n (L is a likelihood ratio, not its log). Reals A \lt B, B > 0.
+    tau = inf{n ≥ 0 : L_n not in (A,B)}; Rej = {tau<inf, L_tau ≥ B}; Acc = {tau<inf, L_tau ≤ A}.
+    Then P0(Rej) ≤ (1 - P1(Acc))/B ≤ 1/B.
+- alias: "eq_3_13_paperlib"
+  label: "Equations (3.14)–(3.21)"
+  grade: "side result"
+  back_translation: |
+    P0, P1 probability measures; F_n a filtration; L_n adapted, L_n ≥ 0 P0-a.e.,
+    integral_F L_n dP0 = P1(F) for all F in F_n. Reals 0 ≤ A < B.
+    tau = inf{n : L_n not in (A,B)}; Rej = {tau<inf, L_tau ≥ B}; Acc = {tau<inf, L_tau ≤ A}.
+    Then P1(Acc) ≤ A * (1 - P0(Rej)) ≤ A.
+- alias: "sec_3_2_density"
+  label: "Section 3.2, dependent observations"
+  grade: "regularity"
+  back_translation: |
+    Setting: under P0, P1 the first n observations have joint densities p0n (finite) and p1n (values
+    in [0,inf]) with respect to some measure nu_n, for every n; no independence, and either density
+    may be zero. r_m = p1m/p0m at the observed x_1..x_m, with r_m = 1 if both are zero and r_m = inf
+    if only p0m is. For real thresholds 0 ≤ B and A, the test looks at m = 1, 2, ... and stops at
+    the first m with r_m ≤ B or r_m ≥ A; D1 is the event that it stops with r_m ≥ A, D0 that it
+    stops with r_m ≤ B. If P0, P1 are probabilities and A exceeds B, then A P0(D1) ≤ 1 - P1(D0) and
+    P1(D0) ≤ B (1 - P0(D1)). Termination is not assumed.
+- alias: "sec_3_2_dependent"
+  label: "Section 3.2, dependent observations"
+  grade: "side result"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q probability measures; X_n measurable, with no independence assumed. L is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(L_n) dP.
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant); a < b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N < inf, L_N ≥ b}, D0 = {N < inf, L_N ≤ a}.
+    Let alpha' = P(D1), beta' = Q(D0).
+    Then exp(b) * alpha' ≤ 1 - beta' and beta' ≤ exp(a) * (1 - alpha'). N may be infinite with positive probability.
+- alias: "sec_3_2_change_of_measure"
+  label: "Section 3.2, dependent observations"
+  grade: "side result"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q arbitrary measures; X_n measurable. L is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(L_n) dP.
+    A stopping rule is a decreasing family of events C_n in F_n ('still running after n observations'); N = first n (possibly 0) with omega not in C_n, or infinity. It is non-randomized.
+    R_n in F_n are decision events; D1 = {N < inf and omega in R_N} (accept H1).
+    Then Q(D1) = integral over D1 of exp(L_N) dP.
+- alias: "eq_3_26_30_density"
+  label: "Equations (3.26)–(3.30)"
+  grade: "regularity"
+  back_translation: |
+    Setting: under P0, P1 the first n observations have joint densities p0n (finite) and p1n (values
+    in [0,inf]) with respect to some measure nu_n, for every n; no independence, and either density
+    may be zero. r_m = p1m/p0m at the observed x_1..x_m, with r_m = 1 if both are zero and r_m = inf
+    if only p0m is. For real thresholds 0 ≤ B and A, the test looks at m = 1, 2, ... and stops at
+    the first m with r_m ≤ B or r_m ≥ A; D1 is the event that it stops with r_m ≥ A, D0 that it
+    stops with r_m ≤ B. Let alpha, beta be positive with sum below 1, A = (1-beta)/alpha, B =
+    beta/(1-alpha), alpha' = P0(D1), beta' = P1(D0). Then alpha'/(1-beta') ≤ alpha/(1-beta),
+    beta'/(1-alpha') ≤ beta/(1-alpha), alpha' ≤ alpha/(1-beta), beta' ≤ beta/(1-alpha), and alpha' +
+    beta' ≤ alpha + beta.
+- alias: "eq_3_26_30"
+  label: "Equations (3.26)–(3.30)"
+  grade: "side result"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q probability measures; X_n measurable. L is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(L_n) dP.
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant). Reals alpha, beta > 0 with alpha + beta < 1;
+    a = log(beta/(1-alpha)), b = log((1-beta)/alpha); N = inf{n ≥ 0 : L_n not in (a,b)}.
+    Let alpha' = P(N < inf, L_N ≥ b) and beta' = Q(N < inf, L_N ≤ a).
+    Then alpha'/(1-beta') ≤ alpha/(1-beta), beta'/(1-alpha') ≤ beta/(1-alpha), alpha' ≤ alpha/(1-beta),
+    beta' ≤ beta/(1-alpha), and alpha' + beta' ≤ alpha + beta.
+- alias: "eq_3_26_30_algebra"
+  label: "Equations (3.26)–(3.30)"
+  grade: "side result"
+  back_translation: |
+    Pure real algebra. alpha, beta > 0 with alpha + beta < 1; alpha', beta' ≥ 0;
+    (1-beta)/alpha * alpha' ≤ 1 - beta' and beta' ≤ beta/(1-alpha) * (1 - alpha').
+    Then alpha' ≤ alpha/(1-beta), beta' ≤ beta/(1-alpha), and alpha' + beta' ≤ alpha + beta.
+- alias: "eq_3_26_30_thresholds"
+  label: "Equations (3.26)–(3.30)"
+  grade: "side result"
+  back_translation: |
+    alpha, beta > 0 with alpha + beta < 1.
+    Then log(beta/(1-alpha)) < 0 < log((1-beta)/alpha).
+- alias: "eq_3_26_30_mono"
+  label: "Equations (3.26)–(3.30)"
+  grade: "side result"
+  back_translation: |
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. Reals a' ≤ a and b ≤ b'. For every omega (no probability),
+    N_(a,b)(omega) ≤ N_(a',b')(omega), where N_(c,d) = inf{n : Z_n not in (c,d)}.
+- alias: "eq_3_31_34"
+  label: "Equations (3.31)–(3.34)"
+  grade: "regularity"
+  back_translation: |
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. a < b; N = inf{n ≥ 0 : Z_n not in (a,b)} (infinity if none). Assume P(N = inf) = 0.
+    t real with E_P[exp(t z(X_0))] = 1. Let F = exp(t Z_N), D0 = {N<inf, Z_N ≤ a}, D1 = {N<inf, Z_N ≥ b}.
+    Then (i) integral_D0 F dP + integral_D1 F dP = 1; (ii) if t ≥ 0, integral_D0 F dP ≤ exp(ta) P(D0)
+    and exp(tb) P(D1) ≤ integral_D1 F dP.
+- alias: "eq_3_32"
+  label: "Equations (3.31)–(3.34)"
+  grade: "regularity"
+  back_translation: |
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. a, b real; N = inf{n ≥ 0 : Z_n not in (a,b)} (infinity if none). Assume P(N = inf) = 0.
+    t real, phi ≥ 1 with E_P[exp(t z(X_0))] = phi (finite).
+    Then E_P[ exp(t Z_N) / phi^N ] = 1.
+    At phi = 1 this is E[exp(t Z_N)] = 1.
+- alias: "eq_3_35_44"
+  label: "Equations (3.35)–(3.44)"
+  grade: "weaker"
+  back_translation: |
+    Pure real algebra. Reals gamma, e0, e1, l0, u0, l1, u1 with (1-gamma) e0 + gamma e1 = 1,
+    l0 ≤ e0 ≤ u0 < 1 < l1 ≤ e1 ≤ u1.
+    Then (1-u0)/(u1-u0) ≤ gamma ≤ (1-l0)/(l1-l0).
+- alias: "eq_3_36_37"
+  label: "Equations (3.36)–(3.37)"
+  grade: "weaker"
+  back_translation: |
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. a < b; N = inf{n ≥ 0 : Z_n not in (a,b)} (infinity if none). Assume P(N = inf) = 0.
+    t real with E_P[exp(t z(X_0))] = 1. Let F = exp(t Z_N), D0 = {N<inf, Z_N ≤ a}, D1 = {N<inf, Z_N ≥ b}.
+    Then (i) integral_D0 F dP + integral_D1 F dP = 1; (ii) if t ≥ 0, integral_D0 F dP ≤ exp(ta) P(D0)
+    and exp(tb) P(D1) ≤ integral_D1 F dP.
+- alias: "eq_3_49_50"
+  label: "Equations (3.49)–(3.52)"
+  grade: "regularity"
+  back_translation: |
+    0 \lt p \lt 1 and 0 \lt p0 \lt p1 \lt 1. x is Bernoulli(p) on {true, false}; z(true) = log(p1/p0), z(false) = log((1-p1)/(1-p0)). h > 0 real.
+    Let delta be the least upper bound of rho * E(e^{hz} | e^{hz} ≥ 1/rho) over those rho in (0,1) whose conditioning event has positive probability,
+    and eta the greatest lower bound of zeta * E(e^{hz} | e^{hz} ≤ 1/zeta) over those zeta > 1 whose conditioning event has positive probability.
+    Then both exist, delta = (p1/p0)^h, and eta = ((1-p1)/(1-p0))^h.
+- alias: "eq_3_51_52"
+  label: "Equations (3.49)–(3.52)"
+  grade: "regularity"
+  back_translation: |
+    0 < p < 1 and 0 < p0 < p1 < 1. x is Bernoulli(p) on {true, false}; z(true) = log(p1/p0), z(false) = log((1-p1)/(1-p0)). h < 0 real.
+    Let delta be the least upper bound of rho * E(e^{hz} | e^{hz} ≥ 1/rho) over those rho in (0,1) whose conditioning event has positive probability,
+    and eta the greatest lower bound of zeta * E(e^{hz} | e^{hz} ≤ 1/zeta) over those zeta > 1 whose conditioning event has positive probability.
+    Then both exist, delta = ((1-p1)/(1-p0))^h, and eta = (p1/p0)^h.
+- alias: "eq_3_49_52_sign"
+  label: "Equations (3.49)–(3.52)"
+  grade: "side result"
+  back_translation: |
+    0 < p0 < p1 < 1, x in {true,false}; z(true) = log(p1/p0), z(false) = log((1-p1)/(1-p0)).
+    Then z(x) > 0 iff x = true.
+- alias: "eq_3_56"
+  label: "Equations (3.53)–(3.57)"
+  grade: "matched"
+  back_translation: |
+    theta, theta0, theta1 real; v > 0 (variance); t real; z(x) = ((theta1-theta0) x - (theta1^2 - theta0^2)/2)/v.
+    Then integral exp(t z(x)) dN(theta,v)(x)
+      = exp( t ((theta1-theta0) theta - (theta1^2-theta0^2)/2)/v + t^2 (theta1-theta0)^2/(2v) ).
+- alias: "eq_3_57"
+  label: "Equations (3.53)–(3.57)"
+  grade: "matched"
+  back_translation: |
+    theta, theta0 != theta1 real; v > 0; z(x) = ((theta1-theta0) x - (theta1^2-theta0^2)/2)/v;
+    h = (theta1 + theta0 - 2 theta)/(theta1 - theta0).
+    Then integral exp(h z(x)) dN(theta,v)(x) = 1.
+- alias: "eq_4_4"
+  label: "Equations (4.1)–(4.5)"
+  grade: "regularity"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    z : alpha → R measurable with z(X_0) P-integrable; A stopping rule is a decreasing family of events C_n in F_n ('still running after n observations'); N = first n (possibly 0) with omega not in C_n, or infinity. It is non-randomized.
+    Assume E_P[N] < inf.
+    Then E_P[ sum_{k<N} z(X_k) ] = E_P[N] * E_P[z(X_0)].
+- alias: "eq_4_4_paperlib"
+  label: "Equations (4.1)–(4.5)"
+  grade: "regularity"
+  back_translation: |
+    P probability; X_k real, measurable, independent, identically distributed, X_0 integrable;
+    tau an N-or-infinity stopping time of the filtration generated by X (F_n from X_0..X_{n-1}) with E[tau] < inf.
+    Then E[ S_tau ] = E[X_0] * E[tau], S_n = sum_{k<n} X_k.
+- alias: "eq_4_3_counterexample"
+  label: "Equations (4.1)–(4.5)"
+  grade: "side result"
+  back_translation: |
+    One deterministic path (sample space a single point): z_0 = 1/2, z_1 = 10, then 0; a = -1, b = 1.
+    The exit time of the partial sums from (-1,1) equals 2, and
+    2*(1 + |-1|) = 4 < |Z_1 - Z_2| = 10.
+- alias: "eq_4_6_7"
+  label: "Equations (4.6)–(4.7)"
+  grade: "regularity"
+  back_translation: |
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    z measurable with z(X_0) integrable; a < b; N = inf{n ≥ 0 : Z_n not in (a,b)} (infinity if none). Assume E_P[N] < inf.
+    D0 = {N<inf, Z_N ≤ a}, D1 = {N<inf, Z_N ≥ b}.
+    Then E N * E z(X_0) = integral_D0 Z_N dP + integral_D1 Z_N dP, integral_D0 Z_N dP ≤ a P(D0),
+    and b P(D1) ≤ integral_D1 Z_N dP.
+- alias: "eq_4_9_14"
+  label: "Equations (4.9)–(4.14)"
+  grade: "weaker"
+  back_translation: |
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    z measurable, z(X_0) integrable, -M0 ≤ z(x) ≤ M1 for every x in alpha; a < 0 < b; N = inf{n ≥ 0 : Z_n not in (a,b)} (infinity if none).
+    E_P[N] < inf; D0 = {N<inf, Z_N ≤ a}, D1 = {N<inf, Z_N ≥ b}.
+    Then (a - M0) P(D0) + b P(D1) ≤ E N * E z(X_0) ≤ a P(D0) + (b + M1) P(D1).
+- alias: "eq_4_11"
+  label: "Equations (4.9)–(4.14)"
+  grade: "weaker"
+  back_translation: |
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. z(x) ≤ M for all x; a < 0 < b; omega with N(omega) < inf.
+    Then Z_N(omega) < b + M.
+- alias: "eq_4_15_16"
+  label: "Equations (4.15)–(4.16)"
+  grade: "regularity"
+  back_translation: |
+    0 < p < 1 and 0 < p0 < p1 < 1. x is Bernoulli(p) on {true, false}; z(true) = log(p1/p0), z(false) = log((1-p1)/(1-p0)).
+    Over the r ≥ 0 for which P(z ≥ r) > 0, the largest value of E(z - r | z ≥ r) is attained and equals log(p1/p0).
+    Over the r ≥ 0 for which P(z + r ≤ 0) > 0, the smallest value of E(z + r | z + r ≤ 0) is attained and equals log((1-p1)/(1-p0)).
+- alias: "eq_4_15_16_sign"
+  label: "Equations (4.15)–(4.16)"
+  grade: "side result"
+  back_translation: |
+    0 < p0 < p1 < 1, x in {true,false}; z(true) = log(p1/p0), z(false) = log((1-p1)/(1-p0)).
+    Then z(x) > 0 iff x = true.
+- alias: "eq_4_35"
+  label: "Equation (4.35)"
+  grade: "weaker"
+  back_translation: |
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. a, b real; N = inf{n ≥ 0 : Z_n not in (a,b)} (infinity if none). Assume P(N = inf) = 0.
+    t real, phi ≥ 1 with E_P[exp(t z(X_0))] = phi (finite).
+    Then E_P[ exp(t Z_N) / phi^N ] = 1.
+- alias: "eq_4_39"
+  label: "Equation (4.39)"
+  grade: "matched"
+  back_translation: |
+    mu real, v > 0. For Y ~ N(mu, v): E[exp(h Y)] = 1 with h = -2 mu / v.
+- alias: "eq_4_55"
+  label: "Equations (4.53)–(4.55)"
+  grade: "matched"
+  back_translation: |
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. mu any measure; a, b any reals; n0 natural.
+    Then mu{Z_n0 not in (a,b)} ≤ mu{N ≤ n0}, N = inf{n : Z_n not in (a,b)}.
+- alias: "eq_4_55_pointwise"
+  label: "Equations (4.53)–(4.55)"
+  grade: "side result"
+  back_translation: |
+    Z_n = sum_{k<n} z(X_k), with z : alpha → R measurable. a, b real; n0 natural; omega with Z_n0(omega) not in (a,b).
+    Then N(omega) ≤ n0.
+- alias: "eq_4_63"
+  label: "Equations (4.63)–(4.66)"
+  grade: "matched"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant), a,b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N \lt inf, L_N ≥ b}, D0 = {N \lt inf, L_N ≤ a}. a \lt b; n0 natural. The truncated test at n0 rejects on T1 = (D1 and N ≤ n0) or (N > n0 and L_n0 > 0),
+    and accepts H0 on T0 = (D0 and N ≤ n0) or (N > n0 and L_n0 ≤ 0).
+    Then, as sets, T1 is contained in D1 ∪ {N = inf} ∪ ( {N > n0, 0 < L_n0 < b} ∩ D0 ).
+- alias: "eq_4_63_measure"
+  label: "Equations (4.63)–(4.66)"
+  grade: "regularity"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant); a < b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N < inf, L_N ≥ b}, D0 = {N < inf, L_N ≤ a}. n0 natural.
+    mu is any measure with mu(N = inf) = 0. The test truncated at n0 rejects on T1 = (D1 and N ≤ n0) or (N > n0 and L_n0 > 0).
+    Then mu(T1) ≤ mu(D1) + mu({N > n0, 0 < L_n0 < b} and D0).
+- alias: "eq_4_64"
+  label: "Equations (4.63)–(4.66)"
+  grade: "matched"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant), a,b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N \lt inf, L_N ≥ b}, D0 = {N \lt inf, L_N ≤ a}. n0 natural; mu any measure. The truncated test at n0 rejects on T1 = (D1 and N ≤ n0) or (N > n0 and L_n0 > 0),
+    and accepts H0 on T0 = (D0 and N ≤ n0) or (N > n0 and L_n0 ≤ 0).
+    Then mu(T1) ≤ mu(D1) + mu{0 < L_n0 < b}.
+- alias: "eq_4_65"
+  label: "Equations (4.63)–(4.66)"
+  grade: "matched"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant), a,b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N \lt inf, L_N ≥ b}, D0 = {N \lt inf, L_N ≤ a}. a \lt b; n0 natural. The truncated test at n0 rejects on T1 = (D1 and N ≤ n0) or (N > n0 and L_n0 > 0),
+    and accepts H0 on T0 = (D0 and N ≤ n0) or (N > n0 and L_n0 ≤ 0).
+    Then, as sets, T0 is contained in D0 ∪ {N = inf} ∪ ( {N > n0, a < L_n0 ≤ 0} ∩ D1 ).
+- alias: "eq_4_65_measure"
+  label: "Equations (4.63)–(4.66)"
+  grade: "regularity"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant); a < b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N < inf, L_N ≥ b}, D0 = {N < inf, L_N ≤ a}. n0 natural.
+    mu is any measure with mu(N = inf) = 0. The test truncated at n0 accepts H0 on T0 = (D0 and N ≤ n0) or (N > n0 and L_n0 ≤ 0).
+    Then mu(T0) ≤ mu(D0) + mu({N > n0, a < L_n0 ≤ 0} and D1).
+- alias: "eq_4_66"
+  label: "Equations (4.63)–(4.66)"
+  grade: "matched"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    L is a real process with L_k F_n-measurable whenever k ≤ n (so L_0 is a constant), a,b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N \lt inf, L_N ≥ b}, D0 = {N \lt inf, L_N ≤ a}. n0 natural; mu any measure. The truncated test at n0 rejects on T1 = (D1 and N ≤ n0) or (N > n0 and L_n0 > 0),
+    and accepts H0 on T0 = (D0 and N ≤ n0) or (N > n0 and L_n0 ≤ 0).
+    Then mu(T0) ≤ mu(D0) + mu{a < L_n0 ≤ 0}.
+- alias: "eq_4_71_74"
+  label: "Equations (4.71)–(4.74)"
+  grade: "regularity"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q arbitrary measures; X_n measurable. L is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(L_n) dP.
+    A stopping rule is a decreasing family of events C_n in F_n ('still running after n observations'); N = first n (possibly 0) with omega not in C_n, or infinity. It is non-randomized.
+    R_n in F_n are decision events; D1 = {N < inf and omega in R_N} (accept H1).
+    Then Q(D1) = integral over D1 of exp(L_N) dP.
+- alias: "lemma_1"
+  label: "Lemma 1"
+  grade: "regularity"
+  back_translation: |
+    P a probability measure, u real with u and exp(u) both integrable.
+    Then exp(E u) ≤ E[exp u].
+- alias: "lemma_1_set"
+  label: "Lemma 1"
+  grade: "side result"
+  back_translation: |
+    P a finite measure, D measurable, Y measurable and integrable on D, integral_D exp(Y) dP finite.
+    Then integral_D Y dP ≤ P(D) * log( integral_D exp(Y) dP / P(D) ).
+- alias: "lemma_2"
+  label: "Lemma 2"
+  grade: "regularity"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P is a probability measure and X_0, X_1, ... are measurable, independent, and identically distributed under P, valued in a measurable space alpha.
+    z : alpha → R measurable with z(X_0) P-integrable; A stopping rule is a decreasing family of events C_n in F_n ('still running after n observations'); N = first n (possibly 0) with omega not in C_n, or infinity. It is non-randomized.
+    Assume E_P[N] < inf.
+    Then E_P[ sum_{k<N} z(X_k) ] = E_P[N] * E_P[z(X_0)].
+- alias: "theorem_4_80"
+  label: "Theorem"
+  grade: "regularity"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q probability measures; X_n measurable, independent and identically distributed under P;
+    z measurable, z(X_0) P-integrable; Z_n = sum_{k<n} z(X_k) is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(Z_n) dP.
+    A stopping rule is a decreasing family of events C_n in F_n ('still running after n observations'); N = first n (possibly 0) with omega not in C_n, or infinity. It is non-randomized.
+    R_n in F_n are decision events; D1 = {N < inf and omega in R_N} (accept H1), D0 = {N < inf and omega not in R_N}.
+    Assume E_P[N] < inf. Let alpha = P(D1), beta = Q(D0).
+    Assume also E_P z(X_0) < 0.
+    Then ( (1-alpha) log(beta/(1-alpha)) + alpha log((1-beta)/alpha) ) / E_P z(X_0) ≤ E_P[N].
+- alias: "theorem_4_82"
+  label: "Theorem"
+  grade: "regularity"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q probability measures; X_n measurable, independent and identically distributed under P;
+    z measurable, z(X_0) P-integrable; Z_n = sum_{k<n} z(X_k) is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(Z_n) dP.
+    A stopping rule is a decreasing family of events C_n in F_n ('still running after n observations'); N = first n (possibly 0) with omega not in C_n, or infinity. It is non-randomized.
+    R_n in F_n are decision events; D1 = {N < inf and omega in R_N} (accept H1), D0 = {N < inf and omega not in R_N}.
+    Assume E_P[N] < inf. Let alpha = P(D1), beta = Q(D0).
+    Then E_P[N] * E_P z(X_0) ≤ (1-alpha) log(beta/(1-alpha)) + alpha log((1-beta)/alpha).
+- alias: "theorem_4_80_paperlib"
+  label: "Theorem"
+  grade: "regularity"
+  back_translation: |
+    mu0, mu1 probability laws on a space, mu0 ≪ mu1, log(dmu0/dmu1) mu0-integrable; P0, P1 probability measures;
+    X_k measurable, independent under P0 each with law mu0, and independent under P1 each with law mu1;
+    tau a stopping time (values N or infinity) of the filtration of X with E_P0[tau] < inf; D any event in F_tau with 0 < P1(D) < 1.
+    With kl(p,q) = p log(p/q) + (1-p) log((1-p)/(1-q)):
+      kl(P0(D), P1(D)) ≤ E_P0[tau] * integral log(dmu0/dmu1) dmu0.
+- alias: "theorem_4_81"
+  label: "Theorem"
+  grade: "regularity"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q probability measures; X_n measurable, independent and identically distributed under Q;
+    z measurable, z(X_0) Q-integrable; for all n and A in F_n: P(A) = integral_A exp(-Z_n) dQ.
+    A stopping rule is a decreasing family of events C_n in F_n ('still running after n observations'); N = first n (possibly 0) with omega not in C_n, or infinity. It is non-randomized.
+    R_n in F_n are decision events; D1 = {N < inf and omega in R_N} (accept H1), D0 = {N < inf and omega not in R_N}.
+    Assume E_Q[N] < inf. Let alpha = P(D1), beta = Q(D0).
+    Then beta log(beta/(1-alpha)) + (1-beta) log((1-beta)/alpha) ≤ E_Q[N] * E_Q z(X_0).
+- alias: "theorem_core"
+  label: "Theorem"
+  grade: "side result"
+  back_translation: |
+    F_n is the sigma-algebra generated by the first n observations X_0..X_{n-1} (F_0 trivial).
+    P, Q finite measures; X_n measurable; each L_n measurable. L is a log-likelihood-ratio process of Q against P: for every n and every A in F_n, Q(A) = integral over A of exp(L_n) dP.
+    A stopping rule is a decreasing family of events C_n in F_n ('still running after n observations'); N = first n (possibly 0) with omega not in C_n, or infinity. It is non-randomized.
+    R_n in F_n are decision events; D1 = {N < inf and omega in R_N} (accept H1), D0 = {N < inf and omega not in R_N}.
+    Assume P(N = inf) = 0 and L_N P-integrable.
+    Then E_P[L_N] ≤ P(D0) log(Q(D0)/P(D0)) + P(D1) log(Q(D1)/P(D1)).
+- alias: "eq_5_1_5"
+  label: "Equations (5.1)–(5.5)"
+  grade: "side result"
+  back_translation: |
+    mu0, mu1 probability laws on alpha, z measurable with mu1 = exp(z) . mu0. On sequences alpha^N take the product laws P0, P1
+    and coordinates x_k. Then Z_n = sum_{k<n} z(x_k) satisfies P1(A) = integral_A exp(Z_n) dP0 for all A determined by x_0..x_{n-1}.
+- alias: "eq_5_2_5"
+  label: "Equations (5.1)–(5.5)"
+  grade: "regularity"
+  back_translation: |
+    p0, p1 in (0,1); alpha, beta > 0 with alpha + beta < 1. x_0, x_1, ... are i.i.d. Bernoulli(p_i) on {true, false} under P_i (product measures).
+    d_m is the number of k < m with x_k = true; Z_m = sum_{k<m} z(x_k) with z(true) = log(p1/p0), z(false) = log((1-p1)/(1-p0)).
+    R_m = p1^{d_m} (1-p1)^{m-d_m} / (p0^{d_m} (1-p0)^{m-d_m}).
+    Then P1(A) = integral_A exp(Z_m) dP0 for every m and every A determined by x_0..x_{m-1}; and for every m ≥ 0 and every sequence:
+    exp(Z_m) = R_m; the SPRT with b = log((1-beta)/alpha), a = log(beta/(1-alpha)) has Z_m ≥ b iff R_m ≥ (1-beta)/alpha,
+    Z_m ≤ a iff R_m ≤ beta/(1-alpha), and a < Z_m < b iff beta/(1-alpha) < R_m < (1-beta)/alpha.
+- alias: "eq_5_6_10_reject"
+  label: "Equations (5.6)–(5.10)"
+  grade: "matched"
+  back_translation: |
+    Reals g1, g2, c, d, m with g1 + g2 > 0.
+    Then c ≤ d g1 - (m-d) g2  iff  c/(g1+g2) + m g2/(g1+g2) ≤ d.
+- alias: "eq_5_6_10_accept"
+  label: "Equations (5.6)–(5.10)"
+  grade: "matched"
+  back_translation: |
+    Reals g1, g2, c, d, m with g1 + g2 > 0.
+    Then d g1 - (m-d) g2 ≤ c  iff  d ≤ c/(g1+g2) + m g2/(g1+g2).
+- alias: "eq_5_12_13"
+  label: "Equations (5.12)–(5.13)"
+  grade: "matched"
+  back_translation: |
+    Reals delta != eta. With p = (1-eta)/(delta-eta):  p delta + (1-p) eta = 1.
+- alias: "eq_5_12_13_iff"
+  label: "Equations (5.12)–(5.13)"
+  grade: "matched"
+  back_translation: |
+    0 < p0 < p1 < 1, h != 0 real, p any real.
+    Then p (p1/p0)^h + (1-p) ((1-p1)/(1-p0))^h = 1 iff p = (1 - ((1-p1)/(1-p0))^h) / ((p1/p0)^h - ((1-p1)/(1-p0))^h).
+- alias: "eq_5_17"
+  label: "Equations (5.17)–(5.18)"
+  grade: "matched"
+  back_translation: |
+    p1, p2 in (0,1); p = (1-p1) p2 / (p1 (1-p2) + (1-p1) p2).
+    Then p < 1/2 iff p2 < p1.
+- alias: "eq_5_17_half"
+  label: "Equations (5.17)–(5.18)"
+  grade: "matched"
+  back_translation: |
+    p1, p2 in (0,1); p = (1-p1) p2 / (p1 (1-p2) + (1-p1) p2).
+    Then p = 1/2 iff p1 = p2.
+- alias: "eq_5_37"
+  label: "Equations (5.34)–(5.37)"
+  grade: "weaker"
+  back_translation: |
+    theta, theta0 != theta1 real; v > 0; z(x) = ((theta1-theta0) x - (theta1^2-theta0^2)/2)/v;
+    h = (theta1 + theta0 - 2 theta)/(theta1 - theta0).
+    Then integral exp(h z(x)) dN(theta,v)(x) = 1.
+- alias: "eq_6_1_5_density"
+  label: "Equations (6.1)–(6.5)"
+  grade: "regularity"
+  back_translation: |
+    Let nu be sigma-finite, w a probability on the parameters, f(x, theta) jointly measurable with
+    f(., theta) the density of P_theta for each theta; under the mixture Q, theta is drawn from w
+    and x_1, x_2, ... are i.i.d. P_theta given theta. Let f0 be the finite density of P0. Test with
+    r_m = [int f(x_1,theta)...f(x_m,theta) dw]/[f0(x_1)...f0(x_m)] (1 if both are zero, inf if only
+    the denominator is), stopping at the first m ≥ 1 with r_m ≤ B or r_m ≥ A, where A exceeds B ≥ 0;
+    D0, D1 are the events of stopping with r_m ≤ B, r_m ≥ A. Then int P_theta(D0) dw = Q(D0), A
+    P0(D1) ≤ 1 - Q(D0), and Q(D0) ≤ B (1 - P0(D1)).
+- alias: "eq_6_1_density"
+  label: "Equations (6.1)–(6.5)"
+  grade: "regularity"
+  back_translation: |
+    Let nu be sigma-finite, w a probability on the parameters, f(x, theta) jointly measurable with
+    f(., theta) the density of P_theta for each theta; under the mixture Q, theta is drawn from w
+    and x_1, x_2, ... are i.i.d. P_theta given theta. Then for every n, (x_1, ..., x_n) has under Q
+    the density int f(x_1,theta)...f(x_n,theta) dw(theta) with respect to nu^n.
+- alias: "eq_6_1_5"
+  label: "Equations (6.1)–(6.5)"
+  grade: "side result"
+  back_translation: |
+    Theta, alpha measurable spaces; mu0 a probability law on alpha (one observation under H0); w a probability measure on Theta;
+    kappa a Markov kernel from Theta to alpha; z(theta, x) real, jointly measurable, with kappa(theta) = exp(z(theta, .)) . mu0 for every theta.
+    P0 is the product law of i.i.d. mu0 observations x_0, x_1, ...; P_theta that of i.i.d. kappa(theta) observations; Q(A) = integral of P_theta(A) dw(theta).
+    L_n = log( integral of prod_{k<n} exp(z(theta, x_k)) dw(theta) ).
+    a < b real; N = inf{n ≥ 0 : L_n not in (a,b)}; D1 = {N < inf, L_N ≥ b}, D0 = {N < inf, L_N ≤ a}.
+    Then integral of P_theta(D0) dw(theta) = Q(D0), exp(b) * P0(D1) ≤ 1 - Q(D0), and Q(D0) ≤ exp(a) * (1 - P0(D1)).
+    N may be infinite with positive probability.
+- alias: "eq_6_1"
+  label: "Equations (6.1)–(6.5)"
+  grade: "side result"
+  back_translation: |
+    Theta, alpha measurable spaces; mu0 a probability law on alpha (one observation under H0); w a probability measure on Theta;
+    kappa a Markov kernel from Theta to alpha; z(theta, x) real, jointly measurable, with kappa(theta) = exp(z(theta, .)) . mu0 for every theta.
+    P0 is the product law of i.i.d. mu0 observations x_0, x_1, ...; P_theta that of i.i.d. kappa(theta) observations; Q(A) = integral of P_theta(A) dw(theta).
+    L_n = log( integral of prod_{k<n} exp(z(theta, x_k)) dw(theta) ).
+    Then for every n and every A determined by x_0..x_{n-1}, Q(A) = integral over A of exp(L_n) dP0.
+- alias: "eq_6_15"
+  label: "Equation (6.15)"
+  grade: "matched"
+  back_translation: |
+    Reals n, d, S, Q (arbitrary).
+    ( exp(-(Q - 2dS + n d^2)/2) + exp(-(Q + 2dS + n d^2)/2) ) / (2 exp(-Q/2)) = exp(-n d^2/2) cosh(dS).
+- alias: "eq_6_12_k1"
+  label: "Equation (6.15)"
+  grade: "side result"
+  back_translation: |
+    Reals n, S, S', d != 0.
+    exp(-n d^2/2) cosh(dS) < exp(-n d^2/2) cosh(dS')  iff  |S| < |S'|.
+```
 
 ## Proof sketches
 
@@ -830,22 +1512,32 @@ described under "Upstream search".
     `P(N = ∞) = 1`, so the hypothesis `f₀ ≠ f₁` is needed.
 - label: "Equation (3.12)"
   sketch: |
+    Wald's own argument, for densities that may vanish (`density_accept_one_le`). The event that the
+    test stops at `n` with a ratio of at least `A` is decided by the first `n` observations
+    (`acceptAt_eq_preimage`), and on it `p₁ₙ ≥ A p₀ₙ` (`mul_le_of_le_ratioFun`, also when a density is
+    zero). Integrating over the event and summing over the disjoint values of `n` gives the bound.
+    `sprt_accept_one_le` is the case of a real log-likelihood ratio, proved as follows.
     Change of measure at the stopping time. `IsLogLRProcess.measure_stoppedEvent` writes
     `Q(D) = ∫⁻_D e^{L_N} dP` for a decision event `D` by splitting `D` over `{N = n}` (a disjoint
     countable union of past-measurable sets) and applying the process hypothesis on each piece.
     On "accept `H₁`" we have `L_N ≥ b`, so `setLIntegral_mono'` gives `e^b · P(D) ≤ Q(D)`
     (`IsLogLRProcess.ofReal_exp_mul_le_measure`, `sprt_accept_one_le`). The paper's version is
-    the same one-line bound. `eq_3_12_paperlib` is PaperLib's `wald_sprt_reject_bounds` in the
-    rearranged form `P₀(reject) ≤ (1 − P₁(accept))/B`.
+    the same one-line bound.
 - label: "Equation (3.13)"
   sketch: |
+    As for (3.12), with `p₁ₙ ≤ B p₀ₙ` where the ratio is at most `B` (`le_mul_of_ratioFun_le`; the
+    ratio is `∞` where only `p₀ₙ` vanishes, so that case cannot occur): `density_accept_zero_le`.
+    For a real log-likelihood ratio:
     The mirror of (3.12). Writing `Q(D) = ∫⁻_D e^{L_N} dP` with
     `IsLogLRProcess.measure_stoppedEvent`, the bound `L_N ≤ a` on "accept `H₀`" gives
     `Q(D) ≤ e^a · P(D)` (`IsLogLRProcess.measure_le_ofReal_exp_mul`, `sprt_accept_zero_le`).
-    `eq_3_13_paperlib` is PaperLib's `wald_sprt_accept_bounds`, whose thresholds `A < B` are
-    Wald's `B < A`.
 - label: "Equations (3.14)–(3.21)"
   sketch: |
+    `density_error_bounds` combines (3.12) and (3.13) with the fact that the two decisions are
+    disjoint, so `P₁(accept H₁) ≤ 1 − β'` and `P₀(accept H₀) ≤ 1 − α'`. For (3.15), a path on which
+    neither decision is reached stays inside `(B, A)` for ever, which has probability zero when the
+    test terminates (`measureReal_densityAccept_add_eq_one`). The rest of this sketch is the version
+    with a real log-likelihood ratio.
     The error bounds `A α' ≤ 1 − β'` and `β' ≤ B(1 − α')` for the actual error probabilities.
     Lean does not redo the change-of-measure argument; `sprt_error_bounds'` feeds the
     likelihood ratio `e^L`, thresholds `e^a < e^b` and the hypothesis `∫_F e^{L n} dP = Q(F)`
@@ -855,25 +1547,35 @@ described under "Upstream search".
     `stoppedEvent_acceptZero_eq_sprtAcceptSet`). Termination, which Wald assumes, is therefore
     not needed (`sprt_error_bounds` keeps it as an unused hypothesis). (3.15), that the two
     decisions have total probability one, is `measureReal_acceptZero_add_acceptOne`: the events
-    "accept `H₀`" and "accept `H₁`" partition `{N < ∞}`, whose complement is null.
+    "accept `H₀`" and "accept `H₁`" partition `{N < ∞}`, whose complement is null. The two PaperLib
+    theorems are tagged here as well (`eq_3_12_paperlib`, `eq_3_13_paperlib`); their thresholds
+    `A < B` are Wald's `B < A`.
 - label: "Section 3.2, dependent observations"
   sketch: |
-    This is the general change-of-measure identity `IsLogLRProcess.measure_stoppedEvent`,
-    `Q(D) = ∫⁻_D e^{L_N} dP`, stated for any log-likelihood-ratio process with no independence.
-    It is proved by decomposing the decision event over the values `N = n` and using the defining
-    property of `IsLogLRProcess` on each past-measurable piece. Wald's further claim that
-    termination holds for dependent observations "under very general conditions" has no precise
-    statement and is not formalized; the Lean results take termination (when needed) as a
-    hypothesis.
+    `density_error_bounds` assumes only joint densities for each `n`, so it covers dependent
+    observations as it stands. For a real log-likelihood ratio:
+    The bounds (3.18), (3.19) for any log-likelihood-ratio process: `sprt_error_bounds'` passes the
+    likelihood ratio `e^L` and the property `∫_F e^{L n} dP = Q(F)`
+    (`IsLogLRProcess.setIntegral_exp_eq`) to PaperLib's `wald_sprt_reject_bounds` and
+    `wald_sprt_accept_bounds`, neither of which uses independence or termination. The step behind
+    them is the change of measure `Q(D) = ∫⁻_D e^{L_N} dP` (`IsLogLRProcess.measure_stoppedEvent`),
+    proved by splitting the decision event over the values `N = n`. Wald assumes termination to
+    write `P₁(accept H₁) = 1 − β`; `P₁(accept H₁) ≤ 1 − β` is enough. His claim that termination
+    holds for dependent observations "under very general conditions" has no precise statement and is
+    not formalized. The mixture of (6.1)–(6.5) is a witness with dependent observations.
 - label: "Equations (3.26)–(3.30)"
   sketch: |
-    Pure algebra. From `(1−β)/α · α' ≤ 1 − β'` and `β' ≤ β/(1−α) · (1 − α')`, with `α + β < 1`
-    and `α', β' ≥ 0`, `errors_le_of_wald_thresholds` clears denominators (`div_le_iff₀`,
-    `le_div_iff₀`) and closes `α' ≤ α/(1−β)`, `β' ≤ β/(1−α)` and `α' + β' ≤ α + β` by `nlinarith`.
-    `wald_thresholds_log` shows `log B < 0 < log A` from `B < 1 < A`. `exitRule_stopTime_mono`
-    shows that widening `(a, b)` can only delay stopping: if the walk stays in the narrower
-    interval at every index before the wider test's exit index, it also stays in the wider one
-    there, which contradicts that exit, so the narrower test has already stopped.
+    `density_errors_le_of_wald_thresholds` applies the algebra below to `density_error_bounds`. The
+    version with a real log-likelihood ratio:
+    `sprt_errors_le_of_wald_thresholds` runs the SPRT at `a = log(β/(1−α))`, `b = log((1−β)/α)`.
+    `wald_thresholds_log` gives `a < 0 < b` from `α + β < 1`, and `sprt_error_bounds'` with
+    `Real.exp_log` gives `(1−β)/α · α' ≤ 1 − β'` and `β' ≤ β/(1−α) · (1 − α')` for the test's own
+    error probabilities. Dividing by `1 − β'` and `1 − α'` gives (3.26), (3.27) (`div_le_of_le_mul₀`;
+    `β'`, `α' ≤ 1` since they are probabilities). `errors_le_of_wald_thresholds` clears denominators
+    and closes `α' ≤ α/(1−β)`, `β' ≤ β/(1−α)` and `α' + β' ≤ α + β` by `nlinarith`.
+    `exitRule_stopTime_mono` shows that widening `(a, b)` can only delay stopping: if the wider test
+    stops at some index, the walk is then outside the wider interval, or was earlier, so the
+    narrower test has already stopped.
 - label: "Equations (3.31)–(3.34)"
   sketch: |
     The fundamental identity at the stopping time and its split over the two decisions. The
@@ -892,8 +1594,8 @@ described under "Upstream search".
     `(1−γ)e₀ + γe₁ = 1`, `l₀ ≤ e₀ ≤ u₀ < 1 < l₁ ≤ e₁ ≤ u₁`, it derives `γ(e₁ − e₀) = 1 − e₀`,
     shows `0 ≤ γ ≤ 1` by contradiction with `e₁ − e₀ > 0`, and closes the two bounds on `γ` by
     `nlinarith`. The brackets themselves are hypotheses; only their outer halves are proved
-    (see `oc_identity`), and the definitions of `δ`, `η` and the `h < 0` case are not
-    formalized, so (3.42) is not proved for the SPRT itself.
+    (see `oc_identity`); the inner halves, through `δ`, `η` (`deltaValues`, `etaValues`), and the
+    `h < 0` case are not proved, so (3.42) is not proved for the SPRT itself.
 - label: "Equations (3.36)–(3.37)"
   sketch: |
     Partial: the outer halves `E* ≤ B^h` and `E** ≥ A^h` for `h ≥ 0`. `oc_identity` first uses
@@ -903,11 +1605,14 @@ described under "Upstream search".
     ((3.38)–(3.39)) are not proved.
 - label: "Equations (3.49)–(3.52)"
   sketch: |
-    Partial. `bernoulliLLR_pos_iff` shows for `p₀ < p₁` that `z = log(p₁/p₀) > 0` on a success
-    (`Real.log_pos` since `p₁/p₀ > 1`) and `z = log((1−p₁)/(1−p₀)) ≤ 0` on a failure
-    (`Real.log_nonpos`), by case split on the `Bool`. The values of `δ` and `η` as least upper
-    and greatest lower bounds (3.38)–(3.39) are not defined in Lean, so the conclusion of
-    (3.49)–(3.52) is not reached.
+    `deltaValues` and `etaValues` are the sets of `ρE(e^{hz} | e^{hz} ≥ 1/ρ)`, `0 < ρ < 1`, and
+    `ζE(e^{hz} | e^{hz} ≤ 1/ζ)`, `ζ > 1`, from (3.38)–(3.39). By `bernoulliLLR_pos_iff` and
+    `bernoulliLLR_false_neg`, for `h > 0` the ratio `u = e^{hz}` exceeds 1 only on a success. So the
+    event `e^{hz} ≥ 1/ρ` is either empty or the single outcome "success", the conditional
+    expectation is `u` (`integral_cond_singleton`), and the values are `ρu` with `1/u ≤ ρ < 1`. Their
+    least upper bound is `u = (p₁/p₀)^h`, approached as `ρ → 1` (`isLUB_deltaValues`). The mirror
+    argument with `ζ → 1` gives `η` (`isGLB_etaValues`). For `h < 0` the two outcomes change
+    places, so the values do too.
 - label: "Equations (3.53)–(3.57)"
   sketch: |
     The normal mgf and its root. `integral_exp_normalLLR` rewrites `e^{t z(x)}` as a constant
@@ -945,10 +1650,12 @@ described under "Upstream search".
     overshoot form (4.11)–(4.12) is not formalized.
 - label: "Equations (4.15)–(4.16)"
   sketch: |
-    Partial. `bernoulliLLR_pos_iff` shows `z > 0` exactly on a success when `p₀ < p₁`, by
-    case split on the `Bool` and `Real.log_pos` / `Real.log_nonpos`. The conclusions
-    `ξ = log(p₁/p₀)`, `ξ' = log(q₁/q₀)` need `ξ`, `ξ'` defined from (4.9)–(4.10), which Lean
-    does not do.
+    `xiValues` and `xiPrimeValues` are the sets of `E(z − r | z ≥ r)` and `E(z + r | z + r ≤ 0)`,
+    `r ≥ 0`, from (4.9)–(4.10). For `p₀ < p₁`, `z > 0` on a success and `z < 0` on a failure, so
+    `z ≥ r` is either empty or the outcome "success", where the conditional expectation is
+    `log(p₁/p₀) − r` (`integral_cond_singleton`). This is largest at `r = 0`. In the same way
+    `z + r ≤ 0` leaves only "failure", with value `log(q₁/q₀) + r`, smallest at `r = 0`
+    (`bernoulli_xi_eq`).
 - label: "Equation (4.35)"
   sketch: |
     Partial: real `t` with `φ(t) ≥ 1` only; the paper states complex `t` with `|φ(t)| ≥ 1`.
@@ -974,8 +1681,11 @@ described under "Upstream search".
     `L n₀ < b` (`levelExitRule_mem_of_mem_cont`), so it lands in `{0 < L n₀ < b}`
     (`truncatedRejectOne_subset`). Off `{N = ∞}`, a test that is running at `n₀` and rejects
     must later accept `H₀` or already have accepted `H₁`, giving (4.63)
-    (`truncatedRejectOne_subset_of_terminates`, via `stoppedEvent_acceptZero`). (4.64) and (4.66)
-    follow by `measure_mono` and `measure_union_le`, and (4.65) is the mirror for acceptance.
+    (`truncatedRejectOne_subset_of_terminates`, via `stoppedEvent_acceptZero`). The inequalities
+    between probabilities follow by `measure_mono` and `measure_union_le`; for (4.63) and (4.65) the
+    event `{N = ∞}` is null by termination (`measure_truncatedRejectOne_le_of_terminates`,
+    `measure_truncatedAcceptZero_le_of_terminates`). (4.65) and (4.66) are the mirrors for
+    acceptance.
 - label: "Equations (4.71)–(4.74)"
   sketch: |
     Change of measure on the acceptance regions, `Q(D) = ∫⁻_D e^{L_N} dP` for `D` a decision
@@ -1011,9 +1721,12 @@ described under "Upstream search".
     `theorem_4_80_paperlib` is the Wald–Hoeffding statement multiplied out.
 - label: "Equations (5.1)–(5.5)"
   sketch: |
-    The binomial SPRT for lot inspection is an instance of (3.8)–(3.10): `iid_isLogLRProcess`
-    applied to the Bernoulli laws. Nothing separate is proved; the specialization verdict
-    reflects this.
+    The binomial SPRT for lot inspection is an instance of (3.8)–(3.10). `iid_isLogLRProcess` with
+    the Bernoulli laws (`bernoulli_withDensity`) says `Z_m = ∑ z(x_k)` is the log-likelihood ratio.
+    `exp_walk_bernoulliLLR` writes `e^{Z_m}` as a product over the `m` units, `p₁/p₀` for each of the
+    `d_m` defectives and `q₁/q₀` for each of the others (`Finset.prod_ite`), which is (5.2).
+    `binomial_sprt` then takes logarithms of the thresholds to get (5.3)–(5.5). The binomial
+    probability (5.1) is not stated.
 - label: "Equations (5.6)–(5.10)"
   sketch: |
     Algebra. With `g₁ = log(p₁/p₀) > 0` and `g₂ = log(q₀/q₁) > 0`, the condition
@@ -1022,8 +1735,10 @@ described under "Upstream search".
     `binomial_accept_iff` is the mirror inequality.
 - label: "Equations (5.12)–(5.13)"
   sketch: |
-    Pure algebra. For `δ ≠ η`, the value `p = (1−η)/(δ−η)` satisfies `pδ + (1−p)η = 1`, which
-    `binomial_oc_param` proves by `field_simp; ring`. The approximation (5.11) is not formalized.
+    Algebra. Write `δ = (p₁/p₀)^h`, `η = (q₁/q₀)^h`. For `h ≠ 0` and `p₀ < p₁` they differ, because
+    `z` differs between a success and a failure, and (5.12) is linear in `p` with slope `δ − η`, so it
+    holds exactly when `p = (1−η)/(δ−η)` (`binomial_root_iff`). `binomial_oc_param` is the direction
+    used to plot the curve, for any `δ ≠ η`. The approximation (5.11) is not formalized.
 - label: "Equations (5.17)–(5.18)"
   sketch: |
     Algebra for the double dichotomy. The discordant-pair probability
@@ -1039,11 +1754,20 @@ described under "Upstream search".
     formalized.
 - label: "Equations (6.1)–(6.5)"
   sketch: |
-    Conditional. The error bounds for the mixture-alternative SPRT follow from
-    `sprt_error_bounds`, which holds for any log-likelihood-ratio process; the Lean proof is
-    the PaperLib change of measure of (3.14)–(3.21). Two hypotheses are not discharged: that the
-    log of the mixture ratio (6.1) is an `IsLogLRProcess`, and termination under the non-i.i.d.
-    mixture law. The Fubini identity (6.5) for the mixture error probability is not stated.
+    Under `P_θ` the first `n` observations have density `∏ f(x_i, θ)` (`iid_hasJointDensities`, from
+    TauCeti's `pi_withDensity`), and Tonelli's theorem gives the mixture the density (6.1)
+    (`mixture_hasJointDensities`). `mixture_density_sprt` is then `density_error_bounds`, with (6.5)
+    as below. The version with a real log-likelihood ratio:
+    The mixture `Q(A) = ∫ P_θ(A) dw(θ)` of i.i.d. laws has likelihood ratio
+    `∫ ∏ₖ e^{z θ (xₖ)} dw(θ)` against `P₀`. For an event `A` decided by the first `n` observations,
+    `iid_isLogLRProcess` writes `P_θ(A)` as an integral of the product over `A`, and Tonelli's
+    theorem exchanges the integrals over `θ` and `ω` (`IsLogLRProcess.mixture`); the mixture density
+    is finite `P₀`-a.e. because `Q` is a finite measure, so its logarithm is well defined there. The
+    kernel `θ ↦ P_θ` is measurable by TauCeti's `measurable_infinitePi_const`. So
+    `isLogLRProcess_mixtureWalk` holds and the error bounds are `sprt_error_bounds'`, the §3.2
+    dependent case, with no termination hypothesis. (6.5) is the definition of `Q` at the event
+    "accept `H₀`" (`Measure.bind_apply`). With `A = (1−β)/α`, `B = β/(1−α)` the `β` in (6.5) is the
+    test's actual error probability, which is only close to the nominal one (the remark).
 - label: "Equation (6.15)"
   sketch: |
     Algebra for one coordinate. `twoPoint_ratio_eq` rewrites the numerator
