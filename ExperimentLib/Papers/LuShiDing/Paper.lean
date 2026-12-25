@@ -67,25 +67,25 @@ open ExperimentLib.ResultsIndex
 
 /-- Design Mechanism: each sublocation is high or low with probability `1/2`, then its villages are
 treated independently with probability `2/3` or `1/3`. -/
-@[paper_result "Design Mechanism" (verdict := asStated)]
+@[paper_result "Design Mechanism" (verdict := asStated) (scope := definition)]
 alias design_mechanism_def := ExperimentLib.Saturation.eggerDesign
 /-- Under the Design Mechanism every village is treated with probability `1/2`. -/
-@[paper_result "Design Mechanism" (verdict := asStated)]
+@[paper_result "Design Mechanism" (verdict := asStated) (scope := definition)]
 alias design_mechanism := ExperimentLib.Saturation.Pr_treat_egger
 /-- Eqs. (1)–(2): the threshold exposure mapping `(Aᵢ, Sᵢ, Hᵢ)`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1 := threshExpo
 /-- Eqs. (1)–(2): the threshold exposure mapping `(Aᵢ, Sᵢ, Hᵢ)`. -/
-@[paper_result "Equation (2)" (verdict := asStated)]
+@[paper_result "Equation (2)" (verdict := asStated) (scope := definition)]
 alias eq_2 := threshExpo
 /-- Eq. (3) and the display after it: `DE = n⁻¹∑ᵢ∑_{s,h} P(s,h | A=1) Yᵢ(1,s,h) − …`. -/
-@[paper_result "Equation (3)" (verdict := asStated)]
+@[paper_result "Equation (3)" (verdict := asStated) (scope := definition)]
 alias eq_3 := DE_eq
 /-- §2.2: the display for `WIE(a)`. -/
-@[paper_result "Section 2.2, WIE display" (verdict := asStated)]
+@[paper_result "Section 2.2, WIE display" (verdict := asStated) (scope := definition)]
 alias sec_2_2_wie := WIE_eq
 /-- §2.2: the display for `BIE(a)`. -/
-@[paper_result "Section 2.2, BIE display" (verdict := asStated)]
+@[paper_result "Section 2.2, BIE display" (verdict := asStated) (scope := definition)]
 alias sec_2_2_bie := BIE_eq
 /-- §2.2 under the saturation design: `H ⊥ (A, S)`, so `π(a,s,h) = P(A=a,S=s) P(H=h)`. The paper
 does not state this; it is the formalization's own remark. -/
@@ -311,23 +311,23 @@ alias witness_thm_S1_applied := WitnessReplicated.var_le_vbar
 /-! ### Not formalized -/
 
 /-- Bounded outcomes: the hypothesis `|Yᵢ(e)| ≤ C_Y` of the asymptotic results. -/
-paper_not_formalized "Assumption 1"
+paper_not_formalized "Assumption 1" (scope := definition)
 
 /-- Positivity: the hypothesis `c ≤ πᵢ(e)` of the asymptotic results; it fails when a unit has no
 cluster-mates or no out-of-cluster neighbours (`S` or `H` constant). -/
-paper_not_formalized "Assumption 2"
+paper_not_formalized "Assumption 2" (scope := definition)
 
 /-- Bounded degree: the field `degree` of `SeqAssumptions`, with symmetric closeness. The printed
 display bounds `|{j : k_j = k_i} ∪ 𝒢ᵢ|` and not the number of units close to `i` when closeness is
 asymmetric. -/
-paper_not_formalized "Assumption 3"
+paper_not_formalized "Assumption 3" (scope := definition)
 
 /-- Non-degeneracy: the hypothesis `Var T_n ≥ σ²/n` in direction `w`. -/
-paper_not_formalized "Equation (4)"
+paper_not_formalized "Equation (4)" (scope := definition)
 
 /-- Chen & Shao's Berry–Esseen bound under graph dependency, cited; the library's
 dependency-graph Stein CLT replaces it. -/
-paper_not_formalized "Lemma A.2"
+paper_not_formalized "Lemma A.2" (scope := cited)
 
 /-- A variance bound for a double sum. The proof's tuple count `nD³` is too small (at most `4nD³`);
 whether the printed inequality fails is undecided. Not needed by anything formalized. -/
@@ -337,7 +337,7 @@ paper_not_formalized "Lemma A.3" (severity := nit)
 paper_not_formalized "Section 5.3"
 
 /-- Data analysis. -/
-paper_not_formalized "Section 6"
+paper_not_formalized "Section 6" (scope := noClaim)
 
 end Paper
 end LuShiDing

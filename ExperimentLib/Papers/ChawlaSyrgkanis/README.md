@@ -54,7 +54,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `ChawlaSyrgkanis.Paper.witness_thm_4` (Theorem 4): Theorem 4 applies at `α = 1/2`: `a*(1/2)` is the unique positive zero of `Ψ(·, 1/2)`.
 - `ChawlaSyrgkanis.Paper.witness_thm_4_pos` (Theorem 4): Theorem 4's sign statement applies at `a = 1`, `α = 1/2`.
 
-### Not formalized
+### Definitions and assumptions, not formalized
 
 - **Remark 1**: The attention-logit microfoundation of the choice probability.
 - **Assumption 1**: The normalization `τ = 1`. It is built into the model.

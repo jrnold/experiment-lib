@@ -36,21 +36,21 @@ open ExperimentLib.ResultsIndex
 /-! ### §2: interference assumptions -/
 
 /-- Assumption 2.1 (no interference): `y_ij(w)` depends on `w` only through `w_ij`. -/
-@[paper_result "Assumption 2.1" (verdict := asStated)]
+@[paper_result "Assumption 2.1" (verdict := asStated) (scope := definition)]
 alias assumption_2_1 := ExperimentLib.MasoeroEtAl.StrongNoInterference
 /-- Assumption 2.2 (no buyer interference). -/
-@[paper_result "Assumption 2.2" (verdict := asStated)]
+@[paper_result "Assumption 2.2" (verdict := asStated) (scope := definition)]
 alias assumption_2_2 := ExperimentLib.MasoeroEtAl.NoBuyerInterference
 /-- Assumption 2.3 (no seller interference). -/
-@[paper_result "Assumption 2.3" (verdict := asStated)]
+@[paper_result "Assumption 2.3" (verdict := asStated) (scope := definition)]
 alias assumption_2_3 := ExperimentLib.MasoeroEtAl.NoSellerInterference
 /-- Assumption 2.4 (local interference): `y_ij(w)` depends on `w_ij`, the number of treated
 pairs in row `i` and in column `j` (the paper uses the fractions, the same thing for fixed
 `I`, `J`). -/
-@[paper_result "Assumption 2.4" (verdict := asStated)]
+@[paper_result "Assumption 2.4" (verdict := asStated) (scope := definition)]
 alias assumption_2_4 := ExperimentLib.MasoeroEtAl.LocalInterference
 /-- No interference implies local interference. -/
-@[paper_result "Assumption 2.4" (verdict := asStated)]
+@[paper_result "Assumption 2.4" (verdict := asStated) (scope := definition)]
 alias assumption_2_4_of_2_1 := ExperimentLib.MasoeroEtAl.localInterference_of_strong
 
 /-- Example 2.5: the equilibrium revenue `y_ij` satisfies local interference. The final formula
@@ -63,7 +63,7 @@ alias example_2_5 := ExperimentLib.MasoeroEtAl.example_2_5_localInterference
 
 /-- Definition 3.4: the SMRD, a uniform `I_T`-subset of buyers crossed with an independent
 uniform `J_T`-subset of sellers. -/
-@[paper_result "Definition 3.4" (verdict := asStated)]
+@[paper_result "Definition 3.4" (verdict := asStated) (scope := definition)]
 alias definition_3_4 := ExperimentLib.MasoeroEtAl.smrd
 
 /-- Lemma 3.5: under local interference, two assignments of the same SMRD that give a pair the
@@ -292,11 +292,11 @@ alias witness_lemma_A_14_two_three_applied :=
 
 /-- Definition 3.1 (general MRDs) is a definition with a side claim that condition (ii) rules out
 degenerate designs, which is true; the formalization works with the SMRD of Definition 3.4. -/
-paper_not_formalized "Definition 3.1"
+paper_not_formalized "Definition 3.1" (scope := definition)
 /-- Definition 3.2 (homogeneous experience) is a definition used only to motivate the SMRD. -/
-paper_not_formalized "Definition 3.2"
+paper_not_formalized "Definition 3.2" (scope := definition)
 /-- Remark 3.3 discusses design choices; no mathematical claim. -/
-paper_not_formalized "Remark 3.3"
+paper_not_formalized "Remark 3.3" (scope := noClaim)
 /-- Lemma A.4 is Lemma A.2 with `W` replaced by the demeaned `D`; the Lean proofs of Lemma A.7
 and Theorem A.9 go through the four basic sums instead. As printed, the error terms carry
 `1/I_T` and `D` for every type (right only for `tt`), and part (c) is stated for `γ ≠ γ'` but
@@ -304,13 +304,13 @@ used for `γ = γ'`. -/
 paper_not_formalized "Lemma A.4" (severity := minor)
 /-- Assumption 4.6 (balance and bounded outcomes) is a regularity condition for the asymptotic
 results. -/
-paper_not_formalized "Assumption 4.6"
+paper_not_formalized "Assumption 4.6" (scope := definition)
 /-- Theorem 4.7 (ratio consistency of the conservative variance estimator) is asymptotic. Its
 estimator is the one of Lemma A.18, whose expectation can be negative, so the normalization by
 `E[V̂^hi]` needs the repaired estimator. -/
 paper_not_formalized "Theorem 4.7" (severity := remark)
 /-- Theorem A.19 restates Theorem 4.7. -/
-paper_not_formalized "Theorem A.19" (severity := remark)
+paper_not_formalized "Theorem A.19" (severity := remark) (scope := noClaim)
 /-- Theorem 4.8 (Berry–Esseen CLT) rests on Li and Ding (2017), Shi and Ding (2022) and
 Talagrand's concentration for random permutations. Upstream PaperLib has the two-arm Li–Ding
 CLT and Talagrand's product-space Theorem 4.1.1, but not Shi–Ding's Theorem S4 or Talagrand's
@@ -318,7 +318,7 @@ permutation Theorem 5.1 (details in the proof-check note); the proof was read bu
 line by line. -/
 paper_not_formalized "Theorem 4.8"
 /-- Remark 4.9 discusses the CLT's conditions. -/
-paper_not_formalized "Remark 4.9"
+paper_not_formalized "Remark 4.9" (scope := noClaim)
 /-- Lemmas A.20 to A.26: high-probability bounds for the consistency proof (asymptotic). -/
 paper_not_formalized "Lemmas A.20–A.26"
 /-- Appendix B (Theorems B.1–B.2 cited, Lemmas B.3–B.19, Definition B.11, Corollary B.20): the

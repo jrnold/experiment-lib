@@ -61,11 +61,11 @@ open ExperimentLib.ResultsIndex
 
 /-- Theorem 1 (Berger 1982, Theorem 1): an IUT of level-`α` tests is level `α`; holds for any
 index set, any joint law and non-measurable regions. -/
-@[paper_result "Theorem 1" (verdict := asStated)]
+@[paper_result "Theorem 1" (verdict := asStated) (scope := cited)]
 alias theorem_1 := BergerHsu.isLevel_iut
 /-- Theorem 1 with levels `αᵢ`: the IUT is level `maxᵢ αᵢ`, the form Section 3 uses after
 Theorem 2. -/
-@[paper_result "Theorem 1" (verdict := asStated)]
+@[paper_result "Theorem 1" (verdict := asStated) (scope := cited)]
 alias theorem_1_max := Statistics.Testing.iut_isLevel_max
 
 /-- Theorem 2: the IUT has size exactly `α` under the limit conditions. The hypothesis that `Rᵢ`
@@ -92,7 +92,7 @@ alias witness_theorem_2_applied := ExperimentLib.BergerHsu.WitnessApplied.theore
 
 /-- Eq. (7): the TOST rejection rule `TU < −t` and `TL > t`. Section 4.1 writes `≤` and `≥`
 for the same tests. -/
-@[paper_result "Equation (7)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (7)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq_7 := tostTests
 
 /-- Section 2.1: for a standard normal `Z` independent of `W > 0`, the TOST has size exactly `α` and
@@ -120,11 +120,11 @@ alias eq_8_interval := tost_iff_Icc_subset
 alias eq_8 := tost_iff_lt_lt
 
 /-- Theorem 3 (Lehmann 1986): inverting level-`α` tests gives a `100(1 − α)%` confidence set. -/
-@[paper_result "Theorem 3" (verdict := asStated)]
+@[paper_result "Theorem 3" (verdict := asStated) (scope := cited)]
 alias theorem_3 := BergerHsu.coverage_ge_of_acceptance
 /-- Theorem 3 for measurable tests stated as level-`α` tests, from TauCeti's duality of tests and
 confidence sets. -/
-@[paper_result "Theorem 3" (verdict := asStated)]
+@[paper_result "Theorem 3" (verdict := asStated) (scope := cited)]
 alias theorem_3_duality := BergerHsu.hasConfidenceCoverage_of_isLevel
 
 /-- Theorem 4: a `100(1 − α)%` confidence set gives a level-`α` test; the hypothesis
@@ -170,7 +170,7 @@ alias eq_18_19_coverage_ne := invSet_coverage_eq
 
 /-- Theorem 5 (Casella & Berger 1990, Exercise 9.1): two one-sided bounds give a
 `100(1 − α₁ − α₂)%` interval. -/
-@[paper_result "Theorem 5" (verdict := asStated)]
+@[paper_result "Theorem 5" (verdict := asStated) (scope := cited)]
 alias theorem_5 := BergerHsu.coverage_interval_ge
 
 /-- Eq. (21): the IUT with an upper test of level `α₁` and a lower test of level `α₂` has size
@@ -202,13 +202,16 @@ alias eq_24_inversion := mem_accept24_iff
 
 /-- Section 4.2: the claim (from Brown, Hwang & Munk 1995, Table 1) that `α = 0.05 > α*` when
 `r ≥ 4` fails at `r = 4`: `α*(4) = 1/2 − 5√2/16 ≈ 0.058`. -/
-@[paper_result "Section 4.2, α* threshold" (verdict := falseCounterexample) (severity := minor)]
+@[paper_result "Section 4.2, α* threshold" (verdict := falseCounterexample) (severity := minor)
+  (scope := cited)]
 alias sec_4_2_alpha_star := alphaStar_four_gt
 /-- Section 4.2: `α*(4) = 1/2 − 5√2/16`. -/
-@[paper_result "Section 4.2, α* threshold" (verdict := falseCounterexample) (severity := minor)]
+@[paper_result "Section 4.2, α* threshold" (verdict := falseCounterexample) (severity := minor)
+  (scope := cited)]
 alias sec_4_2_alpha_star_value := alphaStar_four
 /-- Section 4.2: at `r = 5` the claim holds, `α*(5) < 0.05`. -/
-@[paper_result "Section 4.2, α* threshold" (verdict := falseCounterexample) (severity := minor)]
+@[paper_result "Section 4.2, α* threshold" (verdict := falseCounterexample) (severity := minor)
+  (scope := cited)]
 alias sec_4_2_alpha_star_five := alphaStar_five_lt
 
 /-- The closed forms of `F(b)` for odd and even `r`, and the density of `B`: checked numerically
@@ -223,7 +226,7 @@ paper_not_formalized "Section 4.2, R₂" (severity := minor)
 /-- Table 1: power of the TOST, the Brown–Hwang–Munk test and the new test. The TOST and new-test
 entries for `σ_D` from `0.04` and `0.08` to `0.30` are reproduced to three decimals in Python; the
 Brown–Hwang–Munk rows were not checked. -/
-paper_not_formalized "Table 1"
+paper_not_formalized "Table 1" (scope := numerical)
 
 /-- Appendix A.1: equation (27) lacks a minus sign. For `d_u < 0` the printed `d_l` is negative, but
 the text asks for `d_l ≥ 0`, and it fails the equal-angle condition it is said to solve. -/
@@ -251,11 +254,11 @@ alias sec_4_3_scale_gt := t1star_scale_gt_one
 alias sec_4_3_scale_lt := t1star_scale_lt_one
 
 /-- Section 4.3 prints "δL = 0.80 and δL = 1.25"; the second is `δU`. -/
-paper_not_formalized "Section 4.3, FDA limits" (severity := nit)
+paper_not_formalized "Section 4.3, FDA limits" (severity := nit) (scope := noClaim)
 
 /-- Table 2: the size of the `T₁*/T₂*` test, `P(T < −√(2/(1 + δU²)) t_{α,r})` with `δU = 1.25`;
 all six entries reproduced in Python. -/
-paper_not_formalized "Table 2"
+paper_not_formalized "Table 2" (scope := numerical)
 
 /-- Chow and Shao's test (22): with `S` about the sample mean, `T_L √((n* − 1)/(n* − 2))`, not
 `T_L`, has the `t_{n*−1}` law when `l_L′μ = 0`. -/

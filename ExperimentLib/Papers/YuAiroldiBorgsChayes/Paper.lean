@@ -331,10 +331,10 @@ paper_not_formalized "Appendix D.3 (stratified randomization)" (severity := mode
 control units (appendix C, where the text says treated) with the population average. They are
 heuristics as approximations. The simplified estimators are still exactly unbiased under complete
 randomization (hand derivation, and exact enumeration at `n = 5`). -/
-paper_not_formalized "Appendices B and C (approximations)" (severity := nit)
+paper_not_formalized "Appendices B and C (approximations)" (severity := nit) (scope := imprecise)
 
 /-- The §8.0.3 advice on when the saturation design beats complete randomization is informal. The
 comparison depends on the cluster sizes: with random matched pairs the average within-pair variance
 is about half the population variance, and the two designs have the same variance on average (exact
 enumeration at `n = 6`). -/
-paper_not_formalized "Section 8.0.3 (design advice)" (severity := remark)
+paper_not_formalized "Section 8.0.3 (design advice)" (severity := remark) (scope := imprecise)

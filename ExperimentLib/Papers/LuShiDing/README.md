@@ -53,15 +53,24 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LuShiDing.Paper.witness_sec_5_1_coverage` (Section 5.1, conservative estimator): The Cauchy–Schwarz interval on the replicated four-village example.
 - `LuShiDing.Paper.witness_thm_S1_applied` (Theorem S1): Theorem S1's inequality, corrected, on the replicated four-village example.
 
-### Not formalized
+### Not yet formalized
+
+- **Lemma A.3** (nit): A variance bound for a double sum. The proof's tuple count `nD³` is too small (at most `4nD³`); whether the printed inequality fails is undecided. Not needed by anything formalized.
+- **Section 5.3**: Covariate adjustment: asymptotic claims about an OLS-adjusted estimator.
+
+### Definitions and assumptions, not formalized
 
 - **Assumption 1**: Bounded outcomes: the hypothesis `\|Yᵢ(e)\| ≤ C_Y` of the asymptotic results.
 - **Assumption 2**: Positivity: the hypothesis `c ≤ πᵢ(e)` of the asymptotic results; it fails when a unit has no cluster-mates or no out-of-cluster neighbours (`S` or `H` constant).
 - **Assumption 3**: Bounded degree: the field `degree` of `SeqAssumptions`, with symmetric closeness. The printed display bounds `\|{j : k_j = k_i} ∪ 𝒢ᵢ\|` and not the number of units close to `i` when closeness is asymmetric.
 - **Equation (4)**: Non-degeneracy: the hypothesis `Var T_n ≥ σ²/n` in direction `w`.
+
+### Quoted from other papers
+
 - **Lemma A.2**: Chen & Shao's Berry–Esseen bound under graph dependency, cited; the library's dependency-graph Stein CLT replaces it.
-- **Lemma A.3** (nit): A variance bound for a double sum. The proof's tuple count `nD³` is too small (at most `4nD³`); whether the printed inequality fails is undecided. Not needed by anything formalized.
-- **Section 5.3**: Covariate adjustment: asymptotic claims about an OLS-adjusted estimator.
+
+### No claim to formalize
+
 - **Section 6**: Data analysis.
 
 ## Build and checks

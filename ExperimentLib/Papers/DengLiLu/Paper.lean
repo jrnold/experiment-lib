@@ -125,18 +125,18 @@ alias eq_4_odd := lapMean_odd
 alias eq_5 := postVar_laplace
 
 /-- Eq. (6): the weight `w(Δ) = F(Δ)/(F(Δ) + F(−Δ))`, with `F` of Eq. (7). -/
-@[paper_result "Equation (6)" (verdict := asStated)]
+@[paper_result "Equation (6)" (verdict := asStated) (scope := definition)]
 alias eq_6 := lapWeight
 /-- Eq. (6): `b = √2 σ²/(Nν)`. -/
-@[paper_result "Equation (6)" (verdict := asStated)]
+@[paper_result "Equation (6)" (verdict := asStated) (scope := definition)]
 alias eq_6_b := lapB
 /-- Eq. (7): `F(Δ) = e^{√2Δ/ν} Φ((−Δ − b)√N/σ)`, with `Φ` the standard Gaussian distribution
 function. -/
-@[paper_result "Equation (7)" (verdict := asStated)]
+@[paper_result "Equation (7)" (verdict := asStated) (scope := definition)]
 alias eq_7 := lapCdfF
 /-- Eq. (8): `f(Δ) = (ν√N/(σ√2)) e^{√2Δ/ν} φ((−Δ − b)√N/σ)`, with `φ` the standard Gaussian
 density. -/
-@[paper_result "Equation (8)" (verdict := asStated)]
+@[paper_result "Equation (8)" (verdict := asStated) (scope := definition)]
 alias eq_8 := lapDensF
 
 /-- §3.2, bounded bias correction: under the Laplace prior `|E(μ | Δ) − Δ| ≤ b` for every `Δ`, and
@@ -173,15 +173,15 @@ alias sec_3_4_gain := infoGain_eq
 /-! ### §4: variance, splitting and the cold start -/
 
 /-- Eq. (11): the adjusted p-value `2 min{P(μ ≥ 0 | Δ), P(μ ≤ 0 | Δ)}`. -/
-@[paper_result "Equation (11)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (11)" (verdict := asStated) (severity := remark) (scope := definition)]
 alias eq_11 := adjP
 /-- Eq. (11) under a zero-inflated prior (Ghidorah, the cold start): the atom at zero is counted
 twice, so the adjusted p-value is at least `2 P(H₀ | Δ)`. -/
-@[paper_result "Equation (11)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (11)" (verdict := asStated) (severity := remark) (scope := definition)]
 alias eq_11_lower := adjP_ge
 /-- Eq. (11) can exceed one: at least `4/3` for the prior `½ δ₀ + ½ Normal(0, 3)`, `v = 1`,
 `Δ = 0`. -/
-@[paper_result "Equation (11)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (11)" (verdict := asStated) (severity := remark) (scope := definition)]
 alias eq_11_exceeds_one := adjP_gt_one
 
 /-- §4.1: `E(Δ_B² | Δ_A) = E(μ² | Δ_A) + E ε_B²` when the split-B noise is independent of

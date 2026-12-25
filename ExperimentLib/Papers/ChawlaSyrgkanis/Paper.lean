@@ -80,7 +80,7 @@ alias steady_state_unique := existsUnique_steadyState
 
 /-- Definition 1: the global treatment effect, the difference of total booking rates at the two
 global steady states. -/
-@[paper_result "Definition 1" (verdict := asStated)]
+@[paper_result "Definition 1" (verdict := asStated) (scope := definition)]
 alias def_1 := globalEffect
 
 /-- Lemma 1: `GTE = ∑_j s^C_j − ∑_j s^T_j`, the difference of steady-state availabilities. -/
@@ -93,7 +93,7 @@ alias lemma_2 := availability_diff_eq_ddEst
 
 /-- Assumption 2, all six items: one customer type and one listing type, `μ = 1`, propensities `1`
 and `1 + ε` with `ε ≥ 0`, `αC = 1/2`, and `αL ∈ (0, 1)`; also the outside option `a > 0`. -/
-@[paper_result "Assumption 2" (verdict := asStated)]
+@[paper_result "Assumption 2" (verdict := asStated) (scope := definition)]
 alias assumption_2 := AnalyticalFramework
 
 /-- Lemma 3: the control steady state `ŝ_C` and its uniqueness. -/
@@ -114,11 +114,11 @@ alias lemma_5_form := gteDeriv_eq
 
 /-- Definition 2: the signed bias of the DD estimator at the steady states of the market of
 Assumption 2. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2_dd := signedBiasDD
 
 /-- Definition 2: the signed bias of the TSRN estimator. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2_tsrn := signedBiasTSRN
 
 /-- Theorem 1 (i) to (iii): for all small `ε > 0`, `Bias_DD < 0 < Bias_TSRN`, and `|Bias_DD|` is
@@ -156,12 +156,12 @@ alias thm_1_v := hasDerivAt_aStar
 
 /-- Definition 3: the first-order DD bias coefficient `B_DD = −s²(1 − s)/(2(2 − s))`, a closed form;
 `hasDerivAt_signedBiasDD` shows that it is the paper's derivative. -/
-@[paper_result "Definition 3" (verdict := asStated)]
+@[paper_result "Definition 3" (verdict := asStated) (scope := definition)]
 alias def_3_dd := bDD
 
 /-- Definition 3: the first-order TSRN bias coefficient, a closed form;
 `hasDerivAt_signedBiasTSRN` shows that it is the paper's derivative. -/
-@[paper_result "Definition 3" (verdict := asStated)]
+@[paper_result "Definition 3" (verdict := asStated) (scope := definition)]
 alias def_3_tsrn := bTSRN
 
 /-- Theorem 2: `dBias_DD/dε = B_DD`, free of `αL`. -/
@@ -313,10 +313,10 @@ alias witness_thm_4_pos := WitnessApplied.psi_pos_iff_model
 /-! ### Not formalized -/
 
 /-- The attention-logit microfoundation of the choice probability. -/
-paper_not_formalized "Remark 1"
+paper_not_formalized "Remark 1" (scope := definition)
 
 /-- The normalization `τ = 1`. It is built into the model. -/
-paper_not_formalized "Assumption 1"
+paper_not_formalized "Assumption 1" (scope := definition)
 
 end Paper
 end ChawlaSyrgkanis

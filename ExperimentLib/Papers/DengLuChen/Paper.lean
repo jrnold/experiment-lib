@@ -247,7 +247,7 @@ alias witness_bayes_boundary := WitnessApplied.bayes_boundary_model
 
 /-- The definition `μ := E δ = (τ_T − τ_C)/σ`; no claim beyond it. With `Δ` control minus treatment,
 as printed, the sign is reversed (a nit in the note). -/
-paper_not_formalized "Equation (12)" (severity := nit)
+paper_not_formalized "Equation (12)" (severity := nit) (scope := definition)
 
 /-- E-step posterior odds `φ(δ; 0, 1/N_E + V²)/φ(δ; 0, 1/N_E) · p/(1 − p)`; correct (checked by
 hand). -/
@@ -258,14 +258,14 @@ equation (checked by hand); it is the exact M-step only when all the `N_E` are e
 paper_not_formalized "Equation (14)" (severity := remark)
 
 /-- NHST rejection region `|√n x̄| > C₁`; a definition. -/
-paper_not_formalized "Equation (9)"
+paper_not_formalized "Equation (9)" (scope := definition)
 
 /-- Continuous testing until a win: a multiple-testing caveat. The advice that follows it, to
 multiply the likelihood ratios of replications, is `sec_5_replications`. -/
-paper_not_formalized "Example 4"
+paper_not_formalized "Example 4" (scope := noClaim)
 
 /-- Simulation output. -/
-paper_not_formalized "Table 1"
+paper_not_formalized "Table 1" (scope := numerical)
 
 end Paper
 end DengLuChen

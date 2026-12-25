@@ -40,9 +40,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Appendix D.1 (variance) | Corrected | moderate | `YuAiroldiBorgsChayes.Paper.app_d_1_variance_printed`, `YuAiroldiBorgsChayes.Paper.app_d_1_variance_sub`, `YuAiroldiBorgsChayes.Paper.app_d_1_variance` |
 | Appendix D.2 (cluster randomization) | Corrected | moderate | `YuAiroldiBorgsChayes.Paper.app_d_2_printed_mean`, `YuAiroldiBorgsChayes.Paper.app_d_2_printed_pair`, `YuAiroldiBorgsChayes.Paper.app_d_2_reduction`, `YuAiroldiBorgsChayes.Paper.app_d_2_variance` |
 
-### Not formalized
+### Not yet formalized
 
 - **Appendix D.3 (stratified randomization)** (moderate): Appendix D.3 (cluster-stratified variance): the decomposition omits the factor 2 on `∑ Cov(A_τ, B_ττ')`; `Var A_τ` has a wrong `L–H` term, and `Cov(A_τ, B_ττ')` prints one term twice. `Var B_ττ'` and `Cov(B_ττ', B_ττ'')` are right, up to an index in the latter. Checked by exact enumeration in Python, not in Lean (`test_stratified_decomposition_missing_factor_two`, `test_stratified_block_formulas`).
+
+### Can't be formalized: no precise claim
+
 - **Appendices B and C (approximations)** (nit): The "≈" simplifications replace the average baseline of the treated units (appendix B) or of the control units (appendix C, where the text says treated) with the population average. They are heuristics as approximations. The simplified estimators are still exactly unbiased under complete randomization (hand derivation, and exact enumeration at `n = 5`).
 - **Section 8.0.3 (design advice)** (remark): The §8.0.3 advice on when the saturation design beats complete randomization is informal. The comparison depends on the cluster sizes: with random matched pairs the average within-pair variance is about half the population variance, and the two designs have the same variance on average (exact enumeration at `n = 6`).
 

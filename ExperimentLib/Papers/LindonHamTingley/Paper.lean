@@ -99,15 +99,15 @@ alias witness_martingale_lr_of_invariant_applied := WitnessApplied.martingale_lr
 
 /-- Definition 3.2 (GROW/REGROW e-variables, from Grünwald, de Heide & Koolen 2021) is used only
 through the optimality claim of Theorem 4.1, which is cited from Pérez-Ortiz et al. 2022. -/
-paper_not_formalized "Definition 3.2"
+paper_not_formalized "Definition 3.2" (scope := definition)
 
 /-- Lemma 3.3 (Wijsman's representation, cited from Andersson 1982) is not proved in general. The
 instance the paper uses, for the linear model with `d = 1`, is proved directly in
 `lintegral_mul_dirStat` (see Theorem 4.1). -/
-paper_not_formalized "Lemma 3.3"
+paper_not_formalized "Lemma 3.3" (scope := cited)
 
 /-- Theorem 3.4 (Stein's theorem, cited from Hall, Wijsman & Ghosh 1965) is not proved. -/
-paper_not_formalized "Theorem 3.4"
+paper_not_formalized "Theorem 3.4" (scope := cited)
 
 /-! ### §4: the linear model -/
 
@@ -278,7 +278,7 @@ alias lemma_5_1_closedForm := gaussMixE_eq_normalMixLR
 /-- Proposition 5.2 (Einmahl's strong approximation, cited): not formalized. Nits: the moment
 condition reads `≤ ∞` for `< ∞`, and its proof (and the opening of §5) writes
 `Σ = E[εᵢwᵢwᵢ']` for `E[εᵢ²wᵢwᵢ']`. -/
-paper_not_formalized "Proposition 5.2" (severity := nit)
+paper_not_formalized "Proposition 5.2" (severity := nit) (scope := cited)
 
 /-- Proposition 5.3, OLS: for i.i.d. `(wᵢ, yᵢ)` with invertible `Ω_W` and `E[wε] = 0`,
 `γ̂_n → γ` almost surely (Mathlib's strong law and continuity of the matrix inverse). Nits: the
@@ -406,7 +406,7 @@ the Gaussian tail bound and Borel–Cantelli under the stated hypotheses. -/
 paper_not_formalized "Lemma B.3"
 
 /-- Lemma B.4: the Neumann series, from Mathlib's `NormedRing.inverse_one_sub`. -/
-@[paper_result "Lemma B.4" (verdict := specialization)]
+@[paper_result "Lemma B.4" (verdict := specialization) (scope := cited)]
 alias lemma_B_4' := inverse_one_sub_eq_tsum
 
 /-- Lemma B.5, `d = 1`: `log(1 - t) = -Σ_{k ≥ 1} t^k/k` for `|t| < 1`. The matrix version
@@ -415,7 +415,7 @@ alias lemma_B_4' := inverse_one_sub_eq_tsum
 alias lemma_B_5 := hasSum_neg_log_one_sub
 
 /-- Lemma C.1 (Einmahl 1989, cited): not formalized. -/
-paper_not_formalized "Lemma C.1"
+paper_not_formalized "Lemma C.1" (scope := cited)
 
 /-- Lemma C.2 (the robust statistic is an asymptotic e-process): not formalized (asymptotic).
 Nits: the proof divides by `E^G_n` where it means `log E^G_n` and writes `d/2` for `r/2`. -/

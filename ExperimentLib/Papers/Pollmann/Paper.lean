@@ -42,16 +42,16 @@ open ExperimentLib.ResultsIndex
 /-! ### Section 2 to 3: estimands and estimators -/
 
 /-- Eq. (1): the ATT at distance `d`. -/
-@[paper_result "Eq. (1)" (verdict := asStated)]
+@[paper_result "Eq. (1)" (verdict := asStated) (scope := definition)]
 alias eq_1 := tauATT
 /-- Eq. (2): the marginal ATT at distance `d`. -/
-@[paper_result "Eq. (2)" (verdict := asStated)]
+@[paper_result "Eq. (2)" (verdict := asStated) (scope := definition)]
 alias eq_2 := tauMarg
 /-- Eq. (3): the feasible ratio estimator `τ̂`. -/
-@[paper_result "Eq. (3)" (verdict := asStated)]
+@[paper_result "Eq. (3)" (verdict := asStated) (scope := definition)]
 alias eq3 := tauHat
 /-- The infeasible estimator `τ̃` before Theorem 1; the paper prints `1{s ∋ S}` for `1{S ∋ s}`. -/
-@[paper_result "Estimator τ̃" (verdict := asStated) (severity := nit)]
+@[paper_result "Estimator τ̃" (verdict := asStated) (severity := nit) (scope := definition)]
 alias tauTildeEstimate := tauTilde
 /-- Online Appendix 5: `τ_marg = μ_t − μ_c`. -/
 @[paper_result "Online Appendix 5, τ_marg = μ_t − μ_c" (verdict := asStated)]
@@ -112,13 +112,13 @@ normal limit. -/
 alias thm_1_v_rare_counterexample := RareTreatment.tauTilde_clt_counterexample
 
 /-- Assumption 4 as printed allows `s' = s`, which forces `Yᵢ(S) = Yᵢ(∅)`. -/
-@[paper_result "Assumption 4" (verdict := corrected) (severity := minor)]
+@[paper_result "Assumption 4" (verdict := corrected) (severity := minor) (scope := definition)]
 alias assumption_4_printed_const := onlyNearestPrinted_const
 /-- Assumption 4 as printed gives `τ(d) = 0`. -/
-@[paper_result "Assumption 4" (verdict := corrected) (severity := minor)]
+@[paper_result "Assumption 4" (verdict := corrected) (severity := minor) (scope := definition)]
 alias assumption_4_printed_zero := tauATT_eq_zero_of_printed
 /-- Assumption 4 as intended, with `s' ≠ s`; Theorem 2 is proved under it. -/
-@[paper_result "Assumption 4" (verdict := corrected) (severity := minor)]
+@[paper_result "Assumption 4" (verdict := corrected) (severity := minor) (scope := definition)]
 alias assumption_4_repaired := OnlyNearest
 /-- Theorem 2: identification of `τ(d)` from observable conditional means, with Assumption 4 read
 as `s' ≠ s`. -/
@@ -132,11 +132,13 @@ alias thm_2_full_support := tauATT_identified_full_support
 /-- Online Appendix 6: with the strict inequality `d(s, rᵢ) < d₀` in `Nᵢ(0)`, a location at
 exactly `d₀` can move `Yᵢ` while `Nᵢ(0) = 1`. The sentence that defines the event says "within"
 `d₀`, so this is a slip in the display. -/
-@[paper_result "Online Appendix 6, event Nᵢ(0)" (verdict := corrected) (severity := nit)]
+@[paper_result "Online Appendix 6, event Nᵢ(0)" (verdict := corrected) (severity := nit)
+  (scope := definition)]
 alias app6_noneNear_counterexample := noneNearStrict_counterexample
 /-- Online Appendix 6: with `d(s, rᵢ) ≤ d₀` in `Nᵢ(0)`, Assumption 3(a) gives `Yᵢ = Yᵢ(∅)` on the
 event. -/
-@[paper_result "Online Appendix 6, event Nᵢ(0)" (verdict := corrected) (severity := nit)]
+@[paper_result "Online Appendix 6, event Nᵢ(0)" (verdict := corrected) (severity := nit)
+  (scope := definition)]
 alias app6_noneNear_repair := eq_noLoc_of_noneNear
 /-- Online Appendix 6: `Pr(Nᵢ(s) = 1 ∣ S ∋ s)`; the display prints `π_s` for `π_{s'}`. -/
 @[paper_result "Online Appendix 6, conditional probabilities" (verdict := corrected)
@@ -160,10 +162,10 @@ alias app6_noneNear := Pr_noneNear_eq
 
 /-- The definition of `π̂` before Theorem 4 prints `1{S ∋ s}` for `1{S ∋ s'}`, which makes `π̂_s`
 the treatment indicator. -/
-@[paper_result "Definition of π̂" (verdict := corrected) (severity := nit)]
+@[paper_result "Definition of π̂" (verdict := corrected) (severity := nit) (scope := definition)]
 alias pi_hat_printed := typeMeanPrinted_eq
 /-- The type-mean estimator `π̂` as intended, with `1{S ∋ s'}` inside the sum. -/
-@[paper_result "Definition of π̂" (verdict := corrected) (severity := nit)]
+@[paper_result "Definition of π̂" (verdict := corrected) (severity := nit) (scope := definition)]
 alias pi_hat := typeMean
 /-- Theorem 4, both conclusions: the rate of `π̂` over the candidate set, and `π̂_s = 0` with
 probability one outside it. -/
@@ -215,7 +217,7 @@ paper_not_formalized "Theorem 3" (severity := remark)
 `Lasso/Rates`). The noise bound over clusters and the design-based assembly are not done. -/
 paper_not_formalized "Theorem 5"
 /-- Online Appendix 6 only claims `E τ̂_nearest ≈ τ(d)`, with no statement to check. -/
-paper_not_formalized "Online Appendix 6, τ̂_nearest"
+paper_not_formalized "Online Appendix 6, τ̂_nearest" (scope := imprecise)
 /-- The second Conley example says `σ²_rect < n Var(β̃₁)` except at `a₂ = 1`. By the paper's own
 formulas the gap is `(1 + a₂)²/32`, so equality is at `a₂ = −1` (exact enumeration in the mirror
 test). -/

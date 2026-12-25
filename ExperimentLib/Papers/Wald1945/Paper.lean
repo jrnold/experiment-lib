@@ -56,36 +56,36 @@ open ExperimentLib.Statistics.Sequential
 /-- Eq. (1.1) and §2: the current (fixed-sample) test and the general notion of a sequential
 test (a stopping rule with a decision), with error probabilities and expected sample size.
 Definitions only; a sequential test here is a `StoppingRule` with a decision event. -/
-paper_not_formalized "Equation (1.1)"
+paper_not_formalized "Equation (1.1)" (scope := definition)
 
 /-! ### §3.1–§3.3: the SPRT and Wald's error bounds -/
 
 /-- Eqs. (3.1)–(3.10): the SPRT with thresholds `B < 1 < A`, on the log scale
 `a = log B < 0 < b = log A`. -/
-@[paper_result "Equations (3.1)–(3.10)" (verdict := asStated)]
+@[paper_result "Equations (3.1)–(3.10)" (verdict := asStated) (scope := definition)]
 alias eq_3_1_10 := sprt
 /-- Eqs. (3.1)–(3.3): for i.i.d. observations, `log(p₁ₙ/p₀ₙ) = ∑ zᵢ`. -/
-@[paper_result "Equations (3.1)–(3.10)" (verdict := asStated)]
+@[paper_result "Equations (3.1)–(3.10)" (verdict := asStated) (scope := definition)]
 alias eq_3_1_10_iid := isLogLRProcess_walk
 
 /-- Eq. (3.11): the SPRT terminates with probability one (Wald cites his 1944 Lemma 1). It needs
 `P(z ≠ 0) > 0`, that is `f₀ ≠ f₁`, which is implicit in testing two distinct hypotheses; Wald
 states `var z ≠ 0` only in §3.4. -/
-@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark) (scope := cited)]
 alias eq_3_11 := measure_exit_eq_top
 /-- Eq. (3.11) in the strong form behind Wald's citation (Stein's lemma): every moment of `N` is
 finite. -/
-@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark) (scope := cited)]
 alias eq_3_11_moments := lintegral_exit_pow_ne_top
 /-- Eq. (3.11), strongest form: `N` has a finite exponential moment. -/
-@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark) (scope := cited)]
 alias eq_3_11_exp := exists_lintegral_exit_exp_ne_top
 /-- Eq. (3.11) in PaperLib's form (Stein's block argument) for the log-SPRT on a partial-sum
 process of real i.i.d. increments; `eq_3_11` and its moment forms are derived from it. -/
-@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark) (scope := cited)]
 alias eq_3_11_paperlib := ProbabilityTheory.measure_logSprtStoppingTime_lt_top_eq_one
 /-- Eq. (3.11) fails when `f₀ = f₁`: the walk is identically `0` and `P(N = ∞) = 1`. -/
-@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (3.11)" (verdict := asStated) (severity := remark) (scope := cited)]
 alias eq_3_11_counterexample := bernoulli_sprt_eq_never_stops
 
 /-- Eq. (3.12): `P₁(accept H₁) ≥ A · P₀(accept H₁)`. -/
@@ -151,7 +151,7 @@ alias eq_3_26_30_mono := exitRule_stopTime_mono
 /-- §3.3, practical claims: that `α'`, `β'` are "very nearly" `α`, `β` when `f₁` is near `f₀`,
 and that the inequalities (3.24)–(3.25) are strict only through the discreteness of `n`.
 Heuristic; no precise statement. -/
-paper_not_formalized "Section 3.3, practical claims" (severity := remark)
+paper_not_formalized "Section 3.3, practical claims" (severity := remark) (scope := imprecise)
 
 /-! ### §3.4–§3.5: the operating characteristic -/
 
@@ -176,7 +176,7 @@ alias eq_3_35_44 := oc_bounds_of_identity
 /-- Eqs. (3.36)–(3.37), cited from Wald (1944), partly: the outer halves `E* ≤ B^h` and
 `A^h ≤ E**` for `h ≥ 0`, unnormalized (integrals over the two decision events). The inner halves,
 through `η` and `δ`, are not proved; (3.35)–(3.44) takes them as hypotheses. -/
-@[paper_result "Equations (3.36)–(3.37)" (verdict := partialProof)]
+@[paper_result "Equations (3.36)–(3.37)" (verdict := partialProof) (scope := cited)]
 alias eq_3_36_37 := oc_identity
 
 /-- Eqs. (3.45)–(3.48): the exact OC when `z` lives on a lattice `{kd}` and `log A`, `log B`
@@ -227,7 +227,7 @@ alias eq_4_6_7 := asn_identity
 
 /-- Eq. (4.8): the ASN approximation that neglects the excess. An approximation, not a
 theorem. -/
-paper_not_formalized "Equation (4.8)"
+paper_not_formalized "Equation (4.8)" (scope := imprecise)
 
 /-- Eqs. (4.9)–(4.14): bounds on `E*Z_N`, `E**Z_N` via the largest expected overshoots `ξ`,
 `ξ'`. Proved for bounded increments (`ξ ≤ sup z`, `ξ' ≥ inf z`), which covers the binomial
@@ -258,13 +258,13 @@ paper_not_formalized "Equations (4.25)–(4.34)"
 
 /-- Table 1: average percentage saving of the SPRT over the current test. Reproduced in Python
 from (4.30)–(4.32) (all 25 cells of panel A to the printed integer). -/
-paper_not_formalized "Table 1"
+paper_not_formalized "Table 1" (scope := numerical)
 
 /-! ### §4.4: the distribution of `n` -/
 
 /-- Eq. (4.35), real `t` only: the fundamental identity for real `t` with `φ(t) ≥ 1`. The paper
 states it for complex `t` with `|φ(t)| ≥ 1`, and (4.36)–(4.38) use the complex form. -/
-@[paper_result "Equation (4.35)" (verdict := partialProof)]
+@[paper_result "Equation (4.35)" (verdict := partialProof) (scope := cited)]
 alias eq_4_35 := lintegral_exp_walk_stopped
 
 /-- Eq. (4.39): for normal `z` the root is `h = -2 E z / σ²`. -/
@@ -288,10 +288,10 @@ alias eq_4_55_pointwise := stopTime_le_of_walk_not_mem
 /-- Eqs. (4.56)–(4.62) and Table 2: normal approximations to `P̄ᵢ(n₀)`. (4.61), (4.62) are
 labelled lower bounds but rest on the approximations (4.59), (4.60), so they are approximate
 bounds. Table 2 is spot-checked in Python from (4.57)–(4.60) (three cells at `n₀ = 1000`). -/
-paper_not_formalized "Equations (4.56)–(4.62)" (severity := minor)
+paper_not_formalized "Equations (4.56)–(4.62)" (severity := minor) (scope := imprecise)
 
 /-- Table 2: approximate lower bounds on the probability of termination within `n₀`. -/
-paper_not_formalized "Table 2" (severity := minor)
+paper_not_formalized "Table 2" (severity := minor) (scope := numerical)
 
 /-- Eq. (4.63): `α(n₀) ≤ α + p₀(n₀)`, as a set inclusion off `{n = ∞}`. -/
 @[paper_result "Equations (4.63)–(4.66)" (verdict := asStated)]
@@ -309,10 +309,10 @@ alias eq_4_66 := measure_truncatedAcceptZero_le
 /-- Eqs. (4.67)–(4.70) and Table 3: normal approximations to `ρ₀(n₀)`, `ρ₁(n₀)`. As with
 (4.61), the "upper bounds" (4.69), (4.70) are exact bounds only with the exact `ρᵢ(n₀)`.
 Table 3 is spot-checked in Python (the `n₀ = 1000` row). -/
-paper_not_formalized "Equations (4.67)–(4.70)" (severity := minor)
+paper_not_formalized "Equations (4.67)–(4.70)" (severity := minor) (scope := imprecise)
 
 /-- Table 3: approximate upper bounds on the truncated error probabilities. -/
-paper_not_formalized "Table 3" (severity := minor)
+paper_not_formalized "Table 3" (severity := minor) (scope := numerical)
 
 /-! ### §4.7: efficiency -/
 
@@ -364,7 +364,7 @@ paper_not_formalized "Section 4.7, optimality of the SPRT" (severity := remark)
 /-! ### §5: one-sided alternatives -/
 
 /-- Eqs. (5.1)–(5.5): the binomial SPRT for lot inspection, an instance of (3.8)–(3.10). -/
-@[paper_result "Equations (5.1)–(5.5)" (verdict := specialization)]
+@[paper_result "Equations (5.1)–(5.5)" (verdict := specialization) (scope := definition)]
 alias eq_5_1_5 := iid_isLogLRProcess
 
 /-- Eqs. (5.6)–(5.10): acceptance and rejection numbers. -/
@@ -381,11 +381,11 @@ alias eq_5_12_13 := binomial_oc_param
 
 /-- Eqs. (5.11) and (5.14): approximate OC and ASN of the binomial test (from (3.35) and (4.8)).
 Approximations. -/
-paper_not_formalized "Equations (5.11), (5.14)"
+paper_not_formalized "Equations (5.11), (5.14)" (scope := imprecise)
 
 /-- Eqs. (5.15)–(5.16): the classical normal approximation for two proportions and the
 pairing of observations. Definitions and an approximation. -/
-paper_not_formalized "Equations (5.15)–(5.16)"
+paper_not_formalized "Equations (5.15)–(5.16)" (scope := imprecise)
 
 /-- Eqs. (5.17)–(5.18): the discordant-pair probability `p`; `p < 1/2` iff `p₁ > p₂`. -/
 @[paper_result "Equations (5.17)–(5.18)" (verdict := asStated)]
@@ -421,7 +421,7 @@ alias eq_6_1_5 := sprt_error_bounds
 
 /-- Eqs. (6.6)–(6.9): the class of mixture tests and the choice of weights; a programme, not a
 theorem. -/
-paper_not_formalized "Equations (6.6)–(6.9)"
+paper_not_formalized "Equations (6.6)–(6.9)" (scope := definition)
 
 /-- Eqs. (6.10)–(6.14) for `k = 1`, i.e. (6.15): the two-point mixture ratio. -/
 @[paper_result "Equation (6.15)" (verdict := asStated)]

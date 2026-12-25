@@ -31,12 +31,18 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 5.3, compression to sufficient statistics | As stated |  | `WongLewisWardrop.Paper.sec_5_3_normal`, `WongLewisWardrop.Paper.sec_5_3_coef`, `WongLewisWardrop.Paper.sec_5_3_homo`, `WongLewisWardrop.Paper.sec_5_3_ehw`, `WongLewisWardrop.Paper.sec_5_3_multi` |
 | Section 5.4, aggregating without materializing | As stated |  | `WongLewisWardrop.Paper.sec_5_4`, `WongLewisWardrop.Paper.sec_5_4_add`, `WongLewisWardrop.Paper.sec_5_4_int` |
 
-### Not formalized
+### Not yet formalized
 
-- **Section 2.2, consistency** (remark): OLS consistency under exogeneity and full rank is asymptotic and cited from Wooldridge. Randomization makes `X` uncorrelated with pre-treatment variables only, not with "all possible variables".
 - **Section 3.3, clustered covariance** (remark): The section states a panel regression with user fixed effects, says that its ATE is still the average difference of counterfactual scores, and that clustered covariances change only `Cov(β̂)`. If treatment is constant within user, `X` is a combination of the user dummies, so `β₁` and the ATE are not identified; they need treatment that varies within user. The cluster-robust meat and its compressed forms are in `YocoCluster.lean`.
+
+### Can't be formalized: no precise claim
+
 - **Section 5.2, sparse data structures**: The operation count `(n·s)p²` for a sparse `MᵀM` is a cost model, not a theorem.
 - **Section 5.5, sorting** (remark): The costs `O(n log n + n)` with sorting and `O(nG)` without are operation counts for one implementation; a single hashing pass also groups the rows in `O(n)`.
+
+### No claim to formalize
+
+- **Section 2.2, consistency** (remark): OLS consistency under exogeneity and full rank is asymptotic and cited from Wooldridge. Randomization makes `X` uncorrelated with pre-treatment variables only, not with "all possible variables".
 
 ## Build and checks
 

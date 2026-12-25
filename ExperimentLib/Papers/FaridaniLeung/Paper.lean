@@ -53,18 +53,18 @@ open ExperimentLib.ResultsIndex
 
 /-- Assumption 1 for given constants `c` and `γ`: outcomes under two finite treatment sets that
 agree on `B(x, s)` differ by at most `c·s^{−γ}`. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1 := PtSpillover
 
 /-- Assumption 2 as printed, for given `c₀` and `M`. The bound `M` is uniform over every bounded
 `B`, which fails in the paper's own simulation and, by a hand argument in the note, makes Theorem 2
 false as printed; the proofs need only sets `B` of bounded diameter. -/
-@[paper_result "Assumption 2" (verdict := asStated) (severity := minor)]
+@[paper_result "Assumption 2" (verdict := asStated) (severity := minor) (scope := definition)]
 alias assumption_2 := BoundedResponse
 
 /-- Assumption 5: `μ(λₙX̃₁, {λₙX̃₁})` and `μ(λₙX̃₁, ∅)` are continuous functions of `X̃₁` that do
 not depend on `n`. -/
-@[paper_result "Assumption 5" (verdict := asStated)]
+@[paper_result "Assumption 5" (verdict := asStated) (scope := definition)]
 alias assumption_5 := ScaledSiteMeans
 
 /-- §2.2: two potential sites are more than `r` apart (the paper says "at least `r`"). -/
@@ -276,19 +276,19 @@ alias eq_s2e := var_sum_zStar
 
 /-- Lemma B.5: the local-dependence Wasserstein bound, derived from PaperLib's
 `wassersteinEDist_one_localDependence_variance_le`. -/
-@[paper_result "Lemma B.5" (verdict := asStated)]
+@[paper_result "Lemma B.5" (verdict := asStated) (scope := cited)]
 alias lemma_B5 := wassersteinEDist_dependencyGraph_le
 
 /-! ### Not formalized -/
 
 /-- Regularity of the density `f` (Lipschitz boundary); needs Lebesgue measure on `ℝᵈ`. -/
-paper_not_formalized "Assumption 3"
+paper_not_formalized "Assumption 3" (scope := definition)
 /-- Non-degeneracy `liminf βₙ^{−d}σₙ² > 0` a.s.; an asymptotic hypothesis. -/
-paper_not_formalized "Assumption 4"
+paper_not_formalized "Assumption 4" (scope := definition)
 /-- Continuity of `μ¹`, `μ⁰` from continuity of `s ↦ Yₓ({s})`; measure theory. -/
 paper_not_formalized "Remark 3"
 /-- The packing number. -/
-paper_not_formalized "Definition A.1"
+paper_not_formalized "Definition A.1" (scope := definition)
 /-- Packing numbers of `supp(f)`. The statement and the proof of Theorem 2 pack
 `λₙ^{−1}supp(f)` where `λₙ supp(f)` is meant; the proof writes `o(tₙᵈ)` for `o(tₙ^{−d})` and
 `sₙ` for `tₙ`. -/
@@ -300,9 +300,9 @@ paper_not_formalized "Lemma A.1" (severity := nit)
 Theorems 1 and 4 and Lemma B.4 rely on it; sums replace maxima in their proofs. -/
 paper_not_formalized "Lemma B.1" (severity := moderate)
 /-- Lipschitz boundary (Adams). -/
-paper_not_formalized "Definition B.1"
+paper_not_formalized "Definition B.1" (scope := definition)
 /-- Cone condition (Adams). -/
-paper_not_formalized "Definition B.2"
+paper_not_formalized "Definition B.2" (scope := definition)
 /-- Ball probabilities. The two-ball form is false at a reentrant corner: the lens of two boundary
 points on either side of the notch can lie outside `supp(f)` at every scale. Only the one-ball case
 `x = x'` is used (Theorem 2, Step 1); under TauCeti's definition of a Lipschitz domain it is

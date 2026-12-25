@@ -209,7 +209,7 @@ alias sec_3_4_tau := Counterexamples.tau_p_ne_tau_m
 
 /-- The Romano and Wolf (2000) CLT for `m`-dependent triangular arrays, cited. Theorem 3 and
 Corollary 2(ii) are proved with a dependency-graph CLT instead. -/
-paper_not_formalized "Lemma EC.1"
+paper_not_formalized "Lemma EC.1" (scope := cited)
 
 /-- A step of the paper's proof of Theorem 2, replaced by the shorter proof `phi_ge`. Python finds
 no violation for `m ≤ 4` and `T ≤ 11`. The proof writes `4(m − 1)B²` for `4mB²` (nit). -/

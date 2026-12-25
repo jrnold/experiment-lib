@@ -69,10 +69,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Harshaw.Paper.witness_lemma_B_5` (Lemma B.5): The hypotheses of Lemma B.5 are satisfiable.
 - `Harshaw.Paper.witness_lemma_A_4` (Lemma A.4): The hypotheses of Lemma A.4 are satisfiable.
 
-### Not formalized
+### Not yet formalized
+
+- **§7 and Appendix C running times and NP-hardness**: Running times of Algorithm 1 and the NP-hardness remark for Corr-Clust: complexity claims, outside the scope of the formalization. Both are in §7; Appendix C states neither. The paper claims no approximation ratio.
+
+### No claim to formalize
 
 - **Theorem 5.3 rate counterexample** (major): The family of graphs on which Thm 5.3's printed rate and consistency claim fail needs closed forms for Walsh sums over growing graphs. It is computed in exact arithmetic in `tests/test_exact_harshaw.py` and described in `docs/notes/harshaw-thm53-rate.md`; the limits along the family are a hand argument from the closed form.
-- **§7 and Appendix C running times and NP-hardness**: Running times of Algorithm 1 and the NP-hardness remark for Corr-Clust: complexity claims, outside the scope of the formalization. Both are in §7; Appendix C states neither. The paper claims no approximation ratio.
 - **§8 simulations**: Simulations.
 
 ## Build and checks

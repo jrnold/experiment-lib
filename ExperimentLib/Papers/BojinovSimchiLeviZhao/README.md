@@ -42,12 +42,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `BojinovSimchiLeviZhao.Paper.witness_thm_3` (Theorem 3): Outcomes `Y ≡ 1` satisfy every hypothesis of the corrected Theorem 3.
 - `BojinovSimchiLeviZhao.Paper.witness_cor_2` (Corollary 2): Outcomes `Y ≡ 1` satisfy every hypothesis of Corollary 2(ii), for every `m` and `p ≥ 1`.
 
-### Not formalized
+### Not yet formalized
 
-- **Lemma EC.1**: The Romano and Wolf (2000) CLT for `m`-dependent triangular arrays, cited. Theorem 3 and Corollary 2(ii) are proved with a dependency-graph CLT instead.
 - **Lemma EC.8** (nit): A step of the paper's proof of Theorem 2, replaced by the shorter proof `phi_ge`. Python finds no violation for `m ≤ 4` and `T ≤ 11`. The proof writes `4(m − 1)B²` for `4mB²` (nit).
 - **Lemma EC.9**: A closed form for the risk of structured designs, used only by the paper's proof of Theorem 2; checked in Python on over 1000 designs.
 - **Proposition EC.1** (minor): Bias of `τ̂_p` for `p < m`. The displays are right, but reading the conditional target as `τ^{(m)}_p` fails in a Python counterexample (`0` against `7`) (minor).
+
+### Quoted from other papers
+
+- **Lemma EC.1**: The Romano and Wolf (2000) CLT for `m`-dependent triangular arrays, cited. Theorem 3 and Corollary 2(ii) are proved with a dependency-graph CLT instead.
 
 ## Build and checks
 

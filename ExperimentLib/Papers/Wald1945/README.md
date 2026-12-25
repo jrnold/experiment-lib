@@ -75,31 +75,40 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Wald1945.Paper.witness_theorem_4_80_applied` (Theorem): The hypotheses of the Theorem of §4.7 (`theorem_4_80`) are satisfiable.
 - `Wald1945.Paper.witness_theorem_4_82_applied` (Theorem): The hypotheses of the Theorem of §4.7 (`theorem_4_82`) are satisfiable.
 
-### Not formalized
+### Not yet formalized
 
-- **Equation (1.1)**: Eq. (1.1) and §2: the current (fixed-sample) test and the general notion of a sequential test (a stopping rule with a decision), with error probabilities and expected sample size. Definitions only; a sequential test here is a `StoppingRule` with a decision event.
 - **Equations (3.22)–(3.23)**: Eqs. (3.22)–(3.23): the lines `Aα = 1 - β` and `β = B(1 - α)` bounding the feasible `(α, β)` region of Fig. 1. Elementary plane geometry, equivalent to (3.18)–(3.19).
 - **Equations (3.24)–(3.25)** (remark): Eqs. (3.24)–(3.25) presuppose thresholds `A(α, β)`, `B(α, β)` giving errors exactly `α`, `β`. For discrete `z` the error probabilities move in jumps as `A`, `B` vary, so exact thresholds need not exist (checked in the Python mirror for a Bernoulli SPRT); the inequalities hold for any thresholds that do attain `(α, β)`.
-- **Section 3.3, practical claims** (remark): §3.3, practical claims: that `α'`, `β'` are "very nearly" `α`, `β` when `f₁` is near `f₀`, and that the inequalities (3.24)–(3.25) are strict only through the discreteness of `n`. Heuristic; no precise statement.
 - **Equations (3.45)–(3.48)**: Eqs. (3.45)–(3.48): the exact OC when `z` lives on a lattice `{kd}` and `log A`, `log B` are multiples of `d`. Checked in Python against dynamic programming for a Bernoulli SPRT.
 - **Equations (3.58)–(3.77)**: Eqs. (3.58)–(3.77): `δ`, `η` for the normal case via Mills' ratio and Birnbaum's inequality. The monotonicity (3.70) and the bound (3.71)–(3.72) are checked numerically in Python; (3.77) `δ = G(-λ)/G(λ)` reproduces.
-- **Equation (4.8)**: Eq. (4.8): the ASN approximation that neglects the excess. An approximation, not a theorem.
 - **Equations (4.17)–(4.24)**: Eqs. (4.17)–(4.24): `ξ`, `ξ'` for the normal case. The closed forms (4.18), (4.22) are checked numerically in Python; the monotonicity in `r` rests on (3.70).
 - **Equations (4.25)–(4.34)**: Eqs. (4.25)–(4.34): the sample size `n(α, β) = ((λ₁ - λ₀)/(θ₁ - θ₀))²` of the current normal test and the approximate ASN (4.31)–(4.32) of the SPRT. (4.30), (4.33), (4.34) are checked in Python; (4.31)–(4.32) are approximations.
-- **Table 1**: Table 1: average percentage saving of the SPRT over the current test. Reproduced in Python from (4.30)–(4.32) (all 25 cells of panel A to the printed integer).
 - **Equations (4.36)–(4.52)**: Eqs. (4.36)–(4.52) other than (4.39): the characteristic function and distribution of `n` neglecting the excess, from Wald (1944). Approximations; the linear-system solutions (4.41)–(4.43) are checked in Python.
-- **Equations (4.56)–(4.62)** (minor): Eqs. (4.56)–(4.62) and Table 2: normal approximations to `P̄ᵢ(n₀)`. (4.61), (4.62) are labelled lower bounds but rest on the approximations (4.59), (4.60), so they are approximate bounds. Table 2 is spot-checked in Python from (4.57)–(4.60) (three cells at `n₀ = 1000`).
-- **Table 2** (minor): Table 2: approximate lower bounds on the probability of termination within `n₀`.
-- **Equations (4.67)–(4.70)** (minor): Eqs. (4.67)–(4.70) and Table 3: normal approximations to `ρ₀(n₀)`, `ρ₁(n₀)`. As with (4.61), the "upper bounds" (4.69), (4.70) are exact bounds only with the exact `ρᵢ(n₀)`. Table 3 is spot-checked in Python (the `n₀ = 1000` row).
-- **Table 3** (minor): Table 3: approximate upper bounds on the truncated error probabilities.
 - **Section 4.7, optimality of the SPRT** (remark): §4.7 and footnote 12: the SPRT attains (4.80)–(4.81) when there is no excess over the boundaries, and Wald conjectures exact optimality in general (proved by Wald and Wolfowitz, 1948). The attainment follows from `asn_identity` with equalities; not stated separately.
-- **Equations (5.11), (5.14)**: Eqs. (5.11) and (5.14): approximate OC and ASN of the binomial test (from (3.35) and (4.8)). Approximations.
-- **Equations (5.15)–(5.16)**: Eqs. (5.15)–(5.16): the classical normal approximation for two proportions and the pairing of observations. Definitions and an approximation.
 - **Equations (5.19)–(5.25)**: Eqs. (5.19)–(5.25): the double-dichotomy test in terms of `u = p₂q₁/(p₁q₂)`: substitution of `u/(1+u)` into (5.9)–(5.14). Checked in Python; (5.23)–(5.25) inherit the approximations of (5.11) and (5.14). Footnote 13 (small loss of efficiency for small `N`) is a belief.
 - **Equations (5.26)–(5.33)**: Eqs. (5.26)–(5.33): the normal-mean test; the boundaries are linear in the running sum, an instance of (5.6)–(5.10). Checked in Python.
-- **Equations (6.6)–(6.9)**: Eqs. (6.6)–(6.9): the class of mixture tests and the choice of weights; a programme, not a theorem.
 - **Equations (6.10)–(6.14)** (remark): Eqs. (6.10)–(6.14) for general `k`: the spherical average depends only on `\|x̄\|` and increases in it. The derivative argument (6.13)–(6.14) is sound; the conclusion that `β(θ)` decreases in `\|θ\|` is asserted ("it can be shown"). Not formalized.
 - **Equations (6.16)–(6.26)** (remark): Eqs. (6.16)–(6.26): composite hypotheses and the sequential `t`-test as a limit of uniform weights. Outline; the homogeneity argument for (6.25) is checked numerically in Python, and property (3) (monotone `β`) is asserted.
+
+### Can't be formalized: no precise claim
+
+- **Section 3.3, practical claims** (remark): §3.3, practical claims: that `α'`, `β'` are "very nearly" `α`, `β` when `f₁` is near `f₀`, and that the inequalities (3.24)–(3.25) are strict only through the discreteness of `n`. Heuristic; no precise statement.
+- **Equation (4.8)**: Eq. (4.8): the ASN approximation that neglects the excess. An approximation, not a theorem.
+- **Equations (4.56)–(4.62)** (minor): Eqs. (4.56)–(4.62) and Table 2: normal approximations to `P̄ᵢ(n₀)`. (4.61), (4.62) are labelled lower bounds but rest on the approximations (4.59), (4.60), so they are approximate bounds. Table 2 is spot-checked in Python from (4.57)–(4.60) (three cells at `n₀ = 1000`).
+- **Equations (4.67)–(4.70)** (minor): Eqs. (4.67)–(4.70) and Table 3: normal approximations to `ρ₀(n₀)`, `ρ₁(n₀)`. As with (4.61), the "upper bounds" (4.69), (4.70) are exact bounds only with the exact `ρᵢ(n₀)`. Table 3 is spot-checked in Python (the `n₀ = 1000` row).
+- **Equations (5.11), (5.14)**: Eqs. (5.11) and (5.14): approximate OC and ASN of the binomial test (from (3.35) and (4.8)). Approximations.
+- **Equations (5.15)–(5.16)**: Eqs. (5.15)–(5.16): the classical normal approximation for two proportions and the pairing of observations. Definitions and an approximation.
+
+### Definitions and assumptions, not formalized
+
+- **Equation (1.1)**: Eq. (1.1) and §2: the current (fixed-sample) test and the general notion of a sequential test (a stopping rule with a decision), with error probabilities and expected sample size. Definitions only; a sequential test here is a `StoppingRule` with a decision event.
+- **Equations (6.6)–(6.9)**: Eqs. (6.6)–(6.9): the class of mixture tests and the choice of weights; a programme, not a theorem.
+
+### Tables of numbers and computed values
+
+- **Table 1**: Table 1: average percentage saving of the SPRT over the current test. Reproduced in Python from (4.30)–(4.32) (all 25 cells of panel A to the printed integer).
+- **Table 2** (minor): Table 2: approximate lower bounds on the probability of termination within `n₀`.
+- **Table 3** (minor): Table 3: approximate upper bounds on the truncated error probabilities.
 
 ## Build and checks
 

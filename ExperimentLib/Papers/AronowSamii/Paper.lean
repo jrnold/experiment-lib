@@ -55,7 +55,7 @@ open ExperimentLib.ResultsIndex
 /-! ### §3: the framework and simulated exposure probabilities -/
 
 /-- §3: the pair probabilities of two distinct units with different exposures. -/
-@[paper_result "§3 framework" (verdict := asStated)]
+@[paper_result "§3 framework" (verdict := asStated) (scope := definition)]
 alias sec_3_propPairCross_self_of_ne :=
     Causalean.Experimentation.DesignBased.propPairCross_self_of_ne
 /-- Proposition 3.1: the smoothed simulated pair probabilities converge almost surely. -/
@@ -71,10 +71,10 @@ alias prop_3_1_infinitePi := ae_tendsto_simSame_and_simCross_infinitePi
 /-! ### §4: the Horvitz–Thompson estimators -/
 
 /-- Condition 1: proper specification of the exposure mapping. -/
-@[paper_result "Condition 1" (verdict := asStated)]
+@[paper_result "Condition 1" (verdict := asStated) (scope := definition)]
 alias condition_1 := Causalean.Experimentation.DesignBased.ProperlySpecified
 /-- Condition 2: the observed outcome is `∑_d 1[Dᵢ = d] yᵢ(d)`. -/
-@[paper_result "Condition 2" (verdict := asStated)]
+@[paper_result "Condition 2" (verdict := asStated) (scope := definition)]
 alias condition_2 := Causalean.Experimentation.DesignBased.Yobs_eq_sum
 /-- Lemma 4.1: the HT total is unbiased. -/
 @[paper_result "Lemma 4.1" (verdict := asStated)]
@@ -187,7 +187,8 @@ open Causalean.Experimentation.ExposureMappingInterference in
 alias prop_6_1_mean := htMean_consistent_of_bounded_dependency
 /-- Condition 5 as printed is vacuous: a reflexive `h` satisfies it for every design.
 Prop. 6.2 fails under the printed reading because of this condition. -/
-@[paper_result "Condition 5" (verdict := falseCounterexample) (severity := moderate)]
+@[paper_result "Condition 5" (verdict := falseCounterexample) (severity := moderate)
+  (scope := definition)]
 alias condition_5_vacuous := literalDep_of_refl
 /-- Proposition 6.2, repaired: under Conditions 3 and 6, Condition 5 read as a dependency graph
 (symmetric, bounded degree), and the added bound `|1/πᵢⱼ| ≤ c₃`, the Wald interval
@@ -344,7 +345,7 @@ nonlinear `g`, and convergence of the WLS `ξ̂` beyond the intercept model. -/
 paper_not_formalized "§7 remaining asymptotics"
 
 /-- The simulation and the field experiment. -/
-paper_not_formalized "§9–10 simulation and field experiment"
+paper_not_formalized "§9–10 simulation and field experiment" (scope := noClaim)
 
 end Paper
 end AronowSamii

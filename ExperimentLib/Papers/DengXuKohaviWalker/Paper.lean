@@ -91,7 +91,7 @@ variance differs from `∑ₖ wₖσₖ²/n` in general: it was larger in the eq
 and is smaller in one with unequal weights. The claim holds only asymptotically (the paper cites
 Asmussen and Glynn for that). Both examples are enumerated exactly in
 `tests/test_exact_deng_xu_kohavi_walker.py`; nothing is proved in Lean. -/
-paper_not_formalized "Section 3.1.2, post-stratification" (severity := remark)
+paper_not_formalized "Section 3.1.2, post-stratification" (severity := remark) (scope := cited)
 
 /-! ### §3.2: control variates -/
 
@@ -187,7 +187,7 @@ alias sec_4_3_bias := Population.integral_deltaCv
 
 /-- §4.2: setting missing covariates to a constant and adding a presence indicator; the paper
 gives the idea, not a statement. -/
-paper_not_formalized "Section 4.2, missing pre-experiment data"
+paper_not_formalized "Section 4.2, missing pre-experiment data" (scope := imprecise)
 
 /-! ### Appendix B: other analysis units -/
 

@@ -65,7 +65,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `CortezEichhornYu.Paper.witness_witnesscrd_E_estHatObs` (Theorem 3 bias): With Gaussian noise the mean of `TTÊ(k̂/n)` is still `3/4`.
 - `CortezEichhornYu.Paper.witness_witnesscrd_bias_obs_le` (Theorem 3 bias): The noisy exponential bias bound on two units.
 
-### Not formalized
+### Not yet formalized
 
 - **Theorem 3 variance** (nit): Theorem 3's variance bound is asymptotic: it conditions on a concentration event for `k̂` with tuning `δ = 1/log n` and holds for sufficiently large `n`. The bias half is proved. The proof slips (`Δ_p − δp` should be `Δ_p − 2δp_T`, a two-sided Chernoff bound without its factor 2) do not change the `O(·)` conclusion.
 - **Lemma inv_bin_bound** (nit): The last line of the proof of Lemma `inv_bin_bound` has `np^{−β}` for `(np)^{−β}`, and its last step needs `np ≳ log³ n`, which "large enough `n`" hides. The statement is printed correctly, and nothing in the paper uses the lemma.

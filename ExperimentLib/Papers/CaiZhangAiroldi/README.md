@@ -30,7 +30,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Theorem 3 | Corrected | minor | `CaiZhangAiroldi.Paper.thm_3`, `CaiZhangAiroldi.Paper.thm_3_estimand`, `CaiZhangAiroldi.Paper.thm_3_given_outcomes_counterexample`, `CaiZhangAiroldi.Paper.thm_3_design_singular` |
 | Theorem 4 | Corrected | minor | `CaiZhangAiroldi.Paper.thm_4`, `CaiZhangAiroldi.Paper.thm_4_lower_bound`, `CaiZhangAiroldi.Paper.thm_4_estimand`, `CaiZhangAiroldi.Paper.thm_4_given_outcomes_counterexample`, `CaiZhangAiroldi.Paper.thm_4_bound_attained`, `CaiZhangAiroldi.Paper.thm_4_attainment_singular` |
 
-### Not formalized
+### Not yet formalized
 
 - **Theorem 1** (major): Theorem 1 (greedy independent set on `G(n, s/n)` has size at least `n log s/s` w.h.p.) is false for part of its regime: for `s = n/log n` the probability tends to `0` (Chebyshev on the martingale `q^{-t}(X_t + q/p)` of the greedy chain, checked by an exact recursion and Monte Carlo); the proof's error term beats the margin only for `s ≪ n^{1/9}`. Not formalized: the greedy process on a random graph and its chain law are not upstream.
 

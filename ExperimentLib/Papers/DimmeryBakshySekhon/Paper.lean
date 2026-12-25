@@ -42,13 +42,13 @@ open ExperimentLib.ResultsIndex
 /-! ### §2: the estimator and its properties -/
 
 /-- Eq. (1): `mₖᴶˢ = m̄ + (1 − ξₖ)(mₖ − m̄)`, `ξₖ = min(σₖ²(K − 3)/s², 1)`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1 := js
 /-- Eq. (1) at `K = 3` is the sample mean (`ξₖ = 0`). -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1_card_three := js_eq_self_of_card_three
 /-- Eq. (1) at `K ≤ 2` has `ξₖ < 0` and moves arms away from `m̄`; the paper never uses `K < 3`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1_card_lt_three := xi_neg_of_card_lt_three
 
 /-- §2 "guaranteed to be ... more accurate than the naïve estimator" holds under the common variance
@@ -78,7 +78,8 @@ alias sec_2_dominance_canonical := jsPlus_risk_lt
 /-- §2 cites Stein (1956) for inadmissibility of the sample means at `K > 3`: Eq. (1) with a common
 `σ` is a better estimator for every `K ≥ 4`. The threshold is not sharp: shrinking toward a fixed
 point already wins at `K = 3` (`jsPlus_risk_lt`). -/
-@[paper_result "Section 2, Stein inadmissibility" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 2, Stein inadmissibility" (verdict := asStated) (severity := remark)
+  (scope := cited)]
 alias sec_2_stein := js_risk_lt
 
 /-- §2 consistency holds for every configuration of means: if `mₖ → μₖ` in probability and `σₖ → 0`,
@@ -153,12 +154,12 @@ alias sec_3_1_three_arms := js_eq_self_of_card_three
 alias sec_3_1_repair := js_risk_lt
 
 /-- §3.1, the expected maximum of two normals (Nadarajah & Kotz 2008), cited. -/
-paper_not_formalized "Section 3.1, maximum of two normals"
+paper_not_formalized "Section 3.1, maximum of two normals" (scope := cited)
 /-- §3.1–3.2 simulations (MSE, coverage, regret, best-arm play) are empirical. -/
-paper_not_formalized "Section 3, simulations"
+paper_not_formalized "Section 3, simulations" (scope := noClaim)
 /-- §3.2 sequential decisions: no theorem. The bandit uses a beta prior fitted to the arm means, not
 Eq. (1). -/
-paper_not_formalized "Section 3.2, Thompson sampling"
+paper_not_formalized "Section 3.2, Thompson sampling" (scope := noClaim)
 
 /-! ### Appendix A -/
 
@@ -185,21 +186,21 @@ alias app_A_precision_card_three := integral_K3_div_s2_card_three
 alias app_A_mean := integral_mbar
 /-- Eq. (6): the James–Stein estimator with a common `σ` and `ξ` not capped. It prints `ȳ` for `m̄`.
 -/
-@[paper_result "Equation (6)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (6)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq_6 := ebRaw
 /-- Appendix A: Eq. (6) with `ξ` restricted to be at most one, the positive-part estimator. -/
-@[paper_result "Appendix A, positive part" (verdict := asStated)]
+@[paper_result "Appendix A, positive part" (verdict := asStated) (scope := definition)]
 alias app_A_positive_part_def := ebPos
 /-- The positive part of Eq. (6) is Eq. (1) with a common standard error. -/
-@[paper_result "Appendix A, positive part" (verdict := asStated)]
+@[paper_result "Appendix A, positive part" (verdict := asStated) (scope := definition)]
 alias app_A_positive_part_eq_1 := ebPos_eq_js
 /-- The restriction matters: for `K = 4`, `σ = 1`, `m = (−1/10, 0, 0, 1/10)`, Eq. (6) gives `49/10`
 at arm 1 and its positive part gives `0`. -/
-@[paper_result "Appendix A, positive part" (verdict := asStated)]
+@[paper_result "Appendix A, positive part" (verdict := asStated) (scope := definition)]
 alias app_A_positive_part_example := ebRaw_ne_ebPos_example
 /-- A fact the paper does not state: in the canonical problem, shrinking toward zero, the positive
 part does not raise the risk of the James–Stein estimator (Baranchik 1964). -/
-@[paper_result "Appendix A, positive part" (verdict := asStated)]
+@[paper_result "Appendix A, positive part" (verdict := asStated) (scope := definition)]
 alias app_A_positive_part := jsPlus_risk_le
 /-- Eq. (7): the plug-in posterior of Eq. (4) has variance `(1 − ξ)σ²`, when `ξ ≤ 1`. -/
 @[paper_result "Equation (7)" (verdict := asStated)]

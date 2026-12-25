@@ -36,18 +36,24 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - `LiuHuZhang.Paper.wit_thm_2` (Theorem 2): The variance identities apply to Figure 1's ego-cluster partition, with `b_n > 0`.
 
-### Not formalized
+### Not yet formalized
 
-- **Assumption 2**: Assumption 2 (i.i.d. errors independent of `T`) is a probabilistic condition used only by Theorems 1 to 3, which are not formalized.
-- **Assumption 3**: Assumption 3 (`n⁻¹ ∑ \|N_i\| = o(n)`) is a condition on a sequence of designs, used only by Theorems 1 and 4, which are not formalized.
 - **Theorem 1**: Theorem 1 (consistency of `τ̂` and `γ̂`): an asymptotic result for OLS with dependency-graph dependence; its proof is in the supplement, which is not in the arXiv source.
-- **Assumption 5**: Assumption 5 (moment conditions on `\|N_i\|` and `Λ³`) is a condition on a sequence of designs, used only by Theorems 2, 3 and 5, which are not formalized.
-- **Remark 3.1**: Remark 3.1 (the partition is chosen from `A` alone, so Theorems 1 and 2 apply without sample splitting): it is a remark about conditioning on `(A, ℰ)`, which every formal statement here already does; there is nothing further to prove.
 - **Theorem 3** (remark): Theorem 3 (consistency of `σ̂²_ε`): asymptotic, proof in the unavailable supplement. Like Theorem 2 it omits Assumption 3, which Assumption 5 implies (`sq_avg_card_depSet_le`).
 - **Theorem 4**: Theorem 4 (consistency under correlated errors): asymptotic, proof in the unavailable supplement.
 - **Theorem 5** (remark): Theorem 5 (asymptotic normality under correlated errors): asymptotic; its variances are given only in the unavailable supplement. Like Theorem 2 it omits Assumption 3, which Assumption 5 implies (`sq_avg_card_depSet_le`).
+
+### Definitions and assumptions, not formalized
+
+- **Assumption 2**: Assumption 2 (i.i.d. errors independent of `T`) is a probabilistic condition used only by Theorems 1 to 3, which are not formalized.
+- **Assumption 3**: Assumption 3 (`n⁻¹ ∑ \|N_i\| = o(n)`) is a condition on a sequence of designs, used only by Theorems 1 and 4, which are not formalized.
+- **Assumption 5**: Assumption 5 (moment conditions on `\|N_i\|` and `Λ³`) is a condition on a sequence of designs, used only by Theorems 2, 3 and 5, which are not formalized.
 - **Algorithm 1**: Algorithm 1 (ego selection) is a randomized greedy procedure with no claim to prove.
 - **Algorithm 2**: Algorithm 2 (alter reassignment) is a greedy procedure; its update formulas are formalized under "Section 4.2 update formulas".
+
+### No claim to formalize
+
+- **Remark 3.1**: Remark 3.1 (the partition is chosen from `A` alone, so Theorems 1 and 2 apply without sample splitting): it is a remark about conditioning on `(A, ℰ)`, which every formal statement here already does; there is nothing further to prove.
 
 ## Build and checks
 

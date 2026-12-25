@@ -42,15 +42,21 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `BibautChouEjdemyrKallus.Paper.witness_mediated` (Section 3.2, S-mediated ATE): §3.2's `S`-mediated ATE, repaired, with first-stage effects `(0, 1, 2)` and direct effects `(1, −2, 1)`.
 - `BibautChouEjdemyrKallus.Paper.witness_prop_1_repaired` (Proposition 1): Proposition 1, repaired, with `h(s) = s²/2`, effects `(1, 2)`, `ε = 2`, and `c = 1/16`.
 
-### Not formalized
+### Not yet formalized
+
+- **Section 4.1, 2SLS equivalence**: The naive `β̂` is 2SLS with instrument `T` (a standard identity; not needed elsewhere).
+- **Section 4.3, LIMLK** (nit): LIMLK as TLS on the `Ω^{-1/2}`-transformed scatterplot. The noise term is `(1 − 1/K)(4/n)I`, still isotropic, so the conclusion stands; the text's "smallest eigenvector of `Λ_K`" should be the smallest generalized eigenvector of `(Λ_K, Ω)`, which is what `θ₂,Ω` uses.
+- **Section 4.4, k-class identity** (moderate): The `k`-class identity with `k = 1 + 4/n` holds only if `Ω` is estimated by the within-experiment covariance of `D̃ = 2(2A − 1)D`, which estimates `4Ω̄` plus a level term, not `Ω`. With the within-cell covariance of `D` the TC estimator is `N⁻¹ D̃⁰ᵀ(P_T − n⁻¹M_{T×A})D̃⁰`; checked exactly in Python, where adding a constant to every outcome changes the printed `k`-class estimate but not TC.
+
+### Definitions and assumptions, not formalized
 
 - **Section 2.1, data** (nit): §2.1 says each experiment "has two arms with `n` units" but every estimator uses `n/2` units per arm and `N = Kn`.
 - **Section 3.1, error conditions** (minor): §3.1's error conditions `E[η \| S, U, A] = 0` and `E[ε \| S, U, A] = 0` force `η = 0`, because `η` is a function of `(S, U, A)` within an experiment; `E[η \| U, A] = 0` is meant.
 - **Assumption 1**: Small effects, `‖π_S(t)‖∞ ≤ ε`: the hypothesis `hπ` of `prop1_centred`.
 - **Assumption 2**: Bounded Hessian: the hypotheses `hd1`, `hd2`, and `hH` of `prop1_centred`, for one secondary metric.
-- **Section 4.1, 2SLS equivalence**: The naive `β̂` is 2SLS with instrument `T` (a standard identity; not needed elsewhere).
-- **Section 4.3, LIMLK** (nit): LIMLK as TLS on the `Ω^{-1/2}`-transformed scatterplot. The noise term is `(1 − 1/K)(4/n)I`, still isotropic, so the conclusion stands; the text's "smallest eigenvector of `Λ_K`" should be the smallest generalized eigenvector of `(Λ_K, Ω)`, which is what `θ₂,Ω` uses.
-- **Section 4.4, k-class identity** (moderate): The `k`-class identity with `k = 1 + 4/n` holds only if `Ω` is estimated by the within-experiment covariance of `D̃ = 2(2A − 1)D`, which estimates `4Ω̄` plus a level term, not `Ω`. With the within-cell covariance of `D` the TC estimator is `N⁻¹ D̃⁰ᵀ(P_T − n⁻¹M_{T×A})D̃⁰`; checked exactly in Python, where adding a constant to every outcome changes the printed `k`-class estimate but not TC.
+
+### No claim to formalize
+
 - **Section 5**: Simulations.
 - **Section 6**: The Netflix application.
 

@@ -70,6 +70,15 @@ VERDICT = {
     "specialization": "Specialization",
     "notFormalized": "Not formalized",
 }
+# Headings for the results with no Lean proof, by the scope of the item (docs/notes/results-index.md).
+UNFORMALIZED = {
+    "claim": "Not yet formalized",
+    "imprecise": "Can't be formalized: no precise claim",
+    "definition": "Definitions and assumptions, not formalized",
+    "cited": "Quoted from other papers",
+    "numerical": "Tables of numbers and computed values",
+    "noClaim": "No claim to formalize",
+}
 # Files whose attribution belongs to a different paper than the folder they sit in. Harshaw et
 # al.'s B-series used to sit in Papers/Bipartite/; JRN-696 moved it to Papers/Harshaw/ and
 # Core/, so none remain.
@@ -212,12 +221,17 @@ def readme_generated(p: dict, readme_attr: str | None, tests: list[str]) -> str:
         + " |"
         for lab, g in groups.items()
     ]
-    nf = [
-        f"- **{cell(r['label'])}**"
-        + (f" ({r['severity']})" if r["severity"] not in ("none", None) else "")
-        + f": {cell(r['reason'])}"
-        for r in p["notFormalized"]
-    ]
+    nf: list[str] = []
+    for scope, heading in UNFORMALIZED.items():
+        items = [
+            f"- **{cell(r['label'])}**"
+            + (f" ({r['severity']})" if r["severity"] not in ("none", None) else "")
+            + f": {cell(r['reason'])}"
+            for r in p["notFormalized"]
+            if r["scope"] == scope
+        ]
+        if items:
+            nf += ["", f"### {heading}", "", *items]
     wit = [f"- `{short(w['decl'])}` ({', '.join(w['labels'])}): {cell(w['doc'] or '')}" for w in p["witnesses"]]
     extra = p["folders"][1:]
     mods = external_imports(ROOT / p["folders"][0], p["folders"])
@@ -241,7 +255,7 @@ def readme_generated(p: dict, readme_attr: str | None, tests: list[str]) -> str:
     if wit:
         out += ["", "### Non-vacuity witnesses", "", *wit]
     if nf:
-        out += ["", "### Not formalized", "", *nf]
+        out += nf
     out += ["", "## Build and checks", ""]
     out += [
         f"- Build: `lake build {p['module']}`. Every tagged declaration uses only the standard axioms "

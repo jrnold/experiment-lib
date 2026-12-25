@@ -1,6 +1,6 @@
 module
 
-/-! # Results index: verdicts, severities and paper metadata
+/-! # Results index: verdicts, severities, scopes and paper metadata
 
 The closed vocabularies of the results index (`docs/index.json`), and the metadata record each
 paper's `Paper.lean` fills in. The attributes that use them are in
@@ -45,6 +45,25 @@ inductive Severity where
   | remark
   /-- No finding. -/
   | none
+  deriving DecidableEq, Repr
+
+/-- What kind of item a label names, which decides whether it counts toward the share of results
+formalized. Only `claim` counts. A claim that is hard, or that needs tools Lean lacks, is still a
+`claim`: the other scopes are for items with nothing to prove, not for difficult proofs. -/
+inductive Scope where
+  /-- A precise mathematical claim of the paper. Counted. -/
+  | claim
+  /-- A definition, assumption, model, estimator, or algorithm with no claim of its own. -/
+  | definition
+  /-- A result the paper quotes from elsewhere without proving it. -/
+  | cited
+  /-- A table of numbers or a computed value. A table of formulas or claims is a `claim`. -/
+  | numerical
+  /-- No mathematical claim: a simulation, case study, discussion, or pointer. -/
+  | noClaim
+  /-- An assertion too imprecise to state as a theorem: a heuristic, or an approximation with no
+  error bound or limit. -/
+  | imprecise
   deriving DecidableEq, Repr
 
 /-- Whether a paper can go to Google DeepMind's formal-papers (see

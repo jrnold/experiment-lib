@@ -140,11 +140,13 @@ the unknown true means exceeds `v_n` in expectation by `(√v₁ − √v₀)² 
 alias thm_3_3_conservative := E_vhatCons_ge
 /-- §3.4: the variance estimator `v̂_{n,UB} = (v̂₁^{1/2} + v̂₀^{1/2})²`. In Lean the square root of
 a negative number is `0`; the paper's expression is undefined there. -/
-@[paper_result "Section 3.4, nonnegativity of v̂₁" (verdict := asStated) (severity := minor)]
+@[paper_result "Section 3.4, nonnegativity of v̂₁" (verdict := asStated) (severity := minor)
+  (scope := definition)]
 alias sec_3_4_vhatUB := vhatUB
 /-- §3.4: `v̂₁` can be negative (so `v̂₁^{1/2}` is undefined), with probability at least `1/8` on a
 witness with interference. -/
-@[paper_result "Section 3.4, nonnegativity of v̂₁" (verdict := asStated) (severity := minor)]
+@[paper_result "Section 3.4, nonnegativity of v̂₁" (verdict := asStated) (severity := minor)
+  (scope := definition)]
 alias sec_3_4_vhat_neg := pr_vhat_neg
 /-- §3.4 (after Theorem 3.3): `Λ_τ` need not be positive semidefinite. -/
 @[paper_result "Section 3.4, Λ_τ not PSD" (verdict := asStated)]
@@ -248,36 +250,36 @@ alias witness_clt_sequence := LuShiFangZhangDing.witness_ht_clt
 /-! ### Not formalized -/
 
 /-- Motivating prose (power plant). -/
-paper_not_formalized "Example 1"
+paper_not_formalized "Example 1" (scope := noClaim)
 
 /-- Motivating prose (Facebook groups). -/
-paper_not_formalized "Example 2"
+paper_not_formalized "Example 2" (scope := noClaim)
 
 /-- Motivating prose (Amazon market). -/
-paper_not_formalized "Example 3"
+paper_not_formalized "Example 3" (scope := noClaim)
 
 /-- Bipartite interference: only `Y(𝟏)` and `Y(𝟎)` enter every result here, so the potential
 outcomes are the two vectors `y1`, `y0`; Assumptions 3 and 4 appear as hypotheses. -/
-paper_not_formalized "Assumption 1"
+paper_not_formalized "Assumption 1" (scope := definition)
 
 /-- Super-population interpretation and almost-sure limits of a random `n v_n`. -/
 paper_not_formalized "Remark 3.1"
 
 /-- Limits of scaled quadratic forms, used only by Theorem 4.1; stated in Lean as `LimitValues` for
 its counterexample. -/
-paper_not_formalized "Assumption 6"
+paper_not_formalized "Assumption 6" (scope := definition)
 
 /-- Prose on the choice of objective. -/
-paper_not_formalized "Remark 4.1"
+paper_not_formalized "Remark 4.1" (scope := noClaim)
 
 /-- Simulations. -/
-paper_not_formalized "Section 5"
+paper_not_formalized "Section 5" (scope := noClaim)
 
 /-- Discussion. -/
-paper_not_formalized "Section 6"
+paper_not_formalized "Section 6" (scope := noClaim)
 
 /-- Random polynomials of i.i.d. variables (martingale CLT machinery); not yet formalized. -/
-paper_not_formalized "Definition A.1"
+paper_not_formalized "Definition A.1" (scope := definition)
 
 /-- Martingale CLT machinery for random polynomials; not yet formalized. -/
 paper_not_formalized "Lemma A.1"
@@ -287,7 +289,7 @@ paper_not_formalized "Theorem A.1"
 
 /-- Martingale CLT cited from Hall & Heyde. PaperLib has the case of a constant limiting variance;
 the random-variance form printed here is not yet formalized. -/
-paper_not_formalized "Proposition A.1"
+paper_not_formalized "Proposition A.1" (scope := cited)
 
 /-- The cluster analogue of Example 4 (continued), with the same degenerate case on cluster totals;
 not separately formalized. -/

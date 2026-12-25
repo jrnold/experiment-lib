@@ -54,18 +54,24 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LindonHamTingley.Paper.witness_ae_tendsto_sandwich_applied` (Proposition 5.3): The hypotheses of `StrongConsistency.ae_tendsto_sandwich` are satisfiable.
 - `LindonHamTingley.Paper.thm_5_5_instance` (Theorem 5.5): Theorem 5.5 at `g = 1`, `α = 1/2`, `r = k = 1`.
 
-### Not formalized
+### Not yet formalized
 
-- **Definition 3.2**: Definition 3.2 (GROW/REGROW e-variables, from Grünwald, de Heide & Koolen 2021) is used only through the optimality claim of Theorem 4.1, which is cited from Pérez-Ortiz et al. 2022.
-- **Lemma 3.3**: Lemma 3.3 (Wijsman's representation, cited from Andersson 1982) is not proved in general. The instance the paper uses, for the linear model with `d = 1`, is proved directly in `lintegral_mul_dirStat` (see Theorem 4.1).
-- **Theorem 3.4**: Theorem 3.4 (Stein's theorem, cited from Hall, Wijsman & Ghosh 1965) is not proved.
 - **Theorem 4.2** (nit): Theorem 4.2 (almost-sure growth rate `½ log(1 + ξ'Ωξ)`): not formalized; it composes strong laws for the OLS quantities (Lemma B.3) with the closed form. Checked by hand. Nit: the proof writes `ξ_n` for `ξ̂_n`.
 - **Theorem 4.5** (minor): Theorem 4.5 (optimal `Φ → ξ*⁻²`): not formalized. The proof maximizes a leading-order approximation of `E[log E_n]` without showing that its maximizer tracks the exact one; the proof-check note gives a hand argument from the exact first-order condition. Nit: the second moment in the proof has `+4` for `+3`.
-- **Proposition 5.2** (nit): Proposition 5.2 (Einmahl's strong approximation, cited): not formalized. Nits: the moment condition reads `≤ ∞` for `< ∞`, and its proof (and the opening of §5) writes `Σ = E[εᵢwᵢwᵢ']` for `E[εᵢ²wᵢwᵢ']`.
 - **Theorem 5.4** (minor): Theorem 5.4 (robust asymptotic e-process): not formalized (strong approximation and the law of the iterated logarithm). Slips around it: `Q_n` omits `- γ` in its first factor; the homoskedastic plug-in `n s² Ω̂` should be `s² Ω̂`; and the standard errors of Section 7 lack a square root (`se`) and multiply matrices that do not conform (`rse`).
 - **Lemma B.3**: Lemma B.3 (strong consistency of the OLS quantities): not formalized. By hand it follows from the Gaussian tail bound and Borel–Cantelli under the stated hypotheses.
-- **Lemma C.1**: Lemma C.1 (Einmahl 1989, cited): not formalized.
 - **Lemma C.2** (nit): Lemma C.2 (the robust statistic is an asymptotic e-process): not formalized (asymptotic). Nits: the proof divides by `E^G_n` where it means `log E^G_n` and writes `d/2` for `r/2`.
+
+### Definitions and assumptions, not formalized
+
+- **Definition 3.2**: Definition 3.2 (GROW/REGROW e-variables, from Grünwald, de Heide & Koolen 2021) is used only through the optimality claim of Theorem 4.1, which is cited from Pérez-Ortiz et al. 2022.
+
+### Quoted from other papers
+
+- **Lemma 3.3**: Lemma 3.3 (Wijsman's representation, cited from Andersson 1982) is not proved in general. The instance the paper uses, for the linear model with `d = 1`, is proved directly in `lintegral_mul_dirStat` (see Theorem 4.1).
+- **Theorem 3.4**: Theorem 3.4 (Stein's theorem, cited from Hall, Wijsman & Ghosh 1965) is not proved.
+- **Proposition 5.2** (nit): Proposition 5.2 (Einmahl's strong approximation, cited): not formalized. Nits: the moment condition reads `≤ ∞` for `< ∞`, and its proof (and the opening of §5) writes `Σ = E[εᵢwᵢwᵢ']` for `E[εᵢ²wᵢwᵢ']`.
+- **Lemma C.1**: Lemma C.1 (Einmahl 1989, cited): not formalized.
 
 ## Build and checks
 

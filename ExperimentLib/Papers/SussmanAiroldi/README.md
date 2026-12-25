@@ -50,14 +50,20 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `SussmanAiroldi.Paper.witness_thm_6_2` (Theorem 6.2): A model satisfying the hypotheses of Theorem 6.2.
 - `SussmanAiroldi.Paper.witness_thm_6_2_unique` (Theorem 6.2): The same model, applied to the statement with uniqueness.
 
-### Not formalized
+### Not yet formalized
 
 - **Remark 5.3**: Designs from a proper coloring plus `0` satisfy Proposition 5.2: correct by inspection.
-- **Example 5.7, under SANASIA**: Not a claim of the published text (the sentence is commented out in the source). Under SANASIA an unbiased estimator exists for one, two, or three treated on the triangle plus tail; checked in Python only.
-- **Example 6.3**: The weight table is not formalized. An exact solve in Python, with the tail at unit 1 as the example's text says and `α`, `β`, `Γ(1)`, `Γ(2)`, `Γ(3)` independent, reproduces it to within 0.05.
 - **Appendix A, other parametrizations** (minor): The other Appendix A parametrizations, the parameter counts, and the bipartite remark after Proposition 4.1. The NASIA and SNASIA forms do not satisfy Definition 3.6 as printed, which compares units with different own treatments; checked by hand and in Python.
 - **Appendix B, general Lagrange system**: The general (correlated-prior) Lagrange system, beyond what the Gauss–Markov criterion covers.
 - **No uniformly MVLUE under SUTVA**: The claim that no uniformly minimum variance LUE exists even under SUTVA was not checked.
+
+### Tables of numbers and computed values
+
+- **Example 6.3**: The weight table is not formalized. An exact solve in Python, with the tail at unit 1 as the example's text says and `α`, `β`, `Γ(1)`, `Γ(2)`, `Γ(3)` independent, reproduces it to within 0.05.
+
+### No claim to formalize
+
+- **Example 5.7, under SANASIA**: Not a claim of the published text (the sentence is commented out in the source). Under SANASIA an unbiased estimator exists for one, two, or three treated on the triangle plus tail; checked in Python only.
 - **§7**: Simulations; skimmed, not checked.
 
 ## Build and checks

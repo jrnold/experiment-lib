@@ -51,10 +51,16 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `DengKnoblichLu.Paper.witness_outerCI_coverage_clustered_applied` (Section 4.2, outer confidence interval): The hypotheses of `outerCI_coverage_clustered` are satisfiable.
 - `DengKnoblichLu.Paper.witness_step_5_applied` (Section 4.2, pre-adjustment step 5): The hypotheses of `outerCI_coverage_clustered` are satisfiable.
 
-### Not formalized
+### Not yet formalized
 
 - **Section 2.1, confidence interval** (minor): §2.1's interval `Δ̂ ± z_α V̂ar(Δ̂)` should use `z_{α/2}` and the standard error; as printed its half-width is too small by a factor of order `√n`.
+
+### Quoted from other papers
+
 - **Section 2.2, Edgeworth expansion** (moderate): §2.2's Edgeworth CDF prints the coefficient `6n^{-1/2}κ` for `κ/(6√n)`, omits the curvature of `y/x`, so that it is not the ratio's expansion, and puts the quantiles of the standardized statistic into the interval without inverting it. Checked numerically, not in Lean.
+
+### No claim to formalize
+
 - **Simulations** (nit): The simulations of Sections 2.3, 3.3, 4.3 and 5.3 (Tables 1–5) are empirical. Table 4's variance for the mixed effect model is ten times smaller than Table 3's standard error implies.
 
 ## Build and checks

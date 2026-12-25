@@ -55,11 +55,13 @@ open ExperimentLib.ResultsIndex
 
 /-- Definition 2.2 (conditional ψ-dependence) with Assumption 2.1(a), unconditional and scalar:
 `|Cov(f(Y_A), g(Y_B))| ≤ C |A| |B| (‖f‖∞ + Lip f)(‖g‖∞ + Lip g) θ_s` for sets at distance `≥ s`. -/
-@[paper_result "Definition 2.2" (verdict := partialProof) (severity := remark)]
+@[paper_result "Definition 2.2" (verdict := partialProof) (severity := remark)
+  (scope := definition)]
 alias def_2_2 := IsPsiDependent
 /-- Assumption 2.1(a): the form of `ψ_{a,b}` built into `IsPsiDependent`. Part (b), bounded
 coefficients, is not part of the definition; it is the hypothesis `hΘ` of `clt`. -/
-@[paper_result "Assumption 2.1" (verdict := partialProof) (severity := remark)]
+@[paper_result "Assumption 2.1" (verdict := partialProof) (severity := remark)
+  (scope := definition)]
 alias assumption_2_1 := IsPsiDependent
 /-- Lemma 2.1 (scalar, deterministic weights): `Zᵢ = cᵢ Yᵢ` with `|cᵢ| ≤ 1` is ψ-dependent with the
 same coefficients. -/
@@ -196,13 +198,13 @@ alias witness_kolmogorov_le_model_applied := WitnessApplied.kolmogorov_le_model
 /-! ### Not formalized -/
 
 /-- Isometric embeddings of a network into a metric space. -/
-paper_not_formalized "Definition 2.1"
+paper_not_formalized "Definition 2.1" (scope := definition)
 
 /-- A connected network embeds isometrically only if its clique number is at most `e(𝒳)`. -/
 paper_not_formalized "Proposition 2.1"
 
 /-- Conditional strong mixing gives ψ-dependence (via Prakasa Rao's covariance inequality). -/
-paper_not_formalized "Proposition 2.2"
+paper_not_formalized "Proposition 2.2" (scope := cited)
 
 /-- Functional-causal models with independent shocks. -/
 paper_not_formalized "Proposition 2.3"
@@ -211,35 +213,35 @@ paper_not_formalized "Proposition 2.3"
 paper_not_formalized "Proposition 2.4"
 
 /-- Positively or negatively associated processes. -/
-paper_not_formalized "Proposition 2.5"
+paper_not_formalized "Proposition 2.5" (scope := cited)
 
 /-- Associated processes with `ψ_{a,b} = ab Lip f Lip g`. -/
 paper_not_formalized "Corollary 2.1"
 
 /-- The Erdős–Rényi-type network formation condition. -/
-paper_not_formalized "Condition NF"
+paper_not_formalized "Condition NF" (scope := definition)
 
 /-- Condition NF implies Condition ND (proved in the supplement via Chung–Lu tail bounds). -/
 paper_not_formalized "Lemma 3.1"
 
 /-- Uniform `L^{1+ε}` moments: the hypothesis `MomentBound P Y p M` with `p = 1 + ε`. -/
-paper_not_formalized "Assumption 3.1"
+paper_not_formalized "Assumption 3.1" (scope := definition)
 
 /-- `n⁻¹ ∑_{s≥1} δ^∂(s) θ_s → 0`: the hypothesis `hA` of `lln`. -/
-paper_not_formalized "Assumption 3.2"
+paper_not_formalized "Assumption 3.2" (scope := definition)
 
 /-- `p > 4` moments: the hypothesis `MomentBound P Y p M` with `4 < p`. -/
-paper_not_formalized "Assumption 3.3"
+paper_not_formalized "Assumption 3.3" (scope := definition)
 
 /-- The CLT rate conditions: hypotheses `hk1`, `hk2`, `h1` of `clt`, which asks for `mₙ ≥ 1` instead
 of `mₙ → ∞`. -/
-paper_not_formalized "Assumption 3.4"
+paper_not_formalized "Assumption 3.4" (scope := definition)
 
 /-- HAC estimation (Section 4). -/
-paper_not_formalized "Assumption 4.1"
+paper_not_formalized "Assumption 4.1" (scope := definition)
 
 /-- HAC estimation (Section 4). -/
-paper_not_formalized "Assumption 4.2"
+paper_not_formalized "Assumption 4.2" (scope := definition)
 
 /-- HAC consistency. -/
 paper_not_formalized "Proposition 4.1"
@@ -251,13 +253,13 @@ paper_not_formalized "Proposition 4.2"
 paper_not_formalized "Proposition 4.3"
 
 /-- `(𝓕, 𝓖, ψ)`-dependence in general. -/
-paper_not_formalized "Definition A.1"
+paper_not_formalized "Definition A.1" (scope := definition)
 
 /-- Preservation of general ψ-dependence under transformations. -/
 paper_not_formalized "Lemma A.1"
 
 /-- General ψ-dependence assumption. -/
-paper_not_formalized "Assumption A.1"
+paper_not_formalized "Assumption A.1" (scope := definition)
 
 /-- The general covariance inequality; only bounds of its type for single coordinates are proved,
 with their own constants (`abs_pcov_pair_le`, `abs_pcov_far_le`). -/

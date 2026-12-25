@@ -266,27 +266,27 @@ alias witness_exposure_regression := SuYan.exposureRegression_witness
 
 /-- The clustering algorithms (§4–5) are heuristics; only the argmax step that the appendix
 theorem is about is formalized. -/
-paper_not_formalized "§4–5 clustering algorithms"
+paper_not_formalized "§4–5 clustering algorithms" (scope := definition)
 
 /-- §5.4's justification of MultiEgoCluster is informal and conditional: egos in one multi-ego
 share a variant, but a shared alter can still go to the other variant when other multi-egos
 outweigh them. -/
-paper_not_formalized "§5.4 MultiEgoCluster justification"
+paper_not_formalized "§5.4 MultiEgoCluster justification" (scope := imprecise)
 
 /-- The confidence interval from per-stratum standard errors treats strata as independent,
 though they share alters; no claim is formalized. -/
-paper_not_formalized "§6.5 confidence interval"
+paper_not_formalized "§6.5 confidence interval" (scope := imprecise)
 
 /-- The bootstrap and the ablation heuristic are not mathematical claims. -/
-paper_not_formalized "§6.5 bootstrap and ablation"
+paper_not_formalized "§6.5 bootstrap and ablation" (scope := noClaim)
 
 /-- The display uses `Zᵢ`, which the paper never defines, so no claim is formalized; exposure-based
 Horvitz–Thompson estimators are in the Aronow & Samii folder. -/
-paper_not_formalized "§9.3 Horvitz-Thompson estimator"
+paper_not_formalized "§9.3 Horvitz-Thompson estimator" (scope := imprecise)
 
 /-- Computational complexity (§4.4) and the MDE ∝ 1/√n heuristic (§4.5): implementation and
 power heuristics. -/
-paper_not_formalized "§4.4 complexity and §4.5 MDE"
+paper_not_formalized "§4.4 complexity and §4.5 MDE" (scope := imprecise)
 
 end Paper
 end SuYan

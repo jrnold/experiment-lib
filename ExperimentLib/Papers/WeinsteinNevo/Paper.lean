@@ -62,21 +62,21 @@ open ExperimentLib.ResultsIndex
 /-! ### Definitions and Theorem 1: the bias of a misspecified network -/
 
 /-- Positivity of a network under the design (Definition 1). -/
-@[paper_result "Definition 1" (verdict := asStated)]
+@[paper_result "Definition 1" (verdict := asStated) (scope := definition)]
 alias def_1 := NetPositive
 
 /-- A network correctly specifies the outcomes: positivity plus proper specification (Definition 2).
 -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2 := CorrectlySpecifies
 
 /-- Consistency: the observed outcome is the potential outcome at the realized exposure (Assumption
 1). -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias ass_1 := consistency
 
 /-- Under a correct network the observed outcome equals the exposure-indexed outcome. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias ass_1_obs_eq := correct_obs_eq
 
 /-- The bias bound for a misspecified network; positivity is not needed. -/
@@ -224,12 +224,12 @@ formula presupposes (the printed estimator has a typo in its second term). -/
 alias prop_C_1 := var_nmrEffect_le_E_varEst
 
 /-- Two networks are distinguishable by the exposure mapping. -/
-@[paper_result "Assumption A.3" (verdict := asStated)]
+@[paper_result "Assumption A.3" (verdict := asStated) (scope := definition)]
 alias assA3Distinguishable := Distinguishable
 
 /-- Assumption A.3: any two distinct positive networks of the admissible set are distinguishable at
 some assignment. -/
-@[paper_result "Assumption A.3" (verdict := asStated)]
+@[paper_result "Assumption A.3" (verdict := asStated) (scope := definition)]
 alias assA3 := DistinguishesNetworks
 
 /-- At most one network is correct. -/
@@ -266,7 +266,7 @@ alias prop_A_2_unique := wn_threshold_unique
 
 /-- Assumption 5 as printed: the signed covariance sum is `o(n²)`. Without absolute values it is too
 weak for Theorem 3. -/
-@[paper_result "Assumption 5" (verdict := asStated) (severity := moderate)]
+@[paper_result "Assumption 5" (verdict := asStated) (severity := moderate) (scope := definition)]
 alias ass5 := PairwiseDependence
 
 /-- Consistency fails with a signed Assumption 5 (own-treatment exposure): `|τ̂ − τ| = 1` at every
@@ -424,24 +424,24 @@ subsets of `[k]`, exposure the parity of the coins in the subset. The exposures 
 independent, so the paper's graph has no edges, but `P(T ≤ 0) = 2^{-k} → 0`, not `1/2`. Checked by
 exact enumeration in Python; the degenerate counterexample (G1) is in Lean. This is the same flaw as
 the Theorem 4 finding, checked in Python only, so it adds no severity of its own. -/
-paper_not_formalized "Theorem 4 pairwise dependence" (severity := none)
+paper_not_formalized "Theorem 4 pairwise dependence" (severity := none) (scope := noClaim)
 
 /-- The sentence of Web Appendix E.1 that results of Sävje (2023) can be adapted to give
 consistency for the expected exposure effect under bounded outcomes, positivity, Assumption 5, and
 limits on the dependence of specification errors. With a correct network there are no specification
 errors, and the signed-sum counterexample to Theorem 3 applies, so the conditions as listed are not
 enough. The same flaw as Theorem 3, so it adds no severity of its own. -/
-paper_not_formalized "Web Appendix E.1 consistency" (severity := none)
+paper_not_formalized "Web Appendix E.1 consistency" (severity := none) (scope := imprecise)
 
 /-- The growing-degree relaxation after Assumption 6 ("`κ₃` may grow at a sub-linear rate"): a
 remark without a precise rate. -/
-paper_not_formalized "Remark after Assumption 6"
+paper_not_formalized "Remark after Assumption 6" (scope := imprecise)
 
 /-- Covariate adjustment (§5.1) makes no formal claim. -/
-paper_not_formalized "§5.1"
+paper_not_formalized "§5.1" (scope := noClaim)
 
 /-- Simulations and data analysis (§6, §7, Web Appendix F). -/
-paper_not_formalized "§6, §7 and Web Appendix F"
+paper_not_formalized "§6, §7 and Web Appendix F" (scope := noClaim)
 
 end Paper
 end WeinsteinNevo

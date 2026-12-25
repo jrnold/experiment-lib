@@ -481,7 +481,7 @@ alias thm_het_asymptotic_witness := _root_.ExperimentLib.Viviano.WitnessHet.het_
 /-- Algorithm 1 (spectral clustering plus K-means) is a heuristic without a guarantee. It can
 return fewer than `K` nonempty clusters, so its output may not be in the feasible class; nothing in
 the paper depends on its output being optimal. -/
-paper_not_formalized "Algorithm 1" (severity := minor)
+paper_not_formalized "Algorithm 1" (severity := minor) (scope := definition)
 
 /-- The `g` examples of Theorem B.1 (line 2340) are illustrations. Gaussian outcomes are listed as
 satisfying "`g` non-decreasing", but `μ² + σ²` is not non-decreasing for negative `μ`; the proof

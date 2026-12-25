@@ -20,7 +20,7 @@ ALIAS = re.compile(
     re.DOTALL,
 )
 NOT_FORMALIZED = re.compile(
-    r'^paper_not_formalized\s+"((?:[^"\\]|\\.)*)"([^\n]*)', re.MULTILINE,
+    r'^paper_not_formalized\s+"((?:[^"\\]|\\.)*)"((?:\s*\([^()\n]*\))*)', re.MULTILINE,
 )
 VERDICT = re.compile(r"verdict\s*:=\s*\.?(\w+)")
 SEVERITY = re.compile(r"severity\s*:=\s*\.?(\w+)")

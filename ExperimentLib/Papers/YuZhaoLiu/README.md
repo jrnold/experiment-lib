@@ -37,20 +37,23 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - `YuZhaoLiu.Paper.witness_assumption_2` (Assumption 2): Assumption 2 is satisfiable: Algorithm 1 under Bernoulli randomization satisfies it.
 
-### Not formalized
+### Not yet formalized
+
+- **Theorem 2**: Theorem 2 (asymptotic normality of `τ̂_dir^adj` and `τ̂_ind^adj`): not attempted. Its statement is in the main text, but the paper's proof and the baseline CLT of Lu et al. (2026) it extends are in the unavailable Supplementary Material, so there is no printed proof to follow. The route needs a growing-degree dependency-graph CLT for Bernoulli designs (present: `design_cdf_clt_of_depGraph_growing`, `bernDepGraph`), control of the cross-fitted remainder under Assumption 4 (absent), and the variance lower bound of Assumption 6 (a hypothesis).
+- **Theorem 3**: Theorem 3 (variance estimators): the bias terms `Δ_AS,*` and `Δ_dense,dir` it states are defined only in the unavailable Supplementary Material (Lemma S2), so the statement cannot be written down faithfully.
+- **Corollary 1**: Corollary 1 (Wald coverage): not attempted. It follows from Theorems 2 and 3, which are not formalized, and its part (ii) uses `Δ_dense,dir`, defined only in the supplement (Lemma S2).
+- **Theorem 5**: Theorem 5 (stability of variance-optimal linear adjustment as `n → ∞`): not attempted. Its statement is in the main text but its proof is in the unavailable Supplementary Material. The route needs Theorem 2 (not formalized), consistency of the fold-wise `β̂^V` uniformly over folds under Assumptions 7 and 8 (partial: PaperLib's McDiarmid inequality, `Probability/Concentration/BoundedDifferences.lean`, is for independent coordinates, and nothing upstream treats the fold-wise coefficients), and a design-based Slutsky step (present: Causalean `Experimentation/DesignBased/Slutsky.lean`).
+- **Theorem 6**: Theorem 6 (stability of CI-length-optimal linear adjustment): not attempted, for the reasons of Theorem 5; it also needs the `O(ρ_n)` approximations of Section 4.2, which rest on Lu et al. (2026).
+- **Theorem 7**: Theorem 7 (GATE under cluster randomization): it assumes Assumption S1, which is stated only in the unavailable Supplementary Material, as are the proof and the full construction (Section S1).
+
+### Definitions and assumptions, not formalized
 
 - **Assumption 3**: Assumption 3 (network sparsity as `n → ∞`) is used only by the asymptotic Theorems 2, 3, 5 and 6 and Corollary 1, which are not formalized. Part (iv) enters the Section 3.2 choice of `K` as the hypothesis `n_j ≤ C nρ_n`.
 - **Assumption 4**: Assumption 4 (foldwise stability as `n → ∞`) is used only by the asymptotic results, which are not formalized.
 - **Assumption 5**: Assumption 5 (bounded outcomes and single-neighbor influence) is used only by the asymptotic results, which are not formalized.
 - **Assumption 6**: Assumption 6 (bounded oracle-residual coefficients and variance nondegeneracy as `n → ∞`) is used only by the asymptotic results, which are not formalized.
-- **Theorem 2**: Theorem 2 (asymptotic normality of `τ̂_dir^adj` and `τ̂_ind^adj`): not attempted. Its statement is in the main text, but the paper's proof and the baseline CLT of Lu et al. (2026) it extends are in the unavailable Supplementary Material, so there is no printed proof to follow. The route needs a growing-degree dependency-graph CLT for Bernoulli designs (present: `design_cdf_clt_of_depGraph_growing`, `bernDepGraph`), control of the cross-fitted remainder under Assumption 4 (absent), and the variance lower bound of Assumption 6 (a hypothesis).
-- **Theorem 3**: Theorem 3 (variance estimators): the bias terms `Δ_AS,*` and `Δ_dense,dir` it states are defined only in the unavailable Supplementary Material (Lemma S2), so the statement cannot be written down faithfully.
-- **Corollary 1**: Corollary 1 (Wald coverage): not attempted. It follows from Theorems 2 and 3, which are not formalized, and its part (ii) uses `Δ_dense,dir`, defined only in the supplement (Lemma S2).
 - **Assumption 7**: Assumption 7 (retention probability bounded below by a constant `ε` independent of `n`) is used only by Theorems 5 and 6, which are not formalized; its exact ingredient, the retention probability, is formalized under Section 4.1.
 - **Assumption 8**: Assumption 8 (covariate leverage bounds as `n → ∞`) is used only by Theorems 5 and 6, which are not formalized; its nonsingularity parts are the hypotheses of Theorem 4.
-- **Theorem 5**: Theorem 5 (stability of variance-optimal linear adjustment as `n → ∞`): not attempted. Its statement is in the main text but its proof is in the unavailable Supplementary Material. The route needs Theorem 2 (not formalized), consistency of the fold-wise `β̂^V` uniformly over folds under Assumptions 7 and 8 (partial: PaperLib's McDiarmid inequality, `Probability/Concentration/BoundedDifferences.lean`, is for independent coordinates, and nothing upstream treats the fold-wise coefficients), and a design-based Slutsky step (present: Causalean `Experimentation/DesignBased/Slutsky.lean`).
-- **Theorem 6**: Theorem 6 (stability of CI-length-optimal linear adjustment): not attempted, for the reasons of Theorem 5; it also needs the `O(ρ_n)` approximations of Section 4.2, which rest on Lu et al. (2026).
-- **Theorem 7**: Theorem 7 (GATE under cluster randomization): it assumes Assumption S1, which is stated only in the unavailable Supplementary Material, as are the proof and the full construction (Section S1).
 
 ## Build and checks
 

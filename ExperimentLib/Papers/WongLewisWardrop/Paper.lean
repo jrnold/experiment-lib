@@ -79,18 +79,18 @@ alias claim_tstat := tStat_twoSample
 /-- OLS consistency under exogeneity and full rank is asymptotic and cited from Wooldridge.
 Randomization makes `X` uncorrelated with pre-treatment variables only, not with "all possible
 variables". -/
-paper_not_formalized "Section 2.2, consistency" (severity := remark)
+paper_not_formalized "Section 2.2, consistency" (severity := remark) (scope := noClaim)
 
 /-! ### Definitions 1: the four fundamental equations -/
 
 /-- Eq. (1): `ΔM = M^Treatment − M^Control`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1 := deltaM
 /-- Eq. (2): `Δŷ = ΔM β̂` is the difference of the two counterfactual scores. -/
-@[paper_result "Equation (2)" (verdict := asStated)]
+@[paper_result "Equation (2)" (verdict := asStated) (scope := definition)]
 alias eq_2 := deltaScore_eq_sub
 /-- Eq. (3): `ATÊ = n⁻¹ 1ᵀ Δŷ = K β̂` with `K = n⁻¹ 1ᵀ ΔM`. -/
-@[paper_result "Equation (3)" (verdict := asStated)]
+@[paper_result "Equation (3)" (verdict := asStated) (scope := definition)]
 alias eq_3 := ateHat_eq_colMeans
 /-- Eq. (4): `Var(K β̂) = K Cov(β̂) Kᵀ`, exactly, for a fixed `K` and the true covariance of a
 random coefficient vector with finite second moments. -/
@@ -196,7 +196,7 @@ alias sec_5_1_resid := residMulti_col
 alias sec_5_1_cov := covHomo_col
 
 /-- The operation count `(n·s)p²` for a sparse `MᵀM` is a cost model, not a theorem. -/
-paper_not_formalized "Section 5.2, sparse data structures"
+paper_not_formalized "Section 5.2, sparse data structures" (scope := imprecise)
 
 /-- §5.3: OLS on the full data and weighted least squares of the group means on the distinct
 feature rows, with the counts as weights, have the same normal equations. -/
@@ -231,7 +231,7 @@ alias sec_5_4_int := colMeans_int
 
 /-- The costs `O(n log n + n)` with sorting and `O(nG)` without are operation counts for one
 implementation; a single hashing pass also groups the rows in `O(n)`. -/
-paper_not_formalized "Section 5.5, sorting" (severity := remark)
+paper_not_formalized "Section 5.5, sorting" (severity := remark) (scope := imprecise)
 
 end Paper
 end WongLewisWardrop

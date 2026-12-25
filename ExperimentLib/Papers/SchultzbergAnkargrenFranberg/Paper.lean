@@ -55,10 +55,10 @@ open ExperimentLib.ResultsIndex
 /-! ### §3: union–intersection and intersection–union testing, Decision Rule 1 -/
 
 /-- Definition 3.1: the at-least-one (union–intersection) composite test. -/
-@[paper_result "Definition 3.1" (verdict := asStated)]
+@[paper_result "Definition 3.1" (verdict := asStated) (scope := definition)]
 alias def_3_1 := anyRej
 /-- Definition 3.2: the all-or-none (intersection–union) composite test. -/
-@[paper_result "Definition 3.2" (verdict := asStated)]
+@[paper_result "Definition 3.2" (verdict := asStated) (scope := definition)]
 alias def_3_2 := allRej
 
 /-- Lemma 3.1, type I: tests at level `α/M` give the at-least-one test level `α`, under any
@@ -83,7 +83,7 @@ dependence. -/
 alias lemma_3_2_II := le_measure_allRej
 
 /-- Decision Rule 1: some success metric superior and every guardrail non-inferior. -/
-@[paper_result "Decision Rule 1" (verdict := asStated)]
+@[paper_result "Decision Rule 1" (verdict := asStated) (scope := definition)]
 alias decision_rule_1 := ship1
 
 /-- Proposition 3.1, type I, success null: `α/S` across success metrics bounds the type I error
@@ -110,7 +110,7 @@ alias sec_3_3 := measure_allRej_eq_pow
 /-! ### §4: Decision Rule 2 -/
 
 /-- Decision Rule 2: Decision Rule 1 and no deterioration or quality test rejects. -/
-@[paper_result "Decision Rule 2" (verdict := asStated)]
+@[paper_result "Decision Rule 2" (verdict := asStated) (scope := definition)]
 alias decision_rule_2 := ship2
 
 /-- Proposition 4.1, type I, success null: success tests at level `α/S` bound Decision Rule 2's
@@ -218,7 +218,7 @@ alias prop_A_1_II_repaired_noS := le_measure_ship2G_of_disjoint
 Python with `G = D = Q = 0`, `α* = α₊/S`, `α₋* = α₋/S`, `β* = β`, settings the caption omits; the
 text's "only 0.02" is `0.010188` in the table. It inherits Proposition A.1's conditional-bound
 flaw. -/
-paper_not_formalized "Remark A.1" (severity := minor)
+paper_not_formalized "Remark A.1" (severity := minor) (scope := imprecise)
 
 /-! ### Appendix B: Tables 7 and 8 -/
 
@@ -263,18 +263,18 @@ alias table_8_perfect := rates_of_perfectlyDependent
 
 /-- Table 2: the hypotheses for each metric type; the formalization works with rejection events,
 so the hypotheses enter only through the levels and powers. -/
-paper_not_formalized "Table 2"
+paper_not_formalized "Table 2" (scope := definition)
 /-- Tables 3–5 and §5: Monte Carlo results; a few entries checked in Python against closed forms.
 The text's definitions of Block 1 and Block 2 are swapped relative to the tables: in every table
 Block 1 has the rejection rates of independent success metrics and correlated guardrails. -/
-paper_not_formalized "Tables 3-5" (severity := nit)
+paper_not_formalized "Tables 3-5" (severity := nit) (scope := numerical)
 /-- Appendix C and Table 9: Monte Carlo results for sequential deterioration tests. -/
-paper_not_formalized "Table 9"
+paper_not_formalized "Table 9" (scope := numerical)
 /-- Appendix D: Nyholt's effective number of tests, a heuristic. The paper takes the eigenvalues of
 the covariance matrix, where Nyholt (2004) uses the correlation matrix, and its `β*` reuses
 Proposition A.1's `φ`. The method carries no familywise guarantee: at `α = 0.05`, five success
 metrics with correlation `0.99` have familywise error `0.058`, as the paper's own tables show. -/
-paper_not_formalized "Appendix D" (severity := minor)
+paper_not_formalized "Appendix D" (severity := minor) (scope := imprecise)
 
 end Paper
 end SchultzbergAnkargrenFranberg

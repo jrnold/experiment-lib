@@ -72,9 +72,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Viviano.Paper.thm_het_witness` (Theorem worst_case_heterogeneous): The heterogeneous theorem has a model.
 - `Viviano.Paper.thm_het_asymptotic_witness` (Theorem worst_case_heterogeneous): The asymptotic heterogeneous theorem has a model.
 
-### Not formalized
+### Not yet formalized
 
-- **Algorithm 1** (minor): Algorithm 1 (spectral clustering plus K-means) is a heuristic without a guarantee. It can return fewer than `K` nonempty clusters, so its output may not be in the feasible class; nothing in the paper depends on its output being optimal.
 - **Theorem B.1 examples of g** (minor): The `g` examples of Theorem B.1 (line 2340) are illustrations. Gaussian outcomes are listed as satisfying "`g` non-decreasing", but `μ² + σ²` is not non-decreasing for negative `μ`; the proof needs only `max_{[ψ_L, ψ_R]} g = g(ψ_R)`.
 - **Lemma B.3** (minor): The central limit step (`thm:CBA_CLT`), for general bounded variables with a dependency graph under the rate condition `eq:rate_mmax`. The part Theorem 5.1 needs is proved at finite `n` for `τ̂` in `thm_5_1_kolmogorov` and `thm_5_1_miss`; the lemma for general `Xᵢ` is not stated. It has the same unstated range for `α`.
 - **Lemma B.6**: `χ` is Lipschitz in `(b, ν)` with a constant depending on `α`. The paper uses it only for the additive step of Theorem 5.2, which positive homogeneity replaces here. The proof was read and not found faulty for `α ≤ 1/2`.
@@ -84,10 +83,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Lemma C.6**: Weak correlation of outcomes under a linear endogenous-effects model. Read, not formalized.
 - **HAC variance estimator** (minor): The appendix variance estimator sums `K_ij(X_i − τ̂)(X_j − τ̂)` over dependent pairs only and is called "guaranteed to be positive". On a path of four units it is negative (`−0.0085`, numerical computation); the sum over all pairs is nonnegative.
 
+### Definitions and assumptions, not formalized
+
+- **Algorithm 1** (minor): Algorithm 1 (spectral clustering plus K-means) is a heuristic without a guarantee. It can return fewer than `K` nonempty clusters, so its output may not be in the feasible class; nothing in the paper depends on its output being optimal.
+
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.Viviano.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.GraphExamples`, `ExperimentLib.Probability.RinottError`, `ExperimentLib.Results.BiasAwarePower`, `ExperimentLib.Results.CPM`, `ExperimentLib.Results.LinearExposure`, `ExperimentLib.Results.Variance`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_hu_li_wager.py`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_viviano.py`.
 <!-- END GENERATED -->
 

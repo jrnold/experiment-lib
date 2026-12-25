@@ -54,26 +54,32 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `HamBojinovLindon.Paper.witness_shift_sigmaHatSq_applied` (Equation (10)): The hypotheses of `SeqDesign.shift_sigmaHatSq` are satisfiable.
 - `HamBojinovLindon.Paper.witness_condVar_proxy_le_applied` (Equation (12)): The hypotheses of `SeqDesign.condVar_proxy_le` are satisfiable.
 
-### Not formalized
+### Not yet formalized
+
+- **Equation (16)**: A step of Theorem 4.1's proof: eqs. (14) and (15) combined. It inherits eq. (15), which is false as printed.
+- **Equation (17)**: A step of Theorem 4.1's proof: the sequence with the true average variance `σ̄²_t`.
+- **Lemma 4.2**: Theorem 4.1 with units in place of time; asymptotic. The reduction is right and inherits Theorem 4.1's proof.
+- **Theorem 5.2** (moderate): Theorem 4.3 with proxy outcomes; asymptotic, with the same stacking gap, and with the post-treatment covariate problem of Theorem 5.1. Its rate omits the `1/n` that Theorem 4.3 has.
+
+### Definitions and assumptions, not formalized
 
 - **Equation (1)**: The coverage of a single confidence interval: a definition.
 - **Equation (2)**: The validity of a confidence sequence, `P(∃ t, μ_t ∉ V_t) ≤ α`: a definition. The formal results state this second form directly.
 - **Equation (11)**: The nonlinear outcome model of the Section 6 simulation.
-- **Equation (16)**: A step of Theorem 4.1's proof: eqs. (14) and (15) combined. It inherits eq. (15), which is false as printed.
-- **Equation (17)**: A step of Theorem 4.1's proof: the sequence with the true average variance `σ̄²_t`.
 - **Definition 4.1** (remark): Asymptotic confidence sequences (Waudby-Smith et al. 2021): a coupled exact sequence whose width ratio tends to `1` almost surely. Weak: with bounded outcomes any width that eventually dominates the martingale law of the iterated logarithm qualifies at every `α`.
 - **Equation (6)**: Part of Definition 4.1.
 - **Assumption 4.1** (nit): An almost-sure growth condition on `S̃_t`. Of the sufficient conditions stated after it, `S̃_t/t → σ*²` needs `σ*² > 0`.
-- **Example 4.1** (nit): Simulation. `Y_t` is introduced as a 0/1 engagement indicator but simulated as `N(25, 10²)`; i.i.d. Gaussian outcomes also violate Assumption 2.2 (their `limsup` is infinite).
 - **Definition 4.2** (nit): A definition. The text says Theorem 3.2 formalizes a growing `N`; Lemma 4.2 does.
-- **Lemma 4.2**: Theorem 4.1 with units in place of time; asymptotic. The reduction is right and inherits Theorem 4.1's proof.
 - **Assumption 4.2**: No interference across units.
 - **Assumption 4.3** (nit): Bounded outcomes and positivity in the panel. The bound `limsup Y_{i,t} ≤ M` lacks the absolute value.
 - **Assumption 4.4**: The panel analogue of Assumption 4.1, with per-unit variance bounds. It does not give the bound for the sum that stacking needs (see Theorem 4.3).
 - **Equation (8)**: The panel estimand, the unit average of contemporaneous effects.
 - **Assumption 5.1**: Assumption 4.1 for the proxy outcomes, plus a bound on the proxies.
 - **Assumption 5.2**: Assumption 4.4 for the proxy outcomes.
-- **Theorem 5.2** (moderate): Theorem 4.3 with proxy outcomes; asymptotic, with the same stacking gap, and with the post-treatment covariate problem of Theorem 5.1. Its rate omits the `1/n` that Theorem 4.3 has.
+
+### No claim to formalize
+
+- **Example 4.1** (nit): Simulation. `Y_t` is introduced as a 0/1 engagement indicator but simulated as `N(25, 10²)`; i.i.d. Gaussian outcomes also violate Assumption 2.2 (their `limsup` is infinite).
 - **Example 5.1** (nit): Simulation. The caption of Figure 3 says the effect diminishes to zero, but `μ = 20` is fixed.
 - **Example A.1** (remark): Simulation. The propensity `Ȳ_1/(Ȳ_1 + Ȳ_0)` with Gaussian rewards can leave `(0, 1)` and the rewards are unbounded, so Assumptions 2.1 and 2.2 can fail.
 - **Example C.1** (nit): Simulation. The effect is stated as `0.10`, the running mean as "roughly −0.1", and the conclusion as a negative effect.

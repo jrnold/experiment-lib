@@ -43,7 +43,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `JiaKallusYu.Paper.witness_prop_2` (Proposition 2): Proposition 2 applied to a two-unit instance.
 - `JiaKallusYu.Paper.witness_prop_3` (Proposition 3): Proposition 3 applied to a two-unit instance.
 
-### Not formalized
+### Not yet formalized
 
 - **Corollary 1**: Corollary 1 and the choice `r*` optimize the bound of Theorem 1 over `r`. This is calculus on top of `thm_1` and is not formalized.
 - **Corollary 2**: Corollary 2 (no interference) is a rate that follows from Corollary 1 by counting dependent pairs.

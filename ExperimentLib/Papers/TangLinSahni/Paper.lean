@@ -73,11 +73,11 @@ intercept, the full model has exactly `n = ∏ L_f` coefficients. -/
 alias eq_3_reduced := reduced_param_count
 
 /-- Eq. (4), the additive model: `Y_i = ∑_f ∑_l W_{ifl} β_{fl} + ε_i`. -/
-@[paper_result "Equation (4)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (4)" (verdict := asStated) (severity := remark) (scope := definition)]
 alias eq_4_model := AdditiveModel
 /-- Eq. (4): a constant can move between two factors' coefficients without changing any policy
 mean, so the level coefficients are not identified one by one. -/
-@[paper_result "Equation (4)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (4)" (verdict := asStated) (severity := remark) (scope := definition)]
 alias eq_4 := additive_shift
 
 /-! ### §2.2: aliasing -/
@@ -171,13 +171,13 @@ alias sec_2_3_1_ratio_above_one := ratio_above_one
 /-- §2.3.1, "an MDE which is 38% of the MDE of the A/B testing framework": `0.375` is the
 variance ratio `9/24`; the MDE ratio is `√(9/24) ≈ 0.61`. -/
 @[paper_result "Section 2.3.1, MDE of the 2 x 3 x 2 x 2 case" (verdict := corrected)
-  (severity := minor)]
+  (severity := minor) (scope := numerical)]
 alias sec_2_3_1_mde := mde_ratio_usecase
 
 /-- §2.3.1 and the Conclusion, "a 267% increase in the speed": `24/9 = 2.67` times the speed, an
 increase of 167%. The 67% lower set-up cost is right. -/
 @[paper_result "Section 2.3.1, speed of the 2 x 3 x 2 x 2 case" (verdict := corrected)
-  (severity := minor)]
+  (severity := minor) (scope := numerical)]
 alias sec_2_3_1_speed := speed_usecase
 
 /-! ### §2.4–§2.6: heterogeneous effects, evaluation and the best policy -/
@@ -300,56 +300,56 @@ alias witness_eq_17 := witness_sample_size
 /-! ### Not formalized -/
 
 /-- A stray equation number on the third line of the full model's display. -/
-paper_not_formalized "Equation (2)"
+paper_not_formalized "Equation (2)" (scope := definition)
 
 /-- The linear heterogeneous-effect model; a definition. -/
-paper_not_formalized "Equation (6)"
+paper_not_formalized "Equation (6)" (scope := definition)
 
 /-- The null hypothesis of no heterogeneity; a definition. -/
-paper_not_formalized "Equation (7)"
+paper_not_formalized "Equation (7)" (scope := definition)
 
 /-- Squared-error loss of the heterogeneous-effect model; a definition. -/
-paper_not_formalized "Equation (8)"
+paper_not_formalized "Equation (8)" (scope := definition)
 
 /-- Predicted effect of switching policies. The text reads "from policy `A` to `B`" for a
 quantity that is `A` minus `B`. -/
-paper_not_formalized "Equation (9)" (severity := nit)
+paper_not_formalized "Equation (9)" (severity := nit) (scope := definition)
 
 /-- The best predicted policy for a unit; a definition. -/
-paper_not_formalized "Equation (12)"
+paper_not_formalized "Equation (12)" (scope := definition)
 
 /-- The average predicted outcome under the best policies; a definition. -/
-paper_not_formalized "Equation (13)"
+paper_not_formalized "Equation (13)" (scope := definition)
 
 /-- The best level of each factor given `X_i`; the argument of `eq_15` applies unit by unit. -/
-paper_not_formalized "Equation (16)"
+paper_not_formalized "Equation (16)" (scope := definition)
 
 /-- The validation with a ninth arm. The eight "differences" span three dimensions (two in-sample
 lack-of-fit contrasts and one for the new arm), and the interactions span eighteen; checked in
 Python by exact rank computation. Which arm was held out is not reported. -/
-paper_not_formalized "Section 5.3, out-of-sample arm" (severity := remark)
+paper_not_formalized "Section 5.3, out-of-sample arm" (severity := remark) (scope := noClaim)
 
 /-- The "Std err" column is `3.14` times the "Coef" column, with two negative entries. The
 standard errors implied by `Coef/t` are in the ratios `√7 : 2 : √6 : √8 : 2 : 2` of the design
 (Python check), which supports `sec_2_3_1_discount_13`. The text calls Level 3 the "largest and most
 statistically significant coefficient", but Level 2 has the larger `t` (3.648 against 3.253). -/
-paper_not_formalized "Table 1" (severity := minor)
+paper_not_formalized "Table 1" (severity := minor) (scope := numerical)
 
 /-- Interacted regression. Its coefficients reproduce Table 3's intercepts, and its standard errors,
 rounded to three decimals before rescaling, are consistent with the `t` column (Python check). -/
-paper_not_formalized "Table 2"
+paper_not_formalized "Table 2" (scope := numerical)
 
 /-- Best policy by average order spend; intercepts and slopes agree with Table 2 to rounding
 (Python check). -/
-paper_not_formalized "Table 3"
+paper_not_formalized "Table 3" (scope := numerical)
 
 /-- The heterogeneity regression with all covariates; nothing to check beyond rounding. -/
-paper_not_formalized "Table 4"
+paper_not_formalized "Table 4" (scope := numerical)
 
 /-- Predicted profit of the 24 policies; agrees with Table 1 to rounding, and its "In sample"
 column agrees with Figure 2. The best policy beats the best in-sample policy by 0.15% in this
 table; the text says 1%, possibly against an observed arm mean. -/
-paper_not_formalized "Table 5" (severity := nit)
+paper_not_formalized "Table 5" (severity := nit) (scope := numerical)
 
 end Paper
 end TangLinSahni

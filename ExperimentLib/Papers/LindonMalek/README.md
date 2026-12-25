@@ -70,9 +70,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LindonMalek.Paper.witness_composite_test_applied` (Section 3, composite hypotheses): The hypotheses of `composite_test` are satisfiable.
 - `LindonMalek.Paper.witness_pComp_valid_applied` (Equation (15)): The hypotheses of `pComp_valid` are satisfiable.
 
-### Not formalized
+### Definitions and assumptions, not formalized
 
 - **Equation (2)**: The model under the alternative, a definition. Its joint law of `θ` and the data is not built; the Dirichlet prior enters through the marginal likelihood of eq. (3) (`TauCeti.Probability.dirichletMeasure`).
+
+### No claim to formalize
+
 - **Section 3.1, simulation** (minor): Simulation. With `μ(i) = ½ sin(7πi/n) + ½` the success probability `e^{μ(i)} · 0.4` of arm 2 reaches `0.4e ≈ 1.087`, and exceeds 1 for about 21.4% of the units (Python mirror), so the stated model does not exist; `n` is not defined. The caption of the confidence set figure gives the contrast `(0, −1, 1)` for lines that bound `δ₁ − δ₀`, contrast `(−1, 1, 0)` (nit).
 - **Section 4.1, simulation** (minor): Simulation. `λ₁ = (ρ₁/ρ₀) e^{1.5} λ₀ ≈ 1.12 λ₀` exceeds the thinning rate 2000 on about 23.9% of `[0, 1]` (first at `t ≈ 0.643`, up to about 2200.5 at `t = 1`), so thinning a rate-2000 process cannot produce it (Python mirror).
 - **Section 4.2, case study** (minor): Case study. The caption reads `λ₁(t)/λ₀(t) = e^{δ₁−δ₀}`, but `λᵢ = ρᵢ e^{δᵢ} λ` gives `(ρ₁/ρ₀) e^{δ₁−δ₀}`: for `ρ = (.8, .2)` and `δ₀ = δ₁`, `1/4` against `1` (Python mirror). Harmless under equal allocation, which the paper does not state.

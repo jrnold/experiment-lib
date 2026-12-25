@@ -51,13 +51,13 @@ open ExperimentLib.ResultsIndex
 
 /-- Eq. (4): the average marginalized response, with the other units' treatments drawn from their
 marginal law. -/
-@[paper_result "Eq. (4)" (verdict := asStated)]
+@[paper_result "Eq. (4)" (verdict := asStated) (scope := definition)]
 alias eq_4_amr := amr
 /-- Eq. (4): with `Ω_j = {j}` the AMR contrast is the EATE of Sävje, Aronow & Hudgens. -/
-@[paper_result "Eq. (4)" (verdict := asStated)]
+@[paper_result "Eq. (4)" (verdict := asStated) (scope := definition)]
 alias eq_4_self_eate := amr_self_sub_eq_EATE
 /-- Eq. (4): with `Ω_j = U` the AMR contrast is the average overall effect over `N`. -/
-@[paper_result "Eq. (4)" (verdict := asStated)]
+@[paper_result "Eq. (4)" (verdict := asStated) (scope := definition)]
 alias eq_4_univ_aoe := amr_univ_sub_eq_aoe
 
 /-- Eq. (5): a saturated MSM reaches every function of the treatment history, uniquely. -/
@@ -74,14 +74,14 @@ alias table_1_inverse := msm2_eq_iff
 /-! ### §3: identification -/
 
 /-- Assumption 1 as displayed, with `A_{-j}` the treatments the other units realize. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1 := SeqExchangeable
 /-- Assumption 2, with one `η` for all units and periods. The printed `1 − η < P < η` has the ends
 swapped (it is empty for `η ≤ 1/2`) and lets `η` depend on `j` and `t`. -/
-@[paper_result "Assumption 2" (verdict := asStated) (severity := nit)]
+@[paper_result "Assumption 2" (verdict := asStated) (severity := nit) (scope := definition)]
 alias assumption_2 := PositivityWith
 /-- Assumption 3: period-`t` confounders depend only on earlier treatments. -/
-@[paper_result "Assumption 3" (verdict := asStated)]
+@[paper_result "Assumption 3" (verdict := asStated) (scope := definition)]
 alias assumption_3 := NoAnticipation
 
 /-- Proposition 1 for `T` periods under Assumption 1 as displayed, read with the realized `A_{-j}`.
@@ -125,18 +125,18 @@ alias prop_1_complete_counterexample := ipwAMR_unbiased_fails_complete
 
 /-- Eq. (8), algebra: an `s`-weighted mean minus the plain mean is an `s`-weighted covariance, which
 vanishes when `s` is constant across units. -/
-@[paper_result "Eq. (8)" (verdict := corrected) (severity := minor)]
+@[paper_result "Eq. (8)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias eq_8_stab_ratio := stab_ratio_sub_mean
 /-- Eq. (8), corrected: under a product design with a numerator common to all units, the ratio of
 the expected cell totals is the AMR. The subscript `j` on the printed numerator is ambiguous; the
 usual numerator is pooled. -/
-@[paper_result "Eq. (8)" (verdict := corrected) (severity := minor)]
+@[paper_result "Eq. (8)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias eq_8_corrected := stab_ratio_eq_amr_of_const
 /-- Eq. (8): with unit-specific numerators the target is `9/10` against the AMR `1/2`. -/
-@[paper_result "Eq. (8)" (verdict := corrected) (severity := minor)]
+@[paper_result "Eq. (8)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias eq_8_counterexample := wj_stabilized_counterexample
 /-- Eq. (8): with a saturated MSM the WLS fit is the cell-wise weighted means. -/
-@[paper_result "Eq. (8)" (verdict := corrected) (severity := minor)]
+@[paper_result "Eq. (8)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias eq_8_wls_saturated := wls_saturated
 
 /-! ### §4: large-sample theory -/
@@ -144,10 +144,10 @@ alias eq_8_wls_saturated := wls_saturated
 /-- Assumption 4, approximate neighborhood interference, at one `N`. The text says it makes
 `Z_i(d)Y_i` ψ-dependent; it does not, since the weights in `Z_i(d)` may depend on treatments far
 away (`thm_1_false`). -/
-@[paper_result "Assumption 4" (verdict := asStated) (severity := moderate)]
+@[paper_result "Assumption 4" (verdict := asStated) (severity := moderate) (scope := definition)]
 alias assumption_4 := ANI
 /-- Assumption 5: potential outcomes bounded by one constant. -/
-@[paper_result "Assumption 5" (verdict := asStated)]
+@[paper_result "Assumption 5" (verdict := asStated) (scope := definition)]
 alias assumption_5 := BoundedPO
 
 /-- Theorem 1 is false. In the hub design Assumptions 1 to 5 hold as displayed, the propensity is
@@ -230,10 +230,10 @@ alias lemma_B2_counterexample := wj_covQ_counterexample
 alias lemma_B2_linear := ipwAMR_eq_sum_qWeight
 
 /-- Eq. (9): the HAC estimator with the uniform kernel `1{d_ij ≤ d̄_N}`. -/
-@[paper_result "Eq. (9)" (verdict := asStated)]
+@[paper_result "Eq. (9)" (verdict := asStated) (scope := definition)]
 alias eq_9_hac := hacUnif
 /-- Eq. (10): the HAC estimator with the positive part of that kernel. -/
-@[paper_result "Eq. (10)" (verdict := asStated)]
+@[paper_result "Eq. (10)" (verdict := asStated) (scope := definition)]
 alias eq_10_hac_pos := hacUnifPos
 
 /-- Theorem 2 is false. In the hub design, for every bandwidth from 2 to `N − 1`, the theorem's
@@ -312,28 +312,28 @@ alias witness_table_1_applied := WitnessApplied.msm2_values_model
 
 /-- Assumption 6 (root-`N` propensity estimation): the counterexamples use
 the known propensity, the assumption's first alternative. -/
-paper_not_formalized "Assumption 6" (severity := none)
+paper_not_formalized "Assumption 6" (severity := none) (scope := definition)
 /-- Assumption A.1 (exchangeability with treatment diffusion): no theorem of ours uses it. The
 g-formula identity `assumption_A1_g_formula` allows kernels that read other units' histories. The
 printed conditioning set stops at `L^{(1:(t-1))}` and drops the current `L_j^{(t)}`. -/
-paper_not_formalized "Assumption A.1" (severity := nit)
+paper_not_formalized "Assumption A.1" (severity := nit) (scope := definition)
 /-- Assumption A.2 (design mixing): an asymptotic condition. The paper says complete randomization
 satisfies it (not checked); at finite `N` the IPW term then targets something other than the AMR
 (`ipwAMR_unbiased_fails_complete`). -/
-paper_not_formalized "Assumption A.2" (severity := remark)
+paper_not_formalized "Assumption A.2" (severity := remark) (scope := definition)
 /-- Assumption A.3 (two-dimensional approximate neighborhood interference): asymptotic. -/
-paper_not_formalized "Assumption A.3" (severity := none)
+paper_not_formalized "Assumption A.3" (severity := none) (scope := definition)
 /-- Assumption B.4 (strong mixing of the stochastic factors): asymptotic. -/
-paper_not_formalized "Assumption B.4" (severity := none)
+paper_not_formalized "Assumption B.4" (severity := none) (scope := definition)
 /-- The structural equations (A.1): the independence condition, read with `i = j`, asks that
 `A_j^{(1:T)}` be independent of `ε_{Aj}^{(t)}` given unit `j`'s past, which
 `A_j^{(t)} = f_A(…, ε_{Aj}^{(t)})` contradicts unless `f_A` ignores the noise. The
 intended condition excludes `i = j` or drops `A_i` from the left side. For `i ≠ j` it also
 rules out the confounder spillovers that the equations allow. -/
-paper_not_formalized "Eq. (A.1)" (severity := minor)
+paper_not_formalized "Eq. (A.1)" (severity := minor) (scope := definition)
 /-- Eq. (11), the population AMR marginalized over the non-treatment factors: needs a law over
 those factors, which the design-based formalization conditions on. -/
-paper_not_formalized "Eq. (11)" (severity := none)
+paper_not_formalized "Eq. (11)" (severity := none) (scope := definition)
 /-- `Σ_adj`, the correction for an estimated propensity score. By hand: `Σ_γ` is the information
 instead of its inverse, one term of `H_t` has the wrong sign, the product over `s ≠ t` uses
 `P(A = 1)` where the probability of the received treatment is needed, and `V'm` does not conform. -/
@@ -341,9 +341,9 @@ paper_not_formalized "Appendix B.2 Sigma_adj" (severity := moderate)
 /-- Appendix A.3 (MSMs in a summary statistic of the history): `Y_{i;j}(𝒯)` sets a summary of
 unit `j`'s history without saying which history in the class, so it needs a law over histories
 within the class, which the text does not give. -/
-paper_not_formalized "Appendix A.3" (severity := remark)
+paper_not_formalized "Appendix A.3" (severity := remark) (scope := definition)
 /-- Table C.1 (examples of `d_ij` and `Ω_j(d)`): descriptive. -/
-paper_not_formalized "Table C.1"
+paper_not_formalized "Table C.1" (scope := definition)
 
 end Paper
 end WangJetsupphasuk

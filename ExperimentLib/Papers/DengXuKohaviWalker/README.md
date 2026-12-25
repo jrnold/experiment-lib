@@ -38,11 +38,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `DengXuKohaviWalker.Paper.witness_two_arm` (Equation (1), Section 2.1, variance of the delta, Equation (7), Section 3.2.2, variance factor 1 − ρ², Section 4.3, covariates unaffected by treatment): Two arms of any positive sizes with a standard normal covariate, `Y₁ = 5X`, and `Y₀ = X`.
 - `DengXuKohaviWalker.Paper.witness_strata` (Section 3.1.1, variance decomposition, Equation (2)): Two equally likely strata with different means and one draw from each.
 
-### Not formalized
+### Not yet formalized
+
+- **Section 3.2.1, R² display**: The `1 − R²` display for several control variates (a matrix statement).
+
+### Can't be formalized: no precise claim
+
+- **Section 4.2, missing pre-experiment data**: §4.2: setting missing covariates to a constant and adding a presence indicator; the paper gives the idea, not a statement.
+
+### Quoted from other papers
 
 - **Section 3.1.2, post-stratification** (remark): §3.1.2: post-stratification "enjoys the same variance reduction" as eq. (2). With random stratum counts the estimator is undefined when a stratum is empty. Given non-empty strata its variance differs from `∑ₖ wₖσₖ²/n` in general: it was larger in the equal-weight example checked, and is smaller in one with unequal weights. The claim holds only asymptotically (the paper cites Asmussen and Glynn for that). Both examples are enumerated exactly in `tests/test_exact_deng_xu_kohavi_walker.py`; nothing is proved in Lean.
-- **Section 3.2.1, R² display**: The `1 − R²` display for several control variates (a matrix statement).
-- **Section 4.2, missing pre-experiment data**: §4.2: setting missing covariates to a constant and adding a presence indicator; the paper gives the idea, not a statement.
 
 ## Build and checks
 

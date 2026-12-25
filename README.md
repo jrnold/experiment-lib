@@ -13,9 +13,14 @@ and tagged with a verdict saying what the formalization established about the pr
 Finding errors in papers is a by-product: the general results each paper needs go into a reusable
 base of theorems that later papers build on.
 
-The library covers 82 papers and 1,947 of their numbered results. 1,319 of these are formalized:
-875 are proved as stated, and 283 are shown false as printed (244 of them with a corrected
-statement proved). The rest are proved under extra hypotheses, in part, or as special cases.
+The library covers 82 papers and 1,355 of their results that could be formalized. 1,040 of these
+(77%) are formalized: 644 are proved as stated, and 262 are shown false as printed (226 of them
+with a corrected statement proved). The rest are proved under extra hypotheses, in part, or as
+special cases.
+
+Not counted: 397 definitions and assumptions (233 of them formalized), 67 results quoted from other
+papers, 43 tables of numbers and computed values, and 85 items with no precise claim to prove. A
+claim that is hard to formalize still counts ([scopes](#scopes)).
 
 **Browse the results:** <https://jrnold.github.io/experiment-lib/>. The page lists every paper
 with its verdicts, each result's finding and Lean statement, and the general theorems it rests on.
@@ -72,7 +77,7 @@ Corrections are welcome, especially from the papers' authors: open an issue.
 | `conditional` | Proved under an extra or stronger hypothesis than the paper states. |
 | `partialProof` | Only part of the result is proved. (`partial` is a Lean keyword.) |
 | `specialization` | Covered by an existing theorem that specializes to it. |
-| `notFormalized` | No Lean proof; a tagged alias, if any, names a substitute. |
+| `notFormalized` | No Lean proof; a tagged alias, if any, names a substitute. The [scope](#scopes) says whether there is a claim to prove. |
 
 **Severities** (of the finding attached to the result; independent of the verdict, so a true
 theorem with a false proof step is `asStated` with a severity):
@@ -264,17 +269,37 @@ alias witness_kappa := Witness.kappa
 
 /-- The complete-randomization `K = 1` weight; checked exactly in Python. -/
 paper_not_formalized "Special Case 12"
+
+/-- Simulations. -/
+paper_not_formalized "§8" (scope := noClaim)
 ```
 
-- One `paper_result` per alias. Every alias of one label carries the same verdict and severity;
+- One `paper_result` per alias. Every alias of one label carries the same verdict, severity, and scope;
   the label is the paper's own (`"Theorem 5"`, `"Lemma B.5"`, `"Remark after Theorem 4"`).
 - `paper_witness` lists labels already tagged in the file. `paper_not_formalized` takes the reason
-  as its doc comment and an optional `(severity := …)` for a finding checked outside Lean.
+  as its doc comment, an optional `(severity := …)` for a finding checked outside Lean, and a
+  `(scope := …)` when the item is not a claim.
 - Elaboration fails on an empty label, an unknown verdict or severity, `corrected` or
   `falseCounterexample` without a severity, inconsistent tags for one label, a declaration tagged
   twice, a label used by both `paper_result` and `paper_not_formalized`, a missing docstring, or a
   tag before `paper_metadata`.
 - Severities come from the paper's proof-check note; record the reason for each one there.
+
+### Scopes
+
+A tag's optional `(scope := …)`, after the severity, says what kind of item the label names. Only
+`claim`, the default, counts toward the share of results formalized, on both sides of the fraction.
+
+| Scope | Meaning |
+|---|---|
+| `claim` | A precise mathematical claim of the paper. **A claim that is hard, false as printed, or needs tools Lean lacks is still a `claim`.** |
+| `definition` | A definition, assumption, model, estimator, or algorithm with no claim of its own. |
+| `cited` | A result the paper quotes from elsewhere without proving it. |
+| `numerical` | A table of numbers or a computed value. A table of formulas or claims is a `claim`. |
+| `noClaim` | A simulation, case study, discussion, or pointer. |
+| `imprecise` | An assertion too vague to state as a theorem: a heuristic, or an approximation with no error bound or limit. |
+
+If in doubt, use `claim`: leaving an item out makes the coverage look better.
 
 ## History and licence
 

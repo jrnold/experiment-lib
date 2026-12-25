@@ -34,13 +34,19 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Table 7 | As stated | nit | `SchultzbergAnkargrenFranberg.Paper.table_7_success`, `SchultzbergAnkargrenFranberg.Paper.table_7_both`, `SchultzbergAnkargrenFranberg.Paper.table_7_independent`, `SchultzbergAnkargrenFranberg.Paper.table_7_perfect` |
 | Table 8 | As stated | nit | `SchultzbergAnkargrenFranberg.Paper.table_8_guardrail`, `SchultzbergAnkargrenFranberg.Paper.table_8_guardrail_power`, `SchultzbergAnkargrenFranberg.Paper.table_8_both`, `SchultzbergAnkargrenFranberg.Paper.table_8_uncorrected`, `SchultzbergAnkargrenFranberg.Paper.table_8_perfect` |
 
-### Not formalized
+### Can't be formalized: no precise claim
 
 - **Remark A.1** (minor): Remark A.1: an approximation (`≲ β`) under normal statistics. Table 6 reproduces exactly in Python with `G = D = Q = 0`, `α* = α₊/S`, `α₋* = α₋/S`, `β* = β`, settings the caption omits; the text's "only 0.02" is `0.010188` in the table. It inherits Proposition A.1's conditional-bound flaw.
+- **Appendix D** (minor): Appendix D: Nyholt's effective number of tests, a heuristic. The paper takes the eigenvalues of the covariance matrix, where Nyholt (2004) uses the correlation matrix, and its `β*` reuses Proposition A.1's `φ`. The method carries no familywise guarantee: at `α = 0.05`, five success metrics with correlation `0.99` have familywise error `0.058`, as the paper's own tables show.
+
+### Definitions and assumptions, not formalized
+
 - **Table 2**: Table 2: the hypotheses for each metric type; the formalization works with rejection events, so the hypotheses enter only through the levels and powers.
+
+### Tables of numbers and computed values
+
 - **Tables 3-5** (nit): Tables 3–5 and §5: Monte Carlo results; a few entries checked in Python against closed forms. The text's definitions of Block 1 and Block 2 are swapped relative to the tables: in every table Block 1 has the rejection rates of independent success metrics and correlated guardrails.
 - **Table 9**: Appendix C and Table 9: Monte Carlo results for sequential deterioration tests.
-- **Appendix D** (minor): Appendix D: Nyholt's effective number of tests, a heuristic. The paper takes the eigenvalues of the covariance matrix, where Nyholt (2004) uses the correlation matrix, and its `β*` reuses Proposition A.1's `φ`. The method carries no familywise guarantee: at `α = 0.05`, five success metrics with correlation `0.99` have familywise error `0.058`, as the paper's own tables show.
 
 ## Build and checks
 

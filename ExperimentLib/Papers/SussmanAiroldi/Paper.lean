@@ -49,23 +49,23 @@ open ExperimentLib.ResultsIndex
 /-! ### Sections 3 and 4: assumptions and parametrizations -/
 
 /-- Definition 3.1: neighborhood interference (NIA). -/
-@[paper_result "Definition 3.1" (verdict := asStated)]
+@[paper_result "Definition 3.1" (verdict := asStated) (scope := definition)]
 alias def_3_1 := NIA
 /-- Definition 3.3: additive main effects. -/
-@[paper_result "Definition 3.3" (verdict := asStated)]
+@[paper_result "Definition 3.3" (verdict := asStated) (scope := definition)]
 alias definition33 := AddMain
 /-- Definition 3.4: additive interference. -/
-@[paper_result "Definition 3.4" (verdict := asStated)]
+@[paper_result "Definition 3.4" (verdict := asStated) (scope := definition)]
 alias definition34 := AddInterf
 /-- Definition 3.5: symmetrically received interference. -/
-@[paper_result "Definition 3.5" (verdict := asStated)]
+@[paper_result "Definition 3.5" (verdict := asStated) (scope := definition)]
 alias definition35 := SymRecv
 /-- Definition 3.5, "equivalently": under NIA, symmetric reception means depending only on the
 treated degree. -/
-@[paper_result "Definition 3.5" (verdict := asStated)]
+@[paper_result "Definition 3.5" (verdict := asStated) (scope := definition)]
 alias def_3_5_equiv := nia_and_symRecv_iff
 /-- Definition 3.6: symmetrically sent interference. -/
-@[paper_result "Definition 3.6" (verdict := asStated)]
+@[paper_result "Definition 3.6" (verdict := asStated) (scope := definition)]
 alias definition36 := SymSent
 
 /-- Eq. (4.2): the SANIA parametrization, as an iff. -/
@@ -266,11 +266,11 @@ paper_not_formalized "Remark 5.3"
 /-- Not a claim of the published text (the sentence is commented out in the source). Under SANASIA
 an unbiased estimator exists for one, two, or three treated on the triangle plus tail; checked in
 Python only. -/
-paper_not_formalized "Example 5.7, under SANASIA"
+paper_not_formalized "Example 5.7, under SANASIA" (scope := noClaim)
 /-- The weight table is not formalized. An exact solve in Python, with the tail at unit 1 as the
 example's text says and `α`, `β`, `Γ(1)`, `Γ(2)`, `Γ(3)` independent, reproduces it to within
 0.05. -/
-paper_not_formalized "Example 6.3"
+paper_not_formalized "Example 6.3" (scope := numerical)
 /-- The other Appendix A parametrizations, the parameter counts, and the bipartite remark after
 Proposition 4.1. The NASIA and SNASIA forms do not satisfy Definition 3.6 as printed, which
 compares units with different own treatments; checked by hand and in Python. -/
@@ -281,7 +281,7 @@ paper_not_formalized "Appendix B, general Lagrange system"
 /-- The claim that no uniformly minimum variance LUE exists even under SUTVA was not checked. -/
 paper_not_formalized "No uniformly MVLUE under SUTVA"
 /-- Simulations; skimmed, not checked. -/
-paper_not_formalized "§7"
+paper_not_formalized "§7" (scope := noClaim)
 
 end Paper
 end SussmanAiroldi

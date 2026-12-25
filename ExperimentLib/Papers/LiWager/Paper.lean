@@ -57,10 +57,10 @@ open ExperimentLib.ResultsIndex
 
 /-- Assumption 3 (anonymous interference): `Yᵢ(w) = fᵢ(wᵢ, Mᵢ/Nᵢ)`, with `0/0 = 0`. The i.i.d.
 sampling of `(Uᵢ, fᵢ)` is not part of the definition: the results here fix the graph and `f`. -/
-@[paper_result "Assumption 3" (verdict := asStated)]
+@[paper_result "Assumption 3" (verdict := asStated) (scope := definition)]
 alias assumption_3 := anonOutcome
 /-- Under Assumption 3, `i`'s treatment moves `j`'s outcome only if `j ∈ Nᵢ`. -/
-@[paper_result "Assumption 3" (verdict := asStated)]
+@[paper_result "Assumption 3" (verdict := asStated) (scope := definition)]
 alias assumption_3_respects_graph := lw_respectsGraph
 /-- Eq. `HT_unb`: HT is unbiased for `τ̄_DIR` under Bernoulli assignment, for arbitrary potential
 outcomes. -/
@@ -265,7 +265,7 @@ paper_not_formalized "Lemma 20"
 /-- Cross terms vanish in expectation for i.i.d. node and edge variables. -/
 paper_not_formalized "Lemma 21"
 /-- A Bernstein-type moment bound. -/
-paper_not_formalized "Lemma 22"
+paper_not_formalized "Lemma 22" (scope := cited)
 /-- Moments and tail of `G(U₁, U₂)`, and `E|G − Gₙ/ρₙ|^m`, under the Bernstein condition. -/
 paper_not_formalized "Lemma 23"
 /-- Operator-norm bounds on the adjacency matrix (random matrices). -/
@@ -282,15 +282,15 @@ paper_not_formalized "Lemma 29"
 paper_not_formalized "Lemma 30"
 /-- Ross's Stein-method CLT under local dependence, cited. PaperLib has it for `σ = 1` and fourth
 moments: `ProbabilityTheory.wassersteinEDist_one_localDependence_variance_le`. -/
-paper_not_formalized "Theorem 31"
+paper_not_formalized "Theorem 31" (scope := cited)
 /-- The star graphon: `ηE[Q²] → (Eφ)²` as `η → 0`, checked by hand and numerically. -/
 paper_not_formalized "Example 3"
 /-- PC balancing; eq. `PC_oracle` writes `β̃_l` for `β̃_k`. -/
-paper_not_formalized "Procedure 1" (severity := nit)
+paper_not_formalized "Procedure 1" (severity := nit) (scope := definition)
 /-- The sensitivity analysis of Duflo et al.: "standard error 0.99" and `V₀ = 4 × 473 × 0.99²`
 are typos for `0.099`, the test writes `Φ(1 − α/2)` for `Φ⁻¹(1 − α/2)`, and eq. `dir_recap` centers
 at `τ̄_DIR` where `σ₀²` belongs to `τ_DIR`; the other numbers are checked in Python. -/
-paper_not_formalized "§5 sensitivity analysis" (severity := nit)
+paper_not_formalized "§5 sensitivity analysis" (severity := nit) (scope := numerical)
 
 end Paper
 end LiWager

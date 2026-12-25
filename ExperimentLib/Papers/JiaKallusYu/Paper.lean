@@ -49,30 +49,30 @@ open ExperimentLib.ResultsIndex
 
 /-- Assumption 1: `Y_{it} = μ_{it}(S_{it}, W_{N(i),t}) + ε_{it}` with `μ_{it}` valued in `[0, 1]`
 (a field of `StateModel`) and mean-zero noise (a field of `Realization`). -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1 := JiaKallusYu.Realization.model
 
 /-- Assumption 2: given the states, the noise has mean zero, no cross-correlation and second
 moment at most `σ²`. The display prints `≤ 0` off the diagonal; the text says zero
 cross-correlation, and that is what the proofs use and what is formalized here. -/
-@[paper_result "Assumption 2" (verdict := asStated) (severity := nit)]
+@[paper_result "Assumption 2" (verdict := asStated) (severity := nit) (scope := definition)]
 alias assumption_2 := JiaKallusYu.Realization
 
 /-- Assumption 3: given the treatments, each unit's state path is Markov with its own kernels, and
 the paths of different units are pairwise independent (which mutual independence implies). The
 paper's two displays disagree on which round `W_t` drives; here it drives the transition into
 `S_t`. The same structure holds the noise conditions of Assumption 2. -/
-@[paper_result "Assumption 3" (verdict := asStated) (severity := nit)]
+@[paper_result "Assumption 3" (verdict := asStated) (severity := nit) (scope := definition)]
 alias assumption_3 := JiaKallusYu.Realization
 
 /-- The data of Assumption 3: initial laws, and transition kernels that depend on the current
 treatments only through the neighbourhood. -/
-@[paper_result "Assumption 3" (verdict := asStated) (severity := nit)]
+@[paper_result "Assumption 3" (verdict := asStated) (severity := nit) (scope := definition)]
 alias assumption_3_kernels := JiaKallusYu.StateModel
 
 /-- Assumption 4 (rapid mixing): one transition contracts the total variation distance by
 `e^{−1/t_mix}`. -/
-@[paper_result "Assumption 4" (verdict := asStated)]
+@[paper_result "Assumption 4" (verdict := asStated) (scope := definition)]
 alias assumption_4 := JiaKallusYu.StateModel.Contraction
 
 /-- Proposition 1, first display: changing the initial law moves `E[Y_{it}]` by at most

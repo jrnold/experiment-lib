@@ -44,17 +44,21 @@ open ExperimentLib.ResultsIndex
 
 /-- The one-out assumption as the paper glosses it: neighborhood interference (Core's `NIA`).
 The display itself is strictly weaker (`one_out_display_not_nia`). -/
-@[paper_result "§2 one-out network effect assumption" (verdict := asStated) (severity := minor)]
+@[paper_result "§2 one-out network effect assumption" (verdict := asStated) (severity := minor)
+  (scope := definition)]
 alias one_out_assumption := ExperimentLib.NIA
 /-- The displayed one-out assumption, read literally. -/
-@[paper_result "§2 one-out network effect assumption" (verdict := asStated) (severity := minor)]
+@[paper_result "§2 one-out network effect assumption" (verdict := asStated) (severity := minor)
+  (scope := definition)]
 alias one_out_display := OneOutDisplay
 /-- Neighborhood interference implies the display. -/
-@[paper_result "§2 one-out network effect assumption" (verdict := asStated) (severity := minor)]
+@[paper_result "§2 one-out network effect assumption" (verdict := asStated) (severity := minor)
+  (scope := definition)]
 alias one_out_display_of_nia := oneOutDisplay_of_nia
 /-- The display does not imply neighborhood interference: it says nothing about outcomes when
 some neighbour is in control, so it does not define `Y_i(Z_i, Z_{-i} = 0)`. -/
-@[paper_result "§2 one-out network effect assumption" (verdict := asStated) (severity := minor)]
+@[paper_result "§2 one-out network effect assumption" (verdict := asStated) (severity := minor)
+  (scope := definition)]
 alias one_out_display_not_nia := oneOutDisplay_not_nia
 
 /-- With egos all treated, a zero-loss ego's contrast between its cluster's two coins is the
@@ -70,13 +74,13 @@ alias total_network_effect := EgoClustering.total_network_effect
 alias egos_control_effect := EgoClustering.egos_control_effect
 
 /-- Algorithm 1: egos always treated, each cluster's alters follow its coin. -/
-@[paper_result "Algorithm 1" (verdict := asStated)]
+@[paper_result "Algorithm 1" (verdict := asStated) (scope := definition)]
 alias algorithm_1 := EgoClustering.algorithm1
 /-- The ego-cluster assignment, of which Algorithm 1 is the case `egoZ = true`. -/
-@[paper_result "Algorithm 1" (verdict := asStated)]
+@[paper_result "Algorithm 1" (verdict := asStated) (scope := definition)]
 alias algorithm_1_assign := EgoClustering.assign
 /-- Under neighborhood interference a zero-loss ego has outcome `Y_i(egoZ, coin)`. -/
-@[paper_result "Algorithm 1" (verdict := asStated)]
+@[paper_result "Algorithm 1" (verdict := asStated) (scope := definition)]
 alias algorithm_1_egoOutcome := EgoClustering.egoOutcome_eq
 
 /-- Under the added hypothesis of zero loss for every ego, the ego-level two-sample comparison
@@ -92,25 +96,25 @@ alias two_sample_unbiased := EgoClustering.E_egoDiffInMeans
 /-! ### §3.1 and Algorithm 2: the loss rate -/
 
 /-- The §3.1 loss rate `1 - |cluster alters| / |original alters|`. -/
-@[paper_result "§3.1 loss rate" (verdict := asStated)]
+@[paper_result "§3.1 loss rate" (verdict := asStated) (scope := definition)]
 alias loss_rate := EgoClustering.lossRate
 /-- The loss rate is the share of lost alters. -/
-@[paper_result "§3.1 loss rate" (verdict := asStated)]
+@[paper_result "§3.1 loss rate" (verdict := asStated) (scope := definition)]
 alias loss_rate_eq := EgoClustering.lossRate_eq
 /-- The loss rate is nonnegative. -/
-@[paper_result "§3.1 loss rate" (verdict := asStated)]
+@[paper_result "§3.1 loss rate" (verdict := asStated) (scope := definition)]
 alias loss_rate_nonneg := EgoClustering.lossRate_nonneg
 /-- The loss rate is at most one. -/
-@[paper_result "§3.1 loss rate" (verdict := asStated)]
+@[paper_result "§3.1 loss rate" (verdict := asStated) (scope := definition)]
 alias loss_rate_le_one := EgoClustering.lossRate_le_one
 
 /-- Algorithm 2's `egoLossRate = len(clusters[memberId]) / len(alters)` is one minus the loss
 rate (the share kept); the loss rate is `1 -` that ratio. Its stopping rule's `lossRates[:-20]`
 drops the last 20 entries instead of keeping them (checked in the Python mirror test). -/
-@[paper_result "Algorithm 2" (verdict := corrected) (severity := nit)]
+@[paper_result "Algorithm 2" (verdict := corrected) (severity := nit) (scope := definition)]
 alias algorithm_2_printedLossRate := printedLossRate_eq_one_sub
 /-- An ego that keeps both of its two alters has loss rate `0`, but Algorithm 2 records `1`. -/
-@[paper_result "Algorithm 2" (verdict := corrected) (severity := nit)]
+@[paper_result "Algorithm 2" (verdict := corrected) (severity := nit) (scope := definition)]
 alias algorithm_2_counterexample := printedLossRate_ne_lossRateOf
 
 /-! ### §3.3: exposure under loss, equations (1) and (2), conservativeness -/
@@ -135,7 +139,7 @@ alias expected_exposure_of_prob := EgoClustering.E_peerShare_of_prob
 alias expected_exposure_symm := EgoClustering.E_peerShare_symm
 
 /-- Equation (1), the ideal effect `Y_i(1, 1) - Y_i(1, 0)` in the treated-share model. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias equation_1 := idealEffect
 
 /-- Equation (2) is not what the design estimates when `Y_i(1, ·)` is nonlinear: for
@@ -174,20 +178,20 @@ alias conservative_egoContrast := EgoClustering.egoContrast_mem_Icc
 
 /-- Empirical observations on the LinkedIn graph (Figures 2 to 5): loss rates, collisions, and
 ego degree drift under Algorithm 2. No theorem is stated. -/
-paper_not_formalized "§3.2 validity trade-offs"
+paper_not_formalized "§3.2 validity trade-offs" (scope := noClaim)
 
 /-- A heuristic whose reattachment rule ("subject to an equalization condition") is not
 specified; its "maximum number of egos" and "minimized loss rates" are informal. -/
-paper_not_formalized "§4.1 stratified clustering algorithm"
+paper_not_formalized "§4.1 stratified clustering algorithm" (scope := imprecise)
 
 /-- Operational t-tests on LinkedIn data. -/
-paper_not_formalized "§4.2 automatic validation"
+paper_not_formalized "§4.2 automatic validation" (scope := noClaim)
 
 /-- Empirical comparisons (Table 1, Figure 7). -/
-paper_not_formalized "§5 practical considerations"
+paper_not_formalized "§5 practical considerations" (scope := noClaim)
 
 /-- Reported experiment results. -/
-paper_not_formalized "§6 applications"
+paper_not_formalized "§6 applications" (scope := noClaim)
 
 end Paper
 end SaintJacquesVarshneySimpsonXu

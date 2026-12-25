@@ -34,7 +34,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `MunroKuangWager.Paper.witness_prop_6` (Proposition 6): A one-point law with `σ_D² − σ̄_D² = 1`.
 - `MunroKuangWager.Paper.witness_thm_13` (Theorem 13, Proposition 12): On two covariate cells a stable threshold rule is optimal among stable policies.
 
-### Not formalized
+### Not yet formalized
 
 - **Theorem 1**: Asymptotic linearity and the CLT of the clearing price `P_n`.
 - **Theorem 3** (minor): Consistency and the CLT of the ADE estimator. Eq. (13) prints `Δ_i(1)` where expansion (11) has `Δ_i(0)`; checked by hand.
@@ -54,6 +54,9 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Lemma 21**: Appendix lemma: subgaussian random functions.
 - **Lemma 22**: Appendix lemma: asymptotic equicontinuity.
 - **Proposition 23**: Sufficient conditions for Assumption 2 in a single-good market.
+
+### Definitions and assumptions, not formalized
+
 - **Assumption 3**: Assumption 3 (compact price set, locally unique clearing price, invertible `ξ_z`). It enters as the hypotheses of the implicit-function step, with strict differentiability of `z(w, ·)`.
 
 ## Build and checks

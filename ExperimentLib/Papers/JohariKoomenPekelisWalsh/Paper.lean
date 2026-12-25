@@ -58,21 +58,21 @@ open ExperimentLib.ResultsIndex
 /-- §3: a sequential test is a family `(T(α), δ(α))`, `α ∈ (0,1)`, of stopping times and
 decisions measurable at `T(α)`, with `δ(α) = 0` a.s. where `T(α) = ∞`, nested in `α` and of size at
 most `α`. Nesting is asked at every sample point (the paper: almost surely). -/
-@[paper_result "Section 3, sequential test" (verdict := asStated)]
+@[paper_result "Section 3, sequential test" (verdict := asStated) (scope := definition)]
 alias sec_3_sequential_test := IsSequentialTest
 
 /-- Definition 1: `p_n ∈ [0,1]`, adapted, and `P(T < ∞, p_T ≤ s) ≤ s` at every stopping time. The
 paper allows `T = ∞` without defining `p_∞`. -/
-@[paper_result "Definition 1" (verdict := asStated) (severity := remark)]
+@[paper_result "Definition 1" (verdict := asStated) (severity := remark) (scope := definition)]
 alias def_1 := Statistics.Sequential.IsAlwaysValidPValue
 /-- Definition 1 is equivalent to the uniform-in-time bound `P(∃ n, p_n ≤ s) ≤ s`. -/
-@[paper_result "Definition 1" (verdict := asStated) (severity := remark)]
+@[paper_result "Definition 1" (verdict := asStated) (severity := remark) (scope := definition)]
 alias def_1_iff := Statistics.Sequential.isAlwaysValidPValue_iff
 /-- Definition 1: the bound then holds at every random time, a stopping time or not. -/
-@[paper_result "Definition 1" (verdict := asStated) (severity := remark)]
+@[paper_result "Definition 1" (verdict := asStated) (severity := remark) (scope := definition)]
 alias def_1_random_time := Statistics.Sequential.IsAnytimeValid.at_randomTime
 /-- Definition 1 at `T = ∞`: the bound also holds for `p_∞ = inf_n p_n`. -/
-@[paper_result "Definition 1" (verdict := asStated) (severity := remark)]
+@[paper_result "Definition 1" (verdict := asStated) (severity := remark) (scope := definition)]
 alias def_1_limit := Statistics.Sequential.IsAnytimeValid.iInf_le
 
 /-- Theorem 1(1): `p_n = inf {α : T(α) ≤ n, δ(α) = 1}` is an always valid p-value process. -/
@@ -134,7 +134,7 @@ alias remark_thm_1_not_onto := Counterexamples.rt_not_represented
 alias remark_thm_1_repaired := pTest_seqPValue_correspondence
 
 /-- Definition 2: `P_θ(T < ∞, θ ∉ CI_T) ≤ α` for every `θ` and stopping time `T`. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2 := IsAlwaysValidCI
 /-- Proposition 1: `CI_n = {θ : p_n^θ > α}` is an always valid `(1 − α)`-level interval. -/
 @[paper_result "Proposition 1" (verdict := asStated)]
@@ -154,13 +154,13 @@ alias prop_1_supermartingale := supermartingale_confSeq
 
 /-- "Standard martingale techniques": Ville's inequality, `ε P(∃ n, f_n ≥ ε) ≤ E f_0` for a
 nonnegative supermartingale. -/
-@[paper_result "Section 5.2, martingale inequality" (verdict := asStated)]
+@[paper_result "Section 5.2, martingale inequality" (verdict := asStated) (scope := cited)]
 alias sec_5_2_ville := Probability.Martingale.ville
 /-- Ville's inequality at a finite horizon. -/
-@[paper_result "Section 5.2, martingale inequality" (verdict := asStated)]
+@[paper_result "Section 5.2, martingale inequality" (verdict := asStated) (scope := cited)]
 alias sec_5_2_ville_finite := Probability.Martingale.ville_finite
 /-- Ville's inequality in the form used for tests: `P(∃ n, f_n ≥ c) ≤ 1/c` when `E f_0 ≤ 1`. -/
-@[paper_result "Section 5.2, martingale inequality" (verdict := asStated)]
+@[paper_result "Section 5.2, martingale inequality" (verdict := asStated) (scope := cited)]
 alias sec_5_2_ville_prob := Probability.Martingale.ville_prob
 
 /-- Eq. (7): the likelihood ratio of `n` exponential-family observations is
@@ -212,76 +212,88 @@ supermartingale `f` with `E f_0 ≤ 1`. -/
 @[paper_result "Equation (8)" (verdict := asStated)]
 alias eq_8_mpvalue := Statistics.Sequential.mPValue_isAlwaysValid
 /-- Eq. (9): `δ^H(α) = 1{T^H(α) < ∞}`. -/
-@[paper_result "Equation (9)" (verdict := asStated)]
+@[paper_result "Equation (9)" (verdict := asStated) (scope := definition)]
 alias eq_9 := thresholdδ
 
 /-- Power one, normal mixture only: for `N(θ, σ²)` data with `θ ≠ θ₀` the statistic reaches
 `1/α` almost surely (strong law of large numbers). -/
-@[paper_result "Section 5.2, power one" (verdict := partialProof)]
+@[paper_result "Section 5.2, power one" (verdict := partialProof) (scope := cited)]
 alias sec_5_2_power_one := normalMixLR_power_one
 /-- Power one as a probability, `P_θ(T(α) < ∞) = 1`. -/
-@[paper_result "Section 5.2, power one" (verdict := partialProof)]
+@[paper_result "Section 5.2, power one" (verdict := partialProof) (scope := cited)]
 alias sec_5_2_power_one_measure := normalMixLR_power_one_measure
 /-- Power one, the deterministic step: for `d > 0` some `N` has `Λ_n ≥ 1/α` for every `n ≥ N` at
 which the sample mean is at least `d` away from `θ₀`. -/
-@[paper_result "Section 5.2, power one" (verdict := partialProof)]
+@[paper_result "Section 5.2, power one" (verdict := partialProof) (scope := cited)]
 alias sec_5_2_power_one_growth := exists_nat_normalMixLR_ge
 
 /-- Eq. (10): the information number `I(θ, θ₀) = (θ − θ₀)ψ'(θ) − (ψ(θ) − ψ(θ₀))`, with `ψ'`
 supplied as an argument. The limit `T^H(α)/log(1/α) → I⁻¹`, which is what eq. (10) asserts, is cited
 from Pollak & Siegmund (1975) and not formalized. -/
-@[paper_result "Equation (10)" (verdict := notFormalized)]
+@[paper_result "Equation (10)" (verdict := notFormalized) (scope := cited)]
 alias eq_10_info := expFamInfo
 /-- Eq. (10): `I = (m − m₀)²/(2v)` for `N(·, v)` data. -/
-@[paper_result "Equation (10)" (verdict := notFormalized)]
+@[paper_result "Equation (10)" (verdict := notFormalized) (scope := cited)]
 alias eq_10_info_normal := expFamInfo_normal_mean
 /-- Eq. (10): `I(θ, θ₀)` is the expected log likelihood ratio, for normal data. -/
-@[paper_result "Equation (10)" (verdict := notFormalized)]
+@[paper_result "Equation (10)" (verdict := notFormalized) (scope := cited)]
 alias eq_10_kl := normal_kl
 
 /-! ### §5.4–5.5 and §6: the normal mixture -/
 
 /-- Normal data: the likelihood ratio is `exp(n((θ − θ₀)s_n − (θ² − θ₀²)/2)/σ²)`. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_lr := Statistics.Sequential.normal_lr_prod
 /-- Normal mixture in closed form:
 `Λ_n = √(σ²/(σ² + nτ²)) exp(n²τ²(s_n − θ₀)²/(2σ²(σ² + nτ²)))`. arXiv v3 does not print it. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_closed_form := Statistics.Sequential.normal_mixture_closed_form
 /-- Completing the square: likelihood ratio times prior density is `Λ_n` times the posterior
 density. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_complete_square := Statistics.Sequential.normalLR_mul_pdf
 /-- For iid `N(θ₀, σ²)` data the normal likelihood ratio is a martingale. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_lr_martingale := Statistics.Sequential.normalLR_martingale
 /-- For iid `N(θ₀, σ²)` data the closed-form statistic is a nonnegative martingale with mean
 one. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_martingale := Statistics.Sequential.normalMixLR_martingale
 /-- The normal mSPRT has size at most `α`. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_size := normalMixLR_typeI
 /-- The normal mSPRT p-value is always valid. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_pvalue := normalPValue_isAlwaysValid
 /-- The rejection boundary: `Λ_n ≥ 1/α` iff
 `(s_n − θ₀)² ≥ (2σ²(σ² + nτ²)/(n²τ²)) log(√((σ² + nτ²)/σ²)/α)`. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_boundary := one_div_le_normalMixLR_iff
 /-- The confidence sequence in closed form: with probability at least `1 − α` the squared error
 of the sample mean stays below that radius for all `n ≥ 1`. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_conf_seq := normal_confSeq_closedForm
 /-- The same as intervals `|S_n − θ| < √(radius)`. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_conf_seq_interval := normal_confSeq_interval
 /-- The Proposition 1 interval of the normal mSPRT is the running intersection of the
 closed-form intervals. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_conf_seq_set := mem_normal_confSeq_iff
 /-- That interval covers the true mean at every stopping time. -/
-@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)]
+@[paper_result "Section 5.4, normal mixture mSPRT" (verdict := asStated) (severity := remark)
+  (scope := definition)]
 alias normal_conf_seq_valid := normal_confSeq_alwaysValid
 
 /-- §6.1: for pairs `X ~ N(μ − θ/2, σ²)`, `Y ~ N(μ + θ/2, σ²)` the likelihood ratio is that of
@@ -301,7 +313,7 @@ alias sec_6_1_conf_seq := twoStream_confSeq
 /-- Eq. (22): the likelihood ratio of `n` pairs is the printed ratio of normal densities of the
 mean difference with variance `2σ²`, for each `θ` (the integrand of the mixture). The text says the
 test rejects when the statistic "exceeds `α`"; `α⁻¹` is meant. -/
-@[paper_result "Equation (22)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (22)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq_22 := twoSample_lr_prod
 
 /-! ### §5.3–5.4 and Appendices A–B: efficiency -/
@@ -367,21 +379,21 @@ alias prop_6_info := twoStream_info
 
 /-- §7.1: the false discovery proportion `|S ∩ N₀|/max(|S|, 1)`. The paper prints `∧ 1` in the
 denominator. -/
-@[paper_result "Section 7.1, FDR" (verdict := asStated) (severity := nit)]
+@[paper_result "Section 7.1, FDR" (verdict := asStated) (severity := nit) (scope := definition)]
 alias sec_7_1_fdp := fdp
 /-- §7.1: the FDR of a step-up procedure applied at a stopping time, `E[FDP; T < ∞]`. -/
-@[paper_result "Section 7.1, FDR" (verdict := asStated) (severity := nit)]
+@[paper_result "Section 7.1, FDR" (verdict := asStated) (severity := nit) (scope := definition)]
 alias sec_7_1_fdr := stepUpFDR
 
 /-- §7.2: the step-up count `R = max {k : #{i : p_i ≤ c_k} ≥ k}`; BH-I is `c_k = αk/m`, BH-G is
 `c_k = αk/(m H_m)`. -/
-@[paper_result "Section 7.2, BH procedures" (verdict := asStated)]
+@[paper_result "Section 7.2, BH procedures" (verdict := asStated) (scope := definition)]
 alias sec_7_2_count := stepUpR
 /-- §7.2: the rejection set `{i : p_i ≤ c_R}`. -/
-@[paper_result "Section 7.2, BH procedures" (verdict := asStated)]
+@[paper_result "Section 7.2, BH procedures" (verdict := asStated) (scope := definition)]
 alias sec_7_2_rejections := stepUpRej
 /-- §7.2: it has exactly `R` elements. -/
-@[paper_result "Section 7.2, BH procedures" (verdict := asStated)]
+@[paper_result "Section 7.2, BH procedures" (verdict := asStated) (scope := definition)]
 alias sec_7_2_card := stepUp_card
 
 /-- Theorem 4: with fixed-horizon p-values and nested intervals whose non-coverage events are
@@ -411,20 +423,20 @@ alias thm_4_fcp := fcp
 that the modified procedure on the hypotheses other than `i` rejects exactly `r` and more than `r`
 of them. The text defines `(S^BH)^{−i}_0` as the BH-I rejections with `p^i = 0`, which include `i`;
 the proof and the example after Theorem 5 count only the others, as here. -/
-@[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
+@[paper_result "Definition 4" (verdict := corrected) (severity := nit) (scope := definition)]
 alias def_4 := looWindow
 /-- Definition 4: `T_r`, the first time that a count equals `r`. -/
-@[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
+@[paper_result "Definition 4" (verdict := corrected) (severity := nit) (scope := definition)]
 alias def_4_first_eq := firstEq
 /-- Definition 4: `T_r^+`, the first time that a count exceeds `r`. -/
-@[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
+@[paper_result "Definition 4" (verdict := corrected) (severity := nit) (scope := definition)]
 alias def_4_first_gt := firstGt
 /-- Definition 4: the event `{T_r^i ≤ T < ∞}`, with `T_r^i` the first time that `p^i ≤ αr/m`. -/
-@[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
+@[paper_result "Definition 4" (verdict := corrected) (severity := nit) (scope := definition)]
 alias def_4_hit := hitBy
 /-- Definition 4: for p-values nonincreasing in `n` the event with `r − 1` is the event, read at
 `T`, that `r` hypotheses are rejected when `p^i` is set to `0`. -/
-@[paper_result "Definition 4" (verdict := corrected) (severity := nit)]
+@[paper_result "Definition 4" (verdict := corrected) (severity := nit) (scope := definition)]
 alias def_4_at_T := looWindow_eq_hitCountZero
 
 /-- Theorem 5, repaired by reading its events at `T`: `FDR ≤ α(m₀/m + |I| ∑_{k=2}^m k⁻¹/m)`, where
@@ -457,14 +469,14 @@ alias thm_5_leave_one_out := stepUpR_update_zero_iff
 /-- Definition 5: the event `(T_r)_v^{−i,J} ≤ T < (T_r^+)_v^{−i,J}`, `T < ∞`, with the first times
 that exactly `r` and more than `r` experiments other than `i` are selected when `p^i` is set to
 `v ∈ {0, 1}`. (The paper's gloss says "at least `r`" for the first; its formula has `= r`.) -/
-@[paper_result "Definition 5" (verdict := asStated)]
+@[paper_result "Definition 5" (verdict := asStated) (scope := definition)]
 alias def_5 := othersWindow
 /-- Definition 5: `|((S_n)_v^{−i} ∪ J) \ i|`. -/
-@[paper_result "Definition 5" (verdict := asStated)]
+@[paper_result "Definition 5" (verdict := asStated) (scope := definition)]
 alias def_5_count := othersCount
 /-- Definition 5: for p-values nonincreasing in `n`, and `v = 0` or `i ∈ J`, the event with `r − 1`
 is the event, read at `T`, that `r` experiments are selected, `i` included. -/
-@[paper_result "Definition 5" (verdict := asStated)]
+@[paper_result "Definition 5" (verdict := asStated) (scope := definition)]
 alias def_5_at_T := othersWindow_eq_selCountEvent
 
 /-- Theorem 6, repaired: at a stopping time satisfying the conditional-sum conditions, the
@@ -701,14 +713,14 @@ alias witness_lemma_4_abel_applied := WitnessApplied.sum_sub_div_eq_abel_model
 /-! ### Not formalized -/
 
 /-- The definition of a fixed-horizon p-value; Definition 1 at a deterministic time. -/
-paper_not_formalized "Equation (1)"
+paper_not_formalized "Equation (1)" (scope := definition)
 
 /-- The definition of a fixed-horizon confidence interval; Definition 2 at a deterministic
 time. -/
-paper_not_formalized "Equation (2)"
+paper_not_formalized "Equation (2)" (scope := definition)
 
 /-- Relative efficiency. It takes the infimum over `θ`; see Theorem 2. -/
-paper_not_formalized "Definition 3"
+paper_not_formalized "Definition 3" (scope := definition)
 
 /-- Asymptotic, on cited results. False as printed: Definition 3 takes the infimum over `θ`,
 but for Bernoulli data with `M = (4/log 2) log(1/α)` the rule that also stops once rejection by
@@ -721,7 +733,7 @@ the limit; nothing is claimed for normal data at a fixed `θ`. The proof bounds 
 paper_not_formalized "Theorem 2" (severity := major)
 
 /-- The objective minimized by the optimal mixture; eq. (12) is its normal case. -/
-paper_not_formalized "Equation (11)"
+paper_not_formalized "Equation (11)" (scope := definition)
 
 /-- Exponential convergence of `T^H(α)`, assembled from cited lemmas. As printed one `λ` serves
 every `ε`, which is false: for normal data `P(T^H(α) < (1 − ε) log(1/α)/I)` is
@@ -744,7 +756,7 @@ average power are average type II errors, `Φ` should be `1 − Φ`, and the con
 paper_not_formalized "Lemma 3" (severity := moderate)
 
 /-- Cited from Lai & Siegmund (1979). -/
-paper_not_formalized "Equation (20)"
+paper_not_formalized "Equation (20)" (scope := cited)
 
 /-- The two-stream version of Theorem 2, proved by reduction to it. False with the printed
 infimum over `θ`: the normal-data competitor of Theorem 2, applied to the differences `Y − X`, is
@@ -761,7 +773,7 @@ paper_not_formalized "Section 6.1, binary data" (severity := moderate)
 
 /-- Bonferroni and BH q-values; thresholding them at `α` reproduces the rejections (Python
 mirror). -/
-paper_not_formalized "Appendix C.2, q-values"
+paper_not_formalized "Appendix C.2, q-values" (scope := definition)
 
 end Paper
 end JohariKoomenPekelisWalsh

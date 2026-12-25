@@ -50,7 +50,7 @@ open ExperimentLib.ResultsIndex
 /-- Section 2: reject at test `n` if `(n / N) χ²(n) ≥ P(N, α)`. With `χ²(n) = Z_n²` this is the
 boundary `√P · √(N / n)` on `|Z_n|`. Only this normal-theory reformulation is proved; the binomial
 procedure and the Pearson identity are not formalized (the identity is checked in Python). -/
-@[paper_result "Section 2" (verdict := partialProof)]
+@[paper_result "Section 2" (verdict := partialProof) (scope := definition)]
 alias sec_2 := obf_rule_iff
 
 /-! ### §3: the stopping bound -/
@@ -59,7 +59,7 @@ alias sec_2 := obf_rule_iff
 standard normals is the canonical statistic at equally spaced times. The reduction from the data
 (Pearson `χ²` with one degree of freedom per group, `T_n = Z_n²`) is recorded in the note's
 readings and ledger. -/
-@[paper_result "Section 3, normal approximation" (verdict := asStated)]
+@[paper_result "Section 3, normal approximation" (verdict := asStated) (scope := definition)]
 alias sec_3_normal := Statistics.Sequential.GroupSequential.zStat_equalTimes
 /-- The hypotheses of `zStat_equalTimes` are satisfiable. -/
 @[paper_witness "Section 3, normal approximation"]
@@ -80,13 +80,13 @@ alias sec_3_partialSum := obf_rule_iff_partialSum
 alias witness_sec_3_brownian := ExperimentLib.OBrienFleming1979.witness_sec_3_brownian
 
 /-- Section 3: `P(N, α)`, the `1 - α` percentile of `max T_n`, exists and is unique. -/
-@[paper_result "Section 3, P(N, α)" (verdict := asStated)]
+@[paper_result "Section 3, P(N, α)" (verdict := asStated) (scope := definition)]
 alias sec_3_size := obf_size
 /-- Section 3: uniqueness of `P(N, α)`. -/
-@[paper_result "Section 3, P(N, α)" (verdict := asStated)]
+@[paper_result "Section 3, P(N, α)" (verdict := asStated) (scope := definition)]
 alias sec_3_unique := obf_unique
 /-- Section 3: `P(N, α) > 0`. -/
-@[paper_result "Section 3, P(N, α)" (verdict := asStated)]
+@[paper_result "Section 3, P(N, α)" (verdict := asStated) (scope := definition)]
 alias sec_3_pos := obf_pos
 /-- Supporting lemma, not stated by the paper: the size strictly decreases in `√P`, which gives
 uniqueness of `P(N, α)`. -/
@@ -102,7 +102,7 @@ paper_not_formalized "Section 3, Pearson statistic"
 the printed ones by at most 2.04 Monte Carlo standard errors (largest `α = 0.005`, `N = 3`, then
 `1.65` at `α = 0.03`, `N = 3`; `1.31` at `α = 0.001`, `N = 1`), so the violations are sampling
 noise, as the paper's Monte Carlo method allows. -/
-@[paper_result "Table 1" (verdict := notFormalized) (severity := remark)]
+@[paper_result "Table 1" (verdict := notFormalized) (severity := remark) (scope := numerical)]
 alias table_1_lower_bound := obf_nominal_le
 
 /-- Section 3: approximating `P(N, α)` by `χ²_{1,1-α}` gives size "nearly equal to `α`" for
@@ -110,7 +110,7 @@ alias table_1_lower_bound := obf_nominal_le
 `α = 0.10`, `0.05`, `0.01`. Table 2 prints six entries below `α`, which the bound rules out for
 the exact sizes; all are within 1.6 Monte Carlo standard errors (for example `0.0976` at `N = 1`,
 `α = 0.10`, is 0.8 standard errors low), so they are noise. -/
-paper_not_formalized "Table 2" (severity := remark)
+paper_not_formalized "Table 2" (severity := remark) (scope := numerical)
 
 /-- Section 3: for large `N` the size of the `χ²` approximation is "nearly `2α`, for
 `α ≤ 0.5`": the limit is `P(sup_{t ≤ 1} |W(t)| ≥ z_{α/2})`, which is `2α` to within `2·10⁻⁶` for
@@ -121,11 +121,11 @@ paper_not_formalized "Section 3, large N" (severity := remark)
 Monte Carlo standard errors of the exact ones. The least likely is `N = 3`, `α = 0.05`, test 1:
 printed `0.0`, exact `1.04` percent, so about 5 of roughly 500 rejections (Poisson chance of none
 about `0.006`). -/
-paper_not_formalized "Table 4" (severity := remark)
+paper_not_formalized "Table 4" (severity := remark) (scope := numerical)
 
 /-- Tables 3, 5 and 6: Monte Carlo comparisons of size, power and average sample size with
 binomial data (1,000 samples); not reproduced. -/
-paper_not_formalized "Tables 3, 5 and 6"
+paper_not_formalized "Tables 3, 5 and 6" (scope := numerical)
 
 /-- Section 5 and Table 7: the cumulative `χ²(n)` values `0.618`, `3.783`, `5.507` and the
 single-sample one-sided `P = 0.010` are reproduced. The claim that the procedure with `α = 0.01`
@@ -135,7 +135,7 @@ below the exact one, so the error comes from Monte Carlo noise in Table 1. Readi
 two-sided `α = 0.01` would not reject either (`P(3, 0.01) = 6.503` printed, `6.734` exact). With
 `N = 4` and `α = 0.05` it does stop at test 3 (`4.13 ≥ 3.00`). Pocock's procedure reaches
 one-sided level `0.022`, printed "approximately `0.025`". -/
-paper_not_formalized "Section 5" (severity := moderate)
+paper_not_formalized "Section 5" (severity := moderate) (scope := numerical)
 
 end Paper
 end OBrienFleming1979

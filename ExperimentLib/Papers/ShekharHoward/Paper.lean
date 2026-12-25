@@ -38,33 +38,37 @@ open ExperimentLib.ResultsIndex
   review := .rederivation
 
 /-- Definition 2: the planning risk, a weighted sum of six component scores. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2 := risk
 
 /-- Definition 3: `d` is feasible and minimizes `sup_{θ ∈ U} R(d; θ)` over the feasible set, for any
 feasible set and any ambiguity set. The definition doesn't say that a minimizer exists. -/
-@[paper_result "Definition 3" (verdict := asStated)]
+@[paper_result "Definition 3" (verdict := asStated) (scope := definition)]
 alias def_3 := IsRobustTarget
 /-- Definition 3 over a finite catalog and ambiguity set: `d` is a robust target iff `Q(d) = Q⋆`. -/
-@[paper_result "Definition 3" (verdict := asStated)]
+@[paper_result "Definition 3" (verdict := asStated) (scope := definition)]
 alias def_3_finite := isRobustTarget_univ_iff
 
 /-- Eq. (4): the empirical exposure-geometry score. Its expectation is the same for every design
 that treats each unit with the same probability, so it can't rank such designs, although the paper
 explains the cluster result by it. -/
-@[paper_result "Empirical exposure geometry (Eq. 4)" (verdict := asStated) (severity := moderate)]
+@[paper_result "Empirical exposure geometry (Eq. 4)" (verdict := asStated) (severity := moderate)
+  (scope := definition)]
 alias eq_4 := empiricalGeometry
 /-- Eq. (4): the expected score is `1 − p` for every design that treats each unit with probability
 `p` now and in the previous period, whatever the graph, the budget pools, and the grid point. -/
-@[paper_result "Empirical exposure geometry (Eq. 4)" (verdict := asStated) (severity := moderate)]
+@[paper_result "Empirical exposure geometry (Eq. 4)" (verdict := asStated) (severity := moderate)
+  (scope := definition)]
 alias eq_4_mean := integral_empiricalGeometry
 /-- The population term of eq. (3) under the paired `L¹` metric of eq. (4):
 `W1(P_d, P_⋆) = (1 + γ_g + γ_b + λ)(1 − p)` for every such design. -/
-@[paper_result "Empirical exposure geometry (Eq. 4)" (verdict := asStated) (severity := moderate)]
+@[paper_result "Empirical exposure geometry (Eq. 4)" (verdict := asStated) (severity := moderate)
+  (scope := definition)]
 alias eq_4_population := W1_designExposure
 /-- Eq. (4) for one draw, with shares taken within a partition: the score depends on the assignment
 only through its current and lagged treated fractions. -/
-@[paper_result "Empirical exposure geometry (Eq. 4)" (verdict := asStated) (severity := moderate)]
+@[paper_result "Empirical exposure geometry (Eq. 4)" (verdict := asStated) (severity := moderate)
+  (scope := definition)]
 alias eq_4_realized := empiricalGeometry_eq_of_balanced
 
 /-- Theorem 4.1: `|B_d| ≤ L G_d + E_d` when `τ_d = ∫ r dP_d`, with `G_d` the Wasserstein-1 distance.
@@ -204,16 +208,18 @@ alias witness_eq_4 := Witness.witness_geometry
 /-! ### Not formalized -/
 
 /-- Exposure mappings: a modelling definition. -/
-paper_not_formalized "Definition 1"
+paper_not_formalized "Definition 1" (scope := definition)
 
 /-- The score `V̂_d` is the variance of an assignment-unit outcome, not of the estimator: it changes
 with the size of the units when precision doesn't. Checked exactly in Python. -/
 paper_not_formalized "Assignment-unit variance score (Section 3)" (severity := moderate)
+  (scope := definition)
 
 /-- Algorithm 1 sets `ε_T` to a tenth of the smallest estimated risk, which nothing ties to the
 estimation errors, so Theorem 4.5 doesn't certify the reported shortlists. Checked exactly in
 Python. -/
 paper_not_formalized "Shortlist tolerance (Algorithm 1)" (severity := moderate)
+  (scope := definition)
 
 end Paper
 end ShekharHoward

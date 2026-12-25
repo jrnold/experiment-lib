@@ -47,11 +47,11 @@ open ExperimentLib.ResultsIndex
 /-- Section 2.1: the realized outcome `Y = Y(D)` with `D = D(Z)` and `D(C) = 0` (exclusion
 restriction, SUTVA, one-sided noncompliance). Randomization enters each theorem as
 `Z ⫫ (potential outcomes, D(T), pre-treatment variables)`, read jointly. -/
-@[paper_result "Section 2.1, assumptions" (verdict := asStated)]
+@[paper_result "Section 2.1, assumptions" (verdict := asStated) (scope := definition)]
 alias sec_2_1_outcome := outcome
 
 /-- Section 2.1: `ATET = E[Y(1) - Y(0) | D = 1]`. -/
-@[paper_result "Section 2.1, assumptions" (verdict := asStated)]
+@[paper_result "Section 2.1, assumptions" (verdict := asStated) (scope := definition)]
 alias sec_2_1_atet := atet
 
 /-! ### The ATET display (p. 9) -/
@@ -91,12 +91,12 @@ alias sec_3_1_3_too_high := atet_lt_atetPSA_iff
 /-! ### ITT and ghost ads: equations (2) to (4) -/
 
 /-- Equation (2): `ITT = E[Y | Z = T, ξ = 1] - E[Y | Z = C, ξ = 1]`. -/
-@[paper_result "Equation (2)" (verdict := asStated)]
+@[paper_result "Equation (2)" (verdict := asStated) (scope := definition)]
 alias eq_2 := itt
 
 /-- Equation (3): if exposure requires eligibility (`D(T) = 1 ⇒ ξ = 1`),
 `ATET = ITT / Pr[D = 1 | Z = T, ξ = 1]` (Imbens and Angrist 1994; Bloom 1984). -/
-@[paper_result "Equation (3)" (verdict := asStated) (severity := minor)]
+@[paper_result "Equation (3)" (verdict := asStated) (severity := minor) (scope := cited)]
 alias eq_3 := atet_eq_itt_div
 
 /-- Equation (4): the ghost-ad control group, logged as `D = GA` exactly when `D(T) = 1`,
@@ -162,15 +162,15 @@ alias lemma_4 := latePGA_eq_wald
 /-! ### Footnote 7 and Appendix A -/
 
 /-- Footnote 7: the t-statistic equation is equivalent to `4 p (1 - p) = 0.21`. -/
-@[paper_result "Footnote 7" (verdict := asStated)]
+@[paper_result "Footnote 7" (verdict := asStated) (scope := numerical)]
 alias fn_7 := footnote7_iff
 
 /-- Footnote 7: its roots are `(1 ± √0.79)/2`. -/
-@[paper_result "Footnote 7" (verdict := asStated)]
+@[paper_result "Footnote 7" (verdict := asStated) (scope := numerical)]
 alias fn_7_roots := footnote7_iff_root
 
 /-- Footnote 7: the root below one half lies in `(0.0555, 0.0556)`, so `p = 5.6%`. -/
-@[paper_result "Footnote 7" (verdict := asStated)]
+@[paper_result "Footnote 7" (verdict := asStated) (scope := numerical)]
 alias fn_7_value := footnote7_root_bounds
 
 /-- Appendix A: `N · Var(y) = Σ yᵢ² - (Σ yᵢ)²/N`. -/
@@ -190,7 +190,7 @@ alias app_A_nonzero := appendixA_sum_sq_nonzero
 /-- Section 5.3's cost figures are arithmetic on rounded inputs, recomputed in the mirror test:
 "save 58%" is `1 - 3/7 = 57.1%`, the "$45,000" PSA cost is `$30,500 × 10/7 = $43,571`, and
 "costs fall 83%" uses `p = 6%` (`p = 5.56%` gives 84%). -/
-paper_not_formalized "Section 5.3, cost claims" (severity := nit)
+paper_not_formalized "Section 5.3, cost claims" (severity := nit) (scope := numerical)
 
 end Paper
 end JohnsonLewisNubbemeyer

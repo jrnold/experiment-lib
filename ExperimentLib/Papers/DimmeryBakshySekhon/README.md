@@ -41,9 +41,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - `DimmeryBakshySekhon.Paper.witness_sec_2_consistency` (Section 2, consistency): Consistency applied to four arms with means `0, 1, 2, 3` and `σₖ² = 1/(n + 1)`.
 
-### Not formalized
+### Quoted from other papers
 
 - **Section 3.1, maximum of two normals**: §3.1, the expected maximum of two normals (Nadarajah & Kotz 2008), cited.
+
+### No claim to formalize
+
 - **Section 3, simulations**: §3.1–3.2 simulations (MSE, coverage, regret, best-arm play) are empirical.
 - **Section 3.2, Thompson sampling**: §3.2 sequential decisions: no theorem. The bandit uses a beta prior fitted to the arm means, not Eq. (1).
 

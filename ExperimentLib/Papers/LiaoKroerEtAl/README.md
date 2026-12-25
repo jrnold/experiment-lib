@@ -41,16 +41,22 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LiaoKroerEtAl.Paper.witness_theta` (Section 4.1 (bias of the contaminated multipliers)): `β*_α − β* = Θ(α)` on the witness.
 - `LiaoKroerEtAl.Paper.witness_standing` (Definition 2, Definition 3, Definition 4, Definition 5): SMO and SCS hold on the witness, and it is an FPPE.
 
-### Not formalized
+### Not yet formalized
 
-- **Definition 1**: The limit FPPE over a general item space. The finite case is Definitions 4 and 5; PaperLib's `GameTheory.IsLimitFPPE` formalizes the continuum object.
-- **Equation (3)**: `β* = argmin H` in the limit market (cited). The finite case is Equation (4).
-- **Equation (8)**: The plug-in estimator, a statistical object.
-- **Lemma 1**: Shapiro's perturbation theorem (cited). In the finite case the explicit formula for `β*_α` replaces it. PaperLib has the smooth, unique-multiplier case (`Optimization.hasFDerivWithinAt_postOptimalSensitivity`), but not Shapiro's version with non-unique multipliers over a general item space.
-- **Lemma 2**: Stewart's matrix-inverse perturbation bound (cited), used only for Theorem 3.
 - **Theorem 2**: Consistency of the estimator: needs the limit theory of Liao and Kroer (2023).
 - **Theorem 3**: Asymptotic normality of the estimator.
 - **Theorem 4**: The debiased revenue and its CLT.
+
+### Definitions and assumptions, not formalized
+
+- **Definition 1**: The limit FPPE over a general item space. The finite case is Definitions 4 and 5; PaperLib's `GameTheory.IsLimitFPPE` formalizes the continuum object.
+- **Equation (8)**: The plug-in estimator, a statistical object.
+
+### Quoted from other papers
+
+- **Equation (3)**: `β* = argmin H` in the limit market (cited). The finite case is Equation (4).
+- **Lemma 1**: Shapiro's perturbation theorem (cited). In the finite case the explicit formula for `β*_α` replaces it. PaperLib has the smooth, unique-multiplier case (`Optimization.hasFDerivWithinAt_postOptimalSensitivity`), but not Shapiro's version with non-unique multipliers over a general item space.
+- **Lemma 2**: Stewart's matrix-inverse perturbation bound (cited), used only for Theorem 3.
 
 ## Build and checks
 

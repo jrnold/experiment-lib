@@ -48,13 +48,16 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `HuWager.Paper.witness_cor_8_applied` (Corollary 8): Corollary 8's squared-bias bound applied with `t_mix = 1`, `k = 1`, and `b = C₁ = 1`.
 - `HuWager.Paper.witness_cor_3_applied` (Corollary 3): Corollary 3's squared-bias bound applied to the same chain and design.
 
-### Not formalized
+### Not yet formalized
 
 - **Theorem 1, variance (Lemma 12)**: Theorem 1's variance bound (Lemma 12) needs the joint law of states, the noise and second moments of the self-normalized weights. The proof was read and its design-only inputs checked exactly in Python; no gap was found.
 - **Theorem 5, variance (Lemma 17)**: Theorem 5's variance bound (Lemma 17) and the resulting `44Λ² t_mix log T/T`. The proof was read and its design-only inputs checked exactly in Python; no gap was found.
 - **Corollaries 2 and 7, lower bound** (minor): The lower bound of Corollaries 2 and 7 (no regular switchback beats `T^{−2/3}`) has no proof in the paper: the "A Lower Bound" appendix comes after `\end{document}` and is an unfinished Le Cam sketch. The claim is true for `Λ, Ψ > 0` and `0 < ρ < 1` by a hand argument with three finite chains (note).
 - **Theorems 4 and 6 (CLTs)**: The CLTs (Theorems 4 and 6) and their lemmas (13 to 15, 18 to 20) are asymptotic. The design-only input of Lemma 19, `Var Σ Z_i Z_{i−1} = (5k − 2)/16`, is checked in Python.
 - **Lemma 9 and Theorem 10 (jackknife)**: Jackknife variance estimation (Lemma 9, Theorem 10).
+
+### No claim to formalize
+
 - **§5 numerical experiments** (remark): Section 5's numerical experiments. The random-walk chain of Section 5.1 does not contract total variation in one step, as Assumption 2 asks, only over 4 steps (exact check); the paper does not claim the assumption for it.
 
 ## Build and checks

@@ -42,14 +42,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Pollmann.Paper.witness_thm_4` (Theorem 4): A sequence satisfying the hypotheses of Theorem 4.
 - `Pollmann.Paper.witness_thm_4_full` (Theorem 4): A sequence satisfying the hypotheses of Theorem 4, with locations outside the candidate set.
 
-### Not formalized
+### Not yet formalized
 
 - **Theorem 1(v) under Assumption 3(b)**: The 3(b) version needs the conditional-expectation exposure outcomes, a variance identity for the new summands and a Slutsky step in CDF form; feasible, not done.
 - **Theorem 1(i) at rate o_p(σ)**: The rate `τ̂ − τ̃ = o_p(σ)` needs `T/W_t − μ_t →p 0` at rate `\|𝕊\|^{-1/2}`, a ratio estimator.
 - **Theorem 3** (remark): Cross-fitted estimator with spatial folds; a large formalization. The theorem assumes the CLT it would most need, and its proof uses that `π̂_s` depends on `s` only through `Z_s` and the fold, which the statement does not say.
 - **Theorem 5**: The LASSO rate under restricted eigenvalues is upstream (PaperLib `SparseRegression`, TauCeti `Lasso/Rates`). The noise bound over clusters and the design-based assembly are not done.
-- **Online Appendix 6, τ̂_nearest**: Online Appendix 6 only claims `E τ̂_nearest ≈ τ(d)`, with no statement to check.
 - **Online Appendix 2, second example** (nit): The second Conley example says `σ²_rect < n Var(β̃₁)` except at `a₂ = 1`. By the paper's own formulas the gap is `(1 + a₂)²/32`, so equality is at `a₂ = −1` (exact enumeration in the mirror test).
+
+### Can't be formalized: no precise claim
+
+- **Online Appendix 6, τ̂_nearest**: Online Appendix 6 only claims `E τ̂_nearest ≈ τ(d)`, with no statement to check.
 
 ## Build and checks
 

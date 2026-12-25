@@ -32,7 +32,28 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `WangSamiiChangAronow.Paper.witness_prop_2` (Proposition 2): Own-treatment circle averages at `p = 1/2` satisfy every hypothesis of Proposition 2.
 - `WangSamiiChangAronow.Paper.witness_prop_6` (Proposition 6): The counterexample's two-node schedule with `B(i) = {i}` satisfies the hypotheses of the corrected Proposition 6, which gives `9/2 ≤ 5`.
 
-### Not formalized
+### Not yet formalized
+
+- **Proposition 3**: Proposition 3 (Hájek CLT): a delta-method step on top of Proposition 2's CLT; not attempted. The converging-together lemma it needs is in Causalean (`finiteDesign_cdf_converging_together`). The linearization it uses is Lemma A.3.
+- **Proposition 4**: Proposition 4 (coverage): asymptotic. Part (i) rests on the SAH bound, whose printed population form is wrong (counted at Proposition 6).
+- **Proposition 5**: Proposition 5 (HAC consistency): asymptotic.
+- **Proposition 8** (moderate): Proposition 8 (observational IPW with a logistic propensity model): false as printed when the propensity varies and the model is not saturated. The linearization corrects unit `i` by `(Zᵢ − pᵢ)/pᵢ · Cᵢ'β₁` where the gradient gives `(Zᵢ − pᵢ) Cᵢ'H⁻¹g`, so the linearization, variance, CLT and coverage claims fail. Witness: `C ∈ {1, 2}` with `p = 2/3, 4/5`, half the nodes each, no interference, `μᵢ(0) = 0` and `μᵢ(1) = Cᵢ ± 1/100`: the printed limit of `N·V` is `3/80000`, the true one `40291/7760000`. Checked by hand and in the Python test, not in Lean.
+- **Proposition 9**: Proposition 9 (CLT under weak dependence, NED): asymptotic; the upstream search found no CLT for spatial near-epoch-dependent arrays.
+- **Proposition 10**: Proposition 10 (HAC under weak dependence): asymptotic.
+- **Lemma A.3** (minor): Lemma A.3 (linearization of Hájek): asymptotic. The printed expansion divides the control term by `Np`; it should be `N(1 − p)`, as Lemma A.4 and Proposition 7 use. For `p ≠ 1/2` the printed expansion is not within `o_p(N^{-1/2})` of the Hájek estimator in general (by hand).
+- **Lemma A.4** (remark): Lemma A.4 (variance of the linearized Hájek estimator): the exact identity is checked by enumeration in the Python test; it is Lemma A.2's computation on shifted outcomes. Under C5 the bound `Ṽ_HA` holds exactly at every `N`, not only in the limit.
+- **Lemma C.1**: Lemmas C.1–C.10 and Remark C.1: mixingale and NED machinery for Appendix C.
+- **Lemma C.2**: See Lemma C.1.
+- **Lemma C.3**: See Lemma C.1.
+- **Lemma C.4**: See Lemma C.1.
+- **Lemma C.5**: See Lemma C.1.
+- **Lemma C.6**: See Lemma C.1.
+- **Lemma C.7**: See Lemma C.1.
+- **Lemma C.8**: See Lemma C.1.
+- **Lemma C.9**: See Lemma C.1.
+- **Lemma C.10**: See Lemma C.1.
+
+### Definitions and assumptions, not formalized
 
 - **C1**: C1 (Bernoulli design) is `bd p`.
 - **C2**: C2 (bounded outcomes) is the hypothesis `\|μᵢ\| ≤ Y` of Proposition 2.
@@ -48,26 +69,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **C11**: See C7.
 - **C12**: See C7.
 - **Definition 1**: Definition 1 (`L²`-NED): used only in Appendix C.
-- **Proposition 3**: Proposition 3 (Hájek CLT): a delta-method step on top of Proposition 2's CLT; not attempted. The converging-together lemma it needs is in Causalean (`finiteDesign_cdf_converging_together`). The linearization it uses is Lemma A.3.
-- **Proposition 4**: Proposition 4 (coverage): asymptotic. Part (i) rests on the SAH bound, whose printed population form is wrong (counted at Proposition 6).
-- **Proposition 5**: Proposition 5 (HAC consistency): asymptotic.
-- **Proposition 8** (moderate): Proposition 8 (observational IPW with a logistic propensity model): false as printed when the propensity varies and the model is not saturated. The linearization corrects unit `i` by `(Zᵢ − pᵢ)/pᵢ · Cᵢ'β₁` where the gradient gives `(Zᵢ − pᵢ) Cᵢ'H⁻¹g`, so the linearization, variance, CLT and coverage claims fail. Witness: `C ∈ {1, 2}` with `p = 2/3, 4/5`, half the nodes each, no interference, `μᵢ(0) = 0` and `μᵢ(1) = Cᵢ ± 1/100`: the printed limit of `N·V` is `3/80000`, the true one `40291/7760000`. Checked by hand and in the Python test, not in Lean.
-- **Proposition 9**: Proposition 9 (CLT under weak dependence, NED): asymptotic; the upstream search found no CLT for spatial near-epoch-dependent arrays.
-- **Proposition 10**: Proposition 10 (HAC under weak dependence): asymptotic.
-- **Lemma A.3** (minor): Lemma A.3 (linearization of Hájek): asymptotic. The printed expansion divides the control term by `Np`; it should be `N(1 − p)`, as Lemma A.4 and Proposition 7 use. For `p ≠ 1/2` the printed expansion is not within `o_p(N^{-1/2})` of the Hájek estimator in general (by hand).
-- **Lemma A.4** (remark): Lemma A.4 (variance of the linearized Hájek estimator): the exact identity is checked by enumeration in the Python test; it is Lemma A.2's computation on shifted outcomes. Under C5 the bound `Ṽ_HA` holds exactly at every `N`, not only in the limit.
+
+### Quoted from other papers
+
 - **Lemma A.5** (minor): Lemma A.5 (Ogburn et al.): cited. As quoted it needs a lower bound on the variance of the sum: with `U₁ = ±1` and every other `Uᵢ = 0` the standardized sum is `±1` for every `N` (by hand). The paper applies it with `N·Var` bounded below. The cited source was not checked.
 - **Lemma A.6**: Lemma A.6 (logistic regression): cited, asymptotic.
-- **Lemma C.1**: Lemmas C.1–C.10 and Remark C.1: mixingale and NED machinery for Appendix C.
-- **Lemma C.2**: See Lemma C.1.
-- **Lemma C.3**: See Lemma C.1.
-- **Lemma C.4**: See Lemma C.1.
-- **Lemma C.5**: See Lemma C.1.
-- **Lemma C.6**: See Lemma C.1.
-- **Lemma C.7**: See Lemma C.1.
-- **Lemma C.8**: See Lemma C.1.
-- **Lemma C.9**: See Lemma C.1.
-- **Lemma C.10**: See Lemma C.1.
+
+### No claim to formalize
+
 - **Remark C.1**: See Lemma C.1.
 
 ## Build and checks
