@@ -19,73 +19,82 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| §6.3 expectation identity | Corrected | major | `SuYan.Paper.sec_6_3_naive_decomp`, `SuYan.Paper.sec_6_3_contrast_eq_olr`, `SuYan.Paper.sec_6_3_E_naive_decomp`, `SuYan.Paper.sec_6_3_E_naive_symm`, `SuYan.Paper.sec_6_3_ratio_of_means`, `SuYan.Paper.sec_6_3_counterexample`, `SuYan.Paper.sec_6_3_cr_counterexample`, `SuYan.Paper.sec_6_3_weighted_counterexample`, `SuYan.Paper.sec_6_3_alpha_counterexample` |
+| §6.3 expectation identity | Corrected | moderate | `SuYan.Paper.sec_6_3_naive_decomp`, `SuYan.Paper.sec_6_3_contrast_eq_olr`, `SuYan.Paper.sec_6_3_E_naive_decomp`, `SuYan.Paper.sec_6_3_E_naive_symm`, `SuYan.Paper.sec_6_3_ratio_of_means`, `SuYan.Paper.sec_6_3_independent_counterexample`, `SuYan.Paper.sec_6_3_counterexample`, `SuYan.Paper.sec_6_3_cr_counterexample`, `SuYan.Paper.sec_6_3_weighted_counterexample`, `SuYan.Paper.sec_6_3_alpha_counterexample` |
 | §6.3 baseline balance after filtering | Conditional | minor | `SuYan.Paper.sec_6_3_baseline_zero`, `SuYan.Paper.sec_6_3_filter_selection_bias` |
-| §6.3 attenuation claim | As stated | remark | `SuYan.Paper.sec_6_3_gap_le_one`, `SuYan.Paper.sec_6_3_gap_nonneg` |
-| §6.4 corrected estimator | Conditional | moderate | `SuYan.Paper.sec_6_4_exact`, `SuYan.Paper.sec_6_4_eq_arm`, `SuYan.Paper.sec_6_4_arm_eq`, `SuYan.Paper.sec_6_4_arm_exact`, `SuYan.Paper.sec_6_4_full_effect_mean`, `SuYan.Paper.sec_6_4_full_effect_estimator`, `SuYan.Paper.sec_6_4_counterexample`, `SuYan.Paper.sec_6_4_expectation_counterexample` |
-| §6.4 ratio bias caveat | As stated | remark | `SuYan.Paper.sec_6_4_ratio_bias` |
+| §6.3 attenuation claim | As stated | remark | `SuYan.Paper.sec_6_3_alpha_gap_lt_one`, `SuYan.Paper.sec_6_3_one_sub_alpha_gap`, `SuYan.Paper.sec_6_3_naive_attenuated`, `SuYan.Paper.sec_6_3_gap_le_one`, `SuYan.Paper.sec_6_3_gap_nonneg` |
+| §6.4 corrected estimator | Corrected | moderate | `SuYan.Paper.sec_6_4_interpretation_counterexample`, `SuYan.Paper.sec_6_4_factor`, `SuYan.Paper.sec_6_4_no_spillover`, `SuYan.Paper.sec_6_4_exact`, `SuYan.Paper.sec_6_4_error`, `SuYan.Paper.sec_6_4_error_bound`, `SuYan.Paper.sec_6_4_eq_arm`, `SuYan.Paper.sec_6_4_arm_eq`, `SuYan.Paper.sec_6_4_arm_exact`, `SuYan.Paper.sec_6_4_full_effect_mean`, `SuYan.Paper.sec_6_4_full_effect_estimator`, `SuYan.Paper.sec_6_4_counterexample`, `SuYan.Paper.sec_6_4_expectation_counterexample`, `SuYan.Paper.sec_6_4_ratio_bias` |
 | §6.5 reweighting identity | As stated |  | `SuYan.Paper.sec_6_5_weights_sum`, `SuYan.Paper.sec_6_5_pop_ate`, `SuYan.Paper.sec_6_5_swi_sub` |
 | §6.5 SWI generalizes | Conditional | moderate | `SuYan.Paper.sec_6_5_swi_eq`, `SuYan.Paper.sec_6_5_swi_attenuation` |
 | §6.5 trimming | As stated | remark | `SuYan.Paper.sec_6_5_trimming`, `SuYan.Paper.sec_6_5_trimming_counterexample` |
 | Appendix theorem | As stated |  | `SuYan.Paper.appendix_total_loss`, `SuYan.Paper.appendix_total_loss_argmax`, `SuYan.Paper.appendix_olr_argmax` |
 | §9.1 alter randomization | As stated |  | `SuYan.Paper.sec_9_1_fixed_alters` |
+| §9.1 identification claim | Corrected | minor | `SuYan.Paper.sec_9_1_unbiased`, `SuYan.Paper.sec_9_1_score_mean` |
 
 ### Non-vacuity witnesses
 
 - `SuYan.Paper.witness_corrected_exact` (§6.4 corrected estimator): Four egos, 0/1 weights, the argmax rule with no ties, a heterogeneous baseline with zero arm difference: every hypothesis of the §6.4 exactness theorems holds.
+- `SuYan.Paper.witness_alpha_gap` (§6.3 attenuation claim): The same instance satisfies the hypotheses of the strict-inequality theorem.
 - `SuYan.Paper.witness_gap` (§6.3 attenuation claim): The same instance satisfies the hypotheses of the gap lemma.
 - `SuYan.Paper.witness_olr_argmax` (Appendix theorem): The same instance satisfies the hypotheses of the appendix theorem.
 - `SuYan.Paper.witness_ratio_of_means` (§6.3 expectation identity): Balanced complete randomization of four egos satisfies the hypotheses of the ratio-of-means theorem, with a nonzero mean contrast.
 - `SuYan.Paper.witness_swi` (§6.5 SWI generalizes): Three egos in two strata where the per-stratum estimates match the population CATEs.
 - `SuYan.Paper.witness_trimming` (§6.5 trimming): The trimming hypotheses hold for the trimming caveat's population.
+- `SuYan.Paper.witness_exposure_regression` (§9.1 identification claim): Ex8's 0/1 graph with `p = 1/2` satisfies the hypotheses of the unbiasedness theorem.
 
 ### Not formalized
 
 - **§4–5 clustering algorithms**: The clustering algorithms (§4–5) are heuristics; only the argmax step that the appendix theorem is about is formalized.
-- **§5.4 MultiEgoCluster justification**: §5.4's justification of MultiEgoCluster is informal: a shared alter can still carry spillover between egos in one multi-ego.
+- **§5.4 MultiEgoCluster justification**: §5.4's justification of MultiEgoCluster is informal and conditional: egos in one multi-ego share a variant, but a shared alter can still go to the other variant when other multi-egos outweigh them.
 - **§6.5 confidence interval**: The confidence interval from per-stratum standard errors treats strata as independent, though they share alters; no claim is formalized.
 - **§6.5 bootstrap and ablation**: The bootstrap and the ablation heuristic are not mathematical claims.
-- **§9.3 Horvitz-Thompson estimator**: The displayed Horvitz–Thompson estimator pairs an ego's own assignment with an exposure probability; the correct exposure-based version is in the Aronow & Samii folder.
+- **§9.3 Horvitz-Thompson estimator**: The display uses `Zᵢ`, which the paper never defines, so no claim is formalized; exposure-based Horvitz–Thompson estimators are in the Aronow & Samii folder.
 - **§4.4 complexity and §4.5 MDE**: Computational complexity (§4.4) and the MDE ∝ 1/√n heuristic (§4.5): implementation and power heuristics.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.SuYan.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.DesignCore`, `ExperimentLib.Core.Design.MixtureDesign`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Designs.Bernoulli`, `Causalean.Stat.FiniteDesign.DesignCore`, `ExperimentLib.Core.Design.MixtureDesign`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_su_yan.py`.
 <!-- END GENERATED -->
 
 ## Formalization Notes
 
-The appendix theorem on per-iteration optimality of the alter assignment holds as stated, as does
-the §6.5 reweighting identity. The points below are places where the printed statements and the
-formal ones differ. Each one comes with a Lean counterexample and, where one exists, the repair that
-the formalization proves. The full argument is in
+These notes are about arXiv v1; the published KDD version has not been read. The appendix theorem on
+per-iteration optimality of the alter assignment holds as stated, as does the §6.5 reweighting
+identity. The points below are places where the printed statements and the formal ones differ. The
+full argument, with the evidence for each finding, is in
 [`docs/notes/su-yan-proof-check.md`](../../../docs/notes/su-yan-proof-check.md).
 
-- **The §6.3 expectation identity** `E[μ̂_naive] = τ n̄ (α_T − α_C)` does not hold as stated, even in
-  the paper's own setting of 0/1 weights, the argmax rule with no ties, and zero baseline. With
-  three egos and the paired design on two complementary assignments, `α_T − α_C = 0` and
-  `(1 − OLR_T) − OLR_C = 0` in both realizations, yet `E[μ̂_naive] = τ/2`. With four egos under
-  balanced complete randomization, `E[μ̂_naive] = 3τ/4`, while the formula gives `5τ/8` with the
-  paper's `α` and `5τ/6` with the OLR estimates. The exact repair is
-  `E[μ̂_naive] = τ E[mean_T nᵀ − mean_C nᵀ]`, so the ratio of means equals `τ`.
+- **The §6.3 expectation identity** `E[μ̂_naive] = τ n̄ (α_T − α_C)` does not hold as printed. With
+  three egos assigned independently with probability 1/2 (the paper's Step 3), both arms nonempty,
+  0/1 weights, the argmax rule with no ties, and zero baseline, `E[μ̂_naive] = 2τ/3`, while the
+  formula gives `10τ/27`. It also fails under a paired design (`τ/2` against 0) and under balanced
+  complete randomization of four egos (`3τ/4` against `5τ/8`). The exact repair is
+  `E[μ̂_naive] = τ E[mean_T nᵀ − mean_C nᵀ]`, so the ratio of means equals `τ`. The introduction says
+  the correction rests on "graph structure assumptions", but the paper never states one. The failure
+  is in the unweighted `α`: with the loss-rate shares that §6.4 uses, the identity holds in large
+  samples under independent assignment without filtering. That last statement is a hand derivation
+  from the Lean error bound `abs_paperCorrected_sub_le`.
 - **Baseline balance after filtering** is assumed silently. `E[Ȳ_T(0) − Ȳ_C(0)] = 0` holds when
-  some involution of the assignment space preserves the design, swaps the arms, and fixes the
-  filter. The condition is necessary: a filter that drops one ego only when it is in control gives
-  `E[μ̂_naive] = 1/4` with no interference. Whether V3's filter satisfies it is open.
-- **The §6.4 estimator** `τ̂_corrected` returns `τ` exactly when both arms have mean degree `n̄`,
-  both arms have nonzero total weight, the contrast is nonzero, and the baseline difference is
-  zero. With one treated ego with 1 alter and one control ego with 3, it returns `τ/2`. It
-  estimates the per-alter `τ`; the ego-level effect of treating every alter is `τ n̄`, which
-  `μ̂_naive / (α̂_T − α̂_C)` estimates.
-- **The §6.5 SWI estimator** as written averages uncorrected stratum contrasts, so it inherits the
-  spillover attenuation: `SWI − τ_pop = τ Σ_s w_s (contrast_s − n̄_s^pop)`. Per-stratum
-  `μ̂_s / (α̂_{T,s} − α̂_{C,s})` is the repair. It recovers the population ATE when every stratum
-  estimate equals its population CATE. Trimming strata changes the estimand: the example gives 0
-  against `τ_pop = 1/2`.
+  some bijection of the assignment space preserves the design, swaps the arms, and fixes the
+  filter. The filter condition cannot simply be dropped: a filter that drops one ego only when it is
+  in control gives `E[μ̂_naive] = 1/4` with no interference. Whether V3's filter satisfies it is open.
+- **The §6.4 Interpretation paragraph** says the correction multiplies the naive effect by
+  `1/(α̂_T − α̂_C)`. The displayed estimator also divides by `n̄`. In one example the paragraph gives
+  `2τ` and the display gives `τ`. The display estimates the per-alter `τ`; the paragraph's quantity
+  estimates the ego-level effect of treating every alter, `τ n̄`.
+- **The §6.4 estimator** returns `τ` when both arms have mean degree `n̄`, both arms have nonzero
+  total weight, the contrast is nonzero, and the baseline difference is zero. With one treated ego
+  with 1 alter and one control ego with 3, it returns 1/2 at `τ = 1`.
+- **The §6.5 SWI estimator** averages stratum contrasts that are not corrected for spillover:
+  if they are `τ D_s`, then `SWI − τ_pop = τ Σ_s w_s (D_s − n̄_s^pop)`. It recovers the population ATE
+  when every stratum estimate equals its population CATE. Trimming strata changes the estimand: the
+  example gives 0 against `τ_pop = 1/2`.
+- **§9.1** is right that individual alter randomization gives a 0% expected difference between ego
+  arms, but not that `τ` is then unidentified: under the paper's §6.2 model,
+  `Σᵢ (nᵢᵀ − p nᵢ) Yᵢ` divided by a known constant is unbiased for `τ`.
 - **Weights versus counts.** The model counts alters, while OLR uses interaction weights, so
   `1 − OLR_T` estimates the treated share of weight. The correction is coherent for 0/1 weights or
   an outcome linear in treated weight.
 - Not formalized: the CI from per-stratum standard errors (strata share alters), the bootstrap, the
-  clustering heuristics of §4 to §5, and the §9.3 HT estimator, whose displayed form pairs `Zᵢ`
-  with an exposure probability.
+  clustering heuristics of §4 to §5, and the §9.3 HT display, which uses an undefined `Zᵢ`.

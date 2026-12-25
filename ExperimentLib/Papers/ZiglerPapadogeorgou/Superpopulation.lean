@@ -4,8 +4,10 @@ Papadogeorgou (arXiv:1807.08660v1, §5.2), with a known propensity score.
 
 The paper asserts (l. 294, l. 321) that eq. (16) is consistent and asymptotically normal "as the
 number of clusters `K` increases", "under superpopulation (of clusters) versions of Assumption 1
-and 2", and gives no proof. Its commented-out setup (l. 309, l. 323–330) draws the clusters
-`O_k ~ F₀` iid and bounds the propensity below by `ρ > 0`.
+and 2" as stated in Papadogeorgou, Mealli, and Zigler (arXiv:1711.01280), and gives no proof. That
+paper draws the clusters iid, bounds the propensity below by some `ρ > 0`, and its theorems also
+assume a bounded outcome. This file treats finitely many cluster types and the generic layer;
+`SuperpopulationGeneral.lean` proves the claim for general covariates.
 
 **Generic iid layer.** Cluster observations `X_k : Ω → O` are iid; the estimator is the sample
 mean `Ŷ_K = K⁻¹ ∑_{k < K} h(X_k)` of a per-cluster statistic `h` (`sampleMean`).
@@ -30,16 +32,18 @@ and positivity in every size class of positive probability (`obs_hatYk`).
 
 **Do the printed assumptions suffice?** On finitely many cluster types they do: every statistic
 has finite variance, and positivity is needed only for identification. In general they do not.
-* `memLp_ipw_of_overlap`, `ipw_clt_of_overlap`: with bounded numerators and the commented-out
-  overlap `e ≥ ρ > 0`, the IPW statistic is in `L²` and the CLT holds on any observation space.
+* `memLp_ipw_of_overlap`, `ipw_clt_of_overlap`: with bounded numerators and the cited paper's
+  floor `e ≥ ρ > 0`, the IPW statistic is in `L²` and the CLT holds on any observation space.
 * `clusterIPW_consistent_of_overlap`, `clusterIPW_clt_of_overlap`: the same for eq. (15) itself,
-  with any size classes and possibly infinite cluster types (`abs_clusterIPW_le`: `|Ŷ^k| ≤ B/ρ`).
-  They centre at `E Ŷ^k`; identification `E Ŷ^k = E[Ȳ^k]` is proved only on finite types.
+  with any size classes and possibly infinite cluster types, on the discrete σ-algebra
+  (`abs_clusterIPW_le`: `|Ŷ^k| ≤ B/ρ`). They centre at `E Ŷ^k`, for any `e ≥ ρ`; the identified
+  version with general covariates is in `SuperpopulationGeneral.lean`.
 * `Counterexample`: one unit per cluster, a covariate `n ∈ ℕ` with `Pr(X = n) = 2^{-(n+1)}`,
   propensity `e(n) = 2^{-(n+1)} > 0` (Assumption 1 holds) and `Y ≡ 1` (Assumption 2 holds
   trivially). The IPW statistic `A Y/e(X)` has mean `1 = E Y(1)` but infinite second moment, so
   the √K normal limit with finite variance is unavailable: the printed Assumption 1 (propensity
-  `> 0`) is not enough in a general covariate space. The paper's commented-out `ρ > 0` is.
+  `> 0`) is not enough alone in a general covariate space. The floor `ρ > 0` that the cited
+  super-population assumption adds is, with bounded outcomes.
 -/
 module
 
@@ -183,9 +187,9 @@ end Finite
 /-! ### Overlap in a general observation space -/
 
 /-- **Overlap gives a finite variance.** On [a finite measure](hyp:μ), if [the numerator is
-bounded by `A`](hyp:hG) and [the propensity is at least `ρ > 0`](hyp:hρ,he) (the commented-out
-form of Assumption 1), then [the IPW statistic `G(X)/e(X)` is in `L²`](goal), whatever the
-observation space. -/
+bounded by `A`](hyp:hG) and [the propensity is at least `ρ > 0`](hyp:hρ,he) (the cited paper's
+super-population positivity, arXiv:1711.01280), then [the IPW statistic `G(X)/e(X)` is in
+`L²`](goal), whatever the observation space. -/
 lemma memLp_ipw_of_overlap [IsFiniteMeasure μ] {G e : O → ℝ} (hGm : Measurable G)
     (hem : Measurable e) {X : Ω → O} (hX : AEMeasurable X μ) {A ρ : ℝ} (hρ : 0 < ρ)
     (hG : ∀ o, |G o| ≤ A) (he : ∀ o, ρ ≤ e o) : MemLp (fun ω => G (X ω) / e (X ω)) 2 μ := by
@@ -282,8 +286,8 @@ variable (c : ∀ s, Ωc s → C s) (π : ∀ s, Alloc (Sfull (N := N) (M := M) 
 `e_s(x, z)`](hyp:e) and [the key unit's treatment `a`](hyp:a), the [cluster IPTW
 estimate](goal) of [an observation `(s, ω, z)`](hyp:o) is
 `|M_s|⁻¹ ∑_j π(z_{(-i*)} | a) 1(z_{i*} = a) Y_j(z)/e_s(c ω, z)`. With the known propensity
-`e_s = prop (P s) (c s)` it is the paper's eq. (15); part 3 (JRN-646) plugs in an estimated
-parametric `e`. -/
+`e_s = prop (P s) (c s)` it is the paper's eq. (15); `EstimatedPropensity.lean` plugs in
+an estimated parametric `e`. -/
 noncomputable def clusterIPW (e : ∀ s, C s → (N s → Bool) → ℝ) (a : Bool) (o : ZObs Ωc N) : ℝ :=
   (∑ j, gKey (π o.1) (key o.1) a j (PSIM.res (Sfull o.1) j o.2.2)
       * Y o.1 o.2.1 j (PSIM.res (Sfull o.1) j o.2.2) / e o.1 (c o.1 o.2.1) o.2.2)
@@ -519,11 +523,12 @@ lemma memLp_clusterIPW {B ρ : ℝ} (hB : 0 ≤ B) (hρ : 0 < ρ)
       rw [Real.norm_eq_abs]; exact abs_clusterIPW_le c π key Y e hB hρ hπ hY he a (X ω))
 
 /-- **§5.2 with the overlap floor, any cluster types: consistency.** For [iid cluster
-observations](hyp:hindep,hident) with any size classes and any (possibly infinite) cluster types,
+observations](hyp:hindep,hident) with any size classes and possibly infinite cluster types (discrete
+σ-algebra, so only discrete laws),
 [allocations bounded by one](hyp:hπ), [outcomes `|Y| ≤ B`](hyp:hB,hY) and [a propensity model at
-least `ρ > 0`](hyp:hρ,he) (the paper's commented-out super-population positivity), [eq. (16) with
-that propensity converges almost surely to `E Ŷ^k`](goal). Identification `E Ŷ^k = E[Ȳ^k]` is
-proved only on finitely many cluster types (`E_clusterIPW`), not here. -/
+least `ρ > 0`](hyp:hρ,he) (the cited super-population positivity), [eq. (16) with
+that propensity converges almost surely to `E Ŷ^k`](goal). The propensity model need not be the
+true one, and the centre is not identified here; see `GeneralSuper.consistent`. -/
 theorem clusterIPW_consistent_of_overlap {B ρ : ℝ} (hB : 0 ≤ B) (hρ : 0 < ρ)
     (hπ : ∀ s j i b t, |π s j i b t| ≤ 1) (hY : ∀ s ω j v, |Y s ω j v| ≤ B)
     (he : ∀ s x z, ρ ≤ e s x z) (a : Bool) (X : ℕ → Ω' → ZObs Ωc N)
@@ -537,7 +542,8 @@ theorem clusterIPW_consistent_of_overlap {B ρ : ℝ} (hB : 0 ≤ B) (hρ : 0 < 
 /-- **§5.2 with the overlap floor, any cluster types: asymptotic normality.** Under the
 hypotheses of `clusterIPW_consistent_of_overlap` and for [`Z ~ N(0, Var Ŷ^k)`](hyp:hZ),
 [`√K (Ŷ_K − E Ŷ^k) → Z` in distribution](goal). This is the overlap repair of finding 2 wired to
-eq. (15); identification of the centre is not proved on infinite cluster types. -/
+eq. (15); identification of the centre is not proved here; see
+`GeneralSuper.asymp_normal`. -/
 theorem clusterIPW_clt_of_overlap {Ω'' : Type*} [MeasurableSpace Ω''] {P' : Measure Ω''}
     [IsProbabilityMeasure P'] {Z : Ω'' → ℝ} {B ρ : ℝ} (hB : 0 ≤ B) (hρ : 0 < ρ)
     (hπ : ∀ s j i b t, |π s j i b t| ≤ 1) (hY : ∀ s ω j v, |Y s ω j v| ≤ B)
@@ -670,8 +676,8 @@ theorem lintegral_ipw_sq : ∫⁻ o, ENNReal.ofReal (ipw o ^ 2) ∂ν = ⊤ := b
 /-- **Counterexample: the printed Assumption 1 does not give a finite variance.** Under [the law
 `ν`, which satisfies positivity `Pr(A = 1 | X = n) > 0` for every `n` and ignorability (`Y ≡ 1`)
 ](hyp:ν), [the IPW statistic is not in `L²`](goal), so `Var Ŷ^k = ∞` and the √K normal limit with
-finite variance does not apply. A positive lower bound `ρ` on the propensity (the paper's
-commented-out form) restores it (`memLp_ipw_of_overlap`). -/
+finite variance does not apply. A positive lower bound `ρ` on the propensity, which
+the super-population assumption cited at l. 321 includes, restores it (`memLp_ipw_of_overlap`). -/
 theorem not_memLp_ipw : ¬ MemLp ipw 2 ν := by
   intro h
   have hsq := h.integrable_sq

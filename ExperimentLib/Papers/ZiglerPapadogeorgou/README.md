@@ -18,10 +18,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | §3.2 Structured SUTVA | As stated |  | `ZP.Paper.structured_sutva`, `ZP.Paper.structured_sutva_iff`, `ZP.Paper.structured_sutva_off_set` |
-| §3.2 Partial interference | As stated |  | `ZP.Paper.partial_interference`, `ZP.Paper.partial_interference_iff` |
+| §3.2 Partial interference | As stated |  | `ZP.Paper.partial_interference_def`, `ZP.Paper.partial_interference`, `ZP.Paper.partial_interference_iff` |
 | Figure 1 | As stated |  | `ZP.Paper.fig_1a`, `ZP.Paper.fig_1b`, `ZP.Paper.fig_1c`, `ZP.Paper.fig_1c_not_block` |
 | §3.2 No interference (T = diag) | As stated |  | `ZP.Paper.single_unit`, `ZP.Paper.single_unit_DE`, `ZP.Paper.single_unit_IE` |
-| Equation (1) | As stated |  | `ZP.Paper.eq_1` |
+| Equation (1) | As stated | nit | `ZP.Paper.eq_1` |
 | Equation (2) | As stated |  | `ZP.Paper.eq_2` |
 | Equation (3) | As stated |  | `ZP.Paper.eq_3` |
 | Equation (4) | As stated |  | `ZP.Paper.eq_4` |
@@ -30,22 +30,22 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Equation (7) | As stated |  | `ZP.Paper.eq_7` |
 | Equation (8) | As stated |  | `ZP.Paper.eq_8`, `ZP.Paper.eq_8_estimator` |
 | Equation (9) | As stated |  | `ZP.Paper.eq_9`, `ZP.Paper.eq_9_estimator` |
-| §4.3 Intervention-indexed effects | As stated |  | `ZP.Paper.sec_4_3_double_count`, `ZP.Paper.sec_4_3_biregular` |
+| §4.3 Intervention-indexed effects | As stated |  | `ZP.Paper.sec_4_3_DEi`, `ZP.Paper.sec_4_3_double_count`, `ZP.Paper.sec_4_3_biregular` |
 | Equation (10) | As stated |  | `ZP.Paper.eq_10` |
 | Equation (11) | As stated |  | `ZP.Paper.eq_11` |
 | Equation (12) | As stated | nit | `ZP.Paper.eq_12` |
 | Equation (13) | Corrected | moderate | `ZP.Paper.eq_13`, `ZP.Paper.eq_13_weighted`, `ZP.Paper.eq_13_equal_sizes`, `ZP.Paper.eq_13_counterexample` |
-| Equation (14) | Corrected | moderate | `ZP.Paper.eq_14`, `ZP.Paper.eq_14_weighted`, `ZP.Paper.eq_14_equal_sizes` |
+| Equation (14) | Corrected | moderate | `ZP.Paper.eq_14`, `ZP.Paper.eq_14_weighted`, `ZP.Paper.eq_14_equal_sizes`, `ZP.Paper.eq_14_counterexample` |
 | Equation (15) | As stated |  | `ZP.Paper.eq_15` |
 | Equation (16) | As stated |  | `ZP.Paper.eq_16` |
 | Assumption 1 | As stated |  | `ZP.Paper.assumption_1`, `ZP.Paper.assumption_1_obs` |
 | Assumption 2 | As stated |  | `ZP.Paper.assumption_2` |
 | §5.2 Unbiasedness | As stated |  | `ZP.Paper.sec_5_2_unbiased`, `ZP.Paper.sec_5_2_unbiased_pop`, `ZP.Paper.sec_5_2_DE`, `ZP.Paper.sec_5_2_IE`, `ZP.Paper.sec_5_2_identification`, `ZP.Paper.sec_5_2_ipw` |
-| §4.2 Outcome-indexed effects | As stated |  | `ZP.Paper.sec_4_2_estimator` |
-| §5.2 Asymptotics, known propensity | Conditional | minor | `ZP.Paper.sec_5_2_superpop_mean`, `ZP.Paper.sec_5_2_consistent`, `ZP.Paper.sec_5_2_asymp_normal`, `ZP.Paper.sec_5_2_DE_consistent`, `ZP.Paper.sec_5_2_DE_asymp_normal`, `ZP.Paper.sec_5_2_IE_consistent`, `ZP.Paper.sec_5_2_IE_asymp_normal`, `ZP.Paper.sec_5_2_slln`, `ZP.Paper.sec_5_2_clt`, `ZP.Paper.sec_5_2_finite_variance`, `ZP.Paper.sec_5_2_overlap_variance`, `ZP.Paper.sec_5_2_overlap_clt`, `ZP.Paper.sec_5_2_cluster_overlap_consistent`, `ZP.Paper.sec_5_2_cluster_overlap_clt`, `ZP.Paper.sec_5_2_counterexample_law`, `ZP.Paper.sec_5_2_counterexample_mean`, `ZP.Paper.sec_5_2_counterexample`, `ZP.Paper.sec_5_2_design_kolmogorov_generic`, `ZP.Paper.sec_5_2_design_kolmogorov_ipw`, `ZP.Paper.sec_5_2_design_kolmogorov`, `ZP.Paper.sec_5_2_design_DE_kolmogorov`, `ZP.Paper.sec_5_2_design_clt`, `ZP.Paper.sec_5_2_design_variance` |
+| §4.2 Outcome-indexed effects | As stated |  | `ZP.Paper.sec_4_2_DEbarM`, `ZP.Paper.sec_4_2_IEbarM`, `ZP.Paper.sec_4_2_estimator` |
+| §5.2 Asymptotics, known propensity | Conditional | remark | `ZP.Paper.sec_5_2_general_consistent`, `ZP.Paper.sec_5_2_general_asymp_normal`, `ZP.Paper.sec_5_2_general_contrast_consistent`, `ZP.Paper.sec_5_2_general_contrast_asymp_normal`, `ZP.Paper.sec_5_2_general_identification`, `ZP.Paper.sec_5_2_superpop_mean`, `ZP.Paper.sec_5_2_consistent`, `ZP.Paper.sec_5_2_asymp_normal`, `ZP.Paper.sec_5_2_DE_consistent`, `ZP.Paper.sec_5_2_DE_asymp_normal`, `ZP.Paper.sec_5_2_IE_consistent`, `ZP.Paper.sec_5_2_IE_asymp_normal`, `ZP.Paper.sec_5_2_slln`, `ZP.Paper.sec_5_2_clt`, `ZP.Paper.sec_5_2_finite_variance`, `ZP.Paper.sec_5_2_overlap_variance`, `ZP.Paper.sec_5_2_overlap_clt`, `ZP.Paper.sec_5_2_cluster_overlap_consistent`, `ZP.Paper.sec_5_2_cluster_overlap_clt`, `ZP.Paper.sec_5_2_counterexample_law`, `ZP.Paper.sec_5_2_counterexample_mean`, `ZP.Paper.sec_5_2_counterexample`, `ZP.Paper.sec_5_2_design_kolmogorov_generic`, `ZP.Paper.sec_5_2_design_kolmogorov_ipw`, `ZP.Paper.sec_5_2_design_kolmogorov`, `ZP.Paper.sec_5_2_design_DE_kolmogorov`, `ZP.Paper.sec_5_2_design_clt`, `ZP.Paper.sec_5_2_design_variance` |
 | §6 Bernoulli allocation | As stated |  | `ZP.Paper.sec_6_allocation`, `ZP.Paper.sec_6_allocation_prob` |
-| §5.1 Cluster average gloss | As stated | nit | `ZP.Paper.sec_5_1_not_implementable`, `ZP.Paper.sec_5_1_not_implementable_bern` |
-| §5.2 Asymptotics, estimated propensity | Conditional | remark | `ZP.Paper.sec_5_2_estimated_asymLinear`, `ZP.Paper.sec_5_2_estimated_asymp_normal_general`, `ZP.Paper.sec_5_2_sandwich`, `ZP.Paper.sec_5_2_estimated_influence`, `ZP.Paper.sec_5_2_estimated_consistent`, `ZP.Paper.sec_5_2_estimated_asymp_normal`, `ZP.Paper.sec_5_2_estimated_spec`, `ZP.Paper.sec_5_2_estimated_variance`, `ZP.Paper.sec_5_2_estimated_variance_le`, `ZP.Paper.sec_5_2_estimated_regularity`, `ZP.Paper.sec_5_2_estimated_intercept_consistent`, `ZP.Paper.sec_5_2_estimated_intercept_asymp_normal`, `ZP.Paper.sec_5_2_estimated_intercept_variance`, `ZP.Paper.sec_5_2_estimated_intercept_regularity` |
+| §5.1 Cluster average gloss | As stated | remark | `ZP.Paper.sec_5_1_average`, `ZP.Paper.sec_5_1_not_implementable`, `ZP.Paper.sec_5_1_not_implementable_bern` |
+| §5.2 Asymptotics, estimated propensity | Partial | remark | `ZP.Paper.sec_5_2_estimated_asymLinear`, `ZP.Paper.sec_5_2_estimated_asymp_normal_general`, `ZP.Paper.sec_5_2_sandwich`, `ZP.Paper.sec_5_2_estimated_influence`, `ZP.Paper.sec_5_2_estimated_consistent`, `ZP.Paper.sec_5_2_estimated_asymp_normal`, `ZP.Paper.sec_5_2_estimated_spec`, `ZP.Paper.sec_5_2_estimated_variance`, `ZP.Paper.sec_5_2_estimated_variance_le`, `ZP.Paper.sec_5_2_estimated_regularity`, `ZP.Paper.sec_5_2_estimated_intercept_consistent`, `ZP.Paper.sec_5_2_estimated_intercept_asymp_normal`, `ZP.Paper.sec_5_2_estimated_intercept_variance`, `ZP.Paper.sec_5_2_estimated_intercept_regularity` |
 
 ### Non-vacuity witnesses
 
@@ -63,6 +63,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `ZP.Paper.witness_superpop_consistent` (§5.2 Asymptotics, known propensity): The same clusters: eq. (16) is consistent.
 - `ZP.Paper.witness_superpop_asymp_normal` (§5.2 Asymptotics, known propensity): The same clusters: eq. (16) is asymptotically normal.
 - `ZP.Paper.witness_superpop_var_pos` (§5.2 Asymptotics, known propensity): The same clusters: the limiting variance is positive.
+- `ZP.Paper.witness_general_iid` (§5.2 Asymptotics, known propensity): Iid clusters with a covariate uniform on `[0, 1]`: an iid sequence with ignorability and a known propensity at least `1/9`.
+- `ZP.Paper.witness_general_consistent` (§5.2 Asymptotics, known propensity): The same clusters: eq. (16) is consistent.
+- `ZP.Paper.witness_general_asymp_normal` (§5.2 Asymptotics, known propensity): The same clusters: eq. (16) is asymptotically normal.
+- `ZP.Paper.witness_general_DE_asymp_normal` (§5.2 Asymptotics, known propensity): The same clusters: the direct-effect estimator is asymptotically normal.
 - `ZP.Paper.witness_design_prop_floor` (§5.2 Asymptotics, known propensity): Two fixed clusters of different sizes: a propensity floor `ρ > 0` exists.
 - `ZP.Paper.witness_design_kolmogorov` (§5.2 Asymptotics, known propensity): The same clusters: `Var Ŷ > 0` and the Kolmogorov bound holds.
 - `ZP.Paper.witness_estimated_asymp_normal` (§5.2 Asymptotics, estimated propensity): Witness, covariate-dependent propensity: the saturated estimator's CLT applies.
@@ -73,7 +77,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Not formalized
 
 - **§3.1**: §3.1's projections to one level and exposure mappings are prose and modelling choices.
-- **§6 Data analysis**: §2 and §6's power-plant application (cluster construction, data and estimates) is empirical.
+- **§6 Data analysis** (minor): Empirical: §2 and §6's power-plant application. Two slips in arXiv v1. The text and Figure 4 read `IE(α₁, α₂)` as the mean at `α₂` minus the mean at `α₁`, the reverse of eq. (4), under which "56.4 fewer" is `IE(0.1, 0.458) = 56.4`, not the plotted `−56.4`. The direct effect is called significant for all `α ≥ 0.1`, but the plotted 95% band contains zero above about `α = 0.42`.
 
 ## Build and checks
 
@@ -83,35 +87,39 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The paper is mostly conceptual: it numbers equations (1)–(16) and two assumptions and states no
-theorems. The identities, eqs. (1)–(12) and (15)–(16), and the §5.2 unbiasedness claim hold as
-stated (eqs. (13)–(14) are a different estimand, below), the unbiasedness claim more broadly than
-stated (any interference sets, positivity only where weights are nonzero, any dependence between
-clusters). The §5.2 asymptotic claims, which the paper asserts with citations and no proof, are
-proved under conditions it does not print. The full argument is in
+The findings are about arXiv v1; the published version was not read. The paper is mostly conceptual:
+it numbers equations (1)–(16) and two assumptions and states no theorems. The identities, eqs.
+(1)–(12) and (15)–(16), and the §5.2 unbiasedness claim hold (the unbiasedness claim more broadly
+than stated: any interference sets, positivity only where weights are nonzero, any dependence between
+clusters). The full argument is in
 [`docs/notes/zigler-papadogeorgou-proof-check.md`](../../../docs/notes/zigler-papadogeorgou-proof-check.md).
 
 - **Eqs. (13)–(14) are cluster-averaged estimands.** The per-zip-code effect (8) is `∑_k (|M^k|/M)
-  DE^{k*}` (`eq_13_weighted`), so the text's claim that (13)–(14) "can be constructed" from
-  (11)–(12) holds for equal cluster sizes (`eq_13_equal_sizes`), or when cluster effects are
-  uncorrelated with cluster size, but not in general. With clusters of sizes 2 and 1 the two
-  estimands are `2/3` and `1/2` (`eq_13_counterexample`), and §6's reading of the estimate as an
-  average per zip code inherits the gap. An unbiased estimator of (8) exists (`eq_8_estimator`).
-- **Assumption 1 as printed does not give a finite variance.** On finitely many cluster types it
-  does (`sec_5_2_finite_variance`), and consistency and `√K` asymptotic normality of eq. (16) follow
-  (`ae_tendsto_clusterIPW`, `clusterIPW_asymp_normal`, and the contrasts). With an unbounded covariate the
-  IPW statistic can have mean 1 and infinite variance (`sec_5_2_counterexample`). An overlap floor
-  `ρ > 0` repairs it (`sec_5_2_cluster_overlap_clt`). For a fixed population of `K` clusters, a
-  finite-`K` Kolmogorov bound gives the CLT (`ipwAvg_kolmogorov_le`).
-- **Estimated propensity (§5.2).** Proved as a stacked Z-estimator with a sandwich variance
-  (`sec_5_2_sandwich`), given consistency and a residual condition, and fully for a saturated
-  logistic model (`sec_5_2_estimated_asymp_normal`; its hypotheses are stronger than Assumption 1,
-  since every covariate value needs positive mass) and an intercept-only one. In both instances
-  estimating the propensity does not increase the asymptotic variance
-  (`sec_5_2_estimated_variance_le`).
-- **Smaller points.** Eq. (12)'s right side drops `α'`. §5.1 glosses eq. (10) as one allocation
-  program; when keys differ within a cluster, no single program produces all the key-associated
-  laws (`sec_5_1_not_implementable`).
+  DE^{k*}` (`eq_13_weighted`), so the text's claim that (8)–(9) "can be constructed" as (13)–(14)
+  holds for equal cluster sizes (`eq_13_equal_sizes`), or when cluster effects are uncorrelated with
+  cluster size, but not in general. With clusters of sizes 2 and 1 the direct effects are `2/3` and
+  `1/2` (`eq_13_counterexample`), and in a second example the indirect effects are `1/6` and `1/8`
+  (`eq_14_counterexample`). §6's reading of the estimate as an average per zip code inherits the
+  gap. An unbiased estimator of (8) exists (`eq_8_estimator`).
+- **Asymptotics with a known propensity (§5.2).** The paper cites another paper for the assumptions
+  and gives no proof. Under those assumptions (iid clusters, ignorability, a propensity at least
+  `ρ > 0`, bounded outcomes), eq. (16) and the effect estimators are strongly consistent and `√K`
+  asymptotically normal for general covariates (`sec_5_2_general_consistent`,
+  `sec_5_2_general_asymp_normal`). Assumption 1 as printed, positivity without a floor, allows an
+  infinite variance (`sec_5_2_counterexample`); this is a remark, since the claim invokes the
+  version with a floor. For a fixed population of `K` clusters, a finite-`K` Kolmogorov bound gives
+  the CLT (`sec_5_2_design_clt`).
+- **Estimated propensity (§5.2), a partial proof.** The general theorem assumes consistency of the
+  fitted parameter and a negligible residual (`sec_5_2_estimated_asymp_normal_general`). Every
+  hypothesis is discharged for a saturated logistic model (`sec_5_2_estimated_asymp_normal`) and an
+  intercept-only one, with one power plant per cluster and finitely many cluster types. In both,
+  estimating the propensity does not increase the asymptotic variance.
+- **Two minor slips in §6.** The text and figure use the opposite sign to eq. (4) for the indirect
+  effect. The direct effect is called significant for all `α ≥ 0.1`, but the plotted band contains
+  zero above about `α = 0.42`. Both were read from the LaTeX source and its figure file.
+- **Smaller points.** The sentence after eq. (1) has the two arms reversed, and eq. (12)'s right side
+  drops `α'`. §5.1 glosses eq. (10) as one allocation program; when keys differ within a cluster, no
+  single program produces all the key-associated laws (`sec_5_1_not_implementable`).
 
 Not formalized: §3.1's projections and exposure mappings (prose) and the power-plant analysis of
 §2 and §6.

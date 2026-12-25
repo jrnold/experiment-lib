@@ -20,25 +20,29 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
 | Equation (1) | As stated | nit | `TangLinSahni.Paper.eq_1` |
-| Equation (3) | Corrected | nit | `TangLinSahni.Paper.eq_3`, `TangLinSahni.Paper.eq_3_usecase` |
-| Equation (4) | As stated | remark | `TangLinSahni.Paper.eq_4` |
-| Section 2.2, aliasing of main effects | As stated | remark | `TangLinSahni.Paper.sec_2_2_alias` |
-| Section 2.3.1, variance of the factorial estimator | Conditional | minor | `TangLinSahni.Paper.sec_2_3_1_unbiased`, `TangLinSahni.Paper.sec_2_3_1_cov`, `TangLinSahni.Paper.sec_2_3_1_var`, `TangLinSahni.Paper.sec_2_3_1_var_policy`, `TangLinSahni.Paper.sec_2_3_1_var_balanced`, `TangLinSahni.Paper.sec_2_3_1_discount_13`, `TangLinSahni.Paper.sec_2_3_1_policy_13` |
-| Equation (5) | As stated |  | `TangLinSahni.Paper.eq_5` |
+| Equation (3) | Corrected | nit | `TangLinSahni.Paper.eq_3`, `TangLinSahni.Paper.eq_3_usecase`, `TangLinSahni.Paper.eq_3_reduced` |
+| Equation (4) | As stated | remark | `TangLinSahni.Paper.eq_4_model`, `TangLinSahni.Paper.eq_4` |
+| Section 2.2, aliasing of main effects | Partial | remark | `TangLinSahni.Paper.sec_2_2_alias` |
+| Section 2.3.1, variance of the A/B testing estimator | As stated |  | `TangLinSahni.Paper.sec_2_3_1_var_ab` |
+| Section 2.3.1, variance of the factorial estimator | Conditional | minor | `TangLinSahni.Paper.sec_2_3_1_unbiased`, `TangLinSahni.Paper.sec_2_3_1_unbiased_policy`, `TangLinSahni.Paper.sec_2_3_1_cov`, `TangLinSahni.Paper.sec_2_3_1_var`, `TangLinSahni.Paper.sec_2_3_1_var_policy`, `TangLinSahni.Paper.sec_2_3_1_var_balanced`, `TangLinSahni.Paper.sec_2_3_1_discount_13`, `TangLinSahni.Paper.sec_2_3_1_policy_13` |
+| Equation (5) | Conditional | remark | `TangLinSahni.Paper.eq_5` |
 | Section 2.3.1, MDE ratio below one | Corrected | minor | `TangLinSahni.Paper.sec_2_3_1_ratio_le`, `TangLinSahni.Paper.sec_2_3_1_ratio_lt`, `TangLinSahni.Paper.sec_2_3_1_ratio_two_factor`, `TangLinSahni.Paper.sec_2_3_1_ratio_one_factor`, `TangLinSahni.Paper.sec_2_3_1_ratio_two_by_two`, `TangLinSahni.Paper.sec_2_3_1_ratio_above_one` |
 | Section 2.3.1, MDE of the 2 x 3 x 2 x 2 case | Corrected | minor | `TangLinSahni.Paper.sec_2_3_1_mde` |
-| Section 2.3.1, speed of the 2 x 3 x 2 x 2 case | Corrected | nit | `TangLinSahni.Paper.sec_2_3_1_speed` |
+| Section 2.3.1, speed of the 2 x 3 x 2 x 2 case | Corrected | minor | `TangLinSahni.Paper.sec_2_3_1_speed` |
+| Equation (10) | False (counterexample) | moderate | `TangLinSahni.Paper.eq_10_counterexample` |
 | Equation (11) | Conditional | remark | `TangLinSahni.Paper.eq_11`, `TangLinSahni.Paper.eq_11_three_arms` |
-| Equation (14) | Corrected | minor | `TangLinSahni.Paper.eq_14`, `TangLinSahni.Paper.eq_14_eq`, `TangLinSahni.Paper.eq_14_counterexample` |
+| Equation (14) | Corrected | minor | `TangLinSahni.Paper.eq_14`, `TangLinSahni.Paper.eq_14_eq`, `TangLinSahni.Paper.eq_14_iff`, `TangLinSahni.Paper.eq_14_counterexample` |
 | Equation (15) | As stated |  | `TangLinSahni.Paper.eq_15` |
 | Figure 2 | As stated | remark | `TangLinSahni.Paper.fig_2_injective`, `TangLinSahni.Paper.fig_2_orth`, `TangLinSahni.Paper.fig_2_unbiased`, `TangLinSahni.Paper.fig_2_count`, `TangLinSahni.Paper.fig_2_alias_sm`, `TangLinSahni.Paper.fig_2_alias_tm`, `TangLinSahni.Paper.fig_2_resolution`, `TangLinSahni.Paper.fig_2_interaction_mean`, `TangLinSahni.Paper.fig_2_alias_bias_level_2`, `TangLinSahni.Paper.fig_2_alias_bias_level_3`, `TangLinSahni.Paper.fig_2_alias_bias_spread` |
-| Equation (17) | Corrected | minor | `TangLinSahni.Paper.eq_17`, `TangLinSahni.Paper.eq_17_printed` |
+| Equation (17) | Corrected | moderate | `TangLinSahni.Paper.eq_17`, `TangLinSahni.Paper.eq_17_printed` |
 
 ### Non-vacuity witnesses
 
-- `TangLinSahni.Paper.witness_two_level` (Section 2.3.1, variance of the factorial estimator): The hypotheses of the variance results hold on the paper's design: the two-level contrasts have variance `4σ²/I`.
-- `TangLinSahni.Paper.witness_discount_12` (Section 2.3.1, variance of the factorial estimator): On the paper's design, Discount Level 2 against Level 1 has variance `6σ²/I`.
-- `TangLinSahni.Paper.witness_discount_23` (Section 2.3.1, variance of the factorial estimator): On the paper's design, Discount Level 3 against Level 2 has variance `6σ²/I`.
+- `TangLinSahni.Paper.witness_two_level` (Section 2.3.1, variance of the factorial estimator): The hypotheses of the variance results hold on the design of Figure 2 with independent standard normal outcomes: the Promo Spread contrast has variance `4/I`.
+- `TangLinSahni.Paper.witness_policy` (Section 2.3.1, variance of the factorial estimator): The hypotheses of the policy-contrast variance hold on the design of Figure 2, one standard normal unit per arm, where the variance is `20/8`.
+- `TangLinSahni.Paper.witness_balanced` (Section 2.3.1, variance of the factorial estimator): The hypotheses of the balanced variance formula hold on the full `2 × 3 × 2 × 2` factorial, one standard normal unit per policy, where the variance is `18/24`.
+- `TangLinSahni.Paper.witness_eq_5` (Equation (5)): The hypotheses of the variance ratio hold on the same full factorial, where the ratio is `24/9`.
+- `TangLinSahni.Paper.witness_eq_17` (Equation (17)): The hypotheses of the sample-size theorem hold for independent normal outcomes with unit variance.
 
 ### Not formalized
 
@@ -47,16 +51,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Equation (7)**: The null hypothesis of no heterogeneity; a definition.
 - **Equation (8)**: Squared-error loss of the heterogeneous-effect model; a definition.
 - **Equation (9)** (nit): Predicted effect of switching policies. The text reads "from policy `A` to `B`" for a quantity that is `A` minus `B`.
-- **Equation (10)** (nit): The nearest-neighbour estimator. "Unbiased" holds for the average effect over the two neighbourhoods, not for the effect at `X_i`. The text then cites "(7)", the null hypothesis, as the estimator it reduces to.
 - **Equation (12)**: The best predicted policy for a unit; a definition.
 - **Equation (13)**: The average predicted outcome under the best policies; a definition.
 - **Equation (16)**: The best level of each factor given `X_i`; the argument of `eq_15` applies unit by unit.
 - **Section 5.3, out-of-sample arm** (remark): The validation with a ninth arm. The eight "differences" span three dimensions (two in-sample lack-of-fit contrasts and one for the new arm), and the interactions span eighteen; checked in Python by exact rank computation. Which arm was held out is not reported.
-- **Table 1** (nit): The "Std err" column is `3.14` times the "Coef" column, with two negative entries. The standard errors implied by `Coef/t` are in the ratios `√7 : 2 : √6 : √8 : 2 : 2` of the design (Python check), which supports `sec_2_3_1_discount_13`.
-- **Table 2** (nit): Interacted regression. Its standard errors are multiples of `0.00314` and do not reproduce the `t` column. Its coefficients reproduce Table 3's intercepts.
+- **Table 1** (minor): The "Std err" column is `3.14` times the "Coef" column, with two negative entries. The standard errors implied by `Coef/t` are in the ratios `√7 : 2 : √6 : √8 : 2 : 2` of the design (Python check), which supports `sec_2_3_1_discount_13`. The text calls Level 3 the "largest and most statistically significant coefficient", but Level 2 has the larger `t` (3.648 against 3.253).
+- **Table 2**: Interacted regression. Its coefficients reproduce Table 3's intercepts, and its standard errors, rounded to three decimals before rescaling, are consistent with the `t` column (Python check).
 - **Table 3**: Best policy by average order spend; intercepts and slopes agree with Table 2 to rounding (Python check).
-- **Table 4**: The heterogeneity regression with all covariates; nothing to check beyond the scaling of the standard errors noted for Table 2.
-- **Table 5** (nit): Predicted profit of the 24 policies; agrees with Table 1 to rounding, and its "In sample" column agrees with Figure 2. The best policy beats the best in-sample policy by 0.15% in this table; the text says 1%.
+- **Table 4**: The heterogeneity regression with all covariates; nothing to check beyond rounding.
+- **Table 5** (nit): Predicted profit of the 24 policies; agrees with Table 1 to rounding, and its "In sample" column agrees with Figure 2. The best policy beats the best in-sample policy by 0.15% in this table; the text says 1%, possibly against an observed arm mean.
 
 ## Build and checks
 
@@ -66,41 +69,48 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Formalization Notes
 
 The paper has no theorems, and the method is sound: the eight arms of Figure 2 are an orthogonal
-main-effect plan of resolution III, so each factor's difference in means is unbiased under the
-additive model and the four contrasts are uncorrelated. The note found one set of minor errors in
-the Section 2.3.1 sensitivity arithmetic and two other formulas. None changes the paper's
-qualitative message that the factorial design is more sensitive than a 24-arm test. The full
-argument is in
+main-effect plan, so with equal arms each factor's difference in means is unbiased under the
+additive model and the four contrasts are uncorrelated. The note finds two moderate errors and
+several minor ones. None changes the paper's qualitative message that the factorial design is more
+sensitive than a 24-arm test. The full argument is in
 [`docs/notes/tang-lin-sahni-proof-check.md`](../../../docs/notes/tang-lin-sahni-proof-check.md).
 
-- **The variance formula needs a balanced, orthogonal design (minor).** The paper's design is
-  orthogonal but not balanced: Discount Levels 1, 2, 3 appear in `2, 4, 2` of the eight arms
+- **Equation (17) lacks a factor of 2 (moderate).** For two levels with `n` units each and a normally
+  distributed difference in means, the one-sided test has the intended power exactly when
+  `n ≥ 2((z_α + z_β)σ/d)²` (`sample_size_power`). At the printed `n` the power is strictly lower
+  (`sample_size_printed_power`): about 0.55 instead of 0.80 at a one-sided 5% level (Python).
+- **Equation (10), the nearest-neighbour estimator, is not unbiased (moderate).** The paper says it is,
+  "due to the independence" of the characteristics and the assignment. With three units, no effect
+  for any of them, and one unit drawn at random for policy `A`, its mean is 1 (`knn_biased`).
+- **The variance formula needs a balanced design (minor).** The paper's design is orthogonal, as the
+  paper says, but not balanced: Discount Levels 1, 2, 3 appear in `2, 4, 2` of the eight arms
   (`design_count`). With equal arms, Level 3 against Level 1 has variance `8σ²/I`, not `6σ²/I`
-  (`design_var_discount_13`), and a policy contrast changing every factor has variance `20σ²/I`,
-  not `18σ²/I` (`design_var_policy_13`). Table 1's standard errors fit this pattern. The
-  equal-arm assumption is inferred from Table 1, not stated in the paper.
-- **"38% of the MDE" is the variance ratio (minor).** `9/24 = 0.375` is the variance ratio, and
-  the MDE ratio is its square root, 0.61 (`mde_ratio_usecase`).
+  (`design_variance_discount_13`), and a policy contrast changing every factor has variance `20σ²/I`,
+  not `18σ²/I` (`design_variance_policy_13`). Equal arms are inferred from Table 1's `t` column, not
+  stated in the paper.
+- **"38% of the MDE" is the variance ratio (minor).** The MDE ratio is its square root, 0.61
+  (`mde_ratio_usecase`). **"A 267% increase in the speed" is 167% (minor)** (`speed_usecase`).
 - **The ratio "less than 1 when a factor has at least 2 different levels" is false (minor).** It
-  equals one for a single two-level factor and for `2 × 2` (`ratio_above_one` gives a ratio above
-  one for levels `(2, 1)`). The true statement is `∑L_f ≤ ∏L_f` (`sum_le_prod`), strict with
-  three or more factors or two factors not both two-level.
-- **Equation (17) lacks a factor of 2 (minor).** For two levels with `n` units each, `n = 2((z_α +
-  z_β)σ/d)²` (`sample_size`). The printed formula is the one-sample formula (`sample_size_printed`),
-  with power about 0.51 (two-sided) to 0.55 (one-sided) at `d` instead of 0.80.
-- **Equation (14), adjusted ERUPT (minor),** is not "the same" as the matched mean. They differ
-  by the factor `m/(eN)` (`erupt_eq`), so they agree only when exactly a share `e` of the units
-  match (`erupt_ne_matched_mean`). They agree in the limit.
-- **Resolution III has teeth (remark).** Discount Level 2 is exactly the Spread × Messaging
-  interaction (`alias_spread_messaging`), so an interaction of size `γ` biases the Level 2 against
-  Level 1 contrast by `γ` (`design_alias_bias_level_2`). Discount is the factor the paper finds
-  most important.
-- **Equation (11)** is a two-arm formula (`transformed_outcome_three_arms` shows the pooled-rest
-  reading), and Equation (4) is over-parametrized (rank 6 of 9 coefficients). **Nits:** the "267%
-  increase" is a 167% increase (`speed_usecase`), Equation (3) has 107 coefficients as printed
-  (`full_param_count`), and Table 1's "Std err" column is 3.14 times its "Coef" column.
+  equals one for a single two-level factor and for `2 × 2`. The true statement is `∑L_f ≤ ∏L_f`
+  (`sum_le_prod`), strict with three or more factors or two factors not both two-level.
+- **Equation (14), adjusted ERUPT, is not "the same" as the matched mean (minor).** They are equal
+  exactly when a share `e` of the units match or the matched outcomes sum to zero
+  (`erupt_eq_matched_mean_iff`).
+- **Table 1's text (minor)** calls Discount Level 3 the most significant coefficient; Level 2 has the
+  larger `t`.
+- **Aliasing (remark).** Discount Level 2 is exactly the Spread × Messaging interaction
+  (`alias_spread_messaging`), so an interaction of size `γ` biases the Level 2 against Level 1
+  contrast by `γ` (`design_alias_bias_level_2`). The general claim about resolution III designs is
+  not formalized.
+- **Equation (11)** holds when `A` and `B` are the only arms (`condExp_transformedOutcome`, from
+  PaperLib). Equation (4) is over-parametrized (rank 6 of 9 coefficients, Python). As a nit, Equation
+  (3) writes more coefficients than `n`; with baseline coding there are `n` (`reduced_param_count`).
 
-Not formalized: the model definitions and estimators of Equations (6) to (10), (12), (13), and
-(16); the rank statements (Python only); and the regression tables and validation figures, whose
-data are not public. The note could not check the reported `p = 0.80` of the ninth-arm
-validation, which tests 3 of 18 interaction directions.
+The variance statements are about random outcomes that are uncorrelated with a common variance, under
+a fixed assignment (`Variance.lean`). Their hypotheses are shown to hold for independent normal
+outcomes, on Figure 2's design and on the full factorial.
+
+Not formalized: the model definitions of Equations (6) to (9), (12), (13), and (16); the rank
+statements (Python only); and the regression tables and validation figures, whose data are not
+public. The note could not check the reported `p = 0.80` of the ninth-arm validation, which tests 3
+of 18 interaction directions.

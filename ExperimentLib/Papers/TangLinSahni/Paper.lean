@@ -17,13 +17,16 @@ appearance in the LaTeX source, the aliasing claim of Section 2.2, the variance 
 claims of Section 2.3.1, and the eight-arm design of Figure 2. The verdicts are explained in
 `docs/notes/tang-lin-sahni-proof-check.md`.
 
-Not formalized: the model definitions (Eqs. (6)–(10), (12), (13), (16)), the regression tables,
+Not formalized: the model definitions (Eqs. (6)–(9), (12), (13), (16)), the regression tables,
 and the out-of-sample validation (checked in Python where there is something to check).
 -/
 module
 
 public import ExperimentLib.Papers.TangLinSahni.Counting
 public import ExperimentLib.Papers.TangLinSahni.Design
+public import ExperimentLib.Papers.TangLinSahni.Estimators
+public import ExperimentLib.Papers.TangLinSahni.SampleSize
+public import ExperimentLib.Papers.TangLinSahni.Variance
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -43,6 +46,8 @@ open ExperimentLib.ResultsIndex
   arxivVersion := 2
   license := "CC BY-NC-ND 4.0"
   formalPapers := .ineligible
+  source := .latex
+  review := .rederivation
   linear := ["JRN-684"]
   note := "docs/notes/tang-lin-sahni-proof-check.md"
   folders := ["ExperimentLib/Papers/TangLinSahni"]
@@ -53,68 +58,95 @@ open ExperimentLib.ResultsIndex
 @[paper_result "Equation (1)" (verdict := asStated) (severity := nit)]
 alias eq_1 := card_policies
 
-/-- Eq. (3), the full model: as printed it has `∏ (1 + L_f) − 1` coefficients, one for each
-level combination of each nonempty set of factors, not `n`. What equals `n` is the number of
-policy means. -/
+/-- Eq. (3), the full model: "the number of unknowns (`β`s) here will be the same as ... `n`" is not
+true of the display. Counting each nonempty set of factors once, there are `∏ (1 + L_f) − 1`
+coefficients; the printed sums run over ordered tuples of factors and have more. -/
 @[paper_result "Equation (3)" (verdict := corrected) (severity := nit)]
 alias eq_3 := full_param_count
-/-- Eq. (3): `107` coefficients against `24` policies in the paper's `2 × 3 × 2 × 2` case. -/
+/-- Eq. (3): `107` coefficients, counting each set of factors once, against `24` policies in the
+paper's `2 × 3 × 2 × 2` case. -/
 @[paper_result "Equation (3)" (verdict := corrected) (severity := nit)]
 alias eq_3_usecase := full_param_count_usecase
+/-- Eq. (3), corrected: with one level of each factor as the baseline, as in Table 1, and an
+intercept, the full model has exactly `n = ∏ L_f` coefficients. -/
+@[paper_result "Equation (3)" (verdict := corrected) (severity := nit)]
+alias eq_3_reduced := reduced_param_count
 
-/-- Eq. (4), the additive model: a constant can move between two factors' coefficients without
-changing any policy mean, so only level differences are identified (six parameters in the
-paper's case, as in Table 1). -/
+/-- Eq. (4), the additive model: `Y_i = ∑_f ∑_l W_{ifl} β_{fl} + ε_i`. -/
+@[paper_result "Equation (4)" (verdict := asStated) (severity := remark)]
+alias eq_4_model := AdditiveModel
+/-- Eq. (4): a constant can move between two factors' coefficients without changing any policy
+mean, so the level coefficients are not identified one by one. -/
 @[paper_result "Equation (4)" (verdict := asStated) (severity := remark)]
 alias eq_4 := additive_shift
 
 /-! ### §2.2: aliasing -/
 
 /-- §2.2, "a Resolution III experiment design ... aliases the main effects with two-factor
-interactions": a departure `γ x` from additivity adds `γ` times the difference of the level
-means of `x` to a factor's difference in means. -/
-@[paper_result "Section 2.2, aliasing of main effects" (verdict := asStated) (severity := remark)]
+interactions". Proved: when every pair of factors has proportional frequencies, a departure `γ x`
+from additivity adds `γ` times the difference of the level means of `x` to a factor's difference in
+means. That a resolution III design confounds some interaction with a main effect is proved only for
+the design of Figure 2 (`fig_2_resolution`, `fig_2_alias_bias_level_2`). -/
+@[paper_result "Section 2.2, aliasing of main effects" (verdict := partialProof)
+  (severity := remark)]
 alias sec_2_2_alias := aliasing_bias
 
 /-! ### §2.3.1: sensitivity -/
 
-/-- §2.3.1: the difference in means of one factor is unbiased under the additive model when
-every pair of factors has proportional frequencies. The paper does not state the condition. -/
-@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
-  (severity := minor)]
-alias sec_2_3_1_unbiased := contrast_unbiased
-/-- §2.3.1: contrasts of two factors with proportional frequencies are uncorrelated. -/
-@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
-  (severity := minor)]
-alias sec_2_3_1_cov := cov_zero
-/-- §2.3.1: one factor's contrast has variance `σ²(1/N_l + 1/N_{l'})`, which is the printed
-`2σ²/(I/L_f)` only when both levels have `I/L_f` units. -/
-@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
-  (severity := minor)]
-alias sec_2_3_1_var := var_contrast
-/-- §2.3.1: the sum of the contrasts has variance `σ² ∑_f (1/N_{f,p f} + 1/N_{f,q f})` under
-pairwise proportional frequencies. -/
-@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
-  (severity := minor)]
-alias sec_2_3_1_var_policy := var_policy_contrast
-/-- §2.3.1: with balanced levels as well, the variance is the printed `(2σ²/I) ∑ L_f`. -/
-@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
-  (severity := minor)]
-alias sec_2_3_1_var_balanced := var_policy_balanced
-/-- §2.3.1 on the paper's own design: Discount Level 3 against Level 1 has variance `8σ²/I`,
-not `2σ²L_f/I = 6σ²/I`, because the design puts a quarter of the units on each. -/
-@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
-  (severity := minor)]
-alias sec_2_3_1_discount_13 := design_var_discount_13
-/-- §2.3.1 on the paper's own design: a policy contrast through Discount Levels 1 and 3 has
-variance `20σ²/I`, not `18σ²/I`. -/
-@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
-  (severity := minor)]
-alias sec_2_3_1_policy_13 := design_var_policy_13
+/-- §2.3.1: comparing two of `n` policies with `I/n` units each, the difference in means has
+variance `(2σ²/I) n`, for uncorrelated unit outcomes with common variance `σ²`. -/
+@[paper_result "Section 2.3.1, variance of the A/B testing estimator" (verdict := asStated)]
+alias sec_2_3_1_var_ab := variance_abTest
 
-/-- Eq. (5): the variance ratio is `n/∑ L_f`. -/
-@[paper_result "Equation (5)" (verdict := asStated)]
-alias eq_5 := variance_ratio
+/-- §2.3.1: the expected difference in means of one factor is the difference of its coefficients,
+under the additive model with mean-zero errors, when every pair of factors has proportional
+frequencies. Section 2.3.1 does not restate this condition; the introduction calls the design
+orthogonal. -/
+@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
+  (severity := minor)]
+alias sec_2_3_1_unbiased := integral_diffMeans
+/-- §2.3.1: the sum of the factors' differences in means is unbiased for the effect of one policy
+against another, under the same conditions. -/
+@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
+  (severity := minor)]
+alias sec_2_3_1_unbiased_policy := integral_policyDiff
+/-- §2.3.1: the differences in means of two factors with proportional frequencies have covariance
+zero, for uncorrelated unit outcomes with common variance. -/
+@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
+  (severity := minor)]
+alias sec_2_3_1_cov := cov_diffMeans
+/-- §2.3.1: one factor's difference in means has variance `σ²(1/N_l + 1/N_{l'})`, which is the
+printed `2σ²/(I/L_f)` when both levels have `I/L_f` units. -/
+@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
+  (severity := minor)]
+alias sec_2_3_1_var := variance_diffMeans
+/-- §2.3.1: the estimated effect of policy `p` against policy `q` has variance
+`σ² ∑_f (1/N_{f,p f} + 1/N_{f,q f})` over the factors in which they differ, under pairwise
+proportional frequencies. -/
+@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
+  (severity := minor)]
+alias sec_2_3_1_var_policy := variance_policyDiff
+/-- §2.3.1: the variance is the printed `(2σ²/I) ∑ L_f` when, in addition, each level compared has
+`I/L_f` units and the two policies differ in every factor. The paper states neither. -/
+@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
+  (severity := minor)]
+alias sec_2_3_1_var_balanced := variance_policyDiff_balanced
+/-- §2.3.1 on the design of Figure 2 with equal arms: Discount Level 3 against Level 1 has variance
+`8σ²/I`, not `2σ²L_f/I = 6σ²/I`, because each of the two levels has a quarter of the units. -/
+@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
+  (severity := minor)]
+alias sec_2_3_1_discount_13 := design_variance_discount_13
+/-- §2.3.1 on the design of Figure 2 with equal arms: a policy contrast that changes every factor
+and goes through Discount Levels 1 and 3 has variance `20σ²/I`, not `18σ²/I`. -/
+@[paper_result "Section 2.3.1, variance of the factorial estimator" (verdict := conditional)
+  (severity := minor)]
+alias sec_2_3_1_policy_13 := design_variance_policy_13
+
+/-- Eq. (5): the ratio of the variances of the two estimators is `∏ L_f/∑ L_f`, when the factorial
+experiment has proportional frequencies and `I/L_f` units at each level compared, and the two
+policies differ in every factor. -/
+@[paper_result "Equation (5)" (verdict := conditional) (severity := remark)]
+alias eq_5 := variance_ratio_policy
 
 /-- §2.3.1, "the ratio is less than 1 when a factor has at least 2 different levels": false as
 printed. If every factor has at least two levels, `∑ L_f ≤ ∏ L_f`. -/
@@ -145,16 +177,27 @@ alias sec_2_3_1_mde := mde_ratio_usecase
 /-- §2.3.1 and the Conclusion, "a 267% increase in the speed": `24/9 = 2.67` times the speed, an
 increase of 167%. The 67% lower set-up cost is right. -/
 @[paper_result "Section 2.3.1, speed of the 2 x 3 x 2 x 2 case" (verdict := corrected)
-  (severity := nit)]
+  (severity := minor)]
 alias sec_2_3_1_speed := speed_usecase
 
 /-! ### §2.4–§2.6: heterogeneous effects, evaluation and the best policy -/
 
-/-- Eq. (11): the transformed outcome has mean `y_A − y_B` when `A` and `B` are the only arms. -/
+/-- §2.4, "the estimator above is unbiased due to the independence between user characteristics
+`X_i` and the policy assignment": false. With three units at `x = 0, 1, 3`, no effect for any unit,
+one unit drawn at random for policy `A` and `K = 1`, the estimate at `x = 0` has mean `1`: the two
+neighbourhoods have different characteristics. The text also cites "(7)", the null hypothesis, for
+the difference in means, and asks for `B` relative to `A` where the display is `A` minus `B`. -/
+@[paper_result "Equation (10)" (verdict := falseCounterexample) (severity := moderate)]
+alias eq_10_counterexample := knn_biased
+
+/-- Eq. (11): given unconfoundedness, the transformed outcome is conditionally unbiased for the
+conditional average treatment effect when every unit has policy `A` or `B` and `P(A | X)` is bounded
+away from 0 and 1. The experiment has eight arms, and the paper does not say how the units on
+other arms are treated. -/
 @[paper_result "Equation (11)" (verdict := conditional) (severity := remark)]
-alias eq_11 := transformed_outcome
-/-- Eq. (11): with other arms present it compares `A` with the pooled rest, so it must be
-applied to the units of arms `A` and `B` only. -/
+alias eq_11 := condExp_transformedOutcome
+/-- Eq. (11): with a third arm present, and constant outcomes, the transformed outcome compares `A`
+with the pooled rest. -/
 @[paper_result "Equation (11)" (verdict := conditional) (severity := remark)]
 alias eq_11_three_arms := transformed_outcome_three_arms
 
@@ -165,8 +208,12 @@ alias eq_14 := erupt_unbiased
 /-- Eq. (14): with constant `e`, ERUPT is the matched mean times `m/(eN)`. -/
 @[paper_result "Equation (14)" (verdict := corrected) (severity := minor)]
 alias eq_14_eq := erupt_eq
-/-- Eq. (14), "gives the same evaluation as the simple average" of the matched units: false
-unless exactly a share `e` of the units match (`2 ≠ 1` on two units). -/
+/-- Eq. (14), corrected: with constant `e`, ERUPT equals the mean of the `m` matched units exactly
+when `m = eN` or the matched outcomes sum to zero. -/
+@[paper_result "Equation (14)" (verdict := corrected) (severity := minor)]
+alias eq_14_iff := erupt_eq_matched_mean_iff
+/-- Eq. (14), "gives the same evaluation as the simple average" of the matched units: false. With
+two units, both matched, `e = 1/2` and `Y = 1`, ERUPT is `2` and the average is `1`. -/
 @[paper_result "Equation (14)" (verdict := corrected) (severity := minor)]
 alias eq_14_counterexample := erupt_ne_matched_mean
 
@@ -176,7 +223,7 @@ alias eq_15 := argmax_additive
 
 /-! ### §5: the experiment -/
 
-/-- §5.2, Figure 2: the eight arms are distinct policies of the 24. -/
+/-- §5.2, Figure 2: the eight arms are distinct policies. -/
 @[paper_result "Figure 2" (verdict := asStated) (severity := remark)]
 alias fig_2_injective := design_injective
 /-- Figure 2: every pair of factors has proportional frequencies, so the design is an orthogonal
@@ -196,8 +243,8 @@ alias fig_2_alias_sm := alias_spread_messaging
 /-- Figure 2: among the other arms, Discount Level 3 is the Timing × Messaging interaction. -/
 @[paper_result "Figure 2" (verdict := asStated) (severity := remark)]
 alias fig_2_alias_tm := alias_timing_messaging
-/-- Figure 2: the design is resolution III, as §2.2 says: a Discount main effect and a
-Spread × Messaging interaction give the same eight arm means. -/
+/-- Figure 2: a Discount Level 2 effect and a Spread × Messaging interaction give the same eight arm
+means and differ at a policy outside the design, an instance of the confounding §2.2 describes. -/
 @[paper_result "Figure 2" (verdict := asStated) (severity := remark)]
 alias fig_2_resolution := aliased_interaction
 
@@ -216,27 +263,39 @@ alias fig_2_alias_bias_level_3 := design_alias_bias_level_3
 @[paper_result "Figure 2" (verdict := asStated) (severity := remark)]
 alias fig_2_alias_bias_spread := design_alias_bias_spread
 
-/-- Eq. (17): per-level sample size for a two-level comparison is `2((z_α + z_β)σ/d)²`; the
+/-- Eq. (17), corrected: when the difference in means is normally distributed, the one-sided test
+has power at least `Φ(z_β)` at effect `d` if and only if `n ≥ 2((z_α + z_β)σ/d)²` per level. The
 printed formula lacks the factor 2. -/
-@[paper_result "Equation (17)" (verdict := corrected) (severity := minor)]
-alias eq_17 := sample_size
-/-- Eq. (17): the printed `n` detects `√2 d`, so the power at `d` is about 0.55 (one-sided 5%)
-instead of 0.80. -/
-@[paper_result "Equation (17)" (verdict := corrected) (severity := minor)]
-alias eq_17_printed := sample_size_printed
+@[paper_result "Equation (17)" (verdict := corrected) (severity := moderate)]
+alias eq_17 := sample_size_power
+/-- Eq. (17): with the printed `n` the power at `d` is `Φ((z_α + z_β)/√2 − z_α)`, strictly below the
+intended `Φ(z_β)`. At a one-sided 5% level that is about 0.55 instead of 0.80 (computed in
+Python). -/
+@[paper_result "Equation (17)" (verdict := corrected) (severity := moderate)]
+alias eq_17_printed := sample_size_printed_power
 
 /-! ### Non-vacuity -/
 
-/-- The hypotheses of the variance results hold on the paper's design: the two-level contrasts
-have variance `4σ²/I`. -/
+/-- The hypotheses of the variance results hold on the design of Figure 2 with independent standard
+normal outcomes: the Promo Spread contrast has variance `4/I`. -/
 @[paper_witness "Section 2.3.1, variance of the factorial estimator"]
-alias witness_two_level := design_var_two_level
-/-- On the paper's design, Discount Level 2 against Level 1 has variance `6σ²/I`. -/
+alias witness_two_level := witness_variance_two_level
+/-- The hypotheses of the policy-contrast variance hold on the design of Figure 2, one standard
+normal unit per arm, where the variance is `20/8`. -/
 @[paper_witness "Section 2.3.1, variance of the factorial estimator"]
-alias witness_discount_12 := design_var_discount_12
-/-- On the paper's design, Discount Level 3 against Level 2 has variance `6σ²/I`. -/
+alias witness_policy := witness_variance_policy
+/-- The hypotheses of the balanced variance formula hold on the full `2 × 3 × 2 × 2` factorial, one
+standard normal unit per policy, where the variance is `18/24`. -/
 @[paper_witness "Section 2.3.1, variance of the factorial estimator"]
-alias witness_discount_23 := design_var_discount_23
+alias witness_balanced := witness_variance_balanced
+/-- The hypotheses of the variance ratio hold on the same full factorial, where the ratio is
+`24/9`. -/
+@[paper_witness "Equation (5)"]
+alias witness_eq_5 := witness_variance_ratio
+/-- The hypotheses of the sample-size theorem hold for independent normal outcomes with unit
+variance. -/
+@[paper_witness "Equation (17)"]
+alias witness_eq_17 := witness_sample_size
 
 /-! ### Not formalized -/
 
@@ -256,11 +315,6 @@ paper_not_formalized "Equation (8)"
 quantity that is `A` minus `B`. -/
 paper_not_formalized "Equation (9)" (severity := nit)
 
-/-- The nearest-neighbour estimator. "Unbiased" holds for the average effect over the two
-neighbourhoods, not for the effect at `X_i`. The text then cites "(7)", the null hypothesis, as
-the estimator it reduces to. -/
-paper_not_formalized "Equation (10)" (severity := nit)
-
 /-- The best predicted policy for a unit; a definition. -/
 paper_not_formalized "Equation (12)"
 
@@ -277,24 +331,24 @@ paper_not_formalized "Section 5.3, out-of-sample arm" (severity := remark)
 
 /-- The "Std err" column is `3.14` times the "Coef" column, with two negative entries. The
 standard errors implied by `Coef/t` are in the ratios `√7 : 2 : √6 : √8 : 2 : 2` of the design
-(Python check), which supports `sec_2_3_1_discount_13`. -/
-paper_not_formalized "Table 1" (severity := nit)
+(Python check), which supports `sec_2_3_1_discount_13`. The text calls Level 3 the "largest and most
+statistically significant coefficient", but Level 2 has the larger `t` (3.648 against 3.253). -/
+paper_not_formalized "Table 1" (severity := minor)
 
-/-- Interacted regression. Its standard errors are multiples of `0.00314` and do not reproduce
-the `t` column. Its coefficients reproduce Table 3's intercepts. -/
-paper_not_formalized "Table 2" (severity := nit)
+/-- Interacted regression. Its coefficients reproduce Table 3's intercepts, and its standard errors,
+rounded to three decimals before rescaling, are consistent with the `t` column (Python check). -/
+paper_not_formalized "Table 2"
 
 /-- Best policy by average order spend; intercepts and slopes agree with Table 2 to rounding
 (Python check). -/
 paper_not_formalized "Table 3"
 
-/-- The heterogeneity regression with all covariates; nothing to check beyond the scaling of the
-standard errors noted for Table 2. -/
+/-- The heterogeneity regression with all covariates; nothing to check beyond rounding. -/
 paper_not_formalized "Table 4"
 
 /-- Predicted profit of the 24 policies; agrees with Table 1 to rounding, and its "In sample"
 column agrees with Figure 2. The best policy beats the best in-sample policy by 0.15% in this
-table; the text says 1%. -/
+table; the text says 1%, possibly against an observed arm mean. -/
 paper_not_formalized "Table 5" (severity := nit)
 
 end Paper

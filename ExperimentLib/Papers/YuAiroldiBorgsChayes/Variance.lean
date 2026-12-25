@@ -35,7 +35,9 @@ RD).
 
 Deviations from the paper.
 * The paper's bound `popVar L ≤ B² d_max²` (§8.0.1) is false; we prove `B²(d + 1)²` (the `+1`
-  is the direct effect) and give a counterexample to the paper's form.
+  is the direct effect) and give a counterexample to the paper's form. The bound on `popVar L'` in
+  §8.0.2 has the same slip; `VarianceBounds.lean` repairs it and shows that both fail at every
+  out-degree. `DesignComparison.lean` refutes the comparison of the two designs in §8.0.2.
 * Cluster RD: the paper assumes equal cluster sizes `n/T`. The variance formula with
   `L'_τ = (T/n) Σ_{π i = τ} L_i` holds for any cluster sizes, so we drop the assumption (with
   equal sizes `L'_τ` is the cluster mean of `L`).

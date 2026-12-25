@@ -18,6 +18,8 @@ and `gmean z y b` is the arm mean.
 * `covEHW_twoSample`: with the heteroskedasticity-robust (HC0) covariance of §3.2 the variance is
   `SS_T/n_T² + SS_C/n_C²`, the unequal-variance (Welch) form with divisors `n_g` instead of
   `n_g − 1`. So which two-sample t-test the regression reproduces depends on the covariance type.
+* `hc_changes_covariance`: six units on which the point estimate is `1`, the homoskedastic
+  variance of `β̂₁` is `3/8` and the HC0 variance is `1/2`.
 -/
 module
 
@@ -221,8 +223,7 @@ def tStatOLS (z : ι → Bool) (y : ι → ℝ) : ℝ :=
 def tStatPooled (z : ι → Bool) (y : ι → ℝ) : ℝ :=
   diffMeans z y / Real.sqrt (pooledVar z y * (1 / gcount z true + 1 / gcount z false))
 
-/-- **§2.1, Claim (inference).** The OLS t-statistic is the pooled two-sample t-statistic; both
-are referred to `n − 2` degrees of freedom. -/
+/-- **§2.1, Claim (inference).** The OLS t-statistic equals the pooled two-sample t-statistic. -/
 theorem tStat_twoSample (z : ι → Bool) (y : ι → ℝ) (hT : 0 < gcount z true)
     (hC : 0 < gcount z false) : tStatOLS z y = tStatPooled z y := by
   unfold tStatOLS tStatPooled
@@ -253,6 +254,47 @@ theorem covEHW_twoSample (z : ι → Bool) (y : ι → ℝ) (hT : 0 < gcount z t
   simp [Matrix.mul_apply, Fin.sum_univ_two]
   field_simp
   ring
+
+/-! ### §3.2: data on which the robust and homoskedastic variances differ -/
+
+/-- Six units, the first two treated. -/
+def zSix (i : Fin 6) : Bool := decide (i.val < 2)
+
+/-- Outcomes `0, 2` in the treated arm and `0` for the four controls. -/
+def ySix (i : Fin 6) : ℝ := if i = 1 then 2 else 0
+
+/-- **§3.2.** The HC-robust covariance changes `Cov(β̂)` and not the estimate: on `zSix`, `ySix`
+the one estimate is `β̂ = (0, 1)`, and at it the homoskedastic variance of `β̂₁` is `3/8` and the
+HC0 variance is `1/2`. -/
+theorem hc_changes_covariance :
+    olsCoef (M2 zSix) ySix = ![0, 1] ∧
+      covHomo (M2 zSix) ySix (olsCoef (M2 zSix) ySix) 1 1 = 3 / 8 ∧
+      covEHW (M2 zSix) ySix (olsCoef (M2 zSix) ySix) 1 1 = 1 / 2 := by
+  have fT : ∀ a : Fin 6 → ℝ, gsum zSix a true = a 0 + a 1 := fun a => by
+    rw [gsum, show (Finset.univ.filter fun i => zSix i = true) = {0, 1} by decide,
+      Finset.sum_pair (by decide)]
+  have fC : ∀ a : Fin 6 → ℝ, gsum zSix a false = a 2 + (a 3 + (a 4 + a 5)) := fun a => by
+    rw [gsum, show (Finset.univ.filter fun i => zSix i = false) = {2, 3, 4, 5} by decide,
+      Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
+  have y0 : ySix 0 = 0 := ite_eq_right (by decide)
+  have y1 : ySix 1 = 2 := ite_eq_left rfl
+  have y2 : ySix 2 = 0 := ite_eq_right (by decide)
+  have y3 : ySix 3 = 0 := ite_eq_right (by decide)
+  have y4 : ySix 4 = 0 := ite_eq_right (by decide)
+  have y5 : ySix 5 = 0 := ite_eq_right (by decide)
+  have hT : gcount zSix true = 2 := by rw [gcount, fT]; norm_num
+  have hC : gcount zSix false = 4 := by rw [gcount, fC]; norm_num
+  have mT : gmean zSix ySix true = 1 := by rw [gmean, hT, fT, y0, y1]; norm_num
+  have mC : gmean zSix ySix false = 0 := by rw [gmean, hC, fC, y2, y3, y4, y5]; norm_num
+  have sT : withinSS zSix ySix true = 2 := by rw [withinSS, mT, fT, y0, y1]; norm_num
+  have sC : withinSS zSix ySix false = 0 := by
+    rw [withinSS, mC, fC, y2, y3, y4, y5]; norm_num
+  have pT : 0 < gcount zSix true := by rw [hT]; norm_num
+  have pC : 0 < gcount zSix false := by rw [hC]; norm_num
+  rw [olsCoef_twoSample zSix ySix pT pC, covHomo_twoSample zSix ySix pT pC,
+    covEHW_twoSample zSix ySix pT pC, pooledVar, hT, hC, sT, sC]
+  refine ⟨?_, by norm_num, by norm_num⟩
+  simp [coefTwoSample, diffMeans, mT, mC]
 
 end
 

@@ -1,7 +1,7 @@
 /-
 M20: Sussman & Airoldi's estimation theory (arXiv:1702.03578, §§5–6) applied to the GATE under
 M12's linear model, and the SNIPE estimator (M8). See
-`../docs/notes/sussman-airoldi-proof-check.md`.
+`docs/notes/sussman-airoldi-proof-check.md`.
 
 Under ANAIA (`anaia_iff_linB`: M12's `linB` with `B` supported on the network and the diagonal) and
 Bernoulli(`p`) cluster randomization:

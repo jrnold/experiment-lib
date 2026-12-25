@@ -145,10 +145,11 @@ two strata with effects 0 and 1; [trimming stratum 1 gives 0 while the populatio
   · simp [trimmedSWI, popCATE, popCount, popWeight, Finset.filter_eq']
   · simp [popATE, Fin.sum_univ_two]
 
-/-- **Uncorrected CATEs attenuate SWI** (ego-level units throughout). If [each stratum estimate is
-the zero-baseline naive contrast `τ · D_s`](hyp:hest) and [unit effects are the §6.2 full-treatment
-effects `τ nᵢ`](hyp:hδ), then [`SWI − τ_pop = τ ∑_s w_s (D_s − n̄_s^pop)`](goal), with `n̄_s^pop`
-the population mean network size in stratum `s`. -/
+/-- **Error of SWI with uncorrected contrasts** (ego-level units throughout). If [each stratum
+estimate is the zero-baseline naive contrast `τ · D_s`](hyp:hest) and [unit effects are the §6.2
+full-treatment effects `τ nᵢ`](hyp:hδ), then [`SWI − τ_pop = τ ∑_s w_s (D_s − n̄_s^pop)`](goal),
+with `n̄_s^pop` the population mean network size in stratum `s`. `D` and `n` are arbitrary here;
+the error is an attenuation when `D_s` is a spillover-reduced contrast below `n̄_s^pop`. -/
 theorem swi_naive_attenuation (g : P → σ) (n : P → ℝ) (τ : ℝ) (D est : σ → ℝ) (δ : P → ℝ)
     (hest : ∀ s, est s = τ * D s) (hδ : ∀ i, δ i = τ * n i) :
     swi g est - popATE δ = τ * ∑ s, popWeight g s * (D s - popCATE g n s) := by

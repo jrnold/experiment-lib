@@ -22,11 +22,11 @@ The paper's networks have no self-edges.
   `P(z_i = 1 | z_k = 1) = ρ_i`, multiplied out), `ρ_i ≠ 1` and `E z_i > 0` (both implicit in the
   paper), the estimator with `w_i = 1/(n E z_i)`, `v_i = −ρ_i/(n E z_i (1 − ρ_i))` is unbiased.
   `thm_ATE_2_crd`: under complete randomization of `m` units, `0 < m < n`, `ρ_i = (m − 1)/(n − 1)`.
-* `thm_AIE` (thm:AIE). **The paper's statement is false for the empty network**:
-  `thm_AIE_empty` shows `w = v = 0` is unbiased when `E` has no edges (then `AIE = 0`). The
-  theorem holds as soon as `E` has an edge. The proof covers `E z_i ∈ {0, 1}`, which the paper's
-  "the first two constraints force `w_i = v_i = 0`" skips: there the `γ` coefficient vanishes for
-  other reasons.
+* `thm_AIE` (thm:AIE), for any network with an edge. The degenerate empty network is excluded: there
+  `AIE = 0` and `w = v = 0` is unbiased (`thm_AIE_empty`). `thm_AIE_unknown` is the paper's reading,
+  an unknown network, where no edge has to be assumed. The proof covers `E z_i ∈ {0, 1}`, which the
+  paper's "the first two constraints force `w_i = v_i = 0`" skips: there the `γ` coefficient
+  vanishes for other reasons.
 * `thm_AIE_2` (thm:AIE_2): with `E[(1 − z_i) z_k] = ρ_i (1 − E z_i)` on every edge (the paper's
   `P(z_k = 1 | z_i = 0) = ρ_i`, multiplied out), `ρ_i ≠ 0` and `E z_i < 1` (implicit in the
   paper), `w = 0`, `v_i = 1/(n ρ_i E[1 − z_i])` is unbiased. `thm_AIE_2_crd`: under complete
@@ -328,6 +328,13 @@ theorem thm_AIE (hirr : ∀ i, ¬ E i i) (hedge : ∃ k i, E k i) (w v : U → �
       have hv0 : v i = 0 := by rw [hp0, sub_zero, mul_one] at hv; exact hv
       rw [hm, hv0]; ring
   linarith
+
+/-- **thm:AIE for an unknown network.** With [at least two units](hyp:U), [no estimator `est(w, v)`
+is unbiased for the AIE over every parameter vector without self-effects](goal): the network is not
+restricted, so no edge has to be assumed. -/
+theorem thm_AIE_unknown [Nontrivial U] (w v : U → ℝ) :
+    ¬ UnbiasedAIE D (fun k i => k ≠ i) w v :=
+  thm_AIE D _ (fun _ h => h rfl) (exists_pair_ne U) w v
 
 /-- **thm:AIE fails for the empty network.** With [no edges](goal), `AIE = 0` and [the zero
 estimator `w = v = 0` is unbiased for the AIE](goal). -/

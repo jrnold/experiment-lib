@@ -23,15 +23,16 @@ Recommendation). `design a f` is the level of factor `f` in arm `a`; arms `0, �
   model (`design_contrast_unbiased`) and mutually uncorrelated.
 * `design_count`: the Discount levels appear in `2, 4, 2` arms. The levels are not balanced.
 * `design_var_two_level`, `design_var_discount_12`, `design_var_discount_23`,
-  `design_var_discount_13`: with `k` units per arm (`I = 8k`), the contrast variances are
-  `4σ²/I` for the two-level factors, `6σ²/I` for Discount Level 2 against Level 1 or 3, and
-  `8σ²/I` for Level 3 against Level 1. The paper's `2σ²L_f/I = 6σ²/I` is wrong for the last.
+  `design_var_discount_13`: with `k` units per arm (`I = 8k`), the variance factors of the
+  contrasts (the variances over `σ²`) are `4/I` for the two-level factors, `6/I` for Discount
+  Level 2 against Level 1 or 3, and `8/I` for Level 3 against Level 1, where the paper's `2L_f/I`
+  is `6/I`. `Variance.lean` has the statements about random outcomes.
 * `design_var_policy_13`: a policy contrast that changes all four factors and takes Discount from
-  Level 1 to Level 3 has variance `20σ²/I`, not `(2σ²/I)·9 = 18σ²/I`.
+  Level 1 to Level 3 has variance factor `20/I`, not `(2/I)·9 = 18/I`.
 * `alias_spread_messaging`, `alias_timing_messaging`: Discount is a function of the
   Spread × Messaging and Timing × Messaging interactions. `aliased_interaction`: a Discount main
   effect and a pure Spread × Messaging interaction give the same eight arm means and differ on a
-  policy outside the design (resolution III).
+  policy outside the design, one instance of the confounding of a resolution III design.
 * `design_interaction_mean`, `design_alias_bias_level_2`, `design_alias_bias_level_3`,
   `design_alias_bias_spread`: with a Spread × Messaging interaction of size `γ` added to the
   additive model, the Discount Level 2 against Level 1 contrast is `β₂ − β₁ + γ`. The Level 3
@@ -191,7 +192,7 @@ Trigger Timing and Messaging differ. -/
 theorem alias_timing_messaging :
     ∀ a, design a 1 ≠ 1 → (design a 1 = 2 ↔ design a 2 ≠ design a 3) := by decide
 
-/-- **Section 5.2, resolution III.** The additive mean function "one unit of profit at Discount
+/-- **Section 5.2, one confounded pair.** The additive mean function "one unit of profit at Discount
 Level 2" and the pure interaction "one unit when Promo Spread and Messaging differ" agree on all
 eight arms and differ at (Upfront, Level 1, Ongoing, Generic). The design cannot tell a Discount
 main effect from a Spread × Messaging interaction. -/

@@ -1,6 +1,6 @@
 /-
 M20: Sussman & Airoldi (arXiv:1702.03578), §6: minimum integrated variance linear unbiased
-estimators (MIV LUEs). See `../docs/notes/sussman-airoldi-proof-check.md`.
+estimators (MIV LUEs). See `docs/notes/sussman-airoldi-proof-check.md`.
 
 The integrated variance is taken with respect to a finite nonnegative weighting `q` of outcome
 functions `Y s` in the model (a finite prior; `ivar` in `LinearUnbiased.lean`). The paper's

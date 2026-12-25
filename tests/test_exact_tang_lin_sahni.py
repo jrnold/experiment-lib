@@ -11,12 +11,15 @@ tables.
 
 Lean names: `card_policies`, `full_param_count`, `additive_shift`, `sum_le_prod`, `sum_lt_prod`,
 `mde_ratio_usecase`, `speed_usecase`, `transformed_outcome`, `erupt_unbiased`, `erupt_eq`,
-`argmax_additive`, `sample_size`, `sample_size_printed` (Counting); `lvlN`, `lvlMean`, `Orth`,
+`reduced_param_count`, `erupt_eq_matched_mean_iff`, `argmax_additive`, `sample_size`,
+`sample_size_printed` (Counting); `lvlN`, `lvlMean`, `Orth`,
 `unitCoef`, `contrast_unbiased`, `cov_zero`, `var_contrast`, `var_policy_contrast`,
 `var_policy_balanced`, `aliasing_bias` (Orthogonal); `design`, `design_orth`, `design_count`,
 `design_var_discount_13`, `design_var_policy_13`, `alias_spread_messaging`, `aliased_interaction`,
 `design_interaction_mean`, `design_alias_bias_level_2`, `design_alias_bias_level_3`,
-`design_alias_bias_spread` (Design); `two_factor_lt` (Counting).
+`design_alias_bias_spread` (Design); `two_factor_lt` (Counting); `variance_diffMeans`,
+`variance_policyDiff`, `variance_ratio_policy`, `design_variance_policy_13` (Variance);
+`sample_size_power`, `sample_size_printed_power` (SampleSize); `knn_biased` (Estimators).
 """
 
 from __future__ import annotations
@@ -24,7 +27,7 @@ from __future__ import annotations
 import math
 import random
 from fractions import Fraction as F
-from itertools import combinations, product
+from itertools import combinations, permutations, product
 from statistics import NormalDist
 
 import pytest
@@ -132,6 +135,24 @@ def test_card_policies_and_full_param_count(levels):
 def test_full_param_count_usecase():
     assert math.prod(1 + k for k in LEVELS) - 1 == 107
     assert math.prod(LEVELS) == 24
+
+
+def test_full_model_counts_ordered_and_reduced():
+    """The printed sums run over ordered tuples of distinct factors: `909` terms if the pattern
+    continues, `107` counting each set once. Baseline coding (`reduced_param_count`) leaves `n`."""
+    sizes = range(1, 5)
+    ordered = sum(math.prod(LEVELS[f] for f in t) for r in sizes for t in permutations(range(4), r))
+    unordered = sum(
+        math.prod(LEVELS[f] for f in t) for r in sizes for t in combinations(range(4), r)
+    )
+    assert (ordered, unordered) == (909, 107)
+    for levels in [(2,), (2, 2), LEVELS, (3, 3, 4), (1, 2, 5)]:
+        reduced = sum(
+            math.prod(levels[f] - 1 for f in t)
+            for r in range(len(levels) + 1)
+            for t in combinations(range(len(levels)), r)
+        )
+        assert reduced == math.prod(levels)
 
 
 def test_full_model_dimension_is_n():
@@ -316,6 +337,32 @@ def test_var_policy_balanced_full_factorial():
     assert tot == F(2) / big_i * sum(LEVELS)
 
 
+def test_variance_by_enumeration_and_ratio():
+    """`variance_diffMeans`, `design_variance_policy_13`: with one unit per arm and independent
+    outcomes equal to 1 or -1 with probability 1/2 (variance 1), the variance over all 256 outcome
+    vectors is the sum of squared unit weights. `variance_ratio_policy`: 24/9 on the factorial."""
+    n = [F(1)] * 8
+
+    def weights(p, q):
+        return [
+            sum(unit_coef(n, DESIGN, f, p[f], q[f], a) for f in range(4) if p[f] != q[f])
+            for a in range(8)
+        ]
+
+    cases = [((0, 2, 0, 0), (0, 0, 0, 0), F(8, 8)), ((1, 2, 1, 1), (0, 0, 0, 0), F(20, 8))]
+    for p, q, want in cases:
+        c = weights(p, q)
+        vals = [sum(ci * yi for ci, yi in zip(c, y)) for y in product((-1, 1), repeat=8)]
+        mean = sum(vals) / len(vals)
+        assert mean == 0
+        assert sum(v * v for v in vals) / len(vals) == want
+    full = [F(1)] * 24
+    var_fact = sum(
+        sum(unit_coef(full, POLICIES, f, 1, 0, a) for f in range(4)) ** 2 for a in range(24)
+    )
+    assert F(2) / var_fact == F(24, 9)  # one unit per policy: the A/B comparison has variance 2
+
+
 def test_ols_variances_match_contrasts_and_table_1():
     """OLS on the design with Table 1's coding has `(X'X)^{-1}` diagonal `(7, 4, 6, 8, 4, 4)/8`."""
     x = [xrow(p) for p in DESIGN]
@@ -437,6 +484,33 @@ def test_erupt():
     assert sum(v / e for v in ys) / big_n == F(len(ys)) / (e * big_n) * (sum(ys) / len(ys))
     assert sum(F(1) / F(1, 2) for _ in range(2)) / 2 == 2
     assert sum(F(1) for _ in range(2)) / 2 == 1
+    # `erupt_eq_matched_mean_iff`: equal exactly when m = eN or the matched outcomes sum to 0
+    for ys in product((F(-1), F(0), F(2)), repeat=3):
+        for e in (F(1, 4), F(1, 2)):
+            for big_n in (3, 6, 12):
+                equal = sum(v / e for v in ys) / big_n == sum(ys) / 3
+                assert equal == (3 == e * big_n or sum(ys) == 0)
+
+
+def test_knn_is_biased():
+    """Eq. (10), `knn_biased`: units at x = 0, 1, 3 with outcome x under both policies (no effect),
+    one at random on A, K = 1, target x = 0. The estimates are -1, 1, 3, with mean 1."""
+    xs = [F(0), F(1), F(3)]
+
+    def estimates(k, units_a, target):
+        out = []
+        for a in combinations(range(len(xs)), units_a):
+            b = [u for u in range(len(xs)) if u not in a]
+            near = lambda g: sorted(g, key=lambda u: abs(xs[u] - target))[:k]  # noqa: E731
+            out.append(sum(xs[u] for u in near(a)) / k - sum(xs[u] for u in near(b)) / k)
+        return out
+
+    est = estimates(1, 1, F(0))
+    assert est == [-1, 1, 3]
+    assert sum(est) / 3 == 1
+    # the difference in means over all units on A and on B is unbiased in the same experiment
+    full = [xs[a] - (sum(xs) - xs[a]) / 2 for a in range(3)]
+    assert sum(full) == 0
 
 
 def test_argmax_additive():
@@ -459,6 +533,13 @@ def test_sample_size():
         assert math.isclose(z * sigma * math.sqrt(2 / n_printed), math.sqrt(2) * d)
         power = nd.cdf(d / (sigma * math.sqrt(2 / n_printed)) - nd.inv_cdf(alpha_q))
         assert 0.50 < power < 0.55
+        # `sample_size_printed_power`
+        za_, zb_ = nd.inv_cdf(alpha_q), nd.inv_cdf(0.8)
+        assert math.isclose(power, nd.cdf((za_ + zb_) / math.sqrt(2) - za_))
+        # `sample_size_power`: the corrected n gives power exactly 0.8, a smaller n less
+        for scale, sign in ((1.0, 0), (1.01, 1), (0.99, -1)):
+            pw = nd.cdf(d / (sigma * math.sqrt(2 / (scale * n))) - za_)
+            assert math.isclose(pw, 0.8) if sign == 0 else (pw > 0.8) == (sign > 0)
     za = nd.inv_cdf(0.95)
     assert math.isclose(nd.cdf((za + nd.inv_cdf(0.8)) / math.sqrt(2) - za), 0.5451, abs_tol=1e-4)
 
@@ -516,13 +597,28 @@ def test_table_3_matches_table_2():
     assert math.isclose(t2["weekday"] / -t2["weekday:x"], 24.6, abs_tol=0.1)
 
 
-def test_table_2_std_errs_are_multiples_of_0_00314():
+def test_table_1_most_significant_coefficient():
+    """The text says Level 3 is the largest and most significant; Level 2 has the larger t."""
+    level2, level3 = (0.40757, 3.648), (0.41950, 3.253)
+    assert level3[0] > level2[0] and level3[1] < level2[1]
+
+
+def test_table_2_std_errs_are_consistent_with_t():
+    """The standard errors are 3.14 times a number rounded to three decimals. Allowing for that
+    rounding, every one agrees with `coef / t`."""
+    rows = [
+        (1.25977, 0.21980, 5.734), (0.26784, 0.16642, 1.602), (0.93321, 0.23550, 3.951),
+        (0.63302, 0.20410, 3.089), (0.36361, 0.16642, 2.176), (0.01256, 0.16642, 0.076),
+        (0.23864, 0.00628, 33.103), (-0.00534, 0.00628, -0.998), (-0.01947, 0.00628, -2.520),
+        (-0.00848, 0.00628, -1.237), (-0.01476, 0.00628, -2.681), (-0.00126, 0.00628, -0.212),
+    ]
+    for c, se, t in rows:
+        lo, hi = abs(c) / (abs(t) + 5e-4), abs(c) / (abs(t) - 5e-4)
+        assert lo <= se + 3.14 * 5e-4 and se - 3.14 * 5e-4 <= hi
     ses = [0.21980, 0.16642, 0.23550, 0.20410, 0.16642, 0.16642, 0.00628, 0.00628, 0.00628, 0.00628, 0.00628, 0.00628]
     for s in ses:
         q = s / 0.00314
         assert math.isclose(q, round(q), abs_tol=1e-6)
-    # so they cannot reproduce the t column: avg-order-spend has t = 33.103
-    assert not math.isclose(0.23864 / 0.00628, 33.103, rel_tol=0.05)
 
 
 if __name__ == "__main__":

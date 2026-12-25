@@ -19,9 +19,10 @@ contiguous blocks of `c` vertices (`blockClus`: `i ↦ ⌊i/c⌋`).
   published `(c/2 + 2 + 4/c)Ȳ²/n` (`ugander_cycle_blocks_published_false`,
   `not_isBigO_cycleBlockVar_published`). The paper's bracketed sum is right
   (`ugander_cycle_bracket`); the factor of 2 is lost in "This reduces to".
-* `c = 3` is still the optimal cluster size on the cycle (`cycleConst_three_lt`).
+* `c = 3` is still the optimal cluster size on the cycle: `var_cycle_three_lt` compares the
+  variances at a common `n`, and `cycleConst_three_lt` the constants.
 * Cycle powers with blocks of `d + 1 = 2k + 1`: exact variance `ugander_cycle_power_exact`, and the
-  paper's bound `Var τ̂ ≤ Y_M²(p⁻² − 1)(3d + 2)/n` for outcomes in `[0, Y_M]`
+  paper's bound `Var τ̂ ≤ Y_M²(p⁻² − 1)(3d + 2)/n` for treatment outcomes with `|Y| ≤ Y_M`
   (`ugander_cycle_power_bound`; witness `ugander_cycle_power_bound_witness`).
 
 The proofs relabel `ZMod n` as `ZMod (n/c) × Fin c` (block, offset; `blockPt`), where translation
@@ -1006,6 +1007,51 @@ theorem cycleConst_three_lt (c : ℕ) (hc : 1 ≤ c) (h3 : c ≠ 3) : cycleConst
   · have h4 : (4 : ℝ) ≤ c := by exact_mod_cast h
     nlinarith
 
+/-- **`c = 3` minimizes the variance on the cycle.** "Notice that the variance is minimized when
+randomizing clusters of size `c = 3`." On [an `n`-cycle](hyp:hn,hn3) that both [blocks of
+`c ≥ 1`](hyp:hc) and blocks of 3 tile, with [at least three blocks in each
+clustering](hyp:hm,hm3), `p = 1/2`, full neighborhood exposure, and [properly
+specified](hyp:hspec) outcomes [`Yᵢ(σ¹) = Ȳ ≠ 0`, `Yᵢ(σ⁰) = 0`](hyp:hY,hμ1,hμ0), [the variance
+with blocks of 3 is strictly smaller than with blocks of `c`](goal) for [every
+`c ≠ 3`](hyp:h3), singletons (`c = 1`) included. -/
+theorem UganderKarrerBackstromKleinberg.var_cycle_three_lt (n m m3 c : ℕ) [NeZero n] [NeZero m]
+    [NeZero m3] (hn : n = m * c) (hn3 : n = m3 * 3) (hc : 1 ≤ c) (h3 : c ≠ 3) (hm : 3 ≤ m)
+    (hm3 : 3 ≤ m3) (μ : ZMod n → (ZMod n → Bool) → ℝ)
+    (hspec : ExposureSpec (fullExp (cyclePow n 1) true) (fullExp (cyclePow n 1) false) μ)
+    (Ybar : ℝ) (hY : Ybar ≠ 0) (hμ1 : ∀ i, μ i (fun _ => true) = Ybar)
+    (hμ0 : ∀ i, μ i (fun _ => false) = 0) :
+    (design (C := ZMod m3) (1 / 2) (by norm_num) (by norm_num)).Var
+        (htExp (design (C := ZMod m3) (1 / 2) (by norm_num) (by norm_num))
+          (lift (blockClus n 3 m3)) (fullExp (cyclePow n 1) true) (fullExp (cyclePow n 1) false) μ)
+      < (design (C := ZMod m) (1 / 2) (by norm_num) (by norm_num)).Var
+        (htExp (design (C := ZMod m) (1 / 2) (by norm_num) (by norm_num))
+          (lift (blockClus n c m)) (fullExp (cyclePow n 1) true) (fullExp (cyclePow n 1) false)
+          μ) := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n)
+  have hY2 : 0 < Ybar ^ 2 := by positivity
+  have hthree : (design (C := ZMod m3) (1 / 2) (by norm_num) (by norm_num)).Var
+        (htExp (design (C := ZMod m3) (1 / 2) (by norm_num) (by norm_num))
+          (lift (blockClus n 3 m3)) (fullExp (cyclePow n 1) true) (fullExp (cyclePow n 1) false) μ)
+      = cycleConst 3 * Ybar ^ 2 / n := by
+    rw [ugander_cycle_blocks n m3 3 hn3 (by norm_num) hm3 μ hspec Ybar hμ1 hμ0]
+    simp [cycleConst]
+  have hother : (design (C := ZMod m) (1 / 2) (by norm_num) (by norm_num)).Var
+        (htExp (design (C := ZMod m) (1 / 2) (by norm_num) (by norm_num))
+          (lift (blockClus n c m)) (fullExp (cyclePow n 1) true) (fullExp (cyclePow n 1) false) μ)
+      = cycleConst c * Ybar ^ 2 / n := by
+    by_cases h1 : c = 1
+    · subst h1
+      obtain rfl : n = m := by omega
+      have hid : blockClus n 1 n = id := by
+        funext i; simp [blockClus]
+      rw [hid, ugander_cycle_singleton n (by omega) μ hspec Ybar hμ1 hμ0]
+      simp [cycleConst]
+    · rw [ugander_cycle_blocks n m c hn (by omega) hm μ hspec Ybar hμ1 hμ0]
+      simp [cycleConst, h1]
+  rw [hthree, hother]
+  exact div_lt_div_of_pos_right
+    (mul_lt_mul_of_pos_right (cycleConst_three_lt c hc h3) hY2) hnpos
+
 /-- **Cycle powers with blocks of `d + 1`, exact.** On [the `k`-th power of the `n`-cycle](hyp:hk)
 (degree `d = 2k`) with [contiguous blocks of `d + 1 = 2k + 1` vertices](hyp:hn),
 [`n/(d + 1) ≥ 3`](hyp:hm),
@@ -1026,14 +1072,16 @@ theorem ugander_cycle_power_exact (n m k : ℕ) [NeZero n] [NeZero m] (hn : n = 
 
 /-- **§4.1, the cycle-power bound.** "`Var[τ̂(Z)] ≤ Y_M²(p⁻² − 1)(3d + 2)(1/n)`" for blocks of
 `d + 1`. On [the `k`-th power of the `n`-cycle](hyp:hk) (`d = 2k`) with [contiguous blocks of
-`2k + 1`](hyp:hn), [`n/(2k + 1) ≥ 3`](hyp:hm), [`p ∈ (0, 1)`](hyp:hp0,hp1), and [properly
-specified](hyp:hspec) outcomes with [`Yᵢ(σ¹) ∈ [0, Y_M]`](hyp:hy1) and [`Yᵢ(σ⁰) = 0`](hyp:hμ0),
-[`Var τ̂ ≤ Y_M²(p⁻² − 1)(3d + 2)/n`](goal). -/
+`2k + 1`](hyp:hn), [`p ∈ (0, 1)`](hyp:hp0,hp1), and [properly specified](hyp:hspec) outcomes with
+[`|Yᵢ(σ¹)| ≤ Y_M`](hyp:hy1) and [`Yᵢ(σ⁰) = 0`](hyp:hμ0),
+[`Var τ̂ ≤ Y_M²(p⁻² − 1)(3d + 2)/n`](goal). The paper prints only `Yᵢ(σ¹) ≤ Y_M`, which does not
+bound the variance. With at least three blocks the pair sum is computed exactly; with one or two,
+every `|Sᵢ ∩ Sⱼ| ≤ 2` and `n ≤ 3d + 2`. -/
 theorem ugander_cycle_power_bound (n m k : ℕ) [NeZero n] [NeZero m] (hn : n = m * (2 * k + 1))
-    (hk : 1 ≤ k) (hm : 3 ≤ m) (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1)
+    (hk : 1 ≤ k) (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1)
     (μ : ZMod n → (ZMod n → Bool) → ℝ)
     (hspec : ExposureSpec (fullExp (cyclePow n k) true) (fullExp (cyclePow n k) false) μ)
-    (YM : ℝ) (hy1 : ∀ i, 0 ≤ μ i (fun _ => true) ∧ μ i (fun _ => true) ≤ YM)
+    (YM : ℝ) (hy1 : ∀ i, |μ i (fun _ => true)| ≤ YM)
     (hμ0 : ∀ i, μ i (fun _ => false) = 0) :
     (design (C := ZMod m) p hp0.le hp1.le).Var
         (htExp (design (C := ZMod m) p hp0.le hp1.le) (lift (blockClus n (2 * k + 1) m))
@@ -1054,8 +1102,43 @@ theorem ugander_cycle_power_bound (n m k : ℕ) [NeZero n] [NeZero m] (hn : n = 
     have hnn : 0 ≤ (1 + x) ^ S i j - 1 := by
       rw [sub_nonneg]; exact one_le_pow₀ (by linarith)
     have hyy : μ i (fun _ => true) * μ j (fun _ => true) ≤ YM ^ 2 := by
-      rw [sq]; exact mul_le_mul (hy1 i).2 (hy1 j).2 (hy1 j).1 ((hy1 i).1.trans (hy1 i).2)
+      calc μ i (fun _ => true) * μ j (fun _ => true)
+          ≤ |μ i (fun _ => true)| * |μ j (fun _ => true)| := by
+            rw [← abs_mul]; exact le_abs_self _
+        _ ≤ YM * YM := mul_le_mul (hy1 i) (hy1 j) (abs_nonneg _) ((abs_nonneg _).trans (hy1 i))
+        _ = YM ^ 2 := (sq YM).symm
     exact mul_le_mul_of_nonneg_right hyy hnn
+  rw [ZMod.card]
+  have hnpos : (0 : ℝ) < n := by
+    have : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
+    exact_mod_cast this
+  rcases lt_or_ge m 3 with hm2 | hm
+  · -- one or two blocks: every `|Sᵢ ∩ Sⱼ| ≤ 2` and `n ≤ 2(d + 1)`
+    have hS : ∀ i j, S i j ≤ 2 := fun i j =>
+      (Finset.card_le_univ _).trans (by rw [ZMod.card]; omega)
+    have hB : 0 ≤ YM ^ 2 * ((1 + x) ^ 2 - 1) :=
+      mul_nonneg (sq_nonneg _) (by nlinarith)
+    have hle : ∑ i, ∑ j, μ i (fun _ => true) * μ j (fun _ => true) * ((1 / p) ^ S i j - 1)
+        ≤ ∑ _i : ZMod n, ∑ _j : ZMod n, YM ^ 2 * ((1 + x) ^ 2 - 1) :=
+      Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => (hterm i j).trans
+        (mul_le_mul_of_nonneg_left
+          (sub_le_sub_right (pow_le_pow_right₀ (by linarith) (hS i j)) 1) (sq_nonneg _))
+    have hnk : (n : ℝ) ≤ 3 * (2 * k) + 2 := by
+      have h : n ≤ 3 * (2 * k) + 2 := by
+        rw [hn]
+        calc m * (2 * k + 1) ≤ 2 * (2 * k + 1) := Nat.mul_le_mul_right _ (by omega)
+          _ ≤ 3 * (2 * k) + 2 := by omega
+      exact_mod_cast h
+    calc (1 / (n : ℝ)) ^ 2 * ∑ i, ∑ j, μ i (fun _ => true) * μ j (fun _ => true)
+            * ((1 / p) ^ S i j - 1)
+        ≤ (1 / (n : ℝ)) ^ 2 * ∑ _i : ZMod n, ∑ _j : ZMod n, YM ^ 2 * ((1 + x) ^ 2 - 1) :=
+          mul_le_mul_of_nonneg_left hle (sq_nonneg _)
+      _ = YM ^ 2 * ((1 + x) ^ 2 - 1) * n / n := by
+          simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
+          field_simp
+      _ ≤ YM ^ 2 * ((1 / p) ^ 2 - 1) * (3 * (2 * k) + 2) / n := by
+          rw [hq]
+          exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hnk hB) hnpos.le
   have hsum := sum_cyclePow_blocks n m (2 * k + 1) k hn hk (by omega) hm
     (blockClus n (2 * k + 1) m) (fun b r hr => blockClus_blockPt n m _ hn b r hr) x
   have hle : ∑ i, ∑ j, μ i (fun _ => true) * μ j (fun _ => true) * ((1 / p) ^ S i j - 1)
@@ -1063,10 +1146,6 @@ theorem ugander_cycle_power_bound (n m k : ℕ) [NeZero n] [NeZero m] (hn : n = 
     rw [← hsum, Finset.mul_sum]
     exact Finset.sum_le_sum fun i _ => by
       rw [Finset.mul_sum]; exact Finset.sum_le_sum fun j _ => hterm i j
-  rw [ZMod.card]
-  have hnpos : (0 : ℝ) < n := by
-    have : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-    exact_mod_cast this
   have hmn : (m : ℝ) = n / (2 * k + 1) := by
     rw [hn]; push_cast; field_simp
   calc (1 / (n : ℝ)) ^ 2 * ∑ i, ∑ j, μ i (fun _ => true) * μ j (fun _ => true)
@@ -1096,9 +1175,9 @@ theorem ugander_cycle_power_bound_witness (k N : ℕ) (hk : 1 ≤ k) :
           (fullExp (cyclePow ((N + 3) * (2 * k + 1)) k) false) (uniformOutcome 1))
       ≤ (1 : ℝ) ^ 2 * ((1 / (1 / 2)) ^ 2 - 1) * (3 * (2 * k) + 2)
           / (((N + 3) * (2 * k + 1) : ℕ) : ℝ) :=
-  ugander_cycle_power_bound _ (N + 3) k rfl hk (by omega) (1 / 2) (by norm_num) (by norm_num) _
+  ugander_cycle_power_bound _ (N + 3) k rfl hk (1 / 2) (by norm_num) (by norm_num) _
     (uniformOutcome_spec _ 1) 1
-    (fun _ => ⟨by simp [uniformOutcome], by simp [uniformOutcome]⟩)
+    (fun _ => by simp [uniformOutcome])
     (fun _ => by simp [uniformOutcome])
 
 end ExperimentLib

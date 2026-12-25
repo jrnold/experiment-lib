@@ -1,6 +1,6 @@
 /-
 M20: Sussman & Airoldi (arXiv:1702.03578), §5: linear unbiased estimation of the average direct
-effect `β̄`. See `../docs/notes/sussman-airoldi-proof-check.md`.
+effect `β̄`. See `docs/notes/sussman-airoldi-proof-check.md`.
 
 The design is any `FiniteDesign Ω` with an assignment map `a : Ω → U → Bool` (so cluster
 designs are included); the paper's `p(z)` is the pushforward. Cells are indexed through

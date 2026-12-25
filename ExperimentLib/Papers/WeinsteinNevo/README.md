@@ -26,31 +26,33 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Web Appendix A effect bound | As stated |  | `WeinsteinNevo.Paper.webapp_A_effect_bound` |
 | Web Appendix A exact bias | As stated |  | `WeinsteinNevo.Paper.webapp_A_exact_bias_mean`, `WeinsteinNevo.Paper.webapp_A_exact_bias_effect`, `WeinsteinNevo.Paper.webappABiasWeight`, `WeinsteinNevo.Paper.webapp_A_bias_indep` |
 | Corollary 1 | As stated |  | `WeinsteinNevo.Paper.cor_1`, `WeinsteinNevo.Paper.cor_1_cond_self` |
-| Theorem 2 | Corrected | major | `WeinsteinNevo.Paper.thm_2_counterexample`, `WeinsteinNevo.Paper.thm_2_counterexample_strict`, `WeinsteinNevo.Paper.thm_2_counterexample_blind`, `WeinsteinNevo.Paper.thm_2`, `WeinsteinNevo.Paper.thm_2_effect`, `WeinsteinNevo.Paper.thm_2_repaired`, `WeinsteinNevo.Paper.thm_2_effect_repaired`, `WeinsteinNevo.Paper.thm_2_iff`, `WeinsteinNevo.Paper.thm_2_expectation` |
+| Theorem 2 | Corrected | major | `WeinsteinNevo.Paper.thm_2_counterexample`, `WeinsteinNevo.Paper.thm_2_counterexample_strict`, `WeinsteinNevo.Paper.thm_2_counterexample_blind`, `WeinsteinNevo.Paper.thm_2`, `WeinsteinNevo.Paper.thm_2_effect`, `WeinsteinNevo.Paper.thm_2_repaired`, `WeinsteinNevo.Paper.thm_2_effect_repaired`, `WeinsteinNevo.Paper.thm_2_iff`, `WeinsteinNevo.Paper.thm_2_expectation`, `WeinsteinNevo.Paper.thm_2_threshold_joint_pos`, `WeinsteinNevo.Paper.thm_2_threshold` |
 | Web Appendix B Hájek bound | Corrected | moderate | `WeinsteinNevo.Paper.webapp_B_hajek_counterexample_conforming`, `WeinsteinNevo.Paper.webapp_B_hajek_counterexample`, `WeinsteinNevo.Paper.webapp_B_hajek_bias_le`, `WeinsteinNevo.Paper.webapp_B_hajek_eq` |
 | Web Appendix C variance | As stated |  | `WeinsteinNevo.Paper.webapp_C_var`, `WeinsteinNevo.Paper.webapp_C_cov`, `WeinsteinNevo.Paper.webapp_C_var_paper`, `WeinsteinNevo.Paper.webapp_C_cov_paper` |
 | Proposition C.1 | As stated | nit | `WeinsteinNevo.Paper.prop_C_1` |
 | Assumption A.3 | As stated |  | `WeinsteinNevo.Paper.assA3Distinguishable`, `WeinsteinNevo.Paper.assA3` |
 | Proposition A.1 | As stated |  | `WeinsteinNevo.Paper.prop_A_1`, `WeinsteinNevo.Paper.prop_A_1_of_ass_3` |
-| Proposition A.2 | As stated | remark | `WeinsteinNevo.Paper.prop_A_2_split`, `WeinsteinNevo.Paper.propA2Expo`, `WeinsteinNevo.Paper.prop_A_2`, `WeinsteinNevo.Paper.prop_A_2_unique` |
-| Assumption 5 | Corrected | moderate | `WeinsteinNevo.Paper.ass5` |
-| Theorem 3 | Corrected | major | `WeinsteinNevo.Paper.thm_3_counterexample_signed`, `WeinsteinNevo.Paper.thm_3_counterexample_signed_conforming`, `WeinsteinNevo.Paper.thm_3_counterexample_positivity`, `WeinsteinNevo.Paper.thm_3_counterexample_positivity_conforming`, `WeinsteinNevo.Paper.thm_3_var_le`, `WeinsteinNevo.Paper.thm_3_tail_le`, `WeinsteinNevo.Paper.thm_3_repaired`, `WeinsteinNevo.Paper.thm_3_effect_repaired` |
-| Theorem 4 | Corrected | moderate | `WeinsteinNevo.Paper.thm_4_counterexample_degenerate`, `WeinsteinNevo.Paper.thm_4_counterexample_degenerate_conforming`, `WeinsteinNevo.Paper.thm_4_repaired` |
-| Theorem 5 | False (counterexample) | moderate | `WeinsteinNevo.Paper.thm_5_counterexample_conforming`, `WeinsteinNevo.Paper.thm_5_counterexample_conforming_liminf`, `WeinsteinNevo.Paper.thm_5_repaired` |
+| Proposition A.2 | As stated | remark | `WeinsteinNevo.Paper.prop_A_2_split`, `WeinsteinNevo.Paper.propA2Expo`, `WeinsteinNevo.Paper.prop_A_2`, `WeinsteinNevo.Paper.prop_A_2_ass_3`, `WeinsteinNevo.Paper.prop_A_2_unique` |
+| Assumption 5 | As stated | moderate | `WeinsteinNevo.Paper.ass5` |
+| Theorem 3 | Corrected | major | `WeinsteinNevo.Paper.thm_3_counterexample_signed`, `WeinsteinNevo.Paper.thm_3_counterexample_signed_conforming`, `WeinsteinNevo.Paper.thm_3_counterexample_ass_5`, `WeinsteinNevo.Paper.thm_3_counterexample_positivity`, `WeinsteinNevo.Paper.thm_3_counterexample_positivity_conforming`, `WeinsteinNevo.Paper.thm_3_var_le`, `WeinsteinNevo.Paper.thm_3_tail_le`, `WeinsteinNevo.Paper.thm_3_repaired`, `WeinsteinNevo.Paper.thm_3_effect_repaired` |
+| Theorem 4 | Corrected | moderate | `WeinsteinNevo.Paper.thm_4_counterexample_degenerate`, `WeinsteinNevo.Paper.thm_4_counterexample_degenerate_conforming`, `WeinsteinNevo.Paper.thm_4_counterexample_cov`, `WeinsteinNevo.Paper.thm_4_repaired` |
+| Theorem 5 | False (counterexample) | major | `WeinsteinNevo.Paper.thm_5_counterexample_conforming`, `WeinsteinNevo.Paper.thm_5_counterexample_conforming_liminf`, `WeinsteinNevo.Paper.thm_5_varEst_zero`, `WeinsteinNevo.Paper.thm_5_counterexample_varEst`, `WeinsteinNevo.Paper.thm_5_repaired` |
 | Web Appendix E.1 | As stated |  | `WeinsteinNevo.Paper.webappE1Outcome`, `WeinsteinNevo.Paper.webapp_E1_mean`, `WeinsteinNevo.Paper.webapp_E1_effect`, `WeinsteinNevo.Paper.webapp_E1_of_spec` |
 | Theorem 2(M) | Corrected | moderate | `WeinsteinNevo.Paper.thm_2M_counterexample`, `WeinsteinNevo.Paper.thm_2M`, `WeinsteinNevo.Paper.thm_2M_emr_eq_nmr` |
 
 ### Non-vacuity witnesses
 
 - `WeinsteinNevo.Paper.wit_thm_1_2` (Theorem 1, Theorem 2): Theorems 1 and 2 apply to a non-trivial instance: two networks, one misspecified, with joint positivity.
+- `WeinsteinNevo.Paper.wit_ass_5` (Assumption 5): Assumption 5 holds in the matched-pairs example, where every off-diagonal covariance is `0`.
 - `WeinsteinNevo.Paper.wit_thm_3` (Theorem 3): The repaired Theorem 3 applies to a non-trivial instance (the constant-effect sequence).
 - `WeinsteinNevo.Paper.wit_thm_4` (Theorem 4): The repaired Theorem 4 applies to a non-trivial instance.
-- `WeinsteinNevo.Paper.wit_thm_5` (Theorem 5): The hypotheses of the repaired Theorem 5 are consistent; the instance takes the oracle variance as `Var̂`, so it does not test the open concentration claim.
+- `WeinsteinNevo.Paper.wit_thm_5` (Theorem 5): The hypotheses of the coverage step of Theorem 5 are consistent; the instance takes the oracle variance as `Var̂`, so it does not test whether the paper's `Var̂` undershoots.
 
 ### Not formalized
 
-- **Concentration of the variance estimator**: Concentration of the variance estimator `Var̂` (Theorem 5): `le_liminf_nmr_ci_coverage` takes the claim that `Var̂` does not undershoot as a hypothesis. Proving it for the paper's estimator needs a fourth-moment count over the dependency graph and `p_ij ∈ {0} ∪ [δ₂, 1]`.
+- **Concentration of the variance estimator**: Concentration of the variance estimator `Var̂` (Theorem 5). As printed it fails: positivity does not bound `1/p_ij` (exact computation in Python; counted under Theorem 5). Under a bound on `1/p_ij` and a dependency graph for the exposure indicators, `ExperimentLib/Papers/AronowSamii/WaldInterval.lean` proves it for the same estimator (`Var_sum_vhatPair_le`, `htEffect_wald_coverage`); it is not carried over to the NMR setting.
 - **Theorem 4 pairwise dependence**: The pairwise-dependence counterexample (G2) to Theorem 4: `k` fair coins, units the nonempty subsets of `[k]`, exposure the parity of the coins in the subset. The exposures are pairwise independent, so the paper's graph has no edges, but `P(T ≤ 0) = 2^{-k} → 0`, not `1/2`. Checked by exact enumeration in Python; the degenerate counterexample (G1) is in Lean. This is the same flaw as the Theorem 4 finding, checked in Python only, so it adds no severity of its own.
+- **Web Appendix E.1 consistency**: The sentence of Web Appendix E.1 that results of Sävje (2023) can be adapted to give consistency for the expected exposure effect under bounded outcomes, positivity, Assumption 5, and limits on the dependence of specification errors. With a correct network there are no specification errors, and the signed-sum counterexample to Theorem 3 applies, so the conditions as listed are not enough. The same flaw as Theorem 3, so it adds no severity of its own.
 - **Remark after Assumption 6**: The growing-degree relaxation after Assumption 6 ("`κ₃` may grow at a sub-linear rate"): a remark without a precise rate.
 - **§5.1**: Covariate adjustment (§5.1) makes no formal claim.
 - **§6, §7 and Web Appendix F**: Simulations and data analysis (§6, §7, Web Appendix F).
@@ -67,8 +69,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 Theorem 1 (the bias bound for a misspecified network) holds, is sharp, and needs no positivity, as
 do Corollary 1, the exact bias, the variance of the NMR estimator, Proposition C.1, and
 Propositions A.1 and A.2. The points below are places where the printed statements and the formal
-ones differ. Each one comes with a Lean counterexample and, where one exists, the repair that the
-formalization proves. The repairs are sufficient conditions unless stated otherwise. The full
+ones differ, with the repair that the formalization proves where there is one. The counterexamples
+are in Lean unless marked otherwise. The repairs are sufficient conditions unless stated otherwise. The full
 argument is in
 [`docs/notes/weinstein-nevo-proof-check.md`](../../../docs/notes/weinstein-nevo-proof-check.md).
 
@@ -76,7 +78,9 @@ argument is in
   unit `i` exposure `c`. The proof divides by it, but the theorem assumes only that each network
   satisfies positivity. With treatments `(B₁, B₂, 1 − B₂)` for two fair coins, exposure "at least
   one neighbour treated", `A1 = {i–j, j–k}` and `A2 = {i–k, j–k}`, unit `i` is never selected and
-  `E τ̂_𝒜 = 2/3` while `τ = 1`. The condition is also necessary. The same gap affects Theorem 2(M)
+  `E τ̂_𝒜 = 2/3` while `τ = 1`. The condition is also necessary. For the paper's threshold
+  mapping (7) and a design with full support, such as its simulations, per-network positivity does
+  give joint positivity, so the theorem holds there as printed. The same gap affects Theorem 2(M)
   and Theorems 3 to 5.
 - **Theorem 3** (consistency) has two problems. Assumption 5 is a signed covariance sum, where the
   proof needs absolute values: with two groups of matched units and one coin treating a whole
@@ -87,13 +91,21 @@ argument is in
   `Var(n τ̂) = O(n)`, and a dependency graph, since pairwise dependence is not enough. With matched
   pairs and `Ỹ_0(1) = 1` as the only nonzero outcome, `(2n + 2)² Var τ̂ = 1` and the standardized
   estimator is `±1` with probability `1/2` each.
-- **Theorem 5** (coverage) fails through the same degenerate example: the interval is `{0}` and
-  coverage is at most `1/2`. The conclusion "coverage `→ c`" should be a liminf. The repair assumes
-  that `Var̂` does not undershoot `Var τ̂_𝒜`, which is the open part and is not proved.
+- **Theorem 5** (coverage) fails twice. In the same degenerate example the paper's `Var̂` is `0`
+  whenever all observed outcomes are, so coverage is at most `1/2`. It also fails without
+  degeneracy, because the proof takes `1/p_ij` to be bounded and positivity does not bound it: with
+  matched pairs and `p_ij → 0` the nominal 95% interval covers about 0.916 in the limit (exact
+  computation in Python, limit by hand). No repair is proved. `thm_5_repaired` is only the last step
+  of the paper's proof, coverage given a `Var̂` that does not undershoot `Var τ̂_𝒜`. The missing
+  concentration step is proved for the same estimator, under a bound on `1/p_ij`, in
+  `ExperimentLib/Papers/AronowSamii/WaldInterval.lean`.
+- **Assumption 5** is formalized as printed, a signed sum. The sentence of Web Appendix E.1 that
+  consistency for expected exposure effects follows from it has the same flaw as Theorem 3, and is
+  not formalized.
 - **Web Appendix B's Hájek bound** `√(Var V₁ · Var V₂)` fails under both readings: for two matched
   units the bound is `0` while the bias is `1/8`. The Hartley–Ross form
   `|E μ̂ᴴ − μ| ≤ √(Var(V₂/n) · Var(μ̂ᴴ))` holds.
 - **Small points.** In `Var̂`'s second term the indicator filter is written `p_ij(c_k, c_ℓ)` where
-  `p_ij(c_ℓ)` is meant. In Theorem 3, `κ/κ₂` should be `κκ₂`, and `p(1 − p) ≤ 1/4`, not `1/2`.
+  `p_ij(c_ℓ)` is meant. In Theorem 3, `κ/κ₂` should be `κκ₂`.
   Proposition A.2's proof is correct, and a minimal-count argument replaces its case analysis. The
   published version and the discussion articles were not consulted and may address some of these.

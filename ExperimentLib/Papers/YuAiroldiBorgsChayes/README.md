@@ -20,29 +20,31 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Theorem 1 | Corrected | moderate | `YuAiroldiBorgsChayes.Paper.thm_1_coef`, `YuAiroldiBorgsChayes.Paper.thm_1`, `YuAiroldiBorgsChayes.Paper.thm_1_all_or_nothing`, `YuAiroldiBorgsChayes.Paper.thm_1_last_sentence_false`, `YuAiroldiBorgsChayes.Paper.thm_1_connected` |
 | Display after Theorem 1 | As stated |  | `YuAiroldiBorgsChayes.Paper.display_after_thm_1` |
 | Theorem 2 | Corrected | major | `YuAiroldiBorgsChayes.Paper.thm_2`, `YuAiroldiBorgsChayes.Paper.thm_2_printed_biased`, `YuAiroldiBorgsChayes.Paper.thm_2_iff` |
-| Corollary 3 | Conditional | minor | `YuAiroldiBorgsChayes.Paper.cor_3`, `YuAiroldiBorgsChayes.Paper.cor_3_const` |
+| Corollary 3 | As stated | remark | `YuAiroldiBorgsChayes.Paper.cor_3`, `YuAiroldiBorgsChayes.Paper.cor_3_const` |
 | Section 7 | As stated |  | `YuAiroldiBorgsChayes.Paper.sec_7_bias`, `YuAiroldiBorgsChayes.Paper.sec_7_bias_simpleEst`, `YuAiroldiBorgsChayes.Paper.sec_7_estimator_eq_influences`, `YuAiroldiBorgsChayes.Paper.sec_7_tte_eq_mean_infl`, `YuAiroldiBorgsChayes.Paper.sec_7_unbiased` |
 | Section 8 | As stated |  | `YuAiroldiBorgsChayes.Paper.sec_8_variance` |
 | Section 8.0.1 (complete randomization) | As stated |  | `YuAiroldiBorgsChayes.Paper.sec_8_0_1_crd`, `YuAiroldiBorgsChayes.Paper.sec_8_0_1_cov_crd` |
-| Section 8.0.1 (variance bound) | Corrected | minor | `YuAiroldiBorgsChayes.Paper.sec_8_0_1_bound_false`, `YuAiroldiBorgsChayes.Paper.sec_8_0_1_bound_corrected`, `YuAiroldiBorgsChayes.Paper.sec_8_0_1_variance_bound` |
+| Section 8.0.1 (variance bound) | Corrected | minor | `YuAiroldiBorgsChayes.Paper.sec_8_0_1_bound_false`, `YuAiroldiBorgsChayes.Paper.sec_8_0_1_bound_false_all`, `YuAiroldiBorgsChayes.Paper.sec_8_0_1_bound_corrected`, `YuAiroldiBorgsChayes.Paper.sec_8_0_1_variance_bound` |
 | Section 8.0.2 (cluster randomization) | As stated |  | `YuAiroldiBorgsChayes.Paper.sec_8_0_2_pr`, `YuAiroldiBorgsChayes.Paper.sec_8_0_2_variance` |
+| Section 8.0.2 (variance bound) | Corrected | minor | `YuAiroldiBorgsChayes.Paper.sec_8_0_2_bound_false`, `YuAiroldiBorgsChayes.Paper.sec_8_0_2_bound_corrected`, `YuAiroldiBorgsChayes.Paper.sec_8_0_2_variance_bound` |
+| Section 8.0.2 (design comparison) | False (counterexample) | moderate | `YuAiroldiBorgsChayes.Paper.sec_8_0_2_comparison_false` |
 | Section 8.0.3 (saturation design) | As stated |  | `YuAiroldiBorgsChayes.Paper.sec_8_0_3_pr`, `YuAiroldiBorgsChayes.Paper.sec_8_0_3_variance`, `YuAiroldiBorgsChayes.Paper.sec_8_0_3_variance_uniform`, `YuAiroldiBorgsChayes.Paper.sec_8_0_3_unbiased` |
-| Theorem 4 | Conditional | minor | `YuAiroldiBorgsChayes.Paper.thm_4_coef`, `YuAiroldiBorgsChayes.Paper.thm_4` |
+| Theorem 4 | As stated | remark | `YuAiroldiBorgsChayes.Paper.thm_4_coef`, `YuAiroldiBorgsChayes.Paper.thm_4` |
 | Corollary 5 | As stated |  | `YuAiroldiBorgsChayes.Paper.cor_5`, `YuAiroldiBorgsChayes.Paper.cor_5_bernoulli` |
-| Theorem 6 | Conditional | minor | `YuAiroldiBorgsChayes.Paper.thm_6`, `YuAiroldiBorgsChayes.Paper.thm_6_crd` |
-| Theorem 7 | Conditional | minor | `YuAiroldiBorgsChayes.Paper.thm_7`, `YuAiroldiBorgsChayes.Paper.thm_7_empty` |
-| Theorem 8 | Conditional | minor | `YuAiroldiBorgsChayes.Paper.thm_8`, `YuAiroldiBorgsChayes.Paper.thm_8_crd` |
+| Theorem 6 | As stated | remark | `YuAiroldiBorgsChayes.Paper.thm_6`, `YuAiroldiBorgsChayes.Paper.thm_6_crd` |
+| Theorem 7 | As stated | remark | `YuAiroldiBorgsChayes.Paper.thm_7_unknown`, `YuAiroldiBorgsChayes.Paper.thm_7`, `YuAiroldiBorgsChayes.Paper.thm_7_empty` |
+| Theorem 8 | As stated | remark | `YuAiroldiBorgsChayes.Paper.thm_8`, `YuAiroldiBorgsChayes.Paper.thm_8_crd` |
 | Appendix D (decomposition) | As stated |  | `YuAiroldiBorgsChayes.Paper.app_d_decomposition`, `YuAiroldiBorgsChayes.Paper.app_d_coefH_symm`, `YuAiroldiBorgsChayes.Paper.app_d_coefH_diag` |
 | Appendix D (general variance) | As stated |  | `YuAiroldiBorgsChayes.Paper.app_d_general_variance` |
 | Appendix D.1 (moments) | As stated |  | `YuAiroldiBorgsChayes.Paper.app_d_1_moments`, `YuAiroldiBorgsChayes.Paper.app_d_1_moment_four` |
 | Appendix D.1 (variance) | Corrected | moderate | `YuAiroldiBorgsChayes.Paper.app_d_1_variance_printed`, `YuAiroldiBorgsChayes.Paper.app_d_1_variance_sub`, `YuAiroldiBorgsChayes.Paper.app_d_1_variance` |
-| Appendix D.2 (cluster randomization) | Corrected | moderate | `YuAiroldiBorgsChayes.Paper.app_d_2_reduction`, `YuAiroldiBorgsChayes.Paper.app_d_2_variance` |
+| Appendix D.2 (cluster randomization) | Corrected | moderate | `YuAiroldiBorgsChayes.Paper.app_d_2_printed_mean`, `YuAiroldiBorgsChayes.Paper.app_d_2_printed_pair`, `YuAiroldiBorgsChayes.Paper.app_d_2_reduction`, `YuAiroldiBorgsChayes.Paper.app_d_2_variance` |
 
 ### Not formalized
 
-- **Appendix D.3 (stratified randomization)** (moderate): Appendix D.3 (cluster-stratified variance): the decomposition omits the factor 2 on `∑ Cov(A_τ, B_ττ')`, and `Var A_τ` and `Cov(A_τ, B_ττ')` are wrong while `Var B_ττ'` is right. Checked in Python only (`test_stratified_decomposition_missing_factor_two`).
-- **Appendices B and C (approximations)**: The "≈" simplifications of appendices B and C replace the treated units' average baseline with the population average; they are heuristics.
-- **Section 8 (design comparison)**: The §8 discussion of when cluster or saturation designs beat complete randomization is stated informally.
+- **Appendix D.3 (stratified randomization)** (moderate): Appendix D.3 (cluster-stratified variance): the decomposition omits the factor 2 on `∑ Cov(A_τ, B_ττ')`; `Var A_τ` has a wrong `L–H` term, and `Cov(A_τ, B_ττ')` prints one term twice. `Var B_ττ'` and `Cov(B_ττ', B_ττ'')` are right, up to an index in the latter. Checked by exact enumeration in Python, not in Lean (`test_stratified_decomposition_missing_factor_two`, `test_stratified_block_formulas`).
+- **Appendices B and C (approximations)** (nit): The "≈" simplifications replace the average baseline of the treated units (appendix B) or of the control units (appendix C, where the text says treated) with the population average. They are heuristics as approximations. The simplified estimators are still exactly unbiased under complete randomization (hand derivation, and exact enumeration at `n = 5`).
+- **Section 8.0.3 (design advice)** (remark): The §8.0.3 advice on when the saturation design beats complete randomization is informal. The comparison depends on the cluster sizes: with random matched pairs the average within-pair variance is about half the population variance, and the two designs have the same variance on average (exact enumeration at `n = 6`).
 
 ## Build and checks
 
@@ -56,9 +58,9 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 The main message holds. Given the average baseline, `(1/p)(mean Y − mean α)` is unbiased under any
 design with equal marginal treatment probabilities, and under complete randomization its variance
 is `(1 − p)/(p(n − 1))` times the population variance of the influences `L_i`. The points below
-are places where the printed statements and the formal ones differ. Each one comes with a Lean
-counterexample and, where one exists, the repair that the formalization proves. The full argument
-is in
+are places where the printed statements are wrong. All but the last come with a Lean
+counterexample; appendix D.3 was checked by exact enumeration in Python only. The check is of arXiv
+v2; the published PNAS version was not read. The full argument is in
 [`docs/notes/yu-airoldi-borgs-chayes-proof-check.md`](../../../docs/notes/yu-airoldi-borgs-chayes-proof-check.md).
 
 - **Theorem 2** has a sign error in the printed estimator
@@ -70,19 +72,26 @@ is in
   fully connected network. The all-or-nothing design (everyone treated with probability `q`,
   nobody otherwise) with Horvitz–Thompson weights is unbiased on any network. On a connected
   network an unbiased estimator exists if and only if the design is all-or-nothing almost surely
-  and `0 < E z_i < 1`.
-- **The appendix variance under complete randomization** is missing a factor 2 on the `L–H` term,
+  and `0 < E z_i < 1`. A hard cap below one on every realized treated fraction would rule that design
+  out, but the theorem names none.
+- **Section 8.0.2, cluster against complete randomization.** The paper says that cluster randomization
+  has the larger variance when `d_max` is constant and the number of clusters is of smaller order than
+  `n`. Clusters made of pairs with direct effects `1` and `−1` have variance `0`, against
+  `(1 − p)/(p(n − 1))` under complete randomization. With random equal clusters the two are equal on
+  average (derived by hand and enumerated, not in Lean).
+- **The appendix D.1 variance under complete randomization** is missing a factor 2 on the `L–H` term,
   which should read `2 (1 − p) p (np − 1)/((n − 1)(n − 2)) · (n Σ_{j<k} (L_j + L_k) H_jk − 2 Σ L_i S)`.
   The general display carries the 2, and it is lost when the moments are substituted.
-- **The appendix cluster formula** uses `L'_τ` where `L'_τ + H'_ττ` belongs, and its pair
-  coefficients are off. The correct statement reduces to the complete-randomization formula at the
-  cluster level, which Lean proves. In the cluster-stratified decomposition the factor 2 on
-  `Σ Cov(A_τ, B_ττ')` is missing, and `Var A_τ` and `Cov(A_τ, B_ττ')` are wrong while `Var B_ττ'`
-  is right. These are checked in Python only.
-- **The §8.0.1 variance bound** `B² d_max²` should be `B²(d_max + 1)²`, since the `+1` is the direct
-  effect: two units with no edges and `β = ±B` give `B²`. The corrected bound is tight at
-  `d_max = 1`.
-- **Silent hypotheses.** The results need `0 < E z_i` (Corollary 3), `0 < E z_i < 1` (Theorem 2),
-  `ρ_i ≠ 1` (Theorem 6), `ρ_i ≠ 0` and `E z_i < 1` (Theorem 8), no self-edges (Theorem 4 and the
-  appendix), and at least one edge for the AIE nonexistence in Theorem 7, since with no edges
-  `AIE = 0` and zero weights are unbiased.
+- **The appendix D.2 cluster formula** uses `L'_τ` where `L'_τ + H'_ττ` belongs, and its pair
+  coefficients are off under either reading. The correct statement reduces to the
+  complete-randomization formula at the cluster level.
+- **The variance bounds** `B² d_max²` (Section 8.0.1) and `B² (max_τ d̄_τ)²` (Section 8.0.2) forget the
+  direct effect. They should be `B²(d_max + 1)²` and `B² (max_τ d̄_τ + 1)²`. The printed ones fail, and
+  the corrected ones are attained, at every out-degree.
+- **The appendix D.3 cluster-stratified formulas** (Python only): the decomposition omits the factor 2
+  on `Σ Cov(A_τ, B_ττ')`, and `Var A_τ` and `Cov(A_τ, B_ττ')` are wrong, while `Var B_ττ'` and
+  `Cov(B_ττ', B_ττ'')` are right.
+
+The conditions that the Lean adds to Corollary 3 and Theorems 4, 6, 7, and 8 are not errors: nonzero
+denominators the estimators presuppose, no self-edges (part of the model), and at least two units,
+or one edge when the network is given, for Theorem 7. They are in the note's assumption ledger.
