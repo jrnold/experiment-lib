@@ -47,11 +47,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Leung.Paper.witness_thm_SA_b` (Theorem SA(b)): The hypotheses of Theorem SA(b) under mixing, at the paper's rate, are satisfiable.
 - `Leung.Paper.witness_thm_SA_b_sharp` (Theorem SA(b)): The hypotheses of Theorem SA(b) under mixing, at the sharper rate, are satisfiable.
 
-### Not formalized
+### Not yet formalized
 
 - **Remark: variance identity in Necessity of rate condition**: The variance identity (a regrouping of a double sum).
 - **Remark: Confidence interval**: An informal consequence of Theorems 1, 3 and 4.
 - **Section 3.2, design discussion**: Beyond the `worstCase_mse_*` and `untrimmed_mse_*` optima.
+
+### Quoted from other papers
+
 - **Theorem SA under near-epoch dependence**: Near-epoch dependence needs Jenish's `L²`-NED definition and the covariance bound it implies, neither in Mathlib nor PaperLib; the paper itself only states the mixing case.
 
 ## Build and checks

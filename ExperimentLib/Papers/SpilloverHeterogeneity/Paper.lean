@@ -54,19 +54,20 @@ open ExperimentLib.ResultsIndex
 /-- Eq. (3.2): the recursion
 `Y_{t+1} = (A + B_t) g_t(Y_t, W_{t+1}, X) + h_t(Y_t, W_{t+1}, X) + ε_t` from given initial
 outcomes, for treatments of any type. -/
-@[paper_result "Outcome model" (verdict := asStated)]
+@[paper_result "Outcome model" (verdict := asStated) (scope := definition)]
 alias outcomeModel := outcomePath
 /-- One period of eq. (3.2) is `spillOutcome`, the form the one-step results use, with the
 realized messages and direct terms. -/
-@[paper_result "Outcome model" (verdict := asStated)]
+@[paper_result "Outcome model" (verdict := asStated) (scope := definition)]
 alias outcomeModel_period := outcomePath_succ
 /-- For fixed estimator weights `w`, uncorrelated entries with variances `s²`, messages free of
 the entries, and no outcome noise, `∑ᵢ wᵢ Yᵢ` has variance `∑ₖ gₖ² ∑ᵢ wᵢ² s²ᵢₖ`. -/
-@[paper_result "Outcome model" (verdict := asStated)]
+@[paper_result "Outcome model" (verdict := asStated) (scope := definition)]
 alias outcome_model_linEst := var_linEst_spill
 /-- Assumption 3.1 is not stated in Lean. The results here use only the first two moments of the
 weights, and independent two-point weights realize any means and any nonnegative variances. -/
-@[paper_result "Assumption (Gaussian interference structure)" (verdict := notFormalized)]
+@[paper_result "Assumption (Gaussian interference structure)" (verdict := notFormalized)
+  (scope := definition)]
 alias assumption_gaussian := twoPoint_moments
 
 /-! ### §4.2: variance of the difference in means -/
@@ -214,29 +215,29 @@ paper_not_formalized "Theorem 4.2 (Unit-level decomposition rule)"
 /-- `FiniteDesign` has finite support, so a Gaussian weight matrix is not an instance. Every exact
 result uses only means, variances and zero covariances, so the same algebra applies to any law
 with those moments; the CLTs use bounded weights. -/
-paper_not_formalized "Gaussian weights as such"
+paper_not_formalized "Gaussian weights as such" (scope := definition)
 
 /-- The paper states no such theorem. It would need a design CLT for the difference in means under
 the mean weights; PaperLib has one for complete randomization with fixed potential outcomes, not
 with spillovers or for the balanced cluster design. `clt_dim_spill_mix` standardizes by the
 conditional mean and standard deviation instead. -/
-paper_not_formalized "CLT for DM around its overall mean"
+paper_not_formalized "CLT for DM around its overall mean" (scope := noClaim)
 
 /-- The simulation (Figure `dm_simulation`) and the batching and cross-validation methods are
 outside the scoped result. -/
-paper_not_formalized "§4.2 simulation and §4.3 to §5 methods"
+paper_not_formalized "§4.2 simulation and §4.3 to §5 methods" (scope := noClaim)
 
 /-- `asmp:Stable Interference Pattern`, convergent interference pattern. Outside the scoped
 result; not checked. -/
-paper_not_formalized "Assumption 3.2"
+paper_not_formalized "Assumption 3.2" (scope := definition)
 
 /-- `thm:consistency_informal`, the informal consistency statement. Outside the scoped result; not
 checked. -/
-paper_not_formalized "Theorem 3.1"
+paper_not_formalized "Theorem 3.1" (scope := imprecise)
 
 /-- `asmp:SE_decomposition`, weakly additive time trend. Outside the scoped result; not checked.
 -/
-paper_not_formalized "Assumption 3.3"
+paper_not_formalized "Assumption 3.3" (scope := definition)
 
 /-- State evolution for subpopulations. Outside the scoped result; not checked. -/
 paper_not_formalized "Theorem 4.1"
@@ -247,15 +248,15 @@ paper_not_formalized "Corollary 4.1"
 
 /-- `asmp:apndx_Gaussian Interference Matrice`, Assumption 3.1 with the means moved out. Outside
 the scoped result; not checked. -/
-paper_not_formalized "Assumption B.1"
+paper_not_formalized "Assumption B.1" (scope := definition)
 
 /-- `asmp:BL`, regularity conditions for state evolution. Outside the scoped result; not checked.
 -/
-paper_not_formalized "Assumption B.2"
+paper_not_formalized "Assumption B.2" (scope := definition)
 
 /-- `asmp:weak_limits`, weak limits of the model's inputs. Outside the scoped result; not checked.
 -/
-paper_not_formalized "Assumption B.3"
+paper_not_formalized "Assumption B.3" (scope := definition)
 
 /-- `lm:outcome_decomposition`, a step in the proof of Theorem 4.2. Outside the scoped result; not
 checked. -/
@@ -293,19 +294,19 @@ checked. -/
 paper_not_formalized "Lemma B.7"
 
 /-- `asmp:independent_interference_mean`. Outside the scoped result; not checked. -/
-paper_not_formalized "Assumption C.1"
+paper_not_formalized "Assumption C.1" (scope := definition)
 
 /-- `asmp:continuous_parameterization`. Outside the scoped result; not checked. -/
-paper_not_formalized "Assumption C.2"
+paper_not_formalized "Assumption C.2" (scope := definition)
 
 /-- `asmp:affine_functions`. Outside the scoped result; not checked. -/
-paper_not_formalized "Assumption C.3"
+paper_not_formalized "Assumption C.3" (scope := definition)
 
 /-- `asmp:consistent_parameter_estimation`. Outside the scoped result; not checked. -/
-paper_not_formalized "Assumption C.4"
+paper_not_formalized "Assumption C.4" (scope := definition)
 
 /-- `asmp:all_control_initialization`. Outside the scoped result; not checked. -/
-paper_not_formalized "Assumption C.5"
+paper_not_formalized "Assumption C.5" (scope := definition)
 
 /-- `thm:consistency`, the formal consistency theorem. Outside the scoped result; not checked. -/
 paper_not_formalized "Theorem C.1"
@@ -315,7 +316,7 @@ scoped result; not checked. -/
 paper_not_formalized "Proposition C.1"
 
 /-- `asmp:additive_baseline`. Outside the scoped result; not checked. -/
-paper_not_formalized "Assumption D.1"
+paper_not_formalized "Assumption D.1" (scope := definition)
 
 /-- `thm:SLLN`, a strong law used in the appendix proofs. Outside the scoped result; not checked.
 -/

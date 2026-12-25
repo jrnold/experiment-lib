@@ -34,21 +34,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `SpilloverHeterogeneity.Paper.witness_unit_noise` (Variance does not vanish): Messages `1` and `σ² = 1` on `2(n + 1)` units.
 - `SpilloverHeterogeneity.Paper.witness_var_unit` (Variance does not vanish): The same units with independent two-point weights of variance `1/N`.
 
-### Not formalized
+### Not yet formalized
 
 - **Proposition 3.1** (moderate): Outside the scope, and false as printed; checked by exact computation in the mirror test and by hand, not in Lean. (i) Eq. (3.6) puts the factor `M + M_t` in the coefficient `λ` of the interaction term, but that term belongs to `h_t`, which eq. (3.2) does not multiply by the interference matrix. (ii) Eq. (3.7) replaces the average of `Y_t W_{t+1}` by the product of averages, which fails under staggered rollout (`1/4` against `3/16`). (iii) Two distinct treatment probabilities do not identify the four coefficients of Algorithm 1.
 - **Theorem 4.2 (Unit-level decomposition rule)**: State evolution and the Wasserstein bound `c√(t log N / N)` for `t ≥ 1`: these need approximate message passing, which the scope decision excludes.
-- **Gaussian weights as such**: `FiniteDesign` has finite support, so a Gaussian weight matrix is not an instance. Every exact result uses only means, variances and zero covariances, so the same algebra applies to any law with those moments; the CLTs use bounded weights.
-- **CLT for DM around its overall mean**: The paper states no such theorem. It would need a design CLT for the difference in means under the mean weights; PaperLib has one for complete randomization with fixed potential outcomes, not with spillovers or for the balanced cluster design. `clt_dim_spill_mix` standardizes by the conditional mean and standard deviation instead.
-- **§4.2 simulation and §4.3 to §5 methods**: The simulation (Figure `dm_simulation`) and the batching and cross-validation methods are outside the scoped result.
-- **Assumption 3.2**: `asmp:Stable Interference Pattern`, convergent interference pattern. Outside the scoped result; not checked.
-- **Theorem 3.1**: `thm:consistency_informal`, the informal consistency statement. Outside the scoped result; not checked.
-- **Assumption 3.3**: `asmp:SE_decomposition`, weakly additive time trend. Outside the scoped result; not checked.
 - **Theorem 4.1**: State evolution for subpopulations. Outside the scoped result; not checked.
 - **Corollary 4.1**: `crl:SampleMean_decomposition`, the subpopulation-level decomposition rule. Outside the scoped result; not checked.
-- **Assumption B.1**: `asmp:apndx_Gaussian Interference Matrice`, Assumption 3.1 with the means moved out. Outside the scoped result; not checked.
-- **Assumption B.2**: `asmp:BL`, regularity conditions for state evolution. Outside the scoped result; not checked.
-- **Assumption B.3**: `asmp:weak_limits`, weak limits of the model's inputs. Outside the scoped result; not checked.
 - **Lemma B.1**: `lm:outcome_decomposition`, a step in the proof of Theorem 4.2. Outside the scoped result; not checked.
 - **Lemma B.2**: `lm:new_IM_distribution`, a step in the proof of Theorem 4.2. Outside the scoped result; not checked.
 - **Lemma B.3**: `lm:apndx_outcome_decomposition`, a step in the proof of Theorem 4.2. Outside the scoped result; not checked.
@@ -58,18 +49,36 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Lemma B.6**: `lm:Big lemma`, the main induction for Theorem B.1. Outside the scoped result; not checked.
 - **Corollary B.1**: `cl:alpha is bounded`, a step in the proof of Theorem B.1. Outside the scoped result; not checked.
 - **Lemma B.7**: `lm:finite variance`, a step in the proof of Theorem B.1. Outside the scoped result; not checked.
+- **Theorem C.1**: `thm:consistency`, the formal consistency theorem. Outside the scoped result; not checked.
+- **Proposition C.1**: `prp:BRD_consistency`, consistency of least squares when `X'X` is invertible. Outside the scoped result; not checked.
+- **Theorem E.1**: `thm:SLLN`, a strong law used in the appendix proofs. Outside the scoped result; not checked.
+- **Theorem E.2**: `thm:SLLN-2`, a strong law used in the appendix proofs. Outside the scoped result; not checked.
+- **Lemma E.1**: `lm:Gap_with_Gaussian_vector`, an auxiliary bound. Outside the scoped result; not checked.
+- **Lemma E.2**: `lm:Gap_with_Gaussian`, an auxiliary bound. Outside the scoped result; not checked.
+
+### Can't be formalized: no precise claim
+
+- **Theorem 3.1**: `thm:consistency_informal`, the informal consistency statement. Outside the scoped result; not checked.
+
+### Definitions and assumptions, not formalized
+
+- **Gaussian weights as such**: `FiniteDesign` has finite support, so a Gaussian weight matrix is not an instance. Every exact result uses only means, variances and zero covariances, so the same algebra applies to any law with those moments; the CLTs use bounded weights.
+- **Assumption 3.2**: `asmp:Stable Interference Pattern`, convergent interference pattern. Outside the scoped result; not checked.
+- **Assumption 3.3**: `asmp:SE_decomposition`, weakly additive time trend. Outside the scoped result; not checked.
+- **Assumption B.1**: `asmp:apndx_Gaussian Interference Matrice`, Assumption 3.1 with the means moved out. Outside the scoped result; not checked.
+- **Assumption B.2**: `asmp:BL`, regularity conditions for state evolution. Outside the scoped result; not checked.
+- **Assumption B.3**: `asmp:weak_limits`, weak limits of the model's inputs. Outside the scoped result; not checked.
 - **Assumption C.1**: `asmp:independent_interference_mean`. Outside the scoped result; not checked.
 - **Assumption C.2**: `asmp:continuous_parameterization`. Outside the scoped result; not checked.
 - **Assumption C.3**: `asmp:affine_functions`. Outside the scoped result; not checked.
 - **Assumption C.4**: `asmp:consistent_parameter_estimation`. Outside the scoped result; not checked.
 - **Assumption C.5**: `asmp:all_control_initialization`. Outside the scoped result; not checked.
-- **Theorem C.1**: `thm:consistency`, the formal consistency theorem. Outside the scoped result; not checked.
-- **Proposition C.1**: `prp:BRD_consistency`, consistency of least squares when `X'X` is invertible. Outside the scoped result; not checked.
 - **Assumption D.1**: `asmp:additive_baseline`. Outside the scoped result; not checked.
-- **Theorem E.1**: `thm:SLLN`, a strong law used in the appendix proofs. Outside the scoped result; not checked.
-- **Theorem E.2**: `thm:SLLN-2`, a strong law used in the appendix proofs. Outside the scoped result; not checked.
-- **Lemma E.1**: `lm:Gap_with_Gaussian_vector`, an auxiliary bound. Outside the scoped result; not checked.
-- **Lemma E.2**: `lm:Gap_with_Gaussian`, an auxiliary bound. Outside the scoped result; not checked.
+
+### No claim to formalize
+
+- **CLT for DM around its overall mean**: The paper states no such theorem. It would need a design CLT for the difference in means under the mean weights; PaperLib has one for complete randomization with fixed potential outcomes, not with spillovers or for the balanced cluster design. `clt_dim_spill_mix` standardizes by the conditional mean and standard deviation instead.
+- **§4.2 simulation and §4.3 to §5 methods**: The simulation (Figure `dm_simulation`) and the batching and cross-validation methods are outside the scoped result.
 
 ## Build and checks
 

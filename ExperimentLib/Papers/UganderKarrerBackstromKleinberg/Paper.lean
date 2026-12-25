@@ -54,19 +54,19 @@ open ExperimentLib.ResultsIndex
 
 /-- §2: full neighborhood exposure is threshold exposure at the degree. Absolute-`k` and
 fractional-`q` exposure are thresholds by definition (`absExp`, `fracExp`). -/
-@[paper_result "§2 exposure conditions" (verdict := asStated)]
+@[paper_result "§2 exposure conditions" (verdict := asStated) (scope := definition)]
 alias sec_2_full_iff_thresh := fullExp_iff_threshExp
 /-- §2: a lower threshold is a weaker exposure condition. -/
-@[paper_result "§2 exposure conditions" (verdict := asStated)]
+@[paper_result "§2 exposure conditions" (verdict := asStated) (scope := definition)]
 alias sec_2_thresh_mono := threshExp_mono
 /-- Definition 2.1: membership in the heterogeneous core of the units that receive the condition,
 as "some set of such units, each with enough neighbors inside it, contains the unit". The
 fractional thresholds `q dᵥ` use degrees in `G`. Read literally, §2 applies the fractional core to
 `G[V']`, whose own degrees make every treated unit exposed when `q ≤ 1`. -/
-@[paper_result "Definition 2.1" (verdict := asStated) (severity := nit)]
+@[paper_result "Definition 2.1" (verdict := asStated) (severity := nit) (scope := definition)]
 alias def_2_1 := coreExp
 /-- Definition 2.1: the maximal set exists, and core exposure is membership in it. -/
-@[paper_result "Definition 2.1" (verdict := asStated) (severity := nit)]
+@[paper_result "Definition 2.1" (verdict := asStated) (severity := nit) (scope := definition)]
 alias def_2_1_maximal := exists_max_core
 /-- §2: core exposure implies neighborhood exposure. -/
 @[paper_result "§2 core exposure implies neighborhood exposure" (verdict := asStated)]
@@ -281,14 +281,14 @@ alias prop_4_4_general := var_htExp_threeNet_le_of_maxDeg
 alias witness_prop_4_4 := Witness.Ugander.witness_var_htExp_threeNet_le
 
 /-- Monte Carlo estimation of core-exposure probabilities (§3.1): the paper only mentions it. -/
-paper_not_formalized "§3.1 Monte Carlo core-exposure probabilities"
+paper_not_formalized "§3.1 Monte Carlo core-exposure probabilities" (scope := noClaim)
 
 /-- The greedy marking procedure of §4.2 as an algorithm; `ThreeNet` records its output
 properties and `ThreeNet.exists_` constructs one non-algorithmically. -/
-paper_not_formalized "§4.2 greedy marking procedure"
+paper_not_formalized "§4.2 greedy marking procedure" (scope := definition)
 
 /-- Figure 2(c), simulated variance for cycle powers: a simulation, not a claim. -/
-paper_not_formalized "Figure 2(c)"
+paper_not_formalized "Figure 2(c)" (scope := numerical)
 
 end Paper
 end UganderKarrerBackstromKleinberg

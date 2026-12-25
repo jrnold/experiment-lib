@@ -59,14 +59,23 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `DengLuChen.Paper.witness_lil` (Section 6, LIL boundary): Independent `N(0, 1)` observations exist, and `C = 2` fails for them.
 - `DengLuChen.Paper.witness_bayes_boundary` (Section 6, LIL boundary): The lower bound applies to the alternative `μ = ±1`, whose boundary at `K = 9` is `√n/2 + log 18/√n`.
 
-### Not formalized
+### Not yet formalized
 
-- **Equation (12)** (nit): The definition `μ := E δ = (τ_T − τ_C)/σ`; no claim beyond it. With `Δ` control minus treatment, as printed, the sign is reversed (a nit in the note).
 - **Equation (13)**: E-step posterior odds `φ(δ; 0, 1/N_E + V²)/φ(δ; 0, 1/N_E) · p/(1 − p)`; correct (checked by hand).
 - **Equation (14)** (remark): Update `V² = WAvg(δ²) − WAvg(1/N_E)`, from `E δ² = V² + 1/N_E` under `H₁`. A correct moment equation (checked by hand); it is the exact M-step only when all the `N_E` are equal.
+
+### Definitions and assumptions, not formalized
+
+- **Equation (12)** (nit): The definition `μ := E δ = (τ_T − τ_C)/σ`; no claim beyond it. With `Δ` control minus treatment, as printed, the sign is reversed (a nit in the note).
 - **Equation (9)**: NHST rejection region `\|√n x̄\| > C₁`; a definition.
-- **Example 4**: Continuous testing until a win: a multiple-testing caveat. The advice that follows it, to multiply the likelihood ratios of replications, is `sec_5_replications`.
+
+### Tables of numbers and computed values
+
 - **Table 1**: Simulation output.
+
+### No claim to formalize
+
+- **Example 4**: Continuous testing until a win: a multiple-testing caveat. The advice that follows it, to multiply the likelihood ratios of replications, is `sec_5_replications`.
 
 ## Build and checks
 

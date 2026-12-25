@@ -263,11 +263,11 @@ alias prop_7_1 := Bipartite.exposureDesign_eq_corrClust
 alias prop_7_1_argmax := exposureDesign_isMax_iff
 /-- Algorithm 1, abstracted by `AcceptedMove`: accepted moves never decrease the objective. This is
 a property of the abstraction; the paper states none for the algorithm. -/
-@[paper_result "Algorithm 1" (verdict := partialProof)]
+@[paper_result "Algorithm 1" (verdict := partialProof) (scope := definition)]
 alias alg_1_mono := localSearch_mono
 /-- Algorithm 1, abstracted by `AcceptedMove`: no infinite chain of strictly improving moves. The
 paper makes no termination claim. -/
-@[paper_result "Algorithm 1" (verdict := partialProof)]
+@[paper_result "Algorithm 1" (verdict := partialProof) (scope := definition)]
 alias alg_1_no_cycling := localSearch_wellFounded
 /-- §7.2: at `φ = 0` a single cluster is always optimal, not just often. -/
 @[paper_result "§7.2 single cluster at φ = 0" (verdict := asStated) (severity := remark)]
@@ -335,14 +335,14 @@ alias witness_lemma_B_5 := Bipartite.NonVacuity.witness_var_div_vhat
 constant `√28`. The dependency neighbourhoods are pairwise: each pair `(eᵢ, eⱼ)` is independent of
 the errors outside both neighbourhoods, and `j ∈ Nᵢ` iff `i ∈ Nⱼ`. Ross's definition asks for
 neither; the errors of Thm 4.3 satisfy both. -/
-@[paper_result "Lemma A.4" (verdict := conditional) (severity := remark)]
+@[paper_result "Lemma A.4" (verdict := conditional) (severity := remark) (scope := cited)]
 alias lemma_A_4 := Bipartite.ross_wasserstein_le
 /-- The hypotheses of Lemma A.4 are satisfiable. -/
 @[paper_witness "Lemma A.4"]
 alias witness_lemma_A_4 := Witness.witness_lemma_A_4
 /-- The Kolmogorov bound for dependency graphs (Rinott) behind `thm_4_3`, an alternative to
 Lemma A.4 that is uniform in the threshold. -/
-@[paper_result "Lemma A.4" (verdict := conditional) (severity := remark)]
+@[paper_result "Lemma A.4" (verdict := conditional) (severity := remark) (scope := cited)]
 alias lemma_A_4_replacement :=
     Causalean.Mathlib.Probability.SteinMethod.DepGraph.abs_map_depSum_Iic_sub_le
 
@@ -383,7 +383,7 @@ alias sec_7_1_aa_mse := Bipartite.mse_aa
 forms for Walsh sums over growing graphs. It is computed in exact arithmetic in
 `tests/test_exact_harshaw.py` and described in `docs/notes/harshaw-thm53-rate.md`; the limits
 along the family are a hand argument from the closed form. -/
-paper_not_formalized "Theorem 5.3 rate counterexample" (severity := major)
+paper_not_formalized "Theorem 5.3 rate counterexample" (severity := major) (scope := noClaim)
 
 /-- Running times of Algorithm 1 and the NP-hardness remark for Corr-Clust: complexity claims,
 outside the scope of the formalization. Both are in §7; Appendix C states neither. The paper
@@ -391,7 +391,7 @@ claims no approximation ratio. -/
 paper_not_formalized "§7 and Appendix C running times and NP-hardness"
 
 /-- Simulations. -/
-paper_not_formalized "§8 simulations"
+paper_not_formalized "§8 simulations" (scope := noClaim)
 
 end Paper
 end Harshaw

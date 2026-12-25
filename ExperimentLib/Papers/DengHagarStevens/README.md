@@ -40,7 +40,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `DengHagarStevens.Paper.witness_posterior` (Equation (3)): The normal model with `Λ = Σ = I`, where the posterior mean is `(Δ₁ + Δ₂)/2`.
 - `DengHagarStevens.Paper.witness_ana` (Equation (4), Equation (5)): The normal model with `Λ = Σ = I`, where `k = 2`.
 
-### Not formalized
+### Not yet formalized
 
 - **Section 2.2, asymptotic equivalence**: §2.2: ANCOVA1 and ANCOVA2 are asymptotically special cases of CUPED (cited from Tsiatis et al.). The coefficients are computed exactly here, but their limits, with estimated slopes, are not proved.
 

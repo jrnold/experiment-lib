@@ -44,7 +44,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `TangLinSahni.Paper.witness_eq_5` (Equation (5)): The hypotheses of the variance ratio hold on the same full factorial, where the ratio is `24/9`.
 - `TangLinSahni.Paper.witness_eq_17` (Equation (17)): The hypotheses of the sample-size theorem hold for independent normal outcomes with unit variance.
 
-### Not formalized
+### Definitions and assumptions, not formalized
 
 - **Equation (2)**: A stray equation number on the third line of the full model's display.
 - **Equation (6)**: The linear heterogeneous-effect model; a definition.
@@ -54,12 +54,18 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Equation (12)**: The best predicted policy for a unit; a definition.
 - **Equation (13)**: The average predicted outcome under the best policies; a definition.
 - **Equation (16)**: The best level of each factor given `X_i`; the argument of `eq_15` applies unit by unit.
-- **Section 5.3, out-of-sample arm** (remark): The validation with a ninth arm. The eight "differences" span three dimensions (two in-sample lack-of-fit contrasts and one for the new arm), and the interactions span eighteen; checked in Python by exact rank computation. Which arm was held out is not reported.
+
+### Tables of numbers and computed values
+
 - **Table 1** (minor): The "Std err" column is `3.14` times the "Coef" column, with two negative entries. The standard errors implied by `Coef/t` are in the ratios `√7 : 2 : √6 : √8 : 2 : 2` of the design (Python check), which supports `sec_2_3_1_discount_13`. The text calls Level 3 the "largest and most statistically significant coefficient", but Level 2 has the larger `t` (3.648 against 3.253).
 - **Table 2**: Interacted regression. Its coefficients reproduce Table 3's intercepts, and its standard errors, rounded to three decimals before rescaling, are consistent with the `t` column (Python check).
 - **Table 3**: Best policy by average order spend; intercepts and slopes agree with Table 2 to rounding (Python check).
 - **Table 4**: The heterogeneity regression with all covariates; nothing to check beyond rounding.
 - **Table 5** (nit): Predicted profit of the 24 policies; agrees with Table 1 to rounding, and its "In sample" column agrees with Figure 2. The best policy beats the best in-sample policy by 0.15% in this table; the text says 1%, possibly against an observed arm mean.
+
+### No claim to formalize
+
+- **Section 5.3, out-of-sample arm** (remark): The validation with a ninth arm. The eight "differences" span three dimensions (two in-sample lack-of-fit contrasts and one for the new arm), and the interactions span eighteen; checked in Python by exact rank computation. Which arm was held out is not reported.
 
 ## Build and checks
 

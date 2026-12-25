@@ -41,31 +41,31 @@ open ExperimentLib.ResultsIndex
 /-- Definition 1, the stable effect `τ_t = μ_t^{(1)} − μ_t^{(0)}` for Markov kernels on any
 measurable state space. The always-treat and always-control pasts enter through arbitrary laws
 `D1`, `D0` of the state at the first period. -/
-@[paper_result "Definition 1" (verdict := asStated)]
+@[paper_result "Definition 1" (verdict := asStated) (scope := definition)]
 alias definition1 := HuWager.Chain.tau
 
 /-- Definition 2, the treatment path of the regular switchback design, `W_t = Z_{⌊t/l⌋}`. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias definition2 := HuWager.path
 /-- Definition 2, the randomization: the expectation over i.i.d. Bernoulli(1/2) block
 assignments. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias definition2_design := HuWager.Ez
 /-- Definition 2, the regular switchback estimator (eq. DM) as a function of the outcomes, with
 `0/0 = 0`. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias definition2_estimator := HuWager.dmGiven
 
 /-- Assumption 2, geometric mixing: every kernel of the experiment contracts total variation by
 `ρ`. The theorems take `0 ≤ ρ < 1`, the paper's `ρ = e^{−1/t_mix}`. -/
-@[paper_result "Assumption 2" (verdict := asStated)]
+@[paper_result "Assumption 2" (verdict := asStated) (scope := definition)]
 alias assumption2 := HuWager.Chain.Contraction
 
 /-- The estimand `τ_FATE` (eq. lbfate). -/
-@[paper_result "§2 estimands" (verdict := asStated)]
+@[paper_result "§2 estimands" (verdict := asStated) (scope := definition)]
 alias fateEstimand := HuWager.fate
 /-- The estimand `τ_GATE` (eq. estimand_gape). -/
-@[paper_result "§2 estimands" (verdict := asStated)]
+@[paper_result "§2 estimands" (verdict := asStated) (scope := definition)]
 alias gateEstimand := HuWager.gate
 
 /-! ### Mixing steps in the proofs of Lemmas 11 and 16 -/
@@ -310,7 +310,7 @@ paper_not_formalized "Lemma 9 and Theorem 10 (jackknife)"
 /-- Section 5's numerical experiments. The random-walk chain of Section 5.1 does not contract total
 variation in one step, as Assumption 2 asks, only over 4 steps (exact check); the paper does not
 claim the assumption for it. -/
-paper_not_formalized "§5 numerical experiments" (severity := remark)
+paper_not_formalized "§5 numerical experiments" (severity := remark) (scope := noClaim)
 
 end Paper
 end HuWager

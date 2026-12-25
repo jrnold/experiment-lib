@@ -59,16 +59,25 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Ogburn.Paper.witness_latent_indep_of_far_applied` ((A3b)): The hypotheses of `latent_indep_of_far` are satisfiable.
 - `Ogburn.Paper.witness_lemma_2` (Lemma 2): Every hypothesis of `tendsto_cdf_depSum_of_var_floor` (Lemma 2, corrected) holds for i.i.d. signs.
 
-### Not formalized
+### Not yet formalized
 
-- **Eq. 4**: Eq. (4): the likelihood factorization; not formalized (the finite-law model factorizes by construction).
 - **Lemma 3** (moderate): Lemma 3: conditional CLT given `C` to a marginal CLT. Not formalized: the proof writes `P(Z ≤ x) = ∫ P(Z' ≤ x \| C)` with the conditional standardization in place of the marginal one, which gives a scale mixture of normals unless `σ(C)/σ → 1` in probability.
 - **Lemma 4** (moderate): Lemma 4: sum of three asymptotically normal processes. Not formalized: the same normalization gap as Lemma 3, and `Φ(x₂)` is printed for `Φ(x₁)`.
-- **Eq. 7**: Eq. (7): Stein's bound for dependency neighbourhoods, cited from Ross (2011); the library's Rinott-type bound is used instead in `tendsto_cdf_depSum_of_var_floor`.
 - **Eq. 8** (moderate): Eq. (8): the ratio to show in the proof of Theorem 1; depends on Lemma 3's normalization.
 - **§3.5**: §3.5, the rest: the parametric bootstrap and the options under latent dependence; not formalized. Its `{C_I} ⊥ {C_J}` is the joint form of (A3b) (`FarIndep`).
+
+### Definitions and assumptions, not formalized
+
+- **Eq. 4**: Eq. (4): the likelihood factorization; not formalized (the finite-law model factorizes by construction).
 - **Appendix: regularity conditions**: Appendix, regularity conditions (bounded `h̄*/h̄`, entropy, rates for the nuisance estimators); the asymptotics they serve are not formalized.
 - **§4.2**: §4.2: peer effects as contrasts of interventions on alters' treatments; not formalized beyond the intervention types.
+
+### Quoted from other papers
+
+- **Eq. 7**: Eq. (7): Stein's bound for dependency neighbourhoods, cited from Ross (2011); the library's Rinott-type bound is used instead in `tendsto_cdf_depSum_of_var_floor`.
+
+### No claim to formalize
+
 - **§4.4**: §4.4: targeting hubs; a substantive discussion, not formalized.
 
 ## Build and checks

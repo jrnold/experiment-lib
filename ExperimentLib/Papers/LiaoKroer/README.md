@@ -41,10 +41,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LiaoKroer.Paper.witness_scs` (Assumption 2): SCS holds on the instance.
 - `LiaoKroer.Paper.witness_gradient` (Lemma 7): The gradient and Hessian formulas on the instance.
 
-### Not formalized
+### Not yet formalized
 
-- **Definition 1**: The limit FPPE over a continuum of items. The finite observed FPPE is formalized.
-- **Assumption 1**: SMO: `β ↦ E[max_i βᵢ vᵢ(θ)]` is `C²` near `β*`. `NoTies` stands in for its consequence in a finite market.
 - **Lemma 1** (minor): SMO implies no ties almost surely. False as printed (checked by hand and in Python): the printed tie set includes ties below the top bid. With values `(1, 1/4, 1/4)` and `b₁ = 1/2`, buyers 2 and 3 tie on every item while SMO holds. The proof covers ties for the top bid only.
 - **Theorem 1**: Consistency and CLT for `β` and revenue.
 - **Corollary 1** (minor): CLTs for utilities, leftover budgets, and Nash social welfare. The covariance `Ω` in `Σ_δ` is `cov[µ*]`; the proof of Theorem 1 wrongly calls it diagonal (checked by hand and in Python): two buyers who each win half the items at value 1 have covariance `−1/4`.
@@ -52,16 +50,23 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Theorem 3** (moderate): Variance estimation. The confidence region for `β` uses the chi-square quantile as its radius where it needs the square root (checked by hand, coverage computed in Python): with one paced buyer and `α = 0.1` the limiting coverage is `0.993`, not `0.9`.
 - **Theorem 4** (major): The revenue treatment-effect CLT. False as printed (by hand, from the revenues in `budget_split_counterexample`): with one buyer, value 1 and budget 1/2 in both arms, the estimator is `(2π − 1)/2` for every sample, nonzero unless `π = 1/2`, while the effect and the limiting variance are 0. The confidence interval printed after it also lacks the square root and the factor `1/√t`.
 - **Theorem 5** (major): The treatment-effect CLT for other estimands. The revenue, utility, and welfare parts are false as printed (by hand): in the market of Theorem 4 the utility estimator is `2π − 1`, not 0, and the welfare estimator is `(1/2) log(π/(1 − π))`, not 0. The part for `β` is unaffected.
+- **Lemma 6**: `p* = µ̄*ᵀ H⁻¹ µ*` for the limit FPPE.
+
+### Definitions and assumptions, not formalized
+
+- **Definition 1**: The limit FPPE over a continuum of items. The finite observed FPPE is formalized.
+- **Assumption 1**: SMO: `β ↦ E[max_i βᵢ vᵢ(θ)]` is `C²` near `β*`. `NoTies` stands in for its consequence in a finite market.
+
+### Quoted from other papers
+
 - **Lemma 3**: First-order conditions of the limit FPPE (Gao and Kroer, cited). Equations (2) and (6) are proved for finite markets.
 - **Lemma 4**: From EG to FPPE in the limit market.
-- **Lemma 6**: `p* = µ̄*ᵀ H⁻¹ µ*` for the limit FPPE.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.LiaoKroer.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Economics.Market.EisenbergGale`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_liao_kroer.py`.
-- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_liao_kroer_et_al.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 

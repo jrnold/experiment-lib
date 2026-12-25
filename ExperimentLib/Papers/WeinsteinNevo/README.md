@@ -48,12 +48,18 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `WeinsteinNevo.Paper.wit_thm_4` (Theorem 4): The repaired Theorem 4 applies to a non-trivial instance.
 - `WeinsteinNevo.Paper.wit_thm_5` (Theorem 5): The hypotheses of the coverage step of Theorem 5 are consistent; the instance takes the oracle variance as `Var̂`, so it does not test whether the paper's `Var̂` undershoots.
 
-### Not formalized
+### Not yet formalized
 
 - **Concentration of the variance estimator**: Concentration of the variance estimator `Var̂` (Theorem 5). As printed it fails: positivity does not bound `1/p_ij` (exact computation in Python; counted under Theorem 5). Under a bound on `1/p_ij` and a dependency graph for the exposure indicators, `ExperimentLib/Papers/AronowSamii/WaldInterval.lean` proves it for the same estimator (`Var_sum_vhatPair_le`, `htEffect_wald_coverage`); it is not carried over to the NMR setting.
-- **Theorem 4 pairwise dependence**: The pairwise-dependence counterexample (G2) to Theorem 4: `k` fair coins, units the nonempty subsets of `[k]`, exposure the parity of the coins in the subset. The exposures are pairwise independent, so the paper's graph has no edges, but `P(T ≤ 0) = 2^{-k} → 0`, not `1/2`. Checked by exact enumeration in Python; the degenerate counterexample (G1) is in Lean. This is the same flaw as the Theorem 4 finding, checked in Python only, so it adds no severity of its own.
+
+### Can't be formalized: no precise claim
+
 - **Web Appendix E.1 consistency**: The sentence of Web Appendix E.1 that results of Sävje (2023) can be adapted to give consistency for the expected exposure effect under bounded outcomes, positivity, Assumption 5, and limits on the dependence of specification errors. With a correct network there are no specification errors, and the signed-sum counterexample to Theorem 3 applies, so the conditions as listed are not enough. The same flaw as Theorem 3, so it adds no severity of its own.
 - **Remark after Assumption 6**: The growing-degree relaxation after Assumption 6 ("`κ₃` may grow at a sub-linear rate"): a remark without a precise rate.
+
+### No claim to formalize
+
+- **Theorem 4 pairwise dependence**: The pairwise-dependence counterexample (G2) to Theorem 4: `k` fair coins, units the nonempty subsets of `[k]`, exposure the parity of the coins in the subset. The exposures are pairwise independent, so the paper's graph has no edges, but `P(T ≤ 0) = 2^{-k} → 0`, not `1/2`. Checked by exact enumeration in Python; the degenerate counterexample (G1) is in Lean. This is the same flaw as the Theorem 4 finding, checked in Python only, so it adds no severity of its own.
 - **§5.1**: Covariate adjustment (§5.1) makes no formal claim.
 - **§6, §7 and Web Appendix F**: Simulations and data analysis (§6, §7, Web Appendix F).
 

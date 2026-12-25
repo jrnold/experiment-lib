@@ -45,11 +45,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `UganderKarrerBackstromKleinberg.Paper.witness_prop_4_2` (Proposition 4.2): Proposition 4.2 is not vacuous (single edge, `κ = 1`, `d = 1`).
 - `UganderKarrerBackstromKleinberg.Paper.witness_prop_4_4` (Proposition 4.4): Proposition 4.4 is not vacuous (single edge, `κ = 1`, `d = 1`, `p = 1/2`).
 
-### Not formalized
+### Definitions and assumptions, not formalized
+
+- **§4.2 greedy marking procedure**: The greedy marking procedure of §4.2 as an algorithm; `ThreeNet` records its output properties and `ThreeNet.exists_` constructs one non-algorithmically.
+
+### Tables of numbers and computed values
+
+- **Figure 2(c)**: Figure 2(c), simulated variance for cycle powers: a simulation, not a claim.
+
+### No claim to formalize
 
 - **§3.1 Monte Carlo core-exposure probabilities**: Monte Carlo estimation of core-exposure probabilities (§3.1): the paper only mentions it.
-- **§4.2 greedy marking procedure**: The greedy marking procedure of §4.2 as an algorithm; `ThreeNet` records its output properties and `ThreeNet.exists_` constructs one non-algorithmically.
-- **Figure 2(c)**: Figure 2(c), simulated variance for cycle powers: a simulation, not a claim.
 
 ## Build and checks
 

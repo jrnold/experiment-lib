@@ -145,37 +145,37 @@ alias witness_prop_6 := Witness.witness_var_htEst_two_node
 /-! ### Not formalized -/
 
 /-- C1 (Bernoulli design) is `bd p`. -/
-paper_not_formalized "C1" (severity := none)
+paper_not_formalized "C1" (severity := none) (scope := definition)
 /-- C2 (bounded outcomes) is the hypothesis `|μᵢ| ≤ Y` of Proposition 2. -/
-paper_not_formalized "C2" (severity := none)
+paper_not_formalized "C2" (severity := none) (scope := definition)
 /-- C3 (local interference) enters as `¬ InterfDep` outside `B(i; d)` (Proposition 6) and as the
 degree bound of Proposition 2. -/
-paper_not_formalized "C3" (severity := none)
+paper_not_formalized "C3" (severity := none) (scope := definition)
 /-- C4 (node spacing) is asymptotic; only its consequence C4a enters the formal results. -/
-paper_not_formalized "C4" (severity := none)
+paper_not_formalized "C4" (severity := none) (scope := definition)
 /-- C4a (bounded `c_N(d)`) is the degree hypothesis of Proposition 2. -/
-paper_not_formalized "C4a" (severity := none)
+paper_not_formalized "C4a" (severity := none) (scope := definition)
 /-- C5 (homophily in effects): a sign condition on population quantities; used in Lemma A.4. -/
-paper_not_formalized "C5" (severity := none)
+paper_not_formalized "C5" (severity := none) (scope := definition)
 /-- C6 (probabilistic assignment): independent Bernoulli with unit-specific propensities, the
 design of `obsHT_corrected`. -/
-paper_not_formalized "C6" (severity := none)
+paper_not_formalized "C6" (severity := none) (scope := definition)
 /-- C7 (logistic MLE), C8 (observational homophily), C9 (NED), C11 (kernel),
 C12 (extended homophily): asymptotic conditions for Propositions 8–10. -/
-paper_not_formalized "C7" (severity := none)
+paper_not_formalized "C7" (severity := none) (scope := definition)
 /-- See C7. -/
-paper_not_formalized "C8" (severity := none)
+paper_not_formalized "C8" (severity := none) (scope := definition)
 /-- See C7. -/
-paper_not_formalized "C9" (severity := none)
+paper_not_formalized "C9" (severity := none) (scope := definition)
 /-- C10 (node spacing for Appendix C). As printed it cannot hold at radius `s = 0`: the bound
 `b(s) = C_b s²` is `0` there, while `B(i; 0)` contains `i`. Read `b(s) = C_b (1 + s²)`. -/
-paper_not_formalized "C10" (severity := nit)
+paper_not_formalized "C10" (severity := nit) (scope := definition)
 /-- See C7. -/
-paper_not_formalized "C11" (severity := none)
+paper_not_formalized "C11" (severity := none) (scope := definition)
 /-- See C7. -/
-paper_not_formalized "C12" (severity := none)
+paper_not_formalized "C12" (severity := none) (scope := definition)
 /-- Definition 1 (`L²`-NED): used only in Appendix C. -/
-paper_not_formalized "Definition 1" (severity := none)
+paper_not_formalized "Definition 1" (severity := none) (scope := definition)
 /-- Proposition 3 (Hájek CLT): a delta-method step on top of Proposition 2's CLT; not attempted. The
 converging-together lemma it needs is in Causalean (`finiteDesign_cdf_converging_together`). The
 linearization it uses is Lemma A.3. -/
@@ -208,9 +208,9 @@ paper_not_formalized "Lemma A.4" (severity := remark)
 /-- Lemma A.5 (Ogburn et al.): cited. As quoted it needs a lower bound on the variance of the sum:
 with `U₁ = ±1` and every other `Uᵢ = 0` the standardized sum is `±1` for every `N` (by hand). The
 paper applies it with `N·Var` bounded below. The cited source was not checked. -/
-paper_not_formalized "Lemma A.5" (severity := minor)
+paper_not_formalized "Lemma A.5" (severity := minor) (scope := cited)
 /-- Lemma A.6 (logistic regression): cited, asymptotic. -/
-paper_not_formalized "Lemma A.6" (severity := none)
+paper_not_formalized "Lemma A.6" (severity := none) (scope := cited)
 /-- Lemmas C.1–C.10 and Remark C.1: mixingale and NED machinery for Appendix C. -/
 paper_not_formalized "Lemma C.1" (severity := none)
 /-- See Lemma C.1. -/
@@ -232,7 +232,7 @@ paper_not_formalized "Lemma C.9" (severity := none)
 /-- See Lemma C.1. -/
 paper_not_formalized "Lemma C.10" (severity := none)
 /-- See Lemma C.1. -/
-paper_not_formalized "Remark C.1" (severity := none)
+paper_not_formalized "Remark C.1" (severity := none) (scope := noClaim)
 
 end Paper
 end WangSamiiChangAronow

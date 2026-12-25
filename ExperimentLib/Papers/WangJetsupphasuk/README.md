@@ -47,7 +47,11 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `WangJetsupphasuk.Paper.witness_table_1` (Table 1): The two-period MSM with `β = (0, 0, 0, 1)` fits a pure interaction.
 - `WangJetsupphasuk.Paper.witness_table_1_applied` (Table 1): Table 1 evaluated at `β = (0, 0, 0, 1)`: AMRs `0, 0, 0, 1`.
 
-### Not formalized
+### Not yet formalized
+
+- **Appendix B.2 Sigma_adj** (moderate): `Σ_adj`, the correction for an estimated propensity score. By hand: `Σ_γ` is the information instead of its inverse, one term of `H_t` has the wrong sign, the product over `s ≠ t` uses `P(A = 1)` where the probability of the received treatment is needed, and `V'm` does not conform.
+
+### Definitions and assumptions, not formalized
 
 - **Assumption 6**: Assumption 6 (root-`N` propensity estimation): the counterexamples use the known propensity, the assumption's first alternative.
 - **Assumption A.1** (nit): Assumption A.1 (exchangeability with treatment diffusion): no theorem of ours uses it. The g-formula identity `assumption_A1_g_formula` allows kernels that read other units' histories. The printed conditioning set stops at `L^{(1:(t-1))}` and drops the current `L_j^{(t)}`.
@@ -56,7 +60,6 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Assumption B.4**: Assumption B.4 (strong mixing of the stochastic factors): asymptotic.
 - **Eq. (A.1)** (minor): The structural equations (A.1): the independence condition, read with `i = j`, asks that `A_j^{(1:T)}` be independent of `ε_{Aj}^{(t)}` given unit `j`'s past, which `A_j^{(t)} = f_A(…, ε_{Aj}^{(t)})` contradicts unless `f_A` ignores the noise. The intended condition excludes `i = j` or drops `A_i` from the left side. For `i ≠ j` it also rules out the confounder spillovers that the equations allow.
 - **Eq. (11)**: Eq. (11), the population AMR marginalized over the non-treatment factors: needs a law over those factors, which the design-based formalization conditions on.
-- **Appendix B.2 Sigma_adj** (moderate): `Σ_adj`, the correction for an estimated propensity score. By hand: `Σ_γ` is the information instead of its inverse, one term of `H_t` has the wrong sign, the product over `s ≠ t` uses `P(A = 1)` where the probability of the received treatment is needed, and `V'm` does not conform.
 - **Appendix A.3** (remark): Appendix A.3 (MSMs in a summary statistic of the history): `Y_{i;j}(𝒯)` sets a summary of unit `j`'s history without saying which history in the class, so it needs a law over histories within the class, which the text does not give.
 - **Table C.1**: Table C.1 (examples of `d_ij` and `Ω_j(d)`): descriptive.
 

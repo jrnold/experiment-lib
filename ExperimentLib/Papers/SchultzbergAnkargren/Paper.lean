@@ -64,23 +64,23 @@ open ExperimentLib.ResultsIndex
 /-- Eq. (1) in a finite model, as a count: for `N` draws uniform on `M` labels and `q = a/M`, the
 number of samples with `Y_(r)` below the quantile and `Y_(s)` above it is
 `∑_{r ≤ i < s} C(N,i) aⁱ (M-a)^{N-i}`. `eq_1_continuous` is the version for continuous `F`. -/
-@[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
+@[paper_result "Equation (1)" (verdict := corrected) (severity := minor) (scope := cited)]
 alias eq_1 := aos_count
 /-- Eq. (1), corrected: for `N` independent draws from a continuous `F`, `0 < q < 1` and
 `1 ≤ r < s ≤ N`, `P(Y_(r) < F⁻¹(q) < Y_(s)) = ∑_{r ≤ i < s} C(N,i) qⁱ (1-q)^{N-i}`. -/
-@[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
+@[paper_result "Equation (1)" (verdict := corrected) (severity := minor) (scope := cited)]
 alias eq_1_continuous := aos_coverage
 /-- Eq. (1)'s conclusion, corrected: if `∑_{r ≤ i < s} C(N,i) qⁱ (1-q)^{N-i} ≥ 1 - α`, then
 `(Y_(r), Y_(s))` covers `F⁻¹(q)` with probability at least `1 - α`. -/
-@[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
+@[paper_result "Equation (1)" (verdict := corrected) (severity := minor) (scope := cited)]
 alias eq_1_interval := aos_coverage_ge
 /-- Eq. (1) prints `(1-q)ⁱ` for `(1-q)^{N-i}`. In the finite model with `N = 3`, `q = 1/3`, `r = 1`,
 `s = 2`, 12 of the 27 samples cover, a proportion of `4/9`; the printed sum is not `4/9`. -/
-@[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
+@[paper_result "Equation (1)" (verdict := corrected) (severity := minor) (scope := cited)]
 alias eq_1_counterexample := aos_printed_wrong
 /-- The printed Eq. (1) fails for a continuous `F`: for three independent standard normal draws,
 `q = 1/3`, `r = 1`, `s = 2`, the coverage is `4/9` and the printed sum is `2/3`. -/
-@[paper_result "Equation (1)" (verdict := corrected) (severity := minor)]
+@[paper_result "Equation (1)" (verdict := corrected) (severity := minor) (scope := cited)]
 alias eq_1_counterexample_continuous := aos_printed_wrong_gaussian
 
 /-! ### §3: the quantile estimator and the bootstrap -/
@@ -88,7 +88,8 @@ alias eq_1_counterexample_continuous := aos_printed_wrong_gaussian
 /-- Definition 1 can ask for order statistic `0`, which does not exist: for `q = 1/100`, `n = 50`,
 `⌊q(n+1)⌋ = 0`, and rounding down has probability `49/100`. The paper does not say what the
 estimator is then. -/
-@[paper_result "Definition 1" (verdict := falseCounterexample) (severity := minor)]
+@[paper_result "Definition 1" (verdict := falseCounterexample) (severity := minor)
+  (scope := definition)]
 alias def_1_gap := small_sample_floor_rank_eq_zero
 /-- Algorithm 1: the bootstrap quantile is the original order statistic `y(ψ)` at the bootstrap
 index, the paper's key observation in §4. -/
@@ -185,13 +186,13 @@ alias alg_3 := two_sample_index_indep
 
 /-- The resampling Poisson bootstrap for the difference in quantiles; a definition (step 2 has
 `y_{c,j}` for `y_{t,j}`). -/
-paper_not_formalized "Algorithm 2" (severity := nit)
+paper_not_formalized "Algorithm 2" (severity := nit) (scope := definition)
 
 /-- Monte Carlo coverage of Algorithm 3 at `N = 10⁵`; empirical. -/
-paper_not_formalized "Section 5.1"
+paper_not_formalized "Section 5.1" (scope := noClaim)
 
 /-- Time and memory benchmarks; empirical. -/
-paper_not_formalized "Section 5.2"
+paper_not_formalized "Section 5.2" (scope := noClaim)
 
 /-! ### Witnesses -/
 

@@ -48,17 +48,20 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `FaridaniLeung.Paper.example_1_witness` (Example 1): Non-vacuity: the repaired Example 1 in the counterexample's configuration.
 - `FaridaniLeung.Paper.example_2_witness` (Example 2, Assumption 5): Non-vacuity: Lebesgue `η` with a translation-invariant outcome satisfies Assumption 5.
 
-### Not formalized
+### Not yet formalized
+
+- **Remark 3**: Continuity of `μ¹`, `μ⁰` from continuity of `s ↦ Yₓ({s})`; measure theory.
+- **Lemma A.1** (nit): Packing numbers of `supp(f)`. The statement and the proof of Theorem 2 pack `λₙ^{−1}supp(f)` where `λₙ supp(f)` is meant; the proof writes `o(tₙᵈ)` for `o(tₙ^{−d})` and `sₙ` for `tₙ`.
+- **Lemma B.1** (moderate): Local volumes. `(hbc)` is an absolute `o(1)` bound on `Nᵢ/n`, useless since `pᵢ → 0`; `(lebdt)` should read `ω_d f(x)` (interior) rather than `Vol(B(x, 1) ∩ supp f)·f(x)`; and eq. `Norder`, `maxᵢ N(i, c rₙ) = O(nβₙᵈ)` a.s., does not follow and is false when `nβₙᵈ = o(log n)` (the maximum of `n` binomials with mean `μ = o(log n)` is of order `log n/log(log n/μ) ≫ μ`). Theorems 1 and 4 and Lemma B.4 rely on it; sums replace maxima in their proofs.
+- **Lemma B.6** (minor): Ball probabilities. The two-ball form is false at a reentrant corner: the lens of two boundary points on either side of the notch can lie outside `supp(f)` at every scale. Only the one-ball case `x = x'` is used (Theorem 2, Step 1); under TauCeti's definition of a Lipschitz domain it is `exists_pos_mul_measure_closedBall_le_measure_closedBall_inter`.
+
+### Definitions and assumptions, not formalized
 
 - **Assumption 3**: Regularity of the density `f` (Lipschitz boundary); needs Lebesgue measure on `ℝᵈ`.
 - **Assumption 4**: Non-degeneracy `liminf βₙ^{−d}σₙ² > 0` a.s.; an asymptotic hypothesis.
-- **Remark 3**: Continuity of `μ¹`, `μ⁰` from continuity of `s ↦ Yₓ({s})`; measure theory.
 - **Definition A.1**: The packing number.
-- **Lemma A.1** (nit): Packing numbers of `supp(f)`. The statement and the proof of Theorem 2 pack `λₙ^{−1}supp(f)` where `λₙ supp(f)` is meant; the proof writes `o(tₙᵈ)` for `o(tₙ^{−d})` and `sₙ` for `tₙ`.
-- **Lemma B.1** (moderate): Local volumes. `(hbc)` is an absolute `o(1)` bound on `Nᵢ/n`, useless since `pᵢ → 0`; `(lebdt)` should read `ω_d f(x)` (interior) rather than `Vol(B(x, 1) ∩ supp f)·f(x)`; and eq. `Norder`, `maxᵢ N(i, c rₙ) = O(nβₙᵈ)` a.s., does not follow and is false when `nβₙᵈ = o(log n)` (the maximum of `n` binomials with mean `μ = o(log n)` is of order `log n/log(log n/μ) ≫ μ`). Theorems 1 and 4 and Lemma B.4 rely on it; sums replace maxima in their proofs.
 - **Definition B.1**: Lipschitz boundary (Adams).
 - **Definition B.2**: Cone condition (Adams).
-- **Lemma B.6** (minor): Ball probabilities. The two-ball form is false at a reentrant corner: the lens of two boundary points on either side of the notch can lie outside `supp(f)` at every scale. Only the one-ball case `x = x'` is used (Theorem 2, Step 1); under TauCeti's definition of a Lipschitz domain it is `exists_pos_mul_measure_closedBall_le_measure_closedBall_inter`.
 
 ## Build and checks
 

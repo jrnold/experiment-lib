@@ -50,10 +50,10 @@ open ExperimentLib.ResultsIndex
 /-! ### §3: setting and Theorems 1–2 -/
 
 /-- Assumptions 2 and 3 reduce `Y_{n,s}` to a function of the current assignment `W_{n,s}`. -/
-@[paper_result "Assumptions 1–3" (verdict := asStated)]
+@[paper_result "Assumptions 1–3" (verdict := asStated) (scope := definition)]
 alias assumptions_1_3_now := MissaultEtAl.depends_only_now
 /-- Assumptions 2 and 4 reduce `Y_{n,s}` to a function of the window `W_{n,s−m:s}`. -/
-@[paper_result "Assumption 4" (verdict := asStated) (severity := nit)]
+@[paper_result "Assumption 4" (verdict := asStated) (severity := nit) (scope := definition)]
 alias assumption_4_window := MissaultEtAl.depends_only_window
 
 /-- Theorem 1: `E[τ̂] = τ` for every design with marginals in `(0, 1)`. The theorem's sentence on
@@ -124,14 +124,14 @@ alias sec_5_anticonservative := MissaultEtAl.complement_anticonservative_four
 
 /-- Definition 4, regular designs, as printed: one-step marginals and constancy within blocks. It
 does not require independence across blocks or units. -/
-@[paper_result "Definition 4" (verdict := asStated)]
+@[paper_result "Definition 4" (verdict := asStated) (scope := definition)]
 alias definition4 := MissaultEtAl.IsRegular
 /-- Definition 5, balanced assignment matrices. -/
-@[paper_result "Definition 5" (verdict := asStated)]
+@[paper_result "Definition 5" (verdict := asStated) (scope := definition)]
 alias definition5 := MissaultEtAl.Balanced
 /-- Definition 6, regular balanced switchback designs: a draw from a regular design (Definition 4
 as printed), retained only if it is balanced. -/
-@[paper_result "Definition 6" (verdict := asStated)]
+@[paper_result "Definition 6" (verdict := asStated) (scope := definition)]
 alias definition6 := MissaultEtAl.IsRBSD
 
 /-- Flipping one independent coin per unit and block draws from a regular design. -/
@@ -250,7 +250,7 @@ paper_not_formalized "Appendix A" (severity := nit)
 /-- Simulations and the e-commerce application, not formalized. The application reports an RBSD with
 `N = 40,581` and `S = 14`; these are coprime, so no `p` in `(0, 1)` makes both `pN` and `pS`
 integers, as Definition 6 requires. The paper does not say how balance was imposed. -/
-paper_not_formalized "§5–6 simulations and application" (severity := remark)
+paper_not_formalized "§5–6 simulations and application" (severity := remark) (scope := noClaim)
 
 end Paper
 end MissaultEtAl

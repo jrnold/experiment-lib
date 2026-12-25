@@ -43,12 +43,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `DiffNbrs.Paper.witness_lemma_1` (Lemma 1): Lemma 1 applies to one unit of the triangle and the clusters of its two neighbors.
 - `DiffNbrs.Paper.witness_thm_4` (Theorem 4): Singleton clusters on the complete graph on three units satisfy the hypotheses of the repaired Theorem 4.
 
-### Not formalized
+### Not yet formalized
 
-- **§2.1 interference graph** (minor): The paper says its estimators and results "generalize immediately to directed" graphs. With `Nᵢ` the in-neighbors, that needs a reading: the form eq. DN-p-probability must sum over out-neighbors, and Theorem 2 needs the out-degree bounded too. Shown by exact computation, not in Lean (proof-check note, finding 10).
 - **Low-order polynomial model** (nit): The smoothness constant of the low-order polynomial model needs `\|c_{k,S}\|`, and `Sᵢᵏ` is defined with `\|S\| ≤ k` but described as "size `k` subsets"; the bound itself is not formalized.
 - **§5 small-world rates and optimal cluster sizes**: The small-world rates are `Õ` statements about a random graph model (Watts–Strogatz rewiring), which the library does not have. The RMSE-optimal cluster sizes were checked by hand. The claim that the DN variance is exponentially smaller than that of any unbiased estimator is not proved in the paper and was not checked.
 - **§6 experiments** (minor): The experiments. The stated second difference of the outcome model, `c₂²`, is wrong: it is `c₁ c₂²` times the product of `1 + c₂ zₗ` over the other units (by hand and exact computation).
+
+### Can't be formalized: no precise claim
+
+- **§2.1 interference graph** (minor): The paper says its estimators and results "generalize immediately to directed" graphs. With `Nᵢ` the in-neighbors, that needs a reading: the form eq. DN-p-probability must sum over out-neighbors, and Theorem 2 needs the out-degree bounded too. Shown by exact computation, not in Lean (proof-check note, finding 10).
 
 ## Build and checks
 

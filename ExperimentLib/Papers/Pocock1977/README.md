@@ -28,7 +28,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Pocock1977.Paper.witness_sec_2_null` (Section 2, independence of n): The null reduction applied with scale `s = 2` to `ω j = j` at `N = 4` looks.
 - `Pocock1977.Paper.witness_sec_2_alt` (Section 2, power depends on Δ): The alternative reduction applied with `δ = 1`, `s = 2` to `ω j = j`.
 
-### Not formalized
+### Tables of numbers and computed values
 
 - **Table 1** (nit): Table 1, the constant `z` and nominal level `α'` for `N = 2, …, 20` and `α = 0.05, 0.01`: recomputed by recursive numerical integration. 25 of 26 deviates and 25 of 26 levels agree within half a unit in the last digit plus `0.0002` (`N = 20`, `α = 0.01` is `3.2247`, printed `3.224`). `N = 12`, `α = 0.05`: `z = 2.588`, not `2.585` (the printed `α' = 0.0097` fits either value). `N = 7`, `α = 0.05`: `α' = 0.01294`, printed `0.0130`. Both are last-digit slips.
 - **Section 2, N = 11**: Section 2: "for `α = 0.05` and `N = 11` the nominal significance level `α' = 0.01`": the exact value is `0.0101`, as Table 1 prints.

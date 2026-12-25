@@ -45,11 +45,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - `MissaultEtAl.Paper.witness_lemma_4_display` (Display after Lemma 4): The display applied at `S = 4` (probability `1/6`), and its limit at `j = 1`.
 
-### Not formalized
+### Not yet formalized
 
 - **Proof of Lemma 2** (nit): The proof of Lemma 2 counts `pS(S − 1)` permutations where `pS · (S − 1)!` is meant; the count is checked in Python (`tests/test_exact_missault_et_al.py`).
 - **§4.2.3 conditioned coins**: That iid coins conditioned on balance give the uniform balanced design, and the counts of balanced and reachable matrices, are checked in Python only.
 - **Appendix A** (nit): Appendix A (the Aronow–Samii equivalence) has typos in the exposure `d10` and the normalization; it is not formalized.
+
+### No claim to formalize
+
 - **§5–6 simulations and application** (remark): Simulations and the e-commerce application, not formalized. The application reports an RBSD with `N = 40,581` and `S = 14`; these are coprime, so no `p` in `(0, 1)` makes both `pN` and `pS` integers, as Definition 6 requires. The paper does not say how balance was imposed.
 
 ## Build and checks

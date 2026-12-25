@@ -46,10 +46,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Kurennoy.Paper.witness_thm_3_3` (Theorem 3.3): Theorem 3.3 applied on a one-unit model with `d_R = d_A = 1` and `N = n + 1`.
 - `Kurennoy.Paper.witness_thm_3_4` (Theorem 3.4): Theorem 3.4 applied on the one-to-one model, where A5 holds with `N Var = 8`.
 
-### Not formalized
+### Not yet formalized
+
+- **Theorem 3.6**: Theorem 3.6 (`V̂_RI / Var(τ̂_EARL) → 1` and the asymptotic size of the randomisation test under the strong null) is not formalized: both conclusions need the re-randomisation layer, a product space for the `J` Monte Carlo draws with conditional variances given the data, and a Slutsky step. Only Step 1 of its proof is proved, as `variance_earlRV_strongNull`: `Var(τ̂_EARL) = N⁻² ∑ E[φ_{a₁} φ_{a₂}] E[Y_{a₁} Y_{a₂}]` under the strong null.
+
+### Definitions and assumptions, not formalized
 
 - **Assumption A6**: A6 (a uniform eigenvalue bound `λ_N` on the monomial covariance matrices with `d_A³ d_R³ = o(N λ_N²)`) is used only for the invertibility of `Σ`, which enters Theorem 3.5's unbiasedness through `isCalibrated_inv_mulVec`, and for the rate in its unformalized consistency step.
-- **Theorem 3.6**: Theorem 3.6 (`V̂_RI / Var(τ̂_EARL) → 1` and the asymptotic size of the randomisation test under the strong null) is not formalized: both conclusions need the re-randomisation layer, a product space for the `J` Monte Carlo draws with conditional variances given the data, and a Slutsky step. Only Step 1 of its proof is proved, as `variance_earlRV_strongNull`: `Var(τ̂_EARL) = N⁻² ∑ E[φ_{a₁} φ_{a₂}] E[Y_{a₁} Y_{a₂}]` under the strong null.
 
 ## Build and checks
 

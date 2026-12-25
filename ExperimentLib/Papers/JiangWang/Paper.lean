@@ -343,16 +343,16 @@ alias lemma_8_corrected := var_tauM_partCluster_le_arms
 /-! ### §4.3: regression adjustment -/
 
 /-- Lemma 5 is ill-posed as printed: OLS is undefined on the all-control assignment. -/
-@[paper_result "Lemma 5" (verdict := corrected) (severity := moderate)]
+@[paper_result "Lemma 5" (verdict := corrected) (severity := moderate) (scope := cited)]
 alias lemma_5_singular := regMatrix_allControl_singular
 
 /-- Lemma 5, corrected: with `DᵀD` invertible and the error mean-zero given the whole design
 matrix, the OLS coefficients are unbiased. -/
-@[paper_result "Lemma 5" (verdict := corrected) (severity := moderate)]
+@[paper_result "Lemma 5" (verdict := corrected) (severity := moderate) (scope := cited)]
 alias lemma_5_ols := ols_unbiased
 
 /-- Lemma 5, corrected: `E[β̂ + γ̂ w̄] = β + γ w̄`. -/
-@[paper_result "Lemma 5" (verdict := corrected) (severity := moderate)]
+@[paper_result "Lemma 5" (verdict := corrected) (severity := moderate) (scope := cited)]
 alias lemma_5_corrected := E_tauRg_eq
 
 /-- Lemma 5 on a witness with a fixed full-rank assignment. -/
@@ -369,7 +369,7 @@ alias witness_lemma_5_random := E_tauRg_eq_random3
 non-adjacent sets) and `Var(∑ Xᵢ) = 1`, with `√8` in place of the paper's `√28`. With `D`
 counting pairwise dependence, as printed, the lemma is false (a parity family, by hand and in
 the Python test); in A.7 the stronger hypothesis holds. -/
-@[paper_result "Lemma 9" (verdict := corrected) (severity := minor)]
+@[paper_result "Lemma 9" (verdict := corrected) (severity := minor) (scope := cited)]
 alias lemma_9 :=
   ExperimentLib.Probability.DependencyGraph.w1_stdNormal_of_dependencyGraph_fourthMoment
 
@@ -378,8 +378,8 @@ alias lemma_9 :=
 /-- Algorithm 1's merge loop is not formalized as a procedure; Theorem 1 covers any clustering
 whose surrogate `S` is at most the matching's. Whether actual outputs need the signed-weight
 factor is open in Lean. -/
-paper_not_formalized "Algorithm 1"
+paper_not_formalized "Algorithm 1" (scope := definition)
 
 
 /-- The simulations of §7 are not formalized. -/
-paper_not_formalized "Section 7"
+paper_not_formalized "Section 7" (scope := noClaim)

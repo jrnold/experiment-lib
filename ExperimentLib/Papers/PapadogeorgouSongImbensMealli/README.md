@@ -63,15 +63,21 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `PSIM.Paper.witness_var_hatY_eq_applied` (Theorem 3(b)): The hypotheses of `var_hatY_eq` are satisfiable.
 - `PSIM.Paper.witness_hatY_consistent_applied` (Theorem 4): The hypotheses of `hatY_consistent` are satisfiable.
 
-### Not formalized
+### Not yet formalized
+
+- **Special Case 12**: The complete-randomization `K = 1` weight, a closed form for `rhoP` at `K = 1`; checked exactly in `tests/test_exact_papadogeorgou.py`.
+
+### Definitions and assumptions, not formalized
 
 - **Definition 2**: The outcome set `ℳ_n` of an intervention unit: no result uses it, so it has no declaration.
 - **Definition 3**: Consistent experience has no declaration of its own: it is the hypothesis `∀ n ∈ S m, z n = z' n` inside `BSUTVA` (`assumption_1`).
 - **Definition 4**: Total and average experience, the test statistics of the randomization tests in §3.
 - **Assumption 2**: Bounded potential outcomes has no declaration of its own: it is the hypothesis `hB` (`\|Y_m\| ≤ B`) of `thm_2`, `thm_4` and their finite forms.
-- **§3 randomization tests**: Fisher randomization tests of the sharp null of no effect: classical tests on the bipartite exposure, nothing new to prove.
 - **Special Cases 1–8 and 10**: Definitions of estimands and examples (Bernoulli, complete randomization, direct and spillover effects, point masses, target exposures, the implementable CRD policy), with no claim beyond the definitions; the framework covers them through `hatY` and `barY` with the corresponding `h`.
-- **Special Case 12**: The complete-randomization `K = 1` weight, a closed form for `rhoP` at `K = 1`; checked exactly in `tests/test_exact_papadogeorgou.py`.
+
+### No claim to formalize
+
+- **§3 randomization tests**: Fisher randomization tests of the sharp null of no effect: classical tests on the bipartite exposure, nothing new to prove.
 - **§6 application and Appendix B**: The high-speed-rail application and Appendix B (results under the second-degree graph).
 
 ## Build and checks

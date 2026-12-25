@@ -43,13 +43,19 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `BergerHsu.Paper.witness_theorem_2_two_tests` (Theorem 2): Theorem 2 applied to the TOST with a two-point pivot: two tests, one with rejection probability `1/2` along `σ = 1/(l + 1)` and the other with power tending to `1`.
 - `BergerHsu.Paper.witness_theorem_2_applied` (Theorem 2): Theorem 2 applied to a single test on a fair coin.
 
-### Not formalized
+### Not yet formalized
 
 - **Section 4.2, F(b)**: The closed forms of `F(b)` for odd and even `r`, and the density of `B`: checked numerically in `tests/test_exact_berger_hsu.py` and by hand (polar coordinates of `(Z, χ_r)`).
 - **Section 4.2, R₂** (minor): Section 4.2: `R₂` is called a size-`α`, unbiased rejection region for (6). It is not unbiased: at `θ = −3Δ`, inside the alternative of (6), its power tends to `0` as `σ_D → 0`. Hand derivation, and numerically at `r = 30`; the intersection `R₁ ∩ R₂` is not affected.
+
+### Tables of numbers and computed values
+
 - **Table 1**: Table 1: power of the TOST, the Brown–Hwang–Munk test and the new test. The TOST and new-test entries for `σ_D` from `0.04` and `0.08` to `0.30` are reproduced to three decimals in Python; the Brown–Hwang–Munk rows were not checked.
-- **Section 4.3, FDA limits** (nit): Section 4.3 prints "δL = 0.80 and δL = 1.25"; the second is `δU`.
 - **Table 2**: Table 2: the size of the `T₁*/T₂*` test, `P(T < −√(2/(1 + δU²)) t_{α,r})` with `δU = 1.25`; all six entries reproduced in Python.
+
+### No claim to formalize
+
+- **Section 4.3, FDA limits** (nit): Section 4.3 prints "δL = 0.80 and δL = 1.25"; the second is `δU`.
 
 ## Build and checks
 

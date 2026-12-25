@@ -51,12 +51,12 @@ open ExperimentLib.ResultsIndex
 /-! ### Section 2 -/
 
 /-- Assumption 1: neighborhood interference, `Yᵢ(z) = Yᵢ(z')` whenever `z_{M_i} = z'_{M_i}`. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1 := ExperimentLib.NIA
 
 /-- Assumption 2: conditional independence of `Z_{O_{*,I_k}}` and `Z_{M_{T_{*,k}}}` given the
 split, and positivity. -/
-@[paper_result "Assumption 2" (verdict := asStated)]
+@[paper_result "Assumption 2" (verdict := asStated) (scope := definition)]
 alias assumption_2 := Assumption2
 /-- Assumption 2 is satisfiable: Algorithm 1 under Bernoulli randomization satisfies it. -/
 @[paper_witness "Assumption 2"]
@@ -118,11 +118,11 @@ alias algorithm_1_unbiased := necf_unbiased
 /-! ### Section 3 -/
 
 /-- Definition 1: unit-level independent random splitting. -/
-@[paper_result "Definition 1" (verdict := asStated)]
+@[paper_result "Definition 1" (verdict := asStated) (scope := definition)]
 alias definition_1 := unitSplit
 
 /-- Definition 2: cluster-level independent random splitting. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias definition_2 := clusterSplit
 
 /-- Section 3.2: with the interference clusters as splitting clusters, standard cross-fitting
@@ -160,19 +160,19 @@ alias sec_3_2_choice_of_K_of_edge := excluded_fraction_le_of_edge
 /-- Assumption 3 (network sparsity as `n → ∞`) is used only by the asymptotic Theorems 2, 3, 5
 and 6 and Corollary 1, which are not formalized. Part (iv) enters the Section 3.2 choice of `K`
 as the hypothesis `n_j ≤ C nρ_n`. -/
-paper_not_formalized "Assumption 3"
+paper_not_formalized "Assumption 3" (scope := definition)
 
 /-- Assumption 4 (foldwise stability as `n → ∞`) is used only by the asymptotic results, which are
 not formalized. -/
-paper_not_formalized "Assumption 4"
+paper_not_formalized "Assumption 4" (scope := definition)
 
 /-- Assumption 5 (bounded outcomes and single-neighbor influence) is used only by the asymptotic
 results, which are not formalized. -/
-paper_not_formalized "Assumption 5"
+paper_not_formalized "Assumption 5" (scope := definition)
 
 /-- Assumption 6 (bounded oracle-residual coefficients and variance nondegeneracy as `n → ∞`) is
 used only by the asymptotic results, which are not formalized. -/
-paper_not_formalized "Assumption 6"
+paper_not_formalized "Assumption 6" (scope := definition)
 
 /-- Theorem 2 (asymptotic normality of `τ̂_dir^adj` and `τ̂_ind^adj`): not attempted. Its
 statement is in the main text, but the paper's proof and the baseline CLT of Lu et al. (2026) it
@@ -213,11 +213,11 @@ alias sec_4_1_retention_ind := retention_ind
 /-- Assumption 7 (retention probability bounded below by a constant `ε` independent of `n`) is
 used only by Theorems 5 and 6, which are not formalized; its exact ingredient, the retention
 probability, is formalized under Section 4.1. -/
-paper_not_formalized "Assumption 7"
+paper_not_formalized "Assumption 7" (scope := definition)
 
 /-- Assumption 8 (covariate leverage bounds as `n → ∞`) is used only by Theorems 5 and 6, which are
 not formalized; its nonsingularity parts are the hypotheses of Theorem 4. -/
-paper_not_formalized "Assumption 8"
+paper_not_formalized "Assumption 8" (scope := definition)
 
 /-- Theorem 5 (stability of variance-optimal linear adjustment as `n → ∞`): not attempted. Its
 statement is in the main text but its proof is in the unavailable Supplementary Material. The

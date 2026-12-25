@@ -51,7 +51,7 @@ open ExperimentLib.ResultsIndex
 
 /-- Eq. (1): independent `Multinomial(1, θ₀)` observations, as categorical `X n` with
 `P(X n = j) = θ₀ⱼ`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1 := IsIIDCat
 
 /-- Eq. (3): `BF₁₀`, with `p(x_{1:n} | M₁) = ∫ ∏ₖ θ(xₖ) dDirichlet(α₀)`, is
@@ -108,10 +108,10 @@ pmf is a supermartingale (a martingale when the pmf is positive and the forecast
 alias thm_2_1_predLR := predLR_supermartingale
 
 /-- Lemma A.1 (Ville) bounds by `E[Z_0]/u`, not the random `Z_0/u`, and needs `u > 0`. -/
-@[paper_result "Lemma A.1" (verdict := corrected) (severity := nit)]
+@[paper_result "Lemma A.1" (verdict := corrected) (severity := nit) (scope := cited)]
 alias lemma_A_1 := ville_maximal
 /-- Lemma A.1 as printed when `Z_0 = c` is a constant, the case the paper uses. -/
-@[paper_result "Lemma A.1" (verdict := corrected) (severity := nit)]
+@[paper_result "Lemma A.1" (verdict := corrected) (severity := nit) (scope := cited)]
 alias lemma_A_1_const := ville_maximal_of_const
 
 /-- Theorem 2.2: `P_{θ₀}(∃ n, O_n(θ₀) ≥ 1/u) ≤ u` for every `θ₀` in the closed simplex. On the
@@ -404,23 +404,23 @@ alias witness_pComp_valid_applied := WitnessApplied.pComp_valid_model
 /-- The model under the alternative, a definition. Its joint law of `θ` and the data is not built;
 the Dirichlet prior enters through the marginal likelihood of eq. (3)
 (`TauCeti.Probability.dirichletMeasure`). -/
-paper_not_formalized "Equation (2)"
+paper_not_formalized "Equation (2)" (scope := definition)
 
 /-- Simulation. With `μ(i) = ½ sin(7πi/n) + ½` the success probability `e^{μ(i)} · 0.4` of arm
 2 reaches `0.4e ≈ 1.087`, and exceeds 1 for about 21.4% of the units (Python mirror), so the stated
 model does not exist; `n` is not defined. The caption of the confidence set figure gives the
 contrast `(0, −1, 1)` for lines that bound `δ₁ − δ₀`, contrast `(−1, 1, 0)` (nit). -/
-paper_not_formalized "Section 3.1, simulation" (severity := minor)
+paper_not_formalized "Section 3.1, simulation" (severity := minor) (scope := noClaim)
 
 /-- Simulation. `λ₁ = (ρ₁/ρ₀) e^{1.5} λ₀ ≈ 1.12 λ₀` exceeds the thinning rate 2000 on about 23.9% of
 `[0, 1]` (first at `t ≈ 0.643`, up to about 2200.5 at `t = 1`), so thinning a rate-2000 process
 cannot produce it (Python mirror). -/
-paper_not_formalized "Section 4.1, simulation" (severity := minor)
+paper_not_formalized "Section 4.1, simulation" (severity := minor) (scope := noClaim)
 
 /-- Case study. The caption reads `λ₁(t)/λ₀(t) = e^{δ₁−δ₀}`, but `λᵢ = ρᵢ e^{δᵢ} λ` gives
 `(ρ₁/ρ₀) e^{δ₁−δ₀}`: for `ρ = (.8, .2)` and `δ₀ = δ₁`, `1/4` against `1` (Python mirror). Harmless
 under equal allocation, which the paper does not state. -/
-paper_not_formalized "Section 4.2, case study" (severity := minor)
+paper_not_formalized "Section 4.2, case study" (severity := minor) (scope := noClaim)
 
 end Paper
 end LindonMalek

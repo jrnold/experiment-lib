@@ -99,9 +99,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LindonSandenShirikian.Paper.witness_eq_23_applied` (Equation (23)): The hypotheses of Equation (23) are satisfiable.
 - `LindonSandenShirikian.Paper.witness_eq_26_28_applied` (Equation (26), Equation (27), Equation (28)): The hypotheses of Equations (26), (27) and (28) are satisfiable.
 
-### Not formalized
+### Definitions and assumptions, not formalized
 
 - **Equation (22)** (nit): The renewal likelihood of a censored sequence of waiting times. The product runs to `n − 1` where `n_a − 1` is meant, and a parenthesis is missing.
+
+### No claim to formalize
+
 - **Section 4**: Case studies on Netflix data.
 - **Appendix E**: Simulation study.
 

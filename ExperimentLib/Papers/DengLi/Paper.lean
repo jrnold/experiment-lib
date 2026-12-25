@@ -59,7 +59,7 @@ open ExperimentLib.ResultsIndex
 
 /-- Eq. (7): every pair outcome has the printed linear form, so the model is the pair restriction
 and nothing more. -/
-@[paper_result "Equation (7)" (verdict := asStated)]
+@[paper_result "Equation (7)" (verdict := asStated) (scope := definition)]
 alias eq_7 := Dyadic.exists_linPair
 /-- Proposition 3.1: the mean of the received contrast. -/
 @[paper_result "Proposition 3.1" (verdict := asStated)]
@@ -220,12 +220,12 @@ alias witness_remark_3_3 := Witness.Dyadic.cluster_enrollment_witness
 
 /-- The paper uses the sample variances of `Y_i` and `D_i` for inference and reports that they are
 reasonably accurate in simulations, but gives no formula or variance result to formalize. -/
-paper_not_formalized "Sample variance for inference"
+paper_not_formalized "Sample variance for inference" (scope := imprecise)
 
 /-- Simulations and applications. In Table 1 the first two columns do not add up to the third
 (`2.893%` against `0.621%`), so the columns are on different scales that the paper does not
 define. -/
-paper_not_formalized "Simulations and applications" (severity := remark)
+paper_not_formalized "Simulations and applications" (severity := remark) (scope := noClaim)
 
 end Paper
 end DengLi

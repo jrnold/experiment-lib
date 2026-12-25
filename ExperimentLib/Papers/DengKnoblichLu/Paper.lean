@@ -50,11 +50,11 @@ open ExperimentLib.ResultsIndex
 
 /-- Eq. (1), the univariate Delta method, for `φ` differentiable at `θ`. Section 1.2 claims the
 normal limit for "any continuous transformation", which is false (`eq_1_continuous`). -/
-@[paper_result "Equation (1)" (verdict := asStated) (severity := minor)]
+@[paper_result "Equation (1)" (verdict := asStated) (severity := minor) (scope := cited)]
 alias eq_1 := delta_univariate
 /-- §1.2: continuity of `φ` is not enough. For `φ(x) = |x|` at `θ = 0`, `√n (φ(Tₙ) − φ(θ))` has no
 normal limit. -/
-@[paper_result "Equation (1)" (verdict := asStated) (severity := minor)]
+@[paper_result "Equation (1)" (verdict := asStated) (severity := minor) (scope := cited)]
 alias eq_1_continuous := delta_continuous_counterexample
 
 /-- §2.1: `Var(Ȳ − X̄) = Var Ȳ + Var X̄ − 2 Cov(X̄, Ȳ)`. -/
@@ -130,7 +130,7 @@ alias eq_4_coverage := eq4_interval_coverage
 /-- §2.2's Edgeworth CDF prints the coefficient `6n^{-1/2}κ` for `κ/(6√n)`, omits the curvature of
 `y/x`, so that it is not the ratio's expansion, and puts the quantiles of the standardized
 statistic into the interval without inverting it. Checked numerically, not in Lean. -/
-paper_not_formalized "Section 2.2, Edgeworth expansion" (severity := moderate)
+paper_not_formalized "Section 2.2, Edgeworth expansion" (severity := moderate) (scope := cited)
 
 /-- §2.2's bias correction divides by `(n x̄)²`, which gives Algorithm 1's correction over `n`. -/
 @[paper_result "Section 2.2, bias correction" (verdict := corrected) (severity := moderate)]
@@ -214,10 +214,10 @@ alias sec_3_3_counterexample := weighted_eq_unweighted_counterexample
 
 /-- Eq. (7), the quantile CLT for iid observations, when `F` has a positive derivative at the
 quantile. -/
-@[paper_result "Equation (7)" (verdict := asStated)]
+@[paper_result "Equation (7)" (verdict := asStated) (scope := cited)]
 alias eq_7_iid := quantile_clt_iid
 /-- Eq. (7) for clustered observations, with `σ²/n` the variance of eq. (6) for the indicators. -/
-@[paper_result "Equation (7)" (verdict := asStated)]
+@[paper_result "Equation (7)" (verdict := asStated) (scope := cited)]
 alias eq_7_clustered := quantile_clt_clustered
 
 /-- §4.2: `x₍ᵣ₎ ≤ q ↔ r ≤ #{i : xᵢ ≤ q}`. -/
@@ -302,7 +302,7 @@ alias eq_8_common_cov := crossover_common_cov_fails
 
 /-- The simulations of Sections 2.3, 3.3, 4.3 and 5.3 (Tables 1–5) are empirical. Table 4's
 variance for the mixed effect model is ten times smaller than Table 3's standard error implies. -/
-paper_not_formalized "Simulations" (severity := nit)
+paper_not_formalized "Simulations" (severity := nit) (scope := noClaim)
 
 /-! ### Witnesses -/
 

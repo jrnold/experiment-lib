@@ -210,7 +210,10 @@ own language server.
    (severity := …)]` alias for every numbered result with mathematical content, its docstring the
    one-line finding (syntax and the verdict and severity tables are in `README.md`). All aliases
    of one label share the same verdict and severity. A result left out gets
-   `paper_not_formalized "<label>"` with the reason as its docstring.
+   `paper_not_formalized "<label>"` with the reason as its docstring. An item that is not a claim
+   also gets a `(scope := …)` (definition, quoted result, numbers only, no claim, no precise
+   claim; README, "Scopes"), which leaves it out of the coverage percentage. A claim that is hard,
+   or that Lean lacks the tools for, keeps the default scope and counts as not yet formalized.
    `scripts/check-outline-coverage.py --require --folder ExperimentLib/Papers/<Folder>
    docs/notes/<slug>-proof-check.md` checks that every outline result is tagged, that every
    alias label is an outline label, and that verdicts agree; run it once the skeleton is tagged

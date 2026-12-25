@@ -41,14 +41,20 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `SuYan.Paper.witness_trimming` (§6.5 trimming): The trimming hypotheses hold for the trimming caveat's population.
 - `SuYan.Paper.witness_exposure_regression` (§9.1 identification claim): Ex8's 0/1 graph with `p = 1/2` satisfies the hypotheses of the unbiasedness theorem.
 
-### Not formalized
+### Can't be formalized: no precise claim
 
-- **§4–5 clustering algorithms**: The clustering algorithms (§4–5) are heuristics; only the argmax step that the appendix theorem is about is formalized.
 - **§5.4 MultiEgoCluster justification**: §5.4's justification of MultiEgoCluster is informal and conditional: egos in one multi-ego share a variant, but a shared alter can still go to the other variant when other multi-egos outweigh them.
 - **§6.5 confidence interval**: The confidence interval from per-stratum standard errors treats strata as independent, though they share alters; no claim is formalized.
-- **§6.5 bootstrap and ablation**: The bootstrap and the ablation heuristic are not mathematical claims.
 - **§9.3 Horvitz-Thompson estimator**: The display uses `Zᵢ`, which the paper never defines, so no claim is formalized; exposure-based Horvitz–Thompson estimators are in the Aronow & Samii folder.
 - **§4.4 complexity and §4.5 MDE**: Computational complexity (§4.4) and the MDE ∝ 1/√n heuristic (§4.5): implementation and power heuristics.
+
+### Definitions and assumptions, not formalized
+
+- **§4–5 clustering algorithms**: The clustering algorithms (§4–5) are heuristics; only the argmax step that the appendix theorem is about is formalized.
+
+### No claim to formalize
+
+- **§6.5 bootstrap and ablation**: The bootstrap and the ablation heuristic are not mathematical claims.
 
 ## Build and checks
 

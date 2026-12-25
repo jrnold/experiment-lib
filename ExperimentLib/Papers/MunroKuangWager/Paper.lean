@@ -44,7 +44,7 @@ alias remark_tot := tot_not_identified
 
 /-- Equation (5), in the sample: `τ_MPE = τ_ADE + τ_AIE` for arbitrary interference (Hu et al.
 2022). -/
-@[paper_result "Equation (5)" (verdict := asStated)]
+@[paper_result "Equation (5)" (verdict := asStated) (scope := cited)]
 alias eq_5 := hasDerivAt_sampleValue
 
 /-- Theorem 2 at the population level: the closed forms (10) sum to the derivative of the policy
@@ -181,7 +181,7 @@ paper_not_formalized "Proposition 23"
 
 /-- Assumption 3 (compact price set, locally unique clearing price, invertible `ξ_z`). It enters
 as the hypotheses of the implicit-function step, with strict differentiability of `z(w, ·)`. -/
-paper_not_formalized "Assumption 3"
+paper_not_formalized "Assumption 3" (scope := definition)
 
 end Paper
 end MunroKuangWager

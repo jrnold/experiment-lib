@@ -67,19 +67,25 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `MasoeroEtAl.Paper.witness_lemma_A_8_is_cc_printed_false_five_applied` (Lemma A.8): The hypotheses of `lemma_A_8_is_cc_printed_false` are satisfiable.
 - `MasoeroEtAl.Paper.witness_lemma_A_14_two_three_applied` (Lemma A.14): The hypotheses of `lemma_A_14` are satisfiable.
 
-### Not formalized
+### Not yet formalized
+
+- **Lemma A.4** (minor): Lemma A.4 is Lemma A.2 with `W` replaced by the demeaned `D`; the Lean proofs of Lemma A.7 and Theorem A.9 go through the four basic sums instead. As printed, the error terms carry `1/I_T` and `D` for every type (right only for `tt`), and part (c) is stated for `γ ≠ γ'` but used for `γ = γ'`.
+- **Theorem 4.7** (remark): Theorem 4.7 (ratio consistency of the conservative variance estimator) is asymptotic. Its estimator is the one of Lemma A.18, whose expectation can be negative, so the normalization by `E[V̂^hi]` needs the repaired estimator.
+- **Theorem 4.8**: Theorem 4.8 (Berry–Esseen CLT) rests on Li and Ding (2017), Shi and Ding (2022) and Talagrand's concentration for random permutations. Upstream PaperLib has the two-arm Li–Ding CLT and Talagrand's product-space Theorem 4.1.1, but not Shi–Ding's Theorem S4 or Talagrand's permutation Theorem 5.1 (details in the proof-check note); the proof was read but not checked line by line.
+- **Lemmas A.20–A.26**: Lemmas A.20 to A.26: high-probability bounds for the consistency proof (asymptotic).
+- **Appendix B**: Appendix B (Theorems B.1–B.2 cited, Lemmas B.3–B.19, Definition B.11, Corollary B.20): the CLT proof; asymptotic and resting on cited results only partly available upstream.
+
+### Definitions and assumptions, not formalized
 
 - **Definition 3.1**: Definition 3.1 (general MRDs) is a definition with a side claim that condition (ii) rules out degenerate designs, which is true; the formalization works with the SMRD of Definition 3.4.
 - **Definition 3.2**: Definition 3.2 (homogeneous experience) is a definition used only to motivate the SMRD.
-- **Remark 3.3**: Remark 3.3 discusses design choices; no mathematical claim.
-- **Lemma A.4** (minor): Lemma A.4 is Lemma A.2 with `W` replaced by the demeaned `D`; the Lean proofs of Lemma A.7 and Theorem A.9 go through the four basic sums instead. As printed, the error terms carry `1/I_T` and `D` for every type (right only for `tt`), and part (c) is stated for `γ ≠ γ'` but used for `γ = γ'`.
 - **Assumption 4.6**: Assumption 4.6 (balance and bounded outcomes) is a regularity condition for the asymptotic results.
-- **Theorem 4.7** (remark): Theorem 4.7 (ratio consistency of the conservative variance estimator) is asymptotic. Its estimator is the one of Lemma A.18, whose expectation can be negative, so the normalization by `E[V̂^hi]` needs the repaired estimator.
+
+### No claim to formalize
+
+- **Remark 3.3**: Remark 3.3 discusses design choices; no mathematical claim.
 - **Theorem A.19** (remark): Theorem A.19 restates Theorem 4.7.
-- **Theorem 4.8**: Theorem 4.8 (Berry–Esseen CLT) rests on Li and Ding (2017), Shi and Ding (2022) and Talagrand's concentration for random permutations. Upstream PaperLib has the two-arm Li–Ding CLT and Talagrand's product-space Theorem 4.1.1, but not Shi–Ding's Theorem S4 or Talagrand's permutation Theorem 5.1 (details in the proof-check note); the proof was read but not checked line by line.
 - **Remark 4.9**: Remark 4.9 discusses the CLT's conditions.
-- **Lemmas A.20–A.26**: Lemmas A.20 to A.26: high-probability bounds for the consistency proof (asymptotic).
-- **Appendix B**: Appendix B (Theorems B.1–B.2 cited, Lemmas B.3–B.19, Definition B.11, Corollary B.20): the CLT proof; asymptotic and resting on cited results only partly available upstream.
 
 ## Build and checks
 

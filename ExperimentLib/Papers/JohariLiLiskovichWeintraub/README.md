@@ -40,7 +40,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `JohariLiLiskovichWeintraub.Paper.witness_cor_1_demand` (Corollary 1): The scaled form of Corollary 1 applies on the demand side.
 - `JohariLiLiskovichWeintraub.Paper.witness_cor_1_supply` (Corollary 1): The scaled form of Corollary 1 applies on the supply side.
 
-### Not formalized
+### Not yet formalized
 
 - **Proposition 1**: Well-posedness of the mean-field ODE.
 - **Theorem 2**: The Kurtz mean-field limit of the finite system.

@@ -70,27 +70,27 @@ open ExperimentLib.ResultsIndex
 
 /-- Definition 2.1: the contemporaneous effect `τ_t = Y_t(w^obs_{1:(t−1)}, 1) −
 Y_t(w^obs_{1:(t−1)}, 0)`. -/
-@[paper_result "Definition 2.1" (verdict := asStated)]
+@[paper_result "Definition 2.1" (verdict := asStated) (scope := definition)]
 alias def_2_1 := SeqDesign.tau
 
 /-- Eq. (3) as printed is a tautology (`1{W_{1:t} = w^obs_{1:t}} = 1` by the definition of
 `w^obs`); the intended `Y_t = Σ_w 1{W_{1:t} = w} Y_t(w)` is the definition. -/
-@[paper_result "Equation (3)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (3)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq_3 := SeqDesign.Yobs
 
 /-- Assumption 2.1, lower half: `ε ≤ p_{t|t−1}(1)` (non-strict, so slightly more general). -/
-@[paper_result "Assumption 2.1" (verdict := asStated)]
+@[paper_result "Assumption 2.1" (verdict := asStated) (scope := definition)]
 alias assumption_2_1_lower := SeqDesign.p_ge
 /-- Assumption 2.1, upper half: `p_{t|t−1}(1) ≤ 1 − ε`. -/
-@[paper_result "Assumption 2.1" (verdict := asStated)]
+@[paper_result "Assumption 2.1" (verdict := asStated) (scope := definition)]
 alias assumption_2_1_upper := SeqDesign.p_le
 
 /-- Eq. (4): `τ̂ = 1{W = 1}Y/p − 1{W = 0}Y/(1 − p)`. -/
-@[paper_result "Equation (4)" (verdict := asStated)]
+@[paper_result "Equation (4)" (verdict := asStated) (scope := definition)]
 alias eq_4 := SeqDesign.tauHat_eq_paper
 
 /-- Eq. (5): `σ̂² = 1{W = 1}Y²/p² + 1{W = 0}Y²/(1 − p)²`. -/
-@[paper_result "Equation (5)" (verdict := asStated)]
+@[paper_result "Equation (5)" (verdict := asStated) (scope := definition)]
 alias eq_5 := SeqDesign.sigmaHatSq_eq_paper
 
 /-- Theorem 2.1: `E(τ̂_t | F_{t−1}) = τ_t`. True; Appendix B's AM–GM step is misapplied. -/
@@ -124,26 +124,26 @@ alias thm_2_1_amgm := SeqDesign.amgm_correct
 
 /-- Assumption 2.2 bounds the outcomes only in `limsup`, too weak for the exact Theorems 3.2 and
 C.1; the formalization assumes the bound at every time, `|τ̂| ≤ m` (`Bounded`). -/
-@[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor)]
+@[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor) (scope := definition)]
 alias assumption_2_2 := SeqDesign.Bounded
 /-- Assumption 2.2 with the bound at every time and `p_min ≤ p ≤ 1 − p_min` gives `Bounded`
 with `m = M/p_min`. -/
-@[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor)]
+@[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor) (scope := definition)]
 alias assumption_2_2_sup := SeqDesign.bounded_of_paper
 /-- Under the `limsup` bound Theorem C.1 misses with probability above `α`, for `α < 1/2` (at least
 `1/2` in the proof). -/
-@[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor)]
+@[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor) (scope := definition)]
 alias assumption_2_2_limsup_C1 := fanWidth_limsup_counterexample
 /-- Under the `limsup` bound the lower side of the corrected Theorem 3.2 misses with probability
 above `α`, for `α < 1/2` (at least `1/2` in the proof). -/
-@[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor)]
+@[paper_result "Assumption 2.2" (verdict := corrected) (severity := minor) (scope := definition)]
 alias assumption_2_2_limsup_3_2 := gammaMixture_limsup_counterexample
 
 /-! ### Section 3 and Appendix D: the exact gamma-mixture confidence sequence -/
 
 /-- Lemma 3.1 (Ville): `P(∃ t, M_t ≥ 1/α) ≤ α` for a nonnegative supermartingale with
 `E M_0 ≤ 1`; the library's `ville_prob` with `c = 1/α`. -/
-@[paper_result "Lemma 3.1" (verdict := specialization)]
+@[paper_result "Lemma 3.1" (verdict := specialization) (scope := cited)]
 alias lemma_3_1 := Probability.Martingale.ville_prob
 
 /-- Eq. (13) corrected: with `|τ̂| ≤ m` at every time, `exp(λA_t + B_t(λ + log(1 − λ)))` is a
@@ -239,7 +239,7 @@ alias thm_C1_fan_step := Probability.fan_two_point
 /-! ### Section 4: asymptotic confidence sequences -/
 
 /-- Eq. (7): `σ²_{t|t−1} = Y(1)²/p + Y(0)²/(1 − p)`. -/
-@[paper_result "Equation (7)" (verdict := asStated)]
+@[paper_result "Equation (7)" (verdict := asStated) (scope := definition)]
 alias eq_7 := SeqDesign.sigmaSq
 
 /-- Theorem 4.1 is asymptotic; substitute: Step 1's Gaussian-mixture closed form
@@ -302,16 +302,16 @@ alias thm_4_3_mean := panel_coupled_mean
 /-! ### Section 5: proxy outcomes -/
 
 /-- Eq. (9): the proxy estimator is the IPW estimator of the shifted outcomes `Y − Ŷ`. -/
-@[paper_result "Equation (9)" (verdict := asStated)]
+@[paper_result "Equation (9)" (verdict := asStated) (scope := definition)]
 alias eq_9 := SeqDesign.shift_tauHat
 
 /-- Eq. (10): the proxy variance estimate `γ̂²` is eq. (5) for the shifted outcomes `Y − Ŷ`. -/
-@[paper_result "Equation (10)" (verdict := asStated)]
+@[paper_result "Equation (10)" (verdict := asStated) (scope := definition)]
 alias eq_10 := SeqDesign.shift_sigmaHatSq
 
 /-- Eq. (12) defines `γ² = (Y(1) − Ŷ)²/p + (Y(0) − Ŷ)²/(1 − p)`; Assumption 5.1 states
 `Var(τ̂^X ∣ F) ≤ γ²`, which is Theorem 2.1 for the shifted outcomes (Appendix B). -/
-@[paper_result "Equation (12)" (verdict := asStated)]
+@[paper_result "Equation (12)" (verdict := asStated) (scope := definition)]
 alias eq_12 := SeqDesign.condVar_proxy_le
 
 /-- Theorem 5.1 is asymptotic; substitute: subtracting a predictable proxy leaves `τ_t` unchanged
@@ -406,14 +406,14 @@ alias witness_condVar_proxy_le_applied := WitnessApplied.condVar_proxy_le_model
 /-! ### Not formalized -/
 
 /-- The coverage of a single confidence interval: a definition. -/
-paper_not_formalized "Equation (1)"
+paper_not_formalized "Equation (1)" (scope := definition)
 
 /-- The validity of a confidence sequence, `P(∃ t, μ_t ∉ V_t) ≤ α`: a definition. The formal
 results state this second form directly. -/
-paper_not_formalized "Equation (2)"
+paper_not_formalized "Equation (2)" (scope := definition)
 
 /-- The nonlinear outcome model of the Section 6 simulation. -/
-paper_not_formalized "Equation (11)"
+paper_not_formalized "Equation (11)" (scope := definition)
 
 /-- A step of Theorem 4.1's proof: eqs. (14) and (15) combined. It inherits eq. (15), which is false
 as printed. -/
@@ -425,45 +425,45 @@ paper_not_formalized "Equation (17)"
 /-- Asymptotic confidence sequences (Waudby-Smith et al. 2021): a coupled exact sequence whose
 width ratio tends to `1` almost surely. Weak: with bounded outcomes any width that eventually
 dominates the martingale law of the iterated logarithm qualifies at every `α`. -/
-paper_not_formalized "Definition 4.1" (severity := remark)
+paper_not_formalized "Definition 4.1" (severity := remark) (scope := definition)
 
 /-- Part of Definition 4.1. -/
-paper_not_formalized "Equation (6)"
+paper_not_formalized "Equation (6)" (scope := definition)
 
 /-- An almost-sure growth condition on `S̃_t`. Of the sufficient conditions stated after it,
 `S̃_t/t → σ*²` needs `σ*² > 0`. -/
-paper_not_formalized "Assumption 4.1" (severity := nit)
+paper_not_formalized "Assumption 4.1" (severity := nit) (scope := definition)
 
 /-- Simulation. `Y_t` is introduced as a 0/1 engagement indicator but simulated as `N(25, 10²)`;
 i.i.d. Gaussian outcomes also violate Assumption 2.2 (their `limsup` is infinite). -/
-paper_not_formalized "Example 4.1" (severity := nit)
+paper_not_formalized "Example 4.1" (severity := nit) (scope := noClaim)
 
 /-- A definition. The text says Theorem 3.2 formalizes a growing `N`; Lemma 4.2 does. -/
-paper_not_formalized "Definition 4.2" (severity := nit)
+paper_not_formalized "Definition 4.2" (severity := nit) (scope := definition)
 
 /-- Theorem 4.1 with units in place of time; asymptotic. The reduction is right and inherits
 Theorem 4.1's proof. -/
 paper_not_formalized "Lemma 4.2"
 
 /-- No interference across units. -/
-paper_not_formalized "Assumption 4.2"
+paper_not_formalized "Assumption 4.2" (scope := definition)
 
 /-- Bounded outcomes and positivity in the panel. The bound `limsup Y_{i,t} ≤ M` lacks the
 absolute value. -/
-paper_not_formalized "Assumption 4.3" (severity := nit)
+paper_not_formalized "Assumption 4.3" (severity := nit) (scope := definition)
 
 /-- The panel analogue of Assumption 4.1, with per-unit variance bounds. It does not give the
 bound for the sum that stacking needs (see Theorem 4.3). -/
-paper_not_formalized "Assumption 4.4"
+paper_not_formalized "Assumption 4.4" (scope := definition)
 
 /-- The panel estimand, the unit average of contemporaneous effects. -/
-paper_not_formalized "Equation (8)"
+paper_not_formalized "Equation (8)" (scope := definition)
 
 /-- Assumption 4.1 for the proxy outcomes, plus a bound on the proxies. -/
-paper_not_formalized "Assumption 5.1"
+paper_not_formalized "Assumption 5.1" (scope := definition)
 
 /-- Assumption 4.4 for the proxy outcomes. -/
-paper_not_formalized "Assumption 5.2"
+paper_not_formalized "Assumption 5.2" (scope := definition)
 
 /-- Theorem 4.3 with proxy outcomes; asymptotic, with the same stacking gap, and with
 the post-treatment covariate problem of Theorem 5.1. Its rate omits the `1/n` that Theorem 4.3
@@ -472,15 +472,15 @@ paper_not_formalized "Theorem 5.2" (severity := moderate)
 
 /-- Simulation. The caption of Figure 3 says the effect diminishes to zero, but `μ = 20` is
 fixed. -/
-paper_not_formalized "Example 5.1" (severity := nit)
+paper_not_formalized "Example 5.1" (severity := nit) (scope := noClaim)
 
 /-- Simulation. The propensity `Ȳ_1/(Ȳ_1 + Ȳ_0)` with Gaussian rewards can leave `(0, 1)` and the
 rewards are unbounded, so Assumptions 2.1 and 2.2 can fail. -/
-paper_not_formalized "Example A.1" (severity := remark)
+paper_not_formalized "Example A.1" (severity := remark) (scope := noClaim)
 
 /-- Simulation. The effect is stated as `0.10`, the running mean as "roughly −0.1", and the
 conclusion as a negative effect. -/
-paper_not_formalized "Example C.1" (severity := nit)
+paper_not_formalized "Example C.1" (severity := nit) (scope := noClaim)
 
 end Paper
 end HamBojinovLindon

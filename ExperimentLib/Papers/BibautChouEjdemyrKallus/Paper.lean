@@ -52,20 +52,20 @@ open ExperimentLib.ResultsIndex
 /-! ### §2: setup -/
 
 /-- §2.2: `Λ_K`, the covariance of the true ATEs over the `K` experiments (divisor `K`). -/
-@[paper_result "Section 2.2, Λ_K" (verdict := asStated)]
+@[paper_result "Section 2.2, Λ_K" (verdict := asStated) (scope := definition)]
 alias sec_2_2_lamK := CellModel.LamK
 /-- §2.3: the OLS parameter `θ₁(Λ_K) = Λ_SS,K⁻¹ Λ_SY,K`. -/
-@[paper_result "Section 2.3, θ₁" (verdict := asStated)]
+@[paper_result "Section 2.3, θ₁" (verdict := asStated) (scope := definition)]
 alias sec_2_3_theta1 := theta1
 
 /-- §2.3: `θ₂,Ψ(Λ) = −γ_S/γ_Y`, where `(Λ − κΨ)γ = 0` for the smallest `κ ≥ 0` with a solution,
 read where `γ_Y ≠ 0`. -/
-@[paper_result "Section 2.3, θ₂" (verdict := asStated) (severity := minor)]
+@[paper_result "Section 2.3, θ₂" (verdict := asStated) (severity := minor) (scope := definition)]
 alias sec_2_3_theta2 := IsTheta2
 /-- §2.3: applied to an indefinite matrix, as an estimate of `Λ_K` may be, the smallest-`κ ≥ 0` rule
 skips the negative eigenvalue: for `[[1 − (u − 1/u), 1], [1, 1]]` and `Ψ = I`, `θ₂ = 1/u` if `u ≤ 1`
 but `−u` if `u > 1`, a jump from 1 to −1 at a `Λ_K` with `β = 1` and no direct effects. -/
-@[paper_result "Section 2.3, θ₂" (verdict := asStated) (severity := minor)]
+@[paper_result "Section 2.3, θ₂" (verdict := asStated) (severity := minor) (scope := definition)]
 alias sec_2_3_theta2_jump := isTheta2_nearSingular
 
 /-! ### §3: causal models -/
@@ -224,18 +224,18 @@ alias witness_prop_1_repaired := WitnessApplied.prop1_model
 
 /-- §2.1 says each experiment "has two arms with `n` units" but every estimator uses `n/2` units
 per arm and `N = Kn`. -/
-paper_not_formalized "Section 2.1, data" (severity := nit)
+paper_not_formalized "Section 2.1, data" (severity := nit) (scope := definition)
 
 /-- §3.1's error conditions `E[η | S, U, A] = 0` and `E[ε | S, U, A] = 0` force `η = 0`, because
 `η` is a function of `(S, U, A)` within an experiment; `E[η | U, A] = 0` is meant. -/
-paper_not_formalized "Section 3.1, error conditions" (severity := minor)
+paper_not_formalized "Section 3.1, error conditions" (severity := minor) (scope := definition)
 
 /-- Small effects, `‖π_S(t)‖∞ ≤ ε`: the hypothesis `hπ` of `prop1_centred`. -/
-paper_not_formalized "Assumption 1"
+paper_not_formalized "Assumption 1" (scope := definition)
 
 /-- Bounded Hessian: the hypotheses `hd1`, `hd2`, and `hH` of `prop1_centred`, for one secondary
 metric. -/
-paper_not_formalized "Assumption 2"
+paper_not_formalized "Assumption 2" (scope := definition)
 
 /-- The naive `β̂` is 2SLS with instrument `T` (a standard identity; not needed elsewhere). -/
 paper_not_formalized "Section 4.1, 2SLS equivalence"
@@ -253,10 +253,10 @@ outcome changes the printed `k`-class estimate but not TC. -/
 paper_not_formalized "Section 4.4, k-class identity" (severity := moderate)
 
 /-- Simulations. -/
-paper_not_formalized "Section 5"
+paper_not_formalized "Section 5" (scope := noClaim)
 
 /-- The Netflix application. -/
-paper_not_formalized "Section 6"
+paper_not_formalized "Section 6" (scope := noClaim)
 
 end Paper
 end BibautChouEjdemyrKallus

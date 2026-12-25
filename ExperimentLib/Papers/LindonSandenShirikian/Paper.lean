@@ -64,35 +64,35 @@ open ExperimentLib.ResultsIndex
 
 /-- §3.1: `B ≼ A` (`F_b ≥ F_a`) iff `E L(B) ≤ E L(A)` for every nondecreasing loss `L` with both
 expectations finite; a restatement of TauCeti's `cdf_le_iff_integral_le_of_monotone`. -/
-@[paper_result "Section 3.1, stochastic order" (verdict := specialization)]
+@[paper_result "Section 3.1, stochastic order" (verdict := specialization) (scope := definition)]
 alias sec_3_1 := stochasticLE_iff_integral_le
 /-- Eq. (1): if `B ≼ A`, the risk difference `E L(B) − E L(A)` is at most `0` for every
 nondecreasing loss `L` with both expectations finite. -/
-@[paper_result "Equation (1)" (verdict := specialization)]
+@[paper_result "Equation (1)" (verdict := specialization) (scope := definition)]
 alias eq_1 := risk_difference_nonpos
 
 /-- Eq. (2): the one-sided null `F_b ≥ F_a` is the null of Corollary 3.5, whose test has size at
 most `α`. -/
-@[paper_result "Equation (2)" (verdict := asStated)]
+@[paper_result "Equation (2)" (verdict := asStated) (scope := definition)]
 alias eq_2 := measure_diffU_neg_le
 /-- Eq. (3): the null `F_a = F_b`; the test of §3.2.6 has size at most `α`. -/
-@[paper_result "Equation (3)" (verdict := asStated)]
+@[paper_result "Equation (3)" (verdict := asStated) (scope := definition)]
 alias eq_3 := twoSided_typeI
 
 /-! ### §3.2: fixed-`n` bands, tests and p-values -/
 
 /-- Eq. (4): an i.i.d. real sample satisfies the DKW inequality with Massart's constant, for any
 law (atoms allowed), from PaperLib's `dvoretzkyKieferWolfowitz_massart`. -/
-@[paper_result "Equation (4)" (verdict := asStated)]
+@[paper_result "Equation (4)" (verdict := asStated) (scope := cited)]
 alias eq_4 := dkw_iid
 /-- Eq. (5): the DKW band at radius `ε_n(α)` fails with probability at most `α`. -/
-@[paper_result "Equation (5)" (verdict := asStated)]
+@[paper_result "Equation (5)" (verdict := asStated) (scope := cited)]
 alias eq_5 := band_fail_le
 /-- Eq. (5) for an i.i.d. sample: the DKW hypothesis is discharged by Massart's inequality. -/
-@[paper_result "Equation (5)" (verdict := asStated)]
+@[paper_result "Equation (5)" (verdict := asStated) (scope := cited)]
 alias eq_5_iid := band_fail_le_iid
 /-- Eq. (6): `ε_n(α) = √(log(2/α)/(2n))` solves `2 exp(−2nε²) = α`. -/
-@[paper_result "Equation (6)" (verdict := asStated)]
+@[paper_result "Equation (6)" (verdict := asStated) (scope := definition)]
 alias eq_6 := two_mul_exp_dkwEps
 /-- Eq. (7): on the DKW event, `Q_n^→(p − ε) ≤ Q(p) ≤ Q_n(p + ε)` for every `p`, for the
 left-continuous quantile. -/
@@ -292,38 +292,38 @@ alias sec_3_2_7_width := diffU_sub_diffL_le
 
 /-- Eq. (16), a confidence sequence: the band holds at every `n ≥ 1` except with probability
 `α`, for levels `α` below a cap `αmax`. -/
-@[paper_result "Equation (16)" (verdict := asStated)]
+@[paper_result "Equation (16)" (verdict := asStated) (scope := definition)]
 alias eq_16 := TimeUniform
 /-- Eq. (16) for two arms at level `α/2` each holds at every `(n_a, n_b)` except with probability
 `α`. -/
-@[paper_result "Equation (16)" (verdict := asStated)]
+@[paper_result "Equation (16)" (verdict := asStated) (scope := definition)]
 alias eq_16_two := allWithin_fail_le
 /-- Eq. (17): for `n* ≥ 2` the band with radius `√((n+1)(2 log n − log(α(n* − 1)))/n²)` holds at
 every `n ≥ n*` except with probability at most `α`, from the DKW inequality. -/
-@[paper_result "Equation (17)" (verdict := asStated)]
+@[paper_result "Equation (17)" (verdict := asStated) (scope := cited)]
 alias eq_17 := darlingRobbins_band_fail_le
 /-- Eq. (17) for an i.i.d. sample, with no DKW hypothesis. -/
-@[paper_result "Equation (17)" (verdict := asStated)]
+@[paper_result "Equation (17)" (verdict := asStated) (scope := cited)]
 alias eq_17_iid := darlingRobbins_band_fail_le_iid
 /-- Eq. (18): Szörényi et al.'s radius `√(log(π²n²/(3α))/(2n))`. -/
-@[paper_result "Equation (18)" (verdict := asStated)]
+@[paper_result "Equation (18)" (verdict := asStated) (scope := cited)]
 alias eq_18 := szEps_eq
 /-- Eq. (18): the DKW inequality and `∑ 1/n² = π²/6` give a time-uniform band at every level. -/
-@[paper_result "Equation (18)" (verdict := asStated)]
+@[paper_result "Equation (18)" (verdict := asStated) (scope := cited)]
 alias eq_18_valid := szorenyi_timeUniform
 /-- Eq. (18) for an i.i.d. sample: the time-uniform band holds with no DKW hypothesis. -/
-@[paper_result "Equation (18)" (verdict := asStated)]
+@[paper_result "Equation (18)" (verdict := asStated) (scope := cited)]
 alias eq_18_valid_iid := szorenyi_timeUniform_iid
 /-- Eq. (19): given Howard & Ramdas's cited Theorem 2, the radius gives a confidence sequence at
 every level `α < 1612e^{−35/4} ≈ 0.2554`; the paper states no restriction on `α`. -/
-@[paper_result "Equation (19)" (verdict := conditional) (severity := minor)]
+@[paper_result "Equation (19)" (verdict := conditional) (severity := minor) (scope := cited)]
 alias eq_19 := timeUniform_howard
 /-- Eq. (19): the condition `0.8 log(1612/α) ≥ 7` of Howard & Ramdas's theorem is
 `α ≤ 1612e^{−35/4}`. -/
-@[paper_result "Equation (19)" (verdict := conditional) (severity := minor)]
+@[paper_result "Equation (19)" (verdict := conditional) (severity := minor) (scope := cited)]
 alias eq_19_range := howard_range_iff
 /-- Eq. (19): the radius is nonincreasing in `n ≥ 1` for `α ≤ 1`. -/
-@[paper_result "Equation (19)" (verdict := conditional) (severity := minor)]
+@[paper_result "Equation (19)" (verdict := conditional) (severity := minor) (scope := cited)]
 alias eq_19_anti := howardEps_anti
 
 /-- §3.3.1 corrected: with `n_a = n_b = n` the sequential p-value is
@@ -598,13 +598,13 @@ alias witness_eq_26_28_applied := WitnessApplied.runningIntersection_cs_model
 
 /-- The renewal likelihood of a censored sequence of waiting times. The product runs to `n − 1`
 where `n_a − 1` is meant, and a parenthesis is missing. -/
-paper_not_formalized "Equation (22)" (severity := nit)
+paper_not_formalized "Equation (22)" (severity := nit) (scope := definition)
 
 /-- Case studies on Netflix data. -/
-paper_not_formalized "Section 4"
+paper_not_formalized "Section 4" (scope := noClaim)
 
 /-- Simulation study. -/
-paper_not_formalized "Appendix E"
+paper_not_formalized "Appendix E" (scope := noClaim)
 
 end Paper
 end LindonSandenShirikian

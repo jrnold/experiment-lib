@@ -74,9 +74,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `ZP.Paper.witness_estimated_intercept_asymp_normal` (§5.2 Asymptotics, estimated propensity): Witness, constant propensity: the intercept-only CLT, with a strictly smaller variance.
 - `ZP.Paper.witness_estimated_strict_reduction` (§5.2 Asymptotics, estimated propensity): Witness, constant propensity: estimating the propensity strictly reduces the variance.
 
-### Not formalized
+### Definitions and assumptions, not formalized
 
 - **§3.1**: §3.1's projections to one level and exposure mappings are prose and modelling choices.
+
+### No claim to formalize
+
 - **§6 Data analysis** (minor): Empirical: §2 and §6's power-plant application. Two slips in arXiv v1. The text and Figure 4 read `IE(α₁, α₂)` as the mean at `α₂` minus the mean at `α₁`, the reverse of eq. (4), under which "56.4 fewer" is `IE(0.1, 0.458) = 56.4`, not the plotted `−56.4`. The direct effect is called significant for all `α ≥ 0.1`, but the plotted 95% band contains zero above about `α = 0.42`.
 
 ## Build and checks

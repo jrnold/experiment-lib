@@ -39,7 +39,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `ShekharHoward.Paper.witness_lemma_B_1` (Lemma B.1): Lemma B.1 applies to the same instance, where design `false` is optimal for all weights.
 - `ShekharHoward.Paper.witness_eq_4` (Empirical exposure geometry (Eq. 4)): Treating a whole cluster and treating one unit per cluster both have expected score `1/2`.
 
-### Not formalized
+### Definitions and assumptions, not formalized
 
 - **Definition 1**: Exposure mappings: a modelling definition.
 - **Assignment-unit variance score (Section 3)** (moderate): The score `V̂_d` is the variance of an assignment-unit outcome, not of the estimator: it changes with the size of the units when precision doesn't. Checked exactly in Python.

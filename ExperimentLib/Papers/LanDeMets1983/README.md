@@ -32,15 +32,24 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LanDeMets1983.Paper.witness_ldBoundary_congr_applied` (Section 2, dependence on past times): The hypotheses of `ldBoundary_congr` are satisfiable.
 - `LanDeMets1983.Paper.witness_measureReal_crossBy_spendingBoundary_applied` (Section 2, general processes): The hypotheses of `measureReal_crossBy_spendingBoundary` are satisfiable.
 
-### Not formalized
+### Not yet formalized
+
+- **Section 1, two-sided tests** (remark): Section 1: the two-sided symmetric test (spend `α/2` on each side). Its size is at most `α` and, for the functions of Table 1, below `α` by less than `10⁻⁵`; checked numerically. An exact two-sided version (spending on `\|Z_i\|`) is `measureReal_crossBy_ldBoundaryTwoSided`.
+
+### Definitions and assumptions, not formalized
 
 - **Section 2, Slud and Wei**: Section 2: the Slud–Wei construction (spending fixed amounts `α_i` regardless of the times): a cited procedure, the special case of the construction with targets `α₁ + ⋯ + α_i`.
 - **Equation (2)**: Equation (2): the single-stage test as the spending function `0` before `1` and `α` at `1`: a definition; not formalized separately.
-- **Section 3, numerical claims**: Section 3: `α₁*(1/2) < 0.006` for `α = 0.05` (exact `0.00557`) and `α₂*(0.5) ≈ 0.62α` (`log{(1 + e)/2} = 0.620`): reproduced.
+
+### Quoted from other papers
+
 - **Section 3, iterated logarithm**: Section 3: by the law of the iterated logarithm, `pr{B(t) ≥ c√t for some t ∈ (0, 1]} = 1` for every `c`: a cited fact about Brownian motion; not formalized here.
+
+### Tables of numbers and computed values
+
+- **Section 3, numerical claims**: Section 3: `α₁*(1/2) < 0.006` for `α = 0.05` (exact `0.00557`) and `α₂*(0.5) ≈ 0.62α` (`log{(1 + e)/2} = 0.620`): reproduced.
 - **Table 1** (minor): Table 1, one-sided boundaries for `K = 5` equally spaced looks, `α = 0.025` and `0.05`: recomputed. All 50 entries agree to the printed two decimals except two for `α₁*` at `α = 0.025`. The finding is `c₁`: exact `4.877`, printed `4.90`. The other, `c₂` exact `3.357` printed `3.35`, is a last-digit rounding nit. The O'Brien–Fleming and Pocock rows are the two-sided `2α` constants, whose one-sided size is `α` to within `4·10⁻⁶`.
 - **Section 3, capped boundary**: Section 3: capping `c_i` at `3.5` turns `(4.23, 2.89, 2.30, 1.96, 1.74)` into `(3.50, 2.91, 2.30, 1.96, 1.74)`: reproduced, spending later looks from the cumulative targets.
-- **Section 1, two-sided tests** (remark): Section 1: the two-sided symmetric test (spend `α/2` on each side). Its size is at most `α` and, for the functions of Table 1, below `α` by less than `10⁻⁵`; checked numerically. An exact two-sided version (spending on `\|Z_i\|`) is `measureReal_crossBy_ldBoundaryTwoSided`.
 
 ## Build and checks
 

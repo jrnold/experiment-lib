@@ -36,33 +36,33 @@ open ExperimentLib.ResultsIndex
 
 /-- Equation (14): the aggregated edge weight from an alter to the egos of one variant. Its
 strict inequality leaves ties open; the text breaks them at random (nit). -/
-@[paper_result "Equation (14)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (14)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq_14_aggWeight := aggWeight
 /-- Equation (14): each alter takes a variant with the larger aggregated weight, ties either
 way. -/
-@[paper_result "Equation (14)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (14)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq_14 := IsMajority
 
 /-- Equation (15): an ego's loss rate. The printed denominator sums over egos with the alter
 index free; the intended one is the ego's total edge weight `∑_j e_{j,i}` (nit). -/
-@[paper_result "Equation (15)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (15)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq_15 := egoLossRate
 
 /-- Equation (16): the solution's loss rate, the simple average of the egos' rates. -/
-@[paper_result "Equation (16)" (verdict := asStated)]
+@[paper_result "Equation (16)" (verdict := asStated) (scope := definition)]
 alias eq_16 := lossRate
 
 /-- Equation (6) and Figure 4: the text's loss rate counts alters connected to some ego of the
 other variant, which does not depend on the alter assignment and differs from Equation (15). -/
-@[paper_result "Equation (6)" (verdict := asStated) (severity := minor)]
+@[paper_result "Equation (6)" (verdict := asStated) (severity := minor) (scope := definition)]
 alias eq_6 := connectedLossRate
 /-- Figure 4 under the text's definition: ego A's loss rate is the printed `3/8`. -/
-@[paper_result "Equation (6)" (verdict := asStated) (severity := minor)]
+@[paper_result "Equation (6)" (verdict := asStated) (severity := minor) (scope := definition)]
 alias eq_6_figure4 := figure4_connectedLossRate
 /-- Figure 4 under Equation (15): ego A's loss rate is `0` when the ties of D, E and F go to
 treatment and `3/8` when they go to control (expected `3/16` under random tie-breaks), so the
 printed `3/8` matches (15) for only one tie-break. -/
-@[paper_result "Equation (6)" (verdict := asStated) (severity := minor)]
+@[paper_result "Equation (6)" (verdict := asStated) (severity := minor) (scope := definition)]
 alias eq_6_figure4_eq15 := figure4_egoLossRate
 
 /-- Lemma A.1 is false for the paper's loss rate (16): the rule of Equation (14) gives `1/2`
@@ -82,7 +82,7 @@ alias lemma_A_1_repair := lossRate_le_of_isMajority_normalized
 
 /-- Figure 3: treatment total 6, control total 11, so the alter goes to control, then to the
 control ego with weight 6. -/
-@[paper_result "Figure 3" (verdict := asStated)]
+@[paper_result "Figure 3" (verdict := asStated) (scope := numerical)]
 alias figure_3 := figure3_assignment
 
 /-! ### The leftover-traffic correction -/

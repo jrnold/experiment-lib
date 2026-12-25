@@ -53,7 +53,7 @@ open ExperimentLib.ResultsIndex
 `Nᵢ` the in-neighbors, that needs a reading: the form eq. DN-p-probability must sum over
 out-neighbors, and Theorem 2 needs the out-degree bounded too. Shown by exact computation, not in
 Lean (proof-check note, finding 10). -/
-paper_not_formalized "§2.1 interference graph" (severity := minor)
+paper_not_formalized "§2.1 interference graph" (severity := minor) (scope := imprecise)
 
 /-! ### The estimator and its first-order expansion -/
 
@@ -187,12 +187,14 @@ alias lemma_1 := abs_blockDiff_le
 alias lemma_1_const := abs_blockDiff_le_const
 /-- §4: with the main-text `N_i^C` (which includes the own cluster) the estimator is biased even
 without interference: `E = 1/p` against `ATE = 1`. -/
-@[paper_result "§4 definition of N_i^C" (verdict := corrected) (severity := moderate)]
+@[paper_result "§4 definition of N_i^C" (verdict := corrected) (severity := moderate)
+  (scope := definition)]
 alias sec_4_mainText_bias := dnCluster_mainText_bias
 /-- §4 repaired: with the appendix's `N_i^C`, which excludes the own cluster, DN-Cluster is unbiased
 on every graph and clustering when the outcomes have no second differences, in particular
 without interference. -/
-@[paper_result "§4 definition of N_i^C" (verdict := corrected) (severity := moderate)]
+@[paper_result "§4 definition of N_i^C" (verdict := corrected) (severity := moderate)
+  (scope := definition)]
 alias sec_4_appendix_unbiased := dnCluster_unbiased_of_sdiff_eq_zero
 /-- Theorem 3 under Assumption 2, with the appendix's `N_i^C`:
 `|ATE − E DN-Cluster| ≤ (1/N) ∑ᵢ (dᵢ − dᵢᶜ)² · L δ²`. -/

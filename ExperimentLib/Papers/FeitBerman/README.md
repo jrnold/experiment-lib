@@ -39,7 +39,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 4.2, pricing tests | False (counterexample) | moderate | `FeitBerman.Paper.sec_4_2_counterexample` |
 | Proposition C.1 | Corrected | minor | `FeitBerman.Paper.prop_C1_counterexample`, `FeitBerman.Paper.prop_C1_repair`, `FeitBerman.Paper.prop_C1_corner`, `FeitBerman.Paper.prop_C1_objective`, `FeitBerman.Paper.prop_C1_foc`, `FeitBerman.Paper.prop_C1_sub`, `FeitBerman.Paper.prop_C1_lt`, `FeitBerman.Paper.prop_C1_n2_pos`, `FeitBerman.Paper.prop_C1_n1_pos` |
 
-### Not formalized
+### Not yet formalized
 
 - **Proposition B.1** (minor): Proposition B.1: the printed Beta-Binomial roll profit omits the `y₂ = 0` term of the outer sum (and needs `⌈ỹ₁⌉` as the inner lower limit); exact enumeration in Python confirms.
 
