@@ -31,7 +31,8 @@ algorithm survives.
    argued. The corrected proof is different. Verified by the Lean proof.
 5. **Algorithm 2 can step backwards (minor).** A campaign can be past its budget when a block starts, and
    the printed number of events is then negative. Verified in the mirror test.
-6. **A large `gamma` does not give smoothness (minor).** The paper says that it does. Verified in Lean.
+6. **A large `gamma` does not give smoothness when `epsilon` is below 1 (minor).** The paper says that it
+   does, without a condition. Verified in Lean.
 7. **The trivial algorithm of Section 4 is off by one term (nit).** Verified in Lean.
 
 ## Paper outline
@@ -377,7 +378,8 @@ the reading formalized.
 Section 3 says that the smoothness assumption holds whenever `gamma` is sufficiently large. Let campaign 1
 spend nothing, and campaign 2 spend `1/N` per event only when 1 is not active. Then stopping 1 raises the
 spend of 2 by 1, while the spend of 1 is 0, so no `gamma` works with `epsilon < 1`
-(`large_gamma_not_smooth`).
+(`large_gamma_not_smooth`). With a large `epsilon` every rule is smooth, whatever `gamma` is, so the sentence is
+true only if `epsilon` is also free to be large.
 
 ### 7. The trivial algorithm (nit)
 
@@ -425,8 +427,8 @@ sums `x_1, ..., x_T`, which is `S_{T+1}` (`cappedSum_eq`, `cappedSum_index_count
 
 - Convergence of Algorithm 4 and the computing times of Section 6 are not precise claims; the paper leaves
   conditions for convergence to further work.
-- The remarks on first-price auctions in Section 3, and on the number of evaluations and lattice algorithms in
-  Section 5, are not precise claims.
+- The remarks on first-price auctions in Section 3, on the number of evaluations in Section 5, and on a
+  lattice algorithm in Section 6, are not precise claims.
 - Section 7 has simulations and an experiment on Yahoo data, which we did not rerun.
 
 ## Upstream search
@@ -452,13 +454,267 @@ Logs: `~/data/experiment-lib/logs/upstream-search/2026-12-27-heymann.txt`, and t
 ## Statement grades
 
 ```yaml
-[]
+- alias: sec_3_dynamics
+  label: "Section 3 (dynamics)"
+  grade: matched
+  back_translation: |
+    Given a spend rule f(e, A) in R^C (A the set of active campaigns), budgets b and events e_1, e_2, ...,
+    s_0 = 0 and s_n = s_{n-1} + f(e_n, A_{n-1}), where A_{n-1} = {c : s^c_{n-1} < b^c}. (Lean numbers
+    events from 0.) The definition alone does not require f >= 0 or inactive campaigns to spend nothing.
+- alias: assumption_3_1
+  label: "Assumption 3.1"
+  grade: matched
+  back_translation: |
+    For a property P of the orders of N events, its probability is the number of permutations of
+    {1, ..., N} with P divided by N!. The events in order pi are x_{pi(1)}, ..., x_{pi(N)} for a fixed
+    family x_1, ..., x_N (repeats allowed).
+- alias: assumption_3_2
+  label: "Assumption 3.2"
+  grade: matched
+  back_translation: |
+    For a given constant K (the paper's C) and number of events N: f^c(e, A) < K/N for every event e,
+    active set A and campaign c. (Existence and positivity of the constant are not part of the predicate.)
+- alias: assumption_3_3
+  label: "Assumption 3.3"
+  grade: matched
+  back_translation: |
+    A property of one sequence of events, for given N, gamma and epsilon: for all campaigns c' != c, all
+    intervals of events m+1, ..., n with 0 <= m <= n <= N, and all active sets A, the sum over the
+    interval of f^{c'}(e_i, A minus c) - f^{c'}(e_i, A) is at most gamma times the sum of f^c(e_i, A),
+    plus epsilon. This is the event inside the printed assumption; the clauses "gamma, delta, epsilon > 0"
+    and "with probability greater than 1 - delta" are not part of it. Empty intervals add only
+    epsilon >= 0, and the excluded case c' = c is automatic in the model.
+- alias: sec_3_overspend
+  label: "Section 3 (overspend)"
+  grade: matched
+  back_translation: |
+    Let f >= 0, inactive campaigns spend nothing, f^c(e, A) strictly below K/N everywhere, and every budget
+    b^c > 0. Then for every event sequence, every n and every campaign c, the sequential spend after n
+    events is strictly below b^c + K/N. The paper says the excess is at most C/N.
+- alias: sec_3_large_gamma
+  label: "Section 3 (large gamma)"
+  grade: counterexample
+  back_translation: |
+    For every N >= 1 there is a two-campaign rule with f >= 0, f strictly below 2/N and inactive campaigns
+    spending nothing, such that for every event sequence, every gamma and every epsilon below 1, the
+    increase-only smoothness of Assumption 3.3 fails. (Campaign 1 spends nothing; campaign 2 spends 1/N
+    exactly when campaign 1 is inactive and it is active.) Graded against the outline's reading
+    "epsilon below 1": the same rule satisfies smoothness with epsilon = 1 and any gamma >= 0, so it does
+    not refute the sentence if epsilon may be chosen freely.
+- alias: sec_4_trivial
+  label: "Section 4 (trivial algorithm)"
+  grade: repair
+  back_translation: |
+    Let x_t >= 0, B >= 0, S_1 = 0 and S_{t+1} = min(S_t + x_t, B). Then for every k >= 0,
+    S_{k+1} = min(B, x_1 + ... + x_k). So S_T sums T - 1 terms, and the printed output is S_{T+1}.
+- alias: sec_4_trivial_counterexample
+  label: "Section 4 (trivial algorithm)"
+  grade: counterexample
+  back_translation: |
+    With every x_t = 1 and B = 5: S_2 = 1, while min(B, x_1 + x_2) = 2.
+- alias: algorithm_2
+  label: "Algorithm 2"
+  grade: repair
+  back_translation: |
+    A relation "from n processed events, active set A and spends s, the algorithm can end with spends T".
+    Let F^c be the mean of f^c(e_i, A) over the events i = n+1, ..., N not yet processed. It ends with
+    T = s if n >= N or A is empty. If n < N and F^c = 0 for all c in A, it ends after processing all the
+    remaining events with A. Otherwise choose any c in A with F^c > 0 that minimizes (b^c - s^c)/F^c over
+    the campaigns of A with positive F, set n' = min(n + max(0, floor((b^c - s^c)/F^c)), N), add the
+    spends of events n+1, ..., n' under A, remove c, and continue from n'.
+    Differs from the printed algorithm when the floor is negative: the print gives n' < n, Lean n' = n
+    (finding 5). Ties and F = 0 are readings recorded in the outline; an active campaign with F = 0 and
+    b - s <= 0, where the printed ratio is undefined or minus infinity, is never chosen.
+- alias: algorithm_2_exists
+  label: "Algorithm 2"
+  grade: side result
+  back_translation: |
+    If f >= 0, then for all b, events, N, active set A, n and s there is some T that the relation of
+    algorithm_2 can end with: the algorithm has at least one run. The paper states no such claim.
+- alias: lemma_5_1
+  label: "Lemma 5.1"
+  grade: matched
+  back_translation: |
+    Let N >= 1, K > 0, 0 <= f^c(e, A) <= K/N for all e, A, c, and x_1, ..., x_N events in uniformly random
+    order. For every t > 0, 0 <= m <= n <= N, active set A and campaign c, with F = (1/N) sum_k f^c(x_k, A):
+    P(|sum_{i=m+1}^{n} f^c(e_i, A) - (n - m) F| >= t) <= 2 exp(-2 N t^2 / K^2).
+    The paper's lemma is m = 0; its strict bound f < C/N is relaxed to <=.
+- alias: thm_5_2_counterexample
+  label: "Theorem 5.2"
+  grade: counterexample
+  back_translation: |
+    For every t in (0, 1/32) and delta below 1 there are N >= 1, a rule f >= 0 over three campaigns with
+    inactive campaigns spending nothing, and budgets b > 0, such that f < 2/N, the increase-only smoothness
+    of Assumption 3.3 holds on every event sequence with gamma = 1 and epsilon = 1/64,
+    1 - delta - 6 exp(-2 N t^2 / 4) > 0, and for every sequence and every run of algorithm_2 from the start,
+    |s_N^3 - s_hat_N^3| > 2^3 (2/N + t + 1/64 + 1/64). All events are identical. A run exists by
+    algorithm_2_exists (existence is not in this statement). The run used never meets a negative floor, so
+    it is also a run of the printed algorithm.
+- alias: thm_5_2_any_factor
+  label: "Theorem 5.2"
+  grade: counterexample
+  back_translation: |
+    For all L, t > 0, epsilon > 0 and delta below 1 with L (t + 2 epsilon) below 1/2 there are N and a
+    three-campaign market as above (f < 2/N, gamma = 1, the given epsilon, printed probability positive)
+    in which every run on every event sequence has |s_N^3 - s_hat_N^3| > L (2/N + t + epsilon + epsilon).
+- alias: thm_5_2_two_sided
+  label: "Theorem 5.2"
+  grade: counterexample
+  back_translation: |
+    For every t in (0, 1/6) and delta below 1 there are K >= 1, N >= 1 and a market with K + 2 campaigns
+    (f >= 0, inactive campaigns spend nothing, f strictly below 2/N, budgets positive) such that on every
+    event sequence two-sided smoothness holds with gamma = 1/(K+2) and epsilon = 1/K, the printed
+    probability 1 - delta - 2 (K+2) exp(-2 N t^2 / 4) is positive, and every run of algorithm_2 has error
+    for one campaign above both e (2/N + t + gamma epsilon + epsilon) and
+    (1 + gamma)^(K+2) (2/N + t + gamma epsilon + epsilon). So the bounds of Theorem 5.2 and of
+    Corollary 5.3 with D = 1 fail, even under the stronger smoothness. All events are identical; a run
+    exists by algorithm_2_exists.
+- alias: thm_5_2
+  label: "Theorem 5.2"
+  grade: repair
+  back_translation: |
+    Let N >= 1, k campaigns, x_1, ..., x_N events in uniformly random order, K > 0, 0 <= f <= K/N with
+    inactive campaigns spending nothing, budgets b >= 0, t > 0, gamma >= 0, epsilon >= 0. Suppose that with
+    probability at least 1 - delta the order satisfies two-sided smoothness: for all c' != c, intervals
+    inside 1..N and active sets A, |sum [f^{c'}(e_i, A minus c) - f^{c'}(e_i, A)]| <= gamma sum f^c(e_i, A)
+    + epsilon. Then, with G = (1 + gamma)^k, with probability at least
+    1 - delta - (N+1)^2 2^k k 2 exp(-2 N t^2 / K^2), every run of algorithm_2 from the start satisfies, for
+    all campaigns c at once,
+    |s_N^c - s_hat_N^c| <= 2 (1 + G gamma)^k (2 (K/N + 2t) + G (2k+1) k epsilon).
+    Graded against finding 1.
+- alias: thm_5_2_small_t
+  label: "Theorem 5.2"
+  grade: side result
+  back_translation: |
+    For all natural N, k >= 1, reals t, C and delta >= 0 with 2 N t^2 / C^2 <= 1/2:
+    1 - delta - 2k exp(-2 N t^2 / C^2) <= 0. The printed probability is then not positive (finding 3);
+    this does not by itself refute the printed statement.
+- alias: cor_5_3_counterexample
+  label: "Corollary 5.3"
+  grade: counterexample
+  back_translation: |
+    For every t in (0, 1/100) and delta below 1 there is a three-campaign market as in thm_5_2_counterexample
+    (b > 0, f < 2/N, increase-only smoothness with gamma = 1 and epsilon = 1/200 on every sequence, printed
+    probability positive) in which every run on every sequence has
+    |s_N^3 - s_hat_N^3| > e^3 (2/N + t + 1/200 + 1/200). Here gamma = 1 = D/3 with D = 3; D occurs only as
+    the number 3.
+- alias: cor_5_3_two_sided
+  label: "Corollary 5.3"
+  grade: counterexample
+  back_translation: |
+    For all L > 0, t > 0 and delta below 1 with L t below 1/2 there is a market as in thm_5_2_two_sided
+    (two-sided smoothness, gamma = 1/(K+2), so gamma = D over the number of campaigns with D = 1;
+    epsilon = 1/K; printed probability positive) in which every run on every sequence has error above
+    L (2/N + t + gamma epsilon + epsilon). With L = e this refutes Corollary 5.3 for t below 1/(2e).
+- alias: cor_5_3
+  label: "Corollary 5.3"
+  grade: repair
+  back_translation: |
+    Under the hypotheses of thm_5_2, with at least one campaign and gamma <= D/k: with probability at least
+    1 - delta - (N+1)^2 2^k k 2 exp(-2 N t^2 / K^2), every run satisfies for all c
+    |s_N^c - s_hat_N^c| <= 2 exp(D e^D) (2 (K/N + 2t) + e^D (2k+1) k epsilon).
+    Graded against finding 1. The epsilon term and the union bound still depend on k.
+- alias: sec_6_vi
+  label: "Section 6 (variational inequality)"
+  grade: regularity
+  back_translation: |
+    Let C be finite, G : R^C -> R^C arbitrary, p in [0,1]^C, and suppose G_c(p) <= 0 whenever p_c = 0.
+    Then [for all c: p_c <= 1, G_c(p) <= 0 and (1 - p_c) G_c(p) = 0] if and only if
+    [sum_c G_c(p) (q_c - p_c) >= 0 for all q in [0,1]^C]. The added condition holds in the paper's model,
+    where G = F - b, a campaign with p_c = 0 spends nothing and b_c > 0.
+- alias: sec_6_vi_condition
+  label: "Section 6 (variational inequality)"
+  grade: side result
+  back_translation: |
+    With one campaign, G identically 1 and p = 0: p solves the variational inequality on [0,1] but does not
+    satisfy the complementarity conditions. So the condition at zero cannot be dropped for arbitrary G.
 ```
 
 ## Proof sketches
 
 ```yaml
-[]
+- label: "Section 3 (dynamics)"
+  sketch: |
+    `spend` is defined by recursion on the event index, and `active` collects the campaigns whose
+    spend is strictly below their own budget. Event `n` is resolved with the active set computed
+    from the spends before it. Events are indexed from 0 in Lean.
+- label: "Assumption 3.1"
+  sketch: |
+    A random order is a uniform permutation of the `N` events: `orderProb` is the share of the `N!`
+    permutations with a given property, and `eventAt` reads off the event in each position.
+- label: "Assumption 3.2"
+  sketch: |
+    `SmallContribution` asks that every increment `f e A c` be strictly below `K / N`, where `K` is
+    the paper's `C`. The proved bounds use only the weak inequality.
+- label: "Assumption 3.3"
+  sketch: |
+    `SmoothOn` is the printed event for one order of the events: removing campaign `c` from any
+    active set raises the spend of another campaign over any interval by at most `γ` times the
+    spend of `c`, plus `ε`. It bounds increases only. The counterexample market satisfies it with
+    `γ = 1` (`cexRule_smoothOn`), and the repair replaces it by the two-sided `SmoothTwo`.
+- label: "Section 3 (overspend)"
+  sketch: |
+    By induction on the number of events (`spend_lt_budget_add`). A campaign that is active before an
+    event is below its budget and gains less than `C / N`; an inactive one gains nothing. Budgets are
+    positive, which starts the induction.
+- label: "Section 3 (large gamma)"
+  sketch: |
+    Take two campaigns: the first never spends, and the second spends `1 / N` per event only when the
+    first is not active. Removing the first raises the second's spend over all `N` events by 1, while
+    `γ` multiplies the first's spend of 0, so the condition fails for every `γ` when `ε < 1`
+    (`large_gamma_not_smooth`). With a large enough `ε` the condition holds trivially, so the claim is
+    read with `ε` small.
+- label: "Section 4 (trivial algorithm)"
+  sketch: |
+    By induction on `k`, the capped running sum after `k` steps is `min B` of the first `k` terms,
+    splitting on whether the cap is already reached (`cappedSum_eq`). The paper's `S_T` therefore
+    sums only `T - 1` terms; two terms equal to 1 with a cap of 5 show that the printed output
+    differs (`cappedSum_index_counterexample`).
+- label: "Algorithm 2"
+  sketch: |
+    A run is an inductive relation `ParRun`: it ends when no events or no active campaigns remain,
+    processes the rest if no active campaign has positive mean spend, or removes a minimizing
+    campaign after the floor of its ratio. The printed floor can be negative, which moves the
+    algorithm backwards; `ParRun` processes no events there, which is the repair. A run exists by
+    strong induction on the active set, taking a minimizer at each step (`exists_parRun`).
+- label: "Lemma 5.1"
+  sketch: |
+    A uniform permutation sends a fixed block of positions to a uniformly random subset of the same
+    size (`Finset.map_uniformOn_perm`, restated for counts in `orderProb_map`). Serfling's
+    inequality, `ProbabilityTheory.powersetCard_serfling_tail`, then bounds the tail of the block
+    sum, and since the block has at most `N` events its exponent is at least as strong as the printed
+    one. The paper uses Hoeffding's inequality for the first `n` events; the Lean result covers any
+    block.
+- label: "Theorem 5.2"
+  sketch: |
+    First counterexample: with `2M` identical events, campaign 2 spends only while campaign 1 is
+    active and campaign 3 only while 2 is active and 1 is not; the algorithm stops campaign 1 one
+    event early, so campaign 2 never reaches its budget and campaign 3 ends above one half instead of
+    0 (`printed_bound_fails`), because the proof uses a bound on increases for an absolute value.
+    Second: even with `SmoothTwo`, `K` campaigns left just short each move one more campaign by up to
+    `ε = 1 / K`, giving error 1/2 while the printed bound, which counts `ε` once, is smaller
+    (`two_sided_counterexample`). For small `t` the printed probability is not positive
+    (`printed_probability_nonpos`). The repair assumes `SmoothTwo`, takes a union bound over all
+    intervals and active sets, and shows that both simulations follow budget paths
+    (`budgetPath_active`, `exists_budgetPath_of_parRun`). Two such paths are compared by induction on
+    the first time each campaign's activity differs, chaining smoothness one removal at a time
+    (`abs_blockSpend_sdiff_le`, `abs_pathSpend_sub_le`).
+- label: "Corollary 5.3"
+  sketch: |
+    The three-campaign market with `D = 3` defeats the printed factor `e^D`
+    (`corollary_counterexample`), and the market with `K + 2` campaigns, `γ = 1 / (K + 2)`, and
+    `ε = 1 / K` shows that no fixed factor helps even with two-sided smoothness
+    (`two_sided_bound_fails`). For the repair, `k γ ≤ D` and `1 + y ≤ exp y` give
+    `(1 + γ)^k ≤ e^D` and `(1 + (1 + γ)^k γ)^k ≤ exp (D e^D)`, which are substituted into
+    `corrected_main_theorem`. The factors in front are then free of `k`, but `ε` is still multiplied
+    by `(2k + 1) k`.
+- label: "Section 6 (variational inequality)"
+  sketch: |
+    From complementarity, each term `G_c(p) (q_c - p_c)` equals `G_c(p) (q_c - 1)`, a product of
+    two nonpositive numbers. Conversely, changing one coordinate of `p` to 0 or 1 in the
+    inequality gives the sign of each `G_c(p)` and the complementary slackness, using
+    `G_c(p) ≤ 0` when `p_c = 0` (`complementarity_iff_vi`). One campaign with `G = 1` shows that
+    this condition is needed (`vi_not_complementarity`).
 ```
 
 ## Verification

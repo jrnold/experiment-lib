@@ -281,7 +281,8 @@ theorem corrected_main_theorem [NeZero N] {f : E → Finset C → C → ℝ} (x 
 
 /-- **The corrected corollary.** If moreover [`γ ≤ D / k` for the `k` campaigns](hyp:hD), then
 [with the same probability the error is at most `2 exp(D e^D) (2 (K / N + 2 t) + e^D (2 k + 1) k
-ε)`](goal), in which the factors in front do not grow with the number of campaigns. -/
+ε)`](goal), in which the factors in front do not grow with the number of campaigns, but `ε` is
+multiplied by `(2 k + 1) k`. -/
 theorem corrected_corollary [NeZero N] [Nonempty C] {f : E → Finset C → C → ℝ} (x : Fin N → E)
     {b : C → ℝ} {K t γ ε δ D : ℝ} (hK0 : 0 < K) (hf : ∀ e A c, 0 ≤ f e A c)
     (hf0 : ∀ e A c, c ∉ A → f e A c = 0) (hK : ∀ e A c, f e A c ≤ K / N) (ht : 0 < t)

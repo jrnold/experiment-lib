@@ -23,6 +23,7 @@ open ExperimentLib.ResultsIndex
   arxiv := "2509.04038"
   arxivVersion := 1
   source := .latex
+  review := .rederivation
   license := "arXiv non-exclusive distribution license 1.0"
   formalPapers := .ineligible
   linear := []
@@ -51,8 +52,9 @@ alias assumption_3_3 := SmoothOn
 @[paper_result "Section 3 (overspend)" (verdict := asStated)]
 alias sec_3_overspend := spend_lt_budget_add
 
-/-- "The smoothness assumption holds whenever `γ` is sufficiently large" is false: a campaign that
-spends nothing can keep another one from spending. -/
+/-- "The smoothness assumption holds whenever `γ` is sufficiently large" is false for any `ε` below
+1: a campaign that spends nothing can keep another one from spending. With a large `ε` every rule is
+smooth, whatever `γ` is. -/
 @[paper_result "Section 3 (large gamma)" (verdict := falseCounterexample) (severity := minor)]
 alias sec_3_large_gamma := large_gamma_not_smooth
 
@@ -169,10 +171,11 @@ alias witness_cor_5_3 := corrected_corollary_fpa
 instance. -/
 paper_not_formalized "Section 3 (first-price auctions)" (scope := imprecise)
 
-/-- Remarks on the number of evaluations and on a lattice algorithm that is not specified. -/
+/-- A remark on the number of evaluations, without a cost model. -/
 paper_not_formalized "Section 5 (insights)" (scope := imprecise)
 
-/-- The paper says that conditions for convergence are left for further work. -/
+/-- The paper says that conditions for convergence are left for further work. The section's lattice
+algorithm, said to converge by Tarski's theorem, is not specified. -/
 paper_not_formalized "Section 6 (convergence of Algorithm 4)" (scope := imprecise)
 
 /-- Expected computing times, without a cost model. -/
