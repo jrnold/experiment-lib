@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.KroerEtAl"
+  description: "Lean 4 formalization of arXiv:1901.06230v2, part of the experiment-lib library (ExperimentLib/Papers/KroerEtAl). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Computing Large Market Equilibria Using Abstractions"
+    authors:
+      - "Christian Kroer"
+      - "Alexander Peysakhovich"
+      - "Eric Sodomka"
+      - "Nicolas E. Stier-Moses"
+    id: "arxiv:1901.06230"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1901.06230"
+    source_category: "arxiv"
+    arxiv: "1901.06230"
+    arxiv_version: "v2"
+    doi: "10.1287/opre.2021.2163"
+    venue: "Operations Research 70(1), 329-351 (2022)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
