@@ -12,6 +12,7 @@ public import Mathlib.Probability.CDF
 * `tendsto_measure_of_agree`: events that agree off sets of vanishing probability.
 * `tendsto_measure_abs_le`: `P(|T| ≤ z τ̂) → P(|N(0, 1)| ≤ z)` when `T ⇒ N(0, τ²)` and `τ̂ → τ > 0`.
 * `gaussianReal_Icc_of_cdf`: the interval of the two-sided quantile has mass `1 - α`.
+* `tendsto_coverage_of_halfWidth_pos`: intervals that do not shrink have coverage tending to one.
 * `tendsto_coverage`: `A ± z √(v̂ / t)` covers with probability tending to `1 - α`.
 
 ## References
@@ -262,5 +263,37 @@ theorem tendsto_coverage {A vhat : ℕ → Ω → ℝ} {a s z α : ℝ} (hs : 0 
   rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, abs_mul, abs_of_pos hr, Set.mem_Icc, mul_comm,
     ← le_div_iff₀ hr, abs_le]
   constructor <;> rintro ⟨k1, k2⟩ <;> constructor <;> linarith
+
+omit [IsProbabilityMeasure P] in
+/-- **Intervals that do not shrink cover too often.** If [`A t → a` in probability](hyp:hA) and [the
+half-widths converge to a positive constant](hyp:hc,hh), then [`A t ± h t` covers `a` with
+probability tending to one](goal), whatever the nominal level. -/
+theorem tendsto_coverage_of_halfWidth_pos [IsProbabilityMeasure P] {A h : ℕ → Ω → ℝ} {a c : ℝ}
+    (hc : 0 < c) (hA : TendstoInMeasure P A atTop fun _ => a)
+    (hh : TendstoInMeasure P h atTop fun _ => c) :
+    Tendsto (fun t : ℕ => P.real {ω | a ∈ Set.Icc (A t ω - h t ω) (A t ω + h t ω)}) atTop
+      (𝓝 1) := by
+  have h1 := (tendstoInMeasure_iff_dist.mp hA _ (half_pos hc)).add
+    (tendstoInMeasure_iff_dist.mp hh _ (half_pos hc))
+  rw [add_zero] at h1
+  have h2 : Tendsto (fun t => 1 - (P {ω | c / 2 ≤ dist (A t ω) a} +
+      P {ω | c / 2 ≤ dist (h t ω) c}).toReal) atTop (𝓝 1) := by
+    simpa using ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h1).const_sub 1
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le h2 tendsto_const_nhds (fun t => ?_)
+    fun t => measureReal_le_one
+  set S := {ω | a ∈ Set.Icc (A t ω - h t ω) (A t ω + h t ω)}
+  have h3 : (Set.univ : Set Ω) ⊆ S ∪ ({ω | c / 2 ≤ dist (A t ω) a} ∪
+      {ω | c / 2 ≤ dist (h t ω) c}) := fun ω _ => by
+    by_contra hcon
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le, Real.dist_eq, abs_lt] at hcon
+    obtain ⟨k1, ⟨k2, k3⟩, k4, k5⟩ := hcon
+    exact k1 ⟨by linarith, by linarith⟩
+  have h4 := (measure_mono (μ := P) h3).trans ((measure_union_le _ _).trans
+    (add_le_add le_rfl (measure_union_le _ _)))
+  rw [measure_univ] at h4
+  have h5 := ENNReal.toReal_mono (by finiteness) h4
+  rw [ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_one] at h5
+  change 1 - _ ≤ (P S).toReal
+  linarith
 
 end ExperimentLib.Statistics.Asymptotics

@@ -46,6 +46,11 @@ theorem IsIIDSample.identDistrib {T : Type*} [MeasurableSpace T] (hθ : IsIIDSam
   IdentDistrib.comp ⟨(hθ.measurable τ).aemeasurable, (hθ.measurable 0).aemeasurable, by
     rw [hθ.law τ, hθ.law 0]⟩ hF
 
+omit [Fintype ι] in
+theorem IsIIDSample.memLp_comp (hθ : IsIIDSample P μ θ) {F : Θ → ℝ} (h : MemLp F 2 μ) :
+    MemLp (fun ω => F (θ 0 ω)) 2 P :=
+  MemLp.comp_of_map (g := F) (by rwa [hθ.law 0]) (hθ.measurable 0).aemeasurable
+
 /-- **Central limit theorem for a real influence function `F`** with [mean zero and a finite second
 moment](hyp:h2,h0): [`√t (A t - a) ⇒ N(0, E F²)`](goal). -/
 theorem IsIIDSample.tendstoInDistribution (hθ : IsIIDSample P μ θ) {A : ℕ → Ω → ℝ} {a : ℝ}
