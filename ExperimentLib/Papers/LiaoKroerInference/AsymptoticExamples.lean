@@ -20,6 +20,7 @@ printed forms of Equation (26), Theorem 14, and Equation (29).
 
 * `region_counterexample`: Equation (26) as printed has the wrong coverage.
 * `effect_counterexample`: the estimator of Theorem 14 as printed has no limit law.
+* `effect_interval_counterexample`: Equation (29) as printed has limiting coverage zero or one.
 * `pacing_limit_witness`, `revenue_interval_witness`, `fisher_limit_witness`,
   `effect_limit_witness`: the theorems apply.
 
@@ -520,5 +521,38 @@ theorem effect_limit_witness :
   exact ⟨z, β', p, x', hz, h', k1, k2, k3, fun w =>
     tendstoInMeasure_linearPacing_arm hD (treatedValue_bounded w) hb (β := fun _ => 1)
       (x := fun _ _ _ => 1) (treated_isLimitFPPE w) (hc w) (treated_SCS w) (h' w)⟩
+
+/-- **Equation (29) exactly as printed has limiting coverage zero or one here.** In the experiment
+of `effect_counterexample`, the center `REV^γ(1) - REV^γ(0)` converges to `1/4`, which misses the
+effect `1/2` by `1/4`, and the printed half-width converges to `z/2`. For any equilibria of the
+arms, which exist by `effect_limit_witness`, [the coverage of the effect tends to one if
+`z > 1/2`](goal:1) and [to zero if `z < 1/2`](goal:2). The case `z = 1/2` is not covered. -/
+theorem effect_interval_counterexample {β' : Bool → ℕ → _ → Unit → ℝ}
+    {p : (w : Bool) → (t : ℕ) → (ω : _) → Fin (armCount fairAssign w t ω) → ℝ}
+    {x' : (w : Bool) → (t : ℕ) → (ω : _) → Unit → Fin (armCount fairAssign w t ω) → ℝ}
+    (h' : IsBudgetSplitOutcome fairDesign treatedValue (fun _ => 2) (1 / 2) fairAssign fairItems β'
+      p x') (z : ℝ) :
+    let coverage := fun t : ℕ => fairDesign.real {ω | (1 / 2 : ℝ) ∈ Set.Icc
+        (armRevenue (1 / 2) fairAssign p true t ω - armRevenue (1 / 2) fairAssign p false t ω -
+            z * (armVarHat treatedValue (fun _ => 2) fairAssign fairItems β' x' quarterStep
+              quarterStep true t ω / (1 / 2) + armVarHat treatedValue (fun _ => 2) fairAssign
+                fairItems β' x' quarterStep quarterStep false t ω / (1 - 1 / 2)))
+        (armRevenue (1 / 2) fairAssign p true t ω - armRevenue (1 / 2) fairAssign p false t ω +
+            z * (armVarHat treatedValue (fun _ => 2) fairAssign fairItems β' x' quarterStep
+              quarterStep true t ω / (1 / 2) + armVarHat treatedValue (fun _ => 2) fairAssign
+                fairItems β' x' quarterStep quarterStep false t ω / (1 - 1 / 2)))}
+    (1 / 2 < z → Tendsto coverage atTop (𝓝 1)) ∧ (z < 1 / 2 → Tendsto coverage atTop (𝓝 0)) := by
+  have q0 : ∀ᶠ t in atTop, 0 ≤ quarterStep t := .of_forall fun t => (quarterStep_pos t).le
+  have k := h'.tendsto_coverage_printed_center_plugin fair_isBudgetSplitSample
+    treatedValue_bounded (fun _ => two_pos) (β := fun _ => 1) treated_isLimitFPPE
+    (fun w => oneBuyer_SMO (w := treatedValue w ()) 1) treated_SCS tendsto_quarterStep
+    (.of_forall quarterStep_pos) tendsto_sqrt_mul_quarterStep tendsto_quarterStep q0 z
+  have e : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
+  have hbias : |(1 / 2 : ℝ) * 1 - 1 / 2 * (1 / 2) - 1 / 2| = 1 / 4 := by
+    rw [abs_of_neg] <;> norm_num
+  have hwidth : z * ((1 / 4 : ℝ) / (1 / 2) + 0 / (1 / 2)) = z / 2 := by ring
+  simp only [treated_meanTopBid, treated_revenueVar, ite_true, Bool.false_eq_true, ite_false, e,
+    hbias, hwidth] at k ⊢
+  exact ⟨fun hz => k.1 (by linarith), fun hz => k.2 (by linarith)⟩
 
 end ExperimentLib.LiaoKroerInference

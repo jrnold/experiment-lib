@@ -2122,15 +2122,17 @@ Two centers have to be kept apart. Around the repaired estimator `REV^γ(1)/π �
 which is not the paper's center, the printed half-width gives coverage tending to 1. The paper's
 center `REV^γ(1) − REV^γ(0)` converges to `π REV*(1) − (1 − π) REV*(0)`. Coverage then tends to 1 if
 the distance from this limit to `τ_REV` is below the limit half-width `z(σ²(1)/π + σ²(0)/(1 − π))`,
-and to 0 if it is above. Both cases occur (instances by hand). Take one buyer with budget 2,
-`π = 1/2`, control value 1/2, and treated value `1 ± d` with equal probability. The distance is 1/4
-and the limit half-width is `2 z d²`. At the 95% level it is 0.98 for `d = 1/2`, so coverage tends to
-1, and 0.16 for `d = 1/5`, so coverage tends to 0.
+and to 0 if it is above. The case of equality is not covered. Both cases occur in the market of
+`effect_counterexample`, proved in Lean (`effect_interval_counterexample`): the distance is 1/4 and
+the limit half-width is `z/2`, so coverage tends to 1 for `z > 1/2` and to 0 for `z < 1/2`. There a
+limit of 0 needs a nominal level below 38.3%. It also happens at the 95% level (by hand): with treated
+value `1 ± d` in place of `1 ± 1/2` the half-width is `2 z d²`, which is 0.16 for `d = 1/5`.
 
 In Lean: `IsBudgetSplitOutcome.tendsto_coverage_printed_plugin` (the printed half-width around the
 repaired estimator), `IsBudgetSplitOutcome.tendsto_coverage_printed_center_plugin` (the interval
-exactly as printed), and `IsBudgetSplitOutcome.tendsto_coverage_effect_plugin` (the corrected interval
-has limiting coverage `1 − α`). All three use the plug-in variances of the two arms, whose consistency at
+exactly as printed), `effect_interval_counterexample` (its instance above), and
+`IsBudgetSplitOutcome.tendsto_coverage_effect_plugin` (the corrected interval
+has limiting coverage `1 − α`). All use the plug-in variances of the two arms, whose consistency at
 the random arm sizes is proved (`IsBudgetSplitOutcome.tendstoInMeasure_armVarHat`), not assumed.
 
 ### 3. Equation (26): the confidence region for the multipliers (moderate)
@@ -2397,7 +2399,7 @@ Hypotheses that the planned Lean would carry and the printed statements do not.
 
 ## What is formalized
 
-The deterministic, finite-sample, consistency, and limit results (119 aliases, 50 labels). General theorems
+The deterministic, finite-sample, consistency, and limit results (120 aliases, 50 labels). General theorems
 are in `ExperimentLib/Economics/Market/`, and the paper's forms and counterexamples in
 `ExperimentLib/Papers/LiaoKroerInference/`.
 
@@ -2559,7 +2561,8 @@ All stages are done. File names changed: `Limit.lean` became `LimitMarket.lean`,
 `FisherDual.lean` became part of it and of `MarketScaling.lean`. Step 7 (the algebra of Theorem 13)
 moved to Stage 4. Step 13 became `LocalExpansion.lean` and `DualExpansion.lean`, for the market's
 dual objective instead of general convex integrands. Verdicts came out as in the table below. The
-witness for Theorem 10 is a one-buyer market, not the two-buyer one.
+witness for Theorem 10 is a one-buyer market, not the two-buyer one. The revenue and effect witnesses
+use a two-point item space, which has atoms; that is enough to show that the hypotheses can hold.
 
 Where things go: general market theory in `ExperimentLib/Economics/Market/`, estimator limit
 theory in `ExperimentLib/Statistics/Asymptotics/`, and the paper's setting, aliases, and
@@ -2982,7 +2985,8 @@ Written by the re-derivation review; updated where the Lean statements changed a
     The printed half-width z(σ̂²(1)/π + σ̂²(0)/(1 - π)) does not shrink in t, so when the variance
     is positive the coverage tends to one around the rescaled estimator. Around the printed center
     REV^γ(1) - REV^γ(0), which converges to a biased limit, coverage tends to one or to zero
-    according to whether that bias is below or above the limit half-width. The repaired half-width
+    according to whether that bias is below or above the limit half-width; in a one-buyer market
+    the bias is 1/4 and the half-width z/2, so both occur. The repaired half-width
     takes the square root and divides by √t, and coverage 1 - α follows from Theorem 14 and
     consistency of the arm variances. Arm allocations need not be measurable, so the proof bounds
     the least favorable equilibrium selection on the space of item sequences and transfers it to

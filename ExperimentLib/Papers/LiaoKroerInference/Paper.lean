@@ -260,16 +260,16 @@ alias thm_3 := approxMin_containment
 = 1000`, so large that Equation (9) asks for almost no items. -/
 @[paper_result "Corollary 1" (verdict := corrected) (severity := minor)]
 alias cor_1_counterexample := multiplier_concentration_counterexample
-/-- Corollary 1 holds with the additional condition `t ≥ 2 v̄² log(2n/α)`, for the outer
-probability. -/
+/-- Corollary 1 holds in the normalized market of E-Companion B with the additional condition
+`t ≥ 2 v̄² log(2n/α)`, for the outer probability. -/
 @[paper_result "Corollary 1" (verdict := corrected) (severity := minor)]
 alias cor_1 := multiplier_concentration
 
 /-- Corollary 2 as printed fails in the same market. -/
 @[paper_result "Corollary 2" (verdict := corrected) (severity := minor)]
 alias cor_2_counterexample := multiplier_concentration_counterexample
-/-- Corollary 2 holds with the additional condition `t ≥ 2 v̄² log(2n/α)`, for the outer
-probability. -/
+/-- Corollary 2 holds in the normalized market of E-Companion B with the additional condition
+`t ≥ 2 v̄² log(2n/α)`, for the outer probability. -/
 @[paper_result "Corollary 2" (verdict := corrected) (severity := minor)]
 alias cor_2 := multiplier_concentration
 
@@ -549,9 +549,15 @@ alias eq_29_printed := IsBudgetSplitOutcome.tendsto_coverage_printed_plugin
 
 /-- Equation (29) exactly as printed, centered at `REV^γ(1) − REV^γ(0)`: its coverage tends to one
 or to zero, according to whether the asymptotic bias of the center is below or above the limit
-half-width. -/
+half-width. A bias equal to the half-width is not covered. -/
 @[paper_result "Equation (29)" (verdict := corrected) (severity := major)]
 alias eq_29_printed_center := IsBudgetSplitOutcome.tendsto_coverage_printed_center_plugin
+
+/-- Equation (29) exactly as printed, in the one-buyer experiment of `thm_14_counterexample`: the
+bias of the center is `1/4` and the limit half-width `z/2`, so the coverage tends to one for `z >
+1/2` and to zero for `z < 1/2`. -/
+@[paper_result "Equation (29)" (verdict := corrected) (severity := major)]
+alias eq_29_counterexample := effect_interval_counterexample
 
 /-- Equation (29), corrected: with half-width `z √((σ̂²(1)/π + σ̂²(0)/(1 − π))/t)` around the
 corrected estimator, the coverage tends to `1 − α`. -/

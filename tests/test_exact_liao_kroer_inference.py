@@ -207,6 +207,8 @@ def test_equation_29_printed_center():
         return z * float(d**2 / share)
 
     assert half_width(F(1, 2)) > bias > half_width(F(1, 5))
+    # in the Lean market (d = 1/2) the half-width is z / 2, so the cases split at z = 1/2
+    assert F(1, 2) ** 2 / share / 2 == bias
 
 
 def test_equation_26_quantile_as_radius():
