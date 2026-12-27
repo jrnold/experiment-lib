@@ -14,7 +14,8 @@ already covers in `Papers/LiaoKroer` (note: `liao-kroer-proof-check.md`). The FP
 paper repeats that one; the linear Fisher market (LFM) half, the Hessian-free inference, and the
 differentiability results are new here. Findings 1, 2, 3, and 7 recur from the conference version.
 
-Status: reading stage only. No Lean has been written for this paper, so every finding below is
+Status: the deterministic results are formalized (Stage 1 of the plan below); the probabilistic
+ones are not yet. Findings 1, 7, 8, 9, and 11 have Lean counterexamples; every other finding is
 checked by hand, in Python, or both, as each says. The main text numbers definitions,
 assumptions, lemmas, theorems, and corollaries separately; the e-companion restarts each with
 the prefix EC. The remarks EC.1 to EC.5 are numbered here in order of appearance.
@@ -2280,11 +2281,36 @@ Hypotheses that the planned Lean would carry and the printed statements do not.
 | Theorem 16(i) | `H` differentiable in a neighborhood | finding 8 | stated in Theorem EC.1 |
 | All sampled results | measurable `vᵢ`, `0 ≤ vᵢ ≤ v̄` | integrals, Chebyshev, and Hoeffding | implied by the setting |
 | Theorem 14 | `t₁, t₀ ≥ 1` | an arm must hold an item | regularity the expressions presuppose |
-| FPPE and LFM results | an equilibrium exists for the sample | statements are about a given equilibrium | cited (Conitzer et al.; Gao and Kroer); `exists_isEGOptimal` covers the finite LFM |
+| FPPE and LFM results | none for existence | `exists_isLimitLFM` and `exists_isLimitFPPE` cover the limit and the sample | proved |
 
 ## What is formalized
 
-Nothing yet for this paper. The plan and expected verdicts are in the "Lean plan" section.
+The deterministic results (46 aliases, 22 labels). General theorems are in
+`ExperimentLib/Economics/Market/`, and the paper's forms and counterexamples in
+`ExperimentLib/Papers/LiaoKroerInference/`.
+
+| File | Contents |
+|---|---|
+| `Market/BidGap.lean` | Lemma EC.1 corrected and its Lipschitz bullet; the selection bound of finding 13 |
+| `Market/LimitMarket.lean` | limit FPPE and LFM by first-order conditions, Equation (17), duality margins, uniqueness, the sample market as the counting-measure case |
+| `Market/LimitEquilibrium.lean` | Definition 1 by demands equals the first-order conditions; the pacing equilibrium equals the equilibrium with quasilinear buyers; existence of both |
+| `Market/ObservedFisher.lean` | Definition 2 and its scaling; the finite market as a market on a measure space |
+| `Market/DualSmoothness.lean` | Lemma 1, Theorem 15 corrected, Theorem EC.1 |
+| `Market/DualCurvature.lean` | Lemma EC.5; quadratic growth of `H` |
+| `Market/Sensitivity.lean` | the deterministic bound of finding 6 |
+| `Market/MarketScaling.lean` | Sections B.1 and E.1 for the limit market |
+| `Optimization/ApproximateMinimizers.lean` | Claims EC.1 and EC.2 for two functions |
+| `LiaoKroerInference/Basic.lean` | SMO, SCS, the normalization, the box `C`, and the paper's forms of the results above |
+| `LiaoKroerInference/SmoothnessCounterexample.lean` | findings 7, 8, and 9; Example EC.1 |
+| `LiaoKroerInference/UniformExample.lean` | finding 11: Example EC.2 corrected |
+| `LiaoKroerInference/OneBuyer.lean` | the one-buyer market, for witnesses |
+
+What the Lean shows beyond the plan: equilibria exist for every bounded valuation, so no result
+assumes existence; and Theorem 15 needs a second repair, since an item worth 0 to everybody has gap
+0 without breaking differentiability (`worthlessItem_counterexample`).
+
+Not proved yet, and tagged so in `Paper.lean`: everything about sampling (Stages 2 to 4 of the
+plan).
 
 ## What is not formalized, and why
 
@@ -2344,11 +2370,14 @@ note and `docs/notes/upstream-map.md` are stale on this point.
 
 ## Lean plan
 
+Stages 0 and 1 are done. File names changed: `Limit.lean` became `LimitMarket.lean`, and
+`FisherDual.lean` became part of it and of `MarketScaling.lean`. Step 7 (the algebra of Theorem 13)
+moved to Stage 4.
+
 Where things go: general market theory in `ExperimentLib/Economics/Market/`, estimator limit
 theory in `ExperimentLib/Statistics/Asymptotics/`, and the paper's setting, aliases, and
-counterexamples in `ExperimentLib/Papers/LiaoKroerInference/`. The worktree is one commit behind
-`main` and lacks `Economics/Market/Fisher.lean`; rebase first. No result needs a cited theorem
-as a hypothesis, except existence of the limit equilibrium, which the statements take as given.
+counterexamples in `ExperimentLib/Papers/LiaoKroerInference/`. No result needs a cited theorem as a
+hypothesis.
 
 **Stage 0. Shared moves.** Move `IsObservedFPPE`, its scaling lemmas, and the budget-split
 identity and counterexample from `Papers/LiaoKroer` to `Economics/Market/Observed.lean`, leaving
@@ -2464,8 +2493,18 @@ Not yet written: this block is for the re-derivation review.
   the negative bias of NSW.
 - Cited results were not compared with their sources.
 - Section 6 (experiments) was read for the formulas it uses, not checked.
-- No Lean, no independent review, and no `tests/test_exact_*.py` mirror test yet.
+- `tests/test_exact_liao_kroer_inference.py`: exact arithmetic for the formalized counterexamples.
+- No independent review yet.
 
 ## Upstream results used
 
-None yet.
+- Mathlib: `hasFDerivAt_integral_of_dominated_loc_of_lip'` (Theorem EC.1), `StrongConvexOn`
+  (Lemma EC.5), `intermediate_value_Icc` (Claim EC.2), and Fubini for Example EC.2.
+- This library, from Gao and Kroer (2021): `Continuum.IsEquilibrium.isKKT`,
+  `Continuum.IsKKT.isEquilibrium`, `Continuum.IsQLEquilibrium.exists_isQLKKT`,
+  `Continuum.exists_isEquilibrium`, and `Continuum.exists_isQLPrimalOptimal`.
+- PaperLib has no sample average approximation theorem for a continuous decision set: partial,
+  `measureReal_abs_saaOptimalValue_sub_gt_le` in `Probability/MonteCarlo/SampleAverage.lean` is for
+  a finite set. Search log `2026-12-27-liao-kroer-inference-stage1.txt` (terms: sample average
+  approximation, SAA, epsilon-optimal, approximate minimizers, sample complexity, Kleywegt,
+  argminOn, covering number, epsilon-net).

@@ -21,8 +21,8 @@ below.
 
 ## Main results
 
-* `tieBelowTop_counterexample`, `gapInverse_counterexample`, `winnerChange_counterexample`.
-* `exists_le_bidGap_of_finite_values`: Example EC.1.
+* `tieBelowTop_counterexample`, `worthlessItem_counterexample`, `gapInverse_counterexample`,
+`winnerChange_counterexample`. * `exists_le_bidGap_of_finite_values`: Example EC.1.
 
 ## References
 
@@ -69,6 +69,22 @@ theorem tieBelowTop_counterexample (b : Fin 3 → ℝ) :
       (ae_of_all _ fun θ => Or.inl (hgap θ))).differentiableAt
   · rw [ae_dirac_eq] at h
     exact h 1 2 (by decide) (by simp [tieValue])
+
+/-- **Theorem 15(i) does not imply (ii) when some items are worthless.** One item is worth `0` to
+both buyers. [The dual objective is differentiable at every positive `β`, and the bid gap is
+`0`](goal). -/
+theorem worthlessItem_counterexample (b β : Fin 2 → ℝ) (hβ : ∀ i, 0 < β i) :
+    DifferentiableAt ℝ (dualObjective (Measure.dirac ()) (fun (_ : Fin 2) (_ : Unit) => 0) b) β ∧
+      ¬ ∀ᵐ θ ∂(Measure.dirac ()), 0 < bidGap β ((fun (_ : Fin 2) (_ : Unit) => (0 : ℝ)) · θ) := by
+  have hv : IsBoundedValuation (fun (_ : Fin 2) (_ : Unit) => (0 : ℝ)) 0 :=
+    ⟨fun _ => measurable_const, fun _ _ => le_rfl, fun _ _ => le_rfl⟩
+  refine ⟨(differentiableAt_dualObjective_iff hβ).mpr
+    (hasFDerivAt_meanTopBid hv (ae_of_all _ fun _ => Or.inr rfl)).differentiableAt, fun h => ?_⟩
+  rw [ae_dirac_eq] at h
+  have h1 : bidGap β (fun _ : Fin 2 => (0 : ℝ)) ≤ topBid β fun _ => 0 :=
+    bidGap_le_topBid (fun i => (hβ i).le) fun _ => le_rfl
+  have h2 : topBid β (fun _ : Fin 2 => (0 : ℝ)) ≤ 0 := topBid_le fun i => by simp
+  exact absurd (h.trans_le (h1.trans h2)) (lt_irrefl _)
 
 /-! ### Theorem 16(i): a finite inverse gap at one point -/
 

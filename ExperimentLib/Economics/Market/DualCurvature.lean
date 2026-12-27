@@ -120,6 +120,13 @@ omit [Fintype ι] in
 theorem pos_of_mem_lfmBox (hb : ∀ i, 0 < b i) (h : β ∈ lfmBox b) (i : ι) : 0 < β i :=
   (half_pos (hb i)).trans_le (h i).1
 
+omit [Fintype ι] in
+theorem isCompact_lfmBox (b : ι → ℝ) : IsCompact (lfmBox b) := by
+  have : lfmBox b = Set.univ.pi fun i => Set.Icc (b i / 2) 2 := by
+    ext β; simp [lfmBox, Pi.le_def, forall_and]
+  rw [this]
+  exact isCompact_univ_pi fun i => isCompact_Icc
+
 theorem abs_log_sub_le {x y a : ℝ} (ha : 0 < a) (hx : a ≤ x) (hy : a ≤ y) :
     |Real.log y - Real.log x| ≤ |y - x| / a := by
   have key : ∀ x y : ℝ, a ≤ x → a ≤ y → Real.log y - Real.log x ≤ |y - x| / a := by
@@ -174,6 +181,12 @@ theorem abs_dualObjective_sub_le [IsProbabilityMeasure μ] (hv : IsBoundedValuat
   simp only [dualObjective]
   rw [abs_le] at h1 h2 ⊢
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+
+/-- [The dual objective is continuous on the box](goal). -/
+theorem continuousOn_dualObjective [IsProbabilityMeasure μ] (hv : IsBoundedValuation v V)
+    (hb : ∀ i, 0 < b i) : ContinuousOn (dualObjective μ v b) (lfmBox b) :=
+  (LipschitzOnWith.of_dist_le' (K := 2 * Fintype.card ι + V) fun y hy z hz => by
+    rw [Real.dist_eq, dist_eq_norm]; exact abs_dualObjective_sub_le hv hb hz hy).continuousOn
 
 /-- **Lemma EC.5, Lipschitz in the Euclidean norm.** On [the box](hyp:hβ,hβ') with [positive
 budgets](hyp:hb), [the dual objective is `(V + 2 √n)`-Lipschitz for the Euclidean norm](goal). -/

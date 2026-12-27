@@ -1,14 +1,14 @@
 module
 
-public import ExperimentLib.Economics.Market.LimitMarket
+public import ExperimentLib.Economics.Market.LimitEquilibrium
 
 /-!
 # The observed linear Fisher market
 
 `t` items with supply `σ` each are sold to buyers with budgets `b i` and linear values `v i j`.
 Buyers demand the best bundle they can afford, ignoring the supply. This file states the equilibrium
-by demands and shows that it satisfies the first-order conditions `IsLimitLFM` for `σ` times the
-counting measure, so the results on markets over a measure space apply to it.
+by demands and shows that it is a market on a measure space, for `σ` times the counting measure, so
+the results on markets over a measure space apply to it.
 
 ## Main definitions
 
@@ -16,8 +16,8 @@ counting measure, so the results on markets over a measure space apply to it.
 
 ## Main results
 
-* `IsObservedLFM.exists_isLimitLFM`: the first-order conditions, with multipliers
-  `β i = b i / (σ ∑ j, x i j v i j)`.
+* `isObservedLFM_iff_isEquilibrium`, `isObservedLFM_iff_isLimitLFM`: the observed market is a market
+  on a measure space, by demands and by first-order conditions.
 * `IsObservedLFM.scale_value`, `IsObservedLFM.scale_budget_supply`: scale invariance.
 
 ## References
@@ -84,116 +84,67 @@ theorem IsObservedLFM.scale_budget_supply {α₁ α₂ : ℝ} (h₁ : 0 < α₁)
         rw [key] at hs
         exact h.opt i z hz (le_of_mul_le_mul_left hs h₁) }
 
-omit [Fintype ι] in
-private theorem sum_single_mul [DecidableEq J] (j : J) (c : ℝ) (q : J → ℝ) :
-    ∑ k, (Pi.single j c : J → ℝ) k * q k = c * q j := by
-  rw [sum_eq_single j (fun k _ hk => by rw [Pi.single_eq_of_ne hk, zero_mul]) (by simp),
-    Pi.single_eq_same]
+/-! ### The observed market as a market on a measure space -/
 
-/-- **Equilibrium by demands implies the first-order conditions.** For [`σ > 0`](hyp:hσ), [positive
-budgets](hyp:hb), [nonnegative values](hyp:hv), and [buyers who each want some item](hyp:hv'), [an
-equilibrium of the observed Fisher market](hyp:h) [has multipliers `β` that satisfy `IsLimitLFM`,
-and its prices are `max_i β i v i j`](goal). -/
-theorem IsObservedLFM.exists_isLimitLFM [Nonempty ι] [MeasurableSpace J]
-    [MeasurableSingletonClass J] (hσ : 0 < σ) (hb : ∀ i, 0 < b i) (hv : ∀ i j, 0 ≤ v i j)
-    (hv' : ∀ i, ∃ j, 0 < v i j) (h : IsObservedLFM b v σ x p) :
-    ∃ β, IsLimitLFM (ENNReal.ofReal σ • Measure.count) v b β x ∧
-      (∀ i, β i = b i / (σ * ∑ j, x i j * v i j)) ∧ ∀ j, p j = topBid β (v · j) := by
-  classical
-  set u : ι → ℝ := fun i => ∑ j, x i j * v i j with hu
-  -- free items are worthless to everybody
-  have hfree : ∀ i j, p j = 0 → v i j = 0 := by
-    intro i j hj
-    have := h.opt i (fun k => x i k + (Pi.single j 1 : J → ℝ) k) (fun k =>
-      add_nonneg (h.x_nonneg i k) (by by_cases hk : k = j <;> simp [hk])) (by
-        simp only [add_mul, sum_add_distrib, sum_single_mul, hj, mul_zero, add_zero]
-        exact h.spend_le i)
-    simp only [add_mul, sum_add_distrib, sum_single_mul, one_mul] at this
-    exact le_antisymm (by linarith) (hv i j)
-  have hone : ∀ i j, 0 < p j → b i * v i j ≤ σ * u i * p j := by
-    intro i j hj
-    have hc : 0 < σ * p j := mul_pos hσ hj
-    have := h.opt i (Pi.single j (b i / (σ * p j))) (fun k => by
-      by_cases hk : k = j
-      · subst hk; simpa using (div_pos (hb i) hc).le
-      · simp [hk]) (by
-        rw [sum_single_mul]
-        have := hσ.ne'; have := hj.ne'
-        exact (by field_simp : σ * (b i / (σ * p j) * p j) = b i).le)
-    rw [sum_single_mul, div_mul_eq_mul_div, div_le_iff₀ hc] at this
-    calc b i * v i j ≤ u i * (σ * p j) := this
-      _ = _ := by ring
-  have hbest : ∀ i j, b i * v i j ≤ σ * u i * p j := fun i j => by
-    rcases (h.price_nonneg j).eq_or_lt with hj | hj
-    · rw [← hj, hfree i j hj.symm, mul_zero, mul_zero]
-    · exact hone i j hj
-  have hupos : ∀ i, 0 < u i := by
-    intro i
+variable [Nonempty ι] [MeasurableSpace J] [MeasurableSingletonClass J]
+
+omit [Fintype ι] [Nonempty ι] in
+private theorem pair_smul_count (hσ : 0 ≤ σ) (w y : J → ℝ) :
+    Continuum.pair (ENNReal.ofReal σ • Measure.count) w y = σ * ∑ j, y j * w j := by
+  rw [Continuum.pair, integral_smul_count hσ]
+  simp only [mul_comm]
+
+omit [Fintype ι] [Nonempty ι] in
+private theorem isBundle_smul_count_iff (hσ : 0 < σ) {y : J → ℝ} :
+    Continuum.IsBundle (ENNReal.ofReal σ • Measure.count) y ↔ ∀ j, 0 ≤ y j := by
+  refine ⟨fun h => (ae_smul_count_iff hσ).mp h.nonneg, fun h =>
+    ⟨(Measurable.of_discrete).aestronglyMeasurable, (ae_smul_count_iff hσ).mpr h,
+      ∑ j, y j, (ae_smul_count_iff hσ).mpr fun j => single_le_sum (fun k _ => h k) (mem_univ j)⟩⟩
+
+omit [Fintype ι] [Nonempty ι] [MeasurableSingletonClass J] in
+theorem isFiniteMeasure_smul_count (σ : ℝ) :
+    IsFiniteMeasure (ENNReal.ofReal σ • (Measure.count : Measure J)) :=
+  Measure.smul_finite _ ENNReal.ofReal_ne_top
+
+omit [Nonempty ι] in
+/-- [The observed market is an equilibrium by demands for `σ` times the counting measure](goal). -/
+theorem isObservedLFM_iff_isEquilibrium (hσ : 0 < σ) :
+    IsObservedLFM b v σ x p ↔
+      Continuum.IsEquilibrium (ENNReal.ofReal σ • Measure.count) v b x p := by
+  have hd : ∀ i, x i ∈ Continuum.demand (ENNReal.ofReal σ • Measure.count) (v i) p (b i) ↔
+      (∀ j, 0 ≤ x i j) ∧ σ * ∑ j, x i j * p j ≤ b i ∧ ∀ z : J → ℝ, (∀ j, 0 ≤ z j) →
+        σ * ∑ j, z j * p j ≤ b i → ∑ j, z j * v i j ≤ ∑ j, x i j * v i j := fun i => by
+    simp only [Continuum.demand, Set.mem_ofPred_eq, isBundle_smul_count_iff hσ,
+      pair_smul_count hσ.le, mul_le_mul_iff_right₀ hσ]
+  have := isFiniteMeasure_smul_count (J := J) σ
+  constructor
+  · intro h
+    refine ⟨.of_finite, (ae_smul_count_iff hσ).mpr h.price_nonneg,
+      ⟨fun i => (Measurable.of_discrete).aestronglyMeasurable, fun i =>
+        (ae_smul_count_iff hσ).mpr (h.x_nonneg i), (ae_smul_count_iff hσ).mpr h.x_sum_le⟩,
+      fun i => (hd i).mpr ⟨h.x_nonneg i, h.spend_le i, h.opt i⟩, ?_⟩
+    rw [integral_smul_count hσ.le, h.clears, mul_zero]
+  · intro h
+    have hc := h.clears
+    rw [integral_smul_count hσ.le] at hc
+    exact ⟨(ae_smul_count_iff hσ).mp h.price_nonneg, fun i => ((hd i).mp (h.mem_demand i)).1,
+      (ae_smul_count_iff hσ).mp h.feasible.sum_le, (mul_eq_zero.mp hc).resolve_left hσ.ne',
+      fun i => ((hd i).mp (h.mem_demand i)).2.1, fun i => ((hd i).mp (h.mem_demand i)).2.2⟩
+
+/-- **The observed market by first-order conditions.** For [`σ > 0`](hyp:hσ), [positive
+budgets](hyp:hb), [values in `[0, V]`](hyp:hv), and [buyers who each want some item](hyp:hv'), [`(x,
+p)` is an equilibrium of the observed Fisher market exactly when `x` satisfies `IsLimitLFM` at some
+multipliers `β` and `p j = max_i β i v i j`](goal). -/
+theorem isObservedLFM_iff_isLimitLFM {V : ℝ} (hσ : 0 < σ) (hb : ∀ i, 0 < b i)
+    (hv : IsBoundedValuation v V) (hv' : ∀ i, ∃ j, 0 < v i j) :
+    IsObservedLFM b v σ x p ↔ ∃ β, IsLimitLFM (ENNReal.ofReal σ • Measure.count) v b β x ∧
+      ∀ j, p j = topBid β (v · j) := by
+  have := isFiniteMeasure_smul_count (J := J) σ
+  have hpos : ∀ i, 0 < ∫ j, v i j ∂(ENNReal.ofReal σ • Measure.count) := fun i => by
+    rw [integral_smul_count hσ.le]
     obtain ⟨j, hj⟩ := hv' i
-    have hp : 0 < p j := (h.price_nonneg j).lt_of_ne fun h0 => hj.ne' (hfree i j h0.symm)
-    have h1 := (mul_pos (hb i) hj).trans_le (hone i j hp)
-    exact pos_of_mul_pos_right (pos_of_mul_pos_left h1 hp.le) hσ.le
-  have hswap : ∀ (i : ι) (c : ℝ), ∑ j, x i j * (c * p j) = c * ∑ j, x i j * p j := fun i c => by
-    rw [mul_sum]; exact sum_congr rfl fun j _ => by ring
-  have hspend : ∀ i, σ * ∑ j, x i j * p j = b i := by
-    intro i
-    refine le_antisymm (h.spend_le i) (le_of_mul_le_mul_right ?_ (hupos i))
-    calc b i * u i = ∑ j, x i j * (b i * v i j) := by
-          rw [hu, mul_sum]; exact sum_congr rfl fun j _ => by ring
-      _ ≤ ∑ j, x i j * (σ * u i * p j) :=
-          sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hbest i j) (h.x_nonneg i j)
-      _ = σ * (∑ j, x i j * p j) * u i := by rw [hswap]; ring
-  have htight : ∀ i j, 0 < x i j → b i * v i j = σ * u i * p j := by
-    intro i j hx
-    have h0 : ∑ j, x i j * (σ * u i * p j - b i * v i j) = 0 := by
-      have e : ∑ j, x i j * (σ * u i * p j - b i * v i j) =
-          (σ * ∑ j, x i j * p j) * u i - b i * u i := by
-        have e' : ∑ j, x i j * (b i * v i j) = b i * u i := by
-          rw [hu, mul_sum]; exact sum_congr rfl fun j _ => by ring
-        simp only [mul_sub, sum_sub_distrib]
-        rw [hswap, e']
-        ring
-      rw [e, hspend, sub_self]
-    have h1 := (sum_eq_zero_iff_of_nonneg fun j _ =>
-      mul_nonneg (h.x_nonneg i j) (sub_nonneg.mpr (hbest i j))).mp h0 j (mem_univ j)
-    linarith [(mul_eq_zero.mp h1).resolve_left hx.ne']
-  set β : ι → ℝ := fun i => b i / (σ * u i) with hβ
-  have hσu : ∀ i, 0 < σ * u i := fun i => mul_pos hσ (hupos i)
-  have hle : ∀ i j, β i * v i j ≤ p j := fun i j => by
-    rw [hβ, div_mul_eq_mul_div, div_le_iff₀ (hσu i)]
-    linarith [hbest i j]
-  have heq : ∀ i j, 0 < x i j → β i * v i j = p j := fun i j hx => by
-    rw [hβ, div_mul_eq_mul_div, div_eq_iff (hσu i).ne']
-    linarith [htight i j hx]
-  have hβ0 : ∀ i, 0 < β i := fun i => div_pos (hb i) (hσu i)
-  have hsum : ∀ j, 0 < p j → ∑ i, x i j = 1 := by
-    intro j hj
-    have h1 := (sum_eq_zero_iff_of_nonneg fun j _ =>
-      mul_nonneg (h.price_nonneg j) (sub_nonneg.mpr (h.x_sum_le j))).mp h.clears j (mem_univ j)
-    linarith [(mul_eq_zero.mp h1).resolve_left hj.ne']
-  have hp : ∀ j, p j = topBid β (v · j) := by
-    intro j
-    refine le_antisymm ?_ (topBid_le fun i => hle i j)
-    rcases (h.price_nonneg j).eq_or_lt with hj | hj
-    · rw [← hj]
-      exact topBid_nonneg (fun i => (hβ0 i).le) fun i => hv i j
-    · obtain ⟨i, -, hi⟩ : ∃ i ∈ univ, 0 < x i j := by
-        by_contra hcon
-        push Not at hcon
-        linarith [hsum j hj, sum_nonpos hcon]
-      rw [← heq i j hi]
-      exact le_topBid β (v · j) i
-  refine ⟨β, ?_, fun i => rfl, hp⟩
-  exact
-    { aesm := fun i => (Measurable.of_discrete).aestronglyMeasurable
-      x_nonneg := fun i => (ae_smul_count_iff hσ).mpr (h.x_nonneg i)
-      win_bid := fun i => (ae_smul_count_iff hσ).mpr fun j hx => by rw [heq i j hx, hp j]
-      x_sum_le := (ae_smul_count_iff hσ).mpr h.x_sum_le
-      x_sum_eq := (ae_smul_count_iff hσ).mpr fun j hj => hsum j (by rwa [hp j])
-      beta_pos := hβ0
-      spend_eq := fun i => by
-        rw [meanSpend, integral_smul_count hσ.le]
-        simp only [← hp]
-        exact hspend i }
+    exact mul_pos hσ (sum_pos' (fun j _ => hv.nonneg i j) ⟨j, mem_univ j, hj⟩)
+  rw [isObservedLFM_iff_isEquilibrium hσ, isEquilibrium_iff_isLimitLFM hv hpos hb]
+  simp only [Filter.EventuallyEq, ae_smul_count_iff hσ]
 
 end ExperimentLib.Economics
