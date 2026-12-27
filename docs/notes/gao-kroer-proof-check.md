@@ -8,8 +8,9 @@ non-exclusive distribution license 1.0.
 Read from: LaTeX source
 
 Status: formalized in `ExperimentLib/Papers/GaoKroer/`, with general results in
-`ExperimentLib/Economics/Market/Continuum/` and `ExperimentLib/Optimization/`. No independent review
-yet.
+`ExperimentLib/Economics/Market/Continuum/` and `ExperimentLib/Optimization/`. Two independent agent
+reviews are done, a re-derivation and a back-translation of every statement. The paper appeared in
+Operations Research 71(2), 2023; the published version was not compared.
 
 Each environment has its own counter (class option `\TheoremsNumberedThrough`). Assumption 1.
 Theorems 1 (equilibrium and optimality), 2 (programs give the equilibrium), 3 (fairness), 4 and 5
@@ -1174,6 +1175,17 @@ Remarks and nits; none changes a result once read as the outline says.
   `v_i(A) > 0`, so demand has no maximizer, and the conclusion stands.
 - **Proof of Corollary 2.** `Θ_i = {p* = β*_i v_i}` holds only as an inclusion.
 - **Proof of Lemma 7.** It cites itself where Lemma 6 is meant.
+- **Proof of Theorem 2.** The forward direction cites the quasilinear dual in place of the linear one.
+- **Proof of Theorem 4.** It uses the hull of Example 2 in the same too large form. The bounds on `s_i`
+  and `t_i` still follow from `z_i + w_i ≥ 0` when the intercepts differ.
+- **Proof of Theorem 5.** In the display for `Λ_i`, `(l − h)(c_i l + d_i)` should have `h − l`.
+- **Proof of Theorem 6.** In the program (CP), `w_nk` should be `w_{n−1,k}`, the box constraints should
+  range over `i ≤ n − 1`, and `w′_ik = −w′_ik` should be `w′_ik = −w_ik`.
+- **Proof of Theorem 10(d).** From equilibrium to optimality, it replaces the equilibrium price by `max_i
+  β*_i v_i` without showing that they agree. From optimality to equilibrium, it never checks the budget
+  constraint, which follows from the equation missing in Theorem 10(c). The Lean proof has both steps.
+- **Notation.** The `L^q` norm lacks the power `1/q`, the quasilinear dual has `β ∈ R^d` for `R^n`, and the
+  norm for countably many items ignores the weights `μ(θ)`.
 - **Proof of Theorem 10(a).** The claimed bound `Σ B_i log v_i(Θ)` is wrong when `v_i(Θ) < B_i`
   (for `v(Θ) = 1/2`, `B = 1` the supremum is `−1/2`, above `log(1/2)`). A finite bound exists. "`u* ∈
   U`" should be `u* − δ*`, up to free disposal.
@@ -1239,8 +1251,10 @@ paper leaves free items unsold. No bridge lemma is proved.
 
 ## What is not formalized, and why
 
-- **Theorem 8** (claim, moderate). It bounds running time, which needs a cost model for real
-  arithmetic and a proof of Theorem 7. See the upstream search for the ellipsoid method.
+- **Theorem 8** (claim, moderate). It bounds the number of operations by an explicit polynomial. That
+  needs Theorem 7 for convex programs with an operation count. PaperLib certifies polynomial time for a
+  rational ellipsoid method that finds a feasible point, with no exponent and no optimization form, so
+  a weaker claim of polynomial time may be within reach. It was not attempted.
 - **The high-probability half of Theorem 9.** It rests on a theorem of Kakade and Tewari that was not
   obtained, and its `G` has two meanings.
 - **The assembled standard form in Theorem 6**, with its dimensions and nonzero count. The Lean has
@@ -1277,7 +1291,9 @@ below were opened and read. The ones listed under "Upstream results used" were a
 | Stochastic dual averaging, strongly convex regularizer | partial | cslib-frontier `IsTimeVaryingFTRL.regret_le_add_sum_sub` (`MachineLearning/OnlineLearning/FTRL/Core.lean`) covers regularizers `tΨ`, without the iterate bound; PaperLib `Optimization.le_of_isMinOn_strongConvexOn` and `ftrl_one_step_le` (`Optimization/OnlineConvex/FTRL.lean`) give each step. Slug `sda`, terms `dual averaging`, `Xiao\|Nesterov`, `FTRL`, and slug `fair`, term `regularized dual averaging`: no composite RDA theorem |
 | Online-to-batch in expectation | partial | TauCeti `integral_risk_weightedAverage_le` (`Analysis/Optimization/Online/OnlineToBatch.lean`) assumes a bounded loss; Theorem 9 has only square-integrable values |
 | Kakade–Tewari fast rate with high probability | partial | cslib-frontier `measureReal_trueRisk_sgd_average_gt_le_log_bernstein` (`MachineLearning/LossMinimization/SGDHighProb.lean`): SGD, with a uniform variance term. LMLExplore `measure_exists_three_mul_sqrt_add_lt_sum_le` (`Probability/Martingale/Freedman.lean`): the peeled Freedman inequality behind such a proof, with different constants |
-| Ellipsoid method | partial | cslib-frontier `center_mem_of_ball_subset` (`Algorithms/Ellipsoid/Basic.lean`): feasibility with a strong separation oracle, step counts only. Lacks the optimization form and arithmetic cost |
+| Ellipsoid method | partial | cslib-frontier `center_mem_of_ball_subset` (`Algorithms/Ellipsoid/Basic.lean`): feasibility with a strong separation oracle, step counts only. PaperLib `RationalEllipsoid.finds_point_of_ball_subset` and `computableInPolyTime_run` (`Optimization/LinearProgramming/RationalEllipsoidRun.lean`, `EllipsoidPolyTime.lean`): a rational runner that finds a feasible point, in polynomial time on a Turing machine. Both lack the optimization form for convex programs and an explicit operation count |
+| Values ordered by likelihood ratio (Lemma 7) | partial | TauCeti `Probability/StochasticOrder/LikelihoodRatio.lean` orders probability laws; `IsRatioOrdered` is a pointwise condition on values. Found by the reviewer; hypotheses not compared in detail |
+| Cuts of the unit interval | partial | TauCeti `GameTheory/FairDivision/CutSet.lean`, with no equilibrium or Pareto statement. Found by the reviewer; hypotheses not compared in detail |
 
 ## Statement grades
 
@@ -1289,11 +1305,580 @@ verdicts. Keep it valid YAML: quote one-line values, and use | for the back-tran
 -->
 
 ```yaml
-- alias: "<alias name, as in Paper.lean>"
-  label: "<its paper_result label>"
-  grade: "<a grade from the Grades table in docs/proof-check-guide.md>"
+- alias: "sec_2_valuations"
+  label: "Section 2 (setup)"
+  grade: "matched"
   back_translation: |
-    <the Lean statement in plain mathematics, every definition unfolded>
+    Definition. On any measure space (Theta, mu), a family v_i is a valuation profile when each v_i is
+    integrable, v_i >= 0 almost everywhere, and the integral of v_i is positive. Budgets are separate
+    hypotheses of the results.
+- alias: "sec_2_feasible"
+  label: "Section 2 (setup)"
+  grade: "matched"
+  back_translation: |
+    Definition. For finitely many buyers, x is feasible when each x_i is a.e. strongly measurable,
+    x_i >= 0 a.e., and sum_i x_i <= 1 a.e.
+- alias: "sec_2_pure"
+  label: "Section 2 (setup)"
+  grade: "matched"
+  back_translation: |
+    Definition. x is pure when there are measurable sets A_i, pairwise disjoint up to null sets, with
+    x_i equal a.e. to the indicator of A_i. The sets need not cover Theta.
+- alias: "sec_2_demand"
+  label: "Section 2 (market equilibrium)"
+  grade: "matched"
+  back_translation: |
+    Definition. The demand at values w, prices p, budget b is the set of y that are a.e. measurable,
+    a.e. nonnegative, a.e. bounded, with integral of p y at most b, and with integral of w y at least
+    that of every such z. Supply does not enter.
+- alias: "sec_2_equilibrium"
+  label: "Section 2 (market equilibrium)"
+  grade: "matched"
+  back_translation: |
+    Definition. (x, p) is an equilibrium when p is integrable and a.e. nonnegative, x is feasible, each
+    x_i is in buyer i's demand at (v_i, p, B_i), and the integral of p (1 - sum_i x_i) is zero.
+- alias: "example_1"
+  label: "Example 1"
+  grade: "repair"
+  back_translation: |
+    The integral of theta^2 over [0, 1/2] is 1/24, and the integral over [0, 1] of
+    theta^2 (0.5 + 0.1 theta^2) is 14/75.
+- alias: "example_1_printed"
+  label: "Example 1"
+  grade: "counterexample"
+  back_translation: |
+    The integral over [0, 1] of theta^2 (0.5 + 0.1 theta) is 23/120, and the integral of
+    theta^2 (0.5 + 0.1 theta^2) is not 23/120.
+- alias: "p_eg_obj"
+  label: "Program (P_EG)"
+  grade: "regularity"
+  back_translation: |
+    Definition. The objective of x is sum_i B_i log(integral of v_i x_i), with Lean's log 0 = 0. It is
+    the paper's objective where every utility is positive.
+- alias: "p_eg"
+  label: "Program (P_EG)"
+  grade: "matched"
+  back_translation: |
+    Definition. x solves the program when it is feasible, every utility (integral of v_i x_i) is
+    positive, and its objective is at least that of every feasible y with all utilities positive.
+- alias: "d_eg_obj"
+  label: "Program (D_EG)"
+  grade: "regularity"
+  back_translation: |
+    Definition. The dual objective of (p, beta) is the integral of p minus sum_i B_i log beta_i, with
+    log 0 = 0. It is the paper's objective where every beta_i is positive.
+- alias: "d_eg_feasible"
+  label: "Program (D_EG)"
+  grade: "matched"
+  back_translation: |
+    Definition. (p, beta) is dual feasible when p is integrable and a.e. nonnegative, beta_i >= 0, and
+    beta_i v_i <= p a.e. for every i.
+- alias: "d_eg"
+  label: "Program (D_EG)"
+  grade: "matched"
+  back_translation: |
+    Definition. (p, beta) solves the dual when it is dual feasible, every beta_i is positive, and its
+    objective is at most that of every dual feasible (p', beta') with beta' positive.
+- alias: "thm_1_a"
+  label: "Theorem 1"
+  grade: "matched"
+  back_translation: |
+    For a finite atomless measure (every measurable set of positive measure has a subset of strictly
+    smaller positive measure), valuations v (integrable, nonnegative, positive total) and budgets
+    B_i > 0: there is x that solves the Eisenberg-Gale program and is pure.
+- alias: "thm_1_b"
+  label: "Theorem 1"
+  grade: "matched"
+  back_translation: |
+    For at least one buyer, a finite measure, valuations v, and B_i > 0: there is beta > 0 such that
+    (max_i beta_i v_i, beta) solves the dual, and every dual solution (p', beta') has beta' = beta and
+    p' = max_i beta_i v_i a.e.
+- alias: "thm_1_c"
+  label: "Theorem 1"
+  grade: "matched"
+  back_translation: |
+    For at least one buyer, valuations v, and B_i > 0, and any x and p: (x, p) is a market equilibrium
+    if and only if x solves the Eisenberg-Gale program and there is beta such that (p, beta) solves the
+    dual.
+- alias: "lemma_1_pure"
+  label: "Lemma 1"
+  grade: "matched"
+  back_translation: |
+    For a finite atomless measure and integrable v (signs arbitrary): the set of vectors
+    (integral of v_i x_i) over feasible x equals the set of vectors (integral of v_i over A_i) over
+    measurable, a.e. disjoint A_i.
+- alias: "lemma_1_convex"
+  label: "Lemma 1"
+  grade: "matched"
+  back_translation: |
+    For integrable v on any measure space, the set of utility vectors of feasible allocations is convex.
+- alias: "lemma_1_compact"
+  label: "Lemma 1"
+  grade: "matched"
+  back_translation: |
+    For a finite measure and integrable v, the set of utility vectors of feasible allocations is
+    compact.
+- alias: "lemma_2"
+  label: "Lemma 2"
+  grade: "matched"
+  back_translation: |
+    For at least one buyer, a finite measure, valuations v, and B_i > 0: there is exactly one beta > 0
+    that minimizes integral of max_i beta_i v_i minus sum_i B_i log beta_i over positive beta.
+- alias: "lemma_2_dual"
+  label: "Lemma 2"
+  grade: "regularity"
+  back_translation: |
+    Given a solution x of the Eisenberg-Gale program (a hypothesis here; it exists on a finite measure
+    space), valuations v, B_i > 0: every dual solution (p, beta) has beta_i = B_i / (integral of v_i x_i)
+    and p = max_i beta_i v_i a.e.
+- alias: "lemma_3_a"
+  label: "Lemma 3"
+  grade: "matched"
+  back_translation: |
+    For integrable v, B_i > 0, feasible x with all utilities positive, and dual feasible (p, beta) with
+    beta > 0: sum B_i - sum B_i log B_i + sum B_i log u_i(x) <= integral of p - sum B_i log beta_i.
+- alias: "lemma_3_b"
+  label: "Lemma 3"
+  grade: "regularity"
+  back_translation: |
+    For at least one buyer, valuations v, B_i > 0, feasible x, dual feasible (p, beta) with beta > 0:
+    x solves the primal and (p, beta) the dual if and only if the integral of p (1 - sum x_i) is 0,
+    each utility of x_i equals B_i / beta_i, and the integral of (p - beta_i v_i) x_i is 0 for each i.
+- alias: "lemma_3_strong_duality"
+  label: "Lemma 3"
+  grade: "side result"
+  back_translation: |
+    For at least one buyer, valuations v, B_i > 0, and a primal solution x: with
+    beta_i = B_i / (integral of v_i x_i), the pair (max_i beta_i v_i, beta) solves the dual.
+- alias: "thm_2"
+  label: "Theorem 2"
+  grade: "matched"
+  back_translation: |
+    For at least one buyer, valuations v, B_i > 0, a primal solution x and a dual solution (p, beta):
+    (x, p) is an equilibrium, and for every i the cost integral of p x_i is B_i and the utility of x_i
+    is B_i / beta_i.
+- alias: "thm_2_converse"
+  label: "Theorem 2"
+  grade: "matched"
+  back_translation: |
+    If (x, p) is an equilibrium, v are valuations and B_i > 0, then x solves the primal and (p, beta)
+    with beta_i = B_i / (integral of v_i x_i) solves the dual.
+- alias: "cor_1_feasible"
+  label: "Corollary 1"
+  grade: "side result"
+  back_translation: |
+    At an equilibrium (x, p) with valuations v and B_i > 0, (p, beta) with beta_i = B_i / utility of x_i
+    is dual feasible.
+- alias: "cor_1"
+  label: "Corollary 1"
+  grade: "matched"
+  back_translation: |
+    At an equilibrium (x, p) with valuations v and B_i > 0, and beta_i = B_i / utility of x_i: unsold
+    items cost zero in total, each utility equals B_i / beta_i, and the integral of
+    (p - beta_i v_i) x_i is zero.
+- alias: "cor_1_winning"
+  label: "Corollary 1"
+  grade: "matched"
+  back_translation: |
+    If x is feasible, (p, beta) dual feasible, v integrable, and (x, p, beta) satisfies the three KKT
+    conditions, then for each i, almost everywhere, x_i(theta) != 0 implies p(theta) = beta_i v_i(theta).
+- alias: "cor_2"
+  label: "Corollary 2"
+  grade: "matched"
+  back_translation: |
+    For at least one buyer, valuations v, B_i > 0, measurable A_i whose indicator allocation solves the
+    primal, and beta_i = B_i / (integral of v_i over A_i): beta_j v_j <= beta_i v_i a.e. on A_i for all
+    i, j; for every measurable S, the integral of max_k beta_k v_k over S is
+    sum_i beta_i (integral of v_i over S intersect A_i); (max beta v, beta) solves the dual; and the
+    KKT conditions hold.
+- alias: "cor_3"
+  label: "Corollary 3"
+  grade: "regularity"
+  back_translation: |
+    For at least one buyer, valuations v, B_i > 0, and measurable a.e. disjoint A_i, with
+    beta_i = B_i / (integral of v_i over A_i) and p = max beta v: there are prices making the indicator
+    allocation of A an equilibrium if and only if every integral of v_i over A_i is positive, p =
+    beta_i v_i a.e. on each A_i, and the integral of p over the complement of the union is zero.
+    Moreover, if any prices work, then p does.
+- alias: "sec_3_pareto"
+  label: "Section 3 (fairness definitions)"
+  grade: "matched"
+  back_translation: |
+    Definition. x is Pareto optimal when it is feasible and no feasible y gives every buyer at least as
+    much utility and some buyer strictly more.
+- alias: "sec_3_envy_free"
+  label: "Section 3 (fairness definitions)"
+  grade: "matched"
+  back_translation: |
+    Definition. x is envy-free when (utility to i of x_j) / B_j <= (utility to i of x_i) / B_i for all
+    i, j.
+- alias: "sec_3_proportional"
+  label: "Section 3 (fairness definitions)"
+  grade: "matched"
+  back_translation: |
+    Definition. x is proportional when (B_i / sum B) times the integral of v_i is at most the utility of
+    x_i, for every i.
+- alias: "thm_3_pareto"
+  label: "Theorem 3"
+  grade: "matched"
+  back_translation: |
+    At an equilibrium (x, p) with valuations v and B_i > 0, x is Pareto optimal.
+- alias: "thm_3_envy_free"
+  label: "Theorem 3"
+  grade: "matched"
+  back_translation: |
+    At an equilibrium (x, p) with valuations v and B_i > 0, x is budget-weighted envy-free.
+- alias: "thm_3_proportional"
+  label: "Theorem 3"
+  grade: "matched"
+  back_translation: |
+    At an equilibrium (x, p) with valuations v and B_i > 0, x is proportional.
+- alias: "sec_3_weller"
+  label: "Section 3 (Weller's fair division)"
+  grade: "matched"
+  back_translation: |
+    For n >= 1 buyers with valuations v, measurable A_i, and an equilibrium (indicators of A, p) with all
+    budgets 1/n: the allocation is Pareto optimal; integral of v_i over A_j is at most that over A_i;
+    p(A_i) = 1/n; every measurable S with p(S) <= 1/n has v_i(S) <= v_i(A_i); and for every measurable
+    S, p(S) = (1/n) sum_i v_i(S intersect A_i) / v_i(A_i).
+- alias: "lemma_4"
+  label: "Lemma 4"
+  grade: "matched"
+  back_translation: |
+    At an equilibrium with valuations v, B_i > 0, sum B_i = 1 and every integral of v_i equal to 1: the
+    integral of p is 1, and for every i the utility u_i satisfies B_i <= u_i <= 1 and
+    beta_i = B_i / u_i satisfies B_i <= beta_i <= 1.
+- alias: "sec_3_discrete"
+  label: "Section 3 (discrete item spaces)"
+  grade: "matched"
+  back_translation: |
+    For at least one buyer, any finite measure (atoms allowed), valuations v, and B_i > 0, an
+    equilibrium (x, p) exists. The rest of the claim (other results hold on discrete spaces) rests on
+    those results being stated on arbitrary measure spaces.
+- alias: "sec_3_discrete_no_pure"
+  label: "Section 3 (discrete item spaces)"
+  grade: "matched"
+  back_translation: |
+    There are a finite measure on a one-point space, two buyers, valuations, and positive budgets such
+    that the Eisenberg-Gale program has a solution and no pure solution.
+- alias: "sec_4_1_eval"
+  label: "Section 4.1 (eval and cut)"
+  grade: "matched"
+  back_translation: |
+    For a <= b and any c, d: the integral of c theta + d over [a, b] is
+    c/2 (b^2 - a^2) + d (b - a).
+- alias: "sec_4_1_cut"
+  label: "Section 4.1 (eval and cut)"
+  grade: "repair"
+  back_translation: |
+    If c != 0, c b + d >= 0, and c/2 (b^2 - a^2) + d (b - a) = u, then
+    b = (-d + sqrt(d^2 + c (c a^2 + 2 d a + 2 u))) / c. (Any such b is given by the formula; existence
+    of b in [a, 1] is not stated.)
+- alias: "sec_4_1_cut_counterexample"
+  label: "Section 4.1 (eval and cut)"
+  grade: "counterexample"
+  back_translation: |
+    For c = 1, d = 0, a = 0, u = 1/2: the interval [0, 1] has value 1/2, the printed discriminant
+    d^2 - c (c a^2 + 2 d a + 2 u) is negative, and the printed expression (with sqrt of a negative
+    number read as 0) is not 1.
+- alias: "assumption_1"
+  label: "Assumption 1"
+  grade: "matched"
+  back_translation: |
+    Definition. For n buyers, coefficients (c, d) are normalized linear values when c_i theta + d_i >= 0
+    for every theta in [0, 1], c_i/2 + d_i = 1, every d_i is in [0, 2], and d is strictly decreasing in
+    the buyer index. The values are v_i(theta) = c_i theta + d_i on the items [0, 1].
+- alias: "lemma_5"
+  label: "Lemma 5"
+  grade: "matched"
+  back_translation: |
+    For n >= 1 buyers with c_i/2 + d_i = 1, strictly decreasing d_i in [0, 2], B_i > 0, on [0, 1] with
+    Lebesgue measure: there are strictly increasing cuts a_0 = 0, ..., a_n = 1 and positive beta such that max_j beta_j v_j =
+    beta_i v_i on [a_{i-1}, a_i]; inside that interval every other buyer is strictly below; no other
+    cuts from 0 to 1 have the first property; the intervals with prices max beta v form an equilibrium;
+    and every equilibrium has these prices and this allocation a.e.
+- alias: "lemma_6"
+  label: "Lemma 6"
+  grade: "repair"
+  back_translation: |
+    For at least one buyer, integrable v_i that are positive a.e., and a Pareto optimal x: there are
+    budgets B_i >= 0 and prices p with (x, p) an equilibrium.
+- alias: "lemma_6_counterexample"
+  label: "Lemma 6"
+  grade: "counterexample"
+  back_translation: |
+    There are two buyers on [0, 1] with normalized valuations and a pure, Pareto optimal allocation x
+    such that no budgets B >= 0 and prices p make (x, p) an equilibrium.
+- alias: "lemma_7"
+  label: "Lemma 7"
+  grade: "matched"
+  back_translation: |
+    For n >= 1 buyers with c_i/2 + d_i = 1, nonincreasing d_i in [0, 2], and a feasible utility vector u
+    on [0, 1]: there are 0 = a_0 <= ... <= a_n = 1 with u_i at most the value to i of [a_{i-1}, a_i].
+- alias: "thm_4_rep"
+  label: "Theorem 4"
+  grade: "matched"
+  back_translation: |
+    Definition, n = m + 1 buyers, auxiliary z, w, s, t in R^m: u >= 0; u_1 <= z_1,
+    u_i <= z_i + w_{i-1} for 1 < i < n, u_n <= 1 + w_{n-1} (for n = 1, u_1 <= 1);
+    z_i = d_i s_i + (c_i/2) t_i; w_i = -d_{i+1} s_i - (c_{i+1}/2) t_i; s_i^2 <= t_i; z_i in [0, 1];
+    w_i in [-1, 0]; z_i + w_i >= 0.
+- alias: "thm_4"
+  label: "Theorem 4"
+  grade: "matched"
+  back_translation: |
+    For c_i/2 + d_i = 1 and nonincreasing d_i in [0, 2]: u is a feasible utility vector on [0, 1] if and
+    only if there are z, w, s, t satisfying those constraints.
+- alias: "thm_4_bounds"
+  label: "Theorem 4"
+  grade: "repair"
+  back_translation: |
+    If (u, z, w, s, t) satisfies the constraints, c_i/2 + d_i = 1, and d is strictly decreasing, then
+    every s_i and t_i is in [0, 1].
+- alias: "thm_4_counterexample"
+  label: "Theorem 4"
+  grade: "counterexample"
+  back_translation: |
+    There are two buyers with c_i/2 + d_i = 1, nonincreasing d in [0, 2], and a point satisfying the
+    constraints with t_1 > 1.
+- alias: "example_2"
+  label: "Example 2"
+  grade: "matched"
+  back_translation: |
+    For two buyers with c_i/2 + d_i = 1 and d_1 >= d_2 in [0, 2] (ties allowed): u is feasible on [0, 1]
+    if and only if u >= 0 and there is a in [0, 1] with u_1 <= c_1 a^2/2 + d_1 a and
+    u_2 <= c_2 (1 - a^2)/2 + d_2 (1 - a).
+- alias: "example_2_hull"
+  label: "Example 2"
+  grade: "repair"
+  back_translation: |
+    The convex hull of {(s, s^2) : 0 <= s <= 1} is {(s, t) : s^2 <= t <= s}.
+- alias: "example_2_hull_counterexample"
+  label: "Example 2"
+  grade: "counterexample"
+  back_translation: |
+    (0, 1) lies in {0 <= s <= 1, 0 <= t <= 1, s^2 <= t} and not in the convex hull of the arc.
+- alias: "thm_5"
+  label: "Theorem 5"
+  grade: "matched"
+  back_translation: |
+    For v_i = c_i theta + d_i nonnegative on [l, h], h above l, Lambda_i its positive integral, and sigma sorting
+    dhat_i = (h - l)(c_i l + d_i)/Lambda_i in nonincreasing order: the feasible utilities on [l, h] are
+    the image under diag(Lambda) P, P_ij = 1{i = sigma(j)}, of the feasible utilities on [0, 1] of
+    chat_{sigma j} theta + dhat_{sigma j}, chat_i = (h - l)^2 c_i / Lambda_i. That each normalized value
+    integrates to 1 is the separate statement thm_5_normalized.
+- alias: "thm_5_normalized"
+  label: "Theorem 5"
+  grade: "matched"
+  back_translation: |
+    For any c, d, l, h with every Lambda_i = c_i/2 (h^2 - l^2) + d_i (h - l) positive, and
+    chat_i = (h - l)^2 c_i / Lambda_i, dhat_i = (h - l)(c_i l + d_i) / Lambda_i: the integral of
+    chat_i theta + dhat_i over [0, 1] is 1 for every i.
+- alias: "algorithm_1"
+  label: "Algorithm 1"
+  grade: "regularity"
+  back_translation: |
+    Under the hypotheses of Theorem 5 and u feasible on [l, h]: call cuts greedy when they are
+    nondecreasing from l to h and each of the first n - 1 buyers in the order sigma gets exactly u.
+    Greedy cuts exist, and for every greedy choice the last buyer's piece is worth at least their u.
+- alias: "sec_4_3_values"
+  label: "Section 4.3 (program in u_ik)"
+  grade: "matched"
+  back_translation: |
+    Definition. With nondecreasing breakpoints from 0 to 1: c_ik theta + d_ik >= 0 on each closed piece,
+    and v_i equals it on each open piece.
+- alias: "sec_4_3_program"
+  label: "Section 4.3 (program in u_ik)"
+  grade: "matched"
+  back_translation: |
+    Definition. u_ik solves the program when each column (u_1k, ..., u_nk) is a feasible utility vector
+    on piece k, each total sum_k u_ik is positive, and sum_i B_i log(sum_k u_ik) is maximal among such.
+- alias: "thm_6_value"
+  label: "Theorem 6"
+  grade: "matched"
+  back_translation: |
+    For piecewise linear valuations v and B_i > 0: the program in u_ik has a solution, and for every
+    solution U and every solution x of the Eisenberg-Gale program on [0, 1], the two objective values
+    are equal.
+- alias: "thm_6_equilibrium"
+  label: "Theorem 6"
+  grade: "matched"
+  back_translation: |
+    For piecewise linear valuations v, B_i > 0, and a solution U: every equilibrium gives buyer i the
+    utility sum_k U_ik; and there are intervals [q_ik, r_ik] inside piece k, a.e. disjoint across
+    buyers (not stated to cover the piece), with value U_ik, such that giving buyer i the union over k
+    is an equilibrium allocation for some prices.
+- alias: "thm_6_piece"
+  label: "Theorem 6"
+  grade: "weaker"
+  back_translation: |
+    On [l, h] with l < h, nonnegative linear values all with positive integral, and sigma sorting the
+    normalized intercepts: u is feasible if and only if u_{sigma j} = Lambda_{sigma j} u'_j for some u'
+    satisfying the constraints of Theorem 4 for the normalized values. It is one ingredient of the conic
+    reformulation and needs every buyer to value the piece.
+- alias: "thm_6_quadratic"
+  label: "Theorem 6"
+  grade: "side result"
+  back_translation: |
+    s^2 <= t if and only if ((t, 1/2), s) is in the rotated second-order cone
+    {a, b >= 0, x^2 <= 2 a b}.
+- alias: "thm_6_log"
+  label: "Theorem 6"
+  grade: "side result"
+  back_translation: |
+    For u > 0: r <= log u if and only if the triple (r, 1, u) is in PaperLib's exponential cone.
+- alias: "lemma_8_item"
+  label: "Lemma 8"
+  grade: "matched"
+  back_translation: |
+    For n >= 1, any beta, beta' in R^n and any item theta: with i* the smallest maximizer of
+    beta_i v_i(theta) and g = v_{i*}(theta) e_{i*}:
+    max_i beta_i v_i(theta) + g . (beta' - beta) <= max_i beta'_i v_i(theta).
+- alias: "lemma_8"
+  label: "Lemma 8"
+  grade: "matched"
+  back_translation: |
+    For integrable v: with G_i the integral of g_i(theta),
+    integral of max beta v + G . (beta' - beta) <= integral of max beta' v.
+- alias: "algorithm_2_general"
+  label: "Algorithm 2"
+  grade: "matched"
+  back_translation: |
+    Definition. In a real inner product space, for a set M, a function Psi, and any sequence of vectors
+    g_t: a sequence beta_t is a dual averaging run when every beta_t (the start included) is in M and
+    beta_{t+1} minimizes gbar . b + Psi(b) over b in M, gbar the average of g_0, ..., g_t. The vectors
+    g_t are given inputs (no objective f, sampling law, or subgradient condition), and Psi and M are
+    arbitrary (no strong convexity or closedness).
+- alias: "algorithm_2"
+  label: "Algorithm 2"
+  grade: "matched"
+  back_translation: |
+    Definition (the market instance). Along items theta_1, theta_2, ..., a sequence beta^t is a run when
+    every beta^t is in the box prod [B_i, 1] and beta^{t+1} minimizes gbar^t . b - sum B_i log b_i over
+    the box, gbar^t the average of the subgradients v_{i*}(theta_r) e_{i*} at beta^r, r <= t, with ties
+    to the smallest index. algorithm_2_general is the general form.
+- alias: "algorithm_2_exists"
+  label: "Algorithm 2"
+  grade: "side result"
+  back_translation: |
+    For 0 < B_i <= 1, any start in the box, and any item sequence, the explicit recursion
+    beta^{t+1}_i = B_i / min(1, max(gbar^t_i, B_i)) is a run.
+- alias: "algorithm_2_unique"
+  label: "Algorithm 2"
+  grade: "side result"
+  back_translation: |
+    For 0 < B_i <= 1, every run equals the explicit recursion started at its first iterate.
+- alias: "algorithm_2_projection"
+  label: "Algorithm 2"
+  grade: "side result"
+  back_translation: |
+    For B_i in (0, 1] and positive g_i: B_i / min(1, max(g_i, B_i)) = min(max(B_i, B_i / g_i), 1).
+- alias: "thm_9_iterates"
+  label: "Theorem 9"
+  grade: "weaker"
+  back_translation: |
+    Setting: B_i > 0 summing to 1; measurable v_i, a.e. nonnegative, square integrable, with integral 1 under
+    mu; items theta_t independent, each with law mu (hence mu is a probability); a run of Algorithm 2 for
+    every outcome from one fixed start; a dual solution (p, beta*); sigma = min_i B_i;
+    G^2 = integral of max_i v_i^2.
+    For every t >= 1: E ||beta^t - beta*||^2 <= (6 + log t)/t * G^2/sigma^2. This is the first of the
+    paper's three bounds, matching it up to the setting's side conditions.
+- alias: "thm_9_averages"
+  label: "Theorem 9"
+  grade: "weaker"
+  back_translation: |
+    Setting: B_i > 0 summing to 1; measurable v_i, a.e. nonnegative, square integrable, with integral 1 under
+    mu; items theta_t independent, each with law mu (hence mu is a probability); a run of Algorithm 2 for
+    every outcome from one fixed start; a dual solution (p, beta*); sigma = min_i B_i;
+    G^2 = integral of max_i v_i^2.
+    For every t >= 1, with betabar^t the average of beta^1..beta^t:
+    E ||betabar^t - beta*||^2 <= (6 (1 + log t) + (log t)^2/2)/t * G^2/sigma^2. This is the second
+    bound; the high-probability bound is absent.
+- alias: "sec_6_demand"
+  label: "Section 6 (QLME)"
+  grade: "matched"
+  back_translation: |
+    Definition. The quasilinear demand is the set of a.e. measurable, nonnegative, bounded y with cost
+    integral of p y <= b that maximize the integral of (w - p) y among such bundles.
+- alias: "sec_6_qlme"
+  label: "Section 6 (QLME)"
+  grade: "repair"
+  back_translation: |
+    Definition. (x, p) is a quasilinear equilibrium when p is integrable and nonnegative, x is feasible
+    (including sum x_i <= 1), each x_i is in quasilinear demand, and the integral of p (1 - sum x_i)
+    is zero.
+- alias: "sec_6_qlme_counterexample"
+  label: "Section 6 (QLME)"
+  grade: "counterexample"
+  back_translation: |
+    There are one buyer on [0, 1], valuations, a positive budget, and prices p >= 0 with x in
+    quasilinear demand and integral of p (1 - x) = 0, such that x is not feasible.
+- alias: "p_qleg_obj"
+  label: "Programs (P_QLEG) and (D_QLEG)"
+  grade: "regularity"
+  back_translation: |
+    Definition. sum_i (B_i log(utility of x_i + delta_i) - delta_i), with u_i eliminated at its largest
+    allowed value and log 0 = 0.
+- alias: "p_qleg"
+  label: "Programs (P_QLEG) and (D_QLEG)"
+  grade: "matched"
+  back_translation: |
+    Definition. (x, delta) solves the primal when x is feasible, delta >= 0, every utility plus delta_i
+    is positive, and the objective is maximal among such points.
+- alias: "d_qleg"
+  label: "Programs (P_QLEG) and (D_QLEG)"
+  grade: "matched"
+  back_translation: |
+    Definition. (p, beta) solves the quasilinear dual when it is dual feasible, 0 < beta_i <= 1, and
+    integral of p - sum B_i log beta_i is minimal among such points.
+- alias: "thm_10_a"
+  label: "Theorem 10"
+  grade: "matched"
+  back_translation: |
+    For a finite atomless measure, integrable v, and B_i > 0: the quasilinear primal has a solution
+    (x, delta) with x pure.
+- alias: "thm_10_b"
+  label: "Theorem 10"
+  grade: "matched"
+  back_translation: |
+    For at least one buyer, a finite measure, integrable nonnegative v, B_i > 0: there is beta such that
+    (max beta v, beta) solves the quasilinear dual, and every dual solution has the same beta and
+    p = max beta v a.e.
+- alias: "thm_10_c"
+  label: "Theorem 10"
+  grade: "repair"
+  back_translation: |
+    For integrable nonnegative v, B_i > 0, feasible x, delta >= 0, dual feasible (p, beta) with
+    0 < beta <= 1: (x, delta) and (p, beta) are both optimal if and only if unsold items cost zero,
+    utility of x_i + delta_i = B_i / beta_i, delta_i (1 - beta_i) = 0, and the integral of
+    (p - beta_i v_i) x_i is zero.
+- alias: "thm_10_c_counterexample"
+  label: "Theorem 10"
+  grade: "counterexample"
+  back_translation: |
+    With one buyer, v = B = 1 on [0, 1] and x = p = beta = delta = 1: everything is feasible, unsold
+    items cost zero, B/beta <= utility + delta, delta (1 - beta) = 0, complementary slackness holds, and
+    (x, delta) is not optimal.
+- alias: "thm_10_d"
+  label: "Theorem 10"
+  grade: "repair"
+  back_translation: |
+    For at least one buyer, integrable nonnegative v and B_i > 0: (x, p) is a quasilinear equilibrium
+    (with supply feasibility) if and only if there are delta and beta with (x, delta) primal optimal and
+    (p, beta) dual optimal.
+- alias: "sec_6_bounds"
+  label: "Section 6 (bounds)"
+  grade: "repair"
+  back_translation: |
+    At a point satisfying the quasilinear KKT conditions with x feasible, beta > 0, integrable
+    nonnegative v and B_i > 0: B_i/beta_i <= integral of v_i + B_i, and
+    B_i / (integral of v_i + B_i) <= beta_i.
+- alias: "sec_6_bounds_counterexample"
+  label: "Section 6 (bounds)"
+  grade: "counterexample"
+  back_translation: |
+    With one buyer, v = 10 and B = 1 on [0, 1], there is an optimal primal and dual pair with
+    B / beta > 1 + B.
 ```
 
 ## Proof sketches
@@ -1306,10 +1891,282 @@ labels. Keep it valid YAML: quote the label, and use | for the sketch.
 -->
 
 ```yaml
-- label: "<a paper_result label>"
+- label: "Section 2 (setup)"
   sketch: |
-    <how the Lean proof goes, in two to six sentences; for a false result, the counterexample and
-    where the printed argument fails>
+    Definitions only. Values are integrable, nonnegative almost everywhere, and have positive
+    integral (`IsValuations`). An allocation is feasible when each share is measurable up to null
+    sets, nonnegative, and the shares sum to at most one almost everywhere (`IsFeasible`). It is
+    pure when the shares are indicators of almost everywhere disjoint measurable sets (`IsPure`).
+    The value of a bundle and the cost of a bundle are both the pairing \(\int w y\,d\mu\).
+- label: "Section 2 (market equilibrium)"
+  sketch: |
+    Definitions only. The demand of a buyer is the set of nonnegative bounded bundles that cost at
+    most the budget and have the highest value among such bundles, with no supply cap. An
+    equilibrium is an integrable nonnegative price and a feasible allocation of demanded bundles
+    with \(\int p\,(1-\sum_i x_i)\,d\mu = 0\).
+- label: "Example 1"
+  sketch: |
+    Direct integration of polynomials (`setIntegral_pow_add`). The left half is worth
+    \(\int_0^{1/2}\theta^2 = 1/24\) and the share \(0.5+0.1\theta^2\) is worth
+    \(0.5/3 + 0.1/5 = 14/75\). The printed \(23/120 = 0.5/3 + 0.1/4\) is the value of the share
+    \(0.5+0.1\theta\), so one of the two printed expressions is a typo.
+- label: "Program (P_EG)"
+  sketch: |
+    Definitions only. The objective is \(\sum_i B_i \log \langle v_i, x_i\rangle\). A solution is a
+    feasible allocation with all utilities positive whose objective is at least that of every
+    other feasible allocation with positive utilities, which avoids the convention
+    \(\log 0 = -\infty\).
+- label: "Program (D_EG)"
+  sketch: |
+    Definitions only. Dual feasibility asks for an integrable nonnegative price and
+    \(\beta \ge 0\) with \(p \ge \beta_i v_i\) almost everywhere. A solution has \(\beta > 0\)
+    and minimizes \(\int p - \sum_i B_i \log\beta_i\) over dual feasible points with positive
+    multipliers.
+- label: "Theorem 1"
+  sketch: |
+    For (a), the utility set is compact, so \(\prod_i u_i^{B_i}\) attains its maximum on it, and
+    the maximum is positive because an equal split gives everyone positive value; on an atomless
+    space the same utilities come from a pure allocation (`pureUtilitySet_eq`). For (b),
+    perturbing a primal solution toward any feasible allocation and letting the step go to zero
+    gives \(\sum_i \beta_i \langle v_i, y_i\rangle \le \sum_i B_i\) with
+    \(\beta_i = B_i/u_i\). Giving each item to the buyers with the largest \(\beta_i v_i\) then
+    shows that \(p = \max_i \beta_i v_i\) satisfies the KKT conditions, and strict concavity of
+    the logarithm in the gap identity (`gap_eq`) gives uniqueness. For (c), an equilibrium
+    satisfies KKT with \(\beta_i = B_i/u_i\), and conversely optimal pairs satisfy KKT, which
+    says each share is demanded. The paper instead derives (b) through its reduced dual and cites
+    nothing for strong duality.
+- label: "Lemma 1"
+  sketch: |
+    Convexity is convexity of the feasible allocations. For compactness, take a weakly convergent
+    subsequence of each buyer's shares against integrable functions
+    (`exists_subseq_isRandomizedTest_tendsto_integral_mul`), one buyer at a time; the supply
+    constraint survives the limit by testing against indicators. For \(U = U'\), add a slack
+    buyer for the unallocated mass and apply the Lyapunov-type partition theorem
+    `exists_measurable_simplex_partition_integral_eq` to the vector densities \(v_i e_i\). The
+    paper cites Dvoretzky, Wald, and Wolfowitz for this step.
+- label: "Lemma 2"
+  sketch: |
+    Existence: the multipliers \(B_i/u_i\) of a primal solution, with price
+    \(\max_i \beta_i v_i\), solve the dual, so they minimize the reduced objective. Uniqueness:
+    any other minimizer with price \(\max_i\beta'_i v_i\) is also a dual solution, so it closes
+    the duality gap with the same primal solution; the gap identity then forces
+    \(\beta'_i u_i = B_i\) and \(p' = \max_i \beta'_i v_i\) almost everywhere. The paper uses
+    compactness and strict convexity of the reduced dual instead.
+- label: "Lemma 3"
+  sketch: |
+    Weak duality: the dual value minus the primal value minus the constant equals
+    \(\int p(1-\sum x_i) + \sum_i \int (p-\beta_i v_i)x_i + \sum_i
+    (\beta_i u_i - B_i - B_i\log(\beta_i u_i/B_i))\), and every term is nonnegative (`gap_eq`,
+    `weak_duality`). The gap is zero exactly when the KKT conditions hold, so KKT points are
+    optimal. The converse needs a dual point that attains the primal value, which the paper does
+    not prove. It comes from the first-order condition at a primal solution
+    (`IsPrimalOptimal.sum_multiplier_le`, a limit of \(\log(1+tr)\) inequalities) applied to the
+    allocation that gives each item to the largest \(\beta_i v_i\).
+- label: "Theorem 2"
+  sketch: |
+    If \(x\) and \((p,\beta)\) are optimal, strong duality makes the gap zero, so the KKT
+    conditions hold. Then \(u_i = B_i/\beta_i\), buyer \(i\) pays
+    \(\int p x_i = \beta_i u_i = B_i\), and any affordable bundle \(z\) has value at most
+    \(\int p z/\beta_i \le u_i\) because \(p \ge \beta_i v_i\). Conversely an equilibrium gives
+    KKT with \(\beta_i = B_i/u_i\), hence optimality.
+- label: "Corollary 1"
+  sketch: |
+    Demand implies \(p \ge (B_i/u_i)\, v_i\) almost everywhere (buying any set cannot beat the
+    share) and that each buyer with positive utility spends the whole budget. So the price with
+    \(\beta_i = B_i/u_i\) is dual feasible and the three KKT conditions hold. Complementary
+    slackness, \(\int (p-\beta_i v_i)x_i = 0\) with a nonnegative integrand, gives
+    \(p = \beta_i v_i\) wherever \(x_i \ne 0\) (`IsKKT.ae_eq`).
+- label: "Corollary 2"
+  sketch: |
+    Apply the KKT conditions to the pure solution \(x_i = 1_{A_i}\) with
+    \(\beta_i = B_i/v_i(A_i)\). On \(A_i\) the price equals \(\beta_i v_i\), which is at least
+    every \(\beta_j v_j\). The price is \(\sum_i \beta_i v_i 1_{A_i}\) almost everywhere
+    (`IsKKT.price_eq_sum`), so integrating over \(S\) gives
+    \(p(S) = \sum_i \beta_i v_i(S\cap A_i)\).
+- label: "Corollary 3"
+  sketch: |
+    Necessity reads the three conditions off the KKT conditions of an equilibrium, using
+    \(\beta_i = B_i/v_i(A_i)\). Sufficiency checks that
+    \((1_{A}, \max_i\beta_i v_i, \beta)\) satisfies KKT, which needs \(v_i(A_i) > 0\) for every
+    buyer; the paper leaves that condition implicit. The second claim is that whenever some price
+    supports the sets, \(\max_i \beta_i v_i\) does.
+- label: "Section 3 (fairness definitions)"
+  sketch: |
+    Definitions only: Pareto optimality among feasible allocations, budget-weighted envy-freeness
+    \(\langle v_i, x_j\rangle/B_j \le \langle v_i, x_i\rangle/B_i\), and proportionality, each
+    buyer getting at least \(B_i/\sum_j B_j\) of the value of everything.
+- label: "Theorem 3"
+  sketch: |
+    Pareto optimality: \(p \ge \beta_i v_i\) gives
+    \(\beta_i \langle v_i, y_i\rangle \le \int p\, y_i\), so an allocation that dominates the
+    equilibrium would cost more than \(\sum_i B_i = \int p\), which is all there is to pay.
+    Envy-freeness: buyer \(i\) can afford \((B_i/B_j)\, x_j\). Proportionality: buyer \(i\) can
+    afford the constant share \(B_i/\sum_j B_j\), since total price equals total budget.
+- label: "Section 3 (Weller's fair division)"
+  sketch: |
+    With equal budgets \(1/n\), Pareto optimality and envy-freeness are Theorem 3, each share
+    costs \(1/n\) because budgets are spent, and a set costing at most \(1/n\) is affordable, so
+    it is not worth more than \(A_i\). The price formula is the sum
+    \(p = \sum_i \beta_i v_i 1_{A_i}\) with \(\beta_i = (1/n)/v_i(A_i)\). The paper prints
+    \(v_i(\Theta)\) in that denominator.
+- label: "Lemma 4"
+  sketch: |
+    Budgets are spent and unsold items are free, so \(\int p = \sum_i B_i = 1\). Proportionality
+    gives \(u_i \ge B_i\), and \(x_i \le 1\) with \(v_i(\Theta) = 1\) gives \(u_i \le 1\). The
+    bounds on \(\beta_i = B_i/u_i\) follow.
+- label: "Section 3 (discrete item spaces)"
+  sketch: |
+    Existence of an equilibrium never uses atomlessness: compactness gives a primal solution and
+    Theorem 1(c) turns it into an equilibrium on any finite measure. For the failure of pure
+    solutions, take one item of unit mass and two identical buyers. Both need positive utility,
+    so both sets would contain the single point, which contradicts disjointness.
+- label: "Section 4.1 (eval and cut)"
+  sketch: |
+    The value of \([a,b]\) is the elementary integral. For the cut, substituting
+    \(u = \tfrac c2(b^2-a^2) + d(b-a)\) shows
+    \(d^2 + c(ca^2+2da+2u) = (cb+d)^2\), and \(cb+d \ge 0\) lets the square root be taken,
+    given \(c \ne 0\). The paper prints a minus sign after \(d^2\); with \(v(\theta) = \theta\),
+    \(a = 0\), and \(u = 1/2\) that discriminant is negative.
+- label: "Assumption 1"
+  sketch: |
+    Definition only: \(v_i(\theta) = c_i\theta + d_i\) on \([0,1]\). Normalization
+    \(c_i/2 + d_i = 1\), the range \(d_i \in [0,2]\), and the order of the intercepts are
+    hypotheses of the results that use them.
+- label: "Lemma 5"
+  sketch: |
+    Take a primal solution and replace it by the consecutive intervals of Lemma 7, which give
+    every buyer at least as much, so the interval allocation is also optimal and has strictly
+    positive pieces. KKT gives \(p = \beta_i v_i\) almost everywhere on piece \(i\), and by
+    continuity of linear functions on its closure. If some other buyer tied at an interior point,
+    two linear functions with a one-sided order would coincide, and normalization with distinct
+    intercepts rules that out, so the winner is strict inside each piece. Strictness gives
+    uniqueness of the cuts, and since dual solutions are unique, every equilibrium has the same
+    price and, away from the finitely many cuts, the same allocation.
+- label: "Lemma 6"
+  sketch: |
+    Separate the Pareto utility vector from the interior of the set of vectors below the utility
+    set, which gives weights \(\beta \ge 0\), not all zero, that the allocation maximizes. With
+    \(p = \max_i\beta_i v_i\) and \(B_i = \beta_i u_i\), maximality gives market clearing and
+    complementary slackness, and \(p > 0\) almost everywhere because every value is positive, so
+    zero-budget buyers can buy only null sets. Without positivity the lemma fails: with
+    \(v_1 = 4\max(1-2\theta, 0)\) and \(v_2 = 1\), giving buyer 1 the left half and buyer 2 the
+    right half is Pareto optimal, but supporting it forces buyer 2 to pay nothing and still have
+    positive value, which no price allows. The printed proof takes \(B_i = \beta_i u_i\) with
+    \(\beta_i\) possibly zero and then treats the pair as an equilibrium.
+- label: "Lemma 7"
+  sketch: |
+    Linear normalized values with descending intercepts are ratio ordered:
+    \(v_j(\theta) v_i(\theta') \le v_i(\theta) v_j(\theta')\) for \(i<j\) and
+    \(\theta \le \theta'\). Induct on the number of buyers. Move buyer 1 to an interval at the
+    left end with the same utility; what others held there is exchanged for buyer 1's holdings
+    on the right in proportion to its value for them, and the ratio order shows nobody loses
+    (`exists_first_cut`). Recursing on the remainder gives the cuts. The paper instead takes an
+    equilibrium of an auxiliary market.
+- label: "Theorem 4"
+  sketch: |
+    Write \(V_i(a) = d_i a + (1-d_i)a^2\) for the value of \([0,a]\). Necessity takes the cuts of
+    Lemma 7 and sets \(s = a\) and \(t = a^2\). Sufficiency takes, for each constraint pair, the
+    cut \(b_i\) with \(V_{i+1}(b_i) = -w_i\) by the intermediate value theorem, shows
+    \(z_i \le V_i(b_i)\) from \(s_i^2 \le t_i\) by a convexity argument
+    (`le_cum_of_epigraph`), and shows the cuts are monotone, so they allocate at least \(u\).
+    With \(d_i > d_{i+1}\) the constraints force \(s_i, t_i \in [0,1]\) since
+    \(z_i+w_i = (d_i-d_{i+1})(s_i-t_i)\). With tied intercepts that difference is zero, and two
+    constant buyers admit \((s,t) = (0,100)\), which refutes the printed bounds.
+- label: "Example 2"
+  sketch: |
+    With two buyers the cuts are \(0, a, 1\), which gives the description of the utility set. The
+    convex hull of \(\{(s,s^2): s\in[0,1]\}\) is \(\{s^2 \le t \le s\}\): one inclusion is
+    convexity of that set, and the other writes a point as a mixture of a diagonal point and an
+    arc point. The printed set \(\{0 \le s,t \le 1,\ s^2 \le t\}\) contains \((0,1)\), which has
+    \(t > s\).
+- label: "Theorem 5"
+  sketch: |
+    Substituting \(\theta = l + (h-l)x\) turns the integral of \(v_i\) over a subinterval into
+    \(\Lambda_i\) times the integral of a normalized linear value over the preimage, with
+    \(\Lambda_i = v_i([l,h])\). Sorting the normalized intercepts in descending order makes the
+    cut characterization apply on both sides, so the cuts map affinely into each other. Written
+    with \(D = \mathrm{diag}(\Lambda)\) and the permutation matrix, this is
+    \(U = DP\,\hat U\).
+- label: "Algorithm 1"
+  sketch: |
+    Lemma 7 gives cuts that meet the utilities of all buyers. A buyer with positive values has a
+    strictly increasing integral in the right endpoint, so any greedy run that gives each of the
+    first \(n-1\) buyers exactly \(u_i\) has the same cuts, by induction. The last buyer then
+    gets the same final interval, which is worth at least \(u_n\).
+- label: "Section 4.3 (program in u_ik)"
+  sketch: |
+    Definitions only: values that are linear on each of the \(K\) pieces, and solutions of the
+    program that maximizes \(\sum_i B_i \log \sum_k u_{ik}\) over vectors
+    \((u_{1k},\dots,u_{nk})\) in the utility set of piece \(k\).
+- label: "Theorem 6"
+  sketch: |
+    An allocation on \([0,1]\) is the same as independent allocations on the pieces, so
+    \(u\) is feasible exactly when it is a sum of feasible \(u_{\cdot k}\)
+    (`mem_utilitySet_iff_pieces`); hence the program in \(u_{ik}\) has the value of the
+    Eisenberg-Gale program. On each piece, buyers sorted by normalized intercept can be given
+    intervals worth at least \(u_{ik}\), including buyers with no value on the piece, and
+    optimality with strict monotonicity of the logarithm makes these exact. The conic
+    constraints are the set of Theorem 4 on pieces with all values positive, together with the
+    rotated second-order cone form of \(s^2\le t\) and the exponential cone form of the
+    logarithm. The paper's assembled standard form, its dimensions, its nonzero count, and the
+    recovery of the dual optimum are not formalized.
+- label: "Lemma 8"
+  sketch: |
+    Let \(i^*\) be the smallest index attaining \(\max_i \beta_i v_i(\theta)\). Then
+    \(\max_i \beta'_i v_i \ge \beta'_{i^*}v_{i^*}\), which equals the value at \(\beta\) plus
+    \(v_{i^*}(\beta'_{i^*}-\beta_{i^*})\), so \(v_{i^*} e_{i^*}\) is a subgradient. The selection
+    is measurable, so integrating gives the subgradient of the expected maximum.
+- label: "Algorithm 2"
+  sketch: |
+    The update minimizes a separable function over the box \(\prod_i [B_i,1]\), and the
+    one-dimensional inequality \(\log x \le x-1\) shows the minimizer is
+    \(B_i/\min(1,\max(g_i,B_i))\), the printed projection when \(g_i>0\). The regularizer is
+    strongly convex with modulus \(\min_i B_i\), so the minimizer is unique and the run is
+    determined by its start and the items. A witness with two buyers and independent uniform
+    items shows the assumptions can all hold.
+- label: "Theorem 9"
+  sketch: |
+    Algorithm 2 is dual averaging, and a pathwise bound, proved by strong convexity of the
+    cumulative objective and induction, controls
+    \(\tfrac{t\sigma}{2}\|\beta^t-\beta^*\|^2\) plus the regret terms by a first-step term and
+    \(\sum \|g\|^2/(2\tau\sigma)\). Each iterate is independent of the next item and
+    \(\beta^*\) minimizes the dual objective, so the regret terms have nonnegative mean.
+    Bounding the harmonic number and the first step gives
+    \((6+\log t)G^2/(t\sigma^2)\) for \(t \ge 2\), and \(t = 1\) follows from
+    \(n \le 1/\sigma^2\). The bound for the averages follows from convexity of the squared norm
+    and \(\sum_{\tau\le t}(6+\log\tau)/\tau \le 6(1+\log t) + \tfrac12\log^2 t\). The paper
+    cites Xiao (2010) for both; the high-probability bound is not formalized.
+- label: "Section 6 (QLME)"
+  sketch: |
+    Definitions only. A quasilinear buyer maximizes \(\langle v_i - p, x\rangle\) within the
+    budget, and an equilibrium includes supply feasibility and free unsold items. The printed
+    definition omits feasibility: one buyer with value 2 can then hold two units of each item on
+    the left half.
+- label: "Programs (P_QLEG) and (D_QLEG)"
+  sketch: |
+    Definitions only. The primal maximizes
+    \(\sum_i (B_i\log(\langle v_i,x_i\rangle+\delta_i) - \delta_i)\) over feasible \(x\) and
+    \(\delta\ge0\), and the dual is the Eisenberg-Gale dual with the added cap \(\beta_i\le1\).
+- label: "Theorem 10"
+  sketch: |
+    For a solution, the first-order condition toward any feasible \((y,\delta')\), with
+    \(\beta_i = B_i/(\langle v_i,x_i\rangle+\delta_i)\), gives \(\beta_i\le1\),
+    \(\delta_i(1-\beta_i)=0\) (vary one slack), and welfare maximality of \(x\) (keep the
+    slacks), so \(p=\max_i\beta_i v_i\) satisfies the KKT conditions; a gap identity gives weak
+    duality, uniqueness, and the converse. Existence maximizes a continuous function of the
+    utilities on the compact utility set, with the best slack \(\max(u_i,B_i)-u_i\), and
+    purification gives a pure solution. An equilibrium satisfies KKT with \(\delta_i\) the
+    unspent budget, using its own price, and KKT points are equilibria. The printed conditions in
+    (c) omit \(\langle v_i,x_i\rangle+\delta_i = B_i/\beta_i\): with one buyer and
+    \(v=B=1\), the point \(x=1\), \(\delta=1\), \(p=\beta=1\) passes them although
+    \(\delta=0\) is strictly better.
+- label: "Section 6 (bounds)"
+  sketch: |
+    Feasibility gives \(\langle v_i,x_i\rangle \le v_i(\Theta)\), and
+    \(\delta_i(1-\beta_i)=0\) with the utility equation gives \(\delta_i\le B_i\). So
+    \(B_i/\beta_i \le v_i(\Theta)+B_i\) and \(\beta_i \ge B_i/(v_i(\Theta)+B_i)\). The printed
+    bound \(1+B_i\) needs \(v_i(\Theta)\le1\): a single buyer with \(v=10\) and \(B=1\) has
+    \(\beta = 1/10\).
 ```
 
 ## Verification
@@ -1326,13 +2183,10 @@ labels. Keep it valid YAML: quote the label, and use | for the sketch.
   (compact and convex, for finite measures) was read, and Theorem 4 only as its introduction
   describes it. Kakade and Tewari and the Ben-Tal and Nemirovski notes were not read.
 - **Lean.** `scripts/axcheck.sh GaoKroer` passes: standard axioms only, no alias flagged vacuous, and
-  a witness for each sequence label. Only the paper's own target was built, not the full library.
+  a witness for each sequence label. The full library builds, and `scripts/check-witness-deps.py --only GaoKroer` passes.
 - **Mirror test.** `tests/test_exact_gao_kroer.py`, in exact fractions except for logarithms: the
   counterexamples, Theorem 4 on a grid, Theorem 5 on three examples, the update of Algorithm 2, and Theorem 9 by exact
   enumeration of ten steps in a two-item market.
-- **Not done.** No independent review. `docs/papers.json` is not regenerated, so
-  `scripts/check-witness-deps.py` has not run; each witness applies its label's theorems by
-  construction.
 
 ## Upstream results used
 

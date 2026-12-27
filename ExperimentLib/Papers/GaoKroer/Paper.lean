@@ -26,8 +26,10 @@ open ExperimentLib.ResultsIndex ExperimentLib.Economics.Continuum
   authors := ["Yuan Gao", "Christian Kroer"]
   arxiv := "2010.03025"
   arxivVersion := 5
-  venue := "arXiv:2010.03025v5 (2021)"
+  venue := "Operations Research 71(2), 688-707 (2023)"
+  doi := "10.1287/opre.2022.2344"
   source := .latex
+  review := .rederivation
   license := "arXiv non-exclusive distribution license 1.0"
   formalPapers := .ineligible
   linear := []
@@ -198,10 +200,10 @@ alias sec_4_1_cut := cut_formula
 @[paper_result "Section 4.1 (eval and cut)" (verdict := corrected) (severity := nit)]
 alias sec_4_1_cut_counterexample := cut_formula_printed_counterexample
 
-/-- Linear values `c_i θ + d_i`. Results that need the normalization, the signs, or the order of the
-intercepts assume them. -/
+/-- Nonnegative linear values `c_i θ + d_i` with integral one and strictly decreasing intercepts.
+Results assume only the parts that they need. -/
 @[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
-alias assumption_1 := lin
+alias assumption_1 := IsNormalizedLinear
 
 /-- Consecutive intervals with unique breakpoints are the only equilibrium allocation. -/
 @[paper_result "Lemma 5" (verdict := asStated)]
@@ -246,6 +248,9 @@ alias example_2_hull_counterexample := convexHull_parabola_printed_counterexampl
 1]`. -/
 @[paper_result "Theorem 5" (verdict := asStated) (severity := nit)]
 alias thm_5 := utilitySet_eq_image
+/-- The rescaled values have integral one. -/
+@[paper_result "Theorem 5" (verdict := asStated) (severity := nit)]
+alias thm_5_normalized := setIntegral_hat
 
 /-- The greedy cuts exist and meet the utilities, with equality for all but the last buyer. -/
 @[paper_result "Algorithm 1" (verdict := asStated) (severity := nit)]
@@ -282,8 +287,9 @@ alias thm_6_log := le_log_iff_mem_cone
 /-- The ellipsoid method, cited from lecture notes of Ben-Tal and Nemirovski. -/
 paper_not_formalized "Theorem 7" (scope := cited)
 
-/-- A bound on running time. It needs a cost model for real arithmetic and Theorem 7. The printed
-`n⁴ K` is not what the proof derives, which is `(n K)⁴`. -/
+/-- A bound on running time. It needs Theorem 7 for convex programs with an explicit count of
+operations; upstream has only polynomial time, with no exponent, for finding a feasible point. The
+printed `n⁴ K` is not what the proof derives, which is `(n K)⁴`. -/
 paper_not_formalized "Theorem 8" (severity := moderate)
 
 /-- Rounded output of a solver. -/
@@ -301,7 +307,10 @@ alias lemma_8_item := add_sum_subgrad_le
 @[paper_result "Lemma 8" (verdict := asStated)]
 alias lemma_8 := add_sum_integral_subgrad_le
 
-/-- Stochastic dual averaging. -/
+/-- Dual averaging for a general regularizer and given subgradients. -/
+@[paper_result "Algorithm 2" (verdict := asStated) (scope := definition)]
+alias algorithm_2_general := ExperimentLib.Optimization.IsDualAveraging
+/-- Stochastic dual averaging for the dual of the market. -/
 @[paper_result "Algorithm 2" (verdict := asStated) (scope := definition)]
 alias algorithm_2 := IsSDA
 /-- It can be run from any start. -/

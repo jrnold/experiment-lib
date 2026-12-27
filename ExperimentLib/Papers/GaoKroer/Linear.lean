@@ -39,6 +39,14 @@ namespace ExperimentLib.GaoKroer
 /-- [Linear values](goal) `c i θ + d i`. -/
 def lin {n : ℕ} (c d : Fin n → ℝ) (i : Fin n) (θ : ℝ) : ℝ := c i * θ + d i
 
+/-- Assumption 1: [the values `c i θ + d i` are nonnegative on `[0, 1]`, integrate to one, and have
+strictly decreasing intercepts in `[0, 2]`](goal). -/
+structure IsNormalizedLinear {n : ℕ} (c d : Fin n → ℝ) : Prop where
+  nonneg : ∀ i, ∀ θ ∈ Set.Icc (0 : ℝ) 1, 0 ≤ lin c d i θ
+  normalized : ∀ i, c i / 2 + d i = 1
+  mem_Icc : ∀ i, d i ∈ Set.Icc (0 : ℝ) 2
+  strictAnti : StrictAnti d
+
 /-! ### Normalized linear values on `[0, 1]` -/
 
 /-- A normalized linear value with intercept in `[0, 2]` is positive inside `(0, 1)`. -/
