@@ -1,7 +1,7 @@
 module
 
 /-
-Vacuity checks for `ExperimentLib.Papers.LiaoKroer.PacingEquilibrium`: a two-buyer,
+Vacuity checks for the results of `ExperimentLib.Papers.LiaoKroer`: a two-buyer,
 two-item FPPE with one paced and one unpaced buyer and no ties, to which each main result applies
 with every hypothesis discharged.
 
@@ -11,7 +11,6 @@ Values `v = [[2, 0], [1/2, 1]]` (buyer × item), budgets `b = (1, 2)`, multiplie
 and buyer 1 wins item 1 with `1` left over (unpaced, SCS holds).
 -/
 public import ExperimentLib.Papers.LiaoKroer.Counterexample
-public import ExperimentLib.Papers.LiaoKroer.PacingEquilibrium
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum

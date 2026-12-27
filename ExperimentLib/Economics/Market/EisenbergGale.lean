@@ -25,7 +25,7 @@ strict-convexity margin, and so are unique. Without ties `H` is separable near t
 with gradient `µ̄ − b/β = −δ` and Hessian `diag(bᵢ/βᵢ²)`.
 
 These results were proved for Liao and Kroer (2023) and moved here from
-`ExperimentLib/Papers/LiaoKroer/PacingEquilibrium.lean` (JRN-663), so that other papers on pacing
+`ExperimentLib/Papers/LiaoKroer/` (JRN-663), so that other papers on pacing
 equilibria can use them.
 
 ## Main definitions

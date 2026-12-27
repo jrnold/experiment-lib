@@ -1,14 +1,14 @@
 # Proof check: Liao & Kroer, "Statistical Inference and A/B Testing for First-Price Pacing Equilibria" (arXiv:2301.02276)
 
 Lean: `ExperimentLib/Papers/LiaoKroer/` (namespace `ExperimentLib.LiaoKroer`):
-`ObservedFPPE.lean` (Definition 3 with the supply separate, Lemma 5), `PacingEquilibrium.lean` (the
-budget split in a proportional market), `Counterexample.lean` (the one-buyer market),
-`Witness.lean`, `Paper.lean` (the index), and `Deprecated.lean` (old names). The finite FPPE market
-is in `ExperimentLib/Economics/Market/FPPE.lean`, and its equilibrium identities, Fact 1, the
-Eisenberg-Gale results, scaling, and derivatives are in
-`ExperimentLib/Economics/Market/EisenbergGale.lean` (namespace `ExperimentLib.Economics`). The
-aliases use only `propext`, `Classical.choice`, and `Quot.sound`. The Python mirror is
-`tests/test_exact_liao_kroer.py`, added on 2026-12-21.
+`Counterexample.lean` (Lemma 5), `Witness.lean`, `Paper.lean` (the index), and `Deprecated.lean`
+(old names). The finite FPPE market is in `ExperimentLib/Economics/Market/FPPE.lean`, and its
+equilibrium identities, Fact 1, the Eisenberg-Gale results, scaling, and derivatives are in
+`ExperimentLib/Economics/Market/EisenbergGale.lean` (namespace `ExperimentLib.Economics`). Two more
+files there were moved from this folder for the long version of the paper (arXiv:2406.15522):
+`Observed.lean` (Definition 3 with the supply separate, Lemma 5) and `BudgetSplit.lean` (the budget
+split in a proportional market, and the one-buyer counterexamples). The aliases use only `propext`,
+`Classical.choice`, and `Quot.sound`. The Python mirror is `tests/test_exact_liao_kroer.py`, added on 2026-12-21.
 
 Provenance: moved on 2026-12-13 from the budget-splitting project's `prior-work/`
 (`PriorWork/LiaoKroer.lean`, `PriorWork/Witness/LiaoKroer.lean`, `PriorWork/FPPE.lean`, written
@@ -881,9 +881,10 @@ that the two agree.
   Lemma 5 with supply folded (`isFPPE_scale_iff`); and, without ties, the gradient of Lemma 7
   (`partialDeriv_egObjective`). The Hessian (`hasDerivAt_partialDeriv_egObjective`) is a side result:
   Lemma 7 states none.
-- In `ObservedFPPE.lean`: Definition 3 and both displays of Lemma 5, the second corrected.
-- In `Counterexample.lean`: the counterexamples to the Section 4 estimator and to Lemma 5.
-- In `PacingEquilibrium.lean`: the rescaled and the printed estimator in a proportional market.
+- In `Economics/Market/Observed.lean`: Definition 3 and both displays of Lemma 5, the second corrected.
+- In `Counterexample.lean`: the counterexample to Lemma 5.
+- In `Economics/Market/BudgetSplit.lean`: the rescaled and the printed estimator in a proportional
+  market, and the counterexamples to the Section 4 estimator.
 
 ## What is not formalized, and why
 

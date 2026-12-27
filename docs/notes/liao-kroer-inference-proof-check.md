@@ -313,7 +313,7 @@ results:
     readings:
       - choice: "the supply sigma"
         reading: "sigma = 1/t for the sampled market, and sigma folded into the values gives the repository's IsFPPE"
-        evidence: "isObservedFPPE_iff in Papers/LiaoKroer"
+        evidence: "isObservedFPPE_iff in Economics/Market/Observed.lean"
   - label: "Equation (17)"
     kind: "result"
     source: "cited: Conitzer et al. (2022)"
@@ -2085,7 +2085,7 @@ Checked: exactly in `checks.py` part A. In `checks2.py`, a two-buyer market with
 `π = 1/4`, `t = 1000`, and no effect gave a mean of −0.2799 (predicted −0.28) for the printed
 estimator and 0.0002 for the repaired one, whose scaled variance was 0.432 (formula 0.420). The
 conference version's Lean counterexample, `printedEstimator_ne_effect` in
-`Papers/LiaoKroer/Counterexample.lean`, applies to the same design.
+`Economics/Market/BudgetSplit.lean`, applies to the same design.
 
 ### 2. Equation (29): the A/B confidence interval (major)
 
@@ -2325,7 +2325,7 @@ note and `docs/notes/upstream-map.md` are stale on this point.
 | Finite linear Fisher market, primal program | present | this repo's `Economics/Market/Fisher.lean` (`IsWalrasian.isEGOptimal`, `IsEGOptimal.isWalrasian`, `exists_isEGOptimal`); cslib-frontier `GameTheory/Market/EisenbergGale.lean` (`LinearFisherMarket`) |
 | Its dual program and strong duality | partial | `dual`: `dual (program\|objective)`, `strong duality`, `bang.?per.?buck`. cslib-frontier `eisenbergGaleDualPrice` gives the dual prices of a primal optimum; no file states `min H` over the multipliers |
 | Finite FPPE and its dual program | present | this repo's `Economics/Market/{FPPE,EisenbergGale,Smoothness}.lean` |
-| Observed FPPE with supply `σ`, scaling | present, in a paper folder | `Papers/LiaoKroer/ObservedFPPE.lean` (`IsObservedFPPE`, `isObservedFPPE_iff`); must move to `Economics/Market` before this paper can use it |
+| Observed FPPE with supply `σ`, scaling | present | `Economics/Market/Observed.lean` (`IsObservedFPPE`, `isObservedFPPE_iff`), moved there from `Papers/LiaoKroer` in Stage 0 |
 | Convexity lemma (pointwise to uniform on compacts) | present | `Statistics/Estimation/QuantileRegression/ConvexArgminLimit.lean`: `convex_tendstoInMeasure_uniform_on_closedBall` |
 | CLT for a convex M-estimator | partial | same file, `convex_argmin_tendstoInMeasure_exact`: gives `δ̂ − A⁻¹W → 0` in probability. It is unconstrained, indexes by `Fin p`, and needs convexity on the whole space, so `−log` must be replaced below the box by a convex extension |
 | Constrained M-estimation (Shapiro 1989) | absent | `mest`: `Shapiro`, `M.?estimat(or\|ion\|ors)`; `calc`: `Mangasarian`, `projected Hessian`. The hits are Shapiro's lemma in cohomology, deterministic programming, and unconstrained estimators |
