@@ -124,8 +124,9 @@ something to somebody, the three conditions are equivalent and `∇f̄(β) = E[�
 alias thm_15 := tfae_differentiableAt
 
 /-- Theorem 16(i) is false as printed: here the supply has no atoms, `E[1/bidgap]` is finite at
-`β = (1, 1)`, and `H` is not differentiable in any neighborhood. Theorem EC.1 is the correct
-statement. Parts (ii) and (iii) are not formalized. -/
+`β = (1, 1)`, and `H` is not differentiable in any neighborhood. Theorem EC.1, a
+separate label, assumes more and concludes less, so it does not repair the `C²` claim. Parts (ii)
+and (iii) are not formalized. -/
 @[paper_result "Theorem 16" (verdict := falseCounterexample) (severity := minor)]
 alias thm_16_counterexample := gapInverse_counterexample
 
@@ -310,13 +311,15 @@ alias lemma_EC_4_ii := ae_eventually_mem_lfmBox
 
 /-! ### Consistency -/
 
-/-- Theorem 1: strong consistency of `β^γ`, `u^γ`, and `NSW^γ` in the Fisher market. -/
+/-- Theorem 1: strong consistency of `β^γ`, `u^γ`, and `NSW^γ` in the Fisher market, for any
+positive budgets. The normalization of E-Companion B is not needed. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
 alias thm_1 := ae_tendsto_fisher
 /-- Theorem 1 for approximate equilibria. -/
 @[paper_result "Theorem 1" (verdict := asStated)]
 alias thm_1_approximate := ae_outerLimit_approxMin
-/-- Theorem EC.4(i) and (ii): `NSW^γ`, `u^γ`, and `β^γ` converge almost surely. -/
+/-- Theorem EC.4(i) and (ii): `NSW^γ`, `u^γ`, and `β^γ` converge almost surely, without the
+normalization of E-Companion B. -/
 @[paper_result "Theorem EC.4" (verdict := asStated)]
 alias thm_EC_4 := ae_tendsto_fisher
 /-- Theorem EC.4(iii): `limsup B^γ(ε_t) ⊆ B*(ε)` when `ε_t → ε`, with `B*(0) = {β*}`. -/
@@ -352,17 +355,17 @@ alias thm_5_utility := IsLimitLFM.tendstoInDistribution_utility
 alias thm_5_covariance := multiplierVar_univ
 
 /-- Theorem 7: the sample variance of the prices is consistent at any consistent multipliers. -/
-@[paper_result "Theorem 7" (verdict := corrected) (severity := remark)]
+@[paper_result "Theorem 7" (verdict := conditional) (severity := remark)]
 alias thm_7_variance := tendstoInMeasure_priceVarHat
 
 /-- Theorem 7: the sample variance of the equilibrium prices of the sampled markets is
 consistent. -/
-@[paper_result "Theorem 7" (verdict := corrected) (severity := remark)]
+@[paper_result "Theorem 7" (verdict := conditional) (severity := remark)]
 alias thm_7_variance_equilibrium := IsLimitLFM.tendstoInMeasure_priceVarHat
 
 /-- Theorem 7: the interval for Nash social welfare has limiting coverage `1 − α`, provided the
-limit price is not constant, which the statement omits. -/
-@[paper_result "Theorem 7" (verdict := corrected) (severity := remark)]
+limit price is not constant, a hypothesis that the statement omits. -/
+@[paper_result "Theorem 7" (verdict := conditional) (severity := remark)]
 alias thm_7 := IsLimitLFM.tendsto_coverage_nsw
 
 /-! ### Limit laws in pacing markets -/

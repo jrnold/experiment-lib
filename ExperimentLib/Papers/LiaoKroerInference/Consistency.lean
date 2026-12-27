@@ -61,13 +61,44 @@ theorem ae_eventually_mem_lfmBox (h : IsIIDSample P μ θ) (hN : IsNormalized μ
   have : NeZero t := ⟨ht⟩
   exact sample_mem_lfmBox hv hN.budget_pos hN.budget_sum h2
 
+/-- [Almost surely, for all large `t` the sampled market has an equilibrium and all its multipliers
+lie in one compact set of positive vectors](goal), for [any positive budgets](hyp:hb) and [positive
+mean values](hyp:hm). No normalization is needed. -/
+theorem exists_isCompact_ae_eventually_mem (h : IsIIDSample P μ θ) (hv : IsBoundedValuation v V)
+    (hb : ∀ i, 0 < b i) (hm : ∀ i, 0 < ∫ ξ, v i ξ ∂μ) :
+    ∃ K : Set (ι → ℝ), IsCompact K ∧ (∀ z ∈ K, ∀ i, 0 < z i) ∧ ∀ᵐ ω ∂P, ∀ᶠ t in atTop,
+      (∃ β' x', IsLimitLFM (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) b β' x') ∧
+      ∀ β' x', IsLimitLFM (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) b β' x' →
+        β' ∈ K := by
+  have := h.isProbabilityMeasure'
+  have hvi : ∀ i, Integrable (v i) μ := fun i =>
+    .of_bound (hv.measurable i).aestronglyMeasurable V <| .of_forall fun ξ => by
+      rw [Real.norm_of_nonneg (hv.nonneg i ξ)]; exact hv.le i ξ
+  refine ⟨Set.Icc (fun i => b i / (2 * ∫ ξ, v i ξ ∂μ))
+    (fun i => (∑ k, b k) / ((∫ ξ, v i ξ ∂μ) / 2)), isCompact_Icc, fun z hz i =>
+      (div_pos (hb i) (by linarith [hm i])).trans_le (hz.1 i), ?_⟩
+  filter_upwards [ae_all_iff.mpr fun i => h.ae_tendsto_average (hvi i)] with ω hω
+  have h1 : ∀ᶠ t : ℕ in atTop, ∀ i, (t : ℝ)⁻¹ * ∑ τ : Fin t, v i (θ τ ω) ∈
+      Set.Icc ((∫ ξ, v i ξ ∂μ) / 2) (2 * ∫ ξ, v i ξ ∂μ) :=
+    eventually_all.mpr fun i => (hω i).eventually_mem <|
+      Icc_mem_nhds (by linarith [hm i]) (by linarith [hm i])
+  filter_upwards [h1, eventually_ne_atTop 0] with t h2 ht
+  have : NeZero t := ⟨ht⟩
+  have e : ∀ i, ∫ τ, sampleValue v (firstItems (θ · ω) t) i τ ∂(sampleSupply t) =
+      (t : ℝ)⁻¹ * ∑ τ : Fin t, v i (θ τ ω) := fun i => integral_sampleSupply _
+  refine ⟨exists_isLimitLFM (hv.sample _) (fun i => ?_) hb, fun β' x' h' => ?_⟩
+  · rw [e]; linarith [(h2 i).1, hm i]
+  · have k := fun i => h'.beta_bounds (hv.sample _) (half_pos (hm i))
+      ((e i).symm ▸ (h2 i).1) ((e i).symm ▸ (h2 i).2)
+    exact ⟨fun i => (k i).1, fun i => (k i).2⟩
+
 /-- **Theorem EC.4(i) and (ii): strong consistency in the linear Fisher market.** For [independent
-items](hyp:h) from [a normalized market](hyp:hN) with [bounded values](hyp:hv) and [equilibrium
-`(β, x)`](hyp:hβ), almost surely [the sampled markets have equilibria for all large `t`](goal:1),
-and along any choice of them [the multipliers](goal:2), [the utilities](goal:3), and [log Nash
-welfare](goal:4) converge to their population values. -/
-theorem ae_tendsto_fisher (h : IsIIDSample P μ θ) (hN : IsNormalized μ v b)
-    (hv : IsBoundedValuation v V) (hβ : IsLimitLFM μ v b β x) :
+items](hyp:h) with [bounded values](hyp:hv), [positive budgets](hyp:hb), and [equilibrium
+`(β, x)`](hyp:hβ), without the normalization of E-Companion B, almost surely [the sampled markets
+have equilibria for all large `t`](goal:1), and along any choice of them [the multipliers](goal:2),
+[the utilities](goal:3), and [log Nash welfare](goal:4) converge to their population values. -/
+theorem ae_tendsto_fisher (h : IsIIDSample P μ θ) (hv : IsBoundedValuation v V)
+    (hb : ∀ i, 0 < b i) (hβ : IsLimitLFM μ v b β x) :
     ∀ᵐ ω ∂P, (∀ᶠ t in atTop, ∃ β' x', IsLimitLFM (sampleSupply t)
         (sampleValue v (firstItems (θ · ω) t)) b β' x') ∧
       ∀ (β' : ℕ → ι → ℝ) (x' : (t : ℕ) → ι → Fin t → ℝ),
@@ -80,13 +111,17 @@ theorem ae_tendsto_fisher (h : IsIIDSample P μ θ) (hN : IsNormalized μ v b)
           (sampleValue v (firstItems (θ · ω) t)) (x' t))) atTop
           (𝓝 (logNashWelfare b (meanUtility μ v x))) := by
   have := h.isProbabilityMeasure'
-  have hb := hN.budget_pos
-  filter_upwards [ae_eventually_mem_lfmBox h hN hv, h.ae_isTypicalSequence hv] with ω h1 h2
+  -- in equilibrium every buyer has positive utility, and so a positive mean value
+  have hm : ∀ i, 0 < ∫ ξ, v i ξ ∂μ := fun i => by
+    refine lt_of_lt_of_le ?_ (hβ.meanUtility_le_mean_value hv i)
+    rw [hβ.utility_eq_div i]
+    exact div_pos (hb i) (hβ.beta_pos i)
+  obtain ⟨K, hK, hK0, hKt⟩ := exists_isCompact_ae_eventually_mem h hv hb hm
+  filter_upwards [hKt, h.ae_isTypicalSequence hv] with ω h1 h2
   refine ⟨h1.mono fun t ht => ht.1, fun β' x' h' => ?_⟩
   have k1 : Tendsto β' atTop (𝓝 β) :=
-    h2.tendsto_of_dualObjective_le (b := b) (e := fun _ => 0) hv tendsto_id (isCompact_lfmBox b)
-      (fun z hz => pos_of_mem_lfmBox hb hz) hβ.beta_pos
-      (fun z hz => hβ.eq_of_dualObjective_le hv hb (pos_of_mem_lfmBox hb hz)) tendsto_const_nhds
+    h2.tendsto_of_dualObjective_le (b := b) (e := fun _ => 0) hv tendsto_id hK hK0 hβ.beta_pos
+      (fun z hz => hβ.eq_of_dualObjective_le hv hb (hK0 z hz)) tendsto_const_nhds
       (by filter_upwards [h1, h'] with t ht ht'; exact ht.2 _ _ ht')
       (by filter_upwards [h'] with t ht
           rw [add_zero]
@@ -105,8 +140,8 @@ theorem ae_tendsto_fisher (h : IsIIDSample P μ θ) (hN : IsNormalized μ v b)
 all [sample sizes `T k → ∞`](hyp:T) and tolerances `e k → ε`: [every limit point of `e k`-minimizers
 of `H_t` is an `ε`-minimizer of `H`](goal:1), and [it is the equilibrium `β` when `ε = 0`](goal:2).
 This is the outer limit of the sets `B^γ(e k)`, over all of the positive orthant. -/
-theorem ae_outerLimit_approxMin (h : IsIIDSample P μ θ) (hN : IsNormalized μ v b)
-    (hv : IsBoundedValuation v V) (hβ : IsLimitLFM μ v b β x) :
+theorem ae_outerLimit_approxMin (h : IsIIDSample P μ θ) (hv : IsBoundedValuation v V)
+    (hb : ∀ i, 0 < b i) (hβ : IsLimitLFM μ v b β x) :
     ∀ᵐ ω ∂P, ∀ (T : ℕ → ℕ) (e : ℕ → ℝ) (y : ℕ → ι → ℝ) (ε : ℝ) (z : ι → ℝ),
       Tendsto T atTop atTop → Tendsto e atTop (𝓝 ε) →
       (∀ᶠ k in atTop, y k ∈ approxMin (sampleDual v b (firstItems (θ · ω) (T k)))
@@ -114,7 +149,6 @@ theorem ae_outerLimit_approxMin (h : IsIIDSample P μ θ) (hN : IsNormalized μ 
       Tendsto y atTop (𝓝 z) →
         z ∈ approxMin (dualObjective μ v b) (posOrthant ι) ε ∧ (ε = 0 → z = β) := by
   have := h.isProbabilityMeasure'
-  have hb := hN.budget_pos
   filter_upwards [h.ae_isTypicalSequence hv] with ω h2 T e y ε z hT he hy hz
   have h3 := h2.mem_approxMin_of_tendsto hv hb hT he hy hz
   refine ⟨h3, fun hε => hβ.eq_of_dualObjective_le hv hb h3.1 ?_⟩
@@ -206,8 +240,9 @@ theorem consistency_witness :
   have hF : IsLimitFPPE fairCoin w (fun _ => 1) 1 fun _ _ => 1 :=
     oneBuyer_isLimitFPPE (w := w ()) (hm ()).le
   have hθ := isIIDSample_infinitePi (μ := fairCoin)
-  filter_upwards [ae_eventually_mem_lfmBox hθ hN hv, ae_tendsto_fisher hθ hN hv hβ,
-    hF.ae_tendsto hθ hv fun _ => one_pos, ae_outerLimit_approxMin hθ hN hv hβ] with s h1 h2 h3 h4
+  filter_upwards [ae_eventually_mem_lfmBox hθ hN hv, ae_tendsto_fisher hθ hv hN.budget_pos hβ,
+    hF.ae_tendsto hθ hv fun _ => one_pos,
+    ae_outerLimit_approxMin hθ hv hN.budget_pos hβ] with s h1 h2 h3 h4
   exact ⟨h1.mono fun t ht => ht.2, fun β x h => (h2.2 β x h).1,
     fun β h => (h3 tendsto_id β h).2, fun y hy z hz =>
       (h4 id (fun _ => 0) y 0 z tendsto_id tendsto_const_nhds hy hz).2 rfl⟩

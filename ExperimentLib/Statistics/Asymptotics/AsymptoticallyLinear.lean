@@ -22,6 +22,14 @@ influence function at the data.
 * `IsAsymptoticallyLinear.tendstoInDistribution`: the central limit theorem for a real estimator.
 * `IsAsymptoticallyLinear.tendstoInDistribution_multivariate`: the same for a vector.
 
+## Relation to Causalean
+
+`Causalean.Stat.IsAsymLinear` and `IsAsymLinearVec` state the same expansion for an influence
+function applied to a bundled i.i.d. sample, with its mean and second moment as fields. Here the
+terms are any random vectors, so the delta method, the change on events of vanishing probability,
+and evaluation at a random sample size need no moment or sampling hypothesis. The remainder is
+Mathlib's `TendstoInMeasure`.
+
 ## References
 
 * [liao2024statistical] Liao and Kroer, "Statistical Inference and A/B Testing in Fisher Markets

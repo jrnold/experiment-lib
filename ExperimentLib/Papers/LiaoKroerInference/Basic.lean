@@ -129,35 +129,53 @@ theorem twice_differentiable [IsFiniteMeasure μ] (hv : IsBoundedValuation v V)
 
 /-! ### The box and Claims EC.1 and EC.2 -/
 
+/-- [In equilibrium a buyer's utility is at most the value of all items](goal). -/
+theorem _root_.ExperimentLib.Economics.IsLimitLFM.meanUtility_le_mean_value [IsFiniteMeasure μ]
+    (hv : IsBoundedValuation v V) (h : IsLimitLFM μ v b β x) (i : ι) :
+    meanUtility μ v x i ≤ ∫ θ, v i θ ∂μ := by
+  have hint : Integrable (v i) μ :=
+    .of_bound (hv.measurable i).aestronglyMeasurable V <| .of_forall fun θ => by
+      rw [Real.norm_of_nonneg (hv.nonneg i θ)]; exact hv.le i θ
+  refine integral_mono_ae (h.toIsPricedAllocation.integrable_mul_value hv i) hint ?_
+  filter_upwards [h.x_sum_le, ae_all_iff.2 h.x_nonneg] with θ h2 h3
+  exact mul_le_of_le_one_left (hv.nonneg i θ)
+    ((single_le_sum (fun j _ => h3 j) (mem_univ i)).trans h2)
+
+/-- **Bounds on the multipliers of any market.** If [buyer `i`'s mean value is between
+`m > 0` and `M`](hyp:hm,hlo,hhi), then [the equilibrium multiplier of buyer `i` is between `b i / M`
+and `(∑ b) / m`](goal). -/
+theorem _root_.ExperimentLib.Economics.IsLimitLFM.beta_bounds [IsFiniteMeasure μ]
+    (hv : IsBoundedValuation v V) (h : IsLimitLFM μ v b β x) {i : ι} {m M : ℝ}
+    (hm : 0 < m) (hlo : m ≤ ∫ θ, v i θ ∂μ) (hhi : ∫ θ, v i θ ∂μ ≤ M) :
+    b i / M ≤ β i ∧ β i ≤ (∑ k, b k) / m := by
+  have hM : 0 < M := hm.trans_le (hlo.trans hhi)
+  have hint : Integrable (v i) μ :=
+    .of_bound (hv.measurable i).aestronglyMeasurable V <| .of_forall fun θ => by
+      rw [Real.norm_of_nonneg (hv.nonneg i θ)]; exact hv.le i θ
+  constructor
+  · have h1 := (h.meanUtility_le_mean_value hv i).trans hhi
+    rw [h.utility_eq_div i, div_le_iff₀ (h.beta_pos i)] at h1
+    rw [div_le_iff₀ hM]
+    linarith
+  · -- total spend is the total budget, and the price is at least `β i v i`
+    have h2 : β i * ∫ θ, v i θ ∂μ ≤ ∑ k, b k := by
+      rw [← h.meanTopBid_eq hv, ← integral_const_mul]
+      exact integral_mono (hint.const_mul _) (integrable_topBid hv β) fun θ =>
+        le_topBid β (v · θ) i
+    rw [le_div_iff₀ hm]
+    exact (mul_le_mul_of_nonneg_left hlo (h.beta_pos i).le).trans h2
+
 /-- **The multipliers lie in the box.** Let [budgets sum to one](hyp:hb1), and let [every buyer's
-mean value be between `1/2` and `2`](hyp:hlo,hhi) under [a probability measure](hyp:h). Then [the
-equilibrium multipliers lie in `C = ∏ [b i / 2, 2]`](goal). -/
+mean value be between `1/2` and `2`](hyp:hlo,hhi). Then [the equilibrium multipliers lie
+in `C = ∏ [b i / 2, 2]`](goal). -/
 theorem _root_.ExperimentLib.Economics.IsLimitLFM.mem_lfmBox [IsProbabilityMeasure μ]
     (hv : IsBoundedValuation v V) (hb1 : ∑ i, b i = 1)
     (hlo : ∀ i, 1 / 2 ≤ ∫ θ, v i θ ∂μ) (hhi : ∀ i, ∫ θ, v i θ ∂μ ≤ 2)
     (h : IsLimitLFM μ v b β x) : β ∈ lfmBox b := by
-  have hint : ∀ i, Integrable (v i) μ := fun i =>
-    .of_bound (hv.measurable i).aestronglyMeasurable V <| .of_forall fun θ => by
-      rw [Real.norm_of_nonneg (hv.nonneg i θ)]; exact hv.le i θ
   intro i
-  constructor
-  · -- the utility is at most the value of all items
-    have h1 : meanUtility μ v x i ≤ ∫ θ, v i θ ∂μ := by
-      refine integral_mono_ae (h.toIsPricedAllocation.integrable_mul_value hv i) (hint i) ?_
-      filter_upwards [h.x_sum_le, ae_all_iff.2 h.x_nonneg] with θ h2 h3
-      exact mul_le_of_le_one_left (hv.nonneg i θ)
-        ((single_le_sum (fun j _ => h3 j) (mem_univ i)).trans h2)
-    have h2 := h.utility_eq_div i
-    rw [h2, div_le_iff₀ (h.beta_pos i)] at h1
-    nlinarith [hhi i, h.beta_pos i]
-  · -- total spend is one, and the price is at least `β i v i`
-    have h1 : meanTopBid μ v β = 1 := by rw [h.meanTopBid_eq hv, hb1]
-    have h2 : β i * ∫ θ, v i θ ∂μ ≤ meanTopBid μ v β := by
-      rw [← integral_const_mul]
-      exact integral_mono ((hint i).const_mul _) (integrable_topBid hv β) fun θ =>
-        le_topBid β (v · θ) i
-    rw [h1] at h2
-    nlinarith [hlo i, h.beta_pos i]
+  obtain ⟨h1, h2⟩ := h.beta_bounds hv (by norm_num) (hlo i) (hhi i)
+  rw [hb1] at h2
+  exact ⟨h1, h2.trans (by norm_num)⟩
 
 variable {Θ' : Type*} [MeasurableSpace Θ'] {μ' : Measure Θ'} {v' : ι → Θ' → ℝ}
   {S X : Set (ι → ℝ)} {δ ε ν a : ℝ}

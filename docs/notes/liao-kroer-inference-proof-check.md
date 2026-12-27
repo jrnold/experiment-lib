@@ -69,7 +69,7 @@ compute: the A/B estimator, its interval, and the confidence region for the mult
 15. **Nit (Lemmas EC.15 and EC.22).** The envelope and boundedness conditions are misquoted.
 16. **Nit.** Misprints with no consequence.
 
-Not settled: finding 17 lists three points that are only suspected.
+Not settled: finding 17 lists two points that are only suspected.
 
 In Lean, the probabilities in Theorems 2 and 3 and Corollaries 1 and 2 are outer probabilities: the
 events quantify over all sampled equilibria and are not shown to be measurable. Each bound holds
@@ -269,7 +269,7 @@ results:
     kind: "definition"
     source: "cited: Gao and Kroer (2022)"
     statement: |
-      \begin{definition}[Limit FPPE, \citet{gao2021infinite}]
+      \begin{definition}[Limit FPPE, \citet{gao2022infinite}]
           A limit FPPE, denoted $\FPPE(b,v,s, \Theta)$, is the unique tuple $(\beta, p(\cd))
           \in [0,1]^n \times L^1_+ (\Theta)$ such that there exist $x_i : \Theta \to [0,1]$,
           $i\in[n]$ satisfying
@@ -2252,6 +2252,10 @@ does not by itself deliver SMO, contrary to how Theorem 16 is used. A bid gap bo
 In Lean, `gapInverse_counterexample` uses items `(k, u)` with `u` uniform on `[0, 1]` and values that
 depend on `k` only, a supply without atoms.
 
+The verdict is `falseCounterexample`, not `corrected`. No alias under the label Theorem 16 states a
+repair, and Theorem EC.1 is not one: it adds differentiability near the point and concludes only that
+`H` is twice differentiable at the point, not that it is `C²`.
+
 ### 9. Lemma EC.1, first bullet (minor)
 
 The condition `‖β − β'‖_∞ ≤ bidgap(β, θ)/v̄` does not keep the winner. Witness: `v = (1, 1)`,
@@ -2322,6 +2326,9 @@ Equation (26), where `σ_REV = 0` is the ordinary case in which every buyer is p
 `IsLimitLFM.tendsto_coverage_nsw` and `IsLimitFPPE.tendsto_coverage_revenue_plugin`, with a positive
 variance as a hypothesis.
 
+Theorem 7 is tagged `conditional` with severity `remark`: it is proved under a hypothesis that the
+paper does not state, and it fails only in the degenerate case of zero variance.
+
 ### 15. Lemmas EC.15 and EC.22: envelopes (nit)
 
 Lemma EC.15 asks for `f ≤ F`; the envelope must bound `|f|`. Lemma EC.22 allows "any fixed
@@ -2338,6 +2345,9 @@ where the right conditions hold.
 - Equation EC.45 has the wrong sign: `δ^γ − δ* = −(I − 𝓗 𝓗_B⁺)(μ̄^γ − μ̄*)` to first order. The
   variance in Corollary EC.1 is unaffected.
 - The proof of Theorem EC.1 prints `6v̄` for `6v̄²`.
+- The proof of Theorem 12 prints the cross terms `III` and `ÎII` of `σ²_REV` and `σ̂²_REV` with a plus
+  sign. Since `D_β = −(P𝓗P)⁺(μ* − μ̄*)`, they enter with a minus sign. Both terms carry the same slip,
+  so their convergence, and the theorem, are unaffected.
 - The constraint qualification in Lemma EC.12 uses the index sets inconsistently.
 - Lemma EC.13 assumes a nonsingular Hessian and a limit law for the scaled gradient. The proof
   needs neither.
@@ -2355,8 +2365,6 @@ where the right conditions hold.
 
 - Section A.1 says that if either condition on the linear-value market fails, the objective is
   not twice differentiable. That looks too strong; I have no counterexample.
-- Theorems 6 and 11 allow degenerate normal limits (`σ = 0`, singular `Σ`). For a loss that is
-  not lower semicontinuous at 0 the bound may fail. The paper does not discuss the case.
 - Section 4.2.2 says that `β^γ` attains the bound. For an unbounded loss this needs uniform
   integrability, which is not mentioned.
 
@@ -2373,9 +2381,10 @@ Hypotheses that the planned Lean would carry and the printed statements do not.
 | Section 3.3 | `NSW^γ` has a finite mean, and almost every sample has an equilibrium | with an atom at `vᵢ = 0` a sample can hold nothing that buyer `i` values, and `NSW^γ = −∞` | omitted by the paper |
 | Theorems 2 and 3, Corollaries 1 and 2 | none on measurability of `β^γ`: the probabilities are outer probabilities, and each event contains a measurable one | the paper does not discuss it | proved |
 | Theorem 9 | none on measurability of `β^γ`: one integrable variable bounds the squared error of every sampled equilibrium | the `∫⁻` forms are expectations only for a measurable `β^γ`, and lower integrals otherwise | proved (`IsLimitFPPE.exists_integrable_sum_sq_sub_le`, `IsLimitFPPE.exists_integrable_revenue_sub_sq_le`) |
-| Theorem 7, Equation (26) | positive limiting variance | finding 14 | omitted by the paper |
+| Theorem 7, Equation (26) | positive limiting variance | finding 14: with zero variance the coverage need not be `1 − α` | omitted by the paper; Theorem 7 is tagged `conditional` for it |
 | Theorem 15 | ties at a positive top bid; at least two buyers | finding 7 | omitted by the paper |
 | Theorem 16(i) | `H` differentiable in a neighborhood | finding 8 | stated in Theorem EC.1 |
+| Theorems 1 and EC.4 | none: the normalization of E-Companion B is not assumed, only `bᵢ > 0`; `E[vᵢ] > 0` follows from the limit equilibrium | the sampled multipliers stay in a compact set that depends on the market | proved (`exists_isCompact_ae_eventually_mem`) |
 | All sampled results | measurable `vᵢ`, `0 ≤ vᵢ ≤ v̄` | integrals, Chebyshev, and Hoeffding | implied by the setting |
 | Theorem 14 | `t₁, t₀ ≥ 1` | an arm must hold an item | regularity the expressions presuppose; the Lean asks for an equilibrium only when the arm has items |
 | Equation (29), coverage | positive limiting variance | a zero-variance interval is a point | omitted by the paper |
@@ -2509,11 +2518,40 @@ note and `docs/notes/upstream-map.md` are stale on this point.
 | Joint limit of two independent arms | present | this repo's `Statistics/Asymptotics/IndependentSum.lean`: `HasAsymptoticLaw.add_of_indepFun` |
 | Hoeffding inequality and strong law | present | Mathlib `measure_sum_ge_le_of_iIndepFun`, `hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero`, and `strong_law_ae` |
 | Local asymptotic minimax bound | partial | `Statistics/Asymptotic/HajekConvolution/LocalMinimax.lean`: `localAsymptoticMinimax_bowlShaped`, for `HasLAN` with positive definite information and target `θ` itself. It lacks a functional of `θ`, the supremum over submodels, and singular limits |
+| Convolution theorem for a differentiable functional of `θ` | partial | `Statistics/Asymptotic/HajekConvolution/Convolution.lean`: `existsUnique_hajek_convolution` and `existsUnique_hajek_convolution_of_hasFDerivAt` cover a functional `ψ(θ)`, under `HasLAN` with positive definite information. They are for locally regular estimators, not a minimax bound over all estimators, so they do not give Theorems 6 or 11 |
+| Local asymptotic normality | partial | `Statistics/Asymptotic/LocalAsymptoticNormality.lean`: `HasLAN`, `HasLAN.of_tendstoInDistribution`. A definition and its consequences; it does not show that the perturbed supplies `s_{α,g}` satisfy it |
+| Differentiability in quadratic mean | partial | `Statistics/Semiparametric/TangentSpace/Basic.lean`: `HasDQMScoreAt`, `zeroMeanL2`, for one-dimensional submodels. No PaperLib file mentions both `HasDQMScoreAt` and `HasLAN`, so the step from one to the other is missing |
+| Tangent spaces, efficient scores, least favorable submodels | partial | TauCeti `Statistics/Semiparametric/ScoreSpace.lean` (`tangentSpace`, `efficientScore`) and `Statistics/Semiparametric/LeastFavorable.lean` (`efficientInformation_le_norm_sq_add`). Hilbert-space geometry of scores, with no limit theorem or risk bound |
+| Consistency of extremum estimators (Newey and McFadden) | partial | `Statistics/Asymptotic/StochasticEquicontinuity.lean`: `tendstoInMeasure_argmin_of_isCompact`, in probability on a compact set. Theorems 1, 8, and EC.4 are almost sure |
+| Asymptotic linearity | present, not used | Causalean `Stat/CLT/AsymptoticLinearity.lean` (`IsAsymLinear`) and `Stat/CLT/AsymptoticLinearityVec.lean` (`IsAsymLinearVec`), with the vector central limit theorem in `Stat/CLT/MultivariateCLT.lean` and `Stat/CLT/GaussianLimit.lean`; see the paragraph after the table |
 | Donsker classes and VC-subgraph preservation | partial, located only | `emp`: many files under `Probability/EmpiricalProcess/` (`MultivariateDonsker.lean` is for distribution functions on a cube; `LinearSubgraphVC.lean` for linear classes). None was matched to `F₁` to `F₃` of Lemma EC.22, because the plan does not need them |
 | Numerical-difference Hessian consistency | absent | `calc`: `finite.?difference`; `mest`: `Newey`. The hits are deterministic approximations and smooth M-estimators |
 | Chi-squared law and quadratic forms of a Gaussian vector | present | TauCeti `Probability/Distributions/ChiSquared/{Basic,Support}.lean` and `Probability/Distributions/Gaussian/QuadraticForm/Law.lean` (`map_quadForm_pseudoInverse_multivariateGaussian`); log `2026-12-27-liao-kroer-inference-stage4c.txt` |
 | Lipschitz bound from an almost everywhere bound on the derivative | partial | `Analysis/Calculus/StrongRademacher.lean`: `lipschitzWith_of_ae_norm_fderiv_le`, for functions Lipschitz on the whole space; a version on a ball was needed. Log `2026-12-27-2026-12-27-liao-kroer-inference-stage4d.txt` |
 | Pseudo-inverse of a projected matrix | partial | this repo's `ForMathlib/LinearAlgebra/Matrix/MoorePenroseReal.lean`: `IsMoorePenrose.moorePenrose_eq` and the diagonal case; the block case is a short verification |
+
+The rows on the convolution theorem, local asymptotic normality, quadratic mean differentiability,
+score spaces, extremum estimators, and asymptotic linearity were added after the review, whose log is
+`2026-12-27-liao-kroer-inference-review.txt`.
+
+Why this library has its own `IsAsymptoticallyLinear`. For a mean-zero, square-integrable influence
+function, an i.i.d. sample, and the index sets `{0, …, n − 1}`, Causalean's predicates say the same
+thing. They were not used for three reasons:
+
+- They take the terms to be `ψ(Zᵢ)` for a bundled `IIDSample`, and store the mean and the second
+  moment of `ψ` as fields. `IsAsymptoticallyLinear` takes any random terms `X τ ω`. Its algebra
+  (delta method, coordinates, a change on events of vanishing probability) then needs no moment or
+  sampling hypothesis, and these enter only at the central limit theorem.
+- Causalean states the remainder with its own `IsLittleOp`. The proofs here combine expansions
+  through Mathlib's `TendstoInMeasure`, for which the sums, continuous maps, and perturbations
+  needed are at hand.
+- Causalean's asymptotic-linearity files have no delta method and no transfer to a random sample size, which the utilities,
+  Nash social welfare, and the arms of the A/B test need.
+
+The central limit theorem is not a reason. `IsAsymLinearVec.tendsto_normal_vec_clt`
+(`Stat/CLT/MultivariateCLT.lean`) and `IIDSample.clt_normalizedSum_vec`
+(`Stat/CLT/GaussianLimit.lean`) prove it for vectors, and allow a singular covariance. The versions
+here are the same result with the limit written as Mathlib's `multivariateGaussian 0 S`.
 
 ## Lean plan
 
@@ -2598,7 +2636,7 @@ results, and the two-buyer uniform market in "Verification" serves Theorem 10.
 | Theorems 1, 8, and EC.4, Lemma EC.4 | asStated | none | 1 to 3 |
 | Lemma EC.6 | asStated, new proof | minor | 3 |
 | Theorems 4 and 5 | asStated | none or nit | 4 |
-| Theorem 7 | corrected (`σ_NSW > 0`) | remark | 4 |
+| Theorem 7 | conditional (`σ_NSW > 0`) | remark | 4 |
 | Theorems 10, 12, and 13, Corollaries 3 and EC.1, Lemmas EC.13, EC.23, and EC.25 | asStated | none | 4 |
 | Lemma EC.24 | asStated, new proof | nit | 4 |
 | Equation (26) | corrected | moderate | 4 |
@@ -2618,10 +2656,349 @@ Not yet written: this block is for the back-translation review.
 
 ## Proof sketches
 
-Not yet written: this block is for the re-derivation review.
+Written by the re-derivation review; updated where the Lean statements changed afterwards.
 
 ```yaml
-[]
+- label: "Section 2 (standing setup)"
+  sketch: |
+    The dual objective is `dualObjective`: the mean highest bid `meanTopBid`, the integral of
+    max_i β_i v_i, minus Σ_i b_i log β_i. The sample version is the same definition for the
+    empirical measure `sampleSupply`, so no separate object is needed.
+- label: "Definition 1"
+  sketch: |
+    The paper's demand definition is `Continuum.IsEquilibrium`; the later results use the
+    first-order form `IsLimitLFM`. `isEquilibrium_iff_isLimitLFM` proves the two agree for
+    bounded values with positive means, and `exists_isLimitLFM` gives existence.
+- label: "Definition 2"
+  sketch: |
+    `IsObservedLFM` states the finite market with one nonnegative price per item.
+    `isObservedLFM_iff_isLimitLFM` shows that it is the limit definition for σ times the
+    counting measure, where integrals are σ times sums, so results for measure spaces apply to
+    samples.
+- label: "Definition 3"
+  sketch: |
+    `IsLimitFPPE` states the pacing equilibrium almost everywhere: items go to highest bidders,
+    priced items are used up, budgets are respected, and a buyer with multiplier below one
+    spends the whole budget. `exists_isLimitFPPE` gives existence through the quasilinear
+    market, and `IsLimitFPPE.beta_unique` gives uniqueness of the multipliers from the excess
+    Σ_i b_i (r_i - 1 - log r_i) of the dual objective.
+- label: "Definition 4"
+  sketch: |
+    `IsObservedFPPE` is the finite pacing equilibrium, and `isObservedFPPE_iff_isLimitFPPE`
+    identifies it with `IsLimitFPPE` for σ times the counting measure.
+- label: "Assumption 1"
+  sketch: |
+    A definition: `SMO` asks that the mean highest bid be twice continuously differentiable at
+    β.
+- label: "Assumption 2"
+  sketch: |
+    A definition: `SCS` asks that every buyer with β_i = 1 have positive leftover budget.
+- label: "Normalization (E-Companion B)"
+  sketch: |
+    `IsNormalized` asks for positive budgets summing to one and mean values equal to one.
+    `IsLimitLFM.mem_lfmBox` then shows that b_i/2 ≤ β_i ≤ 2, using only mean values in [1/2, 2]
+    and the identity that each buyer's utility is b_i/β_i.
+- label: "Equation (17)"
+  sketch: |
+    Complementary slackness gives the identity: a buyer with β_i < 1 spends b_i, so has no
+    leftover, and a buyer with β_i = 1 has spending equal to utility. In both cases utility plus
+    leftover is b_i/β_i.
+- label: "Lemma 1"
+  sketch: |
+    If H is C² at β*, so is the mean highest bid, so H is differentiable there and the
+    equilibrium allocation, which is a subgradient of the mean highest bid, is its gradient.
+    Equation (17) then gives ∇H = -δ* (`IsLimitFPPE.hasFDerivAt_dualObjective`). The mean
+    highest bid is homogeneous of degree one, so differentiating Euler's identity gives ∇²f̄(β)
+    β = 0 and hence ∇²H(β*) β* = (b_i/β*_i) (`hessian_dualObjective_apply_self`).
+- label: "Theorem 15"
+  sketch: |
+    Differentiability of f̄ rules out ties for the highest bid on almost every item with a
+    positive top bid (`ae_not_tie_of_differentiableAt`), no ties means a positive bid gap on items
+    somebody wants, and a positive gap or a worthless item gives a dominated derivative equal to
+    E[∇f] (`hasFDerivAt_meanTopBid`). The printed conditions fail on two examples with items
+    uniform on [0, 1]. Values (2, 1, 1) tie below the top while H is differentiable, so (iii) must
+    count only ties at the maximum. If half of the items are worth 0 to both buyers, the gap is 0
+    there while H is differentiable, so (i) implies (ii) only after such items are excluded. With
+    those two changes the three conditions are equivalent.
+- label: "Theorem 16"
+  sketch: |
+    Spread the supply without atoms over blocks k = 0, 1, ... of probability 2^-(k+1), with two
+    buyers whose values on block k are (1 + 1/(k+1), 1). At β = (1, 1) the gap on block k is
+    1/(k+1), so E[1/bidgap] is finite, yet block k is tied at β = (1, 1 + 1/(k+1)), so H is not
+    differentiable at points arbitrarily close to (1, 1) and is not C² in any neighborhood. The
+    printed condition (i) therefore fails. Theorem EC.1 is not a repair of it: it adds
+    differentiability near β and concludes only twice differentiability at β. Parts (ii) and (iii)
+    are not formalized.
+- label: "Theorem EC.1"
+  sketch: |
+    A finite E[1/bidgap] makes the gap positive almost everywhere, where `topBidGrad` is locally
+    constant in β and moves by at most 4V²/bidgap times the distance. Dominated differentiation
+    (`hasFDerivAt_integral_of_dominated_loc_of_lip'`) then shows that E[topBidGrad] has
+    derivative zero at β. Differentiability of f̄ nearby identifies that mean with ∇f̄, so
+    ∇²f̄(β) = 0 and ∇²H(β) = Diag(b_i/β_i²).
+- label: "Example EC.1"
+  sketch: |
+    With finitely many value vectors, the set of positive gaps is finite and so has a positive
+    minimum ε. Hence bidgap ≥ ε almost everywhere and E[1/bidgap] ≤ 1/ε times the total mass.
+- label: "Example EC.2"
+  sketch: |
+    The mean highest bid is computed by splitting the integral over the uniform values by the
+    winner. At β = (1, 4) it is 7/4, while the printed branch gives 11. For β2 ≥ 2β1 it equals
+    (5/12) β2 + β1²/(3β2), for β1 ≥ 2β2 the same with the buyers exchanged, and between them it is
+    (β1 + β2)/3 as printed. Differentiating the corrected formula for β2 > 2β1 gives the second
+    derivatives, which the paper prints with the buyers exchanged. The example's claims on where
+    E[1/bidgap] is finite, and on the two rays, are not formalized.
+- label: "Lemma EC.1"
+  sketch: |
+    Take items uniform on the unit square, each buyer's value being one coordinate, so H is
+    differentiable at every positive β. Between β = (2, 1) and β' = (1, 2) the winner changes on a
+    set of items of positive measure whose distance is at most bidgap/v̄, so the first bullet
+    fails as printed. Within distance less than bidgap/(2v̄) the winner at β stays the only winner
+    (`bid_lt_of_dist_lt`), so every subgradient there equals `topBidGrad` at β. The second bullet
+    follows from the sharper bound of 4v̄²/bidgap on the ℓ1 distance between subgradients, split
+    according to whether the step is below that radius.
+- label: "Section B.1 (scale invariance of LFM)"
+  sketch: |
+    Scaling buyer i's values by α_i and dividing β_i by α_i leaves every bid, and so prices,
+    allocation, and spending, unchanged. Scaling budgets and supply is checked condition by
+    condition, for the measure-space and the finite market.
+- label: "Section E.1 (scale invariance of FPPE)"
+  sketch: |
+    Multiplying budgets and supply by α multiplies every budget condition by α and leaves bids
+    unchanged. The converse applies the same map with 1/α.
+- label: "Lemma EC.5"
+  sketch: |
+    The mean highest bid is V-Lipschitz in the sup norm and Σ b_i log β_i is Lipschitz on the
+    box because b_i/β_i ≤ 2, which gives the constant 2n + V, and V + 2√n in the Euclidean norm.
+    Strong convexity combines convexity of the mean highest bid with the bound (y - x)²/(2M²) ≤
+    y/x - 1 - log(y/x) for x, y ≤ M = 2, applied around the convex combination.
+- label: "Claim EC.1"
+  sketch: |
+    Both objectives are (2n + V)-Lipschitz on C (`abs_dualObjective_sub_le`), and β minimizes H
+    on C. A δ-minimizer of H' on S is moved to a point of the net within ν, where it loses at
+    most (2n + V)ν, the inclusion on the net applies, and moving back loses the same amount
+    again (`approxMin_subset_of_net`).
+- label: "Claim EC.2"
+  sketch: |
+    The set S is compact, so H' has a minimizer on it, which by the assumed inclusion lies
+    strictly inside the sublevel set because ε < a. Convexity of H' on C then shows that a
+    δ-minimizer of H' on C cannot lie outside S (`approxMin_subset_of_sublevel`).
+- label: "Section 4.4 (budget-split design)"
+  sketch: |
+    With one buyer who values every item alike, each arm with share s has revenue s times the
+    unsplit revenue, so the printed difference of arm revenues equals π REV(1) - (1 - π) REV(0):
+    it is (2π - 1)/2 with no effect and half the effect at π = 1/2. Dividing each arm by its
+    share recovers REV(1) - REV(0). With randomized items, `IsObservedFPPE.arm` rewrites an arm
+    as a sampled market of random size, and strong consistency (`IsLimitFPPE.ae_tendsto`) along
+    the arm size gives the almost sure limits of both estimators.
+- label: "Theorem 2"
+  sketch: |
+    Without normalization the printed bound fails: one buyer with values c or 2c has a bound of
+    order c while log Nash welfare misses by a constant. For a normalized market, with
+    probability 1 - η/2 every average value lies in [1/2, 2], so the sample multipliers lie in
+    the box, and with probability 1 - η/2 Hoeffding's inequality holds at every point of a net
+    of the box with spacing 1/(√t (2n + V)). The Lipschitz bound carries this to the minimum of
+    the sample dual objective, which equals log Nash welfare up to a constant, and elementary
+    estimates give the printed form with constant 8.
+- label: "Theorem 3"
+  sketch: |
+    If ε ≥ 2(2n + V) every point of the box is an ε-minimizer. Otherwise take a net of the
+    sublevel set {H ≤ H* + 2ε} with spacing (ε - δ)/(4(2n + V)); strong convexity puts its
+    points within distance √min(16ε/b̲, 4) of β*, so Hoeffding's inequality for the differences
+    H_t(y) - H_t(β*) gives a union bound with the exponent min(1/(b̲ε), 1/ε²). Claims EC.1 and
+    EC.2 extend the inclusion from the net to the sublevel set and then to the box. The
+    probability is 1 - α with constant 512.
+- label: "Corollary 1"
+  sketch: |
+    With one buyer whose value has mean one but is near zero with probability 1/2, Equation (9)
+    holds at t = 1 while the sample multiplier is 10^4 half the time, so the printed claim
+    fails. Theorem 3 only controls points of the box, so the repair also asks for t ≥ 2V²
+    log(2n/α), which puts the sample multipliers in the box with probability 1 - α. Applying
+    Theorem 3 with δ = 0 then gives H(β^γ) ≤ H(β*) + ε with probability 1 - 2α.
+- label: "Corollary 2"
+  sketch: |
+    The counterexample of Corollary 1 also breaks the multiplier bound. On the event of the
+    corrected Corollary 1, strong convexity on the box gives ||β^γ - β*|| ≤ √(8ε/b̲), and u_i =
+    b_i/β_i in both markets turns this into the utility bound with the factor 4/b̲.
+- label: "Section 3.3 (negative bias of NSW)"
+  sketch: |
+    By weak duality the observed log Nash welfare is at most H_t(β) plus Σ (b_i log b_i - b_i)
+    for every positive β. Taking β = β* and integrating gives a mean of at most the population
+    value. For monotonicity, the dual objective of t + 1 items at its minimizer is the average
+    of the t + 1 leave-one-out objectives, each at least the leave-one-out welfare minus the
+    constant.
+- label: "Theorem 9"
+  sketch: |
+    The printed revenue rate is not uniform over markets: with one unpaced buyer, coin values,
+    and odd t the error is at least 1/(2t), while the bound shrinks in the budget. The repair
+    uses that the equilibrium allocation is a subgradient: strong monotonicity gives b̲ ||β^γ -
+    β*|| ≤ ||sample mean of x*v - E x*v|| for every sampled equilibrium, so E||β^γ - β*||² ≤
+    V²/(b̲² t) by the variance of an average. Revenue adds V times that error to the error of
+    the sample mean of the price, giving 2V²(V²/b̲² + 1)/t. No smoothness, net, or normalization
+    is used.
+- label: "Lemma EC.4"
+  sketch: |
+    Hoeffding's inequality and a union bound put every average value in [1/2, 2] with
+    probability 1 - η once t ≥ 2V² log(2n/η), and on that event an equilibrium exists and all
+    its multipliers lie in the box. The almost sure statement uses the strong law in place of
+    Hoeffding.
+- label: "Theorem 1"
+  sketch: |
+    Almost surely the sample is typical (`IsIIDSample.ae_isTypicalSequence`: the mean highest bid
+    converges at all convergent multiplier sequences). By the strong law every sample mean value
+    is eventually within a factor 2 of its limit, and the equilibrium multipliers of any market
+    satisfy b_i / E[v_i] ≤ β_i ≤ (Σ b)/E[v_i], so the sampled multipliers eventually lie in a
+    fixed compact set of positive vectors (`exists_isCompact_ae_eventually_mem`). No normalization
+    is used. Approximate minimizers of the sample dual objective in a compact set then converge to
+    the unique minimizer (`tendsto_of_dualObjective_le`), and u_i = b_i/β_i gives utilities and
+    log Nash welfare. For approximate equilibria, limits of approximate minimizers are approximate
+    minimizers (`mem_approxMin_of_tendsto`).
+- label: "Theorem EC.4"
+  sketch: |
+    Parts (i) and (ii) are `ae_tendsto_fisher`: eventual membership in a compact set of positive
+    vectors, for any positive budgets, then convergence of approximate minimizers, and u_i =
+    b_i/β_i. Part (iii) is `ae_outerLimit_approxMin`: along any sample sizes T_k and tolerances
+    e_k → ε, a limit of e_k-minimizers is an ε-minimizer of H, and equals β* when ε = 0.
+- label: "Theorem 8"
+  sketch: |
+    The route avoids epi-convergence. The subgradient bound of Theorem 9 gives b̲ ||β^γ - β*|| ≤
+    ||sample mean of x*v - E x*v|| for every sampled equilibrium, and the strong law sends the
+    right side to zero. Revenue converges because the mean highest bid of a typical sample
+    converges at convergent multipliers.
+- label: "Lemma EC.6"
+  sketch: |
+    H differentiable at β* means almost no item is tied there. A subgradient at β^γ, however
+    ties at β^γ are split, equals the gradient at β* on every item whose gap at β* exceeds 2V
+    ||β^γ - β*||, and the share of other items vanishes in probability
+    (`tendstoInMeasure_nearTies`). First and second moments then follow from the law of large
+    numbers. The printed proof instead assumes no ties at β^γ, which is typically false.
+- label: "Theorem 4"
+  sketch: |
+    log Nash welfare is the minimum of the sample dual objective up to a constant. Its error
+    differs from the sampling error of the price at β* by at most the product of the sampling
+    error of a subgradient, which vanishes, and √t (β^γ - β*), which is bounded in probability
+    (`IsLimitLFM.boundedInProbability`, obtained by rescaling values into a pacing market). The
+    central limit theorem gives variance Var(p*), without smoothness.
+- label: "Theorem 5"
+  sketch: |
+    With H C² at β*, the sample dual objective is locally quadratic and its minimizers are
+    asymptotically linear with influence -𝓗^-1(μ* - E μ*)
+    (`isAsymptoticallyLinear_of_minimizer`); the root-t rate comes from the rescaled pacing
+    market. The multivariate central limit theorem gives the multipliers, the delta method
+    applied to u_i = b_i/β_i gives the utilities, and `multiplierVar_univ` rewrites the
+    covariance as 𝓗^-1 Ω 𝓗^-1. Measurability of the sampled multipliers is assumed.
+- label: "Theorem 7"
+  sketch: |
+    The sample variance of prices at any consistent multipliers is consistent for Var(p*), because
+    prices move by at most V ||β - β*||. Theorem 5 makes the equilibrium multipliers consistent,
+    so the plug-in variance of the sampled equilibrium is consistent. Theorem 4, Slutsky's lemma,
+    and a positive Var(p*) (`tendsto_coverage`) give limiting coverage 1 - α. With a constant
+    limit price the studentized argument does not apply, so positivity is a hypothesis, which the
+    paper does not state.
+- label: "Theorem 10"
+  sketch: |
+    Unpaced buyers with leftover budget have β^γ_i = 1 with probability tending to one, because
+    their sample utility converges to less than b_i. On that event the paced coordinates solve
+    an unconstrained local problem with root-t rate from Theorem 9, so the quadratic expansion
+    of the sample dual objective and convexity give the influence function -(𝓗_B)^+(μ* - E μ*).
+    Revenue is the sample mean price at β^γ, which adds the gradient of f̄ times that expansion,
+    and the central limit theorem gives both laws. The paper instead uses constrained
+    M-estimation theory and stochastic equicontinuity.
+- label: "Corollary 3"
+  sketch: |
+    A paced buyer's sample multiplier converges to β_i < 1, so it falls below 1 - ε_t eventually
+    with high probability. An unpaced buyer has β^γ_i = 1 exactly with probability tending to
+    one, so it is not below 1 - ε_t for any ε_t ≥ 0. A union bound over buyers finishes, for any
+    ε_t ≥ 0 with ε_t → 0.
+- label: "Corollary EC.1"
+  sketch: |
+    Utilities b_i/β_i follow from Theorem 10 by the delta method, and log Nash welfare from the
+    same expansion. Leftovers are minus the gradient of the dual objective, so their expansion
+    needs one for the sample subgradient at β^γ, which follows by convexity from the quadratic
+    expansion (`tendstoInMeasure_subgradient`) and has influence -(I - 𝓗 (𝓗_B)^+)(μ* - E μ*).
+    The leftover law assumes measurability, since tied items can be shared in several ways.
+- label: "Lemma EC.23"
+  sketch: |
+    For an unpaced buyer with positive leftover, β^γ_i < 1 would force the sample utility
+    b_i/β^γ_i to be at least b_i, while the utility converges to b_i minus the leftover. For a
+    paced buyer, β^γ_i → β_i < 1, so β^γ_i < 1 and complementary slackness gives zero leftover.
+- label: "Equations (22) to (25) (plug-in estimators)"
+  sketch: |
+    Definitions: `pacedHat` thresholds the multipliers, `hessianHat` takes second differences of
+    the sample dual objective, `pinvHat` is the Moore-Penrose inverse of the projected estimate,
+    and `multiplierVarHat` and `revenueVarHat` average squares of the estimated influence
+    functions. `multiplierVarHat_pinvHat` rewrites the multiplier estimator as the sandwich with
+    the covariance of the values won.
+- label: "Lemma EC.13"
+  sketch: |
+    Write the second difference through the gradients of ψ_t near β_0. Stochastic equicontinuity
+    replaces their increments by those of ∇φ up to η(1/√t + distance), and differentiability of
+    ∇φ makes those linear with the Hessian; the step satisfies √t ε_t → ∞, so both errors are
+    small after division by ε_t². The market version does not use this lemma's condition: it
+    applies `tendstoInMeasure_secondDifference` to the local quadratic expansion of the sample
+    dual objective at random bounded directions.
+- label: "Theorem 12"
+  sketch: |
+    The numerical Hessian is consistent and the paced set is identified with probability tending
+    to one, so the projected Hessian is eventually in the set where the projected inverse is
+    continuous (`continuousAt_projInv`), which gives consistency of (P̂ 𝓗̂ P̂)^+. Both variances
+    are quadratic forms in the covariance matrix of the values won, whose sample version is
+    consistent by Lemma EC.6, so the continuous mapping theorem finishes. This replaces the
+    paper's uniform laws over function classes.
+- label: "Equation (26)"
+  sketch: |
+    For an estimator with a normal limit and a consistent covariance estimate supported on the
+    paced coordinates, t (β^γ - β)' (Σ̂ + I - P)^-1 (β^γ - β) tends to chi-squared with k degrees
+    of freedom, k the number of paced buyers (`map_quadForm_multivariateGaussian` from TauCeti),
+    so the region with radius r/√t has coverage P(χ²_k ≤ r²). The printed radius q therefore gives
+    P(χ²_k ≤ q²), which differs from 1 - α unless q = 1, as a one-buyer paced market shows. The
+    repair takes r = √q and needs k ≥ 1 and Σ nonsingular on the paced buyers; the revenue
+    interval is the studentized interval with σ²_REV > 0, proved for any consistent variance
+    estimator and then for the paper's plug-in by Theorem 12.
+- label: "Section 4.3.1 (Hessian-free estimators)"
+  sketch: |
+    Definitions: `unpacedPrice` is the price of an item when an unpaced buyer is a highest
+    bidder and zero otherwise, `simpleRevenueVarHat` is its sample variance, and
+    `simpleMultiplierVarHat` is the sandwich with Diag(β_i²/b_i) in place of the estimated
+    inverse Hessian.
+- label: "Theorem 13"
+  sketch: |
+    With E[1/bidgap] finite, Theorem EC.1 gives 𝓗 = Diag(b_i/β_i²), so (𝓗_B)^+ is diagonal on
+    the paced buyers and the multiplier covariance has the closed form. The revenue influence
+    function then equals the centered unpaced price almost everywhere, because a paced buyer's
+    payments are exactly the budget. Consistency of the simplified estimators follows from
+    identification of the paced set and the vanishing share of near ties, and does not use the
+    gap condition.
+- label: "Theorem 14"
+  sketch: |
+    The printed estimator converges to π REV*(1) - (1 - π) REV*(0), so whenever that differs
+    from τ_REV, √t times the error is not bounded in probability; a one-buyer market at π = 1/2
+    realizes this. For the rescaled estimator each arm is a sampled market of binomial size, its
+    revenue is asymptotically linear in its own items (Theorem 10), and the random size is
+    replaced by a deterministic one (`tendstoInDistribution_arms`). The two independent item
+    streams give the variance σ²(1)/π + σ²(0)/(1 - π).
+- label: "Equation (29)"
+  sketch: |
+    The printed half-width z(σ̂²(1)/π + σ̂²(0)/(1 - π)) does not shrink in t, so when the variance
+    is positive the coverage tends to one around the rescaled estimator. Around the printed center
+    REV^γ(1) - REV^γ(0), which converges to a biased limit, coverage tends to one or to zero
+    according to whether that bias is below or above the limit half-width. The repaired half-width
+    takes the square root and divides by √t, and coverage 1 - α follows from Theorem 14 and
+    consistency of the arm variances. Arm allocations need not be measurable, so the proof bounds
+    the least favorable equilibrium selection on the space of item sequences and transfers it to
+    the random arm size (`IsBudgetSplitSample.tendsto_prob_arm`).
+- label: "Lemma EC.24"
+  sketch: |
+    The first part concerns one arm w, with SMO, SCS, and equilibria assumed for that arm only.
+    Theorem 10 makes a measurable choice of its equilibria asymptotically linear in the number of
+    items, and `tendstoInMeasure_linear_randomIndex` evaluates the expansion at the arm size,
+    which is independent of the items. Moving from that size to ⌊πt⌋ uses Chebyshev's inequality
+    for the difference of two partial sums (`tendstoInMeasure_mean_randomIndex`).
+- label: "Lemma EC.25"
+  sketch: |
+    Condition on the index, which is independent of the sequence: the probability of a deviation
+    at T_t is at most P(T_t < N) plus the largest probability of a deviation at any index n ≥ N.
+    A binomial index exceeds every N with probability tending to one.
 ```
 
 ## Verification
