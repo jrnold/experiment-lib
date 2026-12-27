@@ -335,7 +335,7 @@ theorem quantile_clt_clustered {N : ℕ → Ω → ℕ} {Y : ℕ → ℕ → Ω 
         ((hindep q).comp (fun _ x => (x.1, x.2.1)) fun _ => hgN)
         (fun i => (hident q i).comp hgN))
   have hbad := (tendstoInMeasure_iff_norm.mp hlln) (μN / 2) (half_pos hμpos)
-  refine tendsto_measure_of_agree hA hbad ?_
+  refine Statistics.Asymptotics.tendsto_measure_of_agree hA hbad ?_
   have hbig : Tendsto (fun K : ℕ => (K : ℝ) * (μN / 2 * p)) atTop atTop :=
     tendsto_natCast_atTop_atTop.atTop_mul_const (mul_pos (half_pos hμpos) hp0)
   filter_upwards [hbig.eventually_ge_atTop 1, eventually_gt_atTop 0] with K hK hK0 ω hω

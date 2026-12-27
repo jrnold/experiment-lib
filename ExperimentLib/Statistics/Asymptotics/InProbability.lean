@@ -18,7 +18,7 @@ open MeasureTheory Filter Topology
 
 @[expose] public section
 
-namespace ExperimentLib.Statistics
+namespace ExperimentLib.Statistics.Asymptotics
 
 variable {Ω α E : Type*} [MeasurableSpace Ω] {P : Measure Ω} {l : Filter α}
   [PseudoMetricSpace E]
@@ -70,4 +70,4 @@ theorem tendstoInMeasure_const_mul_zero {R : α → Ω → ℝ} (hR : TendstoInM
   have := (TauCeti.tendstoInProbability_iff_tendstoInMeasure.mpr hR).const_smul C
   simpa using TauCeti.tendstoInProbability_iff_tendstoInMeasure.mp this
 
-end ExperimentLib.Statistics
+end ExperimentLib.Statistics.Asymptotics

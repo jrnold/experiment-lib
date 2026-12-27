@@ -22,6 +22,7 @@ module
 public import ExperimentLib.Papers.DengKnoblichLu.Asymptotic
 public import ExperimentLib.Papers.DengKnoblichLu.Quantile
 public import Mathlib.MeasureTheory.Measure.Portmanteau
+public import ExperimentLib.Statistics.Asymptotics.Coverage
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 @[expose] public section
@@ -86,64 +87,10 @@ section General
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-omit [IsProbabilityMeasure P] in
-/-- If `P(Aₙ) → c` and the events `Eₙ` agree with `Aₙ` off sets of vanishing probability, then
-`P(Eₙ) → c`. No measurability is needed. -/
-lemma tendsto_measure_of_agree {A E B : ℕ → Set Ω} {c : ℝ≥0∞}
-    (hA : Tendsto (fun n => P (A n)) atTop (𝓝 c)) (hB : Tendsto (fun n => P (B n)) atTop (𝓝 0))
-    (h : ∀ᶠ n in atTop, ∀ ω ∉ B n, ω ∈ E n ↔ ω ∈ A n) :
-    Tendsto (fun n => P (E n)) atTop (𝓝 c) := by
-  have hup : Tendsto (fun n => P (A n) + P (B n)) atTop (𝓝 c) := by simpa using hA.add hB
-  have hlo : Tendsto (fun n => P (A n) - P (B n)) atTop (𝓝 c) := by
-    simpa using ENNReal.Tendsto.sub hA hB (Or.inr ENNReal.zero_ne_top)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hup ?_ ?_
-  · filter_upwards [h] with n hn
-    rw [tsub_le_iff_right]
-    refine (measure_mono fun ω hω => ?_).trans (measure_union_le (E n) (B n))
-    by_cases hb : ω ∈ B n
-    · exact Or.inr hb
-    · exact Or.inl ((hn ω hb).mpr hω)
-  · filter_upwards [h] with n hn
-    refine (measure_mono fun ω hω => ?_).trans (measure_union_le (A n) (B n))
-    by_cases hb : ω ∈ B n
-    · exact Or.inr hb
-    · exact Or.inl ((hn ω hb).mp hω)
-
-/-- If `T_K ⇒ N(0, τ²)` and `τ̂_K → τ > 0` in probability, then
-`P(|T_K| ≤ z τ̂_K) → P(|N(0, 1)| ≤ z)`. -/
-lemma tendsto_measure_abs_le {T τhat : ℕ → Ω → ℝ} {τ z : ℝ} (hτ : 0 < τ)
-    (hT : TendstoInDistribution T atTop (fun g : ℝ => τ * g) (fun _ => P) (gaussianReal 0 1))
-    (hτm : ∀ K, AEMeasurable (τhat K) P) (hτc : TendstoInMeasure P τhat atTop fun _ => τ) :
-    Tendsto (fun K => P {ω | |T K ω| ≤ z * τhat K ω}) atTop
-      (𝓝 (gaussianReal 0 1 (Set.Icc (-z) z))) := by
-  have hg : Continuous fun p : ℝ × ℝ => |p.1| - z * p.2 := by fun_prop
-  have hS := hT.continuous_comp_prodMk_of_tendstoInMeasure_const hg hτc hτm
-  have hlim : (fun g : ℝ => |τ * g| - z * τ) ⁻¹' Set.Iic 0 = Set.Icc (-z) z := by
-    ext g
-    simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_Icc, sub_nonpos, abs_mul, abs_of_pos hτ]
-    rw [mul_comm z τ, mul_le_mul_iff_right₀ hτ, abs_le]
-  have hbd : (fun g : ℝ => |τ * g| - z * τ) ⁻¹' {0} ⊆ {z, -z} := by
-    intro g hg0
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, abs_mul, abs_of_pos hτ] at hg0
-    have : |g| = z := mul_left_cancel₀ hτ.ne' (by linarith)
-    rcases abs_choice g with h | h
-    · left; linarith
-    · right; simp only [Set.mem_singleton_iff]; linarith
-  have hmeas : Measurable fun g : ℝ => |τ * g| - z * τ := by fun_prop
-  have hnull :
-      ((gaussianReal 0 1).map fun g : ℝ => |τ * g| - z * τ) (frontier (Set.Iic 0)) = 0 := by
-    rw [frontier_Iic, Measure.map_apply hmeas (measurableSet_singleton 0)]
-    have := nullSingletonClass_gaussianReal (μ := 0) (v := 1) one_ne_zero
-    exact measure_mono_null hbd ((Set.toFinite _).measure_zero _)
-  have h := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' hS.tendsto hnull
-  change Tendsto (fun K => P.map (fun ω => |T K ω| - z * τhat K ω) (Set.Iic 0)) atTop
-    (𝓝 ((gaussianReal 0 1).map (fun g : ℝ => |τ * g| - z * τ) (Set.Iic 0))) at h
-  rw [Measure.map_apply hmeas measurableSet_Iic, hlim] at h
-  refine h.congr fun K => ?_
-  rw [Measure.map_apply_of_aemeasurable (hS.forall_aemeasurable K) measurableSet_Iic]
-  congr 1
-  ext ω
-  simp
+@[deprecated (since := "2026-12-27")]
+alias tendsto_measure_of_agree := Statistics.Asymptotics.tendsto_measure_of_agree
+@[deprecated (since := "2026-12-27")]
+alias tendsto_measure_abs_le := Statistics.Asymptotics.tendsto_measure_abs_le
 
 /-- **Coverage of the outer interval, general form** (Section 4.2). `x K ω` is a sample of size
 `M K ω`, nonempty with probability tending to one, whose fraction `Ȳ` of observations at or below
@@ -164,7 +111,8 @@ theorem outerCI_coverage {M : ℕ → Ω → ℕ} (x : ∀ K ω, Fin (M K ω) �
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (by simpa using hM.add (hτc (ENNReal.ofReal (τ / 2)) (by simpa using half_pos hτ)))
       (fun _ => zero_le) fun K => measure_union_le _ _
-  refine tendsto_measure_of_agree (tendsto_measure_abs_le hτ hT hτm hτc) hbad ?_
+  refine Statistics.Asymptotics.tendsto_measure_of_agree
+    (Statistics.Asymptotics.tendsto_measure_abs_le hτ hT hτm hτc) hbad ?_
   -- for large `K` the half-width is below `min p (1 − p)` off the bad set
   have hsmall : Tendsto (fun K : ℕ => z * (3 * τ / 2) / Real.sqrt K) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)

@@ -26,7 +26,7 @@ subgradient at `β^γ` equals the gradient at `β` for every item whose bid gap 
   and Paced Auctions" (arXiv:2406.15522), Lemma EC.6.
 -/
 
-open ExperimentLib.Statistics Finset MeasureTheory ProbabilityTheory Filter Topology
+open ExperimentLib.Statistics.Asymptotics Finset MeasureTheory ProbabilityTheory Filter Topology
 
 @[expose] public section
 
