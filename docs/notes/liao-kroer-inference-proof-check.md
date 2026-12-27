@@ -254,7 +254,7 @@ results:
     kind: "definition"
     source: "cited: Gao and Kroer (2022)"
     statement: |
-      \begin{definition}[Limit FPPE, \citet{gao2022infinite}]
+      \begin{definition}[Limit FPPE, \citet{gao2021infinite}]
           A limit FPPE, denoted $\FPPE(b,v,s, \Theta)$, is the unique tuple $(\beta, p(\cd))
           \in [0,1]^n \times L^1_+ (\Theta)$ such that there exist $x_i : \Theta \to [0,1]$,
           $i\in[n]$ satisfying

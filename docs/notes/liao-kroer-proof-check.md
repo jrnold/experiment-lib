@@ -93,7 +93,7 @@ results:
     kind: "definition"
     source: "own"
     statement: |
-      Following~\citet{gao2022infinite,conitzer2022pacing}, we consider a single-slot auction market with $n$ buyers and a possibly continuous set of items $\Theta$ with {an} integrating measure $\diff \theta$.
+      Following~\citet{gao2021infinite,conitzer2022pacing}, we consider a single-slot auction market with $n$ buyers and a possibly continuous set of items $\Theta$ with {an} integrating measure $\diff \theta$.
       For example, one could take $\Theta = [0,1]$ and $\diff \theta  = $ the Lebesgue measure on $[0,1]$.
       Defining first price pacing equilibrium requires the following elements.
       \begin{itemize}
@@ -150,9 +150,9 @@ results:
     readings: []
   - label: "Equation (2)"
     kind: "result"
-    source: "cited: gao2022infinite"
+    source: "cited: gao2021infinite"
     statement: |
-      The following equations about limit FPPE \citep{gao2022infinite} are important.
+      The following equations about limit FPPE \citep{gao2021infinite} are important.
       \begin{align} \label{eq:compl_slackness}
           \usti = b_i / \betasti \; ,\quad  (\betasti-1)\deltasti = 0 \; .
       \end{align}
@@ -582,7 +582,7 @@ results:
     readings: []
   - label: "Lemma 2"
     kind: "result"
-    source: "cited: gao2022infinite"
+    source: "cited: gao2021infinite"
     statement: |
       A limit FPPE allocation $x$ and the limit FPPE pacing multiplier $\beta$ can be recovered through the convex programs, the population primal EG
       \begin{align*}
@@ -605,16 +605,16 @@ results:
       where $F (\theta, \beta) = f(\beta,\theta) + \Psi(\theta)$, $f(\theta,\beta) = \max_{i\in[n]} \beta_i v_i(\theta) $ and $\Psi(\beta) = -  \sumiton b_i \log \beta_i $.
 
       \begin{lemma}[FPPE $\Leftrightarrow$ EG]
-         The limit FPPE $\betast$ is the unique solution to \cref{eq:pop_deg}, and any limit FPPE $(\xst, \ust, \deltast)$ belongs to the set of optimal solutions to \cref{eq:pop_eg} \citep{gao2022infinite}.
+         The limit FPPE $\betast$ is the unique solution to \cref{eq:pop_deg}, and any limit FPPE $(\xst, \ust, \deltast)$ belongs to the set of optimal solutions to \cref{eq:pop_eg} \citep{gao2021infinite}.
       \end{lemma}
     inherits: []
     depends_on: ["Definition 1"]
     readings: []
   - label: "Lemma 3"
     kind: "result"
-    source: "cited: gao2022infinite, Theorem 10"
+    source: "cited: gao2021infinite, Theorem 10"
     statement: |
-      \begin{lemma}[First-order conditions of limit FPPE, Theorem 10 from \citet{gao2022infinite}]
+      \begin{lemma}[First-order conditions of limit FPPE, Theorem 10 from \citet{gao2021infinite}]
           \label{lm:first_order_limit_FPPE}
           Given $(b,v,s)$, the limit FPPE satisfies the following.
       \begin{itemize}
@@ -631,7 +631,7 @@ results:
     readings: []
   - label: "Lemma 4"
     kind: "result"
-    source: "cited: gao2022infinite"
+    source: "cited: gao2021infinite"
     statement: |
       \begin{lemma}[From EG to FPPE]
           \label{lm:from_eg_to_fppe}
@@ -693,7 +693,7 @@ results:
     readings: []
   - label: "Lemma 7"
     kind: "result"
-    source: "cited: conitzer2022pacing Sec. 5 and gao2022infinite"
+    source: "cited: conitzer2022pacing Sec. 5 and gao2021infinite"
     statement: |
       \begin{lemma}[First-order conditions of observed FPPE, from EG to FPPE]
           Given $ (b,v,\gamma)$, the observed FPPE $\oFPPE(b, v, \tfrac1t, \gamma)$ satisfies the following.
