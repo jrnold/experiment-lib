@@ -9,6 +9,7 @@ module
 public import ExperimentLib.Economics.Market.BudgetSplit
 public import ExperimentLib.Economics.Market.ObservedFisher
 public import ExperimentLib.Meta.ResultsIndex
+public import ExperimentLib.Papers.LiaoKroerInference.Consistency
 public import ExperimentLib.Papers.LiaoKroerInference.OneBuyer
 public import ExperimentLib.Papers.LiaoKroerInference.SampleExamples
 public import ExperimentLib.Papers.LiaoKroerInference.SmoothnessCounterexample
@@ -216,6 +217,11 @@ alias sec_4_4_counterexample_half := printedEstimator_ne_effect_half
 @[paper_result "Section 4.4 (budget-split design)" (verdict := corrected) (severity := major)
   (scope := definition)]
 alias sec_4_4 := budgetSplit_estimator_eq_global
+/-- With randomized items and the printed supplies, `REV^γ(1) − REV^γ(0)` converges almost surely to
+`π REV*(1) − (1 − π) REV*(0)`, and `REV^γ(1)/π − REV^γ(0)/(1 − π)` to the effect. -/
+@[paper_result "Section 4.4 (budget-split design)" (verdict := corrected) (severity := major)
+  (scope := definition)]
+alias sec_4_4_limits := IsBudgetSplitSample.ae_tendsto_estimators
 
 /-! ### Finite samples -/
 
@@ -269,6 +275,38 @@ alias thm_9_beta := IsLimitFPPE.lintegral_sum_sq_sub_le
 @[paper_result "Theorem 9" (verdict := corrected) (severity := minor)]
 alias thm_9_revenue := IsLimitFPPE.lintegral_revenue_sub_sq_le
 
+/-- Lemma EC.4: (i) `P(β^γ ∈ C) ≥ 1 − η` for `t ≥ 2 v̄² log(2n/η)`, through the event that average
+values lie in `[1/2, 2]`. -/
+@[paper_result "Lemma EC.4" (verdict := asStated)]
+alias lemma_EC_4_i := one_sub_le_measureReal_mem_lfmBox
+/-- Lemma EC.4: (ii) `β^γ ∈ C` for all large `t`, almost surely. -/
+@[paper_result "Lemma EC.4" (verdict := asStated)]
+alias lemma_EC_4_ii := ae_eventually_mem_lfmBox
+
+/-! ### Consistency -/
+
+/-- Theorem 1: strong consistency of `β^γ`, `u^γ`, and `NSW^γ` in the Fisher market. -/
+@[paper_result "Theorem 1" (verdict := asStated)]
+alias thm_1 := ae_tendsto_fisher
+/-- Theorem 1 for approximate equilibria. -/
+@[paper_result "Theorem 1" (verdict := asStated)]
+alias thm_1_approximate := ae_outerLimit_approxMin
+/-- Theorem EC.4(i) and (ii): `NSW^γ`, `u^γ`, and `β^γ` converge almost surely. -/
+@[paper_result "Theorem EC.4" (verdict := asStated)]
+alias thm_EC_4 := ae_tendsto_fisher
+/-- Theorem EC.4(iii): `limsup B^γ(ε_t) ⊆ B*(ε)` when `ε_t → ε`, with `B*(0) = {β*}`. -/
+@[paper_result "Theorem EC.4" (verdict := asStated)]
+alias thm_EC_4_iii := ae_outerLimit_approxMin
+
+/-- Theorem 8: `β^γ → β*` and `REV^γ → REV*` almost surely in the pacing market. -/
+@[paper_result "Theorem 8" (verdict := asStated)]
+alias thm_8 := IsLimitFPPE.ae_tendsto
+
+/-- Lemma EC.6: first and second moments of any subgradient selection at `β^γ`. The proof differs:
+the printed one overlooks ties at `β^γ`, which are typical. -/
+@[paper_result "Lemma EC.6" (verdict := asStated) (severity := minor)]
+alias lemma_EC_6 := average_subgradient
+
 /-! ### Witnesses -/
 
 /-- Lemma 1 on one buyer with budget 2 and value 1. -/
@@ -288,10 +326,17 @@ alias witness_rate := rate_witness
 @[paper_witness "Section 3.3 (negative bias of NSW)"]
 alias witness_bias := bias_witness
 
-/-! ### Not formalized -/
+/-- Theorems 1, 8, and EC.4 and Lemma EC.4 on one buyer with random values. -/
+@[paper_witness "Theorem 1" "Theorem EC.4" "Theorem 8" "Lemma EC.4"]
+alias witness_consistency := consistency_witness
+/-- Lemma EC.6 in the same market. -/
+@[paper_witness "Lemma EC.6"]
+alias witness_EC_6 := average_subgradient_witness
+/-- Section 4.4 without a treatment effect: the printed estimator converges to `2π − 1`. -/
+@[paper_witness "Section 4.4 (budget-split design)"]
+alias witness_sec_4_4 := budgetSplit_witness
 
-/-- Not proved yet. Consistency of the LFM estimators. -/
-paper_not_formalized "Theorem 1"
+/-! ### Not formalized -/
 
 /-- Not proved yet. The CLT for Nash social welfare. -/
 paper_not_formalized "Theorem 4" (severity := nit)
@@ -312,9 +357,6 @@ paper_not_formalized "Theorem 6" (severity := minor)
 /-- Not proved yet. Coverage of the interval for Nash social welfare; it needs a positive variance.
 -/
 paper_not_formalized "Theorem 7" (severity := remark)
-
-/-- Not proved yet. Consistency of the FPPE estimators. -/
-paper_not_formalized "Theorem 8"
 
 /-- Not proved yet. The CLT for FPPE. -/
 paper_not_formalized "Theorem 10"
@@ -380,15 +422,6 @@ paper_not_formalized "Remark EC.3" (scope := noClaim)
 
 /-- The Hessian as integrals over the tie sets; see Theorem EC.3. -/
 paper_not_formalized "Section A.3 (closed-form Hessian)"
-
-/-- Not proved yet. Consistency of the sample dual. -/
-paper_not_formalized "Theorem EC.4"
-
-/-- Not proved yet. The multipliers lie in `C` with high probability. -/
-paper_not_formalized "Lemma EC.4"
-
-/-- Not proved yet. Consistency of the averaged subgradients. -/
-paper_not_formalized "Lemma EC.6" (severity := minor)
 
 /-- Epi-convergence. -/
 paper_not_formalized "Definition EC.2" (scope := definition)

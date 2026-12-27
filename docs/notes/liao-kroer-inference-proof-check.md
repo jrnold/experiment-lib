@@ -14,8 +14,8 @@ already covers in `Papers/LiaoKroer` (note: `liao-kroer-proof-check.md`). The FP
 paper repeats that one; the linear Fisher market (LFM) half, the Hessian-free inference, and the
 differentiability results are new here. Findings 1, 2, 3, and 7 recur from the conference version.
 
-Status: the deterministic and finite-sample results are formalized (Stages 1 and 2 of the plan
-below); the asymptotic ones are not yet. Findings 1, 4 to 9, and 11 have Lean counterexamples (for
+Status: the deterministic, finite-sample, and consistency results are formalized (Stages 1 to 3 of
+the plan below); the central limit theorems and the variance estimators are not yet. Findings 1, 4 to 9, and 11 have Lean counterexamples (for
 finding 4, Theorem 2 only); every other finding is
 checked by hand, in Python, or both, as each says. The main text numbers definitions,
 assumptions, lemmas, theorems, and corollaries separately; the e-companion restarts each with
@@ -2086,7 +2086,8 @@ paragraph, so I read it as printed. The experiments may well have used average p
 Checked: exactly in `checks.py` part A. In `checks2.py`, a two-buyer market with uniform values,
 `π = 1/4`, `t = 1000`, and no effect gave a mean of −0.2799 (predicted −0.28) for the printed
 estimator and 0.0002 for the repaired one, whose scaled variance was 0.432 (formula 0.420). The
-conference version's Lean counterexample, `printedEstimator_ne_effect` in
+almost sure limits of both estimators are proved for the randomized design
+(`IsBudgetSplitSample.ae_tendsto_estimators`). The conference version's Lean counterexample, `printedEstimator_ne_effect` in
 `Economics/Market/BudgetSplit.lean`, applies to the same design.
 
 ### 2. Equation (29): the A/B confidence interval (major)
@@ -2232,7 +2233,7 @@ depends on the sample. In a finite equilibrium an item is typically split betwee
 The lemma is true: with `Δ = ‖β^γ − β*‖_∞`, any selection satisfies
 `‖μ^τ − ∇f(θ^τ, β*)‖ ≤ 2 v̄ · 1{bidgap(β*, θ^τ) ≤ 2 v̄ Δ}`, and the average of the indicator tends
 to `P(bidgap = 0) = 0`. This needs differentiability only at `β*` and no empirical-process
-theory. By hand.
+theory. In Lean: `average_subgradient`.
 
 ### 14. Theorem 7: a constant limit price (remark)
 
@@ -2296,7 +2297,7 @@ Hypotheses that the planned Lean would carry and the printed statements do not.
 
 ## What is formalized
 
-The deterministic and finite-sample results (57 aliases, 28 labels). General theorems are in
+The deterministic, finite-sample, and consistency results (66 aliases, 33 labels). General theorems are in
 `ExperimentLib/Economics/Market/`, and the paper's forms and counterexamples in
 `ExperimentLib/Papers/LiaoKroerInference/`.
 
@@ -2313,6 +2314,11 @@ The deterministic and finite-sample results (57 aliases, 28 labels). General the
 | `Optimization/ApproximateMinimizers.lean` | Claims EC.1 and EC.2 for two functions |
 | `Market/Sample.lean` | independent samples, the sampled market, Hoeffding's inequality, mean squared errors, the event of Lemma EC.4(i) |
 | `Market/SampleRate.lean` | Theorem 9: mean squared errors of `β^γ` and `REV^γ` |
+| `Market/SampleLimit.lean` | the strong law at all multipliers at once, limits of approximate minimizers, Theorem 8 |
+| `Market/SubgradientAverages.lean` | Lemma EC.6: averages of subgradients at estimated multipliers |
+| `Market/RandomizedBudgetSplit.lean` | the design of Section 4.4 with randomized items; limits of the two estimators |
+| `Statistics/Asymptotics/InProbability.lean` | convergence in probability by comparison |
+| `LiaoKroerInference/Consistency.lean` | Lemma EC.4(ii), Theorem EC.4, Lemma EC.6, witnesses |
 | `LiaoKroerInference/Concentration.lean` | Lemma EC.4(i), Theorems 2 and 3, Corollaries 1 and 2 corrected |
 | `LiaoKroerInference/NashWelfareBias.lean` | Section 3.3 |
 | `LiaoKroerInference/SampleExamples.lean` | counterexamples of findings 4, 5, and 6; witnesses |
@@ -2328,8 +2334,13 @@ assumes existence; and Theorem 15 needs a second repair, since an item worth 0 t
 Statements about a sampled market hold for every equilibrium of it, so they do not depend on a
 choice of `x^γ`, and they include its existence with the stated probability.
 
-Not proved yet, and tagged so in `Paper.lean`: the asymptotic results (Stages 3 and 4 of the plan).
-Lemma EC.4 stays untagged as proved until part (ii) is done.
+The consistency proofs use no epi-convergence. By the strong law at a dense set of multipliers and
+Lipschitz continuity, one null set serves all multipliers, and compactness of `C` does the rest.
+Theorem EC.4(iii) is over the whole positive orthant, as printed. The design of Section 4.4 is
+modeled with the paper's relabeled items `θ^{1,k}` and `θ^{0,k}`: two independent i.i.d. sequences,
+independent of the coin flips that determine `t₁`.
+
+Not proved yet, and tagged so in `Paper.lean`: the limit theorems (Stage 4 of the plan).
 
 ## What is not formalized, and why
 
@@ -2526,6 +2537,9 @@ Not yet written: this block is for the re-derivation review.
   (`Probability/Concentration/Hoeffding.lean`), for Theorems 2 and 3 and Lemma EC.4(i).
 - TauCeti: `exists_finset_isCover_of_subset_closedBall`
   (`Analysis/Normed/Module/CoveringNumber.lean`), the net of the box `C`.
+- Mathlib: `strong_law_ae_real`, `Measure.infinitePi` for the existence of infinite samples.
+- TauCeti: the algebra of convergence in probability
+  (`MeasureTheory/Function/ConvergenceInMeasure/InProbability.lean`).
 - PaperLib has no sample average approximation theorem for a continuous decision set: partial,
   `measureReal_abs_saaOptimalValue_sub_gt_le` in `Probability/MonteCarlo/SampleAverage.lean` is for
   a finite set. Search log `2026-12-27-liao-kroer-inference-stage1.txt` (terms: sample average
