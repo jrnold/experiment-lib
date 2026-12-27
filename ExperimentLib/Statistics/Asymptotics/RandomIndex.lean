@@ -21,6 +21,7 @@ each other, as in an A/B test, the replacement in probability proved here is wha
 
 * `measure_randomIndex_le`: a union bound over an independent index.
 * `tendstoInMeasure_randomIndex`: convergence in probability at an independent random index.
+* `tendstoInMeasure_binomialIndex`: the case of a binomial index.
 * `tendsto_binomial_le`: a binomial index tends to infinity in probability.
 * `tendstoInMeasure_sum_randomIndex_sub`: replacing a random index by a deterministic one.
 
@@ -265,5 +266,17 @@ theorem tendstoInMeasure_sum_randomIndex_sub (hX : MemLp (X 0) 2 P) (hind : iInd
       _ = d * (ε ^ 2 * t) := by rw [hη]; field_simp
 
 end Sums
+
+/-- **Lemma EC.25 of Liao and Kroer.** Let [`X n → a` in probability](hyp:hX), and let [the
+binomial index `N t` with `t` trials and success probability `p > 0`](hyp:hp,hN) be [independent of
+the sequence](hyp:hi). Then [`X (N t) → a` in probability](goal). -/
+theorem tendstoInMeasure_binomialIndex [IsProbabilityMeasure P] {E : Type*} [PseudoMetricSpace E]
+    [MeasurableSpace E] [OpensMeasurableSpace E] {X : ℕ → Ω → E} {a : E}
+    (hX : TendstoInMeasure P X atTop fun _ => a)
+    {p : unitInterval} (hp : 0 < (p : ℝ)) {N : ℕ → Ω → ℕ} (hNm : ∀ t, Measurable (N t))
+    (hN : ∀ t, HasLaw (N t) (binomial t p) P) (hi : ∀ t, IndepFun (N t) (fun ω n => X n ω) P) :
+    TendstoInMeasure P (fun t ω => X (N t ω) ω) atTop fun _ => a :=
+  tendstoInMeasure_randomIndex (Y := fun ω n => X n ω)
+    (fun n => ⟨fun y => y n, measurable_pi_apply n, .rfl⟩) hX hNm hi (tendsto_binomial_le hp hN)
 
 end ExperimentLib.Statistics.Asymptotics

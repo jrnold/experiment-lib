@@ -14,10 +14,11 @@ already covers in `Papers/LiaoKroer` (note: `liao-kroer-proof-check.md`). The FP
 paper repeats that one; the linear Fisher market (LFM) half, the Hessian-free inference, and the
 differentiability results are new here. Findings 1, 2, 3, and 7 recur from the conference version.
 
-Status: the deterministic, finite-sample, and consistency results are formalized (Stages 1 to 3 of
-the plan below); the central limit theorems and the variance estimators are not yet. Findings 1, 4 to 9, and 11 have Lean counterexamples (for
-finding 4, Theorem 2 only); every other finding is
-checked by hand, in Python, or both, as each says. The main text numbers definitions,
+Status: all stages of the plan below are done. Every numbered result that the plan covers is
+formalized, including the central limit theorems, the variance estimators, and the A/B test; the
+minimax theorems and a few side results are not (see "What is not formalized"). Findings 1 to 9
+and 11 have Lean counterexamples (for finding 4, Theorem 2 only); every other finding is checked
+by hand, in Python, or both, as each says. No independent review yet. The main text numbers definitions,
 assumptions, lemmas, theorems, and corollaries separately; the e-companion restarts each with
 the prefix EC. The remarks EC.1 to EC.5 are numbered here in order of appearance.
 
@@ -2090,13 +2091,25 @@ almost sure limits of both estimators are proved for the randomized design
 (`IsBudgetSplitSample.ae_tendsto_estimators`). The conference version's Lean counterexample, `printedEstimator_ne_effect` in
 `Economics/Market/BudgetSplit.lean`, applies to the same design.
 
+In Lean, for Theorem 14 itself: `IsBudgetSplitOutcome.not_boundedInProbability_printed` shows that
+`√t (τ̂_REV − τ_REV)` is not bounded in probability whenever
+`π REV*(1) − (1 − π) REV*(0) ≠ τ_REV`, so it has no limit law. `effect_counterexample` is an
+instance at `π = 1/2`: one buyer with budget 2, values 1/2 or 3/2 under treatment and 1/2 without.
+`IsBudgetSplitOutcome.tendstoInDistribution_effect` is the repaired theorem, with the printed
+variance.
+
 ### 2. Equation (29): the A/B confidence interval (major)
 
 Theorem 14 needs the half-width `z_{α/2} √((σ̂²(1)/π + σ̂²(0)/(1 − π))/t)`. The printed one has
 neither the square root nor `1/√t`. For a positive variance the width converges to a positive
 constant and coverage tends to 1, so the interval cannot detect a small effect at any sample
 size. Most widths reported in Table 5 shrink with `t`, and the text says that they do, so the code
-probably did not use the printed formula. By hand; `checks.py` part C.
+probably did not use the printed formula. `checks.py` part C.
+
+In Lean: `IsBudgetSplitOutcome.tendsto_coverage_printed_plugin` (coverage tends to 1 even around the
+repaired estimator) and `IsBudgetSplitOutcome.tendsto_coverage_effect_plugin` (the corrected interval
+has limiting coverage `1 − α`). Both use the plug-in variances of the two arms, whose consistency at
+the random arm sizes is proved (`IsBudgetSplitOutcome.tendstoInMeasure_armVarHat`), not assumed.
 
 ### 3. Equation (26): the confidence region for the multipliers (moderate)
 
@@ -2114,7 +2127,14 @@ The region covers when `|Z|` is at most the quantile:
 The degrees of freedom should also be the number of paced buyers with a nondegenerate limit, the
 rank of `Σ_β`; using `n` is conservative. When every buyer is paced, `σ_REV = 0` and observed
 revenue is the total budget with probability tending to 1, so its interval then covers (remark).
-By hand; `checks.py` part B.
+`checks.py` part B.
+
+In Lean: when every buyer is paced, the printed region has limiting coverage `P(χ²_n ≤ q²)`, which
+equals `1 − α` only if the quantile `q` is 1 (`IsLimitFPPE.tendsto_coverage_region_quantile`).
+`region_counterexample` is an instance with one paced buyer and `q = 4`. The corrected region has
+radius `√q`, with `q` the quantile for `k` degrees of freedom and `k` the number of paced buyers
+(`IsLimitFPPE.tendsto_coverage_region_sqrt`). It needs at least one paced buyer and `Σ_β`
+nonsingular on the paced buyers, which the paper does not state.
 
 ### 4. Theorems 2 and 3, Corollaries 1 and 2: the normalization is missing (minor)
 
@@ -2241,7 +2261,9 @@ If `p*` is almost surely constant, `σ_NSW = 0` and coverage need not tend to `1
 buyer and a constant value the interval is a point and covers with probability 1. The theorem
 needs `σ_NSW > 0`. Its text also calls `z_α` the `α`-th quantile, which makes `z_{α/2}` negative;
 Equation (26) has the right convention (nit). The same proviso applies to `σ_REV` in
-Equation (26), where `σ_REV = 0` is the ordinary case in which every buyer is paced.
+Equation (26), where `σ_REV = 0` is the ordinary case in which every buyer is paced. In Lean:
+`IsLimitLFM.tendsto_coverage_nsw` and `IsLimitFPPE.tendsto_coverage_revenue`, with a positive
+variance as a hypothesis.
 
 ### 15. Lemmas EC.15 and EC.22: envelopes (nit)
 
@@ -2260,7 +2282,12 @@ where the right conditions hold.
   variance in Corollary EC.1 is unaffected.
 - The proof of Theorem EC.1 prints `6v̄` for `6v̄²`.
 - The constraint qualification in Lemma EC.12 uses the index sets inconsistently.
-- Lemma EC.13 assumes a nonsingular Hessian, which it does not use.
+- Lemma EC.13 assumes a nonsingular Hessian and a limit law for the scaled gradient. The proof
+  needs neither.
+- Corollary 3 asks for `ε_t √t → c > 0`. Any `ε_t ≥ 0` with `ε_t → 0` works, because an unpaced
+  buyer's multiplier is exactly 1 with probability tending to 1.
+- The consistency half of Theorem 13 holds without the gap condition, for the closed forms. The
+  condition is needed only to identify them with `σ²_REV` and `Σ_β`.
 - Theorem 5 assumes a nonsingular Hessian, which is automatic since `𝓗 = ∇²f̄ + Diag(bᵢ/βᵢ²)`.
 - The proofs also print a limit of 1 for 0, `sup` for `inf`, `∇F` for `∇f`, a gradient with the
   wrong sign, and several spelling slips.
@@ -2287,18 +2314,25 @@ Hypotheses that the planned Lean would carry and the printed statements do not.
 | Corollaries 1 and 2 | `t ≥ 2 v̄² log(2n/α)` | finding 5 | omitted by the paper |
 | Theorem 9 | none, if the sharper bound is used; `Σ bᵢ = 1` for the printed rate | finding 6 | omitted by the paper |
 | Section 3.3 | `NSW^γ` has a finite mean, and almost every sample has an equilibrium | with an atom at `vᵢ = 0` a sample can hold nothing that buyer `i` values, and `NSW^γ = −∞` | omitted by the paper |
-| Theorems 2, 3, and 9, Corollaries 1 and 2 | none on measurability of `β^γ`: events are bounded below and errors above by measurable ones | the paper does not discuss it | proved |
+| Theorems 2 and 3, Corollaries 1 and 2 | none on measurability of `β^γ`: events are bounded below by measurable ones | the paper does not discuss it | proved |
+| Theorem 9 | none on measurability of `β^γ`: one integrable variable bounds the squared error of every sampled equilibrium | the `∫⁻` forms are expectations only for a measurable `β^γ`, and lower integrals otherwise | proved (`IsLimitFPPE.exists_integrable_sum_sq_sub_le`, `IsLimitFPPE.exists_integrable_revenue_sub_sq_le`) |
 | Theorem 7, Equation (26) | positive limiting variance | finding 14 | omitted by the paper |
 | Theorem 15 | ties at a positive top bid; at least two buyers | finding 7 | omitted by the paper |
 | Theorem 16(i) | `H` differentiable in a neighborhood | finding 8 | stated in Theorem EC.1 |
 | All sampled results | measurable `vᵢ`, `0 ≤ vᵢ ≤ v̄` | integrals, Chebyshev, and Hoeffding | implied by the setting |
-| Theorem 14 | `t₁, t₀ ≥ 1` | an arm must hold an item | regularity the expressions presuppose |
+| Theorem 14 | `t₁, t₀ ≥ 1` | an arm must hold an item | regularity the expressions presuppose; the Lean asks for an equilibrium only when the arm has items |
+| Equation (29), coverage | positive limiting variance | a zero-variance interval is a point | omitted by the paper |
+| Equation (26), multipliers | some buyer is paced, and `Σ_β` is nonsingular on the paced buyers | otherwise the limit law is degenerate and the degrees of freedom change | omitted by the paper |
+| Theorems 4, 5, and 7 | the sampled multipliers and utilities are a.e. measurable | convergence in distribution is defined for random vectors | regularity; in FPPE it is proved for the multipliers and revenue (`PacingMeasurable.lean`) |
+| Corollary EC.1, leftovers | the sampled leftover budgets are a.e. measurable | buyers tied at multiplier 1 can share an item in several ways, so a selection need not be measurable | regularity |
+| Lemma EC.13 | each `ψ_t` is Lipschitz near `β₀` | the hypotheses control gradients only where they exist; by hand, a criterion with small jumps meets them and its second differences can diverge | stated in Lemma EC.12, whose setting this lemma continues |
+| Theorem 12 in an arm | none on measurability of the allocation | the proof bounds the least favorable equilibrium allocation | proved |
 | FPPE and LFM results | none for existence | `exists_isLimitLFM` and `exists_isLimitFPPE` cover the limit and the sample | proved |
 
 ## What is formalized
 
-The deterministic, finite-sample, and consistency results (66 aliases, 33 labels). General theorems are in
-`ExperimentLib/Economics/Market/`, and the paper's forms and counterexamples in
+The deterministic, finite-sample, consistency, and limit results (115 aliases, 50 labels). General theorems
+are in `ExperimentLib/Economics/Market/`, and the paper's forms and counterexamples in
 `ExperimentLib/Papers/LiaoKroerInference/`.
 
 | File | Contents |
@@ -2317,7 +2351,23 @@ The deterministic, finite-sample, and consistency results (66 aliases, 33 labels
 | `Market/SampleLimit.lean` | the strong law at all multipliers at once, limits of approximate minimizers, Theorem 8 |
 | `Market/SubgradientAverages.lean` | Lemma EC.6: averages of subgradients at estimated multipliers |
 | `Market/RandomizedBudgetSplit.lean` | the design of Section 4.4 with randomized items; limits of the two estimators |
-| `Statistics/Asymptotics/InProbability.lean` | convergence in probability by comparison |
+| `Market/LocalExpansion.lean`, `Market/DualExpansion.lean` | the sampled dual objective is locally quadratic; its minimizers are asymptotically linear |
+| `Market/PacingMeasurable.lean` | the sampled multipliers are measurable |
+| `Market/PacingExpansion.lean` | Theorem 10 for the multipliers, Lemma EC.23 |
+| `Market/RevenueExpansion.lean`, `Market/FisherExpansion.lean` | expansions of revenue, utilities, leftovers, and Nash social welfare |
+| `Market/MarketCLT.lean`, `Market/MarketCovariance.lean` | Theorems 4, 5, 7, and 10, Corollary EC.1, the covariance formulas |
+| `Market/VarianceEstimation.lean`, `Market/PluginVariance.lean`, `Market/PriceVariance.lean` | Equations (22) to (25), Theorem 12, Corollary 3, the interval for revenue |
+| `Market/MultiplierRegion.lean` | Equation (26) for the multipliers, printed and corrected |
+| `Market/HessianFree.lean` | Section 4.3.1 and Theorem 13 |
+| `Market/BudgetSplitCLT.lean`, `Market/BudgetSplitVariance.lean` | Theorem 14, Equation (29), Lemma EC.24, variances in each arm |
+| `Statistics/Asymptotics/{InProbability,AsymptoticallyLinear,Coverage,TaylorExpansion}.lean` | convergence in probability by comparison, asymptotic linearity, coverage of intervals |
+| `Statistics/Asymptotics/ConfidenceEllipsoid.lean` | coverage of ellipsoids with a singular covariance |
+| `Statistics/Asymptotics/NumericalHessian.lean` | Lemma EC.13 |
+| `Statistics/Asymptotics/{RandomIndex,RandomArms}.lean` | Lemma EC.25; limit laws at independent random sample sizes |
+| `ForMathlib/Analysis/Calculus/LipschitzFDeriv.lean` | an increment bound from an almost everywhere bound on the derivative |
+| `ForMathlib/LinearAlgebra/Matrix/ProjectedInverse.lean` | the pseudo-inverse of `P 𝓗 P` |
+| `LiaoKroerInference/AsymptoticExamples.lean` | counterexamples of findings 1, 2, and 3; witnesses for the limit theorems |
+| `LiaoKroerInference/LemmaExamples.lean` | witnesses for Lemmas EC.13, EC.23, and EC.25 and Corollary EC.1 |
 | `LiaoKroerInference/Consistency.lean` | Lemma EC.4(ii), Theorem EC.4, Lemma EC.6, witnesses |
 | `LiaoKroerInference/Concentration.lean` | Lemma EC.4(i), Theorems 2 and 3, Corollaries 1 and 2 corrected |
 | `LiaoKroerInference/NashWelfareBias.lean` | Section 3.3 |
@@ -2340,7 +2390,13 @@ Theorem EC.4(iii) is over the whole positive orthant, as printed. The design of 
 modeled with the paper's relabeled items `θ^{1,k}` and `θ^{0,k}`: two independent i.i.d. sequences,
 independent of the coin flips that determine `t₁`.
 
-Not proved yet, and tagged so in `Paper.lean`: the limit theorems (Stage 4 of the plan).
+The limit theorems use convexity in place of empirical-process theory. Unpaced buyers have
+multiplier exactly 1 with probability tending to 1, which removes the constraints, and the sampled
+dual is locally quadratic in the remaining coordinates. An arm of the A/B test is a
+sampled market whose size is random and independent of its items; its expansions hold at every fixed
+size, and conditioning on the independent size moves them to the random one. Partial sums at the
+random and at a fixed size are compared by Chebyshev's inequality at each size, so no maximal
+inequality is needed.
 
 ## What is not formalized, and why
 
@@ -2390,19 +2446,23 @@ note and `docs/notes/upstream-map.md` are stale on this point.
 | CLT for the optimal value (Shapiro et al., Theorem 5.7) | partial | `Probability/MonteCarlo/SampleAverageConvergence.lean`: `tendsto_saaOptimalValue_ae_infinitePi`, a finite decision set and no limit law |
 | Multivariate CLT | present | TauCeti `Probability/CentralLimitTheorem/Multivariate.lean`: `tendstoInDistribution_sum_of_lindeberg` (singular covariance allowed); Causalean `Stat/CLT/MultivariateCLT.lean`; this repo's `ForMathlib/Probability/CramerWold.lean` |
 | Delta method and Slutsky perturbation | present | `Statistics/Asymptotic/DeltaMethod.lean`: `tendstoInDistribution_smul_fderiv_multivariateGaussian`; this repo's `HasAsymptoticLaw.of_tendstoInMeasure_sub` |
-| CLT with a random sample size | present | `Probability/CentralLimitTheorem/AnscombeRenyi.lean`; read as a list of declarations, hypotheses not checked against the binomial `t₁` |
+| CLT with a random sample size | partial | `Probability/CentralLimitTheorem/AnscombeRenyi.lean`, for sums of one sequence. The estimators here are asymptotically linear, not sums, and two arms are needed jointly; `RandomArms.lean` proves that form |
 | Joint limit of two independent arms | present | this repo's `Statistics/Asymptotics/IndependentSum.lean`: `HasAsymptoticLaw.add_of_indepFun` |
 | Hoeffding inequality and strong law | present | Mathlib `measure_sum_ge_le_of_iIndepFun`, `hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero`, and `strong_law_ae` |
 | Local asymptotic minimax bound | partial | `Statistics/Asymptotic/HajekConvolution/LocalMinimax.lean`: `localAsymptoticMinimax_bowlShaped`, for `HasLAN` with positive definite information and target `θ` itself. It lacks a functional of `θ`, the supremum over submodels, and singular limits |
 | Donsker classes and VC-subgraph preservation | partial, located only | `emp`: many files under `Probability/EmpiricalProcess/` (`MultivariateDonsker.lean` is for distribution functions on a cube; `LinearSubgraphVC.lean` for linear classes). None was matched to `F₁` to `F₃` of Lemma EC.22, because the plan does not need them |
 | Numerical-difference Hessian consistency | absent | `calc`: `finite.?difference`; `mest`: `Newey`. The hits are deterministic approximations and smooth M-estimators |
+| Chi-squared law and quadratic forms of a Gaussian vector | present | TauCeti `Probability/Distributions/ChiSquared/{Basic,Support}.lean` and `Probability/Distributions/Gaussian/QuadraticForm/Law.lean` (`map_quadForm_pseudoInverse_multivariateGaussian`); log `2026-12-27-liao-kroer-inference-stage4c.txt` |
+| Lipschitz bound from an almost everywhere bound on the derivative | partial | `Analysis/Calculus/StrongRademacher.lean`: `lipschitzWith_of_ae_norm_fderiv_le`, for functions Lipschitz on the whole space; a version on a ball was needed. Log `2026-12-27-2026-12-27-liao-kroer-inference-stage4d.txt` |
 | Pseudo-inverse of a projected matrix | partial | this repo's `ForMathlib/LinearAlgebra/Matrix/MoorePenroseReal.lean`: `IsMoorePenrose.moorePenrose_eq` and the diagonal case; the block case is a short verification |
 
 ## Lean plan
 
-Stages 0 and 1 are done. File names changed: `Limit.lean` became `LimitMarket.lean`, and
+All stages are done. File names changed: `Limit.lean` became `LimitMarket.lean`, and
 `FisherDual.lean` became part of it and of `MarketScaling.lean`. Step 7 (the algebra of Theorem 13)
-moved to Stage 4.
+moved to Stage 4. Step 13 became `LocalExpansion.lean` and `DualExpansion.lean`, for the market's
+dual objective instead of general convex integrands. Verdicts came out as in the table below. The
+witness for Theorem 10 is a one-buyer market, not the two-buyer one.
 
 Where things go: general market theory in `ExperimentLib/Economics/Market/`, estimator limit
 theory in `ExperimentLib/Statistics/Asymptotics/`, and the paper's setting, aliases, and
@@ -2523,7 +2583,8 @@ Not yet written: this block is for the re-derivation review.
   the negative bias of NSW.
 - Cited results were not compared with their sources.
 - Section 6 (experiments) was read for the formulas it uses, not checked.
-- `tests/test_exact_liao_kroer_inference.py`: exact arithmetic for the formalized counterexamples.
+- `tests/test_exact_liao_kroer_inference.py`: exact arithmetic for the formalized counterexamples,
+  and small checks of the variances and intervals in findings 1 to 3.
 - No independent review yet.
 
 ## Upstream results used
@@ -2540,6 +2601,11 @@ Not yet written: this block is for the re-derivation review.
 - Mathlib: `strong_law_ae_real`, `Measure.infinitePi` for the existence of infinite samples.
 - TauCeti: the algebra of convergence in probability
   (`MeasureTheory/Function/ConvergenceInMeasure/InProbability.lean`).
+- PaperLib: `convex_tendstoInMeasure_uniform_on_closedBall`
+  (`Statistics/Estimation/QuantileRegression/ConvexArgminLimit.lean`), the convexity lemma behind the
+  local expansions; `Probability/CentralLimitTheorem/PolyaSlutsky.lean` for `RandomArms.lean`.
+- TauCeti: second-order Taylor expansions (`Analysis/Calculus/SecondOrderExpansion.lean`), the
+  chi-squared and quadratic-form laws above, and `cdf_quantile_gaussianReal`.
 - PaperLib has no sample average approximation theorem for a continuous decision set: partial,
   `measureReal_abs_saaOptimalValue_sub_gt_le` in `Probability/MonteCarlo/SampleAverage.lean` is for
   a finite set. Search log `2026-12-27-liao-kroer-inference-stage1.txt` (terms: sample average

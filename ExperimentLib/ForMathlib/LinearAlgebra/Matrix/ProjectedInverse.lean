@@ -20,6 +20,7 @@ which the Moore–Penrose inverse is not in general.
 
 * `Matrix.moorePenrose_coordProj`: `(P H P)⁺ = projInv J H` when `P H P + 1 - P` is invertible.
 * `Matrix.isUnit_projected`: that holds when the quadratic form of `H` is positive on `J`.
+* `Matrix.rank_eq_ncard`: a matrix supported on `J` and nonsingular there has rank `|J|`.
 * `Matrix.continuousAt_projInv`: `projInv J` is continuous there.
 
 ## References
@@ -180,5 +181,46 @@ theorem continuousAt_projInv (h : IsUnit (coordProj J * H * coordProj J + (1 - c
   exact ((h1.matrix_det.continuousAt).inv₀ hdet).smul h1.matrix_adjugate.continuousAt
 
 end Unit
+
+/-- [The Moore–Penrose inverse of a matrix supported on `J` is supported on `J`](goal). -/
+theorem coordProj_mul_moorePenrose (J : Set n) (H : Matrix n n ℝ) :
+    coordProj J * moorePenrose (coordProj J * H * coordProj J) =
+      moorePenrose (coordProj J * H * coordProj J) := by
+  set A := coordProj J * H * coordProj J with hA
+  by_cases he : ∃ G, IsMoorePenrose A G
+  · obtain ⟨G, hG⟩ := he
+    rw [hG.moorePenrose_eq]
+    obtain ⟨-, h2, -, h4⟩ := hG
+    have h5 : coordProj J * Aᵀ = Aᵀ := by
+      rw [hA, transpose_mul, coordProj_transpose, ← mul_assoc, coordProj_mul_self]
+    have h6 : G = Aᵀ * (Gᵀ * G) := by
+      rw [← mul_assoc, ← transpose_mul, h4, h2]
+    rw [h6, ← mul_assoc, h5]
+  · rw [moorePenrose, dite_eq_right he, mul_zero]
+
+/-- [A matrix `S` supported on `J`](hyp:hJ) with [`S + 1 - P` invertible](hyp:hU) has [rank equal to
+the number of elements of `J`](goal). -/
+theorem rank_eq_ncard {J : Set n} {S : Matrix n n ℝ} (hJ : coordProj J * S * coordProj J = S)
+    (hU : IsUnit (S + (1 - coordProj J))) : S.rank = J.ncard := by
+  classical
+  have hP := coordProj_mul_self J
+  have hdet := (isUnit_iff_isUnit_det _).mp hU
+  have h1 : (1 - coordProj J) * (S + (1 - coordProj J)) = 1 - coordProj J := by
+    have k : (1 - coordProj J) * S = 0 := by
+      rw [sub_mul, one_mul, sub_eq_zero]
+      nth_rw 2 [← hJ]
+      rw [← mul_assoc, ← mul_assoc, hP, hJ]
+    rw [mul_add, k, zero_add, mul_sub, mul_one, sub_mul, one_mul, hP, sub_self, sub_zero]
+  have h2 : (1 - coordProj J) * (S + (1 - coordProj J))⁻¹ = 1 - coordProj J := by
+    nth_rw 1 [← h1]
+    rw [mul_assoc, mul_nonsing_inv _ hdet, mul_one]
+  have h3 : S * (S + (1 - coordProj J))⁻¹ = coordProj J := by
+    have k : (S + (1 - coordProj J)) * (S + (1 - coordProj J))⁻¹ = 1 := mul_nonsing_inv _ hdet
+    rw [add_mul, h2] at k
+    rw [← add_sub_cancel_right (S * _) (1 - coordProj J), k, sub_sub_cancel]
+  rw [← rank_mul_eq_left_of_isUnit_det _ S (isUnit_nonsing_inv_det _ hdet), h3, coordProj,
+    rank_diagonal, ← Nat.card_coe_set_eq, ← Nat.card_eq_fintype_card]
+  refine Nat.card_congr (Equiv.subtypeEquivRight fun i => ?_)
+  by_cases hi : i ∈ J <;> simp [hi]
 
 end Matrix

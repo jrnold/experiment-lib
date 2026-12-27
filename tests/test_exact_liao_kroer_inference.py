@@ -2,7 +2,8 @@
 
 from fractions import Fraction as F
 from itertools import permutations, product
-from math import log, sqrt
+from math import comb, log, sqrt
+from statistics import NormalDist
 
 
 def bids(beta, v):
@@ -130,3 +131,93 @@ def test_theorem_9_bound_for_one_buyer():
     for s in product(values, repeat=t):
         mse += (min(F(1), budget / (sum(s) / t)) - beta) ** 2 / len(values) ** t
     assert mse <= max(values) ** 2 / (budget**2 * t)
+
+
+def binomial(n, k):
+    return comb(n, k) * F(1, 2**n)
+
+
+def paced_unit_buyer(sample, budget):
+    """Multiplier and revenue of one buyer whose items have supply 1/t."""
+    mean = sum(sample) / len(sample)
+    beta = min(F(1), budget / mean)
+    return beta, beta * mean
+
+
+def test_theorem_14_printed_estimator_halves_the_effect():
+    # budget 2, pi = 1/2, values 1/2 or 3/2 with treatment and 1/2 without: nobody is paced
+    treated, control, pi = (F(1, 2), F(3, 2)), F(1, 2), F(1, 2)
+    effect = F(1) - control
+    for t1, t0 in [(1, 3), (2, 2), (4, 1)]:
+        printed = repaired = F(0)
+        for s in product(treated, repeat=t1):
+            # the arm: budget pi b, supply pi / t1
+            beta, average = paced_unit_buyer(s, F(2))
+            assert beta == 1
+            arm = pi * average
+            printed += (arm - (1 - pi) * control) / 2**t1
+            repaired += (arm / pi - control) / 2**t1
+        assert repaired == effect
+        assert printed == effect / 2
+
+
+def test_theorem_14_variance_of_the_repaired_estimator():
+    # sigma^2(1) / pi + sigma^2(0) / (1 - pi) = 1/2; the exact variance is E[1/T1] / 4
+    t = 400
+    inverse = sum(binomial(t, k) * F(1, k) for k in range(1, t + 1))
+    assert abs(t * inverse / 4 - F(1, 2)) < F(1, 100)
+
+
+def test_equation_29_printed_width_does_not_shrink():
+    variance, z = 0.5, NormalDist().inv_cdf(0.975)
+    for t in (100, 10_000):
+        scale = sqrt(variance / t)
+        cover = 2 * NormalDist().cdf(z * sqrt(variance / t) / scale) - 1
+        assert abs(cover - 0.95) < 1e-12
+        assert 2 * NormalDist().cdf(z * variance / scale) - 1 > 0.9999
+
+
+def test_equation_26_quantile_as_radius():
+    # one paced buyer: the region covers when |Z| is at most the radius; q = 4 as in the Lean proof
+    def cover(radius):
+        return 2 * NormalDist().cdf(radius) - 1
+
+    alpha = 1 - cover(sqrt(4))
+    assert 0 < alpha < 1
+    assert abs(cover(4) - (1 - alpha)) > 0.04
+
+
+def test_equation_26_limit_variance_of_the_multiplier():
+    # budget 1/2, values 1/2 or 3/2: beta = 1/2, Hessian b / beta^2 = 2, variance of the value 1/4
+    values, budget = (F(1, 2), F(3, 2)), F(1, 2)
+    beta = budget / (sum(values) / 2)
+    hessian = budget / beta**2
+    sigma2 = F(1, 4) / hessian**2
+    assert (beta, hessian, sigma2) == (F(1, 2), F(2), F(1, 16))
+    t = 2000
+    mse = 0.0
+    for k in range(t + 1):
+        mean = F(1, 2) + F(k, t)
+        mse += float(binomial(t, k) * (min(F(1), budget / mean) - beta) ** 2)
+    assert abs(t * mse - float(sigma2)) < 0.002
+
+
+def test_equation_25_sandwich_and_hessian_free_variance():
+    # one unpaced buyer: the influence function of revenue is the centered price
+    values = (F(1, 2), F(3, 2))
+    mean = sum(values) / 2
+    assert sum((x - mean) ** 2 for x in values) / 2 == F(1, 4)
+    # one paced buyer spends the whole budget, so the influence function of revenue is zero
+    beta, hessian = F(1, 2), F(2)
+    for x in values:
+        assert beta * (x - mean) + mean * (-(x - mean) / hessian) == 0
+
+
+def test_lemma_ec13_second_difference_of_a_quadratic():
+    # the linear part drops out of the symmetric second difference
+    def psi(b, g):
+        return b**2 + g * b
+
+    for g, at, e in [(F(1, 2), F(1, 7), F(1, 3)), (F(3, 2), F(1, 50), F(1, 9))]:
+        second = psi(at + 2 * e, g) - 2 * psi(at, g) + psi(at - 2 * e, g)
+        assert second / (4 * e**2) == 2

@@ -13,6 +13,8 @@ from below. No smoothness, normalization, or logarithmic factor is needed.
 ## Main results
 
 * `IsLimitFPPE.sum_sq_sub_sample_le`: the bound for one sample.
+* `IsLimitFPPE.exists_integrable_sum_sq_sub_le`, `IsLimitFPPE.exists_integrable_revenue_sub_sq_le`:
+  an integrable bound on the squared errors of every sampled equilibrium.
 * `IsLimitFPPE.lintegral_sum_sq_sub_le`: the mean squared error of the multipliers.
 * `IsLimitFPPE.lintegral_revenue_sub_sq_le`: the mean squared error of revenue.
 
@@ -93,42 +95,36 @@ theorem IsPricedAllocation.integral_sum_sq_le [NeZero t] (hθ : IsIIDSample P μ
     (integrable_const _) hle).trans_eq ?_
   simp
 
-/-- **Theorem 9 of Liao and Kroer, the multipliers.** Let [items be independent draws](hyp:hθ),
-[values lie in `[0, V]`](hyp:hv), [budgets be at least `c > 0`](hyp:hc,hb), [`(β, x)` be the FPPE of
-the population](hyp:h), and [`β' ω` the multipliers of an FPPE of the sampled market](hyp:h'). Then
-[`E ‖β^γ - β‖₂² ≤ V² / (c² t)`](goal). -/
-theorem IsLimitFPPE.lintegral_sum_sq_sub_le [NeZero t] (hθ : IsIIDSample P μ θ)
-    (hv : IsBoundedValuation v V) (hc : 0 < c) (hb : ∀ i, c ≤ b i)
-    (h : IsLimitFPPE μ v b β x) {β' : Ω → ι → ℝ}
-    (h' : ∀ᵐ ω ∂P, ∃ x', IsLimitFPPE (sampleSupply t) (sampleValue v (θ · ω)) b (β' ω) x') :
-    ∫⁻ ω, ENNReal.ofReal (∑ i, (β' ω i - β i) ^ 2) ∂P ≤ ENNReal.ofReal (V ^ 2 / (c ^ 2 * t)) := by
+/-- **Theorem 9 of Liao and Kroer, the multipliers, by domination.** Let [items be independent
+draws](hyp:hθ), [values lie in `[0, V]`](hyp:hv), [budgets be at least `c > 0`](hyp:hc,hb), and
+[`(β, x)` be the FPPE of the population](hyp:h). Then [one integrable random variable with mean at
+most `V² / (c² t)` bounds `‖β^γ - β‖₂²` for every FPPE of the sampled market, in almost every
+sample](goal). Nothing is assumed about the measurability of a selection of equilibria. -/
+theorem IsLimitFPPE.exists_integrable_sum_sq_sub_le [NeZero t] (hθ : IsIIDSample P μ θ)
+    (hv : IsBoundedValuation v V) (hc : 0 < c) (hb : ∀ i, c ≤ b i) (h : IsLimitFPPE μ v b β x) :
+    ∃ G : Ω → ℝ, Integrable G P ∧ (∀ ω, 0 ≤ G ω) ∧ ∫ ω, G ω ∂P ≤ V ^ 2 / (c ^ 2 * t) ∧
+      ∀ᵐ ω ∂P, ∀ β' x', IsLimitFPPE (sampleSupply t) (sampleValue v (θ · ω)) b β' x' →
+        ∑ i, (β' i - β i) ^ 2 ≤ G ω := by
   obtain ⟨k1, k2⟩ := h.integral_sum_sq_le hθ hv
-  have h1 := h.sum_sq_sub_sample_le hθ hv hc hb
-  calc _ ≤ ∫⁻ ω, ENNReal.ofReal ((c ^ 2)⁻¹ * ∑ i, ((t : ℝ)⁻¹ * ∑ τ, x i (θ τ ω) * v i (θ τ ω) -
-        meanUtility μ v x i) ^ 2) ∂P := by
-        refine lintegral_mono_ae ?_
-        filter_upwards [h1, h'] with ω h1 ⟨x', h2⟩
-        refine ENNReal.ofReal_le_ofReal ?_
-        rw [le_inv_mul_iff₀ (by positivity)]
-        exact h1 _ x' h2
-    _ = ENNReal.ofReal (∫ ω, (c ^ 2)⁻¹ * ∑ i, ((t : ℝ)⁻¹ * ∑ τ, x i (θ τ ω) * v i (θ τ ω) -
-        meanUtility μ v x i) ^ 2 ∂P) :=
-        (ofReal_integral_eq_lintegral_ofReal (k1.const_mul _)
-          (.of_forall fun ω => by positivity)).symm
-    _ ≤ _ := by
-        refine ENNReal.ofReal_le_ofReal ?_
-        rw [integral_const_mul]
-        calc _ ≤ (c ^ 2)⁻¹ * (V ^ 2 / t) := by gcongr
-          _ = _ := by field_simp
+  refine ⟨_, k1.const_mul (c ^ 2)⁻¹, fun ω => by positivity, ?_, ?_⟩
+  · rw [integral_const_mul]
+    calc _ ≤ (c ^ 2)⁻¹ * (V ^ 2 / t) := by gcongr
+      _ = _ := by field_simp
+  · filter_upwards [h.sum_sq_sub_sample_le hθ hv hc hb] with ω h1 β' x' h2
+    rw [le_inv_mul_iff₀ (by positivity)]
+    exact h1 _ x' h2
 
-/-- **Theorem 9 of Liao and Kroer, revenue.** Under the hypotheses of
-`IsLimitFPPE.lintegral_sum_sq_sub_le`, [`E (REV^γ - REV)² ≤ 2 V² (V²/c² + 1) / t`](goal). -/
-theorem IsLimitFPPE.lintegral_revenue_sub_sq_le [NeZero t] (hθ : IsIIDSample P μ θ)
-    (hv : IsBoundedValuation v V) (hc : 0 < c) (hb : ∀ i, c ≤ b i)
-    (h : IsLimitFPPE μ v b β x) {β' : Ω → ι → ℝ}
-    (h' : ∀ᵐ ω ∂P, ∃ x', IsLimitFPPE (sampleSupply t) (sampleValue v (θ · ω)) b (β' ω) x') :
-    ∫⁻ ω, ENNReal.ofReal ((meanTopBid (sampleSupply t) (sampleValue v (θ · ω)) (β' ω) -
-      meanTopBid μ v β) ^ 2) ∂P ≤ ENNReal.ofReal (2 * V ^ 2 * (V ^ 2 / c ^ 2 + 1) / t) := by
+/-- **Theorem 9 of Liao and Kroer, revenue, by domination.** Under the hypotheses of
+`IsLimitFPPE.exists_integrable_sum_sq_sub_le`, [one integrable random variable with mean at most
+`2 V² (V²/c² + 1) / t` bounds `(REV^γ - REV)²` for every FPPE of the sampled market, in almost every
+sample](goal). -/
+theorem IsLimitFPPE.exists_integrable_revenue_sub_sq_le [NeZero t] (hθ : IsIIDSample P μ θ)
+    (hv : IsBoundedValuation v V) (hc : 0 < c) (hb : ∀ i, c ≤ b i) (h : IsLimitFPPE μ v b β x) :
+    ∃ G : Ω → ℝ, Integrable G P ∧ (∀ ω, 0 ≤ G ω) ∧
+      ∫ ω, G ω ∂P ≤ 2 * V ^ 2 * (V ^ 2 / c ^ 2 + 1) / t ∧
+      ∀ᵐ ω ∂P, ∀ β' x', IsLimitFPPE (sampleSupply t) (sampleValue v (θ · ω)) b β' x' →
+        (meanTopBid (sampleSupply t) (sampleValue v (θ · ω)) β' - meanTopBid μ v β) ^ 2 ≤
+          G ω := by
   have := hθ.isProbabilityMeasure'
   obtain ⟨k1, k2⟩ := h.integral_sum_sq_le hθ hv
   have hp : MemLp (fun ξ => topBid β (v · ξ)) 2 μ :=
@@ -147,40 +143,73 @@ theorem IsLimitFPPE.lintegral_revenue_sub_sq_le [NeZero t] (hθ : IsIIDSample P 
   have hint : Integrable (fun ω => 2 * (V ^ 2 / c ^ 2) * S ω + 2 * Q ω) P :=
     (k1.const_mul _).add (p1.const_mul _)
   have hS0 : ∀ ω, 0 ≤ S ω := fun ω => sum_nonneg fun i _ => sq_nonneg _
-  calc _ ≤ ∫⁻ ω, ENNReal.ofReal (2 * (V ^ 2 / c ^ 2) * S ω + 2 * Q ω) ∂P := by
-        refine lintegral_mono_ae ?_
-        filter_upwards [h1, h'] with ω h1 ⟨x', h2⟩
-        refine ENNReal.ofReal_le_ofReal ?_
-        have a1 := abs_revenue_sub_le (μ' := sampleSupply t) (μ := μ) (v := v)
-          (hv.sample (θ · ω)) β (β' ω)
-        rw [meanTopBid_sample (β := β)] at a1
-        have a2 : ‖β' ω - β‖ ^ 2 ≤ S ω / c ^ 2 := by
-          rw [le_div_iff₀ (by positivity), mul_comm]
-          exact (mul_le_mul_of_nonneg_left (norm_sq_le_sum_sq (β' ω - β)) (sq_nonneg c)).trans
-            (h1 _ x' h2)
-        calc _ = |meanTopBid (sampleSupply t) (sampleValue v (θ · ω)) (β' ω) -
-                meanTopBid μ v β| ^ 2 := (sq_abs _).symm
-          _ ≤ (V * ‖β' ω - β‖ + |(t : ℝ)⁻¹ * ∑ τ, topBid β (v · (θ τ ω)) -
-                meanTopBid μ v β|) ^ 2 := by gcongr
-          _ ≤ 2 * (V ^ 2 * ‖β' ω - β‖ ^ 2) + 2 * Q ω := by
-              have e : Q ω = |(t : ℝ)⁻¹ * ∑ τ, topBid β (v · (θ τ ω)) - meanTopBid μ v β| ^ 2 :=
-                (sq_abs _).symm
-              rw [← mul_pow, e, ← mul_add]
-              exact add_sq_le
-          _ ≤ 2 * (V ^ 2 * (S ω / c ^ 2)) + 2 * Q ω := by gcongr
-          _ = _ := by ring
-    _ = ENNReal.ofReal (∫ ω, (2 * (V ^ 2 / c ^ 2) * S ω + 2 * Q ω) ∂P) :=
-        (ofReal_integral_eq_lintegral_ofReal hint (.of_forall fun ω => by
-          have := hS0 ω
-          have : 0 ≤ Q ω := sq_nonneg _
-          positivity)).symm
-    _ ≤ _ := by
-        refine ENNReal.ofReal_le_ofReal ?_
-        rw [integral_add (k1.const_mul _) (p1.const_mul _), integral_const_mul,
-          integral_const_mul]
-        calc _ ≤ 2 * (V ^ 2 / c ^ 2) * (V ^ 2 / t) + 2 * (V ^ 2 / t) := by
-              gcongr
-              exact p2.trans (by gcongr)
-          _ = _ := by ring
+  refine ⟨_, hint, fun ω => ?_, ?_, ?_⟩
+  · have := hS0 ω
+    have : 0 ≤ Q ω := sq_nonneg _
+    positivity
+  · rw [integral_add (k1.const_mul _) (p1.const_mul _), integral_const_mul, integral_const_mul]
+    calc _ ≤ 2 * (V ^ 2 / c ^ 2) * (V ^ 2 / t) + 2 * (V ^ 2 / t) := by
+          gcongr
+          exact p2.trans (by gcongr)
+      _ = _ := by ring
+  · filter_upwards [h1] with ω h1 β' x' h2
+    have a1 := abs_revenue_sub_le (μ' := sampleSupply t) (μ := μ) (v := v)
+      (hv.sample (θ · ω)) β β'
+    rw [meanTopBid_sample (β := β)] at a1
+    have a2 : ‖β' - β‖ ^ 2 ≤ S ω / c ^ 2 := by
+      rw [le_div_iff₀ (by positivity), mul_comm]
+      exact (mul_le_mul_of_nonneg_left (norm_sq_le_sum_sq (β' - β)) (sq_nonneg c)).trans
+        (h1 _ x' h2)
+    calc _ = |meanTopBid (sampleSupply t) (sampleValue v (θ · ω)) β' - meanTopBid μ v β| ^ 2 :=
+          (sq_abs _).symm
+      _ ≤ (V * ‖β' - β‖ + |(t : ℝ)⁻¹ * ∑ τ, topBid β (v · (θ τ ω)) - meanTopBid μ v β|) ^ 2 := by
+          gcongr
+      _ ≤ 2 * (V ^ 2 * ‖β' - β‖ ^ 2) + 2 * Q ω := by
+          have e : Q ω = |(t : ℝ)⁻¹ * ∑ τ, topBid β (v · (θ τ ω)) - meanTopBid μ v β| ^ 2 :=
+            (sq_abs _).symm
+          rw [← mul_pow, e, ← mul_add]
+          exact add_sq_le
+      _ ≤ 2 * (V ^ 2 * (S ω / c ^ 2)) + 2 * Q ω := by gcongr
+      _ = _ := by ring
+
+omit [Fintype ι] [Nonempty ι] [MeasurableSpace Θ] in
+/-- [The lower integral of an error dominated by `G`](goal). -/
+private theorem lintegral_ofReal_le_of_dominated {f G : Ω → ℝ} {B : ℝ} (hG : Integrable G P)
+    (h0 : ∀ ω, 0 ≤ G ω) (hB : ∫ ω, G ω ∂P ≤ B) (h : ∀ᵐ ω ∂P, f ω ≤ G ω) :
+    ∫⁻ ω, ENNReal.ofReal (f ω) ∂P ≤ ENNReal.ofReal B :=
+  (lintegral_mono_ae (h.mono fun _ => ENNReal.ofReal_le_ofReal)).trans <|
+    (ofReal_integral_eq_lintegral_ofReal hG (.of_forall h0)).symm.trans_le
+      (ENNReal.ofReal_le_ofReal hB)
+
+/-- **Theorem 9 of Liao and Kroer, the multipliers.** Let [items be independent draws](hyp:hθ),
+[values lie in `[0, V]`](hyp:hv), [budgets be at least `c > 0`](hyp:hc,hb), [`(β, x)` be the FPPE of
+the population](hyp:h), and [`β' ω` the multipliers of an FPPE of the sampled market](hyp:h'). Then
+[`E ‖β^γ - β‖₂² ≤ V² / (c² t)`](goal).
+
+The mean is Mathlib's `∫⁻`: the expectation when `β'` is measurable, and only a lower integral when
+it is not. `IsLimitFPPE.exists_integrable_sum_sq_sub_le` is the form without this caveat. -/
+theorem IsLimitFPPE.lintegral_sum_sq_sub_le [NeZero t] (hθ : IsIIDSample P μ θ)
+    (hv : IsBoundedValuation v V) (hc : 0 < c) (hb : ∀ i, c ≤ b i)
+    (h : IsLimitFPPE μ v b β x) {β' : Ω → ι → ℝ}
+    (h' : ∀ᵐ ω ∂P, ∃ x', IsLimitFPPE (sampleSupply t) (sampleValue v (θ · ω)) b (β' ω) x') :
+    ∫⁻ ω, ENNReal.ofReal (∑ i, (β' ω i - β i) ^ 2) ∂P ≤ ENNReal.ofReal (V ^ 2 / (c ^ 2 * t)) := by
+  obtain ⟨G, h1, h2, h3, h4⟩ := h.exists_integrable_sum_sq_sub_le hθ hv hc hb
+  refine lintegral_ofReal_le_of_dominated h1 h2 h3 ?_
+  filter_upwards [h4, h'] with ω h5 ⟨x', h6⟩ using h5 _ x' h6
+
+/-- **Theorem 9 of Liao and Kroer, revenue.** Under the hypotheses of
+`IsLimitFPPE.lintegral_sum_sq_sub_le`, [`E (REV^γ - REV)² ≤ 2 V² (V²/c² + 1) / t`](goal).
+
+The mean is a lower integral if `β'` is not measurable;
+`IsLimitFPPE.exists_integrable_revenue_sub_sq_le` is the form without this caveat. -/
+theorem IsLimitFPPE.lintegral_revenue_sub_sq_le [NeZero t] (hθ : IsIIDSample P μ θ)
+    (hv : IsBoundedValuation v V) (hc : 0 < c) (hb : ∀ i, c ≤ b i)
+    (h : IsLimitFPPE μ v b β x) {β' : Ω → ι → ℝ}
+    (h' : ∀ᵐ ω ∂P, ∃ x', IsLimitFPPE (sampleSupply t) (sampleValue v (θ · ω)) b (β' ω) x') :
+    ∫⁻ ω, ENNReal.ofReal ((meanTopBid (sampleSupply t) (sampleValue v (θ · ω)) (β' ω) -
+      meanTopBid μ v β) ^ 2) ∂P ≤ ENNReal.ofReal (2 * V ^ 2 * (V ^ 2 / c ^ 2 + 1) / t) := by
+  obtain ⟨G, h1, h2, h3, h4⟩ := h.exists_integrable_revenue_sub_sq_le hθ hv hc hb
+  refine lintegral_ofReal_le_of_dominated h1 h2 h3 ?_
+  filter_upwards [h4, h'] with ω h5 ⟨x', h6⟩ using h5 _ x' h6
 
 end ExperimentLib.Economics

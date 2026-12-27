@@ -10,6 +10,7 @@ public import ExperimentLib.Economics.Market.BudgetSplit
 public import ExperimentLib.Economics.Market.ObservedFisher
 public import ExperimentLib.Meta.ResultsIndex
 public import ExperimentLib.Papers.LiaoKroerInference.Consistency
+public import ExperimentLib.Papers.LiaoKroerInference.LemmaExamples
 public import ExperimentLib.Papers.LiaoKroerInference.OneBuyer
 public import ExperimentLib.Papers.LiaoKroerInference.SampleExamples
 public import ExperimentLib.Papers.LiaoKroerInference.SmoothnessCounterexample
@@ -267,6 +268,14 @@ alias sec_3_3_monotone := integral_sampleNashWelfare_mono
 the budget and the error does not. The proof uses `∑ᵢ bᵢ = 1`, which Section 4 does not state. -/
 @[paper_result "Theorem 9" (verdict := corrected) (severity := minor)]
 alias thm_9_counterexample := revenueRate_counterexample
+/-- Theorem 9 for the multipliers, sharper and for all sampled equilibria at once: an integrable
+random variable with mean at most `v̄² / (b̲² t)` bounds `‖β^γ - β*‖₂²`, with no logarithm, no
+dimension, and no normalization. -/
+@[paper_result "Theorem 9" (verdict := corrected) (severity := minor)]
+alias thm_9_beta_dominated := IsLimitFPPE.exists_integrable_sum_sq_sub_le
+/-- Theorem 9 for revenue in the same form, with mean at most `2 v̄² (v̄²/b̲² + 1) / t`. -/
+@[paper_result "Theorem 9" (verdict := corrected) (severity := minor)]
+alias thm_9_revenue_dominated := IsLimitFPPE.exists_integrable_revenue_sub_sq_le
 /-- Theorem 9 for the multipliers, sharper: `E ‖β^γ - β*‖₂² ≤ v̄² / (b̲² t)`, with no logarithm, no
 dimension, and no normalization. -/
 @[paper_result "Theorem 9" (verdict := corrected) (severity := minor)]
@@ -307,6 +316,228 @@ the printed one overlooks ties at `β^γ`, which are typical. -/
 @[paper_result "Lemma EC.6" (verdict := asStated) (severity := minor)]
 alias lemma_EC_6 := average_subgradient
 
+/-! ### Limit laws in Fisher markets -/
+
+/-- Theorem 4: `√t (NSW^γ − NSW*)` is asymptotically normal with variance `Var(p*)`. The statement
+asks for SMO, which the proof does not use. -/
+@[paper_result "Theorem 4" (verdict := asStated) (severity := nit)]
+alias thm_4 := IsLimitLFM.tendstoInDistribution_nsw
+
+/-- Theorem 5: `√t (β^γ − β*)` is asymptotically normal. -/
+@[paper_result "Theorem 5" (verdict := asStated) (severity := nit)]
+alias thm_5_beta := IsLimitLFM.tendstoInDistribution_multipliers
+
+/-- Theorem 5: `√t (u^γ − u*)` is asymptotically normal. -/
+@[paper_result "Theorem 5" (verdict := asStated) (severity := nit)]
+alias thm_5_utility := IsLimitLFM.tendstoInDistribution_utility
+
+/-- Theorem 5: the covariance of the multipliers is `𝓗⁻¹ cov(µ*) 𝓗⁻¹`. -/
+@[paper_result "Theorem 5" (verdict := asStated) (severity := nit)]
+alias thm_5_covariance := multiplierVar_univ
+
+/-- Theorem 7: the sample variance of the prices is consistent. -/
+@[paper_result "Theorem 7" (verdict := corrected) (severity := remark)]
+alias thm_7_variance := tendstoInMeasure_priceVarHat
+
+/-- Theorem 7: the interval for Nash social welfare has limiting coverage `1 − α`, provided the
+limit price is not constant, which the statement omits. -/
+@[paper_result "Theorem 7" (verdict := corrected) (severity := remark)]
+alias thm_7 := IsLimitLFM.tendsto_coverage_nsw
+
+/-! ### Limit laws in pacing markets -/
+
+/-- Theorem 10: the multipliers are asymptotically linear with influence function `D_β`. -/
+@[paper_result "Theorem 10" (verdict := asStated)]
+alias thm_10_beta_expansion := IsLimitFPPE.isAsymptoticallyLinear
+
+/-- Theorem 10: revenue is asymptotically linear with influence function `D_REV`. -/
+@[paper_result "Theorem 10" (verdict := asStated)]
+alias thm_10_revenue_expansion := IsLimitFPPE.isAsymptoticallyLinear_revenue
+
+/-- Theorem 10: `√t (β^γ − β*)` is asymptotically normal with covariance `E[D_β D_β']`. -/
+@[paper_result "Theorem 10" (verdict := asStated)]
+alias thm_10_beta := IsLimitFPPE.tendstoInDistribution_pacing
+
+/-- Theorem 10: `√t (REV^γ − REV*)` is asymptotically normal with variance `E[D_REV²]`. -/
+@[paper_result "Theorem 10" (verdict := asStated)]
+alias thm_10_revenue := IsLimitFPPE.tendstoInDistribution_revenue
+
+/-- Theorem 10: `Σ_β = (𝓗_B)⁺ cov(µ*) (𝓗_B)⁺`. -/
+@[paper_result "Theorem 10" (verdict := asStated)]
+alias thm_10_covariance := multiplierVar_eq
+
+/-- Corollary 3: the paced buyers are identified with probability tending to one. Any threshold `0 ≤
+ε_t → 0` works. -/
+@[paper_result "Corollary 3" (verdict := asStated)]
+alias cor_3 := IsLimitFPPE.tendsto_prob_pacedHat
+
+/-- Corollary EC.1: the limit law of the utilities `bᵢ/βᵢ`. -/
+@[paper_result "Corollary EC.1" (verdict := asStated)]
+alias cor_EC_1_utility := IsLimitFPPE.tendstoInDistribution_utility
+
+/-- Corollary EC.1: the limit law of the leftover budgets, assumed measurable because tied buyers
+can share an item in several ways. -/
+@[paper_result "Corollary EC.1" (verdict := asStated)]
+alias cor_EC_1_leftover := IsLimitFPPE.tendstoInDistribution_leftover
+
+/-- Corollary EC.1: the limit law of Nash social welfare. -/
+@[paper_result "Corollary EC.1" (verdict := asStated)]
+alias cor_EC_1_nsw := IsLimitFPPE.tendstoInDistribution_nsw
+
+/-- Lemma EC.23: `P(βᵢ^γ = 1) → 1` for an unpaced buyer. -/
+@[paper_result "Lemma EC.23" (verdict := asStated)]
+alias lemma_EC_23_unpaced := IsLimitFPPE.tendsto_prob_unpaced
+
+/-- Lemma EC.23: `P(δᵢ^γ = 0) → 1` for a paced buyer. -/
+@[paper_result "Lemma EC.23" (verdict := asStated)]
+alias lemma_EC_23_leftover := IsLimitFPPE.tendsto_prob_leftover
+
+/-! ### Variance estimation -/
+
+/-- The estimated set of paced buyers, `βᵢ^γ < 1 − ε_t`. -/
+@[paper_result "Equations (22) to (25) (plug-in estimators)" (verdict := asStated)
+  (scope := definition)]
+alias eq_22_25_paced := pacedHat
+
+/-- The numerical-difference Hessian of `H_t`. -/
+@[paper_result "Equations (22) to (25) (plug-in estimators)" (verdict := asStated)
+  (scope := definition)]
+alias eq_22_25_hessian := hessianHat
+
+/-- The estimate `(P̂ 𝓗̂ P̂)⁺`. -/
+@[paper_result "Equations (22) to (25) (plug-in estimators)" (verdict := asStated)
+  (scope := definition)]
+alias eq_22_25_pinv := pinvHat
+
+/-- The plug-in covariance of the multipliers, from the estimated influence function. -/
+@[paper_result "Equations (22) to (25) (plug-in estimators)" (verdict := asStated)
+  (scope := definition)]
+alias eq_22_25_beta := multiplierVarHat
+
+/-- It is the sandwich `(P̂ 𝓗̂ P̂)⁺ Ω̂ (P̂ 𝓗̂ P̂)⁺`. -/
+@[paper_result "Equations (22) to (25) (plug-in estimators)" (verdict := asStated)
+  (scope := definition)]
+alias eq_22_25_beta_sandwich := multiplierVarHat_pinvHat
+
+/-- The plug-in variance of revenue. -/
+@[paper_result "Equations (22) to (25) (plug-in estimators)" (verdict := asStated)
+  (scope := definition)]
+alias eq_22_25_revenue := revenueVarHat
+
+/-- Lemma EC.13, for criteria that are Lipschitz near `β₀`, as in Lemma EC.12. The nonsingular
+Hessian and the limit law that the paper assumes are not needed. -/
+@[paper_result "Lemma EC.13" (verdict := asStated)]
+alias lemma_EC_13 :=
+  ExperimentLib.Statistics.Asymptotics.tendstoInMeasure_secondDifference_of_equicontinuity
+
+/-- Lemma EC.13 for the sampled dual objective. -/
+@[paper_result "Lemma EC.13" (verdict := asStated)]
+alias lemma_EC_13_market := IsLimitFPPE.tendstoInMeasure_hessianHat
+
+/-- Theorem 12: `Σ̂_β → Σ_β` in probability. -/
+@[paper_result "Theorem 12" (verdict := asStated)]
+alias thm_12_beta := IsLimitFPPE.tendstoInMeasure_multiplierVarHat
+
+/-- Theorem 12: `σ̂²_REV → σ²_REV` in probability. -/
+@[paper_result "Theorem 12" (verdict := asStated)]
+alias thm_12_revenue := IsLimitFPPE.tendstoInMeasure_revenueVarHat
+
+/-- Equation (26) as printed uses the `χ²` quantile `q` as the radius. For one paced buyer the
+limiting coverage is then not `1 − α`; with radius `√q` it is. -/
+@[paper_result "Equation (26)" (verdict := corrected) (severity := moderate)]
+alias eq_26_counterexample := region_counterexample
+
+/-- With every buyer paced, the printed region has limiting coverage `P(χ²_n ≤ q²)`, which is `1 −
+α` only if `q = 1`. -/
+@[paper_result "Equation (26)" (verdict := corrected) (severity := moderate)]
+alias eq_26_printed := IsLimitFPPE.tendsto_coverage_region_quantile
+
+/-- Equation (26), corrected: with radius `√q`, for `q` the quantile of `χ²_k` with `k` the number
+of paced buyers, the region has limiting coverage `1 − α`. It needs `Σ_β` nonsingular on the paced
+buyers. -/
+@[paper_result "Equation (26)" (verdict := corrected) (severity := moderate)]
+alias eq_26_beta := IsLimitFPPE.tendsto_coverage_region_sqrt
+
+/-- The interval for revenue has limiting coverage `1 − α` when `σ²_REV > 0`. -/
+@[paper_result "Equation (26)" (verdict := corrected) (severity := moderate)]
+alias eq_26_revenue := IsLimitFPPE.tendsto_coverage_revenue
+
+/-- The price less the part paid by paced buyers. -/
+@[paper_result "Section 4.3.1 (Hessian-free estimators)" (verdict := asStated)
+  (scope := definition)]
+alias sec_4_3_1_price := unpacedPrice
+
+/-- The Hessian-free variance of revenue. -/
+@[paper_result "Section 4.3.1 (Hessian-free estimators)" (verdict := asStated)
+  (scope := definition)]
+alias sec_4_3_1_revenue := simpleRevenueVarHat
+
+/-- The Hessian-free covariance of the multipliers. -/
+@[paper_result "Section 4.3.1 (Hessian-free estimators)" (verdict := asStated)
+  (scope := definition)]
+alias sec_4_3_1_beta := simpleMultiplierVarHat
+
+/-- Theorem 13: with `E[1/bidgap] < ∞`, the closed form of `Σ_β`. -/
+@[paper_result "Theorem 13" (verdict := asStated)]
+alias thm_13_beta := integral_influence_mul_of_gap
+
+/-- Theorem 13: with `E[1/bidgap] < ∞`, `σ²_REV` is the variance of the price less the part paid by
+paced buyers. -/
+@[paper_result "Theorem 13" (verdict := asStated)]
+alias thm_13_revenue := IsLimitFPPE.integral_revenueInfluence_sq_of_gap
+
+/-- Theorem 13: the Hessian-free variance of revenue is consistent for that closed form, with or
+without the gap condition. -/
+@[paper_result "Theorem 13" (verdict := asStated)]
+alias thm_13_revenue_consistent := IsLimitFPPE.tendstoInMeasure_simpleRevenueVarHat
+
+/-- Theorem 13: so is the Hessian-free covariance of the multipliers. -/
+@[paper_result "Theorem 13" (verdict := asStated)]
+alias thm_13_beta_consistent := IsLimitFPPE.tendstoInMeasure_simpleMultiplierVarHat
+
+/-! ### Limit laws for the A/B test -/
+
+/-- Theorem 14 as printed is false. In a one-buyer market with `π = 1/2`, `√t (REV^γ(1) − REV^γ(0) −
+τ_REV)` is not bounded in probability, so it has no normal limit. -/
+@[paper_result "Theorem 14" (verdict := corrected) (severity := major)]
+alias thm_14_counterexample := effect_counterexample
+
+/-- The same holds whenever `π REV*(1) − (1 − π) REV*(0) ≠ REV*(1) − REV*(0)`. -/
+@[paper_result "Theorem 14" (verdict := corrected) (severity := major)]
+alias thm_14_printed := IsBudgetSplitOutcome.not_boundedInProbability_printed
+
+/-- Theorem 14, corrected: `REV^γ(1)/π − REV^γ(0)/(1 − π)` is asymptotically normal around `τ_REV`
+with the printed variance. -/
+@[paper_result "Theorem 14" (verdict := corrected) (severity := major)]
+alias thm_14 := IsBudgetSplitOutcome.tendstoInDistribution_effect
+
+/-- Equation (29) as printed lacks the square root and `1/√t`. Even around the corrected estimator
+its coverage tends to one, and its width does not shrink. -/
+@[paper_result "Equation (29)" (verdict := corrected) (severity := major)]
+alias eq_29_printed := IsBudgetSplitOutcome.tendsto_coverage_printed_plugin
+
+/-- Equation (29), corrected: with half-width `z √((σ̂²(1)/π + σ̂²(0)/(1 − π))/t)` around the
+corrected estimator, the coverage tends to `1 − α`. -/
+@[paper_result "Equation (29)" (verdict := corrected) (severity := major)]
+alias eq_29 := IsBudgetSplitOutcome.tendsto_coverage_effect_plugin
+
+/-- The plug-in variance computed in each arm is consistent. -/
+@[paper_result "Equation (29)" (verdict := corrected) (severity := major)]
+alias eq_29_variance := IsBudgetSplitOutcome.tendstoInMeasure_armVarHat
+
+/-- Lemma EC.24, first part: `√t (β^γ(w) − β^{lin,N}) → 0` in probability. -/
+@[paper_result "Lemma EC.24" (verdict := asStated) (severity := nit)]
+alias lemma_EC_24_arm := IsBudgetSplitOutcome.tendstoInMeasure_linearPacing
+
+/-- Lemma EC.24, second part: the linear approximations at `t₁` and at `⌊π t⌋` differ by
+`o_P(1/√t)`. -/
+@[paper_result "Lemma EC.24" (verdict := asStated) (severity := nit)]
+alias lemma_EC_24_floor := tendstoInMeasure_linearPacing_floor
+
+/-- Lemma EC.25: convergence in probability survives an independent binomial index. -/
+@[paper_result "Lemma EC.25" (verdict := asStated)]
+alias lemma_EC_25 := ExperimentLib.Statistics.Asymptotics.tendstoInMeasure_binomialIndex
+
 /-! ### Witnesses -/
 
 /-- Lemma 1 on one buyer with budget 2 and value 1. -/
@@ -322,6 +553,9 @@ alias witness_concentration := concentration_witness
 /-- Theorem 9 on one buyer with values 0 and 1, for every sample size. -/
 @[paper_witness "Theorem 9"]
 alias witness_rate := rate_witness
+/-- Theorem 9 on one buyer whose sampled multiplier varies with the sample. -/
+@[paper_witness "Theorem 9"]
+alias witness_varying_rate := varying_rate_witness
 /-- Section 3.3 on one buyer with value 1, for every sample size. -/
 @[paper_witness "Section 3.3 (negative bias of NSW)"]
 alias witness_bias := bias_witness
@@ -336,13 +570,31 @@ alias witness_EC_6 := average_subgradient_witness
 @[paper_witness "Section 4.4 (budget-split design)"]
 alias witness_sec_4_4 := budgetSplit_witness
 
+/-- Theorems 4, 5, and 7 on one buyer with values `1/2` and `3/2`. -/
+@[paper_witness "Theorem 4" "Theorem 5" "Theorem 7"]
+alias witness_fisher_limits := fisher_limit_witness
+/-- Theorems 10, 12, and 13, Corollaries 3 and EC.1, and Lemma EC.23 on the same buyer, paced. -/
+@[paper_witness "Theorem 10" "Theorem 12" "Theorem 13" "Corollary 3" "Corollary EC.1"
+  "Lemma EC.23"]
+alias witness_pacing_limits := pacing_limit_witness
+/-- Lemma EC.23 and the leftover budgets of Corollary EC.1 on an unpaced buyer. -/
+@[paper_witness "Lemma EC.23" "Corollary EC.1"]
+alias witness_leftover_limits := leftover_limit_witness
+/-- Equation (26) on the paced buyer. -/
+@[paper_witness "Equation (26)"]
+alias witness_eq_26 := region_counterexample
+/-- Theorem 14, Equation (29), and Lemma EC.24 on one buyer whose values are changed by the
+treatment. -/
+@[paper_witness "Theorem 14" "Equation (29)" "Lemma EC.24"]
+alias witness_effect_limits := effect_limit_witness
+/-- Lemma EC.13 on a quadratic criterion with a random slope. -/
+@[paper_witness "Lemma EC.13"]
+alias witness_EC_13 := numericalHessian_witness
+/-- Lemma EC.25 on a sequence that shrinks at rate `1/n`. -/
+@[paper_witness "Lemma EC.25"]
+alias witness_EC_25 := binomialIndex_witness
+
 /-! ### Not formalized -/
-
-/-- Not proved yet. The CLT for Nash social welfare. -/
-paper_not_formalized "Theorem 4" (severity := nit)
-
-/-- Not proved yet. The CLT for multipliers and utilities. -/
-paper_not_formalized "Theorem 5" (severity := nit)
 
 /-- The perturbed supplies `(1 + αᵀg) s` of the minimax theorems. As printed they can be negative
 for every small `α` when `g` is unbounded below (by hand); restrict to bounded `g`. -/
@@ -354,44 +606,12 @@ perturbed supply, the derivative of `β*_{α,g}` in `α`, the supremum over subm
 limits. -/
 paper_not_formalized "Theorem 6" (severity := minor)
 
-/-- Not proved yet. Coverage of the interval for Nash social welfare; it needs a positive variance.
--/
-paper_not_formalized "Theorem 7" (severity := remark)
-
-/-- Not proved yet. The CLT for FPPE. -/
-paper_not_formalized "Theorem 10"
-
-/-- Not proved yet. The CLT for FPPE utilities and leftover budgets. -/
-paper_not_formalized "Corollary 3"
-
 /-- The minimax bound for pacing multipliers; see Theorem 6. -/
 paper_not_formalized "Section 4.2.2 (minimax bound for beta)" (severity := minor)
 
 /-- Asymptotic minimaxity for FPPE revenue; see Theorem 6. The constraints `β ≤ 1` add the
 derivative of a constrained minimizer. -/
 paper_not_formalized "Theorem 11" (severity := minor)
-
-/-- Not proved yet. The plug-in variance estimators. -/
-paper_not_formalized "Equations (22) to (25) (plug-in estimators)" (scope := definition)
-
-/-- Not proved yet. Consistency of the plug-in variance estimators. -/
-paper_not_formalized "Theorem 12"
-
-/-- Not proved yet. The confidence region for the multipliers uses the chi-square quantile as its
-radius. -/
-paper_not_formalized "Equation (26)" (severity := moderate)
-
-/-- Not proved yet. The Hessian-free variance estimators. -/
-paper_not_formalized "Section 4.3.1 (Hessian-free estimators)" (scope := definition)
-
-/-- Not proved yet. Consistency of the Hessian-free variance estimators. -/
-paper_not_formalized "Theorem 13"
-
-/-- Not proved yet. The CLT for the A/B estimator, false for the printed estimator. -/
-paper_not_formalized "Theorem 14" (severity := major)
-
-/-- Not proved yet. The A/B confidence interval lacks a square root and `1/√t`. -/
-paper_not_formalized "Equation (29)" (severity := major)
 
 /-- Second-order differentiability for linear values on `[0, 1]`. An explicit calculation with the
 breakpoints of an upper envelope; nothing else in the paper uses it. -/
@@ -480,23 +700,8 @@ paper_not_formalized "Lemma EC.20" (scope := cited)
 /-- Quoted. The proofs here do not use it. -/
 paper_not_formalized "Lemma EC.21" (scope := cited)
 
-/-- Not proved yet. Consistency of the numerical-difference Hessian. -/
-paper_not_formalized "Lemma EC.13"
-
 /-- The Donsker property of three function classes. The proofs here use convexity instead. -/
 paper_not_formalized "Lemma EC.22" (severity := nit)
-
-/-- Not proved yet. The CLT for leftover budgets. -/
-paper_not_formalized "Corollary EC.1"
-
-/-- Not proved yet. Unpaced buyers are identified. -/
-paper_not_formalized "Lemma EC.23"
-
-/-- Not proved yet. A CLT with a binomial number of items. -/
-paper_not_formalized "Lemma EC.24" (severity := nit)
-
-/-- Not proved yet. A pseudo-inverse identity. -/
-paper_not_formalized "Lemma EC.25"
 
 end Paper
 end LiaoKroerInference
