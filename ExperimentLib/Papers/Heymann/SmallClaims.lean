@@ -1,17 +1,22 @@
 module
 
+public import ExperimentLib.Papers.Heymann.Model
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Linarith
 
 /-!
-# Heymann (2025): two smaller claims
+# Heymann (2025): smaller claims
 
-The capped running sum of Section 4 and the variational inequality of Section 6.
+Remarks on the model in Section 3, the capped running sum of Section 4, and the variational
+inequality of Section 6.
 
 ## Main results
 
+* `spend_lt_budget_add`: the overspend is below `C / N`.
+* `large_gamma_not_smooth`: a large `γ` does not give smoothness.
 * `cappedSum_eq`: the capped running sum is the cap of the sum.
 * `complementarity_iff_vi`: complementarity is equivalent to the variational inequality on the cube.
 * `vi_not_complementarity`: the condition on the spend at zero is needed.
@@ -54,6 +59,49 @@ theorem cappedSum_index_counterexample :
   constructor
   · norm_num [cappedSum]
   · norm_num
+
+/-- **The overspend is small**: in the sequential simulation [a campaign ends at most one
+contribution, below `K / N`, above its budget](goal). -/
+theorem spend_lt_budget_add {E C : Type*} [Fintype C] {f : E → Finset C → C → ℝ} {b : C → ℝ}
+    {N : ℕ} {K : ℝ} (hf0 : ∀ e A c, c ∉ A → f e A c = 0) (hf : ∀ e A c, 0 ≤ f e A c)
+    (hK : SmallContribution f N K) (hb : ∀ c, 0 < b c) (e : ℕ → E) (n : ℕ) (c : C) :
+    spend f b e n c < b c + K / N := by
+  induction n with
+  | zero =>
+    have := (hf (e 0) ∅ c).trans_lt (hK (e 0) ∅ c)
+    simp only [spend, Pi.zero_apply]; linarith [hb c]
+  | succ n ih =>
+    simp only [spend]
+    by_cases h : c ∈ active b (spend f b e n)
+    · have h1 : spend f b e n c < b c := by simpa [active] using h
+      linarith [hK (e n) (active b (spend f b e n)) c]
+    · rwa [hf0 _ _ _ h, add_zero]
+
+/-- **A large `γ` does not give smoothness.** [There is a rule with contributions in `[0, 1 / N]`
+and two campaigns for which Assumption 3.3 fails for every `γ` and every `ε < 1`](goal): one
+campaign keeps the other from spending and spends nothing itself. -/
+theorem large_gamma_not_smooth {N : ℕ} (hN : 0 < N) :
+    ∃ f : Unit → Finset (Fin 2) → Fin 2 → ℝ, (∀ e A c, 0 ≤ f e A c) ∧ SmallContribution f N 2 ∧
+      (∀ e A c, c ∉ A → f e A c = 0) ∧ ∀ e γ ε, ε < 1 → ¬ SmoothOn f e N γ ε := by
+  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
+  refine ⟨fun _ A => ![0, if 0 ∉ A ∧ 1 ∈ A then 1 / N else 0], fun _ A c => ?_, fun _ A c => ?_,
+    fun _ A c hc => ?_, fun e γ ε hε h => ?_⟩
+  · fin_cases c
+    · exact le_rfl
+    · change (0 : ℝ) ≤ if _ then _ else _
+      split_ifs <;> positivity
+  · have h1 : (1 : ℝ) / N < 2 / N := by gcongr; norm_num
+    have h2 : (0 : ℝ) < 2 / N := by positivity
+    fin_cases c
+    · exact h2
+    · change (if _ then _ else _ : ℝ) < _
+      split_ifs
+      exacts [h1, h2]
+  · fin_cases c <;> simp_all
+  · have := h 1 0 (by decide) 0 N (Nat.zero_le _) le_rfl univ
+    simp [blockSpend] at this
+    rw [mul_inv_cancel₀ hN'.ne'] at this
+    linarith
 
 variable {C : Type*} [Fintype C]
 

@@ -88,6 +88,14 @@ theorem orderProb_block_le_fpa (N : ℕ) [NeZero N] (x : Fin N → Unit) {t : �
       le_rfl univ 0) :=
   orderProb_block_le x two_pos (fpaRule_nonneg N) (fpaRule_le N) ht (Nat.zero_le N) le_rfl univ 0
 
+/-- [The overspend in the auction is below `3 / N`](goal). -/
+theorem spend_lt_budget_add_fpa {N : ℕ} (hN : 0 < N) (e : ℕ → Unit) (n : ℕ) (c : Fin 2) :
+    spend (fpaRule N) (fun _ => 1 / 2) e n c < 1 / 2 + 3 / N :=
+  spend_lt_budget_add (b := fun _ => 1 / 2) (fpaRule_eq_zero N) (fpaRule_nonneg N)
+    (fun e A c => (fpaRule_le N e A c).trans_lt (by
+      have : (0 : ℝ) < N := by exact_mod_cast hN
+      gcongr; norm_num)) (fun _ => by norm_num) e n c
+
 /-- [Algorithm 2 has a run on the auction](goal). -/
 theorem exists_parRun_fpa (N : ℕ) (e : ℕ → Unit) :
     ∃ T, ParRun (fpaRule N) (fun _ => 1 / 2) e N 0 univ 0 T :=

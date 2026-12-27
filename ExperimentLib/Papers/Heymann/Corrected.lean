@@ -16,7 +16,7 @@ Both simulations follow budget paths, so `abs_pathSpend_sub_le` bounds their dif
 ## Main results
 
 * `budgetPath_active`: the sequential simulation follows a budget path.
-* `exists_budgetPath_of_parRun`: so does every run of Algorithm 1, on the concentration event.
+* `exists_budgetPath_of_parRun`: so does every run of Algorithm 2, on the concentration event.
 * `abs_spend_sub_parRun_le`: the corrected error bound.
 
 ## References
@@ -78,7 +78,7 @@ theorem blockSpend_add {m k n : ℕ} (h1 : m ≤ k) (h2 : k ≤ n) (A : Finset C
   sum_Ico_consecutive _ h1 h2
 
 omit [Fintype C] in
-/-- Every run of Algorithm 1 follows a decreasing path that stops campaigns close to their budgets.
+/-- Every run of Algorithm 2 follows a decreasing path that stops campaigns close to their budgets.
 -/
 theorem exists_path_of_parRun (hf : ∀ e A c, 0 ≤ f e A c) (hf0 : ∀ e A c, c ∉ A → f e A c = 0)
     (hκ : ∀ e A c, f e A c ≤ κ) (hκ0 : 0 ≤ κ) (ht : 0 ≤ t) (hconc : Concentrated f e N t)
@@ -201,7 +201,7 @@ theorem exists_path_of_parRun (hf : ∀ e A c, 0 ≤ f e A c) (hf0 : ∀ e A c, 
       · rw [hs2 k hkn', ← add_assoc]
         exact (hup k hkn' hkN c').trans (max_le (hblock n' hnn' le_rfl c') (le_max_right _ _))
 
-/-- [Every run of Algorithm 1 from the start follows a budget path](goal) on the [concentration
+/-- [Every run of Algorithm 2 from the start follows a budget path](goal) on the [concentration
 event](hyp:hconc). -/
 theorem exists_budgetPath_of_parRun (hf : ∀ e A c, 0 ≤ f e A c)
     (hf0 : ∀ e A c, c ∉ A → f e A c = 0) (hκ : ∀ e A c, f e A c ≤ κ) (hκ0 : 0 ≤ κ) (ht : 0 ≤ t)
@@ -218,7 +218,7 @@ theorem exists_budgetPath_of_parRun (hf : ∀ e A c, 0 ≤ f e A c)
 
 /-- **The corrected main theorem, on a fixed order of the events.** If the spend rule is [smooth in
 both directions](hyp:hsm) and [interval spends are within `t` of their means](hyp:hconc), then
-[every run of Algorithm 1 ends within `2 (1 + G γ)^K (2 (κ + t) + G (2 K + 1) K ε)` of the
+[every run of Algorithm 2 ends within `2 (1 + G γ)^K (2 (κ + t) + G (2 K + 1) K ε)` of the
 sequential simulation, with `G = (1 + γ)^K`](goal). Here [single contributions are at most
 `κ`](hyp:hκ), which is `C / N` in the paper. -/
 theorem abs_spend_sub_parRun_le (hf : ∀ e A c, 0 ≤ f e A c) (hf0 : ∀ e A c, c ∉ A → f e A c = 0)

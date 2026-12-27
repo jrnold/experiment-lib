@@ -11,7 +11,7 @@ public import Mathlib.Tactic.Linarith
 
 The model of [heymann2025counterfactual]: campaigns spend on a sequence of `N` events and stop once
 their spend reaches their budget. This file has the sequential simulation, the parallel simulation
-(Algorithm 1), and the assumptions of the main theorem.
+(Algorithm 2), and the assumptions of the main theorem.
 
 Events are indexed from 0 in Lean, so `e n` is the paper's event `n + 1`.
 
@@ -19,9 +19,9 @@ Events are indexed from 0 in Lean, so `e n` is the paper's event `n + 1`.
 
 * `spend`: the sequential simulation.
 * `remMean`: the mean of the spend rule over the events not yet seen, which is the conditional
-  expectation in Algorithm 1 under sampling without replacement.
-* `ParRun`: the runs of Algorithm 1, for every way of breaking ties.
-* `SmallContribution`, `SmoothOn`: Assumptions 2 and 3.
+  expectation in Algorithm 2 under sampling without replacement.
+* `ParRun`: the runs of Algorithm 2, for every way of breaking ties.
+* `SmallContribution`, `SmoothOn`: Assumptions 3.2 and 3.3.
 
 ## References
 
@@ -50,12 +50,12 @@ def blockSpend (f : E → Finset C → C → ℝ) (e : ℕ → E) (A : Finset C)
   ∑ i ∈ Ico m n, f (e i) A c
 
 /-- [The mean spend of `c` over the events not yet seen](goal). Under sampling without replacement
-this is the conditional expectation `F` of Algorithm 1 given the first `n` events. -/
+this is the conditional expectation `F` of Algorithm 2 given the first `n` events. -/
 noncomputable def remMean (f : E → Finset C → C → ℝ) (e : ℕ → E) (N : ℕ) (A : Finset C) (n : ℕ)
     (c : C) : ℝ :=
   blockSpend f e A n N c / (N - n : ℕ)
 
-/-- **Runs of Algorithm 1.** `ParRun f b e N n A s T` says that [a run that has processed `n`
+/-- **Runs of Algorithm 2.** `ParRun f b e N n A s T` says that [a run that has processed `n`
 events, with active set `A` and spends `s`, can end with spends `T`](goal). A step removes a
 campaign with positive mean spend that minimizes (remaining budget) / (mean spend), after the
 printed number of events; a run ends when all events are processed or no campaign is active, and
@@ -73,11 +73,11 @@ inductive ParRun (f : E → Finset C → C → ℝ) (b : C → ℝ) (e : ℕ →
           blockSpend f e A n (min (n + ⌊(b c - s c) / remMean f e N A n c⌋₊) N) k) T) :
       ParRun f b e N n A s T
 
-/-- **Assumption 2**: [every single contribution is below `K / N`](goal). -/
+/-- **Assumption 3.2**: [every single contribution is below `K / N`](goal). -/
 def SmallContribution (f : E → Finset C → C → ℝ) (N : ℕ) (K : ℝ) : Prop :=
   ∀ e A c, f e A c < K / N
 
-/-- The event of **Assumption 3**: along the event sequence `e`, [removing campaign `c` from any
+/-- The event of **Assumption 3.3**: along the event sequence `e`, [removing campaign `c` from any
 active set raises the spend of another campaign over any interval by at most `γ` times the spend of
 `c`, plus `ε`](goal). The condition bounds increases only. -/
 def SmoothOn (f : E → Finset C → C → ℝ) (e : ℕ → E) (N : ℕ) (γ ε : ℝ) : Prop :=

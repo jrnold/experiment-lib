@@ -1,6 +1,7 @@
 module
 
 public import ExperimentLib.Papers.Heymann.Corrected
+public import TauCeti.Probability.Distributions.Uniform.Permutation
 public import PaperLib.Probability.Concentration.Serfling
 public import Mathlib.Data.Fintype.Perm
 
@@ -78,61 +79,6 @@ theorem orderProb_not (P : Equiv.Perm (Fin N) → Prop) :
   rw [← Nat.cast_add, Nat.cast_inj]
   convert this
 
-/-- **The events in a fixed set `S` of positions are a uniformly random subset**: [the share of
-orders for which they satisfy `P` is the share of the subsets of size `|S|` that do](goal). -/
-theorem orderProb_map (S : Finset (Fin N)) (P : Finset (Fin N) → Prop) [DecidablePred P] :
-    orderProb (fun π => P (S.map π.toEmbedding)) =
-      (#{Q ∈ (univ : Finset (Fin N)).powersetCard #S | P Q} : ℝ) /
-        #((univ : Finset (Fin N)).powersetCard #S) := by
-  classical
-  let F : Finset (Fin N) → Finset (Equiv.Perm (Fin N)) := fun Q => {π | S.map π.toEmbedding = Q}
-  have hm : ∀ a b : Equiv.Perm (Fin N), S.map (a * b).toEmbedding =
-      (S.map b.toEmbedding).map a.toEmbedding := fun a b => by rw [map_map]; rfl
-  have hF : ∀ Q ∈ (univ : Finset (Fin N)).powersetCard #S, #(F Q) = #(F S) := fun Q hQ => by
-    obtain ⟨σ, hσ⟩ : ∃ σ : Equiv.Perm (Fin N), S.map σ.toEmbedding = Q := by
-      have e : {i // i ∈ S} ≃ {i // i ∈ Q} :=
-        Fintype.equivOfCardEq (by simpa using (mem_powersetCard.mp hQ).2.symm)
-      refine ⟨e.extendSubtype, ?_⟩
-      refine eq_of_subset_of_card_le (fun j hj => ?_) (by
-        rw [card_map]; exact (mem_powersetCard.mp hQ).2.le)
-      obtain ⟨i, hi, rfl⟩ := mem_map.mp hj
-      exact e.extendSubtype_mem i hi
-    refine (card_bij (fun π _ => σ * π) (fun π hπ => ?_) (fun π _ π' _ h => mul_left_cancel h)
-      fun π hπ => ⟨σ⁻¹ * π, ?_, by simp⟩).symm
-    · simp only [F, mem_filter, mem_univ, true_and] at hπ ⊢
-      rw [hm, hπ, hσ]
-    · simp only [F, mem_filter, mem_univ, true_and] at hπ ⊢
-      rw [hm, hπ, ← hσ, ← hm, inv_mul_cancel]
-      exact map_refl
-  have hcount : ∀ R : Finset (Fin N) → Prop, ∀ [DecidablePred R],
-      #{π : Equiv.Perm (Fin N) | R (S.map π.toEmbedding)} =
-        #{Q ∈ (univ : Finset (Fin N)).powersetCard #S | R Q} * #(F S) := fun R _ => by
-    rw [card_eq_sum_card_fiberwise (f := fun π : Equiv.Perm (Fin N) => S.map π.toEmbedding)
-      (t := {Q ∈ (univ : Finset (Fin N)).powersetCard #S | R Q}) fun π hπ => by
-        simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hπ
-        simp [mem_powersetCard, hπ]]
-    rw [← smul_eq_mul, ← sum_const]
-    refine sum_congr rfl fun Q hQ => ?_
-    rw [mem_filter] at hQ
-    rw [← hF Q hQ.1]
-    congr 1; ext π
-    simp only [F, mem_filter, mem_univ, true_and, and_iff_right_iff_imp]
-    rintro rfl; exact hQ.2
-  have h1 := hcount P
-  have h2 := hcount fun _ => True
-  simp only [filter_true, card_univ] at h2
-  have hpos : (#(F S) : ℝ) ≠ 0 := by
-    intro h0
-    rw [Nat.cast_eq_zero] at h0
-    rw [h0, mul_zero] at h2
-    exact Fintype.card_ne_zero h2
-  unfold orderProb
-  rw [h2]
-  convert mul_div_mul_right (#{Q ∈ (univ : Finset (Fin N)).powersetCard #S | P Q} : ℝ) _ hpos
-    using 2
-  · rw [← Nat.cast_mul, ← h1]; congr
-  · push_cast; rfl
-
 theorem uniformOn_real_eq {Ω : Type*} [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
     (s : Finset Ω) (P : Ω → Prop) [DecidablePred P] :
     (ProbabilityTheory.uniformOn (s : Set Ω)).real {a | P a} = (#{a ∈ s | P a} : ℝ) / #s := by
@@ -141,6 +87,30 @@ theorem uniformOn_real_eq {Ω : Type*} [MeasurableSpace Ω] [MeasurableSingleton
     show (s : Set Ω) ∩ {a | P a} = (({a ∈ s | P a} : Finset Ω) : Set Ω) by ext; simp,
     ProbabilityTheory.uniformOn_apply_finset, inter_eq_right.mpr (filter_subset _ _)]
   simp
+
+/-- **The events in a fixed set `S` of positions are a uniformly random subset**: [the share of
+orders for which they satisfy `P` is the share of the subsets of size `|S|` that do](goal). This is
+`Finset.map_uniformOn_perm` in counting form. -/
+theorem orderProb_map (S : Finset (Fin N)) (P : Finset (Fin N) → Prop) [DecidablePred P] :
+    orderProb (fun π => P (S.map π.toEmbedding)) =
+      (#{Q ∈ (univ : Finset (Fin N)).powersetCard #S | P Q} : ℝ) /
+        #((univ : Finset (Fin N)).powersetCard #S) := by
+  classical
+  let _ : MeasurableSpace (Equiv.Perm (Fin N)) := ⊤
+  let _ : MeasurableSpace (Finset (Fin N)) := ⊤
+  have h1 := uniformOn_real_eq (univ : Finset (Equiv.Perm (Fin N)))
+    fun π => P (S.map π.toEmbedding)
+  have h2 := uniformOn_real_eq ((univ : Finset (Fin N)).powersetCard #S) P
+  have h3 : (((univ : Finset (Fin N)).powersetCard #S : Finset (Finset (Fin N))) :
+      Set (Finset (Fin N))) = Set.powersetCard (Fin N) #S := by
+    ext Q; simp [mem_powersetCard]
+  rw [h3, ← S.map_uniformOn_perm, MeasureTheory.map_measureReal_apply measurable_from_top
+    MeasurableSpace.measurableSet_top] at h2
+  rw [← h2]
+  rw [coe_univ, card_univ] at h1
+  unfold orderProb
+  convert h1.symm
+  exact Iff.rfl
 
 /-- The population mean of the spend of `c` with the active set `A`: [the paper's `F`](goal). -/
 noncomputable def popMean (f : E → Finset C → C → ℝ) (x : Fin N → E) (A : Finset C) (c : C) : ℝ :=
@@ -271,7 +241,7 @@ theorem orderProb_not_concentrated_le [NeZero N] {f : E → Finset C → C → �
 /-- **The corrected main theorem.** Events arrive in uniformly random order, [single contributions
 are between 0 and `K / N`](hyp:hf,hK), and [with probability at least `1 - δ` the spend rule is
 smooth in both directions](hyp:hsm). Then [with probability at least `1 - δ - 2 (N + 1)² 2^k k
-exp(-2 N t² / K²)`, every run of Algorithm 1 ends, for every campaign, within `2 (1 + G γ)^k (2 (K
+exp(-2 N t² / K²)`, every run of Algorithm 2 ends, for every campaign, within `2 (1 + G γ)^k (2 (K
 / N + 2 t) + G (2 k + 1) k ε)` of the sequential simulation, where `k` is the number of campaigns
 and `G = (1 + γ)^k`](goal). -/
 theorem corrected_main_theorem [NeZero N] {f : E → Finset C → C → ℝ} (x : Fin N → E) {b : C → ℝ}

@@ -11,7 +11,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Heymann (2025): the main theorem is false
 
-Assumption 3 bounds how much a campaign can gain when another one stops, not how much it can lose.
+Assumption 3.3 bounds how much a campaign can gain when another one stops, not how much it can lose.
 In the market below, campaign 2 spends only while campaign 1 is active, and campaign 3 only while 2
 is active and 1 is not. Campaigns 1 and 2 exhaust their budgets on the same event, so campaign 3
 never spends. The parallel simulation stops campaign 1 one event early; campaign 2 is then one
@@ -206,9 +206,10 @@ theorem cex_model {M : ℕ} (hM : 0 < M) :
 
 /-- **No bound of the printed form holds.** Take [any factor `L`, any `t` and `ε`, and any `δ <
 1`](hyp:ht,hε,hδ), with [`L (t + 2 ε) < 1/2`](hyp:h). Then [there is a number of events `N` and a
-market with three campaigns](goal) that meets Assumptions 2 and 3 with `C = 2` and `γ = 1` on every
-order of the events, where the printed probability `1 - δ - 2K exp(-2Nt²/C²)` is positive, but `L
-(C/N + t + γε + ε)` is less than the error on every order and for every way of breaking ties. -/
+market with three campaigns](goal) that meets Assumptions 3.2 and 3.3 with `C = 2` and `γ = 1` on
+every order of the events, where the printed probability `1 - δ - 2K exp(-2Nt²/C²)` is positive,
+but `L (C/N + t + γε + ε)` is less than the error on every order and for every way of breaking
+ties. -/
 theorem printed_bound_fails {L t ε δ : ℝ} (ht : 0 < t) (hε : 0 < ε)
     (h : L * (t + 2 * ε) < 1 / 2) (hδ : δ < 1) :
     ∃ (N : ℕ) (f : Unit → Finset (Fin 3) → Fin 3 → ℝ) (b : Fin 3 → ℝ),
@@ -284,7 +285,7 @@ theorem printed_probability_nonpos {N K : ℕ} {t K' δ : ℝ} (hK : 1 ≤ K) (h
   have h2 : (1 : ℝ) ≤ K := by exact_mod_cast hK
   nlinarith
 
-/-- [Algorithm 1 has a run on the market of the counterexample](goal), so
+/-- [Algorithm 2 has a run on the market of the counterexample](goal), so
 `main_theorem_counterexample` is not vacuous. -/
 theorem exists_parRun {E C : Type*} [Fintype C] [DecidableEq C] (f : E → Finset C → C → ℝ)
     (b : C → ℝ) (e : ℕ → E) (N : ℕ) (hf : ∀ e A c, 0 ≤ f e A c) (A : Finset C) :

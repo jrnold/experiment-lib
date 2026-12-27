@@ -74,6 +74,28 @@ def test_two_sided_smoothness_fails_there():
     assert f(0, frozenset({2}))[2] - f(0, frozenset({1, 2}))[2] == -F(1, 10)
 
 
+@pytest.mark.parametrize(("k", "m"), [(1, 1), (2, 3), (4, 10)])
+def test_two_sided_counterexample(k, m):
+    """Campaign 0 is affected, 1 stops first, and 2, ..., k + 1 stay just short of their budgets."""
+    n, g, eps = 2 * m, F(1, k + 2), F(1, k)
+
+    def f(_, a):
+        stopped = sum(j not in a for j in range(2, k + 2))
+        mid = [g / n if {1, j} <= a else F(0) for j in range(2, k + 2)]
+        return [stopped * eps / n if 0 in a else F(0), F(1, n) if 1 in a else F(0), *mid]
+
+    b = [F(2), (m - F(1, 2)) / n] + [g * (m - F(1, 4)) / n] * k
+    for a in subsets(k + 2):
+        x = f(0, a)
+        assert max(x) <= F(1, n)
+        for c in range(k + 2):
+            y = f(0, a - {c})
+            for d in set(range(k + 2)) - {c}:
+                assert all(q * abs(y[d] - x[d]) <= g * q * x[c] + eps for q in range(n + 1))
+    assert sequential(f, [0] * n, b)[0] == F(1, 2)
+    assert [s[0] for s in parallel(f, [0] * n, b)] == [0]
+
+
 def test_printed_numbers():
     n, t, eps = 20000, 0.02, 1 / 200
     assert 1 - 0.1 - 6 * exp(-2 * n * t**2 / 4) > 0.7
