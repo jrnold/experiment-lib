@@ -2,8 +2,8 @@
 Wang, Bakhitov & Coey (arXiv:2410.09267v2), §4.4: the randomization test of the sharp null
 `β_a = 0 for all a` (Theorem 3), and §3's exogeneity test.
 
-* `pval_valid`: for any finite design and any statistic `S`, the randomization p-value
-  `p(ω) = Pr_{ω'}[S(ω') ≥ S(ω)]` satisfies `Pr[p ≤ α] ≤ α` for every `α ≥ 0`.
+The randomization p-values and their validity are in `Statistics/Testing/RandomizationPValue.lean`.
+
 * `pval_test_valid` (**Theorem 3, validity, corrected rule**): under the sharp null the observed
   `μ̃^{u,c}` is the statistic computed from the imputed outcomes `y_a = α_a`, so rejecting when
   the randomization p-value of `|μ̃|` is at most `α` is a level-`α` test.
@@ -22,6 +22,7 @@ module
 
 public import ExperimentLib.Papers.WangBakhitovCoey.Unbiased
 public import Causalean.Experimentation.DesignBased.EdgeVarianceBound
+public import ExperimentLib.Statistics.Testing.RandomizationPValue
 public import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 
 @[expose] public section
@@ -34,40 +35,7 @@ namespace ExperimentLib
 namespace WangBakhitovCoey
 
 open Bipartite (ind ind_true ind_false)
-
-/-! ### Randomization p-values -/
-
-section PValue
-
-variable {Ω : Type*} [Fintype Ω]
-
-/-- The [randomization p-value](goal) of [the statistic `S`](hyp:S) at [the realized
-assignment `ω`](hyp:ω): the null probability that `S` is at least its realized value. -/
-noncomputable def pval (D : FiniteDesign Ω) (S : Ω → ℝ) (ω : Ω) : ℝ := by
-  classical exact D.Pr (fun ω' => S ω ≤ S ω')
-
-/-- **Randomization tests are valid.** For [any finite design](hyp:D), [any statistic](hyp:S) and
-[any level `α ≥ 0`](hyp:hα), [`Pr[p(ω) ≤ α] ≤ α`](goal). -/
-theorem pval_valid (D : FiniteDesign Ω) (S : Ω → ℝ) {α : ℝ} (hα : 0 ≤ α) :
-    (by classical exact D.Pr (fun ω => pval D S ω ≤ α)) ≤ α := by
-  classical
-  set T := univ.filter fun ω => pval D S ω ≤ α
-  rcases T.eq_empty_or_nonempty with hT | hT
-  · have : D.Pr (fun ω => pval D S ω ≤ α) = 0 := by
-      unfold FiniteDesign.Pr
-      rw [D.E_congr (Y := fun _ => 0) fun ω => ?_, D.E_const]
-      unfold FiniteDesign.ind
-      have : ω ∉ T := by rw [hT]; exact Finset.notMem_empty ω
-      simp only [T, Finset.mem_filter, Finset.mem_univ, true_and] at this
-      simp [this]
-    simpa [this] using hα
-  · obtain ⟨ω₀, hω₀, hmin⟩ := T.exists_min_image S hT
-    have hω₀' : pval D S ω₀ ≤ α := (Finset.mem_filter.1 hω₀).2
-    refine le_trans ?_ hω₀'
-    unfold pval
-    exact D.Pr_mono _ _ fun ω hω => hmin ω (Finset.mem_filter.2 ⟨Finset.mem_univ _, hω⟩)
-
-end PValue
+open Statistics.Testing (pval pval_valid)
 
 /-! ### The test statistic -/
 

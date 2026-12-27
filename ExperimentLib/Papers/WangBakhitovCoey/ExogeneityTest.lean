@@ -30,6 +30,7 @@ namespace ExperimentLib
 namespace WangBakhitovCoey
 
 open Bipartite (ind ind_true ind_false)
+open Statistics.Testing (pval pval_valid pvalTwo pvalTwo_valid)
 
 /-! ### Strict quantile rules -/
 
@@ -85,26 +86,6 @@ theorem not_upperQuantile_lt_of_forall_le (D : FiniteDesign Ω) (S : Ω → ℝ)
     rw [D.E_congr (Y := fun _ => 1) fun ω' => ?_, D.E_const]
     simp only [FiniteDesign.ind, ite_eq_left ((not_le.1 h).trans_le (hmin ω'))]
   have hc' : D.Pr (fun ω' => c < S ω') ≤ α := hc
-  linarith
-
-/-- The [two-sided randomization p-value](goal): twice the smaller of the two one-sided ones. -/
-noncomputable def pvalTwo (D : FiniteDesign Ω) (S : Ω → ℝ) (ω : Ω) : ℝ :=
-  2 * min (pval D S ω) (pval D (fun ω' => -S ω') ω)
-
-/-- **Two-sided randomization tests are valid**: [`Pr[p₂(ω) ≤ α] ≤ α`](goal) for [any finite
-design](hyp:D), [any statistic](hyp:S) and [any `α ≥ 0`](hyp:hα). -/
-theorem pvalTwo_valid (D : FiniteDesign Ω) (S : Ω → ℝ) {α : ℝ} (hα : 0 ≤ α) :
-    (by classical exact D.Pr (fun ω => pvalTwo D S ω ≤ α)) ≤ α := by
-  classical
-  have h1 := pval_valid D S (div_nonneg hα zero_le_two)
-  have h2 := pval_valid D (fun ω => -S ω) (div_nonneg hα zero_le_two)
-  have h3 : D.Pr (fun ω => pvalTwo D S ω ≤ α)
-      ≤ D.Pr (fun ω => pval D S ω ≤ α / 2 ∨ pval D (fun ω' => -S ω') ω ≤ α / 2) := by
-    refine D.Pr_mono _ _ fun ω hω => ?_
-    unfold pvalTwo at hω
-    exact min_le_iff.1 (by linarith)
-  have h4 := FiniteDesign.Pr_or_le D (fun ω => pval D S ω ≤ α / 2)
-    (fun ω => pval D (fun ω' => -S ω') ω ≤ α / 2)
   linarith
 
 end Quantile
@@ -377,6 +358,13 @@ theorem exog_two_sided_power [Nonempty A] {p : ℝ} (hp : 0 < p) (hp2 : p ≤ 1 
   unfold pvalTwo
   have := min_le_right (pval D W z) (pval D (fun z' => -W z') z)
   linarith
+
+/-! ### Deprecated names, now in `Statistics/Testing/RandomizationPValue.lean` -/
+
+@[deprecated (since := "2026-12-25")] alias pval := Statistics.Testing.pval
+@[deprecated (since := "2026-12-25")] alias pval_valid := Statistics.Testing.pval_valid
+@[deprecated (since := "2026-12-25")] alias pvalTwo := Statistics.Testing.pvalTwo
+@[deprecated (since := "2026-12-25")] alias pvalTwo_valid := Statistics.Testing.pvalTwo_valid
 
 end WangBakhitovCoey
 end ExperimentLib
