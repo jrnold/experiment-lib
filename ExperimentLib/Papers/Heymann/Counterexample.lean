@@ -1,6 +1,7 @@
 module
 
 public import ExperimentLib.Papers.Heymann.Model
+public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
@@ -19,8 +20,8 @@ event short of its budget for ever, and campaign 3 spends on all the remaining e
 ## Main results
 
 * `spend_final`, `parRun_final`: the two simulations differ by more than one half for campaign 3.
-* `main_theorem_counterexample`: the market meets the assumptions with `γ = 1`, and the printed
-  bound fails for every order of the events, for all small `t`.
+* `main_theorem_counterexample`, `corollary_counterexample`: the market meets the assumptions with
+  `γ = 1`, and the printed bound fails for every order of the events, for all small `t`.
 
 ## References
 
@@ -203,21 +204,23 @@ theorem cex_model {M : ℕ} (hM : 0 < M) :
     · exact div_pos (by linarith) hN
     · exact two_pos
 
-/-- **The main theorem is false.** [For every `t < 1/32` and `δ < 1` there is a number of events
-`N` and a market with three campaigns](goal) that meets Assumptions 2 and 3 with `C = 2`, `γ = 1`,
-and `ε = 1/64` on every order of the events, where the printed probability `1 - δ - 2K
-exp(-2Nt²/C²)` is positive, but the printed bound `(1 + γ)^K (C/N + t + γε + ε)` fails on every
-order and for every way of breaking ties. So taking `t` small does not help. -/
-theorem main_theorem_counterexample {t δ : ℝ} (ht : 0 < t) (ht' : t < 1 / 32) (hδ : δ < 1) :
+/-- **No bound of the printed form holds.** Take [any factor `L`, any `t` and `ε`, and any `δ <
+1`](hyp:ht,hε,hδ), with [`L (t + 2 ε) < 1/2`](hyp:h). Then [there is a number of events `N` and a
+market with three campaigns](goal) that meets Assumptions 2 and 3 with `C = 2` and `γ = 1` on every
+order of the events, where the printed probability `1 - δ - 2K exp(-2Nt²/C²)` is positive, but `L
+(C/N + t + γε + ε)` is less than the error on every order and for every way of breaking ties. -/
+theorem printed_bound_fails {L t ε δ : ℝ} (ht : 0 < t) (hε : 0 < ε)
+    (h : L * (t + 2 * ε) < 1 / 2) (hδ : δ < 1) :
     ∃ (N : ℕ) (f : Unit → Finset (Fin 3) → Fin 3 → ℝ) (b : Fin 3 → ℝ),
       0 < N ∧ (∀ c, 0 < b c) ∧ (∀ e A c, 0 ≤ f e A c) ∧ (∀ e A c, c ∉ A → f e A c = 0) ∧
-      SmallContribution f N 2 ∧ (∀ e, SmoothOn f e N 1 (1 / 64)) ∧
+      SmallContribution f N 2 ∧ (∀ e, SmoothOn f e N 1 ε) ∧
       0 < 1 - δ - 2 * 3 * Real.exp (-(2 * N * t ^ 2) / 2 ^ 2) ∧
       ∀ e T, ParRun f b e N 0 univ 0 T →
-        (1 + 1) ^ 3 * (2 / N + t + 1 * (1 / 64) + 1 / 64) < |spend f b e N 2 - T 2| := by
+        L * (2 / N + t + 1 * ε + ε) < |spend f b e N 2 - T 2| := by
   have hN : Tendsto (fun M : ℕ => ((2 * M : ℕ) : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp (tendsto_id.const_mul_atTop' two_pos)
-  have h1 : Tendsto (fun M : ℕ => 2 / ((2 * M : ℕ) : ℝ)) atTop (𝓝 0) := hN.const_div_atTop 2
+  have h1 : Tendsto (fun M : ℕ => L * (2 / ((2 * M : ℕ) : ℝ))) atTop (𝓝 0) := by
+    simpa using (hN.const_div_atTop 2).const_mul L
   have h2 : Tendsto (fun M : ℕ => 2 * 3 * Real.exp (-(2 * ((2 * M : ℕ) : ℝ) * t ^ 2) / 2 ^ 2))
       atTop (𝓝 0) := by
     have h : Tendsto (fun M : ℕ => t ^ 2 / 2 * ((2 * M : ℕ) : ℝ)) atTop atTop :=
@@ -227,16 +230,59 @@ theorem main_theorem_counterexample {t δ : ℝ} (ht : 0 < t) (ht' : t < 1 / 32)
     refine this.congr fun M => ?_
     simp only [Function.comp]; congr 2; ring
   obtain ⟨M, hM, hb, hp⟩ := ((eventually_gt_atTop 0).and
-    ((h1.eventually_lt_const (sub_pos.mpr ht')).and
+    ((h1.eventually_lt_const (sub_pos.mpr h)).and
       (h2.eventually_lt_const (sub_pos.mpr hδ)))).exists
   obtain ⟨hf, h0, hbud⟩ := cex_model hM
   refine ⟨2 * M, cexRule (2 * M), cexBudget M, by omega, hbud, hf, h0,
     cexRule_smallContribution (by omega) one_lt_two,
-    fun e => cexRule_smoothOn _ e (by norm_num), by linarith, fun e T hT => ?_⟩
+    fun e => cexRule_smoothOn _ e hε.le, by linarith, fun e T hT => ?_⟩
   rw [spend_final hM, zero_sub, abs_neg]
   have := parRun_final hM e hT
   refine lt_of_lt_of_le ?_ (le_abs_self _)
   linarith
+
+/-- **The main theorem is false.** [For every `t < 1/32` and `δ < 1`](hyp:ht,ht',hδ) there is [a
+market with `K = 3` campaigns and `γ = 1`, `ε = 1/64` that meets the assumptions, where the printed
+probability is positive and the printed bound `(1 + γ)^K (C/N + t + γε + ε)` fails on every order
+of the events](goal). So taking `t` small does not help. -/
+theorem main_theorem_counterexample {t δ : ℝ} (ht : 0 < t) (ht' : t < 1 / 32) (hδ : δ < 1) :
+    ∃ (N : ℕ) (f : Unit → Finset (Fin 3) → Fin 3 → ℝ) (b : Fin 3 → ℝ),
+      0 < N ∧ (∀ c, 0 < b c) ∧ (∀ e A c, 0 ≤ f e A c) ∧ (∀ e A c, c ∉ A → f e A c = 0) ∧
+      SmallContribution f N 2 ∧ (∀ e, SmoothOn f e N 1 (1 / 64)) ∧
+      0 < 1 - δ - 2 * 3 * Real.exp (-(2 * N * t ^ 2) / 2 ^ 2) ∧
+      ∀ e T, ParRun f b e N 0 univ 0 T →
+        (1 + 1) ^ 3 * (2 / N + t + 1 * (1 / 64) + 1 / 64) < |spend f b e N 2 - T 2| :=
+  printed_bound_fails ht (by norm_num) (by linarith) hδ
+
+/-- **The corollary is false.** [For every `t < 1/100` and `δ < 1`](hyp:ht,ht',hδ) there is [a
+market with `K = 3` campaigns, `D = 3`, `γ = 1 = D / K`, and `ε = 1/200` that meets the
+assumptions, where the printed probability is positive and the printed bound `e^D (C/N + t + γε +
+ε)` fails on every order of the events](goal). -/
+theorem corollary_counterexample {t δ : ℝ} (ht : 0 < t) (ht' : t < 1 / 100) (hδ : δ < 1) :
+    ∃ (N : ℕ) (f : Unit → Finset (Fin 3) → Fin 3 → ℝ) (b : Fin 3 → ℝ),
+      0 < N ∧ (∀ c, 0 < b c) ∧ (∀ e A c, 0 ≤ f e A c) ∧ (∀ e A c, c ∉ A → f e A c = 0) ∧
+      SmallContribution f N 2 ∧ (∀ e, SmoothOn f e N 1 (1 / 200)) ∧
+      0 < 1 - δ - 2 * 3 * Real.exp (-(2 * N * t ^ 2) / 2 ^ 2) ∧
+      ∀ e T, ParRun f b e N 0 univ 0 T →
+        Real.exp 3 * (2 / N + t + 1 * (1 / 200) + 1 / 200) < |spend f b e N 2 - T 2| := by
+  refine printed_bound_fails ht (by norm_num) ?_ hδ
+  have h1 := Real.exp_one_lt_d9
+  have h3 : Real.exp 3 < 21 := by
+    rw [show (3 : ℝ) = (3 : ℕ) * 1 by norm_num, Real.exp_natCast_mul]
+    calc Real.exp 1 ^ 3 < 2.7182818286 ^ 3 := by gcongr
+      _ < 21 := by norm_num
+  nlinarith [Real.exp_pos 3]
+
+/-- **For small `t` the theorem promises nothing.** If [`2 N t² / C² ≤ 1/2`](hyp:h), then [the
+printed probability `1 - δ - 2K exp(-2Nt²/C²)` is at most 0](goal), for [one or more
+campaigns](hyp:hK). -/
+theorem printed_probability_nonpos {N K : ℕ} {t K' δ : ℝ} (hK : 1 ≤ K) (hδ : 0 ≤ δ)
+    (h : 2 * N * t ^ 2 / K' ^ 2 ≤ 1 / 2) :
+    1 - δ - 2 * K * Real.exp (-(2 * N * t ^ 2) / K' ^ 2) ≤ 0 := by
+  have h1 := Real.add_one_le_exp (-(2 * N * t ^ 2) / K' ^ 2)
+  rw [neg_div] at h1 ⊢
+  have h2 : (1 : ℝ) ≤ K := by exact_mod_cast hK
+  nlinarith
 
 /-- [Algorithm 1 has a run on the market of the counterexample](goal), so
 `main_theorem_counterexample` is not vacuous. -/
