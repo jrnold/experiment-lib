@@ -260,32 +260,41 @@ theorem exists_cuts {m : ℕ} {l h : ℝ} (hlh : l ≤ h) {v : Fin (m + 1) → �
       rw [he]
       exact ha3
 
+/-- [Consecutive pieces form a pure allocation](goal). -/
+theorem isPure_cuts {n : ℕ} {l h : ℝ} {a : Fin (n + 1) → ℝ} (ha : Monotone a) :
+    IsPure (volume.restrict (Set.Icc l h))
+      fun i : Fin n => (Set.Icc (a i.castSucc) (a i.succ)).indicator 1 := by
+  refine ⟨fun i => Set.Icc (a i.castSucc) (a i.succ), fun i => measurableSet_Icc, ?_,
+    fun i => EventuallyEq.rfl⟩
+  have key : ∀ i j : Fin n, i < j →
+      volume (Set.Icc (a i.castSucc) (a i.succ) ∩ Set.Icc (a j.castSucc) (a j.succ)) = 0 := by
+    intro i j hij
+    refine measure_mono_null (t := {a i.succ}) (fun θ hθ => ?_) (measure_singleton _)
+    have : a i.succ ≤ a j.castSucc := ha (Fin.succ_le_castSucc_iff.2 hij)
+    exact le_antisymm hθ.1.2 (this.trans hθ.2.1)
+  intro i j hij
+  refine Measure.absolutelyContinuous_of_le Measure.restrict_le_self ?_
+  rcases lt_or_gt_of_ne hij with h | h
+  · exact key i j h
+  · rw [Set.inter_comm]
+    exact key j i h
+
+theorem pair_cuts {n : ℕ} {l h : ℝ} {a : Fin (n + 1) → ℝ} (ha : Monotone a) (h0 : a 0 = l)
+    (h1 : a (Fin.last _) = h) (w : ℝ → ℝ) (i : Fin n) :
+    pair (volume.restrict (Set.Icc l h)) w ((Set.Icc (a i.castSucc) (a i.succ)).indicator 1) =
+      ∫ θ in Set.Icc (a i.castSucc) (a i.succ), w θ := by
+  rw [pair_indicator measurableSet_Icc.nullMeasurableSet,
+    Measure.restrict_restrict measurableSet_Icc, Set.inter_eq_left.2]
+  exact Set.Icc_subset_Icc (h0 ▸ ha (Fin.zero_le _)) (h1 ▸ ha (Fin.le_last _))
+
 /-- [Consecutive pieces give feasible utilities, and so does anything smaller](goal). -/
 theorem mem_utilitySet_of_cuts {n : ℕ} {l h : ℝ} {v : Fin n → ℝ → ℝ}
     {a : Fin (n + 1) → ℝ} (ha : Monotone a) (h0 : a 0 = l) (h1 : a (Fin.last _) = h)
     {u : Fin n → ℝ} (hu0 : ∀ i, 0 ≤ u i)
     (hu : ∀ i, u i ≤ ∫ θ in Set.Icc (a i.castSucc) (a i.succ), v i θ) :
-    u ∈ utilitySet (volume.restrict (Set.Icc l h)) v := by
-  have hp : IsPure (volume.restrict (Set.Icc l h))
-      fun i => (Set.Icc (a (Fin.castSucc i)) (a i.succ)).indicator 1 := by
-    refine ⟨fun i => Set.Icc (a i.castSucc) (a i.succ), fun i => measurableSet_Icc, ?_,
-      fun i => EventuallyEq.rfl⟩
-    have key : ∀ i j : Fin n, i < j →
-        volume (Set.Icc (a i.castSucc) (a i.succ) ∩ Set.Icc (a j.castSucc) (a j.succ)) = 0 := by
-      intro i j hij
-      refine measure_mono_null (t := {a i.succ}) (fun θ hθ => ?_) (measure_singleton _)
-      have : a i.succ ≤ a j.castSucc := ha (Fin.succ_le_castSucc_iff.2 hij)
-      exact le_antisymm hθ.1.2 (this.trans hθ.2.1)
-    intro i j hij
-    refine Measure.absolutelyContinuous_of_le Measure.restrict_le_self ?_
-    rcases lt_or_gt_of_ne hij with h | h
-    · exact key i j h
-    · rw [Set.inter_comm]
-      exact key j i h
-  refine mem_utilitySet_of_le hp.isFeasible hu0 fun i => (hu i).trans (le_of_eq ?_)
-  rw [pair_indicator measurableSet_Icc.nullMeasurableSet,
-    Measure.restrict_restrict measurableSet_Icc, Set.inter_eq_left.2]
-  exact Set.Icc_subset_Icc (h0 ▸ ha (Fin.zero_le _)) (h1 ▸ ha (Fin.le_last _))
+    u ∈ utilitySet (volume.restrict (Set.Icc l h)) v :=
+  mem_utilitySet_of_le (isPure_cuts ha).isFeasible hu0 fun i =>
+    (hu i).trans (pair_cuts ha h0 h1 _ i).ge
 
 /-- **Feasible utilities are those of consecutive pieces**, for [ordered](hyp:ho) values that are
 [positive inside the interval](hyp:hpos). -/

@@ -76,7 +76,7 @@ theorem IsParetoOptimal.exists_weights [Nonempty ι] (h : IsParetoOptimal μ v x
   · by_contra hne
     push Not at hne
     refine hl0 (ContinuousLinearMap.ext fun w => ?_)
-    rw [hsum, ContinuousLinearMap.zero_apply]
+    refine (hsum w).trans ?_
     exact sum_eq_zero fun i _ => by rw [le_antisymm (hne i) (hβ i), zero_mul]
   · have := hl (fun i => pair μ (v i) (y i)) ⟨_, ⟨y, hy, fun i => rfl⟩, fun _ => le_rfl⟩
     rwa [hsum, hsum u] at this

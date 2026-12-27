@@ -362,19 +362,26 @@ theorem IsKKT.ae_eq (h : IsKKT μ v B x p β) (hv : ∀ i, Integrable (v i) μ)
   filter_upwards [h0] with θ h hne
   exact sub_eq_zero.1 ((mul_eq_zero.1 h).resolve_right hne)
 
-/-- [Prices are what the holders of each item would pay](goal). -/
-theorem IsKKT.price_eq_sum (h : IsKKT μ v B x p β) (hv : ∀ i, Integrable (v i) μ)
-    (hx : IsFeasible μ x) (hd : IsDualFeasible μ v p β) :
-    ∀ᵐ θ ∂μ, p θ = ∑ i, β i * (v i θ * x i θ) := by
+/-- [Items with a nonzero price are sold in full](goal). -/
+theorem IsKKT.ae_sum_eq (h : IsKKT μ v B x p β) (hx : IsFeasible μ x)
+    (hd : IsDualFeasible μ v p β) : ∀ᵐ θ ∂μ, p θ ≠ 0 → ∑ i, x i θ = 1 := by
   have h0 := (integral_eq_zero_iff_of_nonneg_ae
     (by filter_upwards [hd.price_nonneg, hx.sum_le] with θ h h' using
       mul_nonneg h (sub_nonneg.2 h'))
     (hx.isBundle_leftover.integrable_mul hd.price_int)).1 h.clears
-  filter_upwards [h0, ae_all_iff.2 fun i => h.ae_eq hv hx hd i] with θ h1 h2
+  filter_upwards [h0] with θ h1 hp
+  linarith [(mul_eq_zero.1 h1).resolve_left hp]
+
+/-- [Prices are what the holders of each item would pay](goal). -/
+theorem IsKKT.price_eq_sum (h : IsKKT μ v B x p β) (hv : ∀ i, Integrable (v i) μ)
+    (hx : IsFeasible μ x) (hd : IsDualFeasible μ v p β) :
+    ∀ᵐ θ ∂μ, p θ = ∑ i, β i * (v i θ * x i θ) := by
+  filter_upwards [h.ae_sum_eq hx hd, ae_all_iff.2 fun i => h.ae_eq hv hx hd i] with θ h1 h2
   have h3 : p θ = ∑ i, p θ * x i θ := by
     rw [← mul_sum]
-    simp only [Pi.zero_apply] at h1
-    linarith
+    by_cases hp : p θ = 0
+    · simp [hp]
+    · rw [h1 hp, mul_one]
   rw [h3]
   refine sum_congr rfl fun i _ => ?_
   by_cases hi : x i θ = 0

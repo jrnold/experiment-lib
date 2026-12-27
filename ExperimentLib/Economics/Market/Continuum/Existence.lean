@@ -2,7 +2,7 @@ module
 
 public import ExperimentLib.Economics.Market.Continuum.Fairness
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.SpecificCodomains.Pi
 public import PaperLib.MeasureTheory.Integral.LyapunovConvexity
 public import PaperLib.Probability.Decision.WeakCompactness
 
@@ -110,20 +110,22 @@ theorem isCompact_utilitySet [IsFiniteMeasure μ] (hv : ∀ i, Integrable (v i) 
       ∀ i, u n i = ∫ θ, y i θ * v i θ ∂μ := by
     obtain ⟨x, hx, he⟩ := hu n
     obtain ⟨y, hm, h0, h1, hxy⟩ := hx.exists_measurable
-    refine ⟨y, fun i => ⟨hm i, fun θ => ⟨h0 i θ, ?_⟩⟩, h1, fun i => ?_⟩
+    refine ⟨y, fun i => isRandomizedTest_iff.2 ⟨hm i, fun θ => ⟨h0 i θ, ?_⟩⟩, h1, fun i => ?_⟩
     · exact (single_le_sum (f := fun j => y j θ) (fun j _ => h0 j θ) (mem_univ i)).trans (h1 θ)
     · rw [he, pair_congr (hxy i)]
       simp only [pair, mul_comm]
   choose y hy hy1 hyu using hu'
   obtain ⟨σ, z, hσ, hz⟩ := exists_common_subseq (μ := μ) hy
+  have hz1 (i) := isRandomizedTest_iff.1 (hz i).1
+  have hy' (n i) := isRandomizedTest_iff.1 (hy n i)
   have hzi (i) : Integrable (z i) μ := Integrable.of_bound
-    (hz i).1.1.aestronglyMeasurable 1 (.of_forall fun θ => by
-      rw [Real.norm_of_nonneg ((hz i).1.2 θ).1]; exact ((hz i).1.2 θ).2)
+    (hz1 i).1.aestronglyMeasurable 1 (.of_forall fun θ => by
+      rw [Real.norm_of_nonneg ((hz1 i).2 θ).1]; exact ((hz1 i).2 θ).2)
   have hyi (n i) : Integrable (y n i) μ := Integrable.of_bound
-    (hy n i).1.aestronglyMeasurable 1 (.of_forall fun θ => by
-      rw [Real.norm_of_nonneg ((hy n i).2 θ).1]; exact ((hy n i).2 θ).2)
+    (hy' n i).1.aestronglyMeasurable 1 (.of_forall fun θ => by
+      rw [Real.norm_of_nonneg ((hy' n i).2 θ).1]; exact ((hy' n i).2 θ).2)
   have hfeas : IsFeasible μ z := by
-    refine ⟨fun i => (hzi i).aestronglyMeasurable, fun i => .of_forall fun θ => ((hz i).1.2 θ).1,
+    refine ⟨fun i => (hzi i).aestronglyMeasurable, fun i => .of_forall fun θ => ((hz1 i).2 θ).1,
       ae_le_of_forall_setIntegral_le (integrable_finsetSum _ fun i _ => hzi i)
         (integrable_const _) fun S hS _ => ?_⟩
     have hind (f : Θ → ℝ) : ∫ θ, f θ * S.indicator 1 θ ∂μ = ∫ θ in S, f θ ∂μ := by
@@ -195,14 +197,14 @@ theorem pureUtilitySet_eq [IsFiniteMeasure μ] [IsAtomless μ] (hv : ∀ i, Inte
       exact e.injective (Fin.castSucc_injective _ (Eq.trans (Eq.symm h) h'))
     · have hR : Integrable (fun θ => ∑ j, L θ j • V j θ) μ := by
         refine integrable_finsetSum _ fun j _ => ?_
-        refine (hVi j).bdd_smul (c := 1)
+        refine (hVi j).bdd_smul (φ := fun θ => L θ j) 1
           ((measurable_pi_apply j).comp hLm).aestronglyMeasurable (.of_forall fun θ => ?_)
         refine Fin.lastCases ?_ (fun j => ?_) j
-        · simp only [Function.comp, hL, Fin.lastCases_last]
+        · simp only [hL, Fin.lastCases_last]
           have := sum_nonneg fun i (_ : i ∈ univ) => h0 i θ
           rw [Real.norm_of_nonneg (sub_nonneg.2 (h1 θ))]
           linarith
-        · simp only [Function.comp, hL, Fin.lastCases_castSucc]
+        · simp only [hL, Fin.lastCases_castSucc]
           rw [Real.norm_of_nonneg (h0 _ θ)]
           exact (single_le_sum (f := fun j => y j θ) (fun j _ => h0 j θ)
             (mem_univ _)).trans (h1 θ)
@@ -225,12 +227,14 @@ theorem pureUtilitySet_eq [IsFiniteMeasure μ] [IsAtomless μ] (hv : ∀ i, Inte
         _ = ∫ θ, V (s θ) θ i ∂μ := h2.symm
         _ = _ := by
             refine integral_congr_ae (.of_forall fun θ => ?_)
+            change V (s θ) θ i = _
             by_cases h : s θ = (e i).castSucc
             · rw [Set.indicator_of_mem (show θ ∈ s ⁻¹' {(e i).castSucc} from h), h]
               simp [hV]
             · rw [Set.indicator_of_notMem (show θ ∉ s ⁻¹' {(e i).castSucc} from h)]
               revert h
-              refine Fin.lastCases ?_ (fun j => ?_) (s θ)
+              generalize s θ = q
+              refine Fin.lastCases ?_ (fun j => ?_) q
               · intro _; simp [hV]
               · intro h
                 simp only [hV, Fin.lastCases_castSucc]
