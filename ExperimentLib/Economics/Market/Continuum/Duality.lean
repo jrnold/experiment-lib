@@ -2,7 +2,6 @@ module
 
 public import ExperimentLib.Economics.Market.Continuum.Basic
 public import Mathlib.MeasureTheory.Function.AEEqOfIntegral
-public import Mathlib.Order.ConditionallyCompleteLattice.Finset
 
 /-!
 # Eisenberg–Gale duality on a measure space of items
@@ -588,6 +587,21 @@ theorem isEquilibrium_iff_isOptimal [Nonempty ι] (hv : IsValuations μ v) (hB :
   · rintro ⟨h, β, hd⟩
     exact (h.isKKT_of_isDualOptimal hd hv hB).isEquilibrium hv.integrable h.feasible hd.feasible
       hd.pos
+
+/-- [Optimal solutions `x` and `(p, β)`](hyp:h,hd) [form an equilibrium in which budgets are spent
+and buyer `i` has utility `B i / β i`](goal). -/
+theorem IsPrimalOptimal.isEquilibrium [Nonempty ι] (h : IsPrimalOptimal μ v B x)
+    (hd : IsDualOptimal μ v B p β) (hv : IsValuations μ v) (hB : ∀ i, 0 < B i) :
+    IsEquilibrium μ v B x p ∧ ∀ i, pair μ p (x i) = B i ∧ pair μ (v i) (x i) = B i / β i := by
+  have he := (isEquilibrium_iff_isOptimal hv hB).2 ⟨h, β, hd⟩
+  exact ⟨he, fun i => ⟨he.cost_eq hv hB i, (h.isKKT_of_isDualOptimal hd hv hB).utility i⟩⟩
+
+/-- [At an equilibrium](hyp:h) [the allocation solves the primal, and the prices with
+`β i = B i / ⟨v i, x i⟩` the dual](goal). -/
+theorem IsEquilibrium.isOptimal (h : IsEquilibrium μ v B x p) (hv : IsValuations μ v)
+    (hB : ∀ i, 0 < B i) : IsPrimalOptimal μ v B x ∧ IsDualOptimal μ v B p (multiplier μ v B x) :=
+  (h.isKKT hv hB).isOptimal hv.integrable hB h.feasible (h.isDualFeasible hv hB)
+    fun i => div_pos (hB i) (h.pos hv hB i)
 
 /-- **Unique multipliers and prices.** When the primal has [a solution `x`](hyp:h), [every dual
 solution has the multipliers `B i / ⟨v i, x i⟩` and the prices `max_i β i v i`](goal). -/

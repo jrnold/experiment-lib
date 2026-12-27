@@ -1,8 +1,6 @@
 module
 
 public import ExperimentLib.Economics.Market.Continuum.Duality
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 
 /-!
 # The subgradient of `∫ max_i β_i v_i` (Lemma 8)

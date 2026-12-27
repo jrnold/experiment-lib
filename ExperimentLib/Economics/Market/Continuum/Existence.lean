@@ -1,7 +1,6 @@
 module
 
 public import ExperimentLib.Economics.Market.Continuum.Fairness
-public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 public import Mathlib.MeasureTheory.SpecificCodomains.Pi
 public import PaperLib.MeasureTheory.Integral.LyapunovConvexity
 public import PaperLib.Probability.Decision.WeakCompactness

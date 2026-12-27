@@ -1,8 +1,7 @@
 module
 
-public import ExperimentLib.Economics.Market.Continuum.Fairness
+public import ExperimentLib.Economics.Market.Continuum.Basic
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Tactic.FinCases
 
 /-!

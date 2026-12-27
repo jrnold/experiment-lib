@@ -7,7 +7,9 @@ non-exclusive distribution license 1.0.
 
 Read from: LaTeX source
 
-Status: reading stage, before any Lean. Every verdict below is an expected one.
+Status: formalized in `ExperimentLib/Papers/GaoKroer/`, with general results in
+`ExperimentLib/Economics/Market/Continuum/` and `ExperimentLib/Optimization/`. No independent review
+yet.
 
 Each environment has its own counter (class option `\TheoremsNumberedThrough`). Assumption 1.
 Theorems 1 (equilibrium and optimality), 2 (programs give the equilibrium), 3 (fairness), 4 and 5
@@ -47,7 +49,13 @@ printed proof; "script" means
    when `max_i v_i` is constant. The mean square bounds are true, even for the arbitrary starting
    point that the cited theorem does not cover.
 7. **Nits and remarks:** the QLME definition omits supply feasibility, the "cut" formula has the
-   wrong sign, and numerical and index slips, listed at the end of the findings.
+   wrong sign, the printed convex hull in Example 2 is too large, and numerical and index slips,
+   listed at the end of the findings.
+
+Findings 1, 2, 4, and 5, and in finding 7 the QLME definition, the cut formula, Example 1, the hull
+in Example 2, and the bound in Section 6, are checked in Lean (a counterexample, or for finding 2 the
+missing proof). The mean square bounds of Theorem 9 are proved in Lean. Finding 3, the second half of
+finding 6, and the other slips rest on the hand and script checks.
 
 **Suspected or unsettled:** the high-probability half of Theorem 9 matches Xiao's quotation of
 Kakade and Tewari, whose paper was not obtained, and was not rederived. Theorem 7's constant was
@@ -1149,7 +1157,11 @@ Remarks and nits; none changes a result once read as the outline says.
 - **Section 6 (bounds).** `u*_i ≤ 1 + B_i` needs `v_i(Θ) ≤ 1`, which Section 6 does not assume. The
   second bound, with `v_i(Θ)`, is right.
 - **Example 1.** The integral printed `23/120` uses `0.1θ`; with the stated `0.1θ²` it is `14/75`.
-- **Example 2.** The frontier is printed with `d₁/2` and `(d₂/2)(1 − a)` for `d₁a` and `d₂(1 − a)`.
+- **Example 2, convex hull (found while formalizing).** The hull of the arc `{(a, a²) : 0 ≤ a ≤ 1}`
+  is `{s² ≤ t ≤ s}`. The printed set `{0 ≤ s ≤ 1, 0 ≤ t ≤ 1, s² ≤ t}` also contains `(0, 1)`. The
+  representation of `U` is right, because its constraint `z₁ + w₁ ≥ 0` gives `t ≤ s` when
+  `d₁ > d₂`.
+- **Example 2, frontier.** It is printed with `d₁/2` and `(d₂/2)(1 − a)` for `d₁a` and `d₂(1 − a)`.
 - **Example 3.** `D_jj = Λ_σ(j)` contradicts Theorem 5's `D_ii = Λ_i`. Its utilities
   `(0, .0732, .0036, .5646)` are consistent with its own cuts but are not those of Example 5, which
   it says it is taken from: solving that market again gives `(0, .0579, .0190, .6090)`.
@@ -1168,7 +1180,7 @@ Remarks and nits; none changes a result once read as the outline says.
 
 ## Assumption ledger
 
-These are the hypotheses planned for the Lean that the paper does not state.
+These are the hypotheses in the Lean that the paper does not state.
 
 | Result | Hypothesis | Why it is needed | Status |
 |---|---|---|---|
@@ -1178,100 +1190,72 @@ These are the hypotheses planned for the Lean that the paper does not state.
 | Lemma 6 (repair) | `v_i > 0` almost everywhere for each `i` | The counterexample | omitted by the paper (a finding) |
 | Theorem 4 | `n ≥ 2`; distinct intercepts for the last sentence | Indices; ties | the second is omitted by the paper (a finding) |
 | Theorem 5 | `l < h` | `Λ_i > 0` | implied by the setting |
-| Theorem 6 | `v_i` not zero on a piece, or the buyer dropped there | Theorem 5 | omitted by the paper (remark) |
-| Theorem 9 | `θ_t` measurable, i.i.d. with law `μ`; tie rule measurable | Expectations | implied by the setting |
-| Theorem 9, second half | `G` an almost sure bound; `0 < δ < 1` | See the finding | omitted by the paper (a finding) |
+| Theorem 6 | None for the value, the equilibrium, and the intervals: a buyer may have no value for a piece. For the conic form of a piece, all buyers have positive value there | Theorem 5 | the second is omitted by the paper (remark) |
+| Theorem 6 | Linear formula required on the open pieces only | Two pieces share a breakpoint | implied by the setting (null sets) |
+| Theorem 9 | `θ_t` measurable, i.i.d. with law `μ`, a probability measure; ties go to the smallest index, as in Lemma 8; the start is not random | Expectations | implied by the setting |
+| Theorem 9 | `v_i` has a measurable representative, which the algorithm samples | `v_i(θ_t)` must be a random variable | implied by the setting |
+| Theorem 9, second half (not formalized) | `G` an almost sure bound; `0 < δ < 1` | See the finding | omitted by the paper (a finding) |
 | Theorem 10(d) | `Σ x_i ≤ 1` in QLME | See the finding | omitted by the paper (a finding) |
 
 ## What is formalized
 
-Nothing yet. The plan is in "Lean plan".
+Everything with mathematical content except Theorem 8, the high-probability half of Theorem 9, the
+assembled standard form in Theorem 6, and cited or numerical items. Market results hold on any
+measurable space, with a finite measure where existence is claimed and an atomless one where purity
+is.
+
+| Label | Lean | Verdict (severity) |
+|---|---|---|
+| Theorem 1 | `exists_isPrimalOptimal_pure`, `exists_dual_unique`, `isEquilibrium_iff_isOptimal` | as stated |
+| Lemma 1 | `pureUtilitySet_eq`, `convex_utilitySet`, `isCompact_utilitySet` | as stated |
+| Lemma 2 | `existsUnique_reducedDual`, `IsPrimalOptimal.dual_unique` | as stated |
+| Lemma 3 | `weak_duality`, `isOptimal_iff_isKKT`; the missing step is `IsPrimalOptimal.isDualOptimal` | as stated (moderate) |
+| Theorem 2, Corollaries 1 to 3 | `Continuum/Duality.lean`, `Continuum/Fairness.lean` | as stated (Corollary 3: remark) |
+| Theorem 3, Lemma 4, Weller, discrete spaces | `Continuum/Fairness.lean`, `exists_isEquilibrium`, `exists_no_pure_solution` | as stated (Weller: nit) |
+| Lemma 5 | `exists_unique_interval_equilibrium` | as stated |
+| Lemma 6 | `IsParetoOptimal.exists_isEquilibrium` for values positive almost everywhere; `pareto_not_equilibrium` | corrected (moderate) |
+| Lemma 7, Theorem 5, Algorithm 1 | `exists_cuts_lin`, `utilitySet_eq_image`, `greedy_partition` | as stated (nit) |
+| Theorem 4 | `mem_utilitySet_iff_conicRep` with ties; `IsConicRep.mem_Icc` for distinct intercepts; `conicRep_bounds_counterexample` | corrected (minor) |
+| Theorem 6 | `exists_isPieceOptimal`, `IsPieceOptimal.exists_equilibrium`, and each constraint as a linear or conic one | partial proof (remark) |
+| Lemma 8 | `add_sum_subgrad_le`, `add_sum_integral_subgrad_le` | as stated |
+| Algorithm 2, Theorem 9 | `IsSDA`, `integral_sq_dist_le`, `integral_sq_dist_average_le`; witness: two buyers, uniform items | partial proof (minor) |
+| Theorem 10 | `Continuum/Quasilinear.lean`; `printed_kkt_not_optimal` | corrected (minor) |
+| Section 4.1, Examples 1 and 2, Section 6 | `Interval.lean`, `Linear.lean`, `Counterexamples.lean` | corrected (nit) |
+
+**Where the proofs differ from the paper's.** Lemma 7 is proved by a direct greedy cut for values
+with ordered ratios, without Lemmas 5 and 6 or Lyapunov's theorem. Strong duality comes from the
+first-order condition at a primal optimum. Theorem 9 is proved from a pathwise inequality, not from
+Xiao's theorem, so it covers every start. It bounds the first gradient's term by `(1 + G²)/2` and
+`σ log(1/σ)` by `1 − σ`, which covers `n = 1` as well.
+
+**Readings that shape the statements.** Primal and dual optimality compare only points with positive
+utilities and multipliers, because the objective is infinite otherwise. Iterates are numbered from
+zero, so Theorem 9 speaks of `β (t − 1)` for the paper's `β^t`. In `sdaStep`, `B_i/ḡ_i` is `+∞` when
+`ḡ_i = 0`, which the printed projection needs too.
+
+**Relation to the finite market file.** `ExperimentLib/Economics/Market/Fisher.lean` is, in
+substance, the case of finitely many atoms. Its `IsWalrasian` requires full allocation where this
+paper leaves free items unsold. No bridge lemma is proved.
 
 ## What is not formalized, and why
 
-Planned as `paper_not_formalized`:
-
-- **Theorem 8** (claim, severity moderate). It bounds running time. A real-arithmetic cost model for
-  this algorithm and a proof of Theorem 7 would be needed. cslib-frontier has the central-cut
-  feasibility method, not the optimization form with separation and subgradient oracles.
-- **Theorem 7** (scope `cited`).
-- **Remark 1** (scope `noClaim`): discussion of why general duality theory does not apply.
-- **Examples 3, 4, and 5** (scope `numerical`): rounded output of a solver.
-- **The high-probability half of Theorem 9**, at first (see the plan).
-- **The standard conic form in Theorem 6**: the epigraph and cone memberships can be stated; the
-  matrix `A` and its nonzero count are bookkeeping with little value.
-
-## Lean plan
-
-**Can the finite file be a special case?** Yes. `ExperimentLib/Economics/Market/Fisher.lean` (merged
-in be83f2b, #70, after this branch started, so rebase first) is the case `Θ = J` finite, `μ = Σ_j s_j δ_j`, `x_ij = s_j x_i(j)`. Then `value` and
-`cost` become integrals and `IsFeasible` becomes `Σ x_i ≤ 1` almost everywhere. Three differences:
-`IsWalrasian` requires full allocation where this paper allows zero-price leftover; that file also
-has a supply-capped equilibrium the paper does not; and existence there uses compactness of a
-finite-dimensional set. I recommend a new measure-space file, leaving `Fisher.lean` in place, and a
-bridge lemma for the counting case. Deriving the finite theorems from the general ones can follow
-later, under "Changing shared code" in `AGENTS.md`. The arguments of `sum_ratio_le`,
-`isWalrasian`, and `isEGOptimal` carry over with sums replaced by integrals.
-
-**Subject folder, `ExperimentLib/Economics/Market/`:**
-
-1. `Continuum/Basic.lean`: `Allocation` (measurable `x_i ≥ 0` with `Σ x_i ≤ 1` a.e.), `value`,
-   `price`, `demand`, `IsEquilibrium`, `IsPrimalOptimal`, `IsDualFeasible`, `IsDualOptimal`.
-2. `Continuum/Duality.lean`, exact and with no compactness:
-   - weak duality `C + Σ B_i log⟨v_i, x_i⟩ ≤ ∫p − Σ B_i log β_i`;
-   - the three KKT conditions hold if and only if the chain is tight;
-   - equilibrium implies KKT with `β_i = B_i/u_i`, and KKT implies equilibrium and spent budgets;
-   - a primal optimum gives a dual optimum of equal value (the repair of Lemma 3);
-   - uniqueness of `β`, and `p = max_i β_i v_i` a.e.
-3. `Continuum/Fairness.lean`: Pareto, envy-free, proportional, and the bounds `B_i ≤ u_i ≤ 1`.
-4. `Continuum/Existence.lean`: `U` convex and compact for any finite measure; `U = U'` for an
-   atomless one; attainment of the primal, pure when atomless.
-5. `Continuum/Welfare.lean`: the repaired second welfare theorem.
-6. `Continuum/Quasilinear.lean`: the same steps with `β_i ≤ 1` and `δ_i`.
-
-**Subject folder, `ExperimentLib/Optimization/`** (new): `DualAveraging.lean`, the pathwise
-inequality for `A_s` displayed under Theorem 9 for any strongly convex `Ψ`, then the mean square bound for i.i.d. data.
-
-**Paper folder, `ExperimentLib/Papers/GaoKroer/`:** `Linear.lean` (greedy cuts, Lemmas 5 and 7,
-Theorems 4 and 5, Algorithm 1), `Piecewise.lean` (Theorem 6), `Counterexamples.lean`,
-`Witness.lean`, `Paper.lean`.
-
-**Order.** Exact results first.
-
-| Step | Label | Statement and route | Expected verdict (severity) |
-|---|---|---|---|
-| 1 | Lemma 6 (counterexample) | The explicit two-buyer market: Pareto optimal, and no `B ≥ 0`, `p` make it an equilibrium | `corrected` (moderate), with step 9 |
-| 1 | Theorem 4 (ties), Theorem 10(c) | The points `(0, 100)` and `δ = 1` | see steps 5 and 11 |
-| 2 | Lemma 3(a), Corollaries 1 and 3, Theorem 2 converse | Weak duality and tightness | `asStated` (Corollary 3: remark) |
-| 3 | Theorem 3, Lemma 4 | From step 2 | `asStated` |
-| 4 | Lemma 7 | Direct: cut greedily so that `v_i([a_{i−1}, a_i]) = u_i`, choose `β` equalizing neighbors at each cut, and use monotone ratios of linear functions. Avoids Lemmas 5 and 6 and Lyapunov | `asStated` (nit) |
-| 5 | Theorems 4 and 5, Algorithm 1 | From Lemma 7; "if" by choosing `a` with `V_{i+1}(a) = d_{i+1}s + (1 − d_{i+1})t` and comparing `V_i` | Theorem 4 `corrected` (minor); others `asStated` (nit) |
-| 6 | Lemma 8 | Subgradient inequality under the integral | `asStated` |
-| 7 | Lemmas 1 and 2, Theorem 1(a) and (b) | Compactness of tests, Lyapunov partition, continuity on compact sets | `asStated` |
-| 8 | Lemma 3(b), Theorem 2, Corollary 2, Theorem 1(c) | Strong duality from step 7 | `asStated`; Lemma 3 (moderate) |
-| 9 | Lemma 6 (repair) | Supporting functional of `U` in `R^n` | with step 1 |
-| 10 | Lemma 5, Weller and discrete paragraphs | From steps 5 and 8 | `asStated` |
-| 11 | Theorem 10 | As steps 2, 7, and 8 | `corrected` (minor) |
-| 12 | Theorem 6 | The value, equilibrium, and interval claims; the cone membership of each constraint | `partialProof` (remark) |
-| 13 | Theorem 9 | Both mean square bounds, all `t ≥ 1`, any `β¹`; `@[paper_witness]` on a finite market | `partialProof` (minor) |
-| n/a | Lemma EC.1 | Compactness and atomless purification for finite measures `μ_i` | scope `cited`; may be proved from step 7 |
-| n/a | Section 4.1, Example 1, Example 2, Section 6 (bounds) | One-line algebra | `corrected` (nit) |
-
-**Cited results as hypotheses:** none in steps 1 to 13. If the second half of Theorem 9 is wanted,
-either take the Kakade–Tewari theorem as a hypothesis, stated from the source and with a witness
-(which makes the label `conditional`), or prove a version from Freedman's inequality, which has
-different constants. I recommend `partialProof` first.
-
-**Effort and risk.** Steps 1 to 6 need only integrals and real algebra. Step 7 is the largest risk:
-moving between almost-everywhere classes and functions, and building PaperLib's two files on this
-toolchain (not tested, since no build was run). The proof of step 8 depends on step 7 only through
-existence of a primal optimum, so it can be stated conditionally on one and started earlier.
+- **Theorem 8** (claim, moderate). It bounds running time, which needs a cost model for real
+  arithmetic and a proof of Theorem 7. See the upstream search for the ellipsoid method.
+- **The high-probability half of Theorem 9.** It rests on a theorem of Kakade and Tewari that was not
+  obtained, and its `G` has two meanings.
+- **The assembled standard form in Theorem 6**, with its dimensions and nonzero count. The Lean has
+  the equivalent linear, second-order cone, and exponential cone constraints one at a time.
+- **Theorem 7 and Lemma EC.1** (scope `cited`). The case of Lemma EC.1 that the paper uses is proved
+  as Lemma 1.
+- **Remark 1** (scope `noClaim`), a discussion of general duality theory.
+- **Examples 3, 4, and 5** (scope `numerical`), rounded solver output; the script checks them.
+- **Section 2 (normalizations)** (scope `definition`). Results that need them assume them.
 
 ## Upstream search
 
 Logs are `~/data/experiment-lib/logs/upstream-search/2026-12-27-gao-kroer-<slug>.txt`, with slugs
 `lyapunov`, `weakstar`, `convex`, `sda`, and `fair`, all from `scripts/find-upstream.py`. Statements quoted
-below were opened and read; no upstream file was built.
+below were opened and read. The ones listed under "Upstream results used" were also built and applied.
 
 | Ingredient | Verdict | Evidence |
 |---|---|---|
@@ -1341,9 +1325,24 @@ labels. Keep it valid YAML: quote the label, and use | for the sketch.
   made of it, except for the starting point. Dvoretzky, Wald, and Wolfowitz (1951): Theorem 1
   (compact and convex, for finite measures) was read, and Theorem 4 only as its introduction
   describes it. Kakade and Tewari and the Ben-Tal and Nemirovski notes were not read.
-- **Not done.** No Lean, no build, no mirror test in `tests/`, no independent review.
+- **Lean.** `scripts/axcheck.sh GaoKroer` passes: standard axioms only, no alias flagged vacuous, and
+  a witness for each sequence label. Only the paper's own target was built, not the full library.
+- **Mirror test.** `tests/test_exact_gao_kroer.py`, in exact fractions except for logarithms: the
+  counterexamples, Theorem 4 on a grid, Theorem 5 on three examples, the update of Algorithm 2, and Theorem 9 by exact
+  enumeration of ten steps in a two-item market.
+- **Not done.** No independent review. `docs/papers.json` is not regenerated, so
+  `scripts/check-witness-deps.py` has not run; each witness applies its label's theorems by
+  construction.
 
 ## Upstream results used
 
-None yet. Planned: the PaperLib purification and test-compactness theorems, the TauCeti supporting
-functional, and PaperLib's strong-convexity growth lemma, all named above.
+- PaperLib `MeasureTheory.exists_measurable_simplex_partition_integral_eq`: purity (Lemma 1).
+- PaperLib `ProbabilityTheory.exists_subseq_isRandomizedTest_tendsto_integral_mul`: compactness of the
+  utility set (Lemma 1).
+- TauCeti `Convex.exists_strongDual_ne_zero_forall_le_of_notMem_interior`: supporting weights (Lemma
+  6).
+- PaperLib `Optimization.le_of_isMinOn_strongConvexOn`: each step of dual averaging (Theorem 9).
+- PaperLib `ProperCone.rotatedSecondOrderCone` and
+  `ProperCone.le_log_iff_expTriple_mem_exponentialCone`: the conic constraints (Theorem 6).
+- Mathlib: `Real.log` inequalities, `harmonic_le_one_add_log`, and independence of past and present
+  through `indep_iSup_of_disjoint`.

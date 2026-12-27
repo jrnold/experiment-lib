@@ -2,8 +2,6 @@ module
 
 public import ExperimentLib.Economics.Market.Continuum.Ordered
 public import ExperimentLib.Papers.GaoKroer.Interval
-public import Mathlib.Analysis.Convex.Combination
-public import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Linear values on an interval: Sections 4.1 and 4.2

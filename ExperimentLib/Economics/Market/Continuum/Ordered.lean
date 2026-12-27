@@ -2,9 +2,6 @@ module
 
 public import ExperimentLib.Economics.Market.Continuum.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Order.Fin.Basic
 
 /-!
 # Dividing an interval among buyers with ordered values
