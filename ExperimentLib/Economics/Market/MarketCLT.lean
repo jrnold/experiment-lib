@@ -255,6 +255,18 @@ theorem IsLimitLFM.tendstoInDistribution_nsw
     (by rw [integral_sub (integrable_topBid hv β) (integrable_const _)]; simp [meanTopBid])
   rwa [variance_eq_integral (measurable_topBid hv β).aemeasurable]
 
+/-- **Theorem 7 of Liao and Kroer, the variance estimator.** Let [items be independent
+draws](hyp:hθ), [values bounded](hyp:hv), [budgets positive](hyp:hb), and [`(β, x)` the limit
+equilibrium](hyp:h). For [the equilibria of the sampled markets](hyp:h'), [the sample variance of
+the equilibrium prices converges in probability to the variance of the limit price](goal). No
+smoothness is needed. -/
+theorem IsLimitLFM.tendstoInMeasure_priceVarHat :
+    TendstoInMeasure P (fun t ω => priceVarHat v (firstItems (θ · ω) t) (β' t ω)) atTop
+      fun _ => Var[fun ξ => topBid β (v · ξ); μ] :=
+  have := hθ.isProbabilityMeasure
+  Economics.tendstoInMeasure_priceVarHat hθ hv
+    (tendstoInMeasure_of_boundedInProbability (h.boundedInProbability hθ hv hb h'))
+
 /-- **Theorem 7 of Liao and Kroer.** Let [the limit price not be almost surely constant](hyp:hpos).
 For [the `1 - α/2` standard normal quantile `z`](hyp:hα,hz), [`NSW^γ ± z σ̂_NSW / √t` covers `NSW*`
 with probability tending to `1 - α`](goal), where `σ̂²_NSW` is the sample variance of prices. -/
@@ -274,8 +286,7 @@ theorem IsLimitLFM.tendsto_coverage_nsw (hpos : 0 < Var[fun ξ => topBid β (v �
     ?_ ?_ hα hz
   · rw [e]; exact h.tendstoInDistribution_nsw hθ hv hb h' hm
   · rw [e]
-    exact tendstoInMeasure_priceVarHat hθ hv
-      (tendstoInMeasure_of_boundedInProbability (h.boundedInProbability hθ hv hb h'))
+    exact h.tendstoInMeasure_priceVarHat hθ hv hb h'
 
 end Fisher
 

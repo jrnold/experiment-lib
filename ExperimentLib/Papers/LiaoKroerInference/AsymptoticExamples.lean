@@ -20,8 +20,8 @@ printed forms of Equation (26), Theorem 14, and Equation (29).
 
 * `region_counterexample`: Equation (26) as printed has the wrong coverage.
 * `effect_counterexample`: the estimator of Theorem 14 as printed has no limit law.
-* `effectInterval_counterexample`: the interval of Equation (29) as printed has coverage one.
-* `pacing_limit_witness`, `fisher_limit_witness`, `effect_limit_witness`: the theorems apply.
+* `pacing_limit_witness`, `revenue_interval_witness`, `fisher_limit_witness`,
+  `effect_limit_witness`: the theorems apply.
 
 ## References
 
@@ -382,6 +382,44 @@ theorem treated_revenueVar (w : Bool) :
   rw [integral_fairCoin]
   cases w <;> norm_num [treatedValue, spreadValue]
 
+/-- **The limit law and the interval for revenue apply with a positive variance** (Theorem 10 and
+Equation (26)). One buyer has budget `2`, is not paced, and values items at `1/2` or `3/2`. [Revenue
+is asymptotically normal with variance `1/4`](goal:3), and [the interval with the plug-in variance,
+with steps `(t + 1)^{-1/4}`, covers the limit revenue `1` with probability tending to
+`19/20`](goal:4). -/
+theorem revenue_interval_witness :
+    let v := treatedValue true
+    ∃ (z : ℝ) (β' : ℕ → (ℕ → Bool) → Unit → ℝ) (x' : (t : ℕ) → (ℕ → Bool) → Unit → Fin t → ℝ),
+      cdf (gaussianReal 0 1) z = 1 - 1 / 20 / 2 ∧
+      IsPacingSequence coinSequence v (fun _ => 2) (fun τ s => s τ) β' x' ∧
+      TendstoInDistribution (fun (t : ℕ) s => √(t : ℝ) * (meanTopBid (sampleSupply t)
+        (sampleValue v (firstItems s t)) (β' t s) - 1)) atTop id (fun _ => coinSequence)
+          (gaussianReal 0 (1 / 4 : ℝ).toNNReal) ∧
+      Tendsto (fun t : ℕ => coinSequence.real {s | (1 : ℝ) ∈ Set.Icc
+        (meanTopBid (sampleSupply t) (sampleValue v (firstItems s t)) (β' t s) -
+          z * √(revenueVarHat v (firstItems s t) (β' t s) (x' t s) (pinvHat v (fun _ => 2)
+            (firstItems s t) (β' t s) (quarterStep t) (quarterStep t))) / √t)
+        (meanTopBid (sampleSupply t) (sampleValue v (firstItems s t)) (β' t s) +
+          z * √(revenueVarHat v (firstItems s t) (β' t s) (x' t s) (pinvHat v (fun _ => 2)
+            (firstItems s t) (β' t s) (quarterStep t) (quarterStep t))) / √t)}) atTop
+              (𝓝 (1 - 1 / 20)) := by
+  intro v
+  have hθ := isIIDSample_infinitePi (μ := fairCoin)
+  have hb : ∀ _ : Unit, (0 : ℝ) < 2 := fun _ => two_pos
+  have hv := treatedValue_bounded true
+  have hc : ContDiffAt ℝ 2 (meanTopBid fairCoin v) 1 := oneBuyer_SMO _
+  have h := treated_isLimitFPPE true
+  obtain ⟨β', x', h'⟩ := exists_isPacingSequence hv hb coinSequence
+  have q0 : ∀ᶠ t in atTop, 0 ≤ quarterStep t := .of_forall fun t => (quarterStep_pos t).le
+  have k1 := h.tendstoInDistribution_revenue hθ hv hb hc (treated_SCS true) h'
+  have k2 := h.tendsto_coverage_revenue_plugin hθ hv hb hc (treated_SCS true) h'
+    tendsto_quarterStep (.of_forall quarterStep_pos) tendsto_sqrt_mul_quarterStep
+    tendsto_quarterStep q0 (by rw [treated_revenueVar]; norm_num) (α := 1 / 20) (by norm_num)
+    cdf_quantile_stdNormal
+  rw [treated_revenueVar] at k1
+  simp only [treated_meanTopBid, ite_true] at k1 k2
+  exact ⟨_, β', x', cdf_quantile_stdNormal, h', k1, k2⟩
+
 /-- **The estimator of Theorem 14 as printed has no limit law.** One buyer has budget `2`, each item
 is treated with probability `1/2`, and treatment raises revenue from `1/2` to `1`. For any
 equilibria of the arms, [`√t (REV^γ(1) - REV^γ(0) - τ_REV)` is not bounded in
@@ -407,10 +445,10 @@ theorem effect_counterexample {β' : Bool → ℕ → _ → Unit → ℝ}
     (by simp only [treated_meanTopBid]; norm_num)
   exact ⟨key, fun σ hσ => key (BoundedInProbability.of_tendstoInDistribution hσ)⟩
 
-/-- **The interval of Equation (29) as printed has limiting coverage one**, and the corrected one
-`19/20`, in the same experiment, which has outcomes. This holds for the plug-in variances with steps
-`(n + 1)^{-1/4}` and for the `39/40` standard normal quantile. The rescaled estimator is
-[asymptotically normal](goal). -/
+/-- **The printed half-width of Equation (29), around the corrected estimator, has limiting coverage
+one**, and the corrected interval `19/20`, in the same experiment, which has outcomes. This holds
+for the plug-in variances with steps `(n + 1)^{-1/4}` and for the `39/40` standard normal quantile.
+The rescaled estimator is [asymptotically normal](goal). -/
 theorem effect_limit_witness :
     ∃ (z : ℝ) (β' : Bool → ℕ → _ → Unit → ℝ)
       (p : (w : Bool) → (t : ℕ) → (ω : _) → Fin (armCount fairAssign w t ω) → ℝ)
@@ -479,7 +517,8 @@ theorem effect_limit_witness :
     tendsto_sqrt_mul_quarterStep tendsto_quarterStep q0 (by rw [hvar]; norm_num) hz0
   rw [hvar] at k1
   simp only [treated_meanTopBid, ite_true, Bool.false_eq_true, ite_false] at k1 k2 k3
-  exact ⟨z, β', p, x', hz, h', k1, k2, k3, h'.tendstoInMeasure_linearPacing hD
-    treatedValue_bounded hb (β := fun _ => 1) treated_isLimitFPPE hc treated_SCS⟩
+  exact ⟨z, β', p, x', hz, h', k1, k2, k3, fun w =>
+    tendstoInMeasure_linearPacing_arm hD (treatedValue_bounded w) hb (β := fun _ => 1)
+      (x := fun _ _ _ => 1) (treated_isLimitFPPE w) (hc w) (treated_SCS w) (h' w)⟩
 
 end ExperimentLib.LiaoKroerInference

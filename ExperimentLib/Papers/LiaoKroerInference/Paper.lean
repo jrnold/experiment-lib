@@ -108,12 +108,14 @@ alias eq_17 := IsLimitFPPE.utility_eq_div
 @[paper_result "Lemma 1" (verdict := asStated)]
 alias lemma_1 := gradient_and_hessian
 
-/-- Theorem 15(iii) as printed counts ties between losing bidders. With values `(2, 1, 1)` and
-`β = (1, 1, 1)`, `H` is differentiable and the gap is positive, but buyers 2 and 3 tie. -/
+/-- Theorem 15(iii) as printed counts ties between losing bidders. With values `(2, 1, 1)` on every
+item of `[0, 1]` (Lebesgue measure, no atoms) and `β = (1, 1, 1)`, `H` is differentiable and the gap
+is positive, but buyers 2 and 3 tie on every item. -/
 @[paper_result "Theorem 15" (verdict := corrected) (severity := minor)]
 alias thm_15_counterexample := tieBelowTop_counterexample
-/-- On an item worth 0 to everybody, `H` is differentiable and the gap is 0, so (i) does not imply
-(ii) without excluding such items. -/
+/-- Both buyers have a positive mean value, half of the items of `[0, 1]` are worth 0 to both, and
+`H` is differentiable at `β = (1, 1)`; the gap is 0 on that half. So (i) does not imply (ii) without
+excluding worthless items, which the paper's setup allows. -/
 @[paper_result "Theorem 15" (verdict := corrected) (severity := minor)]
 alias thm_15_counterexample_worthless := worthlessItem_counterexample
 /-- Theorem 15, corrected: with ties counted only at the highest bid, and items almost surely worth
@@ -121,9 +123,9 @@ something to somebody, the three conditions are equivalent and `∇f̄(β) = E[�
 @[paper_result "Theorem 15" (verdict := corrected) (severity := minor)]
 alias thm_15 := tfae_differentiableAt
 
-/-- Theorem 16(i) is false as printed: here `E[1/bidgap]` is finite at `β = (1, 1)`, and `H` is not
-differentiable in any neighborhood. Theorem EC.1 is the correct statement. Parts (ii) and (iii) are
-not formalized. -/
+/-- Theorem 16(i) is false as printed: here the supply has no atoms, `E[1/bidgap]` is finite at
+`β = (1, 1)`, and `H` is not differentiable in any neighborhood. Theorem EC.1 is the correct
+statement. Parts (ii) and (iii) are not formalized. -/
 @[paper_result "Theorem 16" (verdict := falseCounterexample) (severity := minor)]
 alias thm_16_counterexample := gapInverse_counterexample
 
@@ -143,15 +145,22 @@ alias example_EC_2_counterexample := uniformExample_counterexample
 /-- Example EC.2, corrected: `f̄(β) = (5/12) β₂ + β₁²/(3β₂)` for `β₂ ≥ 2β₁`. -/
 @[paper_result "Example EC.2" (verdict := corrected) (severity := minor)]
 alias example_EC_2 := uniformExample_of_two_mul_le
+/-- Example EC.2, corrected: `f̄(β) = (5/12) β₁ + β₂²/(3β₁)` for `β₁ ≥ 2β₂`. -/
+@[paper_result "Example EC.2" (verdict := corrected) (severity := minor)]
+alias example_EC_2_third := uniformExample_of_le_half
 /-- Example EC.2, middle region, as printed: `f̄(β) = (β₁ + β₂)/3`. -/
 @[paper_result "Example EC.2" (verdict := corrected) (severity := minor)]
 alias example_EC_2_middle := uniformExample_between
 /-- Example EC.2, corrected second derivatives for `β₂ > 2β₁`: `2/(3β₂)`, `−2β₁/(3β₂²)`, and
-`2β₁²/(3β₂³)`. The paper prints these with the buyers exchanged. -/
+`2β₁²/(3β₂³)`. The paper prints these with the buyers exchanged. Not formalized: the example's
+claims on where `E[1/bidgap]` is finite, and that `f̄` is not twice differentiable on the two rays.
+-/
 @[paper_result "Example EC.2" (verdict := corrected) (severity := minor)]
 alias example_EC_2_hessian := uniformExample_hessian
 
-/-- Lemma EC.1, first bullet: at distance exactly `bidgap/v̄` the winner can change. -/
+/-- Lemma EC.1, first bullet, fails at distance `bidgap/v̄` or less. Items are uniform on the unit
+square, so there are no atoms and `H` is differentiable at every positive `β`. For `β = (2, 1)` and
+`β' = (1, 2)` the winner changes on a set of items of positive measure. -/
 @[paper_result "Lemma EC.1" (verdict := corrected) (severity := minor)]
 alias lemma_EC_1_counterexample := winnerChange_counterexample
 /-- Lemma EC.1, first bullet, corrected: within distance less than `bidgap/(2v̄)` the only
@@ -230,30 +239,36 @@ alias sec_4_4_limits := IsBudgetSplitSample.ae_tendsto_estimators
 whose values are scaled down, the printed bound fails in every sample, for any constant. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
 alias thm_2_counterexample := nashWelfare_normalization_counterexample
-/-- Theorem 2 for a normalized market, in the printed form with `O(1) = 8`. -/
+/-- Theorem 2 for a normalized market, in the printed form with `O(1) = 8`. The event is not shown
+to be measurable, so its probability is an outer probability. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
 alias thm_2 := nashWelfare_concentration_printed
-/-- Theorem 2 with the explicit bound that the proof gives. -/
+/-- Theorem 2 with the explicit bound that the proof gives, for the outer probability. -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
 alias thm_2_explicit := nashWelfare_concentration
 
 /-- Theorem 3 for a normalized market (the statement omits this), with `O(1) = 512` and
-probability `1 - α` in place of `1 - 2α`. -/
+probability `1 - α` in place of `1 - 2α`. The event is not shown to be measurable, so its
+probability is an outer probability. That the statement fails without the normalization is shown by
+hand in the note, not in Lean. -/
 @[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
 alias thm_3 := approxMin_containment
 
 /-- Corollary 1 as printed fails for every hidden constant: Equation (9) can hold with `t = 1`, and
-`H(β^γ) ≤ H(β*) + ε` then has probability at most `1/2` where `4/5` is claimed. -/
+`H(β^γ) ≤ H(β*) + ε` then has probability at most `1/2` where `4/5` is claimed. The tolerance is `ε
+= 1000`, so large that Equation (9) asks for almost no items. -/
 @[paper_result "Corollary 1" (verdict := corrected) (severity := minor)]
 alias cor_1_counterexample := multiplier_concentration_counterexample
-/-- Corollary 1 holds with the additional condition `t ≥ 2 v̄² log(2n/α)`. -/
+/-- Corollary 1 holds with the additional condition `t ≥ 2 v̄² log(2n/α)`, for the outer
+probability. -/
 @[paper_result "Corollary 1" (verdict := corrected) (severity := minor)]
 alias cor_1 := multiplier_concentration
 
 /-- Corollary 2 as printed fails in the same market. -/
 @[paper_result "Corollary 2" (verdict := corrected) (severity := minor)]
 alias cor_2_counterexample := multiplier_concentration_counterexample
-/-- Corollary 2 holds with the additional condition `t ≥ 2 v̄² log(2n/α)`. -/
+/-- Corollary 2 holds with the additional condition `t ≥ 2 v̄² log(2n/α)`, for the outer
+probability. -/
 @[paper_result "Corollary 2" (verdict := corrected) (severity := minor)]
 alias cor_2 := multiplier_concentration
 
@@ -265,7 +280,8 @@ alias sec_3_3_bias := integral_sampleNashWelfare_le
 alias sec_3_3_monotone := integral_sampleNashWelfare_mono
 
 /-- Theorem 9's revenue bound is not uniform over markets as printed: for one buyer it shrinks with
-the budget and the error does not. The proof uses `∑ᵢ bᵢ = 1`, which Section 4 does not state. -/
+the budget and the error does not. The proof uses `∑ᵢ bᵢ = 1`, which Section 4 does not state. For
+one fixed market the printed rate holds, with a constant that depends on the market. -/
 @[paper_result "Theorem 9" (verdict := corrected) (severity := minor)]
 alias thm_9_counterexample := revenueRate_counterexample
 /-- Theorem 9 for the multipliers, sharper and for all sampled equilibria at once: an integrable
@@ -335,9 +351,14 @@ alias thm_5_utility := IsLimitLFM.tendstoInDistribution_utility
 @[paper_result "Theorem 5" (verdict := asStated) (severity := nit)]
 alias thm_5_covariance := multiplierVar_univ
 
-/-- Theorem 7: the sample variance of the prices is consistent. -/
+/-- Theorem 7: the sample variance of the prices is consistent at any consistent multipliers. -/
 @[paper_result "Theorem 7" (verdict := corrected) (severity := remark)]
 alias thm_7_variance := tendstoInMeasure_priceVarHat
+
+/-- Theorem 7: the sample variance of the equilibrium prices of the sampled markets is
+consistent. -/
+@[paper_result "Theorem 7" (verdict := corrected) (severity := remark)]
+alias thm_7_variance_equilibrium := IsLimitLFM.tendstoInMeasure_priceVarHat
 
 /-- Theorem 7: the interval for Nash social welfare has limiting coverage `1 − α`, provided the
 limit price is not constant, which the statement omits. -/
@@ -458,9 +479,15 @@ buyers. -/
 @[paper_result "Equation (26)" (verdict := corrected) (severity := moderate)]
 alias eq_26_beta := IsLimitFPPE.tendsto_coverage_region_sqrt
 
-/-- The interval for revenue has limiting coverage `1 − α` when `σ²_REV > 0`. -/
+/-- The interval for revenue has limiting coverage `1 − α` when `σ²_REV > 0`, for any consistent
+variance estimator. -/
 @[paper_result "Equation (26)" (verdict := corrected) (severity := moderate)]
 alias eq_26_revenue := IsLimitFPPE.tendsto_coverage_revenue
+
+/-- The interval for revenue with the paper's plug-in variance has limiting coverage `1 − α` when
+`σ²_REV > 0`. -/
+@[paper_result "Equation (26)" (verdict := corrected) (severity := moderate)]
+alias eq_26_revenue_plugin := IsLimitFPPE.tendsto_coverage_revenue_plugin
 
 /-- The price less the part paid by paced buyers. -/
 @[paper_result "Section 4.3.1 (Hessian-free estimators)" (verdict := asStated)
@@ -511,10 +538,17 @@ with the printed variance. -/
 @[paper_result "Theorem 14" (verdict := corrected) (severity := major)]
 alias thm_14 := IsBudgetSplitOutcome.tendstoInDistribution_effect
 
-/-- Equation (29) as printed lacks the square root and `1/√t`. Even around the corrected estimator
-its coverage tends to one, and its width does not shrink. -/
+/-- The printed half-width of Equation (29) lacks the square root and `1/√t`. Around the corrected
+estimator `REV^γ(1)/π − REV^γ(0)/(1 − π)`, which is not the paper's center, its coverage tends to
+one, and its width does not shrink. -/
 @[paper_result "Equation (29)" (verdict := corrected) (severity := major)]
 alias eq_29_printed := IsBudgetSplitOutcome.tendsto_coverage_printed_plugin
+
+/-- Equation (29) exactly as printed, centered at `REV^γ(1) − REV^γ(0)`: its coverage tends to one
+or to zero, according to whether the asymptotic bias of the center is below or above the limit
+half-width. -/
+@[paper_result "Equation (29)" (verdict := corrected) (severity := major)]
+alias eq_29_printed_center := IsBudgetSplitOutcome.tendsto_coverage_printed_center_plugin
 
 /-- Equation (29), corrected: with half-width `z √((σ̂²(1)/π + σ̂²(0)/(1 − π))/t)` around the
 corrected estimator, the coverage tends to `1 − α`. -/
@@ -525,9 +559,10 @@ alias eq_29 := IsBudgetSplitOutcome.tendsto_coverage_effect_plugin
 @[paper_result "Equation (29)" (verdict := corrected) (severity := major)]
 alias eq_29_variance := IsBudgetSplitOutcome.tendstoInMeasure_armVarHat
 
-/-- Lemma EC.24, first part: `√t (β^γ(w) − β^{lin,N}) → 0` in probability. -/
+/-- Lemma EC.24, first part: `√t (β^γ(w) − β^{lin,N}) → 0` in probability, with SMO, SCS, and
+equilibria assumed for arm `w` only. -/
 @[paper_result "Lemma EC.24" (verdict := asStated) (severity := nit)]
-alias lemma_EC_24_arm := IsBudgetSplitOutcome.tendstoInMeasure_linearPacing
+alias lemma_EC_24_arm := tendstoInMeasure_linearPacing_arm
 
 /-- Lemma EC.24, second part: the linear approximations at `t₁` and at `⌊π t⌋` differ by
 `o_P(1/√t)`. -/
@@ -583,6 +618,10 @@ alias witness_leftover_limits := leftover_limit_witness
 /-- Equation (26) on the paced buyer. -/
 @[paper_witness "Equation (26)"]
 alias witness_eq_26 := region_counterexample
+/-- Theorem 10 and the revenue interval of Equation (26) on an unpaced buyer, with a positive
+revenue variance. -/
+@[paper_witness "Theorem 10" "Theorem 12" "Equation (26)"]
+alias witness_revenue_interval := revenue_interval_witness
 /-- Theorem 14, Equation (29), and Lemma EC.24 on one buyer whose values are changed by the
 treatment. -/
 @[paper_witness "Theorem 14" "Equation (29)" "Lemma EC.24"]

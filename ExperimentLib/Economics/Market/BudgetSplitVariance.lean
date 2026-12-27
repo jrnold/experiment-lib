@@ -202,9 +202,12 @@ theorem IsBudgetSplitOutcome.tendsto_coverage_effect_plugin
   h'.tendsto_coverage_effect hD hv hb h hc hs hpos
     (h'.tendstoInMeasure_armVarHat hD hv hb h hc hs h1 h10 h1t h2 h20) hα hz
 
-/-- **Equation (29) of Liao and Kroer, as printed, with the plug-in variances.** The half-width
+/-- **Equation (29) of Liao and Kroer, the printed half-width around the corrected estimator, with
+the plug-in variances.** The half-width
 `z (σ̂²(1) / π + σ̂²(0) / (1 - π))` has neither the square root nor `1/√t`. For [a positive combined
-variance](hyp:hpos) and [`z > 0`](hyp:hz) [the coverage of the effect tends to one](goal). -/
+variance](hyp:hpos) and [`z > 0`](hyp:hz) [the interval centered at `REV^γ(1) / π - REV^γ(0) / (1 -
+π)` covers the effect with probability tending to one](goal). The paper's own center is treated in
+`IsBudgetSplitOutcome.tendsto_coverage_printed_center_plugin`. -/
 theorem IsBudgetSplitOutcome.tendsto_coverage_printed_plugin
     (hpos : 0 < revenueVar μ (v true) b (β true) (pacedBuyers (β true)) / π +
       revenueVar μ (v false) b (β false) (pacedBuyers (β false)) / (1 - π)) {z : ℝ} (hz : 0 < z) :
@@ -218,5 +221,27 @@ theorem IsBudgetSplitOutcome.tendsto_coverage_printed_plugin
             armVarHat v b D θ β' x' ε₁ ε₂ false t ω / (1 - π)))}) atTop (𝓝 1) :=
   h'.tendsto_coverage_printed hD hv hb h hc hs hpos
     (h'.tendstoInMeasure_armVarHat hD hv hb h hc hs h1 h10 h1t h2 h20) hz
+
+/-- **Equation (29) of Liao and Kroer, exactly as printed, with the plug-in variances**: center
+`REV^γ(1) - REV^γ(0)` and half-width `z (σ̂²(1) / π + σ̂²(0) / (1 - π))`. [The coverage of the
+effect tends to one if the asymptotic bias of the center is smaller than the limit
+half-width](goal:1), and [to zero if it is larger](goal:2). -/
+theorem IsBudgetSplitOutcome.tendsto_coverage_printed_center_plugin (z : ℝ) :
+    let bias := |π * meanTopBid μ (v true) (β true) - (1 - π) * meanTopBid μ (v false) (β false) -
+      (meanTopBid μ (v true) (β true) - meanTopBid μ (v false) (β false))|
+    let halfWidth := z * (revenueVar μ (v true) b (β true) (pacedBuyers (β true)) / π +
+      revenueVar μ (v false) b (β false) (pacedBuyers (β false)) / (1 - π))
+    let coverage := fun t : ℕ => P.real {ω |
+      meanTopBid μ (v true) (β true) - meanTopBid μ (v false) (β false) ∈ Set.Icc
+        (armRevenue π D p true t ω - armRevenue π D p false t ω -
+          z * (armVarHat v b D θ β' x' ε₁ ε₂ true t ω / π +
+            armVarHat v b D θ β' x' ε₁ ε₂ false t ω / (1 - π)))
+        (armRevenue π D p true t ω - armRevenue π D p false t ω +
+          z * (armVarHat v b D θ β' x' ε₁ ε₂ true t ω / π +
+            armVarHat v b D θ β' x' ε₁ ε₂ false t ω / (1 - π)))}
+    (bias < halfWidth → Tendsto coverage atTop (𝓝 1)) ∧
+      (halfWidth < bias → Tendsto coverage atTop (𝓝 0)) :=
+  h'.tendsto_coverage_printed_center hD hv hb h hc hs
+    (h'.tendstoInMeasure_armVarHat hD hv hb h hc hs h1 h10 h1t h2 h20) z
 
 end ExperimentLib.Economics

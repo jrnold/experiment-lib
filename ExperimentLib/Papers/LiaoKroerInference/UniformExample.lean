@@ -19,7 +19,8 @@ Between the two rays the paper's `(β₁ + β₂) / 3` is right. The Hessian tha
 
 ## Main results
 
-* `uniformExample_of_two_mul_le`, `uniformExample_between`: the mean highest bid in two regions.
+* `uniformExample_of_two_mul_le`, `uniformExample_between`, `uniformExample_of_le_half`: the mean
+  highest bid in the three regions.
 * `uniformExample_counterexample`: the printed formula fails at `(1, 4)`.
 * `uniformExample_hessian`: the second partial derivatives for `β₂ > 2 β₁`.
 
@@ -195,6 +196,17 @@ theorem uniformExample_between {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h1 : a
   have := integral_winner_two hb h2
   simp only [max_comm (b * _)] at this
   rw [meanTopBid_uniform, integral_winner_two ha h1, this]
+  ring
+
+/-- **Example EC.2, the third region, corrected.** For [`0 < β₁`](hyp:ha), [`0 ≤ β₂`](hyp:hb), and
+[`β₁ ≥ 2 β₂`](hyp:h), [the mean highest bid is `(5/12) β₁ + β₂² / (3 β₁)`](goal). -/
+theorem uniformExample_of_le_half {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (h : 2 * b ≤ a) :
+    meanTopBid uniformSupply coordValue ![a, b] = 5 / 12 * a + b ^ 2 / (3 * a) := by
+  have h1 := integral_winner_two (a := b) (b := a) hb (by linarith)
+  have h2 := integral_split (a := b) (b := a) hb ha h
+  simp only [max_comm (b * _)] at h1 h2
+  rw [meanTopBid_uniform, h1, h2]
+  field_simp
   ring
 
 /-- **The printed formula in Example EC.2 fails.** At `β = (1, 4)`, where `β₂ ≥ 2 β₁`, [the mean

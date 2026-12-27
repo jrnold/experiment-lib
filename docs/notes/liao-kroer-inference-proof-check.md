@@ -35,17 +35,25 @@ compute: the A/B estimator, its interval, and the confidence region for the mult
    effect and `π = 1/4` it reports minus half the revenue. Dividing each arm by its share
    repairs it, and the printed variance is right for the repaired estimator.
 2. **Major (Equation (29)).** The A/B interval has half-width `z(σ²(1)/π + σ²(0)/(1 − π))`: the
-   square root and the factor `1/√t` are missing, so its width does not shrink.
+   square root and the factor `1/√t` are missing, so its width does not shrink. Around the
+   repaired estimator its coverage tends to 1. Around the printed center `REV^γ(1) − REV^γ(0)`,
+   which is biased (finding 1), it tends to 1 or to 0, depending on the market.
 3. **Moderate (Equation (26)).** The region for `β*` uses the chi-square quantile as a radius
    where its square root is needed. With one buyer, a nominal 95% region covers 99.99%.
 4. **Minor (Theorems 2 and 3, Corollaries 1 and 2).** The normalization `Σ bᵢ = 1`, `E[vᵢ] = 1`
-   is imposed only in the e-companion. Theorem 2 as printed fails without it.
+   is imposed only in the e-companion. Theorem 2 as printed fails without it, by a Lean
+   counterexample. Theorem 3 fails too, but that is shown by hand only.
 5. **Minor (Corollaries 1 and 2).** They need `t ≥ 2 v̄² log(2n/α)` as well as Equation (9). A
-   one-buyer market with `t = 1` is a counterexample for every value of the hidden constant.
+   one-buyer market with `t = 1` is a counterexample for every value of the hidden constant. It
+   uses a tolerance, `ε = 1000`, so large that Equation (9) holds with almost no items. For
+   `ε ≤ 1` and a large enough constant, Equation (9) implies the missing condition, so
+   the corollaries then need only the normalization of finding 4 (by hand).
 6. **Minor (Theorem 9).** The proof uses `Σ bᵢ = 1`, which Section 4 never states, and the
-   revenue bound fails without it. A sharper, logarithm-free bound has a three-line proof.
+   revenue bound then fails with a constant that is uniform over markets. For one fixed market
+   the printed `O_p` rate holds. A sharper, logarithm-free bound has a three-line proof.
 7. **Minor (Theorem 15).** Part (iii) counts ties between losing bidders, so it is strictly
-   stronger than (i) and (ii).
+   stronger than (i) and (ii). Part (i) does not imply (ii) when a positive mass of items is worth
+   nothing to every buyer, which the setup allows.
 8. **Minor (Theorem 16(i)).** A finite `E[1/bidgap]` at one point does not make the objective
    `C²` there. The formal Theorem EC.1 assumes more, concludes less, and is right.
 9. **Minor (Lemma EC.1).** The first bullet is off by a factor of 2; its proof uses a smaller
@@ -62,6 +70,10 @@ compute: the A/B estimator, its interval, and the confidence region for the mult
 16. **Nit.** Misprints with no consequence.
 
 Not settled: finding 17 lists three points that are only suspected.
+
+In Lean, the probabilities in Theorems 2 and 3 and Corollaries 1 and 2 are outer probabilities: the
+events quantify over all sampled equilibria and are not shown to be measurable. Each bound holds
+because the event contains a measurable one with the stated probability.
 
 ## Paper outline
 
@@ -2106,9 +2118,19 @@ constant and coverage tends to 1, so the interval cannot detect a small effect a
 size. Most widths reported in Table 5 shrink with `t`, and the text says that they do, so the code
 probably did not use the printed formula. `checks.py` part C.
 
-In Lean: `IsBudgetSplitOutcome.tendsto_coverage_printed_plugin` (coverage tends to 1 even around the
-repaired estimator) and `IsBudgetSplitOutcome.tendsto_coverage_effect_plugin` (the corrected interval
-has limiting coverage `1 − α`). Both use the plug-in variances of the two arms, whose consistency at
+Two centers have to be kept apart. Around the repaired estimator `REV^γ(1)/π − REV^γ(0)/(1 − π)`,
+which is not the paper's center, the printed half-width gives coverage tending to 1. The paper's
+center `REV^γ(1) − REV^γ(0)` converges to `π REV*(1) − (1 − π) REV*(0)`. Coverage then tends to 1 if
+the distance from this limit to `τ_REV` is below the limit half-width `z(σ²(1)/π + σ²(0)/(1 − π))`,
+and to 0 if it is above. Both cases occur (instances by hand). Take one buyer with budget 2,
+`π = 1/2`, control value 1/2, and treated value `1 ± d` with equal probability. The distance is 1/4
+and the limit half-width is `2 z d²`. At the 95% level it is 0.98 for `d = 1/2`, so coverage tends to
+1, and 0.16 for `d = 1/5`, so coverage tends to 0.
+
+In Lean: `IsBudgetSplitOutcome.tendsto_coverage_printed_plugin` (the printed half-width around the
+repaired estimator), `IsBudgetSplitOutcome.tendsto_coverage_printed_center_plugin` (the interval
+exactly as printed), and `IsBudgetSplitOutcome.tendsto_coverage_effect_plugin` (the corrected interval
+has limiting coverage `1 − α`). All three use the plug-in variances of the two arms, whose consistency at
 the random arm sizes is proved (`IsBudgetSplitOutcome.tendstoInMeasure_armVarHat`), not assumed.
 
 ### 3. Equation (26): the confidence region for the multipliers (moderate)
@@ -2134,7 +2156,9 @@ equals `1 − α` only if the quantile `q` is 1 (`IsLimitFPPE.tendsto_coverage_r
 `region_counterexample` is an instance with one paced buyer and `q = 4`. The corrected region has
 radius `√q`, with `q` the quantile for `k` degrees of freedom and `k` the number of paced buyers
 (`IsLimitFPPE.tendsto_coverage_region_sqrt`). It needs at least one paced buyer and `Σ_β`
-nonsingular on the paced buyers, which the paper does not state.
+nonsingular on the paced buyers, which the paper does not state. The interval for revenue is right
+when `σ²_REV > 0`: `IsLimitFPPE.tendsto_coverage_revenue_plugin` proves it with the paper's plug-in
+variance, and `revenue_interval_witness` applies it to an unpaced buyer.
 
 ### 4. Theorems 2 and 3, Corollaries 1 and 2: the normalization is missing (minor)
 
@@ -2151,7 +2175,9 @@ With the normalization, both theorems hold with explicit constants, proved in Le
 `|NSW^γ − NSW*| ≤ 2/√t + v̄ √(2 (log(4/η) + n log(1 + 2√t (2n + v̄))) / t)`, which is at most the
 printed bound with `O(1) = 8`. Theorem 3 holds with `O(1) = 512`, and with probability `1 − α`
 rather than `1 − 2α`. The counterexample for Theorem 2 is `nashWelfare_normalization_counterexample`,
-with values `c` and `2c`. For Theorem 3 the scaling argument is by hand.
+with values `c` and `2c`. Theorem 3 has no Lean counterexample: that it fails without the
+normalization is a scaling argument by hand. The probabilities in the Lean statements are outer
+probabilities, since the events are not shown to be measurable.
 
 ### 5. Corollaries 1 and 2: a second sample-size condition is needed (minor)
 
@@ -2161,23 +2187,26 @@ The proof uses this event, and a comment in the source shows that the condition 
 the statement. Equation (9) does not imply it when `ε` is large, since the bracket can be
 negative.
 
+The counterexample needs a very large tolerance, for which the bracket is negative and Equation (9)
+asks for nothing. For `ε ≤ 1` and a large enough constant, Equation (9) implies the missing
+condition, so the corollaries then need only the normalization of finding 4 (by hand).
+
 Counterexample, for every positive value of the hidden constant: `n = 1`, `b = 1`,
 `v ∈ {10⁻⁴, 2 − 10⁻⁴}` with probability 1/2 each, `t = 1`, `δ = 0`, `α = 1/10`, and `ε = 1000`.
 The normalization holds. The bracket in Equation (9) is
 `log(16(2 + v̄)/1000) + log 10 ≈ −0.45`, so the condition holds. With probability 1/2,
 `β^γ = 10⁴`. Then `H(β^γ) ≈ 9990.8`, above `H* + ε = 1001`, and `|β^γ − β*| = 9999`, above
 `√(8ε/b) ≈ 89.4`. The corollaries claim failure probability at most 0.2. Adding the condition
-repairs both, and so does `ε ≤ 1` with a large enough constant (by hand). Theorem 3 is not affected.
-In Lean: `multiplier_concentration_counterexample` and `multiplier_concentration`; also
-`checks.py` part D.
+repairs both. Theorem 3 is not affected. In Lean: `multiplier_concentration_counterexample` and
+`multiplier_concentration`, the latter for an outer probability; also `checks.py` part D.
 
 ### 6. Theorem 9: an unstated normalization, and a sharper bound (minor)
 
 The proof uses `Σ bᵢ = 1` to locate the multipliers; Section 4 has no such assumption. The bound
 on revenue then fails as a statement uniform over markets. With `n = 1`, `v ∈ {0, 1}` with equal
 probability, and budget `B ≥ 1`, `β^γ = β* = 1`. The revenue error has standard deviation
-`1/(2√t)`, while the printed bound is of order `1/(B√t)`. For a fixed market both statements hold,
-since the constant can absorb `B`.
+`1/(2√t)`, while the printed bound is of order `1/(B√t)`. Only a constant uniform over markets
+fails: for one fixed market the printed `O_p` statements hold, since the constant can absorb `B`.
 
 A better bound is available (remark). On `(0, 1]ⁿ` the subgradients of `H_t` are strongly
 monotone with constant `b̲ = minᵢ bᵢ`, because `(bᵢ/x − bᵢ/y)(y − x) ≥ bᵢ (x − y)²` for
@@ -2198,8 +2227,15 @@ includes ties below the top bid. Witness: `β = (1, 1, 1)` and `v = (2, 1, 1)` o
 gap is 1 and `f̄(β) = 2β₁` near `β`, so (i) and (ii) hold, and (iii) fails. The repair is "for some
 `i ≠ k` with `βᵢ vᵢ = max_j β_j v_j`". Two further cases need care. Items worth 0 to everybody
 have gap 0, but `f` is 0 there and differentiable, so (i) does not imply (ii) if they have
-positive mass; exclude them or require a positive top bid. For `n = 1` the second maximum is
-undefined. `checks.py` part F.
+positive mass; exclude them or require a positive top bid. The setup allows them: it asks for a
+positive mean value of every buyer, not for a positive value of every item. For `n = 1` the second
+maximum is undefined. `checks.py` part F.
+
+In Lean both markets have `[0, 1]` with Lebesgue measure as the supply, so no item has positive mass.
+`tieBelowTop_counterexample` has the values `(2, 1, 1)` on every item. In
+`worthlessItem_counterexample` the items above 1/2 are worth `(2, 1)` and the others `(0, 0)`: both
+buyers have a positive mean value, `H` is differentiable at `(1, 1)`, and the gap is 0 on half of the
+items.
 
 ### 8. Theorem 16(i): not C² (minor)
 
@@ -2212,12 +2248,22 @@ differentiable at the point, which is right. SMO needs `C²` in a neighborhood, 
 does not by itself deliver SMO, contrary to how Theorem 16 is used. A bid gap bounded below near
 `β*` does. `checks.py` part G.
 
+`H` and the law of the gap depend only on the joint law of the values, so the atoms do not matter.
+In Lean, `gapInverse_counterexample` uses items `(k, u)` with `u` uniform on `[0, 1]` and values that
+depend on `k` only, a supply without atoms.
+
 ### 9. Lemma EC.1, first bullet (minor)
 
 The condition `‖β − β'‖_∞ ≤ bidgap(β, θ)/v̄` does not keep the winner. Witness: `v = (1, 1)`,
 `β = (2, 1)`, `β' = (1, 2)`: the distance and the gap are both 1, and the winner changes. Two bids
 can each move by the distance times `v̄`, so `‖β − β'‖_∞ < bidgap/(2 v̄)` is the right condition.
 The proof uses `bidgap/(3 v̄)`, so the second bullet and Theorem EC.1 stand. `checks.py` part H.
+
+The lemma takes `β` and `β'` in a neighborhood `N` on which `H` is differentiable, and that does not
+help. In Lean (`winnerChange_counterexample`), items are uniform on the unit square and the two
+coordinates are the values, so `v̄ = 1` and `H` is differentiable at every positive `β`. For the same
+`β` and `β'`, on the items with `v₁ > 0.9` and `0.6 < v₂ < 0.8`, a set of positive measure, the gap
+is at least the distance 1 and the winner changes.
 
 ### 10. Section 3.2.1: the perturbed supply can be negative (minor)
 
@@ -2236,6 +2282,17 @@ branch also disagrees with the middle one at the boundary `β₂ = 2β₁` (35/1
 printed Hessian, headed `β₂ > 2β₁`, belongs to the region `β₁ > 2β₂`; the right one there is
 `(2/(3β₂)) (1, −β₁/β₂)ᵀ(1, −β₁/β₂)`. What the example concludes about smoothness is still true.
 `checks2.py`, exact rational arithmetic.
+
+In Lean: the corrected function in all three regions (`uniformExample_of_two_mul_le`,
+`uniformExample_between`, `uniformExample_of_le_half`), the counterexample, and the Hessian for
+`β₂ > 2β₁`. Not formalized, and checked by hand only:
+
+- `E[1/bidgap]` is finite for `β₁/2 < β₂ < 2β₁`, where the gap is at least a positive multiple of the
+  larger value.
+- `E[1/bidgap]` is infinite for `β₂ > 2β₁`, where the gap vanishes linearly along the line
+  `β₁v₁ = β₂v₂` inside the triangle `v₁ ≥ 2v₂`.
+- On the ray `β₂ = 2β₁` the gap is positive almost surely and `f̄` is not twice differentiable: the
+  slope of `∂f̄/∂β₁` jumps from `2/(3β₂)` to 0. The other ray is symmetric.
 
 ### 12. The i.i.d. examples after Theorem EC.3 (minor)
 
@@ -2262,7 +2319,7 @@ buyer and a constant value the interval is a point and covers with probability 1
 needs `σ_NSW > 0`. Its text also calls `z_α` the `α`-th quantile, which makes `z_{α/2}` negative;
 Equation (26) has the right convention (nit). The same proviso applies to `σ_REV` in
 Equation (26), where `σ_REV = 0` is the ordinary case in which every buyer is paced. In Lean:
-`IsLimitLFM.tendsto_coverage_nsw` and `IsLimitFPPE.tendsto_coverage_revenue`, with a positive
+`IsLimitLFM.tendsto_coverage_nsw` and `IsLimitFPPE.tendsto_coverage_revenue_plugin`, with a positive
 variance as a hypothesis.
 
 ### 15. Lemmas EC.15 and EC.22: envelopes (nit)
@@ -2314,7 +2371,7 @@ Hypotheses that the planned Lean would carry and the printed statements do not.
 | Corollaries 1 and 2 | `t ≥ 2 v̄² log(2n/α)` | finding 5 | omitted by the paper |
 | Theorem 9 | none, if the sharper bound is used; `Σ bᵢ = 1` for the printed rate | finding 6 | omitted by the paper |
 | Section 3.3 | `NSW^γ` has a finite mean, and almost every sample has an equilibrium | with an atom at `vᵢ = 0` a sample can hold nothing that buyer `i` values, and `NSW^γ = −∞` | omitted by the paper |
-| Theorems 2 and 3, Corollaries 1 and 2 | none on measurability of `β^γ`: events are bounded below by measurable ones | the paper does not discuss it | proved |
+| Theorems 2 and 3, Corollaries 1 and 2 | none on measurability of `β^γ`: the probabilities are outer probabilities, and each event contains a measurable one | the paper does not discuss it | proved |
 | Theorem 9 | none on measurability of `β^γ`: one integrable variable bounds the squared error of every sampled equilibrium | the `∫⁻` forms are expectations only for a measurable `β^γ`, and lower integrals otherwise | proved (`IsLimitFPPE.exists_integrable_sum_sq_sub_le`, `IsLimitFPPE.exists_integrable_revenue_sub_sq_le`) |
 | Theorem 7, Equation (26) | positive limiting variance | finding 14 | omitted by the paper |
 | Theorem 15 | ties at a positive top bid; at least two buyers | finding 7 | omitted by the paper |
@@ -2331,7 +2388,7 @@ Hypotheses that the planned Lean would carry and the printed statements do not.
 
 ## What is formalized
 
-The deterministic, finite-sample, consistency, and limit results (115 aliases, 50 labels). General theorems
+The deterministic, finite-sample, consistency, and limit results (119 aliases, 50 labels). General theorems
 are in `ExperimentLib/Economics/Market/`, and the paper's forms and counterexamples in
 `ExperimentLib/Papers/LiaoKroerInference/`.
 
@@ -2357,7 +2414,7 @@ are in `ExperimentLib/Economics/Market/`, and the paper's forms and counterexamp
 | `Market/RevenueExpansion.lean`, `Market/FisherExpansion.lean` | expansions of revenue, utilities, leftovers, and Nash social welfare |
 | `Market/MarketCLT.lean`, `Market/MarketCovariance.lean` | Theorems 4, 5, 7, and 10, Corollary EC.1, the covariance formulas |
 | `Market/VarianceEstimation.lean`, `Market/PluginVariance.lean`, `Market/PriceVariance.lean` | Equations (22) to (25), Theorem 12, Corollary 3, the interval for revenue |
-| `Market/MultiplierRegion.lean` | Equation (26) for the multipliers, printed and corrected |
+| `Market/MultiplierRegion.lean` | Equation (26): the region for the multipliers, printed and corrected, and the interval for revenue with the plug-in variance |
 | `Market/HessianFree.lean` | Section 4.3.1 and Theorem 13 |
 | `Market/BudgetSplitCLT.lean`, `Market/BudgetSplitVariance.lean` | Theorem 14, Equation (29), Lemma EC.24, variances in each arm |
 | `Statistics/Asymptotics/{InProbability,AsymptoticallyLinear,Coverage,TaylorExpansion}.lean` | convergence in probability by comparison, asymptotic linearity, coverage of intervals |
@@ -2414,6 +2471,8 @@ Out of reach or not worth it, in decreasing order of interest:
   definitions (scope: cited or definition). The planned proofs use convexity instead, so they
   need none of these.
 - **Lemma EC.22.** Own, but only a step to the Donsker property, which the planned proofs avoid.
+- **Example EC.2, the claims on `E[1/bidgap]` and on the two rays.** Checked by hand (finding 11); the
+  function and its Hessian are formalized. The label counts as formalized.
 - **Remarks EC.1 to EC.5.** Commentary (scope: no claim), except Remark EC.1, a cited fact.
 
 ## Upstream search

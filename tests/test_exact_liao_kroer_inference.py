@@ -38,6 +38,24 @@ def test_lemma_ec1_radius():
     assert bids(b0, v).index(2) != bids(b1, v).index(2)
 
 
+def test_theorem_15_worthless_items():
+    # half of the items are worth (2, 1), the other half nothing
+    beta = [F(1), F(1)]
+    profiles = [[F(2), F(1)], [F(0), F(0)]]
+    assert all(sum(v[i] for v in profiles) / 2 > 0 for i in range(2))
+    assert [gap(beta, v) for v in profiles] == [1, 0]
+
+
+def test_lemma_ec1_radius_on_a_set_of_items():
+    # items (v1, v2) of the unit square with v1 > 0.9 and 0.6 < v2 < 0.8
+    b0, b1 = [F(2), F(1)], [F(1), F(2)]
+    for i, j in product(range(1, 20), repeat=2):
+        v = [F(9, 10) + F(i, 200), F(6, 10) + F(j, 100)]
+        assert gap(b0, v) >= 1
+        assert bids(b0, v)[0] > bids(b0, v)[1]
+        assert bids(b1, v)[1] > bids(b1, v)[0]
+
+
 def triangle_mean(b1, b2):
     """`E max(b1 v1, b2 v2)` with density 2 on the two triangles.
 
@@ -175,6 +193,20 @@ def test_equation_29_printed_width_does_not_shrink():
         cover = 2 * NormalDist().cdf(z * sqrt(variance / t) / scale) - 1
         assert abs(cover - 0.95) < 1e-12
         assert 2 * NormalDist().cdf(z * variance / scale) - 1 > 0.9999
+
+
+def test_equation_29_printed_center():
+    # budget 2, share 1/2, control value 1/2, treated value 1 - d or 1 + d
+    z, share = NormalDist().inv_cdf(0.975), F(1, 2)
+    revenue = {1: F(1), 0: F(1, 2)}
+    effect = revenue[1] - revenue[0]
+    bias = abs(share * revenue[1] - (1 - share) * revenue[0] - effect)
+    assert bias == F(1, 4)
+
+    def half_width(d):
+        return z * float(d**2 / share)
+
+    assert half_width(F(1, 2)) > bias > half_width(F(1, 5))
 
 
 def test_equation_26_quantile_as_radius():

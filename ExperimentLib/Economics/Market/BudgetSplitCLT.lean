@@ -19,12 +19,13 @@ items, so the difference in revenue is asymptotically normal.
 
 ## Main results
 
-* `IsBudgetSplitOutcome.tendstoInMeasure_linearPacing`,
-  `tendstoInMeasure_linearPacing_floor`: Lemma EC.24.
+* `tendstoInMeasure_linearPacing_arm`, `tendstoInMeasure_linearPacing_floor`: Lemma EC.24.
 * `IsBudgetSplitOutcome.tendstoInDistribution_effect`: Theorem 14, for the rescaled estimator.
 * `IsBudgetSplitOutcome.not_boundedInProbability_printed`: the unscaled estimator.
 * `IsBudgetSplitOutcome.tendsto_coverage_effect`: Equation (29), corrected.
-* `IsBudgetSplitOutcome.tendsto_coverage_printed`: Equation (29), as printed.
+* `IsBudgetSplitOutcome.tendsto_coverage_printed`: the printed half-width of Equation (29) around
+  the corrected estimator.
+* `IsBudgetSplitOutcome.tendsto_coverage_printed_center`: Equation (29), exactly as printed.
 
 ## References
 
@@ -137,11 +138,13 @@ theorem exists_measurable_pacing_seq {v : ι → Θ → ℝ} (hv : IsBoundedValu
   choose B hB hB' using h1
   exact ⟨B, hB, hB'⟩
 
-/-- [In equilibrium the arm has the multipliers of its unsplit market, and its revenue divided by
-its share is the average highest bid](goal). -/
-theorem IsBudgetSplitOutcome.ae_eq (hD : IsBudgetSplitSample P μ π D θ)
-    (hv : ∀ w, IsBoundedValuation (v w) V) (hb : ∀ i, 0 < b i)
-    (h' : IsBudgetSplitOutcome P v b π D θ β' p x') {w : Bool} {B : ℕ → (ℕ → Θ) → ι → ℝ}
+/-- [When arm `w` is in equilibrium](hyp:h'), [it has the multipliers of its unsplit market, and its
+revenue divided by its share is the average highest bid](goal). -/
+theorem arm_ae_eq (hD : IsBudgetSplitSample P μ π D θ) {w : Bool}
+    (hv : IsBoundedValuation (v w) V) (hb : ∀ i, 0 < b i)
+    (h' : ∀ t, ∀ᵐ ω ∂P, armCount D w t ω ≠ 0 → IsObservedFPPE (fun i => armShare π w * b i)
+      (sampleValue (v w) fun k => θ w k ω) (armShare π w / armCount D w t ω) (β' w t ω) (p w t ω)
+        (x' w t ω)) {B : ℕ → (ℕ → Θ) → ι → ℝ}
     (hB : ∀ n ≠ 0, ∀ s, ∃ x, IsLimitFPPE (sampleSupply n) (sampleValue (v w) (firstItems s n)) b
       (B n s) x) (t : ℕ) :
     ∀ᵐ ω ∂P, (armCount D w t ω ≠ 0 → β' w t ω = B (armCount D w t ω) (θ w · ω)) ∧
@@ -149,7 +152,7 @@ theorem IsBudgetSplitOutcome.ae_eq (hD : IsBudgetSplitSample P μ π D θ)
         (sampleValue (v w) (firstItems (θ w · ω) (armCount D w t ω)))
           (B (armCount D w t ω) (θ w · ω)) := by
   have hr := armShare_pos hD.share_pos hD.share_lt_one w
-  filter_upwards [h' w t] with ω hω
+  filter_upwards [h' t] with ω hω
   by_cases h0 : armCount D w t ω = 0
   · refine ⟨fun h => absurd h0 h, ?_⟩
     have e : (armCount D w t ω : ℝ) = 0 := by rw [h0, Nat.cast_zero]
@@ -158,7 +161,7 @@ theorem IsBudgetSplitOutcome.ae_eq (hD : IsBudgetSplitSample P μ π D θ)
   · obtain ⟨h1, h2⟩ := (hω h0).arm hr h0
     obtain ⟨y, h3⟩ := hB _ h0 (θ w · ω)
     have h4 : β' w t ω = B (armCount D w t ω) (θ w · ω) :=
-      h3.beta_unique ((hv w).sample _) hb h1
+      h3.beta_unique (hv.sample _) hb h1
     refine ⟨fun _ => h4, ?_⟩
     rw [armRevenue, h2, mul_div_cancel_left₀ _ hr.ne', ← h4]
     rfl
@@ -172,28 +175,29 @@ items. -/
 noncomputable def linearPacing (μ : Measure Θ) (v : ι → Θ → ℝ) (b β : ι → ℝ) (s : ℕ → Θ) (k : ℕ) :
     ι → ℝ := fun i => β i + (k : ℝ)⁻¹ * ∑ τ ∈ range k, influence μ v b β (pacedBuyers β) (s τ) i
 
-variable (hD : IsBudgetSplitSample P μ π D θ) (hv : ∀ w, IsBoundedValuation (v w) V)
-  (hb : ∀ i, 0 < b i) (h : ∀ w, IsLimitFPPE μ (v w) b (β w) (x w))
-  (hc : ∀ w, ContDiffAt ℝ 2 (meanTopBid μ (v w)) (β w))
-  (hs : ∀ w i, β w i = 1 → 0 < meanLeftover μ (v w) b (β w) (x w) i)
-  (h' : IsBudgetSplitOutcome P v b π D θ β' p x')
-
-include hD hv hb h hc hs h'
-
-/-- **Lemma EC.24 of Liao and Kroer, first part.** For either arm `w`, [`√t (β^γ(w) - β^{lin, N}) →
-0` in probability](goal), where `N` is the random number of items of the arm. -/
-theorem IsBudgetSplitOutcome.tendstoInMeasure_linearPacing (w : Bool) :
+/-- **Lemma EC.24 of Liao and Kroer, first part.** Let [the limit market of arm `w` be in
+equilibrium](hyp:h) with [a `C²` mean highest bid (SMO)](hyp:hc) and [budget left over for every
+unpaced buyer (SCS)](hyp:hs), and let [arm `w` be in equilibrium almost surely whenever it holds an
+item](hyp:h'). Then [`√t (β^γ(w) - β^{lin, N}) → 0` in probability](goal), where `N` is the random
+number of items of the arm. Nothing is assumed about the values or equilibria of the other arm. -/
+theorem tendstoInMeasure_linearPacing_arm (hD : IsBudgetSplitSample P μ π D θ) {w : Bool}
+    (hv : IsBoundedValuation (v w) V) (hb : ∀ i, 0 < b i)
+    (h : IsLimitFPPE μ (v w) b (β w) (x w)) (hc : ContDiffAt ℝ 2 (meanTopBid μ (v w)) (β w))
+    (hs : ∀ i, β w i = 1 → 0 < meanLeftover μ (v w) b (β w) (x w) i)
+    (h' : ∀ t, ∀ᵐ ω ∂P, armCount D w t ω ≠ 0 → IsObservedFPPE (fun i => armShare π w * b i)
+      (sampleValue (v w) fun k => θ w k ω) (armShare π w / armCount D w t ω) (β' w t ω) (p w t ω)
+        (x' w t ω)) :
     TendstoInMeasure P (fun (t : ℕ) ω => √(t : ℝ) • (β' w t ω -
       linearPacing μ (v w) b (β w) (θ w · ω) (armCount D w t ω))) atTop fun _ => 0 := by
   have := hD.isProbabilityMeasure
   have hr := armShare_pos hD.share_pos hD.share_lt_one w
-  obtain ⟨B, hBm, hB⟩ := exists_measurable_pacing_seq (hv w) hb
+  obtain ⟨B, hBm, hB⟩ := exists_measurable_pacing_seq hv hb
   have hB' := hB
   choose! X hX using hB'
-  have hlin := (h w).isAsymptoticallyLinear (hD.items w) (hv w) hb (hc w) (hs w)
+  have hlin := h.isAsymptoticallyLinear (hD.items w) hv hb hc hs
     (β' := fun n ω => B n (θ w · ω)) (x' := fun n ω => X n (θ w · ω))
     fun n hn => .of_forall fun ω => hX n hn _
-  have hinf := measurable_influence (μ := μ) (hv w) b (β w) (pacedBuyers (β w))
+  have hinf := measurable_influence (μ := μ) hv b (β w) (pacedBuyers (β w))
   refine tendstoInMeasure_pi_iff.mpr fun i => ?_
   have hi : IsAsymptoticallyLinear P (fun n ω => B n (θ w · ω) i) (β w i) fun τ ω =>
       influence μ (v w) b (β w) (pacedBuyers (β w)) (θ w τ ω) i := by
@@ -209,11 +213,19 @@ theorem IsBudgetSplitOutcome.tendstoInMeasure_linearPacing (w : Bool) :
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (tendsto_prob_le_of_div hr (hD.tendstoInMeasure_armCount_div w) 0) (fun _ => bot_le) fun t => ?_
   refine measure_mono_ae ?_
-  filter_upwards [h'.ae_eq hD hv hb hB t] with ω hω h1
+  filter_upwards [arm_ae_eq hD hv hb h' hB t] with ω hω h1
   by_contra h2
   have h3 : armCount D w t ω ≠ 0 := fun h4 => h2 (le_of_eq h4)
   refine h1 ?_
   simp only [hω.1 h3, Pi.smul_apply, Pi.sub_apply, linearPacing, smul_eq_mul]
+
+variable (hD : IsBudgetSplitSample P μ π D θ) (hv : ∀ w, IsBoundedValuation (v w) V)
+  (hb : ∀ i, 0 < b i) (h : ∀ w, IsLimitFPPE μ (v w) b (β w) (x w))
+  (hc : ∀ w, ContDiffAt ℝ 2 (meanTopBid μ (v w)) (β w))
+  (hs : ∀ w i, β w i = 1 → 0 < meanLeftover μ (v w) b (β w) (x w) i)
+  (h' : IsBudgetSplitOutcome P v b π D θ β' p x')
+
+include hD hv hb h hc hs h'
 
 omit hb h hc hs h' [Nonempty ι] in
 /-- **Lemma EC.24 of Liao and Kroer, second part.** [The linear approximations at the random arm
@@ -258,8 +270,8 @@ theorem IsBudgetSplitOutcome.exists_armEstimator (w : Bool) :
   refine ⟨fun n s => meanTopBid (sampleSupply n) (sampleValue (v w) (firstItems s n)) (B n s),
     fun n => ?_, (h w).isAsymptoticallyLinear_revenue (hD.items w) (hv w) hb (hc w) (hs w)
       (β' := fun n ω => B n (θ w · ω)) (x' := fun n ω => X n (θ w · ω))
-      fun n hn => .of_forall fun ω => hX n hn _, fun t => (h'.ae_eq hD hv hb hB t).mono
-        fun ω hω => hω.2⟩
+      fun n hn => .of_forall fun ω => hX n hn _, fun t =>
+        (arm_ae_eq hD (hv w) hb (h' w) hB t).mono fun ω hω => hω.2⟩
   have e : ∀ s : ℕ → Θ, meanTopBid (sampleSupply n) (sampleValue (v w) (firstItems s n)) (B n s) =
       (n : ℝ)⁻¹ * ∑ τ : Fin n, univ.sup' univ_nonempty fun i => B n s i * v w i (s τ) := fun s => by
     simp only [meanTopBid]; rw [integral_sampleSupply]; rfl
@@ -366,10 +378,13 @@ theorem IsBudgetSplitOutcome.tendsto_coverage_effect
       (tendstoInMeasure_comp (hvar true) (g := fun y => y / π) (by fun_prop))
       (tendstoInMeasure_comp (hvar false) (g := fun y => y / (1 - π)) (by fun_prop))
 
-/-- **Equation (29) of Liao and Kroer, as printed.** The printed half-width `z (σ̂²(1) / π + σ̂²(0)
+/-- **Equation (29) of Liao and Kroer, the printed half-width around the corrected estimator.** The
+printed half-width `z (σ̂²(1) / π + σ̂²(0)
 / (1 - π))` has neither the square root nor the factor `1/√t`. For [a positive combined
-variance](hyp:hpos) and [`z > 0`](hyp:hz) [the coverage of the effect tends to one](goal), whatever
-the level, even when the estimator itself is rescaled as it should be. -/
+variance](hyp:hpos) and [`z > 0`](hyp:hz) [the interval centered at `REV^γ(1) / π - REV^γ(0) / (1 -
+π)` covers the effect with probability tending to one](goal), whatever the level. The paper centers
+the interval at `REV^γ(1) - REV^γ(0)`; see
+`IsBudgetSplitOutcome.tendsto_coverage_printed_center`. -/
 theorem IsBudgetSplitOutcome.tendsto_coverage_printed
     (hpos : 0 < revenueVar μ (v true) b (β true) (pacedBuyers (β true)) / π +
       revenueVar μ (v false) b (β false) (pacedBuyers (β false)) / (1 - π))
@@ -389,6 +404,44 @@ theorem IsBudgetSplitOutcome.tendsto_coverage_printed
     (tendstoInMeasure_comp (hvar false) (g := fun y => y / (1 - π)) (by fun_prop))
   exact tendstoInMeasure_comp h1 (g := fun y => z * y) (by fun_prop)
 
+/-- [The unscaled difference in revenue converges to `π REV(1) - (1 - π) REV(0)`](goal). -/
+theorem IsBudgetSplitOutcome.tendstoInMeasure_unscaled :
+    TendstoInMeasure P (fun (t : ℕ) ω => armRevenue π D p true t ω - armRevenue π D p false t ω)
+      atTop fun _ => π * meanTopBid μ (v true) (β true) -
+        (1 - π) * meanTopBid μ (v false) (β false) := by
+  have h2 := fun w => tendstoInMeasure_comp (h'.tendstoInMeasure_armRevenue hD hv hb h hc hs w)
+    (g := fun y => armShare π w * y) (by fun_prop)
+  have h3 := tendstoInMeasure_sub (h2 true) (h2 false)
+  simp only [mul_div_cancel₀ _ (armShare_pos hD.share_pos hD.share_lt_one _).ne'] at h3
+  simpa only [armShare, ite_true, Bool.false_eq_true, ite_false] using h3
+
+/-- **Equation (29) of Liao and Kroer, exactly as printed**: center `REV^γ(1) - REV^γ(0)` and
+half-width `z (σ̂²(1) / π + σ̂²(0) / (1 - π))`. The center converges to `π REV(1) - (1 - π) REV(0)`
+and the half-width to a constant. So [the coverage of the effect tends to one if the asymptotic bias
+of the center is smaller than the limit half-width](goal:1), and [to zero if it is
+larger](goal:2). -/
+theorem IsBudgetSplitOutcome.tendsto_coverage_printed_center {vhat : Bool → ℕ → Ω → ℝ}
+    (hvar : ∀ w, TendstoInMeasure P (vhat w) atTop
+      fun _ => revenueVar μ (v w) b (β w) (pacedBuyers (β w))) (z : ℝ) :
+    let bias := |π * meanTopBid μ (v true) (β true) - (1 - π) * meanTopBid μ (v false) (β false) -
+      (meanTopBid μ (v true) (β true) - meanTopBid μ (v false) (β false))|
+    let halfWidth := z * (revenueVar μ (v true) b (β true) (pacedBuyers (β true)) / π +
+      revenueVar μ (v false) b (β false) (pacedBuyers (β false)) / (1 - π))
+    let coverage := fun t : ℕ => P.real {ω |
+      meanTopBid μ (v true) (β true) - meanTopBid μ (v false) (β false) ∈ Set.Icc
+        (armRevenue π D p true t ω - armRevenue π D p false t ω -
+          z * (vhat true t ω / π + vhat false t ω / (1 - π)))
+        (armRevenue π D p true t ω - armRevenue π D p false t ω +
+          z * (vhat true t ω / π + vhat false t ω / (1 - π)))}
+    (bias < halfWidth → Tendsto coverage atTop (𝓝 1)) ∧
+      (halfWidth < bias → Tendsto coverage atTop (𝓝 0)) := by
+  have := hD.isProbabilityMeasure
+  have h1 := tendstoInMeasure_add
+    (tendstoInMeasure_comp (hvar true) (g := fun y => y / π) (by fun_prop))
+    (tendstoInMeasure_comp (hvar false) (g := fun y => y / (1 - π)) (by fun_prop))
+  exact tendsto_coverage_of_tendstoInMeasure (h'.tendstoInMeasure_unscaled hD hv hb h hc hs)
+    (tendstoInMeasure_comp h1 (g := fun y => z * y) (by fun_prop)) _
+
 /-- **The estimator of Theorem 14 of Liao and Kroer, as printed.** The difference of the observed
 arm revenues converges to `π REV(1) - (1 - π) REV(0)`. When [this is not the effect](hyp:hne), [the
 centered estimator is not bounded in probability at the root-`t` scale](goal), so it has no limit
@@ -402,12 +455,7 @@ theorem IsBudgetSplitOutcome.not_boundedInProbability_printed
   have := hD.isProbabilityMeasure
   intro hcon
   have h1 := tendstoInMeasure_of_boundedInProbability hcon
-  have h2 := fun w => tendstoInMeasure_comp (h'.tendstoInMeasure_armRevenue hD hv hb h hc hs w)
-    (g := fun y => armShare π w * y) (by fun_prop)
-  have h3 := tendstoInMeasure_sub (h2 true) (h2 false)
-  simp only [mul_div_cancel₀ _ (armShare_pos hD.share_pos hD.share_lt_one _).ne'] at h3
-  simp only [armShare, ite_true, Bool.false_eq_true, ite_false] at h3
-  have h4 := tendstoInMeasure_ae_unique h3 h1
+  have h4 := tendstoInMeasure_ae_unique (h'.tendstoInMeasure_unscaled hD hv hb h hc hs) h1
   obtain ⟨ω, hω⟩ := h4.exists
   exact hne hω
 

@@ -13,6 +13,7 @@ root of the `1 - α` quantile of `χ²_k`; the quantile itself gives another cov
 
 ## Main results
 
+* `IsLimitFPPE.tendsto_coverage_revenue_plugin`: the interval for revenue.
 * `IsLimitFPPE.tendsto_coverage_region`: the limiting coverage for every radius.
 * `IsLimitFPPE.tendsto_coverage_region_sqrt`: coverage `1 - α` with the square root of the quantile.
 * `IsLimitFPPE.tendsto_coverage_region_quantile`: the coverage with the quantile as the radius, and
@@ -87,6 +88,33 @@ theorem posSemidef_multiplierVarHat {t : ℕ} (s : Fin t → Θ) (y : ι → Fin
       star_trivial, smul_eq_mul]
   rw [e]
   exact (posSemidef_sum _ fun τ _ => posSemidef_vecMulVec_self_star _).smul (by positivity)
+
+/-- **Equation (26) of Liao and Kroer, the revenue interval with the plug-in variance.** Let [items
+be independent draws](hyp:hθ), [values bounded](hyp:hv), [budgets positive](hyp:hb), [`(β, x)` the
+limit FPPE](hyp:h), with [SMO](hyp:hc) and [SCS](hyp:hs), and [`β^γ`, `x^γ` the equilibria of the
+sampled markets](hyp:h'). Let [the Hessian step `ε₁` tend to 0](hyp:h1,h10) [more slowly than
+`1/√t`](hyp:h1t), [the threshold `ε₂ ≥ 0` tend to 0](hyp:h2,h20), and [the asymptotic variance of
+revenue be positive](hyp:hpos). For [the `1 - α/2` standard normal quantile `z`](hyp:hα,hz),
+[`REV^γ ± z σ̂_REV / √t` covers `REV*` with probability tending to `1 - α`](goal), where `σ̂²_REV`
+is the plug-in estimator of Equation (25). -/
+theorem IsLimitFPPE.tendsto_coverage_revenue_plugin (hθ : IsIIDSample P μ θ)
+    (hv : IsBoundedValuation v V) (hb : ∀ i, 0 < b i) (h : IsLimitFPPE μ v b β x)
+    (hc : ContDiffAt ℝ 2 (meanTopBid μ v) β) (hs : ∀ i, β i = 1 → 0 < meanLeftover μ v b β x i)
+    (h' : IsPacingSequence P v b θ β' x') {ε₁ ε₂ : ℕ → ℝ} (h1 : Tendsto ε₁ atTop (𝓝 0))
+    (h10 : ∀ᶠ t in atTop, 0 < ε₁ t) (h1t : Tendsto (fun t : ℕ => √(t : ℝ) * ε₁ t) atTop atTop)
+    (h2 : Tendsto ε₂ atTop (𝓝 0)) (h20 : ∀ᶠ t in atTop, 0 ≤ ε₂ t)
+    (hpos : 0 < revenueVar μ v b β (pacedBuyers β))
+    {z α : ℝ} (hα : α < 1) (hz : cdf (gaussianReal 0 1) z = 1 - α / 2) :
+    Tendsto (fun t : ℕ => P.real {ω | meanTopBid μ v β ∈ Set.Icc
+      (meanTopBid (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) (β' t ω) -
+        z * √(revenueVarHat v (firstItems (θ · ω) t) (β' t ω) (x' t ω)
+          (pinvHat v b (firstItems (θ · ω) t) (β' t ω) (ε₁ t) (ε₂ t))) / √t)
+      (meanTopBid (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) (β' t ω) +
+        z * √(revenueVarHat v (firstItems (θ · ω) t) (β' t ω) (x' t ω)
+          (pinvHat v b (firstItems (θ · ω) t) (β' t ω) (ε₁ t) (ε₂ t))) / √t)})
+      atTop (𝓝 (1 - α)) :=
+  h.tendsto_coverage_revenue hθ hv hb hc hs h' hpos
+    (h.tendstoInMeasure_revenueVarHat hθ hv hb hc hs h' h1 h10 h1t h2 h20) hα hz
 
 variable (hθ : IsIIDSample P μ θ) (hv : IsBoundedValuation v V)
   (hb : ∀ i, 0 < b i) (h : IsLimitFPPE μ v b β x) (hc : ContDiffAt ℝ 2 (meanTopBid μ v) β)

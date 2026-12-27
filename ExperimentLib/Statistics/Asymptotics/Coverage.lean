@@ -1,5 +1,6 @@
 module
 
+public import ExperimentLib.Statistics.Asymptotics.AsymptoticallyLinear
 public import ExperimentLib.Statistics.Asymptotics.InProbability
 public import ExperimentLib.Statistics.Asymptotics.SampleMean
 public import Mathlib.Probability.CDF
@@ -12,7 +13,8 @@ public import Mathlib.Probability.CDF
 * `tendsto_measure_of_agree`: events that agree off sets of vanishing probability.
 * `tendsto_measure_abs_le`: `P(|T| ≤ z τ̂) → P(|N(0, 1)| ≤ z)` when `T ⇒ N(0, τ²)` and `τ̂ → τ > 0`.
 * `gaussianReal_Icc_of_cdf`: the interval of the two-sided quantile has mass `1 - α`.
-* `tendsto_coverage_of_halfWidth_pos`: intervals that do not shrink have coverage tending to one.
+* `tendsto_coverage_of_tendstoInMeasure`, `tendsto_coverage_of_halfWidth_pos`: intervals that do not
+  shrink have coverage tending to one or to zero.
 * `tendsto_coverage`: `A ± z √(v̂ / t)` covers with probability tending to `1 - α`.
 
 ## References
@@ -264,36 +266,54 @@ theorem tendsto_coverage {A vhat : ℕ → Ω → ℝ} {a s z α : ℝ} (hs : 0 
     ← le_div_iff₀ hr, abs_le]
   constructor <;> rintro ⟨k1, k2⟩ <;> constructor <;> linarith
 
-omit [IsProbabilityMeasure P] in
+/-- If [`X t → d` in probability](hyp:hX), then [`P(X t ≥ 0)` tends to one when `d > 0`](goal:1) and
+[to zero when `d < 0`](goal:2). -/
+theorem tendsto_prob_nonneg {X : ℕ → Ω → ℝ} {d : ℝ} (hX : TendstoInMeasure P X atTop fun _ => d) :
+    (0 < d → Tendsto (fun t => P.real {ω | 0 ≤ X t ω}) atTop (𝓝 1)) ∧
+      (d < 0 → Tendsto (fun t => P.real {ω | 0 ≤ X t ω}) atTop (𝓝 0)) := by
+  constructor <;> intro hd
+  · have h1 := tendsto_measure_of_agree (P := P) (A := fun _ => Set.univ) (c := 1)
+      (E := fun t => {ω | 0 ≤ X t ω}) (by simp) (tendstoInMeasure_iff_dist.mp hX d hd)
+      (.of_forall fun t ω hω => ?_)
+    · exact (ENNReal.tendsto_toReal ENNReal.one_ne_top).comp h1
+    · rw [Set.mem_ofPred_eq, not_le, Real.dist_eq, abs_lt] at hω
+      exact ⟨fun _ => Set.mem_univ ω, fun _ => by rw [Set.mem_ofPred_eq]; linarith [hω.1]⟩
+  · have h1 := tendsto_measure_of_agree (P := P) (A := fun _ => ∅) (c := 0)
+      (E := fun t => {ω | 0 ≤ X t ω}) (by simp) (tendstoInMeasure_iff_dist.mp hX (-d) (by linarith))
+      (.of_forall fun t ω hω => ?_)
+    · exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h1
+    · rw [Set.mem_ofPred_eq, not_le, Real.dist_eq, abs_lt] at hω
+      exact ⟨fun h => by rw [Set.mem_ofPred_eq] at h; linarith [hω.2], fun h => absurd h (by simp)⟩
+
+/-- **Intervals that do not shrink.** Let [`A t → a`](hyp:hA) and [the half-widths `h t →
+c`](hyp:hh) in probability. Then [`A t ± h t` covers `y` with probability tending to one if
+`|a - y| < c`](goal:1), and [to zero if `|a - y| > c`](goal:2). -/
+theorem tendsto_coverage_of_tendstoInMeasure {A h : ℕ → Ω → ℝ} {a c : ℝ}
+    (hA : TendstoInMeasure P A atTop fun _ => a) (hh : TendstoInMeasure P h atTop fun _ => c)
+    (y : ℝ) :
+    (|a - y| < c → Tendsto (fun t : ℕ => P.real {ω | y ∈ Set.Icc (A t ω - h t ω)
+      (A t ω + h t ω)}) atTop (𝓝 1)) ∧
+    (c < |a - y| → Tendsto (fun t : ℕ => P.real {ω | y ∈ Set.Icc (A t ω - h t ω)
+      (A t ω + h t ω)}) atTop (𝓝 0)) := by
+  have h1 := tendsto_prob_nonneg (tendstoInMeasure_sub hh
+    (tendstoInMeasure_comp hA (g := fun r => |r - y|) (by fun_prop)))
+  have e : ∀ t, {ω | y ∈ Set.Icc (A t ω - h t ω) (A t ω + h t ω)} =
+      {ω | 0 ≤ h t ω - |A t ω - y|} := fun t => by
+    ext ω
+    change y ∈ Set.Icc _ _ ↔ 0 ≤ h t ω - |A t ω - y|
+    rw [sub_nonneg, abs_le, Set.mem_Icc]
+    constructor <;> rintro ⟨k1, k2⟩ <;> constructor <;> linarith
+  simp only [e]
+  exact ⟨fun hy => h1.1 (by linarith), fun hy => h1.2 (by linarith)⟩
+
 /-- **Intervals that do not shrink cover too often.** If [`A t → a` in probability](hyp:hA) and [the
 half-widths converge to a positive constant](hyp:hc,hh), then [`A t ± h t` covers `a` with
 probability tending to one](goal), whatever the nominal level. -/
-theorem tendsto_coverage_of_halfWidth_pos [IsProbabilityMeasure P] {A h : ℕ → Ω → ℝ} {a c : ℝ}
+theorem tendsto_coverage_of_halfWidth_pos {A h : ℕ → Ω → ℝ} {a c : ℝ}
     (hc : 0 < c) (hA : TendstoInMeasure P A atTop fun _ => a)
     (hh : TendstoInMeasure P h atTop fun _ => c) :
     Tendsto (fun t : ℕ => P.real {ω | a ∈ Set.Icc (A t ω - h t ω) (A t ω + h t ω)}) atTop
-      (𝓝 1) := by
-  have h1 := (tendstoInMeasure_iff_dist.mp hA _ (half_pos hc)).add
-    (tendstoInMeasure_iff_dist.mp hh _ (half_pos hc))
-  rw [add_zero] at h1
-  have h2 : Tendsto (fun t => 1 - (P {ω | c / 2 ≤ dist (A t ω) a} +
-      P {ω | c / 2 ≤ dist (h t ω) c}).toReal) atTop (𝓝 1) := by
-    simpa using ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h1).const_sub 1
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le h2 tendsto_const_nhds (fun t => ?_)
-    fun t => measureReal_le_one
-  set S := {ω | a ∈ Set.Icc (A t ω - h t ω) (A t ω + h t ω)}
-  have h3 : (Set.univ : Set Ω) ⊆ S ∪ ({ω | c / 2 ≤ dist (A t ω) a} ∪
-      {ω | c / 2 ≤ dist (h t ω) c}) := fun ω _ => by
-    by_contra hcon
-    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le, Real.dist_eq, abs_lt] at hcon
-    obtain ⟨k1, ⟨k2, k3⟩, k4, k5⟩ := hcon
-    exact k1 ⟨by linarith, by linarith⟩
-  have h4 := (measure_mono (μ := P) h3).trans ((measure_union_le _ _).trans
-    (add_le_add le_rfl (measure_union_le _ _)))
-  rw [measure_univ] at h4
-  have h5 := ENNReal.toReal_mono (by finiteness) h4
-  rw [ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_one] at h5
-  change 1 - _ ≤ (P S).toReal
-  linarith
+      (𝓝 1) :=
+  (tendsto_coverage_of_tendstoInMeasure hA hh a).1 (by simpa using hc)
 
 end ExperimentLib.Statistics.Asymptotics
