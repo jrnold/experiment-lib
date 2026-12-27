@@ -10,6 +10,7 @@ public import ExperimentLib.Economics.Market.BudgetSplit
 public import ExperimentLib.Economics.Market.ObservedFisher
 public import ExperimentLib.Meta.ResultsIndex
 public import ExperimentLib.Papers.LiaoKroerInference.OneBuyer
+public import ExperimentLib.Papers.LiaoKroerInference.SampleExamples
 public import ExperimentLib.Papers.LiaoKroerInference.SmoothnessCounterexample
 public import ExperimentLib.Papers.LiaoKroerInference.UniformExample
 
@@ -216,6 +217,58 @@ alias sec_4_4_counterexample_half := printedEstimator_ne_effect_half
   (scope := definition)]
 alias sec_4_4 := budgetSplit_estimator_eq_global
 
+/-! ### Finite samples -/
+
+/-- Theorem 2 needs the normalization of E-Companion B, which its statement omits: with one buyer
+whose values are scaled down, the printed bound fails in every sample, for any constant. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
+alias thm_2_counterexample := nashWelfare_normalization_counterexample
+/-- Theorem 2 for a normalized market, in the printed form with `O(1) = 8`. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
+alias thm_2 := nashWelfare_concentration_printed
+/-- Theorem 2 with the explicit bound that the proof gives. -/
+@[paper_result "Theorem 2" (verdict := corrected) (severity := minor)]
+alias thm_2_explicit := nashWelfare_concentration
+
+/-- Theorem 3 for a normalized market (the statement omits this), with `O(1) = 512` and
+probability `1 - α` in place of `1 - 2α`. -/
+@[paper_result "Theorem 3" (verdict := corrected) (severity := minor)]
+alias thm_3 := approxMin_containment
+
+/-- Corollary 1 as printed fails for every hidden constant: Equation (9) can hold with `t = 1`, and
+`H(β^γ) ≤ H(β*) + ε` then has probability at most `1/2` where `4/5` is claimed. -/
+@[paper_result "Corollary 1" (verdict := corrected) (severity := minor)]
+alias cor_1_counterexample := multiplier_concentration_counterexample
+/-- Corollary 1 holds with the additional condition `t ≥ 2 v̄² log(2n/α)`. -/
+@[paper_result "Corollary 1" (verdict := corrected) (severity := minor)]
+alias cor_1 := multiplier_concentration
+
+/-- Corollary 2 as printed fails in the same market. -/
+@[paper_result "Corollary 2" (verdict := corrected) (severity := minor)]
+alias cor_2_counterexample := multiplier_concentration_counterexample
+/-- Corollary 2 holds with the additional condition `t ≥ 2 v̄² log(2n/α)`. -/
+@[paper_result "Corollary 2" (verdict := corrected) (severity := minor)]
+alias cor_2 := multiplier_concentration
+
+/-- Section 3.3: observed log Nash welfare is biased downward. -/
+@[paper_result "Section 3.3 (negative bias of NSW)" (verdict := asStated)]
+alias sec_3_3_bias := integral_sampleNashWelfare_le
+/-- Section 3.3: its mean is monotone in the number of items. -/
+@[paper_result "Section 3.3 (negative bias of NSW)" (verdict := asStated)]
+alias sec_3_3_monotone := integral_sampleNashWelfare_mono
+
+/-- Theorem 9's revenue bound is not uniform over markets as printed: for one buyer it shrinks with
+the budget and the error does not. The proof uses `∑ᵢ bᵢ = 1`, which Section 4 does not state. -/
+@[paper_result "Theorem 9" (verdict := corrected) (severity := minor)]
+alias thm_9_counterexample := revenueRate_counterexample
+/-- Theorem 9 for the multipliers, sharper: `E ‖β^γ - β*‖₂² ≤ v̄² / (b̲² t)`, with no logarithm, no
+dimension, and no normalization. -/
+@[paper_result "Theorem 9" (verdict := corrected) (severity := minor)]
+alias thm_9_beta := IsLimitFPPE.lintegral_sum_sq_sub_le
+/-- Theorem 9 for revenue: `E (REV^γ - REV*)² ≤ 2 v̄² (v̄²/b̲² + 1) / t`. -/
+@[paper_result "Theorem 9" (verdict := corrected) (severity := minor)]
+alias thm_9_revenue := IsLimitFPPE.lintegral_revenue_sub_sq_le
+
 /-! ### Witnesses -/
 
 /-- Lemma 1 on one buyer with budget 2 and value 1. -/
@@ -225,22 +278,20 @@ alias witness_lemma_1 := lemma_1_witness
 @[paper_witness "Claim EC.1" "Claim EC.2"]
 alias witness_claims := claims_witness
 
+/-- Theorems 2 and 3 and Corollaries 1 and 2 on one buyer with value 1 and 3000 items. -/
+@[paper_witness "Theorem 2" "Theorem 3" "Corollary 1" "Corollary 2"]
+alias witness_concentration := concentration_witness
+/-- Theorem 9 on one buyer with values 0 and 1, for every sample size. -/
+@[paper_witness "Theorem 9"]
+alias witness_rate := rate_witness
+/-- Section 3.3 on one buyer with value 1, for every sample size. -/
+@[paper_witness "Section 3.3 (negative bias of NSW)"]
+alias witness_bias := bias_witness
+
 /-! ### Not formalized -/
 
 /-- Not proved yet. Consistency of the LFM estimators. -/
 paper_not_formalized "Theorem 1"
-
-/-- Not proved yet. The finite-sample bound for Nash social welfare. -/
-paper_not_formalized "Theorem 2" (severity := minor)
-
-/-- Not proved yet. High-probability containment of approximate minimizers. -/
-paper_not_formalized "Theorem 3" (severity := minor)
-
-/-- Not proved yet. The bound on `H(β^γ)`; it needs a second sample-size condition. -/
-paper_not_formalized "Corollary 1" (severity := minor)
-
-/-- Not proved yet. The bound on `β^γ`; it needs a second sample-size condition. -/
-paper_not_formalized "Corollary 2" (severity := minor)
 
 /-- Not proved yet. The CLT for Nash social welfare. -/
 paper_not_formalized "Theorem 4" (severity := nit)
@@ -258,18 +309,12 @@ perturbed supply, the derivative of `β*_{α,g}` in `α`, the supremum over subm
 limits. -/
 paper_not_formalized "Theorem 6" (severity := minor)
 
-/-- Not proved yet. `E[NSW^γ] ≤ NSW*`. -/
-paper_not_formalized "Section 3.3 (negative bias of NSW)"
-
 /-- Not proved yet. Coverage of the interval for Nash social welfare; it needs a positive variance.
 -/
 paper_not_formalized "Theorem 7" (severity := remark)
 
 /-- Not proved yet. Consistency of the FPPE estimators. -/
 paper_not_formalized "Theorem 8"
-
-/-- Not proved yet. Convergence rates for FPPE. -/
-paper_not_formalized "Theorem 9" (severity := minor)
 
 /-- Not proved yet. The CLT for FPPE. -/
 paper_not_formalized "Theorem 10"

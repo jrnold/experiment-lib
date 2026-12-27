@@ -1,7 +1,8 @@
 """Exact mirrors of `ExperimentLib/Papers/LiaoKroerInference` (Liao and Kroer 2024)."""
 
 from fractions import Fraction as F
-from itertools import permutations
+from itertools import permutations, product
+from math import log, sqrt
 
 
 def bids(beta, v):
@@ -96,3 +97,36 @@ def test_lemma_ec1_selection_bound():
             change2 = 0 if i0 == i1 else v[i0] ** 2 + v[i1] ** 2
             dist2 = sum((x - y) ** 2 for x, y in zip(b0, b1, strict=True))
             assert change2 <= (6 / g0) ** 2 * dist2
+
+
+def test_corollaries_1_and_2_need_a_second_condition():
+    low = F(1, 10**4)
+    assert (low + (2 - low)) / 2 == 1
+    alpha, eps, vbar = 0.1, 1000, 2
+    assert log(16 * (2 + vbar) / eps) + log(1 / alpha) < 0
+    beta = 1 / low
+    assert float(beta) - log(beta) > 1 + eps
+    assert float(beta - 1) > sqrt(8 * eps)
+
+
+def test_theorem_2_needs_the_normalization():
+    for k in (1, 10, 1000):
+        c = 1 / (100 * (1 + k))
+        assert 2 * (2 * c) ** 2 * log(8) <= 1
+        bound = k * 2 * c * (sqrt(log(1 + 2 * c)) + sqrt(log(2)))
+        assert bound < min(log(3 / 2), log(4 / 3))
+
+
+def test_theorem_9_revenue_error_does_not_shrink_with_the_budget():
+    for t in (1, 3, 5):
+        errors = [abs(F(sum(s), t) - F(1, 2)) for s in product((0, 1), repeat=t)]
+        assert min(errors) == F(1, 2 * t)
+
+
+def test_theorem_9_bound_for_one_buyer():
+    values, budget, t = (F(1, 2), F(3, 2)), F(3, 4), 6
+    beta = min(F(1), budget / (sum(values) / 2))
+    mse = F(0)
+    for s in product(values, repeat=t):
+        mse += (min(F(1), budget / (sum(s) / t)) - beta) ** 2 / len(values) ** t
+    assert mse <= max(values) ** 2 / (budget**2 * t)

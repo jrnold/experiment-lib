@@ -14,8 +14,9 @@ already covers in `Papers/LiaoKroer` (note: `liao-kroer-proof-check.md`). The FP
 paper repeats that one; the linear Fisher market (LFM) half, the Hessian-free inference, and the
 differentiability results are new here. Findings 1, 2, 3, and 7 recur from the conference version.
 
-Status: the deterministic results are formalized (Stage 1 of the plan below); the probabilistic
-ones are not yet. Findings 1, 7, 8, 9, and 11 have Lean counterexamples; every other finding is
+Status: the deterministic and finite-sample results are formalized (Stages 1 and 2 of the plan
+below); the asymptotic ones are not yet. Findings 1, 4 to 9, and 11 have Lean counterexamples (for
+finding 4, Theorem 2 only); every other finding is
 checked by hand, in Python, or both, as each says. The main text numbers definitions,
 assumptions, lemmas, theorems, and corollaries separately; the e-companion restarts each with
 the prefix EC. The remarks EC.1 to EC.5 are numbered here in order of appearance.
@@ -2124,9 +2125,12 @@ bound in Theorem 2 tends to 0 as `c → 0` and the sample-size condition becomes
 `log(3/2)` or `log(4/3)` for every `c`. The severity is minor because the condition is stated
 elsewhere in the paper.
 
-With the normalization, Theorem 2 holds with explicit constants (by hand): for
+With the normalization, both theorems hold with explicit constants, proved in Lean. Theorem 2: for
 `t ≥ 2 v̄² log(4n/η)`, with probability at least `1 − η`,
-`|NSW^γ − NSW*| ≤ 2/√t + (2 v̄/√t) √(log(4/η) + n log(2√t (v̄ + 2n)))`.
+`|NSW^γ − NSW*| ≤ 2/√t + v̄ √(2 (log(4/η) + n log(1 + 2√t (2n + v̄))) / t)`, which is at most the
+printed bound with `O(1) = 8`. Theorem 3 holds with `O(1) = 512`, and with probability `1 − α`
+rather than `1 − 2α`. The counterexample for Theorem 2 is `nashWelfare_normalization_counterexample`,
+with values `c` and `2c`. For Theorem 3 the scaling argument is by hand.
 
 ### 5. Corollaries 1 and 2: a second sample-size condition is needed (minor)
 
@@ -2142,7 +2146,8 @@ The normalization holds. The bracket in Equation (9) is
 `log(16(2 + v̄)/1000) + log 10 ≈ −0.45`, so the condition holds. With probability 1/2,
 `β^γ = 10⁴`. Then `H(β^γ) ≈ 9990.8`, above `H* + ε = 1001`, and `|β^γ − β*| = 9999`, above
 `√(8ε/b) ≈ 89.4`. The corollaries claim failure probability at most 0.2. Adding the condition
-repairs both, and so does `ε ≤ 1` with a large enough constant. Theorem 3 is not affected.
+repairs both, and so does `ε ≤ 1` with a large enough constant (by hand). Theorem 3 is not affected.
+In Lean: `multiplier_concentration_counterexample` and `multiplier_concentration`; also
 `checks.py` part D.
 
 ### 6. Theorem 9: an unstated normalization, and a sharper bound (minor)
@@ -2158,8 +2163,12 @@ monotone with constant `b̲ = minᵢ bᵢ`, because `(bᵢ/x − bᵢ/y)(y − x
 `x, y ∈ (0, 1]`. Comparing the optimality conditions of `β^γ` and `β*` gives, for every sample,
 `b̲ ‖β^γ − β*‖₂ ≤ ‖(1/t) Σ_τ μ*(θ^τ) − E μ*‖₂`, where `μ*` is any measurable selection with mean
 `μ̄*`. Hence `E‖β^γ − β*‖₂² ≤ v̄²/(b̲² t)`: no logarithm, no dimension, no normalization, and no
-smoothness. Also `|REV^γ − REV*| ≤ v̄ ‖β^γ − β*‖_∞ + |(1/t) Σ_τ p*(θ^τ) − REV*|`. By hand;
-`checks.py` part J found no violation in 375 exact one-buyer cases.
+smoothness. Also `|REV^γ − REV*| ≤ v̄ ‖β^γ − β*‖_∞ + |(1/t) Σ_τ p*(θ^τ) − REV*|`, so
+`E (REV^γ − REV*)² ≤ 2 v̄² (v̄²/b̲² + 1)/t`. With `Σ bᵢ = 1`, `b̲ ≤ 1`, and these bounds imply the
+printed rates by Chebyshev's inequality. In Lean: `revenueRate_counterexample`, for every odd `t`
+and every constant, and `IsLimitFPPE.lintegral_sum_sq_sub_le` and
+`IsLimitFPPE.lintegral_revenue_sub_sq_le`. `checks.py` part J found no violation in 375 exact
+one-buyer cases.
 
 ### 7. Theorem 15: the tie set (minor)
 
@@ -2276,6 +2285,8 @@ Hypotheses that the planned Lean would carry and the printed statements do not.
 | Theorems 2 and 3, Corollaries 1 and 2 | `Σ bᵢ = 1`, `E[vᵢ] = 1` | finding 4 | stated elsewhere in the paper (E-Companion B) |
 | Corollaries 1 and 2 | `t ≥ 2 v̄² log(2n/α)` | finding 5 | omitted by the paper |
 | Theorem 9 | none, if the sharper bound is used; `Σ bᵢ = 1` for the printed rate | finding 6 | omitted by the paper |
+| Section 3.3 | `NSW^γ` has a finite mean, and almost every sample has an equilibrium | with an atom at `vᵢ = 0` a sample can hold nothing that buyer `i` values, and `NSW^γ = −∞` | omitted by the paper |
+| Theorems 2, 3, and 9, Corollaries 1 and 2 | none on measurability of `β^γ`: events are bounded below and errors above by measurable ones | the paper does not discuss it | proved |
 | Theorem 7, Equation (26) | positive limiting variance | finding 14 | omitted by the paper |
 | Theorem 15 | ties at a positive top bid; at least two buyers | finding 7 | omitted by the paper |
 | Theorem 16(i) | `H` differentiable in a neighborhood | finding 8 | stated in Theorem EC.1 |
@@ -2285,7 +2296,7 @@ Hypotheses that the planned Lean would carry and the printed statements do not.
 
 ## What is formalized
 
-The deterministic results (46 aliases, 22 labels). General theorems are in
+The deterministic and finite-sample results (57 aliases, 28 labels). General theorems are in
 `ExperimentLib/Economics/Market/`, and the paper's forms and counterexamples in
 `ExperimentLib/Papers/LiaoKroerInference/`.
 
@@ -2300,6 +2311,11 @@ The deterministic results (46 aliases, 22 labels). General theorems are in
 | `Market/Sensitivity.lean` | the deterministic bound of finding 6 |
 | `Market/MarketScaling.lean` | Sections B.1 and E.1 for the limit market |
 | `Optimization/ApproximateMinimizers.lean` | Claims EC.1 and EC.2 for two functions |
+| `Market/Sample.lean` | independent samples, the sampled market, Hoeffding's inequality, mean squared errors, the event of Lemma EC.4(i) |
+| `Market/SampleRate.lean` | Theorem 9: mean squared errors of `β^γ` and `REV^γ` |
+| `LiaoKroerInference/Concentration.lean` | Lemma EC.4(i), Theorems 2 and 3, Corollaries 1 and 2 corrected |
+| `LiaoKroerInference/NashWelfareBias.lean` | Section 3.3 |
+| `LiaoKroerInference/SampleExamples.lean` | counterexamples of findings 4, 5, and 6; witnesses |
 | `LiaoKroerInference/Basic.lean` | SMO, SCS, the normalization, the box `C`, and the paper's forms of the results above |
 | `LiaoKroerInference/SmoothnessCounterexample.lean` | findings 7, 8, and 9; Example EC.1 |
 | `LiaoKroerInference/UniformExample.lean` | finding 11: Example EC.2 corrected |
@@ -2309,8 +2325,11 @@ What the Lean shows beyond the plan: equilibria exist for every bounded valuatio
 assumes existence; and Theorem 15 needs a second repair, since an item worth 0 to everybody has gap
 0 without breaking differentiability (`worthlessItem_counterexample`).
 
-Not proved yet, and tagged so in `Paper.lean`: everything about sampling (Stages 2 to 4 of the
-plan).
+Statements about a sampled market hold for every equilibrium of it, so they do not depend on a
+choice of `x^γ`, and they include its existence with the stated probability.
+
+Not proved yet, and tagged so in `Paper.lean`: the asymptotic results (Stages 3 and 4 of the plan).
+Lemma EC.4 stays untagged as proved until part (ii) is done.
 
 ## What is not formalized, and why
 
@@ -2503,6 +2522,10 @@ Not yet written: this block is for the re-derivation review.
 - This library, from Gao and Kroer (2021): `Continuum.IsEquilibrium.isKKT`,
   `Continuum.IsKKT.isEquilibrium`, `Continuum.IsQLEquilibrium.exists_isQLKKT`,
   `Continuum.exists_isEquilibrium`, and `Continuum.exists_isQLPrimalOptimal`.
+- PaperLib: `hoeffding_empiricalMean_ge_le` and `hoeffding_empiricalMean_abs_ge_le`
+  (`Probability/Concentration/Hoeffding.lean`), for Theorems 2 and 3 and Lemma EC.4(i).
+- TauCeti: `exists_finset_isCover_of_subset_closedBall`
+  (`Analysis/Normed/Module/CoveringNumber.lean`), the net of the box `C`.
 - PaperLib has no sample average approximation theorem for a continuous decision set: partial,
   `measureReal_abs_saaOptimalValue_sub_gt_le` in `Probability/MonteCarlo/SampleAverage.lean` is for
   a finite set. Search log `2026-12-27-liao-kroer-inference-stage1.txt` (terms: sample average
