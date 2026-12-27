@@ -147,6 +147,7 @@ globs = [
   "ExperimentLib.Papers.LiaoKroer.+",
   "ExperimentLib.Papers.LiaoKroerEtAl.+",
   "ExperimentLib.Papers.KroerEtAl.+",
+  "ExperimentLib.Papers.Heymann.+",
   "ExperimentLib.Papers.ShekharHoward.+",
   "ExperimentLib.Papers.MunroKuangWager.+",
   "ExperimentLib.Papers.JohariLiLiskovichWeintraub.+",
