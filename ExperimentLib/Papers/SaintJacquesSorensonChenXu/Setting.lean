@@ -48,6 +48,21 @@ variable {U : Type*} [Fintype U] [DecidableEq U]
 noncomputable abbrev bern (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : FiniteDesign (U → Bool) :=
   bd (fun _ => p) (fun _ => hp0) (fun _ => hp1)
 
+/-- Every assignment has positive probability under Bernoulli(`p`) with `p ∈ (0, 1)`. -/
+lemma bern_p_pos (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (z : U → Bool) :
+    0 < (bern p hp0 hp1).p z := by
+  refine prod_pos fun i _ => ?_
+  cases h : z i
+  · simpa [coinDesign, h] using hp1
+  · simpa [coinDesign, h] using hp0
+
+/-- A statistic that is nowhere larger than another and is smaller at one assignment has a
+strictly smaller Bernoulli expectation. -/
+lemma bern_E_lt (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) {X Y : (U → Bool) → ℝ} (h : ∀ z, X z ≤ Y z)
+    (z₀ : U → Bool) (h₀ : X z₀ < Y z₀) : (bern p hp0 hp1).E X < (bern p hp0 hp1).E Y :=
+  sum_lt_sum (fun z _ => mul_le_mul_of_nonneg_left (h z) ((bern p hp0 hp1).p_nonneg z))
+    ⟨z₀, mem_univ _, mul_lt_mul_of_pos_left h₀ (bern_p_pos p hp0 hp1 z₀)⟩
+
 /-! ### §1: the stylized example -/
 
 /-- The [§1 outcome](goal): every user sends [`2m` messages](hyp:m) once anyone is treated, and
@@ -121,35 +136,50 @@ theorem eq12_no_response (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (M : U → U → 
   simp only [coinW, ite_true, Bool.false_eq_true, ite_false]
   field_simp
 
-/-- **Equation (13).** Under perfect affinity, [dyadic messages](hyp:Y) equal [their baseline
-`m`](hyp:hY) except on treated-to-treated pairs, where [their total increases](hyp:hpos). Then
-[the normalized TT expectation exceeds the other three, which agree](goal). -/
-theorem eq13_perfect_affinity (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (Y : PairOut U)
-    (m : U → U → ℝ) (hY : ∀ i j a b, i ≠ j → (a = false ∨ b = false) → Y i j a b = m i j)
-    (hpos : pairTotal m < pairTotal fun i j => Y i j true true) :
-    let E := fun a b => (bern p hp0 hp1).E (classTotal (fun i j z => Y i j (z i) (z j)) a b)
+/-- **Equation (13).** Under perfect affinity with a positive effect, [messages](hyp:M) equal
+[their baseline `m`](hyp:hM) unless sender and recipient are both treated, [never fall below it
+when both are](hyp:hle), and [exceed it for some treated pair under some assignment](hyp:hpos).
+Then [the normalized TT expectation exceeds the other three, which agree](goal). -/
+theorem eq13_perfect_affinity (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (M : U → U → (U → Bool) → ℝ)
+    (m : U → U → ℝ) (hM : ∀ i j z, i ≠ j → (z i = false ∨ z j = false) → M i j z = m i j)
+    (hle : ∀ i j z, i ≠ j → z i = true → z j = true → m i j ≤ M i j z)
+    (hpos : ∃ i j z, i ≠ j ∧ z i = true ∧ z j = true ∧ m i j < M i j z) :
+    let E := fun a b => (bern p hp0 hp1).E (classTotal M a b)
     (1 - p) / p * E true false < (1 - p) ^ 2 / p ^ 2 * E true true ∧
       (1 - p) / p * E true false = (1 - p) / p * E false true ∧
       (1 - p) / p * E false true = E false false := by
   intro E
-  have hm : ∀ a b, (a = false ∨ b = false) → pairTotal (fun i j => Y i j a b) = pairTotal m :=
-    fun a b hab => by
-      unfold pairTotal
-      exact sum_congr rfl fun i _ => sum_congr rfl fun j hj =>
-        hY i j a b (ne_of_mem_erase hj).symm hab
-  simp only [E, E_classTotal_pairOut, coinW, ite_true, Bool.false_eq_true, ite_false]
-  rw [hm true false (Or.inr rfl), hm false true (Or.inl rfl), hm false false (Or.inl rfl)]
+  have hTC : E true false = p * (1 - p) * pairTotal m := by
+    simpa [coinW] using E_classTotal_common p hp0 hp1 (a := true) (b := false) m
+      fun i j z hij _ hj => hM i j z hij (Or.inr hj)
+  have hCT : E false true = (1 - p) * p * pairTotal m := by
+    simpa [coinW] using E_classTotal_common p hp0 hp1 (a := false) (b := true) m
+      fun i j z hij hi _ => hM i j z hij (Or.inl hi)
+  have hCC : E false false = (1 - p) * (1 - p) * pairTotal m := by
+    simpa [coinW] using E_classTotal_common p hp0 hp1 (a := false) (b := false) m
+      fun i j z hij hi _ => hM i j z hij (Or.inl hi)
+  have hTT : p * p * pairTotal m < E true true := by
+    have h0 : (bern p hp0 hp1).E (classTotal (placebo m) true true) = p * p * pairTotal m := by
+      simpa [coinW] using E_placebo p hp0 hp1 m true true
+    have hterm : ∀ z i, ∀ j ∈ univ.erase i,
+        (if z i = true ∧ z j = true then placebo m i j z else 0)
+          ≤ if z i = true ∧ z j = true then M i j z else 0 := fun z i j hj => by
+      split_ifs with h
+      · exact hle i j z (ne_of_mem_erase hj).symm h.1 h.2
+      · exact le_rfl
+    obtain ⟨i, j, z, hij, hi, hj, hlt⟩ := hpos
+    rw [← h0]
+    refine bern_E_lt p hp0 hp1
+      (fun z => sum_le_sum fun i _ => sum_le_sum fun j hj => hterm z i j hj) z ?_
+    refine sum_lt_sum (fun i _ => sum_le_sum fun j hj => hterm z i j hj) ⟨i, mem_univ _, ?_⟩
+    exact sum_lt_sum (hterm z i) ⟨j, mem_erase.2 ⟨hij.symm, mem_univ _⟩, by
+      simpa [hi, hj, placebo] using hlt⟩
   have hq : 0 < 1 - p := by linarith
-  refine ⟨?_, ?_, ?_⟩
-  · have : (1 - p) / p * (p * (1 - p) * pairTotal m) = (1 - p) ^ 2 * pairTotal m := by
-      field_simp
-    have h2 : (1 - p) ^ 2 / p ^ 2 * (p * p * pairTotal fun i j => Y i j true true)
-        = (1 - p) ^ 2 * pairTotal fun i j => Y i j true true := by
-      field_simp
-    rw [this, h2]
-    exact mul_lt_mul_of_pos_left hpos (by positivity)
-  · ring
-  · field_simp
+  rw [hTC, hCT, hCC]
+  refine ⟨?_, by ring, by field_simp⟩
+  calc (1 - p) / p * (p * (1 - p) * pairTotal m)
+      = (1 - p) ^ 2 / p ^ 2 * (p * p * pairTotal m) := by field_simp
+    _ < (1 - p) ^ 2 / p ^ 2 * E true true := mul_lt_mul_of_pos_left hTT (by positivity)
 
 /-! ### Equations (8) and (9): pair counts -/
 
@@ -165,7 +195,7 @@ theorem eq8_printed_false [Nonempty U] :
   simp only [coinW, ite_true]
   constructor <;> intro h <;> nlinarith
 
-/-- **Equation (8), corrected.** At `p = 1/2 `, [every class of ordered pairs `i ≠ j` has expected
+/-- **Equation (8), corrected.** At `p = 1/2`, [every class of ordered pairs `i ≠ j` has expected
 size `n (n - 1)/4`](goal). -/
 theorem eq8_corrected (a b : Bool) :
     (bern (U := U) (1 / 2) (by norm_num) (by norm_num)).E (classCount a b)
@@ -214,8 +244,8 @@ theorem E_ccTotal_of_undisturbed (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1)
   simp only [coinW, Bool.false_eq_true, ite_false]
   ring
 
-/-- **Equation (16)**, normalized: [at ramp `p`](hyp:p), [the expected TT total is `p^2` times
-the TT total at full rollout](goal). -/
+/-- **Assumption (16)**, read for normalized totals: [at ramp `p`](hyp:p), [the expected TT total
+is `p^2` times the TT total at full rollout](goal). -/
 def TTRampInvariant (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (M : U → U → (U → Bool) → ℝ) : Prop :=
   (bern p hp0 hp1).E (classTotal M true true) = p ^ 2 * classTotal M true true fun _ => true
 

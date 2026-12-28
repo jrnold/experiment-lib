@@ -5,14 +5,14 @@ equation and section. `docs/notes/kerman-wang-vaver-2017-proof-check.md` gives t
 
 Settings: the time-based regression of Equation (1) and the posterior moments of the cumulative
 effect (`Basic.lean`); the scale of iROAS as the periods change (`Asymptotics.lean`); the design
-process and Section 9.6 (`Design.lean`); the simulation model of Section 5.1 (`Simulation.lean`);
-the t posterior's moments (`Posterior.lean`).
+process and Section 9.6 (`Design.lean`); the slope of Section 9.7 (`Deming.lean`); the
+simulation model of Section 5.1 (`Simulation.lean`); the t posterior's moments (`Posterior.lean`).
 
-Not formalized: Section 9.7 (a qualitative remark on Deming regression) and Section 5.2
-(simulation results).
+Not formalized: Section 5.2 (simulation results).
 -/
 module
 
+public import ExperimentLib.Papers.KermanWangVaver.Deming
 public import ExperimentLib.Papers.KermanWangVaver.Design
 public import ExperimentLib.Papers.KermanWangVaver.Simulation
 public import ExperimentLib.Papers.KermanWangVaver.Posterior
@@ -26,6 +26,7 @@ namespace Paper
 
 open ExperimentLib.ResultsIndex
 open ExperimentLib.Statistics.Regression
+open Filter Topology
 
 /-- Metadata for the results index. -/
 @[paper_metadata] def metadata : PaperMeta where
@@ -40,14 +41,15 @@ open ExperimentLib.Statistics.Regression
   note := "docs/notes/kerman-wang-vaver-2017-proof-check.md"
   folders := ["ExperimentLib/Papers/KermanWangVaver"]
   source := .pdfText
+  review := .rederivation
 
 /-! ### Section 3.2 and Appendix 9.1: the model and the cumulative effect -/
 
 /-- Equation (1): the design matrix, rows `(1, x_t)`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1_design := simpleDesign
 /-- Equation (1): the mean `α + β x_t`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1_mean := simpleDesign_mulVec
 
 /-- Section 9.1: only the moment claim is formalized; the t law with `n - 2` degrees of freedom
@@ -90,12 +92,13 @@ alias eq_8 := eq8
 @[paper_result "Equation (9)" (verdict := asStated)]
 alias eq_9 := inv_gram_simpleDesign
 
-/-- Equation (10) holds, with the `O(1/n)` term explicit; the half-width approaches its floor at
-rate `1/n` at fixed `s`, not `1/√n`. -/
-@[paper_result "Equation (10)" (verdict := asStated) (severity := remark)]
+/-- Equation (10) holds, with the `O(1/n)` term explicit. At fixed `s` the scale approaches its
+floor at rate `1/n`, so the paper's `1/√n` is an upper bound; `σ_0/(c̄ √T)` is the limit of the
+scale, not of the interval's width, which also has the t quantile. -/
+@[paper_result "Equation (10)" (verdict := asStated) (severity := nit)]
 alias eq_10_identity := eq10_identity
 /-- Equation (10): the excess of (8) over `s/(c̄ √T)` is `O(1/n)`. -/
-@[paper_result "Equation (10)" (verdict := asStated) (severity := remark)]
+@[paper_result "Equation (10)" (verdict := asStated) (severity := nit)]
 alias eq_10_excess_le := eq10_excess_le
 
 /-- Equation (11): the limit of (8) as `T → ∞`. -/
@@ -105,13 +108,21 @@ alias eq_11 := eq11_tendsto
 @[paper_result "Equation (11)" (verdict := asStated)]
 alias eq_11_antitone := eq8_antitone_T
 
+/-- Equation (11) applied to the pretest series `0, 1, 2`, with `s = c̄ = 1` and `x̄_T = 1`. -/
+@[paper_witness "Equation (11)"]
+theorem eq_11_witness :
+    Tendsto (fun T : ℕ ↦ scaleIROAS (pretestV ![(0 : ℝ), 1, 2]) 1 1 T 1) atTop
+      (𝓝 (1 / 1 * Real.sqrt (tbrQuad (pretestV ![(0 : ℝ), 1, 2]) 1))) :=
+  eq_11 _ 1 1 tendsto_const_nhds
+
 /-- Equation (12) is right, but the scale grows like `T`, not `√T`, for large `T`. -/
 @[paper_result "Equation (12)" (verdict := corrected) (severity := moderate)]
 alias eq_12 := eq12_eq_scaleIROAS
 /-- Equation (12): `(s √T / C)(1 + T Q_T)^{1/2}`. -/
 @[paper_result "Equation (12)" (verdict := corrected) (severity := moderate)]
 alias eq_12_identity := eq12_identity
-/-- Equation (12): (12)/`T` has a positive limit. -/
+/-- Equation (12): (12)/`T` tends to `(s/C) √Q`, with `Q = v_α + 2 x̄ v_{αβ} + v_β x̄²`, which is
+positive when `s`, `C`, and `Q` are. -/
 @[paper_result "Equation (12)" (verdict := corrected) (severity := moderate)]
 alias eq_12_linear := eq12_div_T_tendsto
 /-- Equation (12): (12)/`√T` tends to infinity. -/
@@ -123,6 +134,15 @@ alias eq_12_no_sqrt_limit := eq12_no_sqrt_limit
 /-- The quadratic form under (12) is positive for `V = (X'X)⁻¹`. -/
 @[paper_result "Equation (12)" (verdict := corrected) (severity := moderate)]
 alias eq_12_quad_pos := tbrQuad_pretestV_pos
+
+/-- Equation (12) applied to the pretest series `0, 1, 2`, with `s = C = 1` and `x̄_T = 1`: the
+scale divided by `√T` tends to infinity. -/
+@[paper_witness "Equation (12)"]
+theorem eq_12_witness :
+    Tendsto (fun T : ℕ ↦ scale12 (pretestV ![(0 : ℝ), 1, 2]) 1 1 T 1 / Real.sqrt T) atTop
+      atTop :=
+  eq_12_not_sqrt _ one_pos one_pos tendsto_const_nhds <|
+    eq_12_quad_pos _ (by simp) (by norm_num [sVar, sMeanSq, sMean, Fin.sum_univ_three]) 1
 
 /-! ### Appendix 9.6: group volumes -/
 
@@ -146,22 +166,36 @@ alias sec_9_6_resid := section96_resid
 alias sec_9_6_control := section96_control
 
 /-- Section 9.6: `s` scales with `y`. -/
-@[paper_result "Section 9.6, treatment group volume" (verdict := asStated)]
+@[paper_result "Section 9.6, treatment group volume" (verdict := corrected) (severity := minor)]
 alias sec_9_6_residSD := section96_residSD_smul
 /-- Section 9.6: the scale (8) scales with `y`; halving the treatment volume halves it. -/
-@[paper_result "Section 9.6, treatment group volume" (verdict := asStated)]
+@[paper_result "Section 9.6, treatment group volume" (verdict := corrected) (severity := minor)]
 alias sec_9_6_treatment := section96_treatment
+/-- Section 9.6: a larger treatment group does not "lower uncertainty": at fixed cost it raises
+the scale (8). -/
+@[paper_result "Section 9.6, treatment group volume" (verdict := corrected) (severity := minor)]
+alias sec_9_6_treatment_larger := section96_treatment_lt
+/-- Section 9.6, corrected: if the cost grows in proportion to the treatment group's volume, the
+scale (8) does not change. -/
+@[paper_result "Section 9.6, treatment group volume" (verdict := corrected) (severity := minor)]
+alias sec_9_6_treatment_cost := section96_treatment_cost
 
-/-- A qualitative remark on Deming regression (Fuller 1987, Equation 1.3.7): its slope has the
-sample covariance of `x` and `y` in the denominator, as the paper says, but no claim is precise
-enough to formalize. -/
-paper_not_formalized "Section 9.7, TBR-OR"
+/-! ### Appendix 9.7: TBR-OR -/
+
+/-- Section 9.7: with the variance ratio estimated by `Var(y)/Var(x)`, the correlation cancels
+from the slope, which is `±(Var(y)/Var(x))^{1/2}`. -/
+@[paper_result "Section 9.7, TBR-OR" (verdict := corrected) (severity := moderate)]
+alias sec_9_7_slope := demingSlope_varRatio
+/-- Section 9.7: so a correlation near 0 does not make the slope large; only its sign is
+unstable. -/
+@[paper_result "Section 9.7, TBR-OR" (verdict := corrected) (severity := moderate)]
+alias sec_9_7_slope_abs := abs_demingSlope_varRatio
 
 /-! ### Section 4: the design process -/
 
 /-- Section 4.1, step 1: in the paired assignment each geo is treated in half the
 assignments. -/
-@[paper_result "Section 4.1, step 1" (verdict := asStated)]
+@[paper_result "Section 4.1, step 1" (verdict := asStated) (scope := definition)]
 alias sec_4_1_pairs := card_pair_choices_mem
 
 /-- Section 4.1, step 3: the `T` circular data sets are distinct as sequences. -/
@@ -174,27 +208,31 @@ alias sec_4_1_window_example := window_T_sub_one
 @[paper_result "Section 4.1, step 3" (verdict := asStated) (severity := remark)]
 alias sec_4_1_window_univ := window_image_eq_univ
 
-/-- Section 4.2: the event `Δ_resp/(f Δ_cost) < u/f` is `Δ_resp/Δ_cost < u`. -/
-@[paper_result "Section 4.2, ad spend intensity" (verdict := asStated)]
+/-- Section 4.2: with the same `Δ_resp`, the event `Δ_resp/(f Δ_cost) < u/f` is
+`Δ_resp/Δ_cost < u`. -/
+@[paper_result "Section 4.2, ad spend intensity" (verdict := asStated) (severity := remark)]
 alias sec_4_2_event := section42_event
 /-- Section 4.2: the probabilities agree. -/
-@[paper_result "Section 4.2, ad spend intensity" (verdict := asStated)]
+@[paper_result "Section 4.2, ad spend intensity" (verdict := asStated) (severity := remark)]
 alias sec_4_2_measure := section42_measure
-/-- Section 4.2: the half-width scales by `1/f`. -/
-@[paper_result "Section 4.2, ad spend intensity" (verdict := asStated)]
+/-- Section 4.2: if both quantiles are divided by `f`, so is the half-width. -/
+@[paper_result "Section 4.2, ad spend intensity" (verdict := asStated) (severity := remark)]
 alias sec_4_2_halfWidth := section42_halfWidth
+/-- Section 4.2: the scale (8) is divided by `f`, even if `Δ_resp` changes with the spend. -/
+@[paper_result "Section 4.2, ad spend intensity" (verdict := asStated) (severity := remark)]
+alias sec_4_2_scale := section42_scale
 
 /-- Section 4.3: `0.5 · 22,000/20,000 = 0.55`. -/
-@[paper_result "Section 4.3" (verdict := asStated) (severity := nit)]
+@[paper_result "Section 4.3" (verdict := asStated) (scope := numerical)]
 alias sec_4_3_rescaled := section43_rescaled
 /-- Section 4.3: `20,000 · 0.55 = 11,000`. -/
-@[paper_result "Section 4.3" (verdict := asStated) (severity := nit)]
+@[paper_result "Section 4.3" (verdict := asStated) (scope := numerical)]
 alias sec_4_3_predicted := section43_predicted
 /-- Section 4.3: `18,273 · 0.62 = 11,329.26`, printed `11,329`. -/
-@[paper_result "Section 4.3" (verdict := asStated) (severity := nit)]
+@[paper_result "Section 4.3" (verdict := asStated) (scope := numerical)]
 alias sec_4_3_actual := section43_actual
 /-- Section 4.3: the difference is about 3%. -/
-@[paper_result "Section 4.3" (verdict := asStated) (severity := nit)]
+@[paper_result "Section 4.3" (verdict := asStated) (scope := numerical)]
 alias sec_4_3_three_percent := section43_three_percent
 
 /-! ### Section 5: simulation -/
@@ -222,7 +260,7 @@ alias sec_5_1_variance := variance_y_eq
 alias sec_5_1_rho := rho_mul_csq
 
 /-- Empirical coverage and bias from simulation; no mathematical claim to formalize. -/
-paper_not_formalized "Section 5.2"
+paper_not_formalized "Section 5.2" (scope := noClaim)
 
 end Paper
 end KermanWangVaver

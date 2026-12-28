@@ -322,6 +322,34 @@ def test_theorem4_exact_expectation_and_sign():
     assert e < 0 < gamma * rc
 
 
+@pytest.mark.parametrize("M,m1,n1t,m2t", [(4, 2, 2, 1), (4, 2, 1, 1), (5, 2, 3, 2), (3, 1, 1, 1)])
+def test_theorem4_partner_graph(M, m1, n1t, m2t):
+    """Clusters of two units, each the other's only neighbour (Lean: `thm4_counterexample`):
+    rho_C = 1 and E(Delta) = -gamma / (2 m1 - 1) - gamma, against the printed +gamma."""
+    units = [(j, a) for j in range(M) for a in range(2)]
+    nb = {(j, a): {(j, 1 - a)} for j, a in units}
+    assert rho_C(nb, lambda u: u[0]) == 1
+    alpha, beta, gamma = F(1), F(2), F(3)
+    base = {u: F(i % 4) for i, u in enumerate(units)}
+    vals = []
+    for om in combinations(range(M), m1):
+        cr = [u for u in units if u[0] in om]
+        cbr = [j for j in range(M) if j not in om]
+        for A in combinations(cr, n1t):
+            for B in combinations(cbr, m2t):
+                Z = {u: (u in A) or (u[0] in B) for u in units}
+                y = {u: linear_outcome(alpha, beta, gamma, base, nb, Z, u) for u in units}
+                tcr = mean(y[u] for u in cr if Z[u]) - mean(y[u] for u in cr if not Z[u])
+                tot = {j: y[(j, 0)] + y[(j, 1)] for j in range(M)}
+                tcbr = F(1, 2) * (
+                    mean(tot[j] for j in B) - mean(tot[j] for j in cbr if j not in B)
+                )
+                vals.append(tcr - tcbr)
+    e = mean(vals)
+    assert e == -gamma / (2 * m1 - 1) - gamma
+    assert abs(e - gamma) >= 2 * gamma
+
+
 # ---------------------------------------------------------------------------
 # Bernoulli versus complete randomization (Lemma 4 and Theorem 5)
 # ---------------------------------------------------------------------------
@@ -342,7 +370,7 @@ def test_lemma4_bound_holds_on_grid():
                 continue
             r = abs(truncated_inverse_mean(n, p) - 1 / (n * p)) * (n * p) ** 2
             worst = max(worst, r)
-            assert r <= 5
+            assert r <= (3 + F(1, n)) / (1 - F(1, n * n)) <= F(14, 3)
     assert worst < 2
 
 
@@ -385,5 +413,11 @@ def test_theorem5_bernoulli_versus_complete():
     tot = sum(w)
     e = sum(wi * v for wi, v in zip(w, vals)) / tot
     var_br = sum(wi * (v - e) ** 2 for wi, v in zip(w, vals)) / tot
+    # The exact variance (Lean: `brVar_diffMeans`).
+    assert var_br == (
+        svar(y1) * truncated_inverse_mean(N, p)
+        + svar(y0) * truncated_inverse_mean(N, 1 - p)
+        - svar(a - b for a, b in zip(y1, y0)) / N
+    )
     bound = 5 * (svar(y1) / nt**2 + svar(y0) / (N - nt) ** 2)
     assert abs(var_br - var_cr) <= bound

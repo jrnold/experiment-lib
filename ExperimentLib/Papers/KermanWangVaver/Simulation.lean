@@ -76,17 +76,28 @@ theorem cov_simY {W Z₁ Z₂ : Ω → ℝ} (hW : MemLp W 2 μ) (hZ₁ : MemLp Z
   simp [A, S, Matrix.mul_apply, Fin.sum_univ_three]
   refine ⟨by ring, by ring, by ring⟩
 
-/-- **Section 5.1.** `Var(y_it) = m_i² (c_w² + c_z²)/4`. -/
-theorem variance_y_eq {W Z₁ Z₂ : Ω → ℝ} (hW : MemLp W 2 μ) (hZ₁ : MemLp Z₁ 2 μ)
-    (hZ₂ : MemLp Z₂ 2 μ) {cw2 cz2 : ℝ} (hWW : cov[W, W; μ] = cw2)
-    (hZZ₁ : cov[Z₁, Z₁; μ] = cz2) (hZZ₂ : cov[Z₂, Z₂; μ] = cz2) (hWZ₁ : cov[W, Z₁; μ] = 0)
-    (hWZ₂ : cov[W, Z₂; μ] = 0) (hZ₁₂ : cov[Z₁, Z₂; μ] = 0) (m₁ : ℝ) :
-    Var[simY m₁ W Z₁; μ] = m₁ ^ 2 * (cw2 + cz2) / 4 := by
-  have hm : AEMeasurable (simY m₁ W Z₁) μ :=
-    ((hW.const_mul 0.5).add (hZ₁.const_mul 0.5)).const_mul m₁ |>.aestronglyMeasurable
+/-- **Section 5.1.** `Var(y_it) = m_i² (c_w² + c_z²)/4`, for uncorrelated `W_t` and `Z_it`. -/
+theorem variance_y_eq {W Z : Ω → ℝ} (hW : MemLp W 2 μ) (hZ : MemLp Z 2 μ) {cw2 cz2 : ℝ}
+    (hWW : cov[W, W; μ] = cw2) (hZZ : cov[Z, Z; μ] = cz2) (hWZ : cov[W, Z; μ] = 0) (m : ℝ) :
+    Var[simY m W Z; μ] = m ^ 2 * (cw2 + cz2) / 4 := by
+  let U : Ω → Fin 2 → ℝ := fun ω ↦ ![W ω, Z ω]
+  let A : Matrix (Fin 1) (Fin 2) ℝ := !![m / 2, m / 2]
+  let S : Matrix (Fin 2) (Fin 2) ℝ := !![cw2, 0; 0, cz2]
+  have hU : ∀ i, MemLp (fun ω ↦ U ω i) 2 μ := by
+    intro i; fin_cases i
+    · exact hW
+    · exact hZ
+  have hS : ∀ i i', cov[fun ω ↦ U ω i, fun ω ↦ U ω i'; μ] = S i i' := by
+    intro i i'
+    fin_cases i <;> fin_cases i' <;> simp [U, S, hWW, hZZ, hWZ, covariance_comm Z W]
+  have hY : simY m W Z = fun ω ↦ (A *ᵥ U ω) 0 := by
+    funext ω; simp [simY, A, U, mulVec, dotProduct, Fin.sum_univ_two]; ring
+  have hm : AEMeasurable (simY m W Z) μ :=
+    ((hW.const_mul 0.5).add (hZ.const_mul 0.5)).const_mul m |>.aestronglyMeasurable
       |>.aemeasurable
-  rw [← covariance_self hm]
-  exact (cov_simY hW hZ₁ hZ₂ hWW hZZ₁ hZZ₂ hWZ₁ hWZ₂ hZ₁₂ m₁ 0).1
+  rw [← covariance_self hm, hY, cov_mulVec_eq A S U hU hS]
+  simp [A, S, Matrix.mul_apply, Fin.sum_univ_two]
+  ring
 
 /-- **Section 5.1.** `Cov(y_it, y_jt) = m_i m_j c_w²/4`. -/
 theorem cov_y_eq {W Z₁ Z₂ : Ω → ℝ} (hW : MemLp W 2 μ) (hZ₁ : MemLp Z₁ 2 μ) (hZ₂ : MemLp Z₂ 2 μ)
@@ -125,20 +136,18 @@ theorem cor_y_eq {W Z₁ Z₂ : Ω → ℝ} (hW : MemLp W 2 μ) (hZ₁ : MemLp Z
 /-- **Section 5.1, coefficient of variation.** The coefficient of variation of
 `y_it = m_i (0.5 W_t + 0.5 Z_it)` is `c/2` with `c = (c_w² + c_z²)^{1/2}`, so it differs from
 `c`, the "total coefficient of variation", whenever `c > 0`. -/
-theorem cv_y_eq_half {W Z₁ Z₂ : Ω → ℝ} (hW : MemLp W 2 μ) (hZ₁ : MemLp Z₁ 2 μ)
-    (hZ₂ : MemLp Z₂ 2 μ) {cw cz : ℝ} (hW1 : ∫ ω, W ω ∂μ = 1) (hZ1 : ∫ ω, Z₁ ω ∂μ = 1)
-    (hWW : cov[W, W; μ] = cw ^ 2) (hZZ₁ : cov[Z₁, Z₁; μ] = cz ^ 2)
-    (hZZ₂ : cov[Z₂, Z₂; μ] = cz ^ 2) (hWZ₁ : cov[W, Z₁; μ] = 0) (hWZ₂ : cov[W, Z₂; μ] = 0)
-    (hZ₁₂ : cov[Z₁, Z₂; μ] = 0) {m : ℝ} (hm : 0 < m) :
-    Real.sqrt (Var[simY m W Z₁; μ]) / ∫ ω, simY m W Z₁ ω ∂μ =
+theorem cv_y_eq_half {W Z : Ω → ℝ} (hW : MemLp W 2 μ) (hZ : MemLp Z 2 μ) {cw cz : ℝ}
+    (hW1 : ∫ ω, W ω ∂μ = 1) (hZ1 : ∫ ω, Z ω ∂μ = 1) (hWW : cov[W, W; μ] = cw ^ 2)
+    (hZZ : cov[Z, Z; μ] = cz ^ 2) (hWZ : cov[W, Z; μ] = 0) {m : ℝ} (hm : 0 < m) :
+    Real.sqrt (Var[simY m W Z; μ]) / ∫ ω, simY m W Z ω ∂μ =
         Real.sqrt (cw ^ 2 + cz ^ 2) / 2 ∧
       (0 < cw ^ 2 + cz ^ 2 →
-        Real.sqrt (Var[simY m W Z₁; μ]) / ∫ ω, simY m W Z₁ ω ∂μ ≠
+        Real.sqrt (Var[simY m W Z; μ]) / ∫ ω, simY m W Z ω ∂μ ≠
           Real.sqrt (cw ^ 2 + cz ^ 2)) := by
-  have hcv : Real.sqrt (Var[simY m W Z₁; μ]) / ∫ ω, simY m W Z₁ ω ∂μ =
+  have hcv : Real.sqrt (Var[simY m W Z; μ]) / ∫ ω, simY m W Z ω ∂μ =
       Real.sqrt (cw ^ 2 + cz ^ 2) / 2 := by
-    rw [variance_y_eq hW hZ₁ hZ₂ hWW hZZ₁ hZZ₂ hWZ₁ hWZ₂ hZ₁₂ m,
-      mean_y_eq m (hW.integrable one_le_two) (hZ₁.integrable one_le_two) hW1 hZ1,
+    rw [variance_y_eq hW hZ hWW hZZ hWZ m,
+      mean_y_eq m (hW.integrable one_le_two) (hZ.integrable one_le_two) hW1 hZ1,
       sqrt_sq_mul_div_four hm.le]
     field_simp
   refine ⟨hcv, fun hc ↦ ?_⟩

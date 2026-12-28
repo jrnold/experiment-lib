@@ -45,27 +45,27 @@ open ExperimentLib.Statistics.Regression ExperimentLib.Statistics.GeoExperiments
 /-! ### Section 3: the linear model -/
 
 /-- Equation (1): the design matrix, columns `1`, `y_{i,0}`, `δ_i`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1_design := geoDesign
 /-- Equation (1): the weights `w_i = 1/y_{i,0}`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1_weights := geoWeights
 /-- Equation (1): the mean `β₀ + β₁ y_{i,0} + β₂ δ_i`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1_mean := geoDesign_mulVec
 
 /-- A WLS fit of the spend model on the control geos; its coefficients enter Equation (3) as
 given numbers, and there is no claim about the fit to prove. -/
-paper_not_formalized "Equation (2)"
+paper_not_formalized "Equation (2)" (scope := definition)
 
 /-- Equation (3): the ad spend differential, test spend minus the counterfactual. -/
-@[paper_result "Equation (3)" (verdict := asStated)]
+@[paper_result "Equation (3)" (verdict := asStated) (scope := definition)]
 alias eq_3 := spendDifferential
 /-- Equation (3): in treatment geos, `δ_i = s_{i,1} - (γ₀ + γ₁ s_{i,0})`. -/
-@[paper_result "Equation (3)" (verdict := asStated)]
+@[paper_result "Equation (3)" (verdict := asStated) (scope := definition)]
 alias eq_3_treated := spendDifferential_of_mem
 /-- Equation (3): control geos have zero differential. -/
-@[paper_result "Equation (3)" (verdict := asStated)]
+@[paper_result "Equation (3)" (verdict := asStated) (scope := definition)]
 alias eq_3_control := spendDifferential_of_not_mem
 
 /-! ### Section 5: design -/
@@ -80,7 +80,7 @@ alias eq_4 := var_wlsEstimate_beta2_eq_eq4
 alias eq_4_general_weights := eq4_general_weights_counterexample
 
 /-- Equation (5): `ρ²_{yδ}`, with unweighted means. -/
-@[paper_result "Equation (5)" (verdict := asStated)]
+@[paper_result "Equation (5)" (verdict := asStated) (scope := definition)]
 alias eq_5 := rhoSq
 
 /-- Equation (6): the proportional allocation, reading the unindexed sum as over `T` (the
@@ -93,7 +93,7 @@ alias eq_6_sum := sum_propAllocation
 
 /-- An approximation of `σ_ε` by the residual variance of a reduced model on pseudo data; a
 heuristic with no exact claim. -/
-paper_not_formalized "Equation (7)"
+paper_not_formalized "Equation (7)" (scope := imprecise)
 
 /-- Ranking geos and treating one per group of `M` treats `N/M` geos. -/
 @[paper_result "Section 5, rank-and-group assignment" (verdict := asStated)]
@@ -103,11 +103,11 @@ alias sec5_rankGroup_card := card_rankGroupTreated
 alias sec5_rankGroup_prob := card_rankGroup_choices_mem
 
 /-- `2 √(average variance)`: a rule of thumb (2 for `z_{0.975}`), a definition with no claim. -/
-paper_not_formalized "Section 5, half width"
+paper_not_formalized "Section 5, half width" (scope := definition)
 
 /-- The 10% reduction, the optimism of reusing pretest data, and Figure 5 are empirical, on data
 not in the paper. -/
-paper_not_formalized "Section 5, empirical claims"
+paper_not_formalized "Section 5, empirical claims" (scope := noClaim)
 
 /-! ### Section 4 and footnote 2 -/
 

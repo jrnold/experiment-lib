@@ -11,7 +11,8 @@ Checks, with exact `Fraction` arithmetic, the formulas formalized in
 * the lift model of the appendix: closed forms of the send and receive lifts, the first-order
   coefficients of Propositions 1 and 2, the inverted `u` of Proposition 1, the wrong limit of
   Proposition 2, the slips of equation (21), and the affinity contrast of Section 3;
-* the recipient-side permutation counterexample of Section 5.
+* the recipient-side relabelling example of Section 5, in which the test rejects at every
+  assignment with both arms nonempty although no message depends on its recipient's arm.
 """
 
 from __future__ import annotations
@@ -86,7 +87,7 @@ def test_self_messages_break_placebo_equality():
 
 
 def test_pair_counts_eq_8_9():
-    """Equations (8), (9): exact counts are n(n-1) p^2 e_tc. off the diagonal, not n^2 p^2."""
+    """Equations (8), (9): exact counts are n(n-1) p^2 etc. off the diagonal, not n^2 p^2."""
     for n in (1, 2, 3, 4):
         for p in (F(1, 2), F(1, 5)):
             for a in (True, False):
@@ -105,7 +106,7 @@ def test_pair_counts_eq_8_9():
 
 def test_eq_10_conditional_reading():
     """Equation (10): E(M_ab / N_ab | N_ab > 0) = S / (n (n - 1)) for every class and every p,
-    while the unconditional expectation with 0/0 := 0 depends on the class when p != 1/2."""
+    while the unconditional expectations with 0/0 := 0 are never all equal (n >= 2, S > 0)."""
     n = 3
     for p in (F(1, 2), F(1, 3)):
         for a in (True, False):
@@ -118,15 +119,44 @@ def test_eq_10_conditional_reading():
                         num += weight(z, p) * F(class_total(M3, z, a, b), c)
                         den += weight(z, p)
                 assert num / den == F(S3, n * (n - 1))
-    p = F(1, 3)
 
-    def zero_conv(a, b):
+    def zero_conv(a, b, p):
         def f(z):
             c = class_count(z, a, b, False)
             return F(class_total(M3, z, a, b), c) if c else F(0)
         return expect(f, n, p)
 
-    assert zero_conv(True, True) != zero_conv(False, False)
+    for p in (F(1, 3), F(1, 2), F(3, 4)):
+        assert (zero_conv(True, True, p) != zero_conv(False, False, p)) == (p != F(1, 2))
+        assert len({zero_conv(a, b, p) for a in (True, False) for b in (True, False)}) > 1
+
+
+def test_eq_10_class_given_its_size_is_not_uniform():
+    """Given N_TT = 2, the TT class is a pair of opposite edges, not any 2 of the 6 edges; only
+    the inclusion probability of a single pair is uniform."""
+    n = 3
+    classes = {frozenset((i, j) for i in range(n) for j in range(n)
+                         if i != j and z[i] and z[j])
+               for z in assignments(n) if class_count(z, True, True, False) == 2}
+    assert len(classes) == 3  # of the 15 pairs of edges
+
+
+def test_perfect_affinity_eq_13_general_outcomes():
+    """Equation (13) needs no restriction on what TT messages depend on: here they also depend
+    on the arm of a third unit, and rise for one pair only."""
+    def msg(z, i, j):
+        return M3[i][j] + (4 if (i, j) == (0, 1) and z[0] and z[1] and z[2] else 0)
+
+    def total(z, a, b):
+        return sum(msg(z, i, j) for i in range(3) for j in range(3)
+                   if i != j and z[i] == a and z[j] == b)
+
+    for p in (F(1, 3), F(1, 2), F(4, 5)):
+        e = {(a, b): expect(lambda z: total(z, a, b), 3, p)
+             for a in (True, False) for b in (True, False)}
+        r = (1 - p) / p
+        assert r ** 2 * e[True, True] > r * e[True, False] == r * e[False, True]
+        assert r * e[False, True] == e[False, False]
 
 
 def test_no_response_eq_12_and_perfect_affinity_eq_13():
@@ -156,17 +186,29 @@ def test_no_response_eq_12_and_perfect_affinity_eq_13():
 
 
 def test_identification_eq_17_19():
-    p = F(2, 7)
-    s0 = F(11)
-    tt1 = F(19)          # normalized TT total, the same at every ramp (equation (16))
-    e_tt_p = p ** 2 * tt1
-    e_cc_p = (1 - p) ** 2 * s0
-    assert tt1 - s0 == e_tt_p / p ** 2 - e_cc_p / (1 - p) ** 2
-    e_tc1, e_ct1 = F(5), F(3)
-    m0_tc = m0_ct = p * (1 - p) * s0
-    alpha18 = (e_ct1 - m0_ct) / (e_tc1 - m0_tc)
-    alpha19 = (e_ct1 - p / (1 - p) * e_cc_p) / (e_tc1 - p / (1 - p) * e_cc_p)
-    assert alpha18 == alpha19
+    """Enumerate M_ij(z) under Bernoulli(p). CC messages stay at baseline, TT messages gain the
+    same amount at every ramp, control replies and treated sends to control rise."""
+    def msg(z, i, j):
+        extra = {(True, True): 3, (True, False): 5, (False, True): 2, (False, False): 0}
+        return M3[i][j] + extra[z[i], z[j]]
+
+    def total(z, a, b):
+        return sum(msg(z, i, j) for i in range(3) for j in range(3)
+                   if i != j and z[i] == a and z[j] == b)
+
+    everyone = (True,) * 3
+    target = total(everyone, True, True) - class_total(M3, everyone, True, True)
+    assert target == 18
+    for p in (F(2, 7), F(1, 2), F(4, 5)):
+        e = {(a, b): expect(lambda z: total(z, a, b), 3, p)
+             for a in (True, False) for b in (True, False)}
+        e0 = {(a, b): expect(lambda z: class_total(M3, z, a, b), 3, p)
+              for a in (True, False) for b in (True, False)}
+        assert e[True, True] == p ** 2 * total(everyone, True, True)        # equation (16)
+        assert target == e[True, True] / p ** 2 - e[False, False] / (1 - p) ** 2
+        alpha18 = (e[False, True] - e0[False, True]) / (e[True, False] - e0[True, False])
+        cc = p / (1 - p) * e[False, False]
+        assert alpha18 == (e[False, True] - cc) / (e[True, False] - cc) == F(2, 5)
 
 
 # ---------------------------------------------------------------------------
@@ -226,6 +268,30 @@ def test_prop_1_coefficient_and_inverted_u():
     up = 1 / r - 1
     printed = r * (1 + 2 * p * up) / ((1 - a) * (1 + up))
     assert true_coef == F(3, 2) and printed == F(3)
+    # The two coefficients agree exactly when p = 1/2 or q1 = q2 or q1 = -q2.
+    for p in (F(1, 4), F(1, 2), F(2, 3)):
+        for r in (F(2), F(1), F(-1), F(1, 3), F(-3)):
+            up = 1 / r - 1
+            printed = r * (1 + 2 * p * up) / (1 + up)
+            assert (printed == 1 + 2 * p * (r - 1)) == (p == F(1, 2) or r in (1, -1))
+    # The two recommended cases: the first-order coefficient is q1/(1-a).
+    for p, u in ((F(1, 2), F(3)), (F(1, 5), F(0))):
+        assert (1 + 2 * p * u) / (1 + u) == 1
+
+
+def test_appendix_mr_t_display():
+    """The MR_T display has M_TC for M_CT with weight 1 - p, and its closed form has p q2 a for
+    (1 - p) q2 a, so the closed form is wrong; the final receive-lift numerator is right."""
+    for p, a, u in PARAMS:
+        q = F(1, 10)
+        d = 1 - a ** 2
+        tt, _, ct, _ = model(p, a, (1 + u) * q, q)
+        # the display omits the baseline 1 +, which contributes p + (1 - p) = 1
+        true = (tt + ct) / p - 1
+        assert true == (p * (1 + u) * q * (1 + a) + (1 - p) * q * a) / d
+        printed = (p * (1 + u) * q * (1 + a) + p * q * a) / d
+        assert (true == printed) == (p == F(1, 2) or a == 0)
+        assert true - p * q / d == q * (a + p * u * (1 + a)) / d
 
 
 def test_prop_1_remark_signs():
@@ -307,3 +373,41 @@ def test_recipient_permutation_distribution_differs():
             perm[t2] = perm.get(t2, 0) + weight(z, p) * weight(wv, p)
     assert obs == {0: F(3, 4), 2: F(1, 4)}
     assert perm[2] == F(1, 16)
+
+
+def receive_contrast(z, w):
+    """Mean messages received, label w = 1 minus w = 0, when M_ij(z) = z_i for i != j."""
+    n = len(z)
+    recv = [sum(z[i] for i in range(n) if i != j) for j in range(n)]
+    one = [recv[j] for j in range(n) if w[j]]
+    zero = [recv[j] for j in range(n) if not w[j]]
+    return F(sum(one), len(one)) - F(sum(zero), len(zero))
+
+
+def test_recipient_relabelling_rejects():
+    """M_ij(z) = z_i depends on no recipient's arm, yet the recipient-side test on the mean
+    messages received has p-value 1/(2^n - 2) at every assignment with both arms nonempty."""
+    for n in (2, 3, 4, 6):
+        both = [z for z in assignments(n) if any(z) and not all(z)]
+        assert len(both) == 2 ** n - 2
+        for z in both:
+            obs = receive_contrast(z, z)
+            assert obs == -1
+            assert [w for w in both if receive_contrast(z, w) <= obs] == [z]
+        level = F(1, 2 ** n - 2)
+        reject = F(len(both), 2 ** n)
+        assert reject == 1 - F(2, 2 ** n)
+        assert (reject > level) == (n >= 3)
+
+
+def test_recipient_relabelling_depends_on_the_statistic():
+    """In the same example the messages per edge, M_TT/N_TT - M_TC/N_TC, are 0 under every
+    labelling, so a test built on them does not reject."""
+    n = 4
+    both = [z for z in assignments(n) if any(z) and not all(z)]
+    for z in both:
+        for w in both:
+            tt = [z[i] for i in range(n) for j in range(n) if i != j and z[i] and w[j]]
+            tc = [z[i] for i in range(n) for j in range(n) if i != j and z[i] and not w[j]]
+            if tt and tc:
+                assert F(sum(tt), len(tt)) - F(sum(tc), len(tc)) == 0

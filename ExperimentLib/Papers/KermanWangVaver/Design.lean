@@ -17,10 +17,13 @@ shows how the scale (8) responds to rescaling the control and treatment series.
 * `card_pair_choices_mem`: in the paired assignment each geo is treated in half the
   assignments.
 * `window_injective`, `window_T_sub_one`, `window_image_eq_univ`: the circular data sets.
-* `section42_event`, `section42_measure`, `section42_halfWidth`: the `1/f` scaling.
+* `section42_event`, `section42_measure`, `section42_halfWidth`, `section42_scale`: the `1/f`
+  scaling.
 * `section43_*`: the arithmetic of the worked example.
 * `section96_control`, `section96_treatment`: the scale (8) is invariant under rescaling `x`,
   and scales with `y`.
+* `section96_treatment_lt`, `section96_treatment_cost`: a larger treatment group raises the scale
+  at fixed cost, and leaves it unchanged when the cost grows in proportion.
 
 ## References
 
@@ -113,6 +116,14 @@ theorem section42_halfWidth (qlo qhi f : ℝ) :
     (qhi / f - qlo / f) / 2 = 1 / f * ((qhi - qlo) / 2) := by
   ring
 
+/-- **Section 4.2, through Equation (8).** Multiplying the cost intensity `c̄` by `f` divides the
+scale (8) by `f`. The half-width is this scale times a t quantile, whatever the location of the
+posterior, so this does not need `Δ_resp` to stay the same when the spend changes. -/
+theorem section42_scale (V : Matrix (Fin 2) (Fin 2) ℝ) (s f cbar T a : ℝ) :
+    scaleIROAS V s (f * cbar) T a = scaleIROAS V s cbar T a / f := by
+  rw [scaleIROAS, scaleIROAS]
+  ring
+
 /-! ### Section 4.3: the worked example -/
 
 /-- **Section 4.3.** The rescaled half-width `0.5 · 22,000/20,000 = 0.55`. -/
@@ -202,5 +213,21 @@ theorem section96_treatment (x y : ι → ℝ) {κ : ℝ} (hκ : 0 ≤ κ) (cbar
     tbrScale x (κ • y) cbar T a = κ * tbrScale x y cbar T a := by
   rw [tbrScale, tbrScale, scaleIROAS, scaleIROAS, section96_residSD_smul _ _ hκ]
   ring
+
+/-- **Section 9.6, a larger treatment group at fixed cost.** If the scale (8) is positive,
+multiplying `y_t` by `κ > 1` with the cost fixed strictly increases it, so it does not "lower
+uncertainty". -/
+theorem section96_treatment_lt (x y : ι → ℝ) {κ : ℝ} (hκ : 1 < κ) {cbar T a : ℝ}
+    (hpos : 0 < tbrScale x y cbar T a) :
+    tbrScale x y cbar T a < tbrScale x (κ • y) cbar T a := by
+  rw [section96_treatment x y (by linarith) cbar T a]
+  exact lt_mul_of_one_lt_left hpos hκ
+
+/-- **Section 9.6, a larger treatment group with proportional cost.** If `y_t` and the cost
+intensity `c̄` are both multiplied by `κ > 0`, the scale (8) does not change. -/
+theorem section96_treatment_cost (x y : ι → ℝ) {κ : ℝ} (hκ : 0 < κ) (cbar T a : ℝ) :
+    tbrScale x (κ • y) (κ * cbar) T a = tbrScale x y cbar T a := by
+  rw [section96_treatment x y hκ.le, tbrScale, tbrScale, section42_scale]
+  exact mul_div_cancel₀ _ hκ.ne'
 
 end ExperimentLib.KermanWangVaver

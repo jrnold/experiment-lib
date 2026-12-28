@@ -59,7 +59,10 @@ def test_eq9_closed_form_and_prediction_identity():
 def test_eq5_eq6_rearrangement():
     rng = random.Random(2)
     for _ in range(50):
-        v = [[F(rng.randint(1, 9)), F(rng.randint(-3, 3))], [None, F(rng.randint(1, 9))]]
+        v = [
+            [F(rng.randint(1, 9)), F(rng.randint(-3, 3))],
+            [None, F(rng.randint(1, 9))],
+        ]
         v[1][0] = v[0][1]
         T = F(rng.randint(1, 12))
         sigma2 = F(rng.randint(1, 9), rng.randint(1, 4))
@@ -131,7 +134,11 @@ def test_eq10_excess_rate():
         bound = s / cbar * math.sqrt(T) * float((1 + (a - mean) ** 2 / var) / (2 * n))
         assert 0 <= scale - floor <= bound + 1e-12
         # Equation (10) identity
-        alt = s / (cbar * math.sqrt(T)) * math.sqrt(1 + T / n * float(1 + (a - mean) ** 2 / var))
+        alt = (
+            s
+            / (cbar * math.sqrt(T))
+            * math.sqrt(1 + T / n * float(1 + (a - mean) ** 2 / var))
+        )
         assert math.isclose(scale, alt, rel_tol=1e-12)
 
 
@@ -250,6 +257,85 @@ def test_section43_arithmetic():
     assert F(1029, 1000) < ratio < F(103, 100)
 
 
+def test_section42_scale_in_spend():
+    """Equation (8) with f * cbar in place of cbar is (8) divided by f (squares compared)."""
+    rng = random.Random(7)
+    for _ in range(30):
+        q = F(rng.randint(1, 9), rng.randint(1, 9))
+        s, cbar, f, T = (F(rng.randint(1, 9), rng.randint(1, 5)) for _ in range(4))
+        assert (s / (f * cbar)) ** 2 * (q + 1 / T) == (s / cbar) ** 2 * (
+            q + 1 / T
+        ) / f**2
+
+
+def test_section96_larger_treatment_group():
+    """A larger treatment group raises (8) at fixed cost, and leaves it fixed at cost * k."""
+    rng = random.Random(8)
+    checked = 0
+    for _ in range(30):
+        n = rng.randint(4, 9)
+        x, y = rand_series(rng, n), rand_series(rng, n)
+        v, _, var = closed_form_v(x)
+        if var == 0:
+            continue
+        a, T, cbar, k = F(rng.randint(-9, 9)), F(5), F(2), F(rng.randint(2, 9))
+
+        def scale_sq(ys, c, x=x, n=n, v=v, a=a, T=T):
+            s2 = sum(r * r for r in ols_resid(x, ys)) / (n - 2)
+            return s2 / c**2 * (quad(v, a) + 1 / T)
+
+        ky = [k * yi for yi in y]
+        assert scale_sq(ky, cbar) == k**2 * scale_sq(y, cbar)
+        assert scale_sq(ky, k * cbar) == scale_sq(y, cbar)
+        if scale_sq(y, cbar) > 0:
+            assert scale_sq(ky, cbar) > scale_sq(y, cbar)
+            checked += 1
+    assert checked > 10
+
+
+def test_section95_width_can_fall_when_the_mean_moves():
+    """(C/s)^2 (12)^2 = T^2 Q_T + T need not increase in T while x_bar_T moves."""
+    x = [F(99), F(101)] * 4  # n = 8, mean 100, variance 1
+    v, mean, var = closed_form_v(x)
+    assert (mean, var) == (100, 1)
+    test_period = [F(110), F(90)]
+
+    def width_sq(T):
+        return T**2 * quad(v, sum(test_period[:T]) / T) + T
+
+    assert width_sq(1) == F(109, 8)  # 13.625
+    assert width_sq(2) == F(5, 2)
+    # With x_bar_T fixed it increases.
+    fixed = [T**2 * quad(v, F(100)) + T for T in range(1, 9)]
+    assert fixed == sorted(fixed)
+
+
+def test_section97_deming_slope_free_of_the_correlation():
+    """At d = Var(y)/Var(x) the Deming slope is sign(s_xy) (Var(y)/Var(x))^(1/2)."""
+    rng = random.Random(9)
+    for _ in range(50):
+        # Var(x) = p^2 and Var(y) = q^2, so that every square root is rational.
+        p, q = F(rng.randint(1, 9), 2), F(rng.randint(1, 9), 3)
+        sxx, syy = p**2, q**2
+        for rho in (F(9, 10), F(1, 2), F(1, 10**6), F(-1, 10**6), F(-1, 2)):
+            sxy = rho * p * q
+            d = syy / sxx
+            assert syy - d * sxx == 0
+            root = 2 * (q / p) * abs(sxy)
+            assert root**2 == (syy - d * sxx) ** 2 + 4 * d * sxy**2
+            slope = (syy - d * sxx + root) / (2 * sxy)
+            assert slope == (q / p if rho > 0 else -q / p)
+
+
 def test_section91_t_moments():
-    # nu = n - 2 > 2 iff n > 4
-    assert [n for n in range(3, 10) if n - 2 > 2] == [5, 6, 7, 8, 9]
+    """The second moment of t with n - 2 degrees of freedom: divergent at n = 4, finite at 5."""
+    from scipy import integrate, stats
+
+    def shell(nu, r):  # the integral of x^2 over r < x < 2r
+        return integrate.quad(lambda u: u * u * stats.t.pdf(u, nu), r, 2 * r)[0]
+
+    # nu = 2 (n = 4): each doubling adds the same amount, so the integral diverges like log r.
+    assert math.isclose(shell(2, 1e4), shell(2, 1e3), rel_tol=1e-3)
+    # nu = 3 (n = 5): each doubling adds half as much, a convergent geometric tail.
+    assert math.isclose(shell(3, 2e3) / shell(3, 1e3), 0.5, rel_tol=1e-3)
+    assert math.isclose(stats.t.var(3), 3.0)

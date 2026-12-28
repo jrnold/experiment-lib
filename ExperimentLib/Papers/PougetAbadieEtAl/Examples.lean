@@ -1,14 +1,15 @@
 module
 
+public import ExperimentLib.Papers.PougetAbadieEtAl.Linear
 public import ExperimentLib.Papers.PougetAbadieEtAl.Variance
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
-# Counterexamples to Theorems 1, 2, and 3 of Pouget-Abadie et al. (2019)
+# Counterexamples to Theorems 1 to 4 of Pouget-Abadie et al. (2019)
 
-Exact instances, evaluated from the closed forms in `Variance.lean`.
+Exact instances, evaluated from the closed forms in `Variance.lean` and `Linear.lean`.
 
 * **Theorem 1.** With `M = 4` clusters of `k` units, `m₁ = 2`, `n₁t = k`, `m₂t = 1` and outcomes
   `1` on clusters 2 and 3 (Fisher's null), the remainder `var(Δ) - σ²_cr - σ²_cbr -
@@ -19,6 +20,9 @@ Exact instances, evaluated from the closed forms in `Variance.lean`.
 * **Theorem 3.** With `M = 4`, `k = 2`, `m₁ = 2`, `n₁t = 2`, `m₂t = 1` and outcomes `1` on
   clusters 2 and 3: `var(Δ) = 8/9`, the printed formula gives `62/21`
   (`thm3_counterexample`).
+* **Theorem 4.** With clusters of two units, each the other's only neighbour, `ρ_C = 1` and
+  `E(Δ) = -γ/(2m₁-1) - γ` for all arm sizes, at least `2|γ|` away from the printed `γρ_C = γ`
+  (`expect_deltaLin_partner`, `thm4_counterexample`).
 
 ## References
 
@@ -250,5 +254,75 @@ theorem thm3_counterexample :
     rw [h1, h2]
     simp only [Fintype.card_fin]
     norm_num
+
+/-! ### Theorem 4 -/
+
+/-- The [partner graph](goal): clusters of two units, each unit's only neighbour being the other
+unit of its cluster. -/
+def partnerNb (i : C × Fin 2) : Finset (C × Fin 2) := {(i.1, i.2.rev)}
+
+/-- [The partner graph's neighbourhood weights are interference weights](goal). -/
+theorem partner_weights : InterferenceWeights (nbWeight (partnerNb (C := C))) :=
+  nbWeight_spec _ (fun _ => singleton_nonempty _) fun i hi => by
+    have h : i.2 = i.2.rev := congrArg Prod.snd (mem_singleton.mp hi)
+    revert h
+    generalize i.2 = a
+    revert a
+    decide
+
+/-- In the partner graph every neighbour is in the unit's own cluster: [`ρ_C = 1`](goal), for a
+[nonempty set of clusters](hyp:hC). -/
+theorem rhoC_partner (hC : 0 < Fintype.card C) :
+    rhoC (nbWeight (partnerNb (C := C))) (Prod.fst : C × Fin 2 → C) = 1 := by
+  rw [rhoC_nbWeight]
+  have h : ∀ i : C × Fin 2, (((partnerNb i).filter fun j => j.1 = i.1).card : ℝ) /
+      ((partnerNb i).card : ℝ) = 1 := fun i => by simp [partnerNb, filter_singleton]
+  rw [sum_congr rfl fun i _ => h i, sum_const, nsmul_eq_mul, mul_one, card_univ]
+  have : (0 : ℝ) < Fintype.card (C × Fin 2) := by
+    rw [Fintype.card_prod, Fintype.card_fin]; exact_mod_cast Nat.mul_pos hC two_pos
+  exact div_self this.ne'
+
+/-- **Theorem 4 in the partner graph.** With [nondegenerate arms](hyp:h),
+[`E(Δ) = -γ/(2m₁-1) - γ`](goal), while the printed value is `γρ_C = γ`. -/
+theorem expect_deltaLin_partner {m1 n1t m2t : ℕ} (h : Sizes C 2 m1 n1t m2t)
+    (a0 : C × Fin 2 → ℝ) (β γ : ℝ) :
+    hierE 2 m1 n1t m2t (deltaLin n1t m2t a0 β γ (nbWeight partnerNb)) =
+      -γ / (2 * (m1 : ℝ) - 1) - γ := by
+  have hM : (2 : ℝ) ≤ Fintype.card C := by exact_mod_cast h.M_two
+  have h1 : (Fintype.card C : ℝ) - 1 ≠ 0 := by linarith
+  rw [expect_deltaLin h partner_weights, rhoC_partner (by have := h.M_two; omega)]
+  have e : γ * ((Fintype.card C : ℝ) * 1 - 1) / ((Fintype.card C : ℝ) - 1) = γ := by
+    rw [mul_one, mul_div_assoc, div_self h1, mul_one]
+  rw [e, sub_self, zero_mul, zero_div, add_zero, mul_one, Nat.cast_ofNat, mul_comm (m1 : ℝ)]
+
+/-- **Theorem 4's printed sign is wrong.** [However large the arms are required to be, there is a
+hierarchical design with clusters of two units on the partner graph, where `ρ_C = 1`, with
+`E(Δ) = -γ/(2m₁-1) - γ`, at least `2|γ|` away from the printed `γρ_C`](goal). -/
+theorem thm4_counterexample (R : ℕ) :
+    ∃ M m1 n1t m2t : ℕ, R ≤ m1 ∧ R ≤ M - m1 ∧ Sizes (Fin M) 2 m1 n1t m2t ∧
+      InterferenceWeights (nbWeight (partnerNb (C := Fin M))) ∧
+      rhoC (nbWeight (partnerNb (C := Fin M))) Prod.fst = 1 ∧
+      ∀ (a0 : Fin M × Fin 2 → ℝ) (β γ : ℝ),
+        hierE 2 m1 n1t m2t (deltaLin n1t m2t a0 β γ (nbWeight partnerNb)) =
+            -γ / (2 * (m1 : ℝ) - 1) - γ ∧
+          2 * |γ| ≤ |hierE 2 m1 n1t m2t (deltaLin n1t m2t a0 β γ (nbWeight partnerNb)) -
+            γ * rhoC (nbWeight (partnerNb (C := Fin M))) Prod.fst| := by
+  have hS : Sizes (Fin (2 * R + 3)) 2 (R + 1) 1 1 :=
+    { m1_pos := by omega
+      m2_two := by rw [Fintype.card_fin]; omega
+      n1t_pos := one_pos
+      n1t_lt := by omega
+      m2t_pos := one_pos
+      m2t_lt := by rw [Fintype.card_fin]; omega }
+  have hρ := rhoC_partner (C := Fin (2 * R + 3)) (by rw [Fintype.card_fin]; omega)
+  refine ⟨2 * R + 3, R + 1, 1, 1, by omega, by omega, hS, partner_weights, hρ, fun a0 β γ => ?_⟩
+  have hE := expect_deltaLin_partner hS a0 β γ
+  refine ⟨hE, ?_⟩
+  rw [hE, hρ]
+  set d : ℝ := 2 * ((R + 1 : ℕ) : ℝ) - 1
+  have hd : 0 < d := by simp only [d]; push_cast; linarith [(R.cast_nonneg : (0 : ℝ) ≤ R)]
+  have e : -γ / d - γ - γ * 1 = -(γ * (2 + 1 / d)) := by ring
+  rw [e, abs_neg, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 + 1 / d), mul_comm 2]
+  exact mul_le_mul_of_nonneg_left (by linarith [one_div_pos.mpr hd]) (abs_nonneg γ)
 
 end ExperimentLib.PougetAbadieEtAl

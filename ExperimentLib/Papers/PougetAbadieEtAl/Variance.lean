@@ -21,7 +21,8 @@ remainder is `O(M²σ²_cr/(n₁N²))`; its Theorem 2 claims `E(σ̂²) ≥ var(
 
     E(σ̂²) - var(Δ) = E_W S_{cr}(y1-y0)/n₁ - M S⁺_tc/(N n₁),
 
-which is negative when the effect is constant within clusters and varies across them.
+which is negative when the effect is constant within clusters and varies across them (clusters of
+at least two units; for singleton clusters the gap is zero).
 
 ## Main definitions
 

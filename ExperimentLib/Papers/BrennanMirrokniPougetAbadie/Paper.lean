@@ -33,24 +33,24 @@ open ExperimentLib.BrennanMirrokniPougetAbadie
 /-! ### The model and the design -/
 
 /-- Equation (1): the linear potential outcomes model `Y_i = α_i + β_i Z_i + γ_i e_i`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1 := linOutcome
 
 /-- Equation (2): the dose of an interference unit, the weighted average of its neighbours'
 assignments. -/
-@[paper_result "Equation (2)" (verdict := asStated)]
+@[paper_result "Equation (2)" (verdict := asStated) (scope := definition)]
 alias eq_2_dose := dose
 /-- Equation (2): the exposure of an experimental unit, the weighted average of its neighbours'
 doses. -/
-@[paper_result "Equation (2)" (verdict := asStated)]
+@[paper_result "Equation (2)" (verdict := asStated) (scope := definition)]
 alias eq_2_expo := expo
 
 /-- Definition 3.1: the balanced `K`-cluster design treats `K_T` of the `K` clusters, chosen
 uniformly at random (complete randomization of clusters). -/
-@[paper_result "Definition 3.1" (verdict := asStated)]
+@[paper_result "Definition 3.1" (verdict := asStated) (scope := definition)]
 alias def_3_1_design := balancedDesign
 /-- Definition 3.1: the clusterings into clusters of equal size. -/
-@[paper_result "Definition 3.1" (verdict := asStated)]
+@[paper_result "Definition 3.1" (verdict := asStated) (scope := definition)]
 alias def_3_1_balanced := Balanced
 
 /-- Lemma F.3: the exposure is linear in the assignment, `e = CZ`. -/

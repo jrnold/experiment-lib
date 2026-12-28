@@ -1,6 +1,8 @@
 module
 
 public import ExperimentLib.Papers.SaintJacquesSorensonChenXu.LiftModel
+public import ExperimentLib.Papers.SaintJacquesSorensonChenXu.PerEdge
+public import ExperimentLib.Papers.SaintJacquesSorensonChenXu.Relabelling
 public import ExperimentLib.Meta.ResultsIndex
 
 /-!
@@ -38,6 +40,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/saint-jacques-sorenson-chen-xu-proof-check.md"
   folders := ["ExperimentLib/Papers/SaintJacquesSorensonChenXu"]
   source := .latex
+  review := .rederivation
 
 /-! ### §1 and §2 -/
 
@@ -55,13 +58,13 @@ paper_not_formalized "Equation (5)"
 /-! ### §3: edge classes -/
 
 /-- The class total `M_ab` over ordered pairs `i ≠ j`. -/
-@[paper_result "Equation (6)" (verdict := asStated)]
+@[paper_result "Equation (6)" (verdict := asStated) (scope := definition)]
 alias classTotal := ExperimentLib.Dyadic.classTotal
 /-- The class count `N_ab` over ordered pairs `i ≠ j`. -/
-@[paper_result "Equation (6)" (verdict := asStated)]
+@[paper_result "Equation (6)" (verdict := asStated) (scope := definition)]
 alias classCount := ExperimentLib.Dyadic.classCount
 /-- The class count with the diagonal, as the display `∑_{i,j}` literally reads. -/
-@[paper_result "Equation (6)" (verdict := asStated)]
+@[paper_result "Equation (6)" (verdict := asStated) (scope := definition)]
 alias classCountDiag := ExperimentLib.Dyadic.classCountDiag
 
 /-- Under a placebo at `p = 1/2` the four class expectations are equal. -/
@@ -83,10 +86,13 @@ alias eq9_printed_false := SaintJacquesSorensonChenXu.eq9_printed_false
 @[paper_result "Equation (9)" (verdict := corrected) (severity := minor)]
 alias eq9_corrected := SaintJacquesSorensonChenXu.eq9_corrected
 
-/-- The ratios `M_ab/N_ab` are undefined when a class is empty; conditional on a nonempty class
-each has expectation `S/(n(n-1))` for every `p` (exact enumeration in the mirror test). Not
-formalized: needs pair inclusion conditional on the arm size. -/
-paper_not_formalized "Equation (10)" (severity := remark)
+/-- `M_ab/N_ab` is undefined when a class is empty. Given that the class is nonempty, the expected
+messages per edge agree across the four classes at every `p`, for `n ≥ 2`. -/
+@[paper_result "Equation (10)" (verdict := asStated) (severity := remark)]
+alias eq10_placebo := SaintJacquesSorensonChenXu.eq10_placebo
+/-- The common value is `S/(n(n-1))`, the average over ordered pairs `i ≠ j`. -/
+@[paper_result "Equation (10)" (verdict := asStated) (severity := remark)]
+alias eq10_value := SaintJacquesSorensonChenXu.perEdge_eq
 
 /-- Under a placebo the normalized class expectations agree. -/
 @[paper_result "Equation (11)" (verdict := asStated)]
@@ -111,8 +117,8 @@ alias affinity_contrast4_eq := SaintJacquesSorensonChenXu.affinityContrast4_eq
 @[paper_result "§3 affinity contrast" (verdict := corrected) (severity := moderate)]
 alias affinity_contrast4_eq_zero_iff := SaintJacquesSorensonChenXu.affinityContrast4_eq_zero_iff
 
-/-- Under perfect affinity with a positive effect, the normalized TT expectation exceeds the other
-three, which agree. -/
+/-- If messages change only on treated-to-treated pairs, never fall there, and rise on some pair,
+the normalized TT expectation exceeds the other three, which agree. -/
 @[paper_result "Equation (13)" (verdict := asStated)]
 alias eq13_perfect_affinity := SaintJacquesSorensonChenXu.eq13_perfect_affinity
 
@@ -124,15 +130,15 @@ alias eq13_perfect_affinity := SaintJacquesSorensonChenXu.eq13_perfect_affinity
 alias eq14_placebo := SaintJacquesSorensonChenXu.E_placebo
 
 /-- The first equality of (15): CC totals agree with the placebo world under every assignment. -/
-@[paper_result "Equation (15)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (15)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq15_cc_undisturbed := SaintJacquesSorensonChenXu.CCUndisturbed
 /-- The second equality of (15) holds for normalized totals only: `E_p M_CC = (1-p)^2 S`. -/
-@[paper_result "Equation (15)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (15)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq15_normalized := SaintJacquesSorensonChenXu.E_ccTotal_of_undisturbed
 
-/-- Ramp invariance holds for normalized totals: `E_p M_TT = p^2 M_TT(1)`; raw totals vary
-with `p`. -/
-@[paper_result "Equation (16)" (verdict := asStated) (severity := nit)]
+/-- Assumption (16), read for normalized totals: `E_p M_TT = p^2 M_TT(1)` (raw totals vary with
+`p`). -/
+@[paper_result "Equation (16)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq16_tt_ramp_invariant := SaintJacquesSorensonChenXu.TTRampInvariant
 
 /-- The total effect is `E_p M_TT/p^2 - E_p M_CC/(1-p)^2`; the text's target `M^0_TT(0)` should
@@ -141,10 +147,10 @@ read `M^0_TT(1)`. -/
 alias eq17_identification := SaintJacquesSorensonChenXu.eq17_identification
 
 /-- The response rate as extra CT over extra TC messages, in expectation. -/
-@[paper_result "Equation (18)" (verdict := asStated)]
+@[paper_result "Equation (18)" (verdict := asStated) (scope := definition)]
 alias eq18_alpha := SaintJacquesSorensonChenXu.alphaDef
 /-- In the lift model, the ratio (18) is `α`. -/
-@[paper_result "Equation (18)" (verdict := asStated)]
+@[paper_result "Equation (18)" (verdict := asStated) (scope := definition)]
 alias eq18_alpha_model := SaintJacquesSorensonChenXu.alpha_model
 
 /-- With undisturbed CC edges, `α` is identified from observed class expectations. -/
@@ -173,17 +179,17 @@ lifts. -/
 alias lift_model_E := SaintJacquesSorensonChenXu.liftModel_E
 
 /-- The percentage lift `(A/n_A)/(B/n_B) - 1`. -/
-@[paper_result "Equation (22)" (verdict := asStated)]
+@[paper_result "Equation (22)" (verdict := asStated) (scope := definition)]
 alias eq22_pct_lift := SaintJacquesSorensonChenXu.pctLift
 /-- The send lift in the model. -/
-@[paper_result "Equation (22)" (verdict := asStated)]
+@[paper_result "Equation (22)" (verdict := asStated) (scope := definition)]
 alias eq22_lift_send := SaintJacquesSorensonChenXu.liftSend
 /-- With `n_T = pn` and `n_C = (1-p)n`, the population size cancels. -/
-@[paper_result "Equation (22)" (verdict := asStated)]
+@[paper_result "Equation (22)" (verdict := asStated) (scope := definition)]
 alias eq22_pct_lift_scale := SaintJacquesSorensonChenXu.pctLift_scale
 
 /-- The receive lift in the model (the second `MR_T` of the display reads `MR_C`). -/
-@[paper_result "Equation (23)" (verdict := asStated)]
+@[paper_result "Equation (23)" (verdict := asStated) (scope := definition)]
 alias eq23_lift_recv := SaintJacquesSorensonChenXu.liftRecv
 
 /-- With `q₁ = (1+u) q₂` (the proof's `u`), the sum of lifts is
@@ -194,6 +200,10 @@ alias prop1 := SaintJacquesSorensonChenXu.prop1_isBigO
 `3 q₂` misses the sum of lifts `(3/2) q₂ + O(q₂^2)`. -/
 @[paper_result "Proposition 1" (verdict := corrected) (severity := minor)]
 alias prop1_printed_u_counterexample := SaintJacquesSorensonChenXu.prop1_printed_u_counterexample
+/-- In the two cases the proposition recommends, `p = 1/2` or no affinity, the sum of lifts is
+`q₁/(1-α) + O(q₂^2)`. -/
+@[paper_result "Proposition 1" (verdict := corrected) (severity := minor)]
+alias prop1_total_lift := SaintJacquesSorensonChenXu.prop1_total_lift
 /-- Exact send lift `q₂ (1 + pu(1+α))/(1 - α^2 + p q₂ α)`. -/
 @[paper_result "Proposition 1" (verdict := corrected) (severity := minor)]
 alias prop1_lift_send_closed := SaintJacquesSorensonChenXu.liftSend_closed
@@ -203,13 +213,14 @@ alias prop1_lift_send_closed := SaintJacquesSorensonChenXu.liftSend_closed
 alias prop1_lift_recv_closed := SaintJacquesSorensonChenXu.liftRecv_closed
 
 /-- At `p = 1/2` the factor `(1+2pu)/(1+u)` is `1`. -/
-@[paper_result "Remark after Proposition 1" (verdict := asStated)]
+@[paper_result "Remark after Proposition 1" (verdict := asStated) (severity := remark)]
 alias remark_prop1_half := SaintJacquesSorensonChenXu.remark_prop1_half
 /-- Under-estimation for `p` below one half with positive affinity, and the reverse above. -/
-@[paper_result "Remark after Proposition 1" (verdict := asStated)]
+@[paper_result "Remark after Proposition 1" (verdict := asStated) (severity := remark)]
 alias remark_prop1_under := SaintJacquesSorensonChenXu.remark_prop1_under
-/-- Over-estimation in the other two cases. -/
-@[paper_result "Remark after Proposition 1" (verdict := asStated)]
+/-- Over-estimation for `p` below one half with negative affinity, and the reverse above. The paper
+says "otherwise", which includes no affinity, where the factor is exactly `1`. -/
+@[paper_result "Remark after Proposition 1" (verdict := asStated) (severity := remark)]
 alias remark_prop1_over := SaintJacquesSorensonChenXu.remark_prop1_over
 
 /-- The ratio of lifts tends to `(α + pu(1+α))/(1 + pu(1+α))`, not the printed
@@ -223,16 +234,24 @@ alias prop2_printed_counterexample := SaintJacquesSorensonChenXu.prop2_printed_c
 @[paper_result "Proposition 2" (verdict := corrected) (severity := moderate)]
 alias prop2_tendsto_alpha := SaintJacquesSorensonChenXu.prop2_tendsto_alpha
 
+/-! ### §5: recipient-side relabelling -/
+
+/-- No level claim is stated or proved in §5. If treated members message everyone and controls no
+one, no message depends on its recipient's arm, yet at `p = 1/2` the recipient-side test on mean
+messages received rejects with probability `1 - 2/2^n` at any level from `1/(2^n - 2)` up. -/
+@[paper_result "§5 network-consistent permutation tests" (verdict := notFormalized)
+  (severity := remark)]
+alias sec5_rejection_prob := SaintJacquesSorensonChenXu.sec5_rejection_prob
+/-- In that example, with `n ≥ 3`, the test's rejection probability exceeds the level
+`1/(2^n - 2)`. -/
+@[paper_result "§5 network-consistent permutation tests" (verdict := notFormalized)
+  (severity := remark)]
+alias sec5_level_fails := SaintJacquesSorensonChenXu.sec5_level_fails
+
 /-! ### Not formalized -/
 
-/-- An algorithm with no formal claim. Sender- and recipient-side permutations give a unit two
-independent labels, which the design never does, so their reference law differs from the
-design's (two units, `p = 1/2`: probability `1/4` against `1/16`, mirror test); whether a test
-loses its level is not settled. -/
-paper_not_formalized "§5 network-consistent permutation tests" (severity := remark)
-
 /-- Empirical results from 43 iterations of 21 LinkedIn experiments. -/
-paper_not_formalized "§7 empirical results"
+paper_not_formalized "§7 empirical results" (scope := noClaim)
 
 end Paper
 end SaintJacquesSorensonChenXu

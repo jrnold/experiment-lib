@@ -62,11 +62,11 @@ def roots_brute(x, y, m):
     cells = []
     if bps:
         cells.append((None, bps[0]))
-        cells.extend(zip(bps, bps[1:]))
+        cells.extend(itertools.pairwise(bps))
         cells.append((bps[-1], None))
     else:
         cells.append((None, None))
-    roots = set(b for b in bps if trimmed_sum(eps(x, y, b), m) == 0)
+    roots = {b for b in bps if trimmed_sum(eps(x, y, b), m) == 0}
     for lo, hi in cells:
         if lo is None and hi is None:
             a, b = F(0), F(1)
@@ -178,9 +178,12 @@ def test_proposition_1_complete_randomization():
             z = [F(rng.randint(-9, 9)) for _ in range(N)]
             subsets = list(itertools.combinations(range(N), k))
             for h in (lambda t: t, lambda t: t * t, lambda t: F(int(t > 0))):
-                treated = sum(sum(h(z[g]) for g in T) / k for T in subsets) / len(subsets)
+                treated = sum(sum(h(z[g]) for g in T) / k for T in subsets) / len(
+                    subsets
+                )
                 control = sum(
-                    sum(h(z[g]) for g in range(N) if g not in T) / (N - k) for T in subsets
+                    sum(h(z[g]) for g in range(N) if g not in T) / (N - k)
+                    for T in subsets
                 ) / len(subsets)
                 pop = sum(h(t) for t in z) / N
                 assert treated == control == pop
@@ -192,7 +195,9 @@ def test_eq_3_3_root_and_coincidence_with_1_3():
         n = rng.randint(1, 6)
         s = [[F(rng.randint(0, 20)) for _ in range(2)] for _ in range(n)]
         r = [[F(rng.randint(0, 50)) for _ in range(2)] for _ in range(n)]
-        c = [rng.randint(0, 1) for _ in range(n)]  # index of the treated geo in each pair
+        c = [
+            rng.randint(0, 1) for _ in range(n)
+        ]  # index of the treated geo in each pair
         x = [s[i][c[i]] - s[i][1 - c[i]] for i in range(n)]
         y = [r[i][c[i]] - r[i][1 - c[i]] for i in range(n)]
         if sum(x) == 0:
@@ -228,12 +233,16 @@ def test_proposition_2_structure():
 
 def test_proposition_3_sign_statistic_with_zero_is_not_symmetric():
     d = [F(0)]
-    dist = law(sum(F(int(di * ai > 0)) - F(1, 2) for di, ai in zip(d, a)) for a in signs(1))
+    dist = law(
+        sum(F(int(di * ai > 0)) - F(1, 2) for di, ai in zip(d, a)) for a in signs(1)
+    )
     assert dist == {F(-1, 2): 2}
     assert not is_symmetric(dist)
     # Two pairs, one perfectly matched: centred at -1/2.
     d = [F(0), F(5)]
-    dist = law(sum(F(int(di * ai > 0)) - F(1, 2) for di, ai in zip(d, a)) for a in signs(2))
+    dist = law(
+        sum(F(int(di * ai > 0)) - F(1, 2) for di, ai in zip(d, a)) for a in signs(2)
+    )
     assert dist == {F(-1): 2, F(0): 2}
     assert not is_symmetric(dist)
 
@@ -243,7 +252,9 @@ def test_proposition_3_sign_statistic_without_zeros():
     for _ in range(100):
         n = rng.randint(1, 6)
         d = [F(rng.choice([-1, 1]) * rng.randint(1, 9)) for _ in range(n)]
-        dist = law(sum(F(int(di * ai > 0)) - F(1, 2) for di, ai in zip(d, a)) for a in signs(n))
+        dist = law(
+            sum(F(int(di * ai > 0)) - F(1, 2) for di, ai in zip(d, a)) for a in signs(n)
+        )
         ref = law(sum(F(int(ai > 0)) - F(1, 2) for ai in a) for a in signs(n))
         assert dist == ref
         assert is_symmetric(dist)
@@ -268,7 +279,10 @@ def test_proposition_3_wilcoxon_always_symmetric():
         assert is_symmetric(dist)
         # The law depends only on |d|: flip the signs of d and nothing changes.
         rk0 = ranks(d)
-        ref = law(sum(abs(sgn(di)) * ri * ai for di, ri, ai in zip(d, rk0, a)) for a in signs(n))
+        ref = law(
+            sum(abs(sgn(di)) * ri * ai for di, ri, ai in zip(d, rk0, a))
+            for a in signs(n)
+        )
         assert dist == ref
 
 
@@ -335,6 +349,49 @@ def test_eq_5_5_degenerate_example():
     assert roots_brute(x, y, m) is None
 
 
+def test_eq_5_4_cannot_choose_with_at_most_two_untrimmed():
+    # D is 0 at every root when n - 2m is 1 or 2, here at three isolated roots of generic data.
+    x, y, m = [F(4), F(6), F(-18)], [F(-7), F(25), F(22)], 1
+    assert trimmed_sum(x, m) == 4
+    assert roots_brute(x, y, m) == [F(-7, 4), F(-11, 9), F(25, 6)]
+    assert all(sym_dev(eps(x, y, t), m) == 0 for t in roots_brute(x, y, m))
+    rng = random.Random(14)
+    several = 0
+    for _ in range(400):
+        n = rng.randint(3, 8)
+        m = (n - 1) // 2
+        x = [F(v) for v in rng.sample(range(-20, 20), n)]
+        y = [F(rng.randint(-40, 40)) for _ in range(n)]
+        rts = roots_brute(x, y, m)
+        if rts is None:
+            continue
+        assert all(sym_dev(eps(x, y, t), m) == 0 for t in rts)
+        several += len(rts) > 1
+    assert several > 0
+
+
+def test_eq_5_4_interval_of_roots_without_a_zero_pair():
+    # Two untrimmed pairs (1, 0) and (-1, 0): an interval of roots with no pair X = Y = 0.
+    x, y, m = [F(1), F(-1), F(2), F(3)], [F(0), F(0), F(100), F(-100)], 1
+    assert trimmed_sum(x, m) == 3
+    assert roots_brute(x, y, m) is None
+    for t in (F(-1), F(0), F(1, 2), F(5)):
+        assert trimmed_mean(eps(x, y, t), m) == 0
+        assert sym_dev(eps(x, y, t), m) == 0
+
+
+def test_eq_5_5_depends_on_the_sorting_at_ties():
+    # At theta = 1 residuals 0 and 1 tie; the two sorting orders have sum_I x = 0 and 1.
+    x, y = [F(0), F(1), F(2)], [F(0), F(1), F(4)]
+    e = eps(x, y, F(1))
+    assert e == [0, 0, 2]
+    middles = {
+        o[1] for o in itertools.permutations(range(3)) if e[o[0]] <= e[o[1]] <= e[o[2]]
+    }
+    assert {x[i] for i in middles} == {0, 1}
+    assert all(y[i] == 1 * x[i] for i in middles)
+
+
 def test_theorem_1_existence():
     rng = random.Random(10)
     checked = 0
@@ -346,12 +403,14 @@ def test_theorem_1_existence():
         if trimmed_sum(x, m) == 0:
             continue
         rts = roots_brute(x, y, m)
-        c = sum(abs(t) for t in y) / (n - 2 * m)
+        c = sum(abs(t) for t in y)
         t = trimmed_mean(x, m)
         if rts is None:
             # A bounded interval of roots: the unbounded cells have slope -T != 0.
             bps = breakpoints(x, y)
-            assert all(trimmed_mean(eps(x, y, b), m) != 0 for b in (bps[0] - 1, bps[-1] + 1))
+            assert all(
+                trimmed_mean(eps(x, y, b), m) != 0 for b in (bps[0] - 1, bps[-1] + 1)
+            )
             checked += 1
             continue
         assert rts  # nonempty
@@ -382,6 +441,19 @@ def test_algorithm_1_misses_leftmost_cell():
     assert algorithm_1(x, y, m, fixed=True) == [F(1)]
 
 
+def test_algorithm_1_misses_roots_between_first_crossing_and_first_swap():
+    x, y, m = [F(-13), F(-10), F(4), F(6)], [F(-40), F(24), F(-23), F(39)], 1
+    assert breakpoints(x, y)[:2] == [F(-47, 14), F(15, 16)]
+    assert roots_brute(x, y, m) == [F(-1, 6)]  # above the first crossing point
+    assert algorithm_1(x, y, m) == []
+    assert algorithm_1(x, y, m, fixed=True) == [F(-1, 6)]
+
+
+def test_algorithm_1_finds_a_root_after_the_first_swap():
+    x, y, m = [F(1), F(2), F(3)], [F(0), F(10), F(12)], 1
+    assert algorithm_1(x, y, m) == roots_brute(x, y, m) == [F(4)]
+
+
 def test_algorithm_1_fixed_matches_brute_force():
     rng = random.Random(12)
     seen_missed = 0
@@ -391,9 +463,7 @@ def test_algorithm_1_fixed_matches_brute_force():
         xs = rng.sample(range(-30, 30), n)
         x = [F(v) for v in xs]
         y = [F(rng.randint(-40, 40)) for _ in range(n)]
-        bps = [
-            (y[j] - y[i]) / (x[j] - x[i]) for i in range(n) for j in range(i + 1, n)
-        ]
+        bps = [(y[j] - y[i]) / (x[j] - x[i]) for i in range(n) for j in range(i + 1, n)]
         if len(set(bps)) < len(bps):  # the algorithm assumes distinct crossing points
             continue
         rts = roots_brute(x, y, m)
@@ -414,7 +484,11 @@ def test_section_7_virtual_iroas():
     for _ in range(50):
         n2 = 2 * rng.randint(1, 5)
         z = [F(rng.randint(1, 30)) for _ in range(n2)]
-        theta0, delta, r = F(rng.randint(1, 20)), F(rng.randint(0, 10), 10), F(rng.randint(1, 4), 2)
+        theta0, delta, r = (
+            F(rng.randint(1, 20)),
+            F(rng.randint(0, 10), 10),
+            F(rng.randint(1, 4), 2),
+        )
         sg = [(-1) ** g for g in range(1, n2 + 1)]
         sc = [F(1, 100) * z[g] * (1 + F(1, 4) * sg[g]) for g in range(n2)]
         budget = F(1, 4) * r * sum(sc)
@@ -422,9 +496,9 @@ def test_section_7_virtual_iroas():
         assert dS == [F(1, 2) * r * s for s in sc]
         th = [theta0 * (1 + delta * sg[g]) for g in range(n2)]
         lhs = sum(t * d for t, d in zip(th, dS)) / sum(dS)
-        rhs = theta0 + delta * theta0 * sum(z[g] * (F(1, 4) + sg[g]) for g in range(n2)) / sum(
-            z[g] * (1 + F(1, 4) * sg[g]) for g in range(n2)
-        )
+        rhs = theta0 + delta * theta0 * sum(
+            z[g] * (F(1, 4) + sg[g]) for g in range(n2)
+        ) / sum(z[g] * (1 + F(1, 4) * sg[g]) for g in range(n2))
         assert lhs == rhs
 
 

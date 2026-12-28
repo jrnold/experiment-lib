@@ -27,8 +27,7 @@ open MeasureTheory TauCeti.Probability
 namespace ExperimentLib.KermanWangVaver
 
 /-- **Section 9.1.** For `n > 2` pretest points, the t law with `n - 2` degrees of freedom has a
-finite second moment (so a standard deviation) exactly when `n > 4`. A location shift and a
-nonzero scale do not change this. -/
+finite second moment (so a standard deviation) exactly when `n > 4`. -/
 theorem sq_integrable_studentT_iff (n : ℕ) (hn : 2 < n) :
     Integrable (fun x : ℝ ↦ x ^ 2) (studentTMeasure ((n : ℝ) - 2)) ↔ 4 < n := by
   have hν : (0 : ℝ) < (n : ℝ) - 2 := by

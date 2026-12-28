@@ -10,6 +10,7 @@ module
 public import ExperimentLib.Papers.PougetAbadieEtAl.SingleDesign
 public import ExperimentLib.Papers.PougetAbadieEtAl.Test
 public import ExperimentLib.Papers.PougetAbadieEtAl.Examples
+public import ExperimentLib.Papers.PougetAbadieEtAl.RerandomizedBernoulli
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -28,6 +29,7 @@ open ExperimentLib.ResultsIndex
   venue := none
   license := "arXiv-1.0"
   source := .latex
+  review := .rederivation
   formalPapers := .ineligible
   linear := []
   note := "docs/notes/pouget-abadie-interference-test-proof-check.md"
@@ -93,7 +95,8 @@ alias corollary_1 := chebyshev_test_size
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias theorem_2_counterexample := thm2_counterexample
 /-- Theorem 2, the exact gap: `E(σ̂²) - var(Δ) = E_W S_{cr,tc}/n_cr - M S⁺_tc/(N n_cr)`,
-negative when effects vary across clusters but not within them. -/
+negative when effects vary across clusters but not within them (clusters of at least two units;
+for singleton clusters it is zero). -/
 @[paper_result "Theorem 2" (verdict := corrected) (severity := major)]
 alias theorem_2_gap := expect_sigmaHat_sub_var
 /-- Theorem 2, the expectation of `σ̂²`. -/
@@ -122,20 +125,33 @@ alias theorem_4 := expect_deltaLin
 `E(Δ) ≈ -γρ_C`. -/
 @[paper_result "Theorem 4" (verdict := corrected) (severity := moderate)]
 alias theorem_4_approx := abs_expect_deltaLin_add_le
-/-- Theorem 4's printed sign is wrong: `E(Δ)` stays about `2|γ|ρ_C` away from `γρ_C`. -/
+/-- Theorem 4's printed sign is wrong: when each unit's only neighbour is its partner in a
+two-unit cluster, `ρ_C = 1` and `E(Δ) = -γ/(2m_cr-1) - γ`, at least `2|γ|` from the printed `γρ_C`
+however large the arms. -/
+@[paper_result "Theorem 4" (verdict := corrected) (severity := moderate)]
+alias theorem_4_counterexample := thm4_counterexample
+/-- Theorem 4, the distance from the printed value: `|E(Δ) - γρ_C|` is at least
+`2|γ|ρ_C - |γ|(1/(n_cr-1) + 1/(M-1))` for every graph. -/
 @[paper_result "Theorem 4" (verdict := corrected) (severity := moderate)]
 alias theorem_4_sign := abs_expect_deltaLin_sub_ge
 
-/-! ### Not formalized -/
+/-! ### Bernoulli against complete randomization -/
 
-/-- Bernoulli against complete randomization. It follows from Lemma 1 and Lemma 4 by
-conditioning on the number treated; without Lemma 4 in Lean it would be conditional on it.
-Checked by exact enumeration for `N = 8` in the mirror test. -/
-paper_not_formalized "Theorem 5"
+/-- Lemma 4: `|E(1/η_t) - 1/n_t| ≤ 5/n_t²` for the truncated binomial. True, but the printed proof
+bounds its second term by `pⁿ/((1-α)n)`, which is false (finding 5). -/
+@[paper_result "Lemma 4" (verdict := asStated) (severity := minor)]
+alias lemma_4 := abs_truncBinE_inv_sub_le
+/-- Lemma 4 with the smaller constant `14/3`. -/
+@[paper_result "Lemma 4" (verdict := asStated) (severity := minor)]
+alias lemma_4_sharp := abs_truncBinE_inv_sub_le_sharp
 
-/-- A truncated binomial inverse-moment bound. True with constant `14/3`, but the printed proof
-bounds its second term wrongly (finding 5). The sum manipulations around the Chao–Strawderman
-identity are a separate project; checked by hand and on a grid in the mirror test. -/
-paper_not_formalized "Lemma 4" (severity := minor)
+/-- Theorem 5: the variances under the re-randomized Bernoulli design and under complete
+randomization differ by at most `5 (S_t/n_t² + S_c/n_c²)`. -/
+@[paper_result "Theorem 5" (verdict := asStated)]
+alias theorem_5 := abs_brVar_sub_crVar_le
+/-- Theorem 5's first step (Eve's law): the variance under the re-randomized Bernoulli design is
+`S_t E(1/η_t) + S_c E(1/η_c) - S_tc/N`. -/
+@[paper_result "Theorem 5" (verdict := asStated)]
+alias theorem_5_var := brVar_diffMeans
 
 end ExperimentLib.PougetAbadieEtAl.Paper

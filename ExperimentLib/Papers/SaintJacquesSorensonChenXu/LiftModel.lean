@@ -34,6 +34,7 @@ and they are the Bernoulli expectations of a dyadic outcome with these class lif
 * `liftSend_closed`, `liftRecv_closed`: exact send and receive lifts.
 * `prop1_isBigO` and `prop1_printed_u_counterexample`: Proposition 1 holds to `O(q₂²)` with
   `u = q₁/q₂ - 1` and fails with the printed `u = q₂/q₁ - 1`.
+* `prop1_total_lift`: at `p = 1/2` or `u = 0` the sum of lifts is `q₁/(1-α) + O(q₂²)`.
 * `remark_prop1_half`, `remark_prop1_under`, `remark_prop1_over`.
 * `prop2_tendsto`, `prop2_printed_counterexample`, `prop2_tendsto_alpha`.
 * `affinityContrast_no_affinity`, `affinityContrast4_eq`, `affinityContrast4_eq_zero_iff`.
@@ -252,6 +253,18 @@ theorem prop1_isBigO (p α u C : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (hα : α ^ 2 
   have hbig : (fun q : ℝ => q ^ 2 * r q) =O[𝓝 0] fun q => q ^ 2 := by
     simpa using (isBigO_refl (fun q : ℝ => q ^ 2) (𝓝 0)).mul (hr.tendsto.isBigO_one ℝ)
   exact hbig.congr' heq.symm EventuallyEq.rfl
+
+/-- **Proposition 1, the two recommended cases.** With [equal traffic `p = 1/2` or no affinity
+`u = 0`](hyp:h), [the sum of the send and receive lifts is the total lift `q₁/(1-α)` up to
+`O(q₂²)`](goal). -/
+theorem prop1_total_lift (p α u C : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (hα : α ^ 2 < 1) (hC : C ≠ 0)
+    (hu : 1 + u ≠ 0) (h : p = 1 / 2 ∨ u = 0) :
+    (fun q : ℝ => liftSend p α ((1 + u) * q) q C + liftRecv p α ((1 + u) * q) q C
+        - (1 + u) * q / (1 - α)) =O[𝓝 0] fun q => q ^ 2 := by
+  have hf : (1 + 2 * p * u) / (1 + u) = 1 := by
+    rw [div_eq_one_iff_eq hu]
+    rcases h with rfl | rfl <;> ring
+  simpa only [hf, mul_one] using prop1_isBigO p α u C hp0 hp1 hα hC hu
 
 /-- `c q = O(q²)` at `0` forces `c = 0`. -/
 lemma eq_zero_of_mul_isBigO_sq {c : ℝ} (h : (fun q : ℝ => c * q) =O[𝓝 0] fun q => q ^ 2) :

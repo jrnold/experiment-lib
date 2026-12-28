@@ -148,7 +148,8 @@ theorem eq5 {Ω τ : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   have hεβ : ∀ t, cov[ε t, β; μ] = 0 := fun t ↦ by rw [covariance_comm, hβε]
   simp only [Matrix.mul_apply, Matrix.transpose_apply, A, C]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_two, U, Matrix.of_apply, Sum.elim_inl,
-    Sum.elim_inr, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, hεε, hαε, hβε, hεα, hεβ, hvα, hvβ, hβα]
+    Sum.elim_inr, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, hεε, hαε,
+    hβε, hεα, hεβ, hvα, hvβ, hβα]
   simp [T]
   ring
 

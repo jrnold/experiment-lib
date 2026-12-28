@@ -4,15 +4,15 @@ paired geo experiments" (Ann. Appl. Stat. 16(1), 2022; arXiv:1908.02922v3), by r
 `docs/notes/chen-au-2022-proof-check.md` gives the verdicts.
 
 Settings: the potential-outcome framework, Proposition 1, the paired design, Proposition 2,
-Equation (3.3), and Section 7 (`Basic.lean`); Proposition 3 (`RankTests.lean`); Section 5 and the
-Appendix (`TrimmedMatch.lean`).
+Equation (3.3), and Section 7 (`Basic.lean`); Proposition 3 (`RankTests.lean`); the trimmed mean
+(`TrimmedMean.lean`); Section 5 and the Appendix (`TrimmedMatch.lean`, `Algorithm1.lean`).
 
 Not formalized: the t approximation of Section 5.2, and the numerical results of Sections 7
 and 8.
 -/
 module
 
-public import ExperimentLib.Papers.ChenAu.TrimmedMatch
+public import ExperimentLib.Papers.ChenAu.Algorithm1
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -37,6 +37,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/chen-au-2022-proof-check.md"
   folders := ["ExperimentLib/Papers/ChenAu"]
   source := .pdfText
+  review := .rederivation
 
 /-! ### Sections 1 and 3: the framework -/
 
@@ -103,16 +104,23 @@ alias eq_5_2_symmetric := eq_5_2_symm
 alias sec_5_1_zero_trim := zero_trim_root_iff
 
 /-- Equation (5.5): holds when `Σ_I X ≠ 0`, which the paper omits. -/
-@[paper_result "Equation (5.5)" (verdict := corrected) (severity := nit)]
+@[paper_result "Equation (5.5)" (verdict := corrected) (severity := minor)]
 alias eq_5_5_of_ne := eq_5_5
+/-- Equation (5.4): with one or two untrimmed values, `D` is 0 at every root, so the rule cannot
+choose among them. -/
+@[paper_result "Equation (5.5)" (verdict := corrected) (severity := minor)]
+alias eq_5_4_no_choice := symDev_eq_zero_of_root
+/-- Equation (5.4): for these three pairs, (5.2) has exactly three roots, and all have `D = 0`. -/
+@[paper_result "Equation (5.5)" (verdict := corrected) (severity := minor)]
+alias eq_5_4_three_roots_counterexample := eq_5_4_three_roots
 /-- Equation (5.5): a continuum of roots can attain the minimum in (5.4), with `Σ_I X = 0`. -/
-@[paper_result "Equation (5.5)" (verdict := corrected) (severity := nit)]
+@[paper_result "Equation (5.5)" (verdict := corrected) (severity := minor)]
 alias eq_5_5_counterexample := eq_5_4_not_unique
 
 /-- Section 5.2: the t approximation of `T_{nλ}(θ*)` "under mild conditions" is asymptotic and
 cited to Tukey and McLaughlin (1963), with no conditions given; the randomization alternative rests
 on Equation (5.2)'s symmetry, which is proved. -/
-paper_not_formalized "Equations (5.6) and (5.7)"
+paper_not_formalized "Equations (5.6) and (5.7)" (scope := imprecise)
 
 /-! ### Appendix -/
 
@@ -120,10 +128,13 @@ paper_not_formalized "Equations (5.6) and (5.7)"
 @[paper_result "Lemma 2" (verdict := asStated)]
 alias lemma_2_alias := lemma_2
 
-/-- Algorithm 1 never examines the cell below the first crossing point; here the only root lies
-there. -/
+/-- Algorithm 1 never examines values below the first crossing point that changes the untrimmed
+set; here the only root lies below every crossing point, and the algorithm does not output it. -/
 @[paper_result "Algorithm 1" (verdict := falseCounterexample) (severity := minor)]
 alias algorithm_1_counterexample := algorithm1_misses_root
+/-- Algorithm 1: for any data, each output is at least some crossing point. -/
+@[paper_result "Algorithm 1" (verdict := falseCounterexample) (severity := minor)]
+alias algorithm_1_output_ge := exists_crossing_le_of_mem_algorithm1
 
 /-- Theorem 1 (1): `ε̄_{nλ}` is continuous in `θ` (the paper omits the proof). -/
 @[paper_result "Theorem 1" (verdict := asStated)]
@@ -146,7 +157,7 @@ alias sec_7_increment := sec7_virtual_increment
 alias sec_7_iroas := sec7_virtual_iroas
 
 /-- Simulation tables and case studies; no mathematical claim to formalize. -/
-paper_not_formalized "Sections 7 and 8, numerical results"
+paper_not_formalized "Sections 7 and 8, numerical results" (scope := noClaim)
 
 end Paper
 end ChenAu

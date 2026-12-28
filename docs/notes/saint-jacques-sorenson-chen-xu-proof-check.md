@@ -6,8 +6,8 @@ licence 1.0 (`formalPapers := .ineligible`).
 
 Read from: LaTeX source
 
-Lean: `ExperimentLib/Papers/SaintJacquesSorensonChenXu/` (setting, the lift model, and
-`Paper.lean`), with the general edge-class expectations in
+Lean: `ExperimentLib/Papers/SaintJacquesSorensonChenXu/` (setting, messages per edge,
+the lift model, recipient-side relabelling, and `Paper.lean`), with the general edge-class expectations in
 `ExperimentLib/Core/Dyadic/EdgeClasses.lean`. Mirror test:
 `tests/test_exact_saint_jacques_sorenson_chen_xu.py`.
 
@@ -23,7 +23,8 @@ response rate `α` gives two approximations from the usual send and receive lift
 
 What holds. Under a placebo, the four class totals have Bernoulli expectations `p^2 S`,
 `p(1-p) S`, `p(1-p) S`, and `(1-p)^2 S`, with `S` the total over ordered pairs `i ≠ j`, so the
-normalizations of equations (7), (11), and (14) are exact; the no-response contrast (12) and the
+normalizations of equations (7), (11), and (14) are exact, and the expected messages per edge (10)
+agree across classes given that the class is nonempty; the no-response contrast (12) and the
 perfect-affinity pattern (13) hold in expectation under the conditions the paper describes. The
 identification of the total effect (17) and of `α` (19) is exact in expectation once the ramp
 invariance (16) is read for normalized totals. In the appendix model the closed forms of the send
@@ -58,11 +59,11 @@ What is wrong, most severe first (all verified in Lean and in the mirror test un
    proof uses `q_1 = (1+u) q_2`, that is `u = q_1/q_2 - 1`, and the discussion after the
    proposition (under-estimation for `p` below one half under positive affinity) is right only with
    the proof's `u`. With the printed `u` the first-order coefficient is wrong whenever
-   `p ≠ 1/2` and `q_1 ≠ q_2`: at `p = 1/4`, `α = 0`, `q_1 = 2 q_2`, the sum of lifts is
+   `p ≠ 1/2`, `q_1 ≠ q_2`, and `q_1 ≠ -q_2`: at `p = 1/4`, `α = 0`, `q_1 = 2 q_2`, the sum of lifts is
    `(3/2) q_2 + O(q_2^2)` while the printed formula gives `3 q_2`. The two cases the proposition
    recommends (`p = 1/2`, or no affinity) are unaffected. The appendix derivation also has nits:
-   the contrast displays omit the baseline `1 +`, `MR_T` uses `M_TC` for `M_CT` and weight `p` for
-   `1-p`, the exact receive lift's denominator is `1 - α^2 + p q_2` rather than
+   the contrast displays omit the baseline `1 +`, the `MR_T` display uses `M_TC` for `M_CT` and its
+   closed form has `p q_2 α` for `(1-p) q_2 α`, the exact receive lift's denominator is `1 - α^2 + p q_2` rather than
    `1 - α^2 + p q_2 α`, and the remainder is written `o(1/q_2^2)` for `O(q_2^2)`. The first-order
    formulas are right.
 5. **Equations (8) and (9) drop the diagonal correction** (minor). Counting ordered pairs with
@@ -71,11 +72,11 @@ What is wrong, most severe first (all verified in Lean and in the mirror test un
    `N_TT = sum_{i,j} I_{i in T, j in T}` literally does, `E(N_TT) = n(n-1)p^2 + np` and
    `E(N_TC) = n(n-1)p(1-p)`, so at `p = 1/2` the four classes are not even equal. The ratios
    `p^2 : p(1-p) : (1-p)^2` the paper uses are exact off the diagonal.
-6. **Equation (10) compares ratios that are undefined when a class is empty** (remark; checked
-   exactly in the mirror test, not in Lean). Conditional on the class being nonempty,
-   `E(M_TT/N_TT | N_TT > 0) = S/(n(n-1))` for every class and every `p`, so the display holds in
-   that reading. With any fixed value for `0/0` other than `S/(n(n-1))` the expectations differ
-   across classes when `p ≠ 1/2`.
+6. **Equation (10) compares ratios that are undefined when a class is empty** (remark). Conditional
+   on the class being nonempty, `E(M_ab/N_ab | N_ab > 0) = S/(n(n-1))` for every class and every
+   `p` (`perEdge_eq`), so the display holds in that reading. With any fixed value for `0/0` other
+   than `S/(n(n-1))`, the four expectations are not all equal, for any `p` and `n ≥ 2`: TT and CC
+   differ when `p ≠ 1/2`, and TT and TC differ at `p = 1/2` (mirror test for the value `0`).
 7. **Readings of the potential-outcome displays (14) to (17)** (nits). The displays drop the
    expectation: (14) holds for expected, not realized, placebo totals. The second equality of (15),
    `M^0_CC(p) = M^0_CC(0)`, and (16), `M^1_TT(p) = M^1_TT(1)`, are false for raw totals (the CC
@@ -83,13 +84,15 @@ What is wrong, most severe first (all verified in Lean and in the mirror test un
    normalized", and (17) follows only with the normalized reading. The target is written
    `M^1_TT(1) - M^0_TT(0)` in the text but `M_TT^1(1) - M_TT^0(1)` in (17); `M^0_TT(0)`, the TT
    total when nobody is treated, is zero.
-8. **Recipient-side permutation does not reproduce the design's law** (remark; suspected as a
-   validity problem, checked exactly in the mirror test on one example). Under the null that a
-   recipient's label does not matter, a unit's single label still drives its own sending, and
-   recipient-side permutation draws the recipient labels independently of the sender labels. With
-   two units, `p = 1/2`, and `M_ij(z) = z_i`, the statistic `sum_{i≠j} z_j M_ij` is `2` with
-   probability `1/4`, while its permutation version is `2` with probability `1/16`. Whether this
-   inflates the level of the paper's tests depends on the statistic; not formalized.
+8. **The recipient-side test can reject when no message depends on its recipient's arm** (remark).
+   Take `M_ij(z) = z_i`: treated members message everyone else, controls message no one. A treated
+   member can't message itself, so the difference in mean messages received (treated minus control)
+   is exactly `-1` at every assignment, while under redrawn recipient labels it is `-1` only for the
+   real labels. At `p = 1/2` the one-sided p-value is `1/(2^n - 2)` whenever both arms are nonempty,
+   and the test rejects with probability `1 - 2/2^n` at any level from there up
+   (`sec5_rejection_prob`, `sec5_level_fails`). This is a failure for the null as §5 explains it
+   ("the label of recipients should not matter"). It is not one for the null that both arms receive
+   equally many messages, which is false in the example, by one message.
 
 ## Paper outline
 
@@ -203,7 +206,7 @@ results:
     readings:
       - choice: "the ratio when a class is empty"
         reading: "conditional expectation given the class is nonempty"
-        evidence: "the only reading under which the display holds for every p (mirror test)"
+        evidence: "with any fixed value of 0/0 other than S/(n(n-1)) the four expectations are not all equal (mirror test)"
   - label: "Equation (11)"
     kind: "result"
     source: "own"
@@ -260,8 +263,8 @@ results:
     depends_on: ["Equation (11)"]
     readings:
       - choice: "perfect affinity with a positive effect"
-        reading: "messages change only on treated-to-treated pairs, never decrease there, and increase in total"
-        evidence: "the sentence before the display"
+        reading: "messages change only on treated-to-treated pairs, never decrease there, and increase for at least one such pair under at least one assignment; they may depend on the whole assignment"
+        evidence: "the sentence before the display (treated members send more messages to other treated members only)"
   - label: "Equation (14)"
     kind: "assumption"
     source: "own"
@@ -465,7 +468,13 @@ results:
       recipients should not matter}.
     inherits: []
     depends_on: ["Equation (6)"]
-    readings: []
+    readings:
+      - choice: "the null of the recipient-side test"
+        reading: "no message depends on its recipient's arm: M_ij(z) does not change when z_j alone changes"
+        evidence: "the label of recipients should not matter; the other reading, that both arms receive equally many messages, is a different null"
+      - choice: "the statistic"
+        reading: "the difference in mean messages received, treated minus control"
+        evidence: "test whether control and treated members receive a different number of messages"
   - label: "§7 empirical results"
     kind: "result"
     source: "own"
@@ -531,10 +540,22 @@ unaffected, and the remark after the proposition is right only with the proof's 
 `corrected`, since the definition is part of the proposition's statement.
 
 Proof nits, each verified by the closed forms: the appendix's three contrast displays omit the
-baseline `1 +`; the `MR_T` display uses `M_TC` where `M_CT` belongs and weights it by `p` rather
-than `1 - p` (its result is right); the exact receive lift's denominator is `1 - α^2 + p q_2`, not
+baseline `1 +`; the `MR_T` display uses `M_TC` where `M_CT` belongs, and its closed form has
+`p q_2 α` for `(1-p) q_2 α`, though the final receive-lift numerator is right; the exact receive lift's denominator is `1 - α^2 + p q_2`, not
 `1 - α^2 + p q_2 α` (`liftRecv_closed`); and the remainder is written `o(1/q_2^2)` for
 `O(q_2^2)`.
+
+The proposition's second sentence, that the sum of lifts approximates the total effect when
+`p = 1/2` or there is no affinity, is true: the error is `O(q_2^2)` in both cases
+(`prop1_total_lift`).
+
+### Remark after Proposition 1: "otherwise" (remark)
+
+The remark says that for `p < 1/2` the approximation under-estimates the total effect with positive
+affinity and over-estimates it "otherwise". No affinity (`u = 0`) falls under "otherwise", but the
+factor `(1+2pu)/(1+u)` is then exactly `1`, as Proposition 1 itself says. The Lean takes negative
+affinity for "otherwise". It compares the factor with `1`, which means under- or over-estimation
+when the total lift `q_1/(1-α)` is positive; the signs reverse when it is negative.
 
 ### Equations (8) and (9): `n^2` for `n(n-1)` (minor)
 
@@ -548,11 +569,14 @@ the ratios, which are exact off the diagonal. Verdict `corrected`.
 ### Equation (10): ratios of possibly empty classes (remark)
 
 The class `TT` is empty with probability at least `(1-p)^n`, and `M_TT/N_TT` is then undefined.
-Conditional on `N_ab > 0`, the class is a uniform random set of ordered pairs of its size, so
-`E(M_ab/N_ab | N_ab > 0) = S/(n(n-1))` for every class and every `p` (checked by enumeration in the
-mirror test, `n = 3`, `p ∈ {1/2, 1/3}`). Not formalized: the Lean would need the hypergeometric
-pair-inclusion probability under Bernoulli conditional on the arm size, which no library has in
-this form (see Upstream search).
+Given `N_ab > 0`, `E(M_ab/N_ab | N_ab > 0) = S/(n(n-1))` for every class, every `p ∈ (0,1)`, and
+every `n ≥ 2` (`perEdge_eq`), so the four sides agree (`eq10_placebo`). The proof is by symmetry.
+The Bernoulli law, `N_ab`, and the event `N_ab > 0` are unchanged when units are permuted, so
+`E(1{z_i = a, z_j = b}/N_ab ; N_ab > 0)` is the same for each of the `n(n-1)` ordered pairs
+`i ≠ j`. These numbers sum to `P(N_ab > 0)`, so each is `P(N_ab > 0)/(n(n-1))`, and weighting them
+by `m_ij` gives the result. No conditioning on the arm size is needed. Only the inclusion of a
+single pair is uniform: given its size, the TT class is all ordered pairs within a random set of
+units, not a uniform random set of pairs. Verdict `asStated` in the conditional reading.
 
 ### Readings of equations (14) to (17) (nit)
 
@@ -561,14 +585,42 @@ equality of the realized CC totals in the real and placebo worlds for every assi
 as `E_p(M_TT) = p^2 M_TT(all treated)`. Under these, (17) is exact (`eq17_identification`), and
 (19) follows from (18) (`eq19_identification`).
 
-### §5 permutation tests (remark, suspected)
+### §5 permutation tests (remark)
 
-See Summary item 8. The full permutation under the sharp null of no effect is an ordinary
-randomization test (the observed and permuted assignments have the same law and the outcomes do not
-depend on them). Sender-side and recipient-side permutations give each unit two independent
-labels, which the design never does, so their validity under the partial nulls of §5 is not
-automatic; the mirror test exhibits a statistic whose law differs. Whether any of the paper's tests
-loses its level is not settled here.
+The full permutation under the sharp null of no effect is an ordinary randomization test (the
+observed and redrawn assignments have the same law, and the outcomes do not depend on them).
+Sender-side and recipient-side relabelling give each unit two independent labels, which the design
+never does, so their validity under the partial nulls of §5 is not automatic, and it can fail.
+
+Let `M_ij(z) = z_i` for `i ≠ j`. No message depends on its recipient's arm. With `n_T` members
+treated, a control member receives `n_T` messages and a treated member `n_T - 1`, so the
+difference in means is `-1` (`recipContrast_sendAll_self`). With recipient labels `w`, it is `-1`
+plus the share of real controls among the recipients labelled treated plus the share of real
+treated among those labelled control (`recipContrast_sendAll`), so it is at most `-1` only if
+`w = z` (`recipContrast_sendAll_le_iff`). At `p = 1/2` the one-sided p-value is therefore
+`1/(2^n - 2)` at every assignment with both arms nonempty (`recipPval_sendAll`), and the test
+rejects with probability `1 - 2/2^n` at any level from `1/(2^n - 2)` up (`sec5_rejection_prob`).
+For `n ≥ 3` that exceeds the level (`sec5_level_fails`); at `n = 2` both are `1/2`.
+
+Scope. The test finds a real but mechanical difference: a treated member receives one message fewer
+because it is not its own recipient. If the null is that treated and control members receive equally
+many messages, it is false here and rejecting is right. The example uses a dense network with no
+noise, where one message in about `pn` is detectable. A test on messages per edge,
+`M_TT/N_TT - M_TC/N_TC`, does not reject in it (mirror test), so the failure also depends on the
+statistic. Nothing here shows that the LinkedIn results are affected. The severity stays at remark
+because the paper states no level claim and the failure depends on how the null is read; the
+label's verdict is `notFormalized`, with the example as a tagged substitute.
+
+Suspected, not verified: §5 calls the output "non-parametric confidence intervals", and the
+appendix's algorithm figure ends with "compute variance". The spread of a statistic over redrawn
+labels describes its law under the null of no effect. It need not give an interval for a nonzero
+effect, and the paper does not say how its intervals are built.
+
+### Text slips (nit)
+
+§4.2 calls the extra TC messages "incoming messages to the treatment group"; they go to control
+members, and equation (18) uses the right class. §7 gives 42 iterations for the `α` analysis and 43
+elsewhere, and its own split (24 and 19) sums to 43.
 
 ## Assumption ledger
 
@@ -576,13 +628,22 @@ loses its level is not settled here.
 |---|---|---|---|
 | Equations (7) to (13) | messages only on ordered pairs `i ≠ j` | self-messages break the class equalities | implied by the setting (§3, a message has a sender and a recipient) |
 | all Bernoulli results | `0 < p < 1` | normalizations divide by `p` and `1 - p` | implied by the setting |
-| Equation (13) | the total treated-to-treated increase is positive | "in the case of a positive treatment effect" | stated in the paper |
+| §1 stylized example | both arms nonempty for the difference in means; a nonempty population for the true effect | the arm means and the population mean divide by these sizes | regularity the expressions presuppose |
+| Equation (10) | `n ≥ 2`, and conditioning on a nonempty class | with fewer units every class is empty; `M_ab/N_ab` is `0/0` on an empty class | regularity the expression presupposes |
+| Equation (13) | treated-to-treated messages never fall below baseline and exceed it for some pair under some assignment | "in the case of a positive treatment effect" | reading of "send more messages" |
+| §3 affinity contrast | `p ≠ 0`, `α^2 < 1`; for the nonzero and if-and-only-if claims also `p ≠ 1` and `C ≠ 0`; `q ≠ 0` for the nonzero claim | the contrast divides by `p`, and it is zero when nothing is sent or the treatment has no effect | regularity the expressions presuppose |
+| Equation (18), in the lift model | `p ∉ {0, 1}`, `C ≠ 0`, `q_2 ≠ 0` | the denominator is the number of extra TC messages | regularity the expression presupposes |
+| Equation (20), full rollout | `C ≠ 0` | the lift is a ratio to the all-control total | regularity the expression presupposes |
 | Equations (15), (16) | normalized readings | the raw-total readings are false | reading of "properly normalized" |
 | Equations (20), (21), Propositions 1 and 2 | `abs α < 1` | the geometric series and the factor `1/(1-α^2)` | implied (a response probability) |
-| Propositions 1 and 2, Equation (21) | `C ≠ 0` | lifts are ratios of class totals | regularity the expressions presuppose |
+| Propositions 1 and 2 | `C ≠ 0` | lifts are ratios of class totals | regularity the expressions presuppose |
+| Equation (21), corrected | `p ≠ 1` | it divides by `(1-p)^2` | regularity the expression presupposes |
+| Exact lifts (`liftSend_closed`, `liftRecv_closed`) | `1 - α^2 + p q_2 α ≠ 0` for sends, `1 - α^2 + p q_2 ≠ 0` for receives | they are the denominators of the lifts | regularity the expressions presuppose |
 | Proposition 1 | `u ≠ -1` | `(1+2pu)/(1+u)` | regularity the expression presupposes |
+| Remark after Proposition 1 | `u > -1` for under- and over-estimation, `u ≠ -1` at `p = 1/2` | the factor's denominator `1 + u = q_1/q_2` must be positive | implied when `q_1` and `q_2` have the same sign, as with positive lifts |
+| Remark after Proposition 1 | the Lean compares only the factor with `1`; this means under- or over-estimation when `q_1/(1-α) > 0` | the comparison reverses for a negative total lift | reading: the paper discusses positive effects |
 | Proposition 2 | `1 + pu(1+α) ≠ 0` | the limit is a ratio with this denominator | regularity the expression presupposes |
-| Proposition 2 | `B = α + pu(1+α) ≠ 0`, not assumed | none | not needed |
+| §5 example | `p = 1/2`; `n ≥ 3` for the level failure | the example is one design; at `n = 2` the rejection probability equals the level | choice of example |
 
 ## What is formalized
 
@@ -593,6 +654,7 @@ loses its level is not settled here.
 | Equation (7) | `eq7_placebo_half` | asStated | none |
 | Equation (8) | `eq8_printed_false`, `eq8_corrected` | corrected | minor |
 | Equation (9) | `eq9_printed_false`, `eq9_corrected` | corrected | minor |
+| Equation (10) | `eq10_placebo`, `perEdge_eq` (given a nonempty class) | asStated | remark |
 | Equation (11) | `eq11_placebo` | asStated | none |
 | Equation (12) | `eq12_no_response` | asStated | none |
 | §3 affinity contrast | `affinityContrast_no_affinity`, `affinityContrast_no_affinity_ne`, `affinityContrast4_eq`, `affinityContrast4_eq_zero_iff` | corrected | moderate |
@@ -607,29 +669,33 @@ loses its level is not settled here.
 | Equation (21) | `eq21_printed_counterexample`, `eq21_corrected`, `liftModel_E` | corrected | moderate |
 | Equation (22) | `pctLift`, `liftSend`, `pctLift_scale` | asStated | none |
 | Equation (23) | `liftRecv` | asStated | none |
-| Proposition 1 | `prop1_isBigO`, `prop1_printed_u_counterexample`, `liftSend_closed`, `liftRecv_closed` | corrected | minor |
-| Remark after Proposition 1 | `remark_prop1_half`, `remark_prop1_under`, `remark_prop1_over` | asStated | none |
+| Proposition 1 | `prop1_isBigO`, `prop1_printed_u_counterexample`, `prop1_total_lift`, `liftSend_closed`, `liftRecv_closed` | corrected | minor |
+| Remark after Proposition 1 | `remark_prop1_half`, `remark_prop1_under`, `remark_prop1_over` | asStated | remark |
 | Proposition 2 | `prop2_tendsto`, `prop2_printed_counterexample`, `prop2_tendsto_alpha` | corrected | moderate |
 
 The lift model's class totals are the Bernoulli expectations of a dyadic outcome with
-class-specific lifts (`liftModel_E`), so the appendix's "by expectation" is exact in the model.
+class-specific lifts (`liftModel_E`). Equations (6), (15), (16), (18), (22), and (23) are tagged
+with the scope `definition`, so they don't count toward the share of claims formalized. The appendix's "by expectation" is exact in the model.
 
 ## What is not formalized, and why
 
 - **Equation (5)** (asymptotic unbiasedness of the ratio of means under SUTVA): background, an
   asymptotic statement about a ratio estimator that the paper neither proves nor uses.
-- **Equation (10)**: needs conditional pair-inclusion probabilities given the arm size; checked
-  exactly in the mirror test (remark).
 - **§5 network-consistent permutation tests**: a description of an algorithm and of which null
-  each permutation tests, with no formal claim to check beyond the remark above.
-- **§7 empirical results**: empirical.
+  each permutation tests, with no statement about level or coverage to prove. The tag names a
+  substitute, the recipient-side example above (`sec5_rejection_prob`, `sec5_level_fails`).
+- **§7 empirical results**: empirical (scope `noClaim`).
 
 ## Upstream search
 
 Log: `~/data/experiment-lib/logs/upstream-search/2026-12-15-saint-jacques-sorenson-chen-xu.txt`
 (terms `Bernoulli design`, `Bernoulli randomi[sz]ation`, `joint inclusion`,
 `pair(wise)? inclusion`, `edge.?level`, `dyadic`, `one.?to.?one`, `Saint.?Jacques`,
-`permutation test`, `randomi[sz]ation test`, `geometric series`, `tsum_geometric`).
+`permutation test`, `randomi[sz]ation test`, `geometric series`, `tsum_geometric`), and for
+Equation (10) and §5 `~/data/experiment-lib/logs/upstream-search/2026-12-28-saint-jacques-eq10-sec5.txt`
+(terms `exchangeab(le|ility)`, `permutation.?invarian(t|ce)`,
+`conditional expectation given an event`, `ratio estimator`, `multiply.?pretransitive`,
+`recipient`, `randomi[sz]ation p.?value`, `self.?exclusion`).
 
 - Bernoulli design and its two-unit cell probabilities: **present**,
   `Causalean.Experimentation.DesignBased.bernoulliDesign`
@@ -640,16 +706,26 @@ Log: `~/data/experiment-lib/logs/upstream-search/2026-12-15-saint-jacques-sorens
   has the per-pair cells and the received and sent contrasts (`E_recvHT`, `E_sentHT`,
   `E_sumHT_common`), but no class totals or class counts. Added as
   `ExperimentLib/Core/Dyadic/EdgeClasses.lean`.
-- Conditional pair inclusion given the number treated (for Equation (10)): **partial**. PaperLib's
-  `Statistics/SurveySampling/UniformSubsetMoments.lean` has inclusion moments under uniform subset
-  sampling, and Causalean's `Designs/CompleteRandomization.lean` the complete-randomization design;
-  neither conditions a Bernoulli design on its arm size. Not used.
+- Exchangeability of the Bernoulli design (for Equation (10)): **partial**.
+  `CortezEichhornYu.E_comp_perm` (`Papers/CortezEichhornYu/Exchange.lean`, finite label sets, any
+  permutation-invariant design) and `repDesign_E_comp_perm`
+  (`Papers/AronowSamii/AronowSamiiSim.lean`, iid replicates indexed by `Fin (R + 1)`) are the
+  nearest, but papers don't import other papers. `bern_E_comp_perm` repeats the second proof for
+  the Bernoulli design. A shared version belongs in `Statistics/DesignBased/`.
+- Expected ratio to a random class count, `E(M_ab/N_ab | N_ab > 0)`: **absent** (terms
+  `exchangeab(le|ility)`, `permutation.?invarian(t|ce)`, `ratio estimator`, in the second log).
+- Permutations move any two distinct units to any two others: **present**, Mathlib
+  `Equiv.Perm.isMultiplyPretransitive` and `MulAction.is_two_pretransitive_iff`.
+- Conditional expectation on a finite design: **present**,
+  `ExperimentLib.Statistics.DesignBased.condE` (`Statistics/DesignBased/Conditional.lean`).
 - Difference in means and the global average treatment effect: **present**,
   `ExperimentLib.dim` (`ExperimentLib/Results/DiffInMeans.lean`) and `ExperimentLib.gate`
   (`ExperimentLib/Core/Estimator.lean`).
 - Randomization and permutation tests: **present**, PaperLib
-  `Statistics/Resampling/PermutationTest.lean` (group-invariant randomization tests). Not used,
-  since §5 is not formalized.
+  `Statistics/Resampling/PermutationTest.lean` (group-invariant randomization tests) and
+  `ExperimentLib.Statistics.Testing.pval_valid` (`Statistics/Testing/RandomizationPValue.lean`).
+  Not used: both prove validity when the redrawn labels have the observed assignment's law and the
+  statistic is a function of those labels alone, which is what fails in §5's recipient-side test.
 - Geometric series: **present**, Mathlib `tsum_geometric_of_abs_lt_one`.
 - Little-o and big-O at a point: **present**, Mathlib `Asymptotics.IsBigO`,
   `Asymptotics.isLittleO_pow_id`.
@@ -659,25 +735,447 @@ companion LinkedIn paper) and the dyadic estimators of `Core/Dyadic`, whose summ
 `τ + (2p − 1) I` (`E_sumHT_common`); that `2p - 1` interaction bias is the additive counterpart of
 Proposition 1's factor `(1 + 2pu)/(1 + u)`.
 
+## Statement grades
+
+```yaml
+- alias: stylized_dim_eq_zero
+  label: "§1 stylized example"
+  grade: regularity
+  back_translation: |
+    Each unit's outcome is 2m if anyone is treated and m otherwise. For every assignment with at least one treated and one control unit, treated mean minus control mean is 0.
+- alias: stylized_gate
+  label: "§1 stylized example"
+  grade: regularity
+  back_translation: |
+    For a nonempty population, the average over units of (outcome with all treated) - (outcome with none treated) is m.
+- alias: classTotal
+  label: "Equation (6)"
+  grade: matched
+  back_translation: |
+    For pair outcomes M_ij(z), arms a, b, and assignment z: the sum of M_ij(z) over ordered pairs i != j with z_i = a and z_j = b.
+- alias: classCount
+  label: "Equation (6)"
+  grade: side result
+  back_translation: |
+    The number of ordered pairs i != j with z_i = a and z_j = b.
+- alias: classCountDiag
+  label: "Equation (6)"
+  grade: matched
+  back_translation: |
+    The number of ordered pairs (i, j), the diagonal included, with z_i = a and z_j = b.
+- alias: eq7_placebo_half
+  label: "Equation (7)"
+  grade: matched
+  back_translation: |
+    If messages m_ij do not depend on the assignment and units are treated independently with probability 1/2, then E M_TT = E M_TC = E M_CT = E M_CC.
+- alias: eq8_printed_false
+  label: "Equation (8)"
+  grade: counterexample
+  back_translation: |
+    For a nonempty population and p = 1/2, the expected number of TT ordered pairs differs from n^2/4, both without and with the diagonal.
+- alias: eq8_corrected
+  label: "Equation (8)"
+  grade: repair
+  back_translation: |
+    At p = 1/2, for each class (a, b), the expected number of ordered pairs i != j in the class is n(n - 1)/4.
+- alias: eq9_printed_false
+  label: "Equation (9)"
+  grade: counterexample
+  back_translation: |
+    For a nonempty population and 0 < p < 1, E(N_TT)/n^2 differs from p^2, both without and with the diagonal.
+- alias: eq9_corrected
+  label: "Equation (9)"
+  grade: repair
+  back_translation: |
+    Under Bernoulli(p), 0 < p < 1, the expected class counts over i != j are n(n - 1) times p^2, p(1-p), p(1-p), (1-p)^2 for TT, TC, CT, CC.
+- alias: eq10_placebo
+  label: "Equation (10)"
+  grade: regularity
+  back_translation: |
+    For at least two units, messages m_ij that do not depend on the assignment, and Bernoulli(p) with 0 < p < 1, let R_ab = E(M_ab/N_ab | the class (a, b) has at least one ordered pair i != j). Then R_TT = R_TC = R_CT = R_CC.
+- alias: eq10_value
+  label: "Equation (10)"
+  grade: regularity
+  back_translation: |
+    In the same setting, for each class (a, b): the class is nonempty with positive probability, and R_ab = S/(n(n-1)), where S = sum over i != j of m_ij.
+- alias: eq11_placebo
+  label: "Equation (11)"
+  grade: matched
+  back_translation: |
+    For messages that do not depend on the assignment and 0 < p < 1:
+    ((1-p)^2/p^2) E M_TT = ((1-p)/p) E M_TC = ((1-p)/p) E M_CT = E M_CC.
+- alias: eq12_no_response
+  label: "Equation (12)"
+  grade: matched
+  back_translation: |
+    Let M_ij(z) be arbitrary except that M_ij(z) = m_ij whenever i != j and the sender i is in control. Under Bernoulli(p), 0 < p < 1:
+    ((1-p)/p) E M_CT = E M_CC.
+- alias: affinity_contrast_no_affinity
+  label: "§3 affinity contrast"
+  grade: side result
+  back_translation: |
+    Define M_TT = p^2 C (1 + q1/(1-al)), M_TC = p(1-p) C (1 + q2/(1-al^2)), M_CT = p(1-p) C (1 + q2 al/(1-al^2)).
+    For p != 0, al^2 < 1, and q1 = q2 = q: ((1-p)^2/p^2) M_TT - ((1-p)/(2p)) (M_TC + M_CT) = (1-p)^2 C q / (2 (1-al)).
+- alias: affinity_contrast_no_affinity_ne
+  label: "§3 affinity contrast"
+  grade: counterexample
+  back_translation: |
+    In the same model with q1 = q2 = q, p not 0 or 1, al^2 < 1, C != 0, q != 0, the contrast ((1-p)^2/p^2) M_TT - ((1-p)/(2p)) (M_TC + M_CT) is not zero.
+- alias: affinity_contrast4_eq
+  label: "§3 affinity contrast"
+  grade: repair
+  back_translation: |
+    With M_CC = (1-p)^2 C, p != 0, al^2 < 1:
+    ((1-p)^2/p^2) M_TT - ((1-p)/p) (M_TC + M_CT) + M_CC = (1-p)^2 C (q1 - q2)/(1-al).
+- alias: affinity_contrast4_eq_zero_iff
+  label: "§3 affinity contrast"
+  grade: repair
+  back_translation: |
+    With p not 0 or 1, al^2 < 1, C != 0, the four-class contrast above is zero if and only if q1 = q2.
+- alias: eq13_perfect_affinity
+  label: "Equation (13)"
+  grade: matched
+  back_translation: |
+    Let messages M_ij(z) depend on the whole assignment in any way, subject to: M_ij(z) = m_ij whenever i != j and at least one of i, j is in control; M_ij(z) is at least m_ij whenever i != j and both are treated; and M_ij(z) exceeds m_ij for at least one such pair and assignment. Under Bernoulli(p), 0 < p < 1:
+    ((1-p)/p) E M_TC < ((1-p)^2/p^2) E M_TT, and ((1-p)/p) E M_TC = ((1-p)/p) E M_CT = E M_CC.
+- alias: eq14_placebo
+  label: "Equation (14)"
+  grade: matched
+  back_translation: |
+    For messages that do not depend on the assignment and Bernoulli(p), 0 < p < 1, E M_ab = w_a w_b S for every class, where w_T = p, w_C = 1-p, and S = sum over i != j of m_ij.
+- alias: eq15_cc_undisturbed
+  label: "Equation (15)"
+  grade: matched
+  back_translation: |
+    Definition: messages M are CC-undisturbed relative to baseline m if, for every assignment z, the CC total of M at z equals the CC total of m at z.
+- alias: eq15_normalized
+  label: "Equation (15)"
+  grade: matched
+  back_translation: |
+    If M is CC-undisturbed relative to m and 0 < p < 1, then under Bernoulli(p), E M_CC = (1-p)^2 S.
+- alias: eq16_tt_ramp_invariant
+  label: "Equation (16)"
+  grade: matched
+  back_translation: |
+    Definition, at a given ramp p in (0,1): E_p M_TT = p^2 times the TT total of M when everyone is treated.
+- alias: eq17_identification
+  label: "Equation (17)"
+  grade: matched
+  back_translation: |
+    If M is CC-undisturbed relative to m and satisfies the normalized ramp invariance at p, 0 < p < 1, then
+    (TT total of M, all treated) - (TT total of m, all treated) = E_p M_TT / p^2 - E_p M_CC / (1-p)^2.
+- alias: eq18_alpha
+  label: "Equation (18)"
+  grade: matched
+  back_translation: |
+    Definition: alpha = (E M_CT - E m_CT) / (E M_TC - E m_TC), expectations under Bernoulli(p), m the placebo messages, with x/0 = 0.
+- alias: eq18_alpha_model
+  label: "Equation (18)"
+  grade: side result
+  back_translation: |
+    In the lift model, for p not 0 or 1, al^2 < 1, C != 0, q2 != 0: (M_CT - p(1-p)C)/(M_TC - p(1-p)C) = al.
+- alias: eq19_identification
+  label: "Equation (19)"
+  grade: matched
+  back_translation: |
+    If M is CC-undisturbed relative to m and 0 < p < 1, then the alpha defined above equals
+    (E M_CT - (p/(1-p)) E M_CC) / (E M_TC - (p/(1-p)) E M_CC), with x/0 = 0 on both sides.
+- alias: eq20_geometric
+  label: "Equation (20)"
+  grade: regularity
+  back_translation: |
+    For abs(al) below 1 and any q1: q1 times the sum over all natural k of al^k equals q1/(1-al).
+- alias: eq20_full_rollout
+  label: "Equation (20)"
+  grade: regularity
+  back_translation: |
+    In the model, for C != 0: M_TT at p = 1 divided by M_CC at p = 0, minus 1, equals q1/(1-al).
+- alias: eq21_printed_counterexample
+  label: "Equation (21)"
+  grade: counterexample
+  back_translation: |
+    At p = 1/2, al = 0, q1 = 1, C = 1, the model's M_TT differs from (q1/(1-al)) (p^2/(1-p^2)) M_CC.
+- alias: eq21_corrected
+  label: "Equation (21)"
+  grade: repair
+  back_translation: |
+    For p != 1 and any al, q1, C: M_TT = (1 + q1/(1-al)) (p^2/(1-p)^2) M_CC.
+- alias: lift_model_E
+  label: "Equation (21)"
+  grade: side result
+  back_translation: |
+    Let each pair's messages be m_ij (1 + l_ab), with l_TT = q1/(1-al), l_TC = q2/(1-al^2), l_CT = q2 al/(1-al^2), l_CC = 0. Under Bernoulli(p), 0 < p < 1, the four expected class totals are the model's M_TT, M_TC, M_CT, M_CC with C = sum over i != j of m_ij.
+- alias: eq22_pct_lift
+  label: "Equation (22)"
+  grade: matched
+  back_translation: |
+    Definition: lift(A, nA, B, nB) = (A/nA)/(B/nB) - 1.
+- alias: eq22_lift_send
+  label: "Equation (22)"
+  grade: matched
+  back_translation: |
+    Definition in the lift model: send lift = lift(M_TT + M_TC, p, M_CT + M_CC, 1-p).
+- alias: eq22_pct_lift_scale
+  label: "Equation (22)"
+  grade: side result
+  back_translation: |
+    For n != 0: lift(a, p n, b, (1-p) n) = lift(a, p, b, 1-p).
+- alias: eq23_lift_recv
+  label: "Equation (23)"
+  grade: matched
+  back_translation: |
+    Definition in the lift model: receive lift = lift(M_TT + M_CT, p, M_TC + M_CC, 1-p).
+- alias: prop1
+  label: "Proposition 1"
+  grade: repair
+  back_translation: |
+    For 0 < p < 1, al^2 < 1, C != 0, u != -1, and q1 = (1+u) q with q2 = q:
+    send lift + receive lift - (q1/(1-al)) (1 + 2pu)/(1+u) = O(q^2) as q tends to 0.
+- alias: prop1_printed_u_counterexample
+  label: "Proposition 1"
+  grade: counterexample
+  back_translation: |
+    At p = 1/4, al = 0, C = 1, q1 = 2q, q2 = q, with u = q2/q1 - 1: send lift + receive lift - (q1/(1-al)) (1 + 2pu)/(1+u) is not O(q^2) as q tends to 0.
+- alias: prop1_total_lift
+  label: "Proposition 1"
+  grade: regularity
+  back_translation: |
+    For 0 < p < 1, al^2 < 1, C != 0, u != -1, q1 = (1+u) q, q2 = q, and either p = 1/2 or u = 0:
+    send lift + receive lift - q1/(1-al) = O(q^2) as q tends to 0.
+- alias: prop1_lift_send_closed
+  label: "Proposition 1"
+  grade: side result
+  back_translation: |
+    For 0 < p < 1, al^2 < 1, C != 0, 1 - al^2 + p q al != 0, q1 = (1+u) q, q2 = q:
+    send lift = q (1 + pu(1+al)) / (1 - al^2 + p q al).
+- alias: prop1_lift_recv_closed
+  label: "Proposition 1"
+  grade: side result
+  back_translation: |
+    For 0 < p < 1, al^2 < 1, C != 0, 1 - al^2 + p q != 0, q1 = (1+u) q, q2 = q:
+    receive lift = q (al + pu(1+al)) / (1 - al^2 + p q).
+- alias: remark_prop1_half
+  label: "Remark after Proposition 1"
+  grade: regularity
+  back_translation: |
+    For u != -1: (1 + 2 (1/2) u)/(1+u) = 1.
+- alias: remark_prop1_under
+  label: "Remark after Proposition 1"
+  grade: regularity
+  back_translation: |
+    For u above -1, if (p below 1/2 and u positive) or (p above 1/2 and u negative), then (1 + 2pu)/(1+u) < 1.
+    This is a statement about the factor only; it reads as under-estimation when q1/(1-al) > 0.
+- alias: remark_prop1_over
+  label: "Remark after Proposition 1"
+  grade: regularity
+  back_translation: |
+    For u above -1, if (p below 1/2 and u negative) or (p above 1/2 and u positive), then (1 + 2pu)/(1+u) exceeds 1.
+- alias: prop2
+  label: "Proposition 2"
+  grade: repair
+  back_translation: |
+    For 0 < p < 1, al^2 < 1, C != 0, 1 + pu(1+al) != 0, q1 = (1+u) q, q2 = q:
+    receive lift / send lift tends to (al + pu(1+al))/(1 + pu(1+al)) as q tends to 0 through nonzero values.
+- alias: prop2_printed_counterexample
+  label: "Proposition 2"
+  grade: counterexample
+  back_translation: |
+    At p = 1/2, al = 0, u = 1, C = 1, receive lift / send lift does not tend to (al + p u al)/(1 + p u al) = 0 as q tends to 0.
+- alias: prop2_tendsto_alpha
+  label: "Proposition 2"
+  grade: side result
+  back_translation: |
+    For 0 < p < 1, al^2 < 1, C != 0, and q1 = q2 = q: receive lift / send lift tends to al as q tends to 0 through nonzero values.
+- alias: sec5_rejection_prob
+  label: "§5 network-consistent permutation tests"
+  grade: substitute
+  back_translation: |
+    Let M_ij(z) = 1 if i is treated and 0 otherwise. Then for i != j, M_ij does not change when only the arm of j changes. For an assignment z and recipient labels w, let T(z, w) be the mean over units j with w_j = 1 of the sum over i != j of M_ij(z), minus the same mean over units with w_j = 0 (0 if a label is unused). Let pv(z) be the Bernoulli(1/2) probability, over w given that both labels are used, that T(z, w) is at most T(z, z). For a nonempty population of n units and any level al of at least 1/(2^n - 2), the Bernoulli(1/2) probability that z has both arms nonempty and pv(z) is at most al equals 1 - 2/2^n.
+- alias: sec5_level_fails
+  label: "§5 network-consistent permutation tests"
+  grade: substitute
+  back_translation: |
+    In the same example with n at least 3: M_ij does not depend on the arm of j, and the Bernoulli(1/2) probability that both arms are nonempty and pv(z) is at most 1/(2^n - 2) exceeds 1/(2^n - 2).
+```
+
+## Proof sketches
+
+```yaml
+- label: "§1 stylized example"
+  sketch: |
+    `stylizedOutcome m` gives every unit `2m` as soon as some unit is treated and `m` otherwise.
+    For `stylized_dim_eq_zero`, `BothArms` provides a treated unit, so every outcome is `2m`; both
+    arm means are then `2m` (the arm sizes are positive by `sum_unitTreatInd_pos` and
+    `sum_one_sub_unitTreatInd_pos`) and `dim` is `0`. For `stylized_gate`, on a nonempty population
+    `gate` averages `2m - m` over the units, which is `m`.
+- label: "Equation (6)"
+  sketch: |
+    Definitions only, from `ExperimentLib.Dyadic`: `classTotal M a b z` sums `M i j z` over ordered
+    pairs `i ≠ j` with `z i = a` and `z j = b`, `classCount` is the same sum of ones, and
+    `classCountDiag` also counts the pairs `i = j`, as the printed `∑_{i,j}` literally does.
+- label: "Equation (7)"
+  sketch: |
+    `E_placebo` (from `E_classTotal_common`) gives `E M_ab = w_a w_b ∑_{i ≠ j} m_ij`, with
+    `w_true = p` and `w_false = 1 - p`, when messages do not depend on the assignment. At `p = 1/2`
+    all four products `w_a w_b` equal `1/4`.
+- label: "Equation (8)"
+  sketch: |
+    `E_classCount` gives `n (n - 1) w_a w_b` for pairs `i ≠ j`, and `E_classCountDiag` adds
+    `n w_a` when `a = b`. At `p = 1/2` and `n ≥ 1` the TT count is therefore `n (n - 1)/4` off the
+    diagonal and `n (n + 1)/4` with it, neither equal to the printed `n²/4`
+    (`eq8_printed_false`), while every off-diagonal class has expectation `n (n - 1)/4`
+    (`eq8_corrected`).
+- label: "Equation (9)"
+  sketch: |
+    `E_classCount` is `E_classTotal_common` applied to the constant outcome `1`, with
+    `pairTotal_one` counting the `n (n - 1)` ordered pairs; this gives the four corrected
+    expectations (`eq9_corrected`). The printed `E N_TT / n² = p²` fails for `n ≥ 1` and
+    `0 < p < 1` with or without the diagonal, since the two values are `p² (n - 1)/n` and
+    `p² (n - 1)/n + p/n` (`eq9_printed_false`).
+- label: "Equation (10)"
+  sketch: |
+    The Bernoulli law is unchanged when units are permuted (`bern_E_comp_perm`), and so are the
+    class count and the event that the class is nonempty. Permutations carry any ordered pair of
+    distinct units to any other (Mathlib's `Equiv.Perm.isMultiplyPretransitive`), so the expected
+    share `E(1{z_i = a, z_j = b}/N_ab ; N_ab > 0)` is one number `k` for all `n(n - 1)` pairs.
+    Summing the shares gives `n(n - 1) k = P(N_ab > 0)`, which is positive for `n ≥ 2`, and weighting
+    them by `m_ij` gives `E(M_ab/N_ab ; N_ab > 0) = k S`. Dividing, the conditional expectation is
+    `S/(n(n - 1))` for every class (`perEdge_eq`), which gives the four-way equality.
+- label: "Equation (11)"
+  sketch: |
+    Substitute `E M_ab = w_a w_b ∑_{i ≠ j} m_ij` (`E_placebo`) into the three equalities; each
+    side reduces to `(1 - p)²` times the pair total after `field_simp`.
+- label: "Equation (12)"
+  sketch: |
+    Control senders' messages equal a baseline `m` under every assignment, so both the CT and the
+    CC class satisfy the hypothesis of `E_classTotal_common`, giving expectations
+    `(1 - p) p S` and `(1 - p)² S`. Multiplying the first by `(1 - p)/p` gives the second.
+- label: "§3 affinity contrast"
+  sketch: |
+    The contrast is evaluated on the model totals `mTT`, `mTC`, `mCT`, `mCC`. With `q₁ = q₂ = q`
+    the normalized TT term carries the whole extra `q/(1 - α)` while the averaged mixed classes
+    carry half of it, leaving `(1 - p)² C q / (2 (1 - α))`, nonzero when the treatment has an
+    effect. Summing TC and CT instead of averaging them and adding back `E M_CC` gives
+    `(1 - p)² C (q₁ - q₂)/(1 - α)`, which vanishes exactly when `q₁ = q₂`.
+- label: "Equation (13)"
+  sketch: |
+    In the TC, CT, and CC classes at least one endpoint is in control, so messages are at baseline
+    and `E_classTotal_common` gives `E M_ab = w_a w_b S`; the three normalized values are all
+    `(1 - p)² S`. In the TT class the realized total is at least the placebo total under every
+    assignment, and larger under one of them. Every assignment has positive probability, so the
+    expectation is strictly larger (`bern_E_lt`) than the placebo value `p² S` from `E_placebo`,
+    and multiplying by `(1 - p)²/p²` gives the inequality.
+- label: "Equation (14)"
+  sketch: |
+    `E_placebo`: a placebo outcome does not depend on the assignment, so `E_classTotal_common`
+    gives `E M_ab = w_a w_b S`, with each pair's two arms independent. The printed chain of
+    equalities is this after dividing by `w_a w_b`, in expectation rather than for realized totals.
+- label: "Equation (15)"
+  sketch: |
+    `CCUndisturbed` states that the realized CC total equals that of the placebo world under every
+    assignment. `E_ccTotal_of_undisturbed` replaces the outcome by the placebo one inside the
+    expectation and applies `E_placebo`, giving `(1 - p)² S`.
+- label: "Equation (16)"
+  sketch: |
+    A definition, `TTRampInvariant`: `E_p M_TT = p²` times the TT total with everyone treated. This
+    is the normalized reading of the assumption; it enters Equation (17) as a hypothesis.
+- label: "Equation (17)"
+  sketch: |
+    Rewrite `E M_TT` by `TTRampInvariant` and `E M_CC` by `E_ccTotal_of_undisturbed`, so the two
+    normalized observables are the TT total at full rollout and the placebo pair total `S`. The
+    placebo TT total with everyone treated is also `S`, which gives the identity.
+- label: "Equation (18)"
+  sketch: |
+    `alphaDef` is the ratio of expected extra CT messages to expected extra TC messages over the
+    placebo world. In the lift model `alpha_model` subtracts the placebo total `p (1 - p) C` from
+    `mCT` and `mTC`; the remainders are `α` times and one times `p (1 - p) C q₂/(1 - α²)`, which is
+    nonzero, so their ratio is `α`.
+- label: "Equation (19)"
+  sketch: |
+    Undisturbed CC edges give `E M_CC = (1 - p)² S`, so `p/(1 - p)` times it is `p (1 - p) S`,
+    which by `E_placebo` is the placebo expectation of both the TC and the CT totals. Substituting
+    into numerator and denominator turns `alphaDef` into the observable ratio.
+- label: "Equation (20)"
+  sketch: |
+    `eq20_geometric` is Mathlib's `tsum_geometric_of_abs_lt_one` multiplied by `q₁`.
+    `fullRolloutLift` evaluates `mTT` at `p = 1` and `mCC` at `p = 0`, whose ratio minus one is
+    `q₁/(1 - α)`.
+- label: "Equation (21)"
+  sketch: |
+    At `p = 1/2`, `α = 0`, `q₁ = C = 1` the model's `M_TT` is `1/2` and the printed right side is
+    `1/12` (`eq21_printed_counterexample`): the baseline term `1 +` is missing and `(1 - p)²` is
+    printed as `1 - p²`. The corrected identity `M_TT = (1 + q₁/(1 - α)) p²/(1 - p)² M_CC` is
+    algebra on `mTT` and `mCC` (`eq21_corrected`). `liftModel_E` shows that the four model totals
+    are the Bernoulli expectations of baseline messages multiplied by one plus the class lift.
+- label: "Equation (22)"
+  sketch: |
+    Definitions: `pctLift` is `(a/n_a)/(b/n_b) - 1`, and `liftSend` applies it to `M_TT + M_TC`
+    over `p` and `M_CT + M_CC` over `1 - p` in the model. `pctLift_scale` cancels the population
+    size when the arm sizes are `p n` and `(1 - p) n`.
+- label: "Equation (23)"
+  sketch: |
+    A definition: `liftRecv` is `pctLift` applied to the received totals `M_TT + M_CT` over `p`
+    and `M_TC + M_CC` over `1 - p` in the lift model.
+- label: "Proposition 1"
+  sketch: |
+    With `q₁ = (1 + u) q₂`, the exact lifts are `q₂ (1 + pu(1+α))/(1 - α² + p q₂ α)`
+    (`liftSend_closed`) and `q₂ (α + pu(1+α))/(1 - α² + p q₂)` (`liftRecv_closed`). Near `q₂ = 0`
+    the denominators are nonzero, and the sum minus `(q₁/(1-α)) (1+2pu)/(1+u)` equals `q₂²` times
+    a function continuous at `0`, hence is `O(q₂²)` (`prop1_isBigO`). With the printed
+    `u = q₂/q₁ - 1`, at `p = 1/4`, `α = 0`, `q₁ = 2 q₂`, subtracting the two errors would make
+    `(3/2) q₂` an `O(q₂²)` term, which `eq_zero_of_mul_isBigO_sq` rules out.
+    In the two recommended cases, `p = 1/2` or `u = 0`, the factor `(1+2pu)/(1+u)` is `1`, so the
+    sum is the total lift up to `O(q₂²)` (`prop1_total_lift`).
+- label: "Remark after Proposition 1"
+  sketch: |
+    At `p = 1/2` the numerator `1 + 2pu` equals `1 + u`, so the factor is `1`. For `u > -1` the
+    factor is below or above `1` according to the sign of `(2p - 1) u`, which the two theorems
+    check case by case after clearing the positive denominator.
+- label: "Proposition 2"
+  sketch: |
+    Divide the closed forms `liftRecv_closed` and `liftSend_closed`: the factor `q₂` cancels for
+    `q₂ ≠ 0`, and the remaining function is continuous at `0` with value
+    `(α + pu(1+α))/(1 + pu(1+α))` (`prop2_tendsto`). At `p = 1/2`, `α = 0`, `u = 1` this is `1/3`
+    while the printed expression is `0`, so uniqueness of limits refutes the print. At `u = 0` the
+    limit is `α` (`prop2_tendsto_alpha`).
+- label: "§5 network-consistent permutation tests"
+  sketch: |
+    A substitute, not a proof of a claim in the paper. Treated members message everyone else and
+    controls no one, so no message depends on its recipient's arm. For recipient labels `w`, the
+    difference in mean messages received is `-1` plus two nonnegative shares of units whose label
+    differs from their real arm (`recipContrast_sendAll`); it is therefore at most `-1` only for
+    `w = z` (`recipContrast_sendAll_le_iff`), and equals `-1` there. At `p = 1/2` all assignments
+    have probability `1/2^n` and both arms are nonempty with probability `1 - 2/2^n`
+    (`bernHalf_Pr_bothArms`), so the p-value is `1/(2^n - 2)` at every such assignment
+    (`recipPval_sendAll`). The test then rejects at all of them, and for `n ≥ 3` their probability
+    exceeds the level.
+```
+
 ## Verification
 
 - `scripts/lake-locked.sh build ExperimentLib.Papers.SaintJacquesSorensonChenXu.Paper`: builds,
   no `sorry`.
-- `scripts/axcheck.sh SaintJacquesSorensonChenXu`: all 44 aliases use only `propext`,
+- `scripts/axcheck.sh SaintJacquesSorensonChenXu`: all 49 aliases use only `propext`,
   `Classical.choice`, and `Quot.sound`.
 - `scripts/check-outline-coverage.py --require` and `scripts/check-note-outline.py --require`
   pass; `typos` is clean.
-- Mirror test (15 checks): class expectations by enumeration, the pair counts with and without
-  the diagonal, the conditional reading of Equation (10), the identification, the closed forms and
+- Mirror test (20 checks): class expectations by enumeration, the pair counts with and without
+  the diagonal, the conditional reading of Equation (10), Equation (13) with
+  outcomes that depend on a third unit, the identification by enumeration, the closed forms and
   first-order coefficients of the lift model, the counterexamples to Propositions 1 and 2 and
-  Equation (21), the affinity contrast, and the §5 permutation example.
-- Review (step 9): not yet done.
+  Equation (21), the affinity contrast, and the §5 relabelling examples.
+- Review (step 9): a re-derivation review and a back-translation review were done on 2026-12-28 and
+  their fixes applied. The grades of `eq10_placebo`, `eq10_value`, `eq13_perfect_affinity`,
+  `prop1_total_lift`, `sec5_rejection_prob`, and `sec5_level_fails` were written by the agent that
+  wrote or restated those theorems and need an independent reader.
 
 ## Upstream results used
 
 - `ExperimentLib.Dyadic.E_two`, `ExperimentLib.Dyadic.cell_bernoulli`,
   `ExperimentLib.Dyadic.bd` (`Core/Dyadic/Dyadic.lean`).
 - `Causalean.Experimentation.DesignBased.FiniteDesign.E_sum`, `E_congr`, `E_mul_const`.
-- `ExperimentLib.dim`, `ExperimentLib.gate`.
+- `ExperimentLib.dim`, `ExperimentLib.BothArms`, `ExperimentLib.gate`,
+  `ExperimentLib.Statistics.DesignBased.condE`.
 - Mathlib: `tsum_geometric_of_abs_lt_one`, `Asymptotics.IsBigO.mul`,
-  `Filter.Tendsto.isBigO_one`, `Asymptotics.isLittleO_pow_id`.
+  `Filter.Tendsto.isBigO_one`, `Asymptotics.isLittleO_pow_id`,
+  `MulAction.is_two_pretransitive_iff`, `Equiv.Perm.isMultiplyPretransitive`.
