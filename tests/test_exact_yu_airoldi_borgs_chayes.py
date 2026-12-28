@@ -12,9 +12,9 @@ A design is a list of `(probability, z)` pairs with `z` a 0/1 tuple. Parameters 
 `al[i]`, `be[i]` and `ga[k][i]` (the effect of `k`'s treatment on `i`'s outcome), with
 `ga[i][i] = 0`. The tests cover the paper's unbiasedness results (Theorem 1, the bias formula,
 Theorem 2 and its sign error, the Corollary, the ATE and AIE theorems), the variance formulas of
-Section 8, the bound on the variance of the influences, and the appendix formulas: the general
-complete-randomization variance (missing factor 2), the cluster formula and the cluster-stratified
-decomposition.
+Section 8, the bounds on the variance of the influences, the comparison of cluster and complete
+randomization, and the appendix formulas: the general complete-randomization variance (missing
+factor 2), the cluster formula, and the cluster-stratified decomposition and block formulas.
 """
 
 import itertools
@@ -723,3 +723,273 @@ def test_stratified_three_blocks():
     assert var_a + 2 * cov_ab + var_b + cov_bb == true
     assert cov_ab != 0
     assert var_a + cov_ab + var_b + cov_bb != true
+
+
+# ---------------------------------------------------------------------------------------------
+# Third review additions: §8.0.1 and §8.0.2 bounds, design comparison, D.2 witnesses, D.3 blocks
+
+
+def out_degrees(ga):
+    return [sum(1 for x in row if x != 0) for row in ga]
+
+
+@pytest.mark.parametrize("d", [0, 1, 2, 3])
+def test_variance_bounds_fail_at_every_degree(d):
+    """`popVar_infl_crd_clique`, `popVar_clusterInfl_clique`: two complete groups of `d + 1` units
+    with effects `±B` give `B²(d + 1)²` for both population variances."""
+    B, m = F(3), d + 1
+    n = 2 * m
+    sign = [B if i < m else -B for i in range(n)]
+    ga = [[sign[k] if k != i and (k < m) == (i < m) else F(0) for i in range(n)] for k in range(n)]
+    assert out_degrees(ga) == [d] * n
+    L = influence(sign, ga, [F(1, 2)] * n)
+    means = [sum(L[:m]) / m, sum(L[m:]) / m]
+    assert popvar(L) == popvar(means) == B**2 * (d + 1) ** 2 > B**2 * d**2
+
+
+def ipw_var(D, L, p):
+    n = len(L)
+    return Var(D, lambda z: sum(L[i] * z[i] for i in range(n)) / (n * p))
+
+
+@pytest.mark.parametrize("T,m,k", [(4, 1, 2), (2, 2, 1), (4, 2, 1), (3, 1, 2)])
+@pytest.mark.parametrize("g", [F(0), F(1), F(-3, 2)])
+def test_cluster_design_comparison_counterexample(T, m, k, g):
+    """`var_pair_clusterRD`, `var_pair_crd`: clusters of `m` pairs with direct effects `±1` and
+    effect `g` on the partner. Cluster variance 0, complete randomization `(1−p)/(p(n−1))`."""
+    n = 2 * m * T
+    p = F(k, T)
+    be = [F(1) if i % 2 == 0 else F(-1) for i in range(n)]
+    ga = [[g if i == j ^ 1 else F(0) for i in range(n)] for j in range(n)]
+    assert max(out_degrees(ga)) == (1 if g else 0)
+    al = [F(0)] * n
+    pi = [i // (2 * m) for i in range(n)]
+    assert Var(cluster_crd(pi, T, k), lambda z: simple_est(al, be, ga, [p] * n, z)) == 0
+    if n <= 8:
+        got = Var(crd(n, 2 * m * k), lambda z: simple_est(al, be, ga, [p] * n, z))
+        assert got == (1 - p) / (p * (n - 1)) > 0
+        if (T, m, k) == (4, 1, 2):
+            assert got == F(1, 7)
+
+
+def equal_partitions(items, m):
+    if not items:
+        yield []
+        return
+    first, rest = items[0], items[1:]
+    for c in itertools.combinations(rest, m - 1):
+        left = [x for x in rest if x not in c]
+        for tail in equal_partitions(left, m):
+            yield [[first, *c], *tail]
+
+
+@pytest.mark.parametrize("m,k", [(2, 1), (3, 1), (2, 2)])
+def test_random_equal_clusters_match_crd_on_average(m, k):
+    """Averaged over all partitions into equal clusters, the cluster-randomized variance equals the
+    completely randomized one."""
+    rng = random.Random(31)
+    n = 6
+    T = n // m
+    p = F(k, T)
+    L = [rnd(rng) for _ in range(n)]
+    variances = []
+    for part in equal_partitions(list(range(n)), m):
+        pi = [next(t for t, c in enumerate(part) if i in c) for i in range(n)]
+        variances.append(ipw_var(cluster_crd(pi, T, k), L, p))
+    assert sum(variances) / len(variances) == ipw_var(crd(n, m * k), L, p)
+
+
+def test_worst_case_comparison():
+    """In the worst case over bounded influences the cluster design is worse, as the bounds say."""
+    n, m, T = 8, 2, 4
+    p = F(1, 2)
+    signs = list(itertools.product((-1, 1), repeat=n))
+    pi = [i // m for i in range(n)]
+    worst_cluster = max(
+        (1 - p) / (p * (T - 1)) * popvar([F(sum(L[i] for i in range(n) if pi[i] == t), m)
+                                          for t in range(T)])
+        for L in signs
+    )
+    worst_crd = max((1 - p) / (p * (n - 1)) * popvar(L) for L in signs)
+    assert (worst_cluster, worst_crd) == (F(1, 3), F(1, 7))
+
+
+def test_random_pairs_match_crd_on_average():
+    """§8.0.3 advice: random matched pairs have the CRD variance on average, although the average
+    within-pair variance is `n/(2(n − 1))` of the population variance."""
+    rng = random.Random(32)
+    n, p = 6, F(1, 2)
+    L = [rnd(rng) for _ in range(n)]
+    parts = list(equal_partitions(list(range(n)), 2))
+    within = sum(popvar([L[i] for i in b]) for part in parts for b in part) / (3 * len(parts))
+    assert within == popvar(L) * F(n, 2 * (n - 1))
+    mean = sum(ipw_var(stratified(part, [1] * 3, n), L, p) for part in parts) / len(parts)
+    assert mean == ipw_var(crd(n, 3), L, p)
+
+
+def cluster_display(T, p, Lp, Hd, G):
+    """The printed appendix D.2 display; `G[a, b]` for `a < b` is `H'_ab + H'_ba`."""
+    Lt = [x + y for x, y in zip(Lp, Hd, strict=True)]
+    return crd_general(T, p, Lt, G, 1) + (1 - p) * p * F(T * T, T - 1) * (
+        (sum(Lt) / T) ** 2 - (sum(Lp) / T) ** 2
+    )
+
+
+@pytest.mark.parametrize("inside", [True, False])
+def test_paper_cluster_display_witnesses(inside):
+    """`paperClusterVar_mean_ne` (edge in a cluster), `paperClusterVar_pair_ne` (edge between)."""
+    n, T, k = 8, 4, 2
+    p = F(k, T)
+    pi = [i // 2 for i in range(n)]
+    al, be = [F(0)] * n, [F(0)] * n
+    ga = [[F(0)] * n for _ in range(n)]
+    ga[1 if inside else 2][0] = F(1)
+    if not inside:
+        al[0] = F(1)
+    w, v = [F(1)] * n, [F(0)] * n
+    L, H = LH_terms(w, v, al, be, ga)
+    true = Var(cluster_crd(pi, T, k), lambda z: lin_est(w, v, al, be, ga, z))
+    Lp = [sum(L[i] for i in range(n) if pi[i] == t) for t in range(T)]
+    Hd = [sum(H[i, j] for i, j in H if pi[i] == pi[j] == t) for t in range(T)]
+
+    def printed(c):
+        G = {
+            (a, b): c * sum(H[i, j] for i, j in H if {pi[i], pi[j]} == {a, b})
+            for a, b in itertools.combinations(range(T), 2)
+        }
+        return cluster_display(T, p, Lp, Hd, G)
+
+    if inside:
+        assert true == F(1, 4)
+        assert printed(1) == printed(2) == F(1, 3)
+    else:
+        assert true == F(5, 9)
+        assert (printed(1), printed(2)) == (F(17, 36), F(35, 36))
+
+
+@pytest.mark.parametrize("sizes,ks", [((4, 4), (2, 2)), ((4, 5), (3, 2)), ((4, 4, 4), (2, 1, 3))])
+def test_stratified_block_formulas(sizes, ks):
+    """Appendix D.3 blocks as printed and repaired. `Var A` and `Cov(A, B)` are wrong as printed
+    (except when one unit of the cluster is treated); `Var B` and `Cov(B, B)` are right."""
+    rng = random.Random(33)
+    starts = list(itertools.accumulate((0, *sizes)))
+    cl = [list(range(a, b)) for a, b in itertools.pairwise(starts)]
+    n = sum(sizes)
+    L = [rnd(rng) for _ in range(n)]
+    H = [[F(0)] * n for _ in range(n)]
+    for i, j in itertools.combinations(range(n), 2):
+        H[i][j] = H[j][i] = rnd(rng)
+    D = stratified(cl, ks, n)
+    pt = [F(k, s) for k, s in zip(ks, sizes, strict=True)]
+    # every block statistic, tabulated once per assignment
+    A = [
+        [
+            sum(L[i] * z[i] for i in c)
+            + sum(H[i][j] * z[i] * z[j] for i, j in itertools.combinations(c, 2))
+            for _, z in D
+        ]
+        for c in cl
+    ]
+    B = {
+        (t, u): [sum(H[i][j] for i in cl[t] if z[i] for j in cl[u] if z[j]) for _, z in D]
+        for t, u in itertools.permutations(range(len(sizes)), 2)
+    }
+    w = D[0][0]
+    assert all(q == w for q, _ in D)
+
+    def cov(x, y):
+        return w * sum(a * b for a, b in zip(x, y, strict=True)) - w * sum(x) * w * sum(y)
+
+    for t, c in enumerate(cl):
+        N, p, m = sizes[t], pt[t], ks[t]
+        pairs = list(itertools.combinations(c, 2))
+        Lc = [L[i] for i in c]
+        Hc = {(c.index(i), c.index(j)): H[i][j] for i, j in pairs}
+        SL, S = sum(Lc), sum(Hc.values())
+        fixed = crd_general(N, p, Lc, Hc, 2)
+        coef = 2 * (1 - p) * p * F(m - 1, (N - 1) * (N - 2))
+        rest = crd_general(N, p, Lc, Hc, 0)
+        printed = rest + coef * (N * sum(L[i] * H[i][j] for i, j in pairs) - SL * S)
+        ordered = rest + coef * (N * sum((L[i] + L[j]) * H[i][j] for i, j in pairs) - SL * S)
+        assert fixed == cov(A[t], A[t])
+        assert (printed == fixed) == (ordered == fixed) == (m == 1)
+        for u, d in enumerate(cl):
+            if u == t:
+                continue
+            N2, p2, m2 = sizes[u], pt[u], ks[u]
+            R = {i: sum(H[i][k] for k in d) for i in c}
+            tot = sum(R.values())
+            pre = p * (1 - p) * p2 / (N - 1)
+            base = (
+                N * sum(L[i] * R[i] for i in c)
+                - SL * tot
+                + F(N * (m - 1), N - 2) * sum(H[i][j] * (R[i] + R[j]) for i, j in pairs)
+            )
+            once = F(2 * (m - 1), N - 2) * S * tot
+            truth = cov(A[t], B[t, u])
+            assert pre * (base - once) == truth
+            assert (pre * (base - 2 * once) == truth) == (m == 1)
+            var_b = (
+                m * (1 - p) * m2 * (1 - p2) / ((N - 1) * (N2 - 1))
+                * sum(H[i][k] ** 2 for i in c for k in d)
+                + p * p2 * N2 * (1 - p2) * (m - 1) / ((N - 1) * (N2 - 1))
+                * sum(sum(H[i][k] for i in c) ** 2 for k in d)
+                + p * p2 * N * (1 - p) * (m2 - 1) / ((N - 1) * (N2 - 1))
+                * sum(x**2 for x in R.values())
+                + p * p2 * (F(m2 - 1, N2 - 1) * F(m - 1, N - 1) - p * p2) * tot**2
+            )
+            assert var_b == cov(B[t, u], B[t, u])
+            for s in range(len(sizes)):
+                if s in (t, u):
+                    continue
+                Q = {i: sum(H[i][k] for k in cl[s]) for i in c}
+                cov_b = p * (1 - p) * p2 * pt[s] / (N - 1) * (
+                    N * sum(R[i] * Q[i] for i in c) - tot * sum(Q.values())
+                )
+                assert cov_b == cov(B[t, u], B[t, s])
+
+
+def test_appendix_bc_simplified_estimators_unbiased():
+    """Appendices B and C: with the group baselines replaced by population averages, both
+    estimators are still exactly unbiased under complete randomization."""
+    rng = random.Random(34)
+    n, k = 5, 2
+    p = F(k, n)
+    D = crd(n, k)
+    al, be, ga = rand_params(rng, n)
+    c = (1 - p) * p * n * n
+    est_ate = E(
+        D,
+        lambda z: sum((z[i] * (n - 1) - k + 1) / c * Y(al, be, ga, i, z) for i in range(n))
+        - sum(al) / (p * n * n),
+    )
+    est_aie = E(
+        D,
+        lambda z: (n - 1) / c * sum((1 - z[i]) * Y(al, be, ga, i, z) for i in range(n))
+        - (n - 1) / (p * n * n) * sum(al),
+    )
+    assert est_ate == ate(be)
+    assert est_aie == aie(ga)
+
+
+def test_contagion_display_transposed():
+    """Linear contagion with `c_01` only (unit 0 affects unit 1): the outcomes solve the model with
+    `Cᵀ`; the printed `(I − C)⁻¹ a + Σ C^t diag(b) z` makes unit 0 depend on unit 1."""
+    a, b, c = [F(2), F(3)], [F(5), F(7)], F(1, 2)
+    C = [[F(0), c], [F(0), F(0)]]  # (k, i) entry c_ki; C² = 0, so (I − C)⁻¹ = I + C
+    for z in itertools.product((0, 1), repeat=2):
+        x = [a[i] + b[i] * z[i] for i in range(2)]
+        right = [x[i] + sum(C[k][i] * x[k] for k in range(2)) for i in range(2)]
+        printed = [x[i] + sum(C[i][k] * x[k] for k in range(2)) for i in range(2)]
+        assert all(right[i] == x[i] + sum(C[k][i] * right[k] for k in range(2)) for i in range(2))
+        assert printed[0] != x[0] == right[0]
+
+
+def test_star_estimator_takes_two_values():
+    """Insight 3: on a star with bounded effects the estimator takes two values, not Gaussian."""
+    n, k = 8, 4
+    ga = [[F(0)] * n for _ in range(n)]
+    ga[0] = [F(0)] + [F(1)] * (n - 1)
+    zero = [F(0)] * n
+    values = {simple_est(zero, zero, ga, [F(k, n)] * n, z) for _, z in crd(n, k)}
+    assert values == {F(0), F(2 * (n - 1), n)}

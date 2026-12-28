@@ -23,16 +23,18 @@ estimated by the difference in means between the units at two of its levels.
 * `contrast_unbiased`: under the additive model (Eq. (4)) and pairwise orthogonality, the
   difference in means between levels `l` and `l'` of factor `f` is `β f l − β f l'`.
 * `aliasing_bias`: a departure `γ x a` from additivity adds `γ` times the difference of the level
-  means of `x` to the contrast. This is the aliasing-bias formula of
-  `experiment-design/lean/HashBias/Aliasing.lean` (`τ + Δπ · ḡ`) in the factorial setting.
+  means of `x` to the contrast. The aliasing-bias formula `τ + Δπ · ḡ` of
+  `lean/HashBias/Aliasing.lean` in the separate `experiment-design` repository has the same form;
+  nothing is imported from it.
 * `unitCoef`: the weight the difference in means puts on each unit of arm `a`. With uncorrelated
   unit outcomes of variance `σ²`, the covariance of two such estimators is
-  `σ² ∑ a, n a · c a · d a`.
-* `cov_zero`: contrasts of two orthogonal factors are uncorrelated. `var_contrast`: a contrast
-  has variance `σ²(1/N_l + 1/N_{l'})`.
-* `var_policy_contrast`: the sum of the contrasts over the factors in which two policies differ
-  has variance `σ² ∑_f (1/N_{f,p f} + 1/N_{f,q f})`; `var_policy_balanced`: with balanced levels,
-  `N_{f,l} = I/L_f`, that is `(2σ²/I) ∑ L_f`, the paper's formula.
+  `σ² ∑ a, n a · c a · d a`. This file computes the sums of weights only; `Variance.lean` proves the
+  statements about random outcomes from them.
+* `cov_zero`: the weight sum of two orthogonal factors' contrasts is `0`. `var_contrast`: that of
+  one contrast with itself is `1/N_l + 1/N_{l'}`.
+* `var_policy_contrast`: that of the sum of the contrasts over the factors in which two policies
+  differ is `∑_f (1/N_{f,p f} + 1/N_{f,q f})`; `var_policy_balanced`: with balanced levels,
+  `N_{f,l} = I/L_f`, it is `(2/I) ∑ L_f`.
 * `orth_of_card`: with the same number of units in every arm, orthogonality is the counting
   identity `#{φ = l, ψ = m} · #A = #{φ = l} · #{ψ = m}`.
 -/
@@ -195,8 +197,8 @@ theorem aliasing_bias {ι : Type*} [Fintype ι] [DecidableEq ι] {n : A → ℝ}
 
 end FintypeK
 
-/-- **Section 2.3.1, covariance.** Under proportional frequencies the differences in means of two
-factors are uncorrelated: `∑ a, n a · c a · d a = 0`. -/
+/-- **Section 2.3.1, covariance factor.** Under proportional frequencies the unit weights of two
+factors' differences in means are orthogonal: `∑ a, n a · c a · d a = 0`. -/
 theorem cov_zero {n : A → ℝ} {φ ψ : A → K} (h : Orth n φ ψ) (hN : ∑ a, n a ≠ 0) (l l' m m' : K)
     (hl : lvlN n φ l ≠ 0) (hl' : lvlN n φ l' ≠ 0) (hm : lvlN n ψ m ≠ 0) (hm' : lvlN n ψ m' ≠ 0) :
     ∑ a, n a * unitCoef n φ l l' a * unitCoef n ψ m m' a = 0 := by
@@ -216,7 +218,7 @@ theorem cov_zero {n : A → ℝ} {φ ψ : A → K} (h : Orth n φ ψ) (hN : ∑ 
   field_simp
   ring
 
-/-- **Section 2.3.1, variance of one factor's contrast.** For `l ≠ l'`,
+/-- **Section 2.3.1, variance factor of one factor's contrast.** For `l ≠ l'`,
 `∑ a, n a · c a² = 1/N_l + 1/N_{l'}`. -/
 theorem var_contrast (n : A → ℝ) (φ : A → K) {l l' : K} (hne : l ≠ l') (hl : lvlN n φ l ≠ 0)
     (hl' : lvlN n φ l' ≠ 0) :
@@ -235,9 +237,9 @@ theorem var_contrast (n : A → ℝ) (φ : A → K) {l l' : K} (hne : l ≠ l') 
   change lvlN n φ l / (lvlN n φ l * lvlN n φ l) + lvlN n φ l' / (lvlN n φ l' * lvlN n φ l') = _
   field_simp
 
-/-- **Section 2.3.1, variance of a policy contrast.** Let two policies `p`, `q` differ in the
-factors of `S`. Under pairwise proportional frequencies, the sum over `S` of the differences in
-means has variance `σ² ∑_{f ∈ S} (1/N_{f, p f} + 1/N_{f, q f})`. -/
+/-- **Section 2.3.1, variance factor of a policy contrast.** Let two policies `p`, `q` differ in the
+factors of `S`. Under pairwise proportional frequencies, the squared unit weights of the sum over
+`S` of the differences in means add to `∑_{f ∈ S} (1/N_{f, p f} + 1/N_{f, q f})`. -/
 theorem var_policy_contrast {ι : Type*} [DecidableEq ι] {n : A → ℝ} (lev : ι → A → K)
     (horth : ∀ f g, f ≠ g → Orth n (lev f) (lev g)) (hN : ∑ a, n a ≠ 0) (S : Finset ι)
     (p q : ι → K) (hpq : ∀ f ∈ S, p f ≠ q f) (hp : ∀ f ∈ S, lvlN n (lev f) (p f) ≠ 0)

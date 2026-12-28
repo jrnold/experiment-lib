@@ -13,17 +13,22 @@ Bojinov, Simchi-Levi & Zhao (arXiv:2009.00148v4): counterexamples (0-indexed per
 
 * `yAlt_attains_worst_risk`: Lemma 1 says `Y⁺` and `Y⁻` are the only dominating strategies. For
   `m = 0`, `T = 2` and `𝕋 = [T]` with fair coins, `Y = (1, −1)` has the same risk as `Y⁺`.
-* `phi_T6_m2`: at `T = 6`, `m = 2` the subset-selection formula of Theorem 2 and Lemmas EC.7 and
-  EC.10 pick `𝕋 = {1, 4}` (0-indexed `{0, 3}`, `phi = 72`), but `{1, 2}` has `phi = 68` and the
-  single coin `{1}` (excluded by Definition 1, `K ≥ 1`) has `phi = 64`, the lower bound
-  `16 m (T − 2m)` of `phi_ge`.
-* `tau_p_ne_tau_m`: Section 3.4 and the proof of Corollary 2 say `τ_p = τ_m` for `p ≥ m`.
+* `T = 6`, `m = 2`, over the designs with `K ≥ 1` that Definition 1 allows:
+  `program7_not_equivalent` (program (7) of Theorem 2, defined here as `program7`, has the single
+  minimizer `{1, 4}`, which is not a minimax design), `startEnd_false` (Lemma EC.7) and
+  `balanced_false` (Lemma EC.10). Each lemma's condition is failed by every optimal design, and
+  `sw01_isOptimal` shows that an optimal design exists: `{1, 2}`, with `phi = 68`. The values are
+  in `phi_T6_m2`: `72` for `{1, 4}` and, for the single coin that Definition 1 excludes, `64`,
+  the lower bound `16 m (T − 2m)` of `phi_ge`.
+* `VU2_lt_VU1`: the printed `V^U1 ≤ V^U2` in the proof of Corollary 1 fails at `m = 1`, `n = 4`
+  and `Y ≡ 1` (`34/9` against `32/9`).
+* `tau_p_ne_tau_m`: Section 4.3 and the proof of Corollary 2 say `τ_p = τ_m` for `p ≥ m`.
   For `m = 0`, `p = 1`, `T = 2` the two estimands average over different periods and differ
   (`3/2` against `2`), so `τ̂_p` is unbiased for `τ_p` but not for `τ_m`.
 -/
 module
 
-public import ExperimentLib.Papers.BojinovSimchiLeviZhao.Optimal
+public import ExperimentLib.Papers.BojinovSimchiLeviZhao.Optimality
 
 @[expose] public section
 
@@ -76,7 +81,7 @@ theorem yAlt_attains_worst_risk :
 
 /-! ### `T = 6`, `m = 2` -/
 
-/-- [The design `{1, 4}`](goal) (0-indexed `{0, 3}`), the subset-selection minimizer. -/
+/-- [The design `{1, 4}`](goal) (0-indexed `{0, 3}`), the minimizer of program (7). -/
 def sw03 : Switchback 6 where
   f := ![0, 0, 0, 3, 3, 3]
   f_le := by decide
@@ -97,10 +102,208 @@ def sw0 : Switchback 6 where
   f_mono := fun _ _ _ => le_rfl
   f_idem := fun _ => rfl
 
-/-- **Theorem 2's subset selection fails for short horizons.** At [`T = 6`, `m = 2`](goal),
-`phi({1, 4}) = 72`, `phi({1, 2}) = 68` and `phi({1}) = 64 = 16 m (T − 2m)`. -/
+/-- At [`T = 6`, `m = 2`](goal), `phi({1, 4}) = 72`, `phi({1, 2}) = 68` and
+`phi({1}) = 64 = 16 m (T − 2m)`. -/
 theorem phi_T6_m2 : sw03.phi 2 = 72 ∧ sw01.phi 2 = 68 ∧ sw0.phi 2 = 64 := by
   refine ⟨by decide, by decide, by decide⟩
+
+/-- [The randomization points after the first](goal) of [a design](hyp:S), in increasing order: the
+paper's `t₁ < … < t_K`, shifted down by one. -/
+def laterPts {T : ℕ} (S : Switchback T) : List ℕ :=
+  ((List.finRange T).filter (fun u => S.f u = u ∧ u.val ≠ 0)).map Fin.val
+
+/-- [The gaps `b − a` between consecutive entries](goal) of a list. -/
+def gaps : List ℕ → List ℤ
+  | a :: b :: l => ((b : ℤ) - a) :: gaps (b :: l)
+  | _ => []
+
+/-- [The objective of program (7)](goal) in Theorem 2, with `t₀ = 0` and `t_{K+1} = T` in
+0-indexed periods:
+`4 ∑_{k=0}^K (t_{k+1} − t_k)² + 8m(t_K − t₁) + 4m²K − 4m²`
+`+ 4 ∑_{k=1}^{K−1} [(m − t_{k+1} + t_k)⁺]²`.
+-/
+def program7 {T : ℕ} (S : Switchback T) (m : ℕ) : ℤ :=
+  let l := laterPts S
+  4 * ((gaps (0 :: l ++ [T])).map (· ^ 2)).sum + 8 * m * ((l.getLastD 0 : ℤ) - l.headD 0)
+    + 4 * m ^ 2 * l.length - 4 * m ^ 2
+    + 4 * ((gaps l).map (fun d : ℤ => max ((m : ℤ) - d) 0 ^ 2)).sum
+
+/-- [The conclusion of Lemma EC.7](goal), `t₁ ≥ m + 2` and `t_K ≤ T − m`: every randomization
+point `u ≠ 0` (0-indexed) has `m + 1 ≤ u` and `u + m + 1 ≤ T`. -/
+def StartEnd {T : ℕ} (S : Switchback T) (m : ℕ) : Prop :=
+  ∀ u, S.f u = u → u.val ≠ 0 → m + 1 ≤ u.val ∧ u.val + m + 1 ≤ T
+
+/-- [The conclusion of Lemma EC.10](goal): `|(t₁ − t₀) − (t_{K+1} − t_K)| ≤ 1`, and any two of the
+gaps `t_{j+1} − t_j`, `1 ≤ j ≤ K − 1`, differ by at most one. -/
+def Balanced {T : ℕ} (S : Switchback T) : Prop :=
+  |((laterPts S).headD 0 : ℤ) - (T - (laterPts S).getLastD 0)| ≤ 1 ∧
+    ∀ a ∈ gaps (laterPts S), ∀ b ∈ gaps (laterPts S), |a - b| ≤ 1
+
+/-- [The determining-point map on six periods](goal) with a randomization point at period `i + 1`
+exactly when [`b i`](hyp:b) holds. -/
+def fBits (b : Fin 5 → Bool) : Fin 6 → Fin 6 :=
+  let g1 : Fin 6 := if b 0 then 1 else 0
+  let g2 : Fin 6 := if b 1 then 2 else g1
+  let g3 : Fin 6 := if b 2 then 3 else g2
+  let g4 : Fin 6 := if b 3 then 4 else g3
+  let g5 : Fin 6 := if b 4 then 5 else g4
+  ![0, g1, g2, g3, g4, g5]
+
+/-- [The design on six periods](goal) with [the points `b`](hyp:b). -/
+def swBits (b : Fin 5 → Bool) : Switchback 6 where
+  f := fBits b
+  f_le := by revert b; decide +kernel
+  f_mono := by intro s t h; revert b s t; decide +kernel
+  f_idem := by revert b; decide +kernel
+
+/-- A period is a randomization point or is determined by the same point as the one before. -/
+lemma f_step {T : ℕ} (S : Switchback T) (s t : Fin T) (h : s.val + 1 = t.val) :
+    S.f t = if S.f t = t then t else S.f s := by
+  split_ifs with ht
+  · exact ht
+  · have h1 := S.f_le t
+    have h2 : S.f t ≤ s := by
+      rw [Fin.le_def] at h1 ⊢
+      have : (S.f t).val ≠ t.val := fun e => ht (Fin.ext e)
+      omega
+    have h3 := S.f_mono h2
+    rw [S.f_idem] at h3
+    exact le_antisymm h3 (S.f_mono (Fin.le_def.mpr (by omega)))
+
+/-- [Every design on six periods is one of the 32 designs `swBits b`](goal). -/
+lemma exists_swBits (S : Switchback 6) : ∃ b, S = swBits b := by
+  refine ⟨![S.f 1 = 1, S.f 2 = 2, S.f 3 = 3, S.f 4 = 4, S.f 5 = 5], ?_⟩
+  have h0 : S.f 0 = 0 := le_antisymm (S.f_le 0) (Fin.zero_le _)
+  have h1 := (f_step S 0 1 rfl).trans (congrArg (fun x => if S.f 1 = 1 then (1 : Fin 6) else x) h0)
+  have h2 := (f_step S 1 2 rfl).trans (congrArg (fun x => if S.f 2 = 2 then (2 : Fin 6) else x) h1)
+  have h3 := (f_step S 2 3 rfl).trans (congrArg (fun x => if S.f 3 = 3 then (3 : Fin 6) else x) h2)
+  have h4 := (f_step S 3 4 rfl).trans (congrArg (fun x => if S.f 4 = 4 then (4 : Fin 6) else x) h3)
+  have h5 := (f_step S 4 5 rfl).trans (congrArg (fun x => if S.f 5 = 5 then (5 : Fin 6) else x) h4)
+  have hf : S.f = fBits ![S.f 1 = 1, S.f 2 = 2, S.f 3 = 3, S.f 4 = 4, S.f 5 = 5] := by
+    funext t
+    fin_cases t
+    · exact h0
+    · simpa [fBits] using h1
+    · simpa [fBits] using h2
+    · simpa [fBits] using h3
+    · simpa [fBits] using h4
+    · simpa [fBits] using h5
+  cases S
+  simp only [swBits, Switchback.mk.injEq]
+  exact hf
+
+instance {T : ℕ} (S : Switchback T) : Decidable S.Proper := by
+  unfold Switchback.Proper; infer_instance
+
+instance {T : ℕ} (S : Switchback T) (m : ℕ) : Decidable (StartEnd S m) := by
+  unfold StartEnd; infer_instance
+
+instance {T : ℕ} (S : Switchback T) : Decidable (Balanced S) := by
+  unfold Balanced; infer_instance
+
+/-- [Every design with `K ≥ 1` on six periods has `phi ≥ 68` at `m = 2`](goal). -/
+lemma phi_ge_68 (S : Switchback 6) (h : S.Proper) : 68 ≤ S.phi 2 := by
+  obtain ⟨b, rfl⟩ := exists_swBits S
+  revert b
+  decide +kernel
+
+/-- **An optimal design at `T = 6`, `m = 2`.** For [`B > 0`](hyp:hB), [`{1, 2}` with fair coins is
+minimax optimal among the designs with `K ≥ 1`](goal). -/
+theorem sw01_isOptimal {B : ℝ} (hB : 0 < B) :
+    IsOptimalAmong Switchback.Proper sw01 (Coins.half 6) 2 B :=
+  (isOptimalAmong_iff (by norm_num) hB).mpr
+    ⟨by decide, fun _ _ => rfl, fun S hS => by rw [phi_T6_m2.2.1]; exact phi_ge_68 S hS⟩
+
+lemma phi_le_of_isOptimal {S : Switchback 6} {Q : Coins 6} {B : ℝ} (hB : 0 < B)
+    (h : IsOptimalAmong Switchback.Proper S Q 2 B) : S.phi 2 ≤ 68 := by
+  have h1 := ((isOptimalAmong_iff (by norm_num) hB).mp h).2.2 sw01 (by decide)
+  rwa [phi_T6_m2.2.1] at h1
+
+/-- **Lemma EC.7 is false.** At [`T = 6`, `m = 2`](goal), for [every bound `B > 0`](hyp:hB), [an
+optimal design with `K ≥ 1` exists, and no optimal design satisfies `t₁ ≥ m + 2` and
+`t_K ≤ T − m`](goal). -/
+theorem startEnd_false {B : ℝ} (hB : 0 < B) :
+    (∃ S Q, IsOptimalAmong (T := 6) Switchback.Proper S Q 2 B) ∧
+      ∀ S Q, IsOptimalAmong (T := 6) Switchback.Proper S Q 2 B → ¬ StartEnd S 2 := by
+  refine ⟨⟨_, _, sw01_isOptimal hB⟩, fun S Q h hs => ?_⟩
+  have h1 := phi_le_of_isOptimal hB h
+  have h2 : ∀ b, (swBits b).Proper → StartEnd (swBits b) 2 → 72 ≤ (swBits b).phi 2 := by
+    decide +kernel
+  have hp := h.1
+  obtain ⟨b, rfl⟩ := exists_swBits S
+  have := h2 b hp hs
+  omega
+
+/-- **Lemma EC.10 is false.** At [`T = 6`, `m = 2`](goal), for [every bound `B > 0`](hyp:hB), [an
+optimal design with `K ≥ 1` exists, and no optimal design satisfies the two gap conditions of the
+lemma](goal): every design that does has `phi ≥ 72`. -/
+theorem balanced_false {B : ℝ} (hB : 0 < B) :
+    (∃ S Q, IsOptimalAmong (T := 6) Switchback.Proper S Q 2 B) ∧
+      ∀ S Q, IsOptimalAmong (T := 6) Switchback.Proper S Q 2 B → ¬ Balanced S := by
+  refine ⟨⟨_, _, sw01_isOptimal hB⟩, fun S Q h hs => ?_⟩
+  have h1 := phi_le_of_isOptimal hB h
+  have h2 : ∀ b, (swBits b).Proper → Balanced (swBits b) → 72 ≤ (swBits b).phi 2 := by
+    decide +kernel
+  have hp := h.1
+  obtain ⟨b, rfl⟩ := exists_swBits S
+  have := h2 b hp hs
+  omega
+
+/-- **Theorem 2's reduction to program (7) is false.** At [`T = 6`, `m = 2`](goal), for [every
+bound `B > 0`](hyp:hB), [`{1, 4}` minimizes the objective of program (7) over the designs with
+`K ≥ 1`, and no minimizer of program (7) is minimax optimal, whatever its coins](goal). -/
+theorem program7_not_equivalent {B : ℝ} (hB : 0 < B) :
+    (sw03.Proper ∧ ∀ S : Switchback 6, S.Proper → program7 sw03 2 ≤ program7 S 2) ∧
+      ∀ S : Switchback 6, S.Proper → (∀ S' : Switchback 6, S'.Proper →
+        program7 S 2 ≤ program7 S' 2) → ∀ Q, ¬ IsOptimalAmong Switchback.Proper S Q 2 B := by
+  have h72 : program7 sw03 2 = 72 := by decide +kernel
+  have hmin : ∀ b, (swBits b).Proper → 72 ≤ program7 (swBits b) 2 := by decide +kernel
+  have huniq : ∀ b, (swBits b).Proper → program7 (swBits b) 2 ≤ 72 → 72 ≤ (swBits b).phi 2 := by
+    decide +kernel
+  refine ⟨⟨by decide, fun S hS => ?_⟩, fun S hS hm Q h => ?_⟩
+  · obtain ⟨b, rfl⟩ := exists_swBits S
+    rw [h72]; exact hmin b hS
+  · have h1 := phi_le_of_isOptimal hB h
+    have h2 := hm sw03 (by decide)
+    rw [h72] at h2
+    obtain ⟨b, rfl⟩ := exists_swBits S
+    have := huniq b hS h2
+    omega
+
+/-! ### `V^U1` against `V^U2` -/
+
+/-- [The first variance bound `V^U1`](goal) as printed in the proof of Corollary 1, with
+coefficient `3` on the first block, `6` in the middle and `4` on the last. -/
+noncomputable def VU1 {m : ℕ} (n : ℕ) (Y : Fin (n * m) → (Fin (n * m) → Bool) → ℝ) : ℝ :=
+  (1 / ((n * m : ℕ) - m : ℝ)) ^ 2 *
+    (3 * (Opt.Yb Y true 0 ^ 2 + Opt.Yb Y false 0 ^ 2)
+      + ∑ k ∈ Finset.Ico 1 (n - 2), 6 * (Opt.Yb Y true k ^ 2 + Opt.Yb Y false k ^ 2)
+      + 4 * (Opt.Yb Y true (n - 2) ^ 2 + Opt.Yb Y false (n - 2) ^ 2)
+      + ∑ k ∈ range (n - 2), 2 * (Opt.Yb Y true k * Opt.Yb Y true (k + 1)
+          + Opt.Yb Y false k * Opt.Yb Y false (k + 1)))
+
+/-- **The printed `V^U1 ≤ V^U2` is false.** At [`m = 1`, `n = 4` and `Y ≡ 1`](goal),
+`V^U1 = 34/9 > 32/9 = V^U2`. -/
+theorem VU2_lt_VU1 :
+    VU1 (m := 1) 4 (yConst 1) = 34 / 9 ∧ Opt.VU2 (m := 1) 4 (yConst 1) = 32 / 9 := by
+  have hY : ∀ a k, k ≤ 2 → Opt.Yb (n := 4) (m := 1) (yConst 1) a k = 1 := by
+    intro a k hk
+    unfold Opt.Yb yc yConst
+    simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
+    rw [Opt.card_blk (by norm_num) le_rfl (by omega)]
+    norm_num
+  have hI : Finset.Ico 1 (4 - 2) = {1} := by decide
+  constructor
+  · unfold VU1
+    rw [hI, Finset.sum_singleton, Finset.sum_range_succ, Finset.sum_range_one]
+    simp only [hY _ 0 (by norm_num), hY _ 1 (by norm_num), hY _ 2 (by norm_num),
+      show 4 - 2 = 2 from rfl, show 0 + 1 = 1 from rfl, show 1 + 1 = 2 from rfl]
+    norm_num
+  · unfold Opt.VU2 Opt.wk
+    rw [show 4 - 1 = 3 from rfl, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_one, hY _ 0 (by norm_num), hY _ 0 (by norm_num), hY _ 1 (by norm_num),
+      hY _ 1 (by norm_num), hY _ 2 (by norm_num), hY _ 2 (by norm_num)]
+    norm_num
 
 /-! ### `τ_p ≠ τ_m` -/
 
@@ -113,14 +316,14 @@ lemma carry_yLag : Carry 0 yLag := by
   rw [h t (self_mem_window 0 t)]
 
 /-- **`τ_p ≠ τ_m`.** For [`m = 0`, `p = 1`, `T = 2` and `Y_t(w) = (t + 1) 1{w_t = 1}`](goal),
-[`τ_0 = 3/2`, `τ_1 = 2`, and `E τ̂_1 = τ_1 ≠ τ_0`](goal), against Section 3.4 and the proof of
+[`τ_0 = 3/2`, `τ_1 = 2`, and `E τ̂_1 = τ_1 ≠ τ_0`](goal), against Section 4.3 and the proof of
 Corollary 2. -/
 theorem tau_p_ne_tau_m :
     tau 0 yLag = 3 / 2 ∧ tau 1 yLag = 2 ∧
       (Coins.half 2).design.E ((Switchback.ident 2).tauHat (Coins.half 2) 1 yLag)
         ≠ tau 0 yLag := by
   have h0 : tau 0 yLag = 3 / 2 := by
-    simp [tau, yc, yLag, periods, Finset.sum_filter, Fin.sum_univ_two]; norm_num
+    simp [tau, yc, yLag, periods, Fin.sum_univ_two]; norm_num
   have h1 : tau 1 yLag = 2 := by
     simp [tau, yc, yLag, periods, Finset.sum_filter, Fin.sum_univ_two]; norm_num
   refine ⟨h0, h1, ?_⟩

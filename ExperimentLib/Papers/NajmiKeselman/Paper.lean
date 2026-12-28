@@ -52,10 +52,10 @@ alias lemma_1_iff := adjustmentCost_eq_optimal_iff
 /-! ### The definition of `VarDM` -/
 
 /-- `VarDM` is the variance of the root-`n` limit law (not a limit of `n Var A_n`). -/
-@[paper_result "Definition (VarDM)" (verdict := asStated)]
+@[paper_result "Definition (VarDM)" (verdict := asStated) (scope := definition)]
 alias def_varDM := HasAsymptoticVariance
 /-- `VarDM` is well defined: the centre and the limit law are unique. -/
-@[paper_result "Definition (VarDM)" (verdict := asStated)]
+@[paper_result "Definition (VarDM)" (verdict := asStated) (scope := definition)]
 alias def_varDM_unique := HasAsymptoticVariance.unique
 /-- The sample mean of `n` i.i.d. `N(0, 1)` draws has `VarDM = 1`. -/
 @[paper_witness "Definition (VarDM)"]

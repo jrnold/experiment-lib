@@ -28,7 +28,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LiuMaoKang.Paper.witness_thm_1` (Theorem 1, Assumption 3): Two members split one and one, with restricted outcomes that depend on the bucket: every hypothesis of Theorem 1 holds and the mean is `τ`.
 - `LiuMaoKang.Paper.witness_example_2` (Example 2): Two members with one treated satisfy chain (2.4), and the naive estimator overestimates.
 
-### Not formalized
+### Definitions and assumptions, not formalized
 
 - **Assumption 1**: No interference when budgets are unlimited. No formal result needs it.
 - **Definition 2**: The proportionally restricted campaign. It enters as the outcome `Yr w S i` of member `i` when the campaign is restricted to the members `S` with budget `\|S\|B/N`.

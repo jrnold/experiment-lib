@@ -1,17 +1,20 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pytest"]
+# dependencies = ["pytest", "scipy"]
 # ///
 """Exact mirror of `ExperimentLib/Papers/DengKnoblichLu/`.
 
 Deng, Knoblich & Lu (arXiv:1803.06336v4), "Applying the Delta Method in Metric Analytics".
 Every check uses exact rational arithmetic (`fractions.Fraction`) except the square roots in
-Fieller's interval and the Edgeworth check, which use floats.
+Fieller's interval and in the ranks of Section 4.2, and the Edgeworth checks, which use floats and
+exact Gamma laws.
 
 Lean names: `ratioW` (linearized ratio W), `ratio_sub_eq`, `ratio_sub_second_order`,
 `fiellerCenter`/`fiellerHalf`/`printedCenter`, `biasAlg`/`biasText`, `variance_mean_ratioW`,
 `E_second_order_term`, `variance_cluster_mean`, `weighted_eq_unweighted_counterexample`,
-`orderStat`/`countLE`, `augmented_mean_eq`, `crossoverW`.
+`orderStat`/`countLE`, `augmented_mean_eq`, `crossoverW`, `pestAlg_bias_example`,
+`pestText_bias_example`, `printed_ranks_example`, `outerCI_ranks_iff`,
+`crossover_common_cov_fails`.
 """
 
 from __future__ import annotations
@@ -59,9 +62,8 @@ def test_bias_text_vs_algorithm() -> None:
     assert text == alg / n
 
 
-
 def test_bias_correction_sign() -> None:
-    """Finding 0: `bc` estimates the bias of Ybar/Xbar, so it must be subtracted.
+    """Finding 1: `bc` estimates the bias of Ybar/Xbar, so it must be subtracted.
 
     X uniform on {1, 2}, Y identically 1, n = 2, enumerated exactly.
     """
@@ -78,6 +80,38 @@ def test_bias_correction_sign() -> None:
     assert bias > 0 and bc > 0
     # Adding bc (the paper) moves the estimate away from R; subtracting moves it toward R.
     assert abs(bias + bc) > abs(bias) > abs(bias - bc)
+
+
+def test_bias_of_printed_estimates() -> None:
+    """Finding 1, `pestAlg_bias_example` and `pestText_bias_example`: the bias of the estimates with
+    the sample moments (divisor n - 1), for the same two-point law."""
+    n = F(2)
+
+    def bias(correction, s: int) -> F:
+        total = F(0)
+        for a, b in product((F(1), F(2)), repeat=2):
+            xb = (a + b) / 2
+            sx2 = (a - xb) ** 2 + (b - xb) ** 2
+            total += 1 / xb - 1 + s * correction(xb, sx2)
+        return total / 4 - (F(2, 3) - 1)
+
+    alg = lambda x, sx2: sx2 / (n * x**3)
+    text = lambda x, sx2: (sx2 / x) / (n * x) ** 2
+    assert bias(alg, 0) == F(1, 24)
+    assert bias(alg, 1) == F(17, 216)
+    assert bias(alg, -1) == F(1, 216)
+    assert bias(text, 1) == F(13, 216)
+
+
+def test_bias_exponential() -> None:
+    """Finding 1: X ~ Exp(1), Y = 1, n = 20. E(1/Xbar) = n/(n - 1), so the bias is 1/19; the
+    second-order term (R sx^2 - sxy)/(n mx^2) is 1/20."""
+    from scipy import integrate, stats
+
+    n = 20
+    mean_inv = integrate.quad(lambda u: n / u * stats.gamma.pdf(u, n), 0, math.inf)[0]
+    assert math.isclose(mean_inv - 1, 1 / 19, rel_tol=1e-8)
+
 
 def fieller_roots(x, y, v11, v12, v22, t):
     a = x * x - t * t * v11
@@ -298,11 +332,106 @@ def test_edgeworth_coefficient() -> None:
     """Mean of n Exp(1) draws: skewness 2. The one-term Edgeworth expansion is
     Phi(t) - kappa/(6 sqrt n) (t^2 - 1) phi(t); the paper prints 6 n^(-1/2) kappa."""
     n, kappa = 20, 2.0
-    phi = lambda t: math.exp(-t * t / 2) / math.sqrt(2 * math.pi)  # noqa: E731
-    Phi = lambda t: 0.5 * (1 + math.erf(t / math.sqrt(2)))  # noqa: E731
+    phi = lambda t: math.exp(-t * t / 2) / math.sqrt(2 * math.pi)
+    Phi = lambda t: 0.5 * (1 + math.erf(t / math.sqrt(2)))
     for t in (-1.5, 1.5, 2.0):
         exact = gamma_cdf_int(n, n + t * math.sqrt(n))
         right = Phi(t) - kappa / (6 * math.sqrt(n)) * (t * t - 1) * phi(t)
         printed = Phi(t) - 6 * kappa / math.sqrt(n) * (t * t - 1) * phi(t)
         assert abs(right - exact) < abs(Phi(t) - exact)
         assert abs(printed - exact) > 10 * abs(right - exact)
+
+
+def norm_pdf(t: float) -> float:
+    return math.exp(-t * t / 2) / math.sqrt(2 * math.pi)
+
+
+def norm_cdf(t: float) -> float:
+    return 0.5 * math.erfc(-t / math.sqrt(2))
+
+
+def test_edgeworth_printed_is_not_a_cdf() -> None:
+    """Finding 2: F(0) = Phi(0) + 6 kappa/sqrt(n) phi(0) exceeds 1 for kappa = 2, n = 20."""
+    assert round(norm_cdf(0) + 6 * 2 / math.sqrt(20) * norm_pdf(0), 2) == 1.57
+
+
+@pytest.mark.parametrize(
+    "n, normal, w_only, full",
+    [(20, 0.0575, 0.0687, 0.0149), (50, 0.0361, 0.0428, 0.0061), (200, 0.0179, 0.0211, 0.0015),
+     (2000, 0.0056, 0.0066, 0.0002)],
+)
+def test_edgeworth_misses_curvature(n: int, normal: float, w_only: float, full: float) -> None:
+    """Finding 2: Y = 1, X ~ Exp(1), so sqrt(n)(1/Xbar - 1) has an exact Gamma law. The skewness of
+    W = 1 - X is -2 and rho = Cov(W, X)/(mx sigma_w) = -1. Maximal CDF errors on [-2.5, 2.5]."""
+    from scipy import stats
+
+    kappa, rho, rn = -2, -1, math.sqrt(n)
+    errs = [0.0, 0.0, 0.0]
+    for i in range(101):
+        t = -2.5 + 0.05 * i
+        exact = stats.gamma.sf(n / (1 + t / rn), n)
+        approx = (
+            norm_cdf(t),
+            norm_cdf(t) - kappa / (6 * rn) * (t * t - 1) * norm_pdf(t),
+            norm_cdf(t) - norm_pdf(t) / rn * (-rho + (kappa / 6 - rho) * (t * t - 1)),
+        )
+        errs = [max(e, abs(a - exact)) for e, a in zip(errs, approx)]
+    assert [round(e, 4) for e in errs] == [normal, w_only, full]
+
+
+@pytest.mark.parametrize("n, printed, inverted", [(20, 0.9433, 0.95), (50, 0.9475, 0.95)])
+def test_edgeworth_quantiles_not_inverted(n: int, printed: float, inverted: float) -> None:
+    """Finding 2: mean of n Exp(1), sigma known, nu the exact law of T = sqrt(n)(Ybar - 1). The
+    paper's interval is Ybar + nu_{a/2} se to Ybar + nu_{1-a/2} se."""
+    from scipy import stats
+
+    rn = math.sqrt(n)
+    lo, hi = ((stats.gamma.ppf(p, n) - n) / rn for p in (0.025, 0.975))
+    cdf = lambda t: stats.gamma.cdf(n + t * rn, n)
+    assert round(cdf(-lo) - cdf(-hi), 4) == printed  # -hi <= T <= -lo
+    assert round(cdf(hi) - cdf(lo), 4) == inverted
+
+
+# --- Section 4.2: the ranks -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_outer_ranks(seed: int) -> None:
+    """`outerCI_ranks_iff`: L = ceil(n(p - h)), U = floor(n(p + h)) + 1 cover q iff
+    |count/n - p| <= h."""
+    rng = random.Random(seed)
+    n = rng.randint(5, 30)
+    p = F(rng.randint(3, 7), 10)
+    h = F(rng.randint(0, 19), 100)
+    x = sorted(F(rng.randint(0, 9)) for _ in range(n))
+    lower, upper = math.ceil(n * (p - h)), math.floor(n * (p + h)) + 1
+    for q in [F(k, 2) for k in range(-1, 20)]:
+        covers = x[lower - 1] <= q < x[upper - 1]
+        assert covers == (abs(F(count_le(x, q), n) - p) <= h)
+
+
+def test_step_5_ranks() -> None:
+    """Finding 7, `printed_ranks_example`: n(p +- z sigma) at n = 10000, p = .95, z = 1.96."""
+    n, p, z = 10000, 0.95, 1.96
+    sigma = math.sqrt(p * (1 - p))
+    assert (round(n * (p - z * sigma)), round(n * (p + z * sigma))) == (5228, 13772)
+    half = z * sigma / math.sqrt(n)
+    assert 9457 < n * (p - half) and n * (p + half) < 9543
+
+
+# --- Section 5.2: a common covariance matrix, and Tables 3 and 4 ------------------------------
+
+
+def test_common_covariance_fails() -> None:
+    """Finding 9, `crossover_common_cov_fails`: Sigma_I = diag(2, 1), Sigma_II = diag(1, 2)."""
+    a, b, c = F(2), F(1), F(0)
+    d = a + b + 2 * c
+    w = [(b + c) / d, -(a + c) / d, -(b + c) / d, (a + c) / d]
+    assert 2 * (a * b - c * c) / d == F(4, 3)
+    assert sum(v * u * u for v, u in zip((2, 1, 1, 2), w)) == F(5, 3)
+
+
+def test_table_4_variance() -> None:
+    """Finding 11: Table 3's standard error .1261 against Table 4's variance .00161."""
+    assert round(0.1261**2, 4) == 0.0159
+    assert 9.8 < 0.1261**2 / 0.00161 < 9.95

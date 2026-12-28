@@ -12,10 +12,16 @@ each diagonal weight has variance `1`, and the total spillover noise is `N`. The
 
 * `clt_bounded_witness`: `clt_dim_spill_bounded` holds on this model.
 * `clt_mix_witness`: `clt_dim_spill_mix` holds with the point-mass design on that assignment.
+* `unit_noise_witness`, `var_unit_spill_witness`: on the same units, with messages `1` and dense
+  two-point weights of variance `1/N`, the per-unit noise tends to `1`.
+* `outcomePath_example`: a path of eq. (3.2) that grows by one each period.
+* `var_dim_simulation`, `networkNoise_simulation`: the paper's simulated model (`g = w`,
+  `h = 1 − 1.2 w`) meets the condition of eqs. (4.6) and (4.7) at every period.
 -/
 module
 
 public import ExperimentLib.Statistics.DesignBased.Designs
+public import ExperimentLib.Papers.SpilloverHeterogeneity.Dynamic
 public import ExperimentLib.Papers.SpilloverHeterogeneity.SpilloverHeterogeneityCLT
 @[expose] public section
 
@@ -140,5 +146,92 @@ theorem clt_mix_witness (x : ℝ) :
   subst hz'
   exact ⟨bothArms_wz n, by rw [hα, nTreated_wz], by rw [hα, nControl_wz],
     fun _ => by norm_num, totNoise_wz n⟩
+
+open ExperimentLib.SpilloverHeterogeneity
+
+lemma avg_sq_one (n : ℕ) :
+    (∑ _k : WU n, (1 : ℝ) ^ 2) / Fintype.card (WU n) = 1 := by
+  have h : (Fintype.card (WU n) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  rw [one_pow, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, div_self h]
+
+/-- **`tendsto_unit_noise` is not vacuous**: messages `1` and `σ² = 1` on `2(n + 1)` units. -/
+theorem unit_noise_witness :
+    Tendsto (fun n => (1 : ℝ) / Fintype.card (WU n) * ∑ _k : WU n, (1 : ℝ) ^ 2) atTop
+        (𝓝 (1 * 1)) ∧ (0 : ℝ) < 1 * 1 ∧
+      ¬ Tendsto (fun n => (1 : ℝ) / Fintype.card (WU n) * ∑ _k : WU n, (1 : ℝ) ^ 2) atTop
+        (𝓝 0) :=
+  tendsto_unit_noise (V := WU) (fun _ _ => 1) 1 1 one_pos one_pos
+    (tendsto_const_nhds.congr fun n => (avg_sq_one n).symm)
+
+/-- **`tendsto_var_unit_spill` is not vacuous**: messages `1` and independent two-point weights of
+mean zero and variance `1/N` on `N = 2(n + 1)` units. The variance of one unit's outcome tends
+to `1`. -/
+theorem var_unit_spill_witness :
+    Tendsto (fun n => (twoPointDesign (U := WU n) (κ := WU n)).Var (fun ξ =>
+        spillOutcome (twoPointWeights (fun _ _ => 0) (fun _ _ => 1 / Fintype.card (WU n)) ξ)
+          (fun _ _ => 1) (fun _ _ => 0) (0, true) (wz n))) atTop (𝓝 (1 * 1)) :=
+  tendsto_var_unit_spill (V := WU) (fun n => twoPointDesign (U := WU n) (κ := WU n))
+    (fun n => twoPointWeights (fun _ _ => 0) (fun _ _ => 1 / Fintype.card (WU n)))
+    (fun _ _ _ => 1) (fun _ _ _ => 0) 1 1 one_pos one_pos
+    (fun n => (twoPoint_moments (U := WU n) (κ := WU n) _ _ fun _ _ => by positivity).2.1)
+    (fun n => (twoPoint_moments (U := WU n) (κ := WU n) _ _ fun _ _ => by positivity).2.2)
+    (fun _ => (0, true)) wz (tendsto_const_nhds.congr fun n => (avg_sq_one n).symm)
+
+/-- **A path of eq. (3.2)**: two units, always treated, weights `1/2`, messages `W_{t+1}`, full
+carryover, and `Y_0 = 0`. Each period adds one, so `Y_t = t`. -/
+theorem outcomePath_example (t : ℕ) (i : Fin 2) :
+    outcomePath (fun _ _ => 1 / 2) (fun _ _ _ => 0) treatMsg carryOver (fun _ => ()) (fun _ _ => 0)
+      (fun _ => 0) (fun _ _ => true) t i = t := by
+  induction t generalizing i with
+  | zero => simp [outcomePath]
+  | succ t ih =>
+    rw [outcomePath_succ]
+    simp only [spillOutcome, treatMsg, carryOver, ih, Fin.sum_univ_two]
+    push_cast
+    norm_num
+    ring
+
+/-- The direct term of the paper's simulation, `h_t(y, w, x) = 1 − 1.2 w`. -/
+noncomputable def simDirect : ℕ → ℝ → Bool → Unit → ℝ := fun _ _ b _ =>
+  1 - 1.2 * (if b then 1 else 0)
+
+/-- **Eq. (4.7) in the paper's simulated model, at every period.** With `g_t = W_{t+1}` and
+`h_t = 1 − 1.2 W_{t+1}`, and independent two-point weights of mean `μ/N` and variance `σ²/N`, the
+hypotheses of `var_dim_outcomePath` hold for any noise, initial outcomes, treatments with both arms,
+and `t`. -/
+theorem var_dim_simulation {U : Type*} [Fintype U] [DecidableEq U] (μ σ2 : ℝ) (hσ : 0 ≤ σ2)
+    (ε : ℕ → U → ℝ) (y0 : U → ℝ) (w : ℕ → U → Bool) (t : ℕ)
+    (hz : BothArms (id : U → U) (w (t + 1))) :
+    (twoPointDesign (U := U) (κ := U)).Var (fun ξ => dim (id : U → U)
+        (fun i _ => outcomePath
+          (twoPointWeights (fun _ _ => μ / Fintype.card U) (fun _ _ => σ2 / Fintype.card U) ξ)
+          (fun _ _ _ => 0) treatMsg simDirect (fun _ => ()) ε y0 w (t + 1) i) (w (t + 1)))
+      = σ2 / Fintype.card U * (∑ j, (if w (t + 1) j then (1 : ℝ) else 0) ^ 2)
+          * (1 / nTreated (id : U → U) (w (t + 1)) + 1 / nControl (id : U → U) (w (t + 1))) := by
+  obtain ⟨-, hcov, hvar⟩ := twoPoint_moments (U := U) (κ := U)
+    (fun _ _ => μ / Fintype.card U) (fun _ _ => σ2 / Fintype.card U) (fun _ _ => by positivity)
+  exact var_dim_outcomePath _
+    (twoPointWeights (fun _ _ => μ / Fintype.card U) (fun _ _ => σ2 / Fintype.card U))
+    (fun _ _ _ _ => 0) treatMsg simDirect (fun _ => ()) ε y0 w t σ2
+    (by simpa only [add_zero] using hcov) (by simpa only [add_zero] using hvar)
+    (fun j => if w (t + 1) j then (1 : ℝ) else 0)
+    (fun i => 1 - 1.2 * (if w (t + 1) i then 1 else 0)) (fun _ _ => rfl) (fun _ _ => rfl) hz
+
+/-- **Eq. (4.6) in the paper's simulated model, at every period**: the hypotheses of
+`var_networkNoise` hold. -/
+theorem networkNoise_simulation {U : Type*} [Fintype U] [DecidableEq U] (μ σ2 : ℝ) (hσ : 0 ≤ σ2)
+    (ε : ℕ → U → ℝ) (y0 : U → ℝ) (w : ℕ → U → Bool) (t : ℕ) (i : U) :
+    (twoPointDesign (U := U) (κ := U)).Var (fun ξ => ∑ j,
+        (twoPointWeights (fun _ _ => μ / Fintype.card U) (fun _ _ => σ2 / Fintype.card U) ξ i j
+          + 0 - μ / Fintype.card U) * (if w (t + 1) j then (1 : ℝ) else 0))
+      = σ2 / Fintype.card U * ∑ j, (if w (t + 1) j then (1 : ℝ) else 0) ^ 2 := by
+  obtain ⟨-, hcov, hvar⟩ := twoPoint_moments (U := U) (κ := U)
+    (fun _ _ => μ / Fintype.card U) (fun _ _ => σ2 / Fintype.card U) (fun _ _ => by positivity)
+  exact var_networkNoise _
+    (twoPointWeights (fun _ _ => μ / Fintype.card U) (fun _ _ => σ2 / Fintype.card U))
+    (fun _ _ _ _ => 0) treatMsg simDirect (fun _ => ()) ε y0 w t σ2
+    (fun _ _ => μ / Fintype.card U)
+    (by simpa only [add_zero] using hcov) (by simpa only [add_zero] using hvar)
+    (fun j => if w (t + 1) j then (1 : ℝ) else 0) (fun _ _ => rfl) i
 
 end ExperimentLib.Witness.SpilloverHeterogeneity

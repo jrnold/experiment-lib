@@ -222,9 +222,8 @@ lemma E_update_eq_sum (D : FiniteDesign (U → α)) (Y : (U → α) → ℝ) (j 
 
 /-- **Exactly when Proposition 1's key step holds.** For [a design](hyp:D) with [`π_j(a) ≠
 0`](hyp:hπ), [the IPW term is unbiased for `E[Y(a, A_{-j})]` for every statistic `Y` iff the law
-of `A_{-j}` given `A_j = a` is its marginal law](goal). With unknown interference the outcome
-schedule is arbitrary, so the paper's `μ_{i;j}(a)` is identified this way only under this
-independence; Assumption 1 then amounts to it. -/
+of `A_{-j}` given `A_j = a` is its marginal law](goal). For one
+outcome schedule less is enough: Assumption 1 as displayed (`ipwAMR_pscore_eq_amr`). -/
 theorem ipw_identity_iff (D : FiniteDesign (U → α)) (j : U) (a : α) (hπ : ownProb D j a ≠ 0) :
     (∀ Y : (U → α) → ℝ, D.E (ipwTerm D Y j a) = D.E (fun z => Y (Function.update z j a)))
       ↔ OwnIndep D j a := by
@@ -364,7 +363,8 @@ lemma ownProb_oneOfTwo (j : Fin 2) (b : Bool) : ownProb oneOfTwo j b = 1 / 2 := 
 /-- **Proposition 1 fails under complete randomization.** Two units, exactly one treated
 (`oneOfTwo`), `d = 0` (`Ω_j = {j}`), and each unit's outcome is the other's treatment: [the IPW
 estimator's expectation is `0`, the AMR `μ(1; 0)` is `1/2`](goal). Here Assumption 1 fails
-(`Y_j(1, A_{-j}) = A_{1−j}` is not independent of `A_j`); the identity needs `OwnIndep`. -/
+(by hand: `Y_j(1, A_{-j}) = A_{1−j}` is not independent of `A_j`); an identity for
+every outcome schedule needs `OwnIndep`. -/
 theorem ipwAMR_unbiased_fails_complete :
     oneOfTwo.E (ipwAMR oneOfTwo (fun j => {j}) crossOutcome true) = 0
       ∧ amr oneOfTwo crossOutcome (fun j => {j}) true = 1 / 2 := by

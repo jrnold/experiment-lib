@@ -19,6 +19,7 @@ Concrete samples to which the theorems of `Population.lean` and `PopulationStrat
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory
+open ExperimentLib.Statistics.Regression.Population
 
 namespace ExperimentLib.DengXuKohaviWalker.Population
 

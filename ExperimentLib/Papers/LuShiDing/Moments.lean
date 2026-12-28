@@ -208,8 +208,8 @@ theorem E_seSq (D : FiniteDesign Ω) (d : U → Ω → Expo) (γ y : U → Expo 
 
 /-- **Remark 5.1 (zero joint probabilities).** With [every `πᵢ(e) > 0`](hyp:hpos) but no
 condition on `πᵢⱼ`, [`E ŝe² = Var Ŷᴴᵀ + n⁻² ∑ᵢ ∑_{j ≠ i, πᵢⱼ(e;e) = 0} γᵢYᵢ γⱼYⱼ`](goal): each pair
-that can never share exposure `e` adds its unidentified product, so `ŝe²` is not consistent in
-general. -/
+that can never share exposure `e` adds its unidentified product. This is the bias of `ŝe²`, not the
+remark's claim that no consistent estimator exists. -/
 theorem E_seSq_bias (D : FiniteDesign Ω) (d : U → Ω → Expo) (γ y : U → Expo → ℝ) (e : Expo)
     (hpos : ∀ i, pi D d i e ≠ 0) :
     D.E (seSq D d γ y e)

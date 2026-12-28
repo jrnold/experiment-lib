@@ -95,20 +95,26 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `JohariKoomenPekelisWalsh.Paper.witness_lemma_4_applied` (Lemma 4): The hypotheses of Lemma 4 (`lemma_4`) are satisfiable.
 - `JohariKoomenPekelisWalsh.Paper.witness_lemma_4_abel_applied` (Lemma 4): The hypotheses of Lemma 4 (`lemma_4_abel`) are satisfiable.
 
-### Not formalized
+### Not yet formalized
+
+- **Theorem 2** (major): Asymptotic, on cited results. False as printed: Definition 3 takes the infimum over `θ`, but for Bernoulli data with `M = (4/log 2) log(1/α)` the rule that also stops once rejection by `M` is impossible has the same power everywhere and about half the run-length near the null (hand proof and exact enumeration). For normal data a competitor with an extra early boundary is about twice as fast at an effect size `θ` that grows as `α → 0`, `θ²` of order `log(1/α)` (hand derivation and numerical check). Definition 3 allows that because its infimum over `θ` is inside the limit; nothing is claimed for normal data at a fixed `θ`. The proof bounds the ratio at one `θ₁`, which gives the supremum over `θ`.
+- **Lemma 1** (minor): Exponential convergence of `T^H(α)`, assembled from cited lemmas. As printed one `λ` serves every `ε`, which is false: for normal data `P(T^H(α) < (1 − ε) log(1/α)/I)` is `α^{(1 − √(1 − ε))² + o(1)}`, so `λ` must shrink with `ε` (hand proof, Python mirror). Lemma 2's proof fixes `ε` first, so it needs only `λ(ε)`.
+- **Lemma 2** (moderate): Asymptotic. The proof gives an error of order `εM`, not `o(1)`: enough for Proposition 4, not for Theorem 3. For unit normal data an asymptotic derivation, not a rigorous proof, gives a true error of order one, tending to `−2g(a)/a` with `a² = 2 log(1/α)/M` and `g` the prior density (numerical check).
+- **Lemma 3** (moderate): Asymptotic, and false in its stated regime. With `n = log(1/α)` the average type II error of the fixed-horizon test tends to `2Φ(√2) − 1 ≈ 0.84`, while the printed right side tends to `0` and the corrected one is about `1.13`; the asymptotic needs `n/log(1/α) → ∞`, and likewise `M/log(1/α) → ∞` for the mSPRT, which `M = O(log(1/α))` excludes. Also the quantities called average power are average type II errors, `Φ` should be `1 − Φ`, and the constant lacks `φ(0)` (numerical checks).
+- **Proposition 5** (moderate): The two-stream version of Theorem 2, proved by reduction to it. False with the printed infimum over `θ`: the normal-data competitor of Theorem 2, applied to the differences `Y − X`, is about twice as fast at an effect size that grows as `α → 0`, `θ²` of order `log(1/α)` (hand derivation and numerical check). Nothing is claimed at a fixed `θ`.
+- **Section 6.1, binary data** (moderate): Binary data: a normal approximation with plug-in variance, said to be approximately always valid for small `α`. It is not for normal mixing and equal success probabilities `1/2` as `α → 0`: paths whose two sample means are near `0` and `1` have a tiny plug-in variance, and at `α_n = 1/Λ_n` their probability divided by `α_n` tends to infinity (hand derivation and exact computation). At `n = 1` the variance can be `0`, where the paper states no convention.
+
+### Definitions and assumptions, not formalized
 
 - **Equation (1)**: The definition of a fixed-horizon p-value; Definition 1 at a deterministic time.
 - **Equation (2)**: The definition of a fixed-horizon confidence interval; Definition 2 at a deterministic time.
 - **Definition 3**: Relative efficiency. It takes the infimum over `θ`; see Theorem 2.
-- **Theorem 2** (major): Asymptotic, on cited results. False as printed: Definition 3 takes the infimum over `θ`, but for Bernoulli data with `M = (4/log 2) log(1/α)` the rule that also stops once rejection by `M` is impossible has the same power everywhere and about half the run-length near the null (hand proof and exact enumeration). For normal data a competitor with an extra early boundary is about twice as fast at an effect size `θ` that grows as `α → 0`, `θ²` of order `log(1/α)` (hand derivation and numerical check). Definition 3 allows that because its infimum over `θ` is inside the limit; nothing is claimed for normal data at a fixed `θ`. The proof bounds the ratio at one `θ₁`, which gives the supremum over `θ`.
 - **Equation (11)**: The objective minimized by the optimal mixture; eq. (12) is its normal case.
-- **Lemma 1** (minor): Exponential convergence of `T^H(α)`, assembled from cited lemmas. As printed one `λ` serves every `ε`, which is false: for normal data `P(T^H(α) < (1 − ε) log(1/α)/I)` is `α^{(1 − √(1 − ε))² + o(1)}`, so `λ` must shrink with `ε` (hand proof, Python mirror). Lemma 2's proof fixes `ε` first, so it needs only `λ(ε)`.
-- **Lemma 2** (moderate): Asymptotic. The proof gives an error of order `εM`, not `o(1)`: enough for Proposition 4, not for Theorem 3. For unit normal data an asymptotic derivation, not a rigorous proof, gives a true error of order one, tending to `−2g(a)/a` with `a² = 2 log(1/α)/M` and `g` the prior density (numerical check).
-- **Lemma 3** (moderate): Asymptotic, and false in its stated regime. With `n = log(1/α)` the average type II error of the fixed-horizon test tends to `2Φ(√2) − 1 ≈ 0.84`, while the printed right side tends to `0` and the corrected one is about `1.13`; the asymptotic needs `n/log(1/α) → ∞`, and likewise `M/log(1/α) → ∞` for the mSPRT, which `M = O(log(1/α))` excludes. Also the quantities called average power are average type II errors, `Φ` should be `1 − Φ`, and the constant lacks `φ(0)` (numerical checks).
-- **Equation (20)**: Cited from Lai & Siegmund (1979).
-- **Proposition 5** (moderate): The two-stream version of Theorem 2, proved by reduction to it. False with the printed infimum over `θ`: the normal-data competitor of Theorem 2, applied to the differences `Y − X`, is about twice as fast at an effect size that grows as `α → 0`, `θ²` of order `log(1/α)` (hand derivation and numerical check). Nothing is claimed at a fixed `θ`.
-- **Section 6.1, binary data** (moderate): Binary data: a normal approximation with plug-in variance, said to be approximately always valid for small `α`. It is not for normal mixing and equal success probabilities `1/2` as `α → 0`: paths whose two sample means are near `0` and `1` have a tiny plug-in variance, and at `α_n = 1/Λ_n` their probability divided by `α_n` tends to infinity (hand derivation and exact computation). At `n = 1` the variance can be `0`, where the paper states no convention.
 - **Appendix C.2, q-values**: Bonferroni and BH q-values; thresholding them at `α` reproduces the rejections (Python mirror).
+
+### Quoted from other papers
+
+- **Equation (20)**: Cited from Lai & Siegmund (1979).
 
 ## Build and checks
 

@@ -566,7 +566,7 @@ their proofs use Lemma B.6. With index tie-breaking they fail
 paper_not_formalized "Theorems 4.14–4.15 under complete randomization"
 
 /-- The §6 simulations. -/
-paper_not_formalized "§6"
+paper_not_formalized "§6" (scope := noClaim)
 
 /-- Theorem 5.1 with `k` growing (the paper writes `k = o(n)`, but its limits depend on `k`, so
 the formalized reading is `k` fixed), and complete randomization with odd `k`, which the paper does

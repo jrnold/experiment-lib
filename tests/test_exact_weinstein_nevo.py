@@ -14,7 +14,9 @@ zero is `0`, as in Lean (`div0`). The tests carried over from the older mirror i
 cluster-randomization worktree come first; the tests that follow cover the later Lean results:
 Theorem 2 counterexample (strict), Propositions A.1 and A.2, the exposure-mapping-robust
 estimator, expected exposure effects, the counterexamples to Theorems 3, 4 and 5, and the
-non-vacuity witnesses.
+non-vacuity witnesses. The last tests check the findings of the December 2026 review: joint
+positivity for the threshold mapping, the diverging Hajek bound, and the second counterexample to
+Theorem 5 (`p_ij -> 0`), whose coverage is the one floating-point computation in the file.
 """
 
 # The probability helpers take a lambda that is evaluated before the loop advances, so closing
@@ -22,6 +24,7 @@ non-vacuity witnesses.
 # ruff: noqa: B023
 
 import itertools
+import math
 import random
 from fractions import Fraction as F
 
@@ -1229,3 +1232,190 @@ def test_conforming_matching():
         for w in range(2):
             th = nmr_mean(p2, [e2], yr2, true, w) - nmr_mean(p2, [e2], yr2, false, w)
             assert abs(th - tau2) == 1
+
+
+# ---------------------------------------------------------------------------------------------
+# Findings of the December 2026 review
+
+
+def threshold_exposure(nbrs, nu, z):
+    """Exposure under the mapping of eq. (7), coded ``2 * z_i + 1{share of treated nbrs > nu_i}``."""
+    out = []
+    for i, nb in enumerate(nbrs):
+        share = F(sum(z[j] for j in nb), len(nb)) if nb else F(0)
+        out.append(2 * z[i] + int(share > nu[i]))
+    return out
+
+
+def nbr_sets(n, edges):
+    return [[j for j in range(n) if frozenset((i, j)) in edges] for i in range(n)]
+
+
+def test_threshold_full_support_joint_positivity():
+    """``nmrProp_thresholdExpo_pos``: under the mapping (7) and a design with full support, any two
+    networks that each satisfy positivity satisfy it jointly. Every pair of undirected networks on
+    four units, for three threshold vectors."""
+    n = 4
+    zs = bit_assignments(n)
+    pairs = [frozenset(x) for x in itertools.combinations(range(n), 2)]
+    nets = [nbr_sets(n, set(es)) for es in subsets(pairs)]
+    for nu in ([F(0)] * n, [F(1, 2)] * n, [F(0), F(1, 3), F(1, 2), F(2, 3)]):
+        expo = []
+        for nbrs in nets:
+            table = [threshold_exposure(nbrs, nu, z) for z in zs]
+            if all({row[i] for row in table} == set(range(4)) for i in range(n)):
+                expo.append(table)
+        assert len(expo) > 1
+        for t1, t2 in itertools.combinations(expo, 2):
+            for i in range(n):
+                both = {a[i] for a, b in zip(t1, t2, strict=True) if a[i] == b[i]}
+                assert both == set(range(4))
+
+
+def test_theorem2_counterexample_threshold_mapping():
+    """Theorem 2 fails for the paper's own mapping (7), ``nu = 0``, under a design without full
+    support: units i, j, k, l with ``Z_k = 1 - Z_j`` and ``Z_i, Z_j, Z_l`` fair coins, networks
+    ``{i-j, k-l}`` and ``{i-k, j-l}``. Units i and l never have the same exposure under both."""
+    zs = [(a, b, 1 - b, d) for a, b, d in bit_assignments(3)]
+    W = len(zs)
+    p = [F(1, W)] * W
+    es = []
+    for edges in ({(0, 1), (2, 3)}, {(0, 2), (1, 3)}):
+        nbrs = nbr_sets(4, {frozenset(x) for x in edges})
+        table = [threshold_exposure(nbrs, [F(0)] * 4, z) for z in zs]
+        es.append([[row[i] for row in table] for i in range(4)])
+    for e, i, c in itertools.product(es, range(4), range(4)):
+        assert prop(p, e, i, c) == F(1, 4)
+    for c in range(4):
+        assert [nmr_prop(p, es, i, c) for i in range(4)] == [0, F(1, 8), F(1, 8), 0]
+    Y = [[F(c % 2) for c in range(4)] for _ in range(4)]
+    yr = observed(Y, es[0], W)
+    tau_hat = [nmr_mean(p, es, yr, 3, w) - nmr_mean(p, es, yr, 2, w) for w in range(W)]
+    assert E(p, lambda w: tau_hat[w]) == F(1, 2)
+    assert mu(Y, 3) - mu(Y, 2) == 1
+
+
+def test_hajek_bound_diverges():
+    """``V_1`` and ``V_2`` are unnormalized sums: for ``n`` independent units with ``p = 1/2`` and
+    ``Ytilde(1) = 1``, ``Var V_1 = Var V_2 = n``, so the printed bias bound equals ``n``."""
+    for n in range(1, 8):
+        zs = bit_assignments(n)
+        p = [F(1, len(zs))] * len(zs)
+        e = [[z[i] for z in zs] for i in range(n)]
+        Y = [[F(0), F(1)] for _ in range(n)]
+        yr = observed(Y, e, len(zs))
+        assert Var(p, lambda w: nmr_total(p, [e], yr, 1, w)) == n
+        assert Var(p, lambda w: nmr_weight(p, [e], 1, w)) == n
+
+
+def test_conservative_estimator_equal_exposures():
+    """``htEffectVarEstA_self_nonneg``: for ``c_l = c_k`` the variance estimator is nonnegative at
+    every assignment, so Proposition C.1 also holds there (the variance is 0)."""
+    checked = 0
+    for seed in SEEDS:
+        p, es, Y, m_star = nmr_instance(seed, n_omega=8, M=2)
+        yr = observed(Y, es[m_star], len(p))
+        for c in range(2):
+            if any(nmr_prop(p, es, i, c) == 0 for i in range(len(Y))):
+                continue
+            checked += 1
+            for w in range(len(p)):
+                v, k = var_hat(p, es, yr, c, w), cov_hat(p, es, yr, c, c, w)
+                assert 2 * v - 2 * k >= 0
+    assert checked > 5
+
+
+PAIR_Y = [[F(1), F(1)], [F(-1, 2), F(-1, 2)]]
+
+
+def pair_population(m, eps):
+    """``m`` independent matched pairs, exposure = partner treated. Within a pair the exposures are
+    ``(1,1)`` and ``(0,0)`` with probability ``eps``, ``(1,0)`` and ``(0,1)`` with ``1/2 - eps``."""
+    law = {(1, 1): eps, (0, 0): eps, (1, 0): F(1, 2) - eps, (0, 1): F(1, 2) - eps}
+    omegas = list(itertools.product(law, repeat=m))
+    p = [math.prod(law[c] for c in w) for w in omegas]
+    e = [[w[g][u] for w in omegas] for g in range(m) for u in range(2)]
+    return omegas, p, e
+
+
+def pair_values(eps):
+    """Per pair and exposure cell: probability, contribution to ``n tau_hat``, and contribution to
+    ``n^2 Var_hat``."""
+    omegas, p, e = pair_population(1, eps)
+    yr = observed(PAIR_Y, e, len(p))
+    tabs = pair_tables(p, [e], (1, 0))
+    out = {}
+    for w, (cell,) in enumerate(omegas):
+        s = nmr_total(p, [e], yr, 1, w) - nmr_total(p, [e], yr, 0, w)
+        out[cell] = (p[w], s, 4 * young_var_tau(tabs, [e], yr, 1, 0, w))
+    return out
+
+
+def test_theorem5_counterexample_pairs():
+    """Theorem 5 fails with ``p_i = 1/2``, bounded outcomes, every ``p_ij > 0``, a dependency graph
+    of degree 1 and ``n Var tau_hat -> 9/2``, because ``1/p_ij`` is unbounded. ``Var_hat`` is exactly
+    unbiased, but part of its mean sits on cells of probability ``eps``: off them it is ``7/9`` of
+    the variance."""
+    for eps in (F(1, 8), F(1, 50), F(1, 10**6)):
+        vals = pair_values(eps)
+        mean = sum(q * s for q, s, _ in vals.values())
+        var = sum(q * (s - mean) ** 2 for q, s, _ in vals.values())
+        assert mean == 0
+        assert var == 9 - 16 * eps
+        assert sum(q * v for q, _, v in vals.values()) == var
+        for cell in ((1, 0), (0, 1)):
+            assert abs(vals[cell][1]) == 3
+            assert vals[cell][2] == 7 - 4 * eps / (1 - 2 * eps)
+        for cell in ((1, 1), (0, 0)):
+            assert vals[cell][2] == 1 + 1 / eps
+
+    # with two pairs, Var_hat is the sum of the pair values: cross-pair terms vanish
+    eps = F(1, 50)
+    vals = pair_values(eps)
+    omegas, p, e = pair_population(2, eps)
+    yr = observed(PAIR_Y * 2, e, len(p))
+    tabs = pair_tables(p, [e], (1, 0))
+    for i, c in itertools.product(range(4), range(2)):
+        assert nmr_prop(p, [e], i, c) == F(1, 2)
+    for i, j in itertools.permutations(range(4), 2):
+        for c, c2 in itertools.product(range(2), repeat=2):
+            q = nmr_pair(p, [e], i, j, c, c2)
+            assert q > 0
+            if i // 2 != j // 2:
+                assert q == F(1, 4)
+    for w, cells in enumerate(omegas):
+        assert 16 * young_var_tau(tabs, [e], yr, 1, 0, w) == sum(
+            vals[x][2] for x in cells
+        )
+
+
+def pairs_coverage(m, eps, z=1.959964, kmax=6):
+    """Coverage of the nominal 95% interval by summing the multinomial law of the cell counts
+    (floating point; at most ``kmax - 1`` pairs in each rare cell)."""
+    vals = pair_values(eps)
+    (_, s1, v1), (_, s2, v2), (_, s3, v3), (_, s4, v4) = (
+        tuple(map(float, vals[x])) for x in ((1, 1), (0, 0), (1, 0), (0, 1))
+    )
+    pe, cover, total = float(eps), 0.0, 0.0
+    for a, b in itertools.product(range(kmax), repeat=2):
+        rest = m - a - b
+        head = math.comb(m, a) * math.comb(m - a, b) * pe ** (a + b)
+        head *= (1 - 2 * pe) ** rest
+        for k in range(rest + 1):
+            mass = head * float(F(math.comb(rest, k), 2**rest))
+            s = a * s1 + b * s2 + k * s3 + (rest - k) * s4
+            v = a * v1 + b * v2 + k * v3 + (rest - k) * v4
+            total += mass
+            if v >= 0 and abs(s) <= z * math.sqrt(v):
+                cover += mass
+    return cover, total
+
+
+def test_theorem5_counterexample_pairs_coverage():
+    """With ``eps = m^-3`` the coverage falls to ``P(|N| <= 1.96 sqrt(7/9)) = 0.916``."""
+    limit = math.erf(1.959964 * math.sqrt(7 / 9) / math.sqrt(2))
+    assert abs(limit - 0.916) < 5e-4
+    for m, expected in ((50, 0.935), (200, 0.923), (800, 0.917)):
+        cover, total = pairs_coverage(m, F(1, m**3))
+        assert abs(total - 1) < 1e-9
+        assert abs(cover - expected) < 6e-4

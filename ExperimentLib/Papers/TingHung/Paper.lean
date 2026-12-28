@@ -51,14 +51,14 @@ open ExperimentLib.ResultsIndex
 
 /-- Section 3: basic regression adjustment leaves `Var Y_post (1 − ρ²)`, the CUPED optimum
 `Var_thetaStar_corr` applied to `Y_pre`. -/
-@[paper_result "Section 3, basic adjustment factor" (verdict := specialization)]
+@[paper_result "Section 3, basic adjustment factor" (verdict := specialization) (scope := cited)]
 alias sec_3_basic := variance_basic
 /-- Section 3: adjustment by `X` leaves `Var Y_post (1 − τ²)`. -/
 @[paper_result "Section 3, advanced adjustment factor" (verdict := specialization)]
 alias sec_3_advanced := variance_advanced
 
 /-- Assumption 1: `corr(X, Y_post) ≤ corr(X, Y_pre)`, that is `τ ≤ σ`. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1 := Assumption1
 
 /-! ### Theorem 1 -/

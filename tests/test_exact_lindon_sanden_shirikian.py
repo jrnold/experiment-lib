@@ -12,7 +12,7 @@ against a bisection for the root.
 
 Lean names: `bandU`, `bandL`, `diffU`, `diffL`, `normLow` (corrected l), `normLowPrinted`,
 `normUp`, `absLow` (the g of eq. (23)), `dkwEps`, `howardEps`, `howardRoot`, `printedSeq`,
-`pValueOf`, `qUpper`, `qLower`, `ecdf`.
+`pValueOf`, `qUpper`, `qLower`, `ecdf`, `closedRoot`, `darlingRobbinsEps`.
 """
 
 from __future__ import annotations
@@ -141,8 +141,9 @@ def test_prop31_on_event():
 
 
 def test_cor33_printed_identical_samples():
-    """`min_le_normLowPrinted`, `supNorm_lt_normLowPrinted`: identical empirical distribution functions
-    give printed l >= min(1, eps_a, eps_b) > 0 although ||d|| = 0; the corrected l is 0."""
+    """`min_le_normLowPrinted`, `supNorm_lt_normLowPrinted`: identical empirical distribution
+    functions give printed l >= min(1, eps_a, eps_b) > 0 although ||d|| = 0; the corrected l is
+    0."""
     rng = random.Random(2)
     for _ in range(200):
         xs = random_sample(rng, rng.randint(1, 8))
@@ -224,11 +225,13 @@ def q_lower(sample_sorted: list, q) -> object:
 
 
 def test_order_statistics():
-    """After eq. (7): Q_n(p) = x_(floor(np)+1) on [0,1) and Q_n^->(p) = x_(ceil(np)) on (0,1],
-    checked against the sup definitions on a grid of x."""
+    """`empirical_quantiles_eq_orderStatistic`: Q_n(p) = x_(floor(np)+1) on [0,1) and
+    Q_n^->(p) = x_(ceil(np)) on (0,1], checked against the sup definitions on a grid of x, for
+    samples without ties and with them."""
     rng = random.Random(5)
-    for _ in range(100):
-        xs = sorted(random_distinct(rng, rng.randint(1, 8)))
+    for rep in range(100):
+        size = rng.randint(1, 8)
+        xs = sorted(random_distinct(rng, size) if rep % 2 else random_sample(rng, size, hi=4))
         n = len(xs)
         pts = [F(v, 2) for v in range(-120, 121)]
         for num in range(3 * n + 1):
@@ -244,13 +247,17 @@ def test_order_statistics():
 
 
 def test_sec326_bullet_5_quantile_bands():
-    """Not formalized: the CDF bands are disjoint at some x iff the quantile bands of eq. (7) are
-    disjoint at some p in [0,1] (distinct sample values, rational radii, every p where a quantile
-    band can change plus the midpoints between them)."""
+    """`quantile_bands_disjoint_ecdf_iff`: the CDF bands are disjoint at some x iff the quantile
+    bands of eq. (7) are disjoint at some p in [0,1] (rational radii, every p where a quantile
+    band can change plus the midpoints between them), for samples without ties and with them."""
     rng = random.Random(6)
-    for _ in range(400):
-        xs = sorted(random_distinct(rng, rng.randint(1, 6)))
-        ys = sorted(random_distinct(rng, rng.randint(1, 6)))
+    for rep in range(400):
+        if rep % 2:
+            xs = sorted(random_distinct(rng, rng.randint(1, 6)))
+            ys = sorted(random_distinct(rng, rng.randint(1, 6)))
+        else:
+            xs = sorted(random_sample(rng, rng.randint(1, 6), hi=4))
+            ys = sorted(random_sample(rng, rng.randint(1, 6), hi=4))
         ea, eb = F(rng.randint(1, 12), 24), F(rng.randint(1, 12), 24)
         crit = {F(0), F(1)}
         for n, e in ((len(xs), ea), (len(ys), eb)):
@@ -320,7 +327,7 @@ def test_quantile_band_on_event():
                     assert q - F(1, 2) <= hi
 
 
-# ---------------------------------------------------------------------------- Thm 3.4, eqs. (11)-(13)
+# ---------------------------------------------------------------------- Thm 3.4, eqs. (11)-(13)
 
 
 @pytest.mark.parametrize("n,d", [(8, 1.0), (50, 0.3), (200, 0.2), (1000, 0.07)])
@@ -335,7 +342,7 @@ def test_eq12_root_is_four_exp(n, d):
 
 
 def test_eq12_example_n8():
-    """`not_reject_at_printedPValue`: two completely separated samples of 8 (D = 1). The printed
+    """`printedPValue_false_rejection`: two completely separated samples of 8 (D = 1). The printed
     p-value 2e^{-4} = 0.037 is below 0.05, but the level-0.05 test does not reject:
     2 eps_8(0.025) = 1.047 > 1."""
     xs = [F(k) for k in range(10, 18)]
@@ -378,15 +385,35 @@ def test_gnedenko_korolyuk_by_enumeration():
 
 
 def test_eq12_printed_rule_size():
-    """Not formalized: the printed eq. (12) rejects when D+ >= 2 eps_n(alpha), the correct rule at
-    level 2 alpha. For continuous data with n_a = n_b = n <= 1000 its exact size is still below
-    (alpha/2)^2, because the DKW union-bound test is very conservative."""
+    """Not formalized: the printed eq. (12) rejects when D+ >= 2 eps_n(alpha), the correct rule
+    at level 2 alpha. For continuous data with n_a = n_b = n <= 1000 its exact size at alpha =
+    0.01, 0.05, 0.1 is still below (alpha/2)^2, because the DKW union-bound test is very
+    conservative. That bound is not general: at alpha = 0.5, n = 9 (k = 5) the size is 0.06294 >
+    0.0625."""
     for alpha in (0.01, 0.05, 0.1):
         worst = 0.0
         for n in range(1, 1001):
             k = math.ceil(math.sqrt(2 * n * math.log(2 / alpha)) - 1e-12)
             worst = max(worst, float(gk_tail(n, k)))
         assert worst <= (alpha / 2) ** 2
+    k = math.ceil(math.sqrt(2 * 9 * math.log(2 / 0.5)))
+    assert k == 5
+    assert F(1, 16) < gk_tail(9, k) < F(1, 2)
+
+
+def test_unequal_n_closed_form():
+    """`dkwEps_add_closedRoot`, `pLE_eq_closedRoot`: for any n_a, n_b the root of eq. (11) is
+    4 exp(-2 D^2 / (n_a^{-1/2} + n_b^{-1/2})^2), so it need not be found numerically."""
+    rng = random.Random(11)
+    for _ in range(200):
+        na, nb, d = rng.randint(1, 2000), rng.randint(1, 2000), rng.uniform(0.01, 1.0)
+        r = 4 * math.exp(-2 * d * d / (na**-0.5 + nb**-0.5) ** 2)
+        if r > 1e-250:
+            assert math.isclose(dkw_eps(na, r / 2) + dkw_eps(nb, r / 2), d, rel_tol=1e-9)
+        assert math.isclose(
+            4 * math.exp(-2 * d * d / (2 * na**-0.5) ** 2), 4 * math.exp(-na * d * d / 2),
+            rel_tol=1e-9,
+        )
 
 
 def test_eq13_sandwich():
@@ -413,8 +440,9 @@ def test_sec326_two_sided_closed_form():
 
 
 def test_appendix_b_one_observation():
-    """`never_rejects_one`, `exists_reject_dkw_iff`: with n_a = n_b = 1 the radius at level 1 is
-    2 eps_1(1/2) = 1.665 > 1 >= D, so no level rejects; the root 4 e^{-D^2/2} exceeds 1."""
+    """`appendixB_nonempty_false`, `never_rejects_one`, `exists_reject_dkw_iff`: with n_a = n_b = 1
+    the radius at level 1 is 2 eps_1(1/2) = 1.665 > 1 >= D, so no level rejects; the root
+    4 e^{-D^2/2} exceeds 1."""
     assert 2 * dkw_eps(1, 0.5) > 1.66
     for d in (0.1, 0.5, 1.0):
         assert 4 * math.exp(-d * d / 2) > 1
@@ -432,8 +460,9 @@ def test_eq15_sample_size():
 
 
 def test_sec327_boundary():
-    """`stops_of_band_lt` needs r < tau/2: with r = tau/2 a band can be [0, tau] at some x, so u = tau
-    and the strict rule u < tau does not fire, and d^l = 0 does not reject."""
+    """Remark: the boundary of the strict inequality in `stops_of_band_lt`. With r = tau/2 a
+    band can be [0, tau] at some x, so u = tau and the strict rule u < tau does not fire, and
+    d^l = 0 does not reject."""
     r, tau = F(1, 10), F(1, 5)
     ea = eb = r / 2
     ga, gb = F(3, 10), F(3, 10) + r
@@ -441,6 +470,38 @@ def test_sec327_boundary():
     du = band_u(gb, eb) - band_l(ga, ea)
     assert dl == 0 and du == tau
     assert max(abs(dl), abs(du)) == tau
+
+
+def test_sec333_sample_size():
+    """`stops_of_sampleSize`, `exists_sampleSize_stops`: the smallest n with 4 eps_n(alpha/2) <
+    tau for the radius of eq. (19) exists, and for random samples of at least that size each of
+    the three tests of Table 1 has rejected or accepted."""
+    rng = random.Random(12)
+    alpha, tau = 0.05, 0.9
+    n = next(k for k in range(1, 10**6) if 4 * howard_eps(k, alpha / 2) < tau)
+    assert n > 1 and 4 * howard_eps(n - 1, alpha / 2) >= tau
+    for _ in range(20):
+        na, nb, shift = n + rng.randint(0, 5), n + rng.randint(0, 5), rng.choice([0, 0, 5, 20])
+        xs, ys = random_sample(rng, na, hi=20), random_sample(rng, nb, lo=shift, hi=20 + shift)
+        ea = F(howard_eps(na, alpha / 2)).limit_denominator(10**9)
+        eb = F(howard_eps(nb, alpha / 2)).limit_denominator(10**9)
+        d = diffs(xs, ys, ea, eb)
+        rej_le, rej_ge = any(dl > 0 for dl, _ in d), any(du < 0 for _, du in d)
+        assert rej_le or max(du for _, du in d) < tau
+        assert rej_ge or min(dl for dl, _ in d) > -tau
+        assert rej_le or rej_ge or norm_up(xs, ys, ea, eb) < tau
+
+
+def test_quantile_band_integer_sample_space():
+    """Remark, not formalized: the quantile definitions after eq. (7) need X = R. With X the
+    integers and all 200 observations equal to 5, sup {x in X : F_n(x) <= p + eps} = 4 at p =
+    1/2, below the true median 5; over R the supremum is 5."""
+    xs = [F(5)] * 200
+    eps = F(dkw_eps(200, 0.05)).limit_denominator(10**9)
+    level = F(1, 2) + eps
+    assert level < 1
+    assert max(x for x in range(-10, 20) if ecdf(xs, x) <= level) == 4
+    assert q_upper(xs, level) == 5
 
 
 # ---------------------------------------------------------------------------- eq. (23)
@@ -468,7 +529,36 @@ def test_eq23_abs_band():
             assert max(image) == max(abs(hi), abs(lo))
 
 
-# ---------------------------------------------------------------------------- eqs. (18), (19)
+# ---------------------------------------------------------------------------- eqs. (17)-(19)
+
+
+def test_eq17_darling_robbins():
+    """`darlingRobbins_term`, `darlingRobbins_band_fail_le`: for n* >= 2 the DKW failure bounds
+    2 exp(-2 n eps_n^2) are at most alpha (n* - 1)(1/(n-1) - 1/n), which telescopes to alpha."""
+    for m in (2, 3, 10, 100):
+        for alpha in (0.05, 0.5, 1.0):
+            total = 0.0
+            for n in range(m, 5000):
+                eps2 = (n + 1) * (2 * math.log(n) - math.log(alpha * (m - 1))) / n**2
+                term = 2 * math.exp(-2 * n * eps2)
+                assert eps2 > 0
+                assert term <= alpha * (m - 1) * (1 / (n - 1) - 1 / n) * (1 + 1e-9)
+                total += term
+            assert total <= alpha
+
+
+def test_eq19_not_tighter_for_small_n():
+    """Not formalized: the paper calls (19) tighter than (18). It is wider exactly for n <= 186 at
+    alpha = 0.05 and for n <= 198 at the per-arm level 0.025 (checked for n < 20000)."""
+
+    def szorenyi_eps(n, alpha):
+        return math.sqrt(math.log(math.pi**2 * n**2 / (3 * alpha)) / (2 * n))
+
+    for alpha, last in ((0.05, 186), (0.025, 198), (0.01, 214), (0.005, 228)):
+        for n in range(1, 20000):
+            assert (howard_eps(n, alpha) > szorenyi_eps(n, alpha)) == (n <= last)
+    assert howard_eps(10, 0.05) / szorenyi_eps(10, 0.05) > 1.24
+    assert 1.03 < howard_eps(100, 0.05) / szorenyi_eps(100, 0.05) < 1.05
 
 
 def test_eq18_szorenyi():

@@ -130,19 +130,21 @@ theorem lassoSelects_ae_eq_polyhedron_of_null {y : Ω → EuclideanSpace ℝ o}
   exact (ae_subset.2 (by rw [sdiff_eq_empty.2 hsub, measure_empty])).antisymm (ae_subset.2 hnull)
 
 /-- **The lasso event is a.s. the closed polyhedron.** If every row `a` of `A₀` has `aᵀSa > 0`,
-then `{(Ê, ŝ) = (E, s)}` and `{Ay ≤ b}` differ by a null set.
-The hypothesis that every row `a` of `A₀` has `aᵀSa > 0` excludes models whose columns span
-`ℝⁿ`, such as `|E| = n < p`: there `I - P_E = 0`, so `A₀ = 0` and the inactive constraint
-`0 < b₀` does not depend on `y`. -/
+or is zero with a nonzero offset `b₀`, then `{(Ê, ŝ) = (E, s)}` and `{Ay ≤ b}` differ by a null set.
+The second case covers models whose columns span `ℝⁿ`, such as `|E| = n < p`: there `I - P_E = 0`,
+so `A₀ = 0` and the inactive constraint `0 < b₀` does not depend on `y`. -/
 theorem lassoSelects_ae_eq_polyhedron {y : Ω → EuclideanSpace ℝ o} (hym : Measurable y)
     {μ : EuclideanSpace ℝ o} {S : Matrix o o ℝ} (hS : S.PosSemidef)
     (hy : HasLaw y (multivariateGaussian μ S) P) (X : Matrix o ι ℝ) (E : Finset ι) {lam : ℝ}
     (hlam : 0 < lam) (hG : IsUnit (activeGram X E).det) {s : E → ℝ} (hs : ∀ i, |s i| = 1)
-    (hA0 : ∀ k, 0 < lassoA0 X E lam k ⬝ᵥ S *ᵥ lassoA0 X E lam k) :
+    (hA0 : ∀ k, 0 < lassoA0 X E lam k ⬝ᵥ S *ᵥ lassoA0 X E lam k ∨
+      lassoA0 X E lam k = 0 ∧ lassoB0 X E s k ≠ 0) :
     {ω | LassoSelects X lam (y ω).ofLp E s} =ᵐ[P]
       {ω | ∀ j, (lassoA X E lam s *ᵥ (y ω).ofLp) j ≤ lassoB X E lam s j} :=
-  lassoSelects_ae_eq_polyhedron_of_null X E hlam hG hs fun k ↦
-    measure_dotProduct_eq_zero hym hS hy _ (hA0 k) _
+  lassoSelects_ae_eq_polyhedron_of_null X E hlam hG hs fun k ↦ by
+    rcases hA0 k with h | ⟨h, hb⟩
+    · exact measure_dotProduct_eq_zero hym hS hy _ h _
+    · simp [h, hb.symm]
 
 /-- **The pivot is uniform given the lasso's model and signs** [leesunsuntaylor2016, Theorems 4.3
 and 5.2 combined], with no condition on `A₀`. Each inactive row either has a null boundary
@@ -201,16 +203,17 @@ theorem lassoModel_iff_exists_signOf (X : Matrix o ι ℝ) (lam : ℝ) (y : o �
 on the lasso selecting the model `E` (signs free), the interval obtained by inverting the pivot
 truncated to `⋃_s [V⁻ₛ(z), V⁺ₛ(z)]` over the sign vectors with `V⁰ₛ(z) ≥ 0` covers `ηᵀμ` with
 probability exactly `1 - α`. For `η = (X_E^†)ᵀeⱼ` and `S = σ²I` this is the paper's interval for
-`βⱼ^E`. The hypothesis that every row `a` of `A₀` has `aᵀSa > 0` excludes models whose columns span
-`ℝⁿ`, such as `|E| = n < p`: there `I - P_E = 0`, so `A₀ = 0` and the inactive constraint
-`0 < b₀` does not depend on `y`. -/
+`βⱼ^E`. Every row `a` of `A₀` must have `aᵀSa > 0`, or be zero with offsets `b₀ ≠ 0`. For `S = σ²I`
+and columns in general position this always holds: a zero row with `b₀ = 0` would put `|E| + 1`
+signed columns in the affine hull of `|E|` of them. -/
 theorem lasso_model_coverage [IsProbabilityMeasure P] {y : Ω → EuclideanSpace ℝ o}
     (hym : Measurable y) {μ : EuclideanSpace ℝ o} {S : Matrix o o ℝ} (hS : S.PosSemidef)
     (hy : HasLaw y (multivariateGaussian μ S) P) (η : o → ℝ) (hη : 0 < η ⬝ᵥ S *ᵥ η)
     (X : Matrix o ι ℝ) (E : Finset ι) {lam : ℝ} (hlam : 0 < lam)
     (hG : IsUnit (activeGram X E).det)
-    (hA0 : ∀ k, 0 < lassoA0 X E lam k ⬝ᵥ S *ᵥ lassoA0 X E lam k) {α : ℝ} (hα0 : 0 ≤ α)
-    (hα1 : α ≤ 1) :
+    (hA0 : ∀ k, 0 < lassoA0 X E lam k ⬝ᵥ S *ᵥ lassoA0 X E lam k ∨
+      lassoA0 X E lam k = 0 ∧ ∀ σ : E → Bool, lassoB0 X E (signOf σ) k ≠ 0)
+    {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
     P {ω | LassoModel X lam (y ω).ofLp E ∧
         η ⬝ᵥ μ.ofLp ∈ selectiveCI (η ⬝ᵥ S *ᵥ η).toNNReal
           (⋃ σ : E → Bool, polySlice (lassoA X E lam (signOf σ)) (lassoB X E lam (signOf σ))
@@ -229,7 +232,8 @@ theorem lasso_model_coverage [IsProbabilityMeasure P] {y : Ω → EuclideanSpace
       ext ω; simp
     rw [h1, h2]
     exact EventuallyEqSet.countable_iUnion fun σ ↦
-      lassoSelects_ae_eq_polyhedron hym hS hy X E hlam hG (abs_signOf σ) hA0
+      lassoSelects_ae_eq_polyhedron hym hS hy X E hlam hG (abs_signOf σ)
+        fun k ↦ (hA0 k).imp_right fun h ↦ ⟨h.1, h.2 σ⟩
   have key := union_selectiveCI_coverage hym hS hy η hη (fun σ : E → Bool ↦
     lassoA X E lam (signOf σ)) (fun σ ↦ lassoB X E lam (signOf σ)) hα0 hα1
   rw [measure_congr hAE, ← key]

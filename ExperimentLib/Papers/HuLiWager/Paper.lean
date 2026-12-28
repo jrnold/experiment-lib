@@ -49,7 +49,7 @@ open ExperimentLib.ResultsIndex
 /-! ### §2: definitions and Theorem 1 -/
 
 /-- Definition 3: `τ_AOE = τ_ADE + τ_AIE`. -/
-@[paper_result "Definition 3" (verdict := asStated)]
+@[paper_result "Definition 3" (verdict := asStated) (scope := definition)]
 alias def_3 := aoe_eq_ade_add_aie
 /-- §2: without interference `τ_ADE` is the ATE (the average of the unit effects). -/
 @[paper_result "Section 2, no interference" (verdict := asStated)]
@@ -58,7 +58,7 @@ alias sec_2_ade_sutva := ade_sutva
 @[paper_result "Section 2, no interference" (verdict := asStated)]
 alias sec_2_aie_zero := aie_eq_zero_of_noInterference
 /-- §2: `τ_ADE` is Sävje, Aronow and Hudgens's estimand (Causalean's `EATE`). -/
-@[paper_result "Section 2, ADE is the SAH estimand" (verdict := asStated)]
+@[paper_result "Section 2, ADE is the SAH estimand" (verdict := asStated) (scope := definition)]
 alias sec_2_ade_eq_EATE := ade_eq_EATE
 /-- The derivative step of Theorem 1: at every real `π`, `τ_INF` is the sum over units of the change
 in `E_π[Ȳ]` when that unit is switched from control to treatment. -/
@@ -194,13 +194,13 @@ paper_not_formalized "Remark 2, distributional claims"
 
 /-- The exposure-mapping contrasts `μ(k)`, `τ(k, k')`; they are the Aronow–Samii estimands. The
 display prints `hᵢ(Wᵢ)` for `hᵢ(W)`. -/
-paper_not_formalized "Section 3, exposure-mapping contrasts" (severity := nit)
+paper_not_formalized "Section 3, exposure-mapping contrasts" (severity := nit) (scope := definition)
 
 /-- The remark that the individual parameters are not identifiable. -/
 paper_not_formalized "Example 2, identifiability"
 
 /-- The plotted curves of three settings; Setting 1 follows from `ade_aie_limOutcome`. -/
-paper_not_formalized "Figure 1"
+paper_not_formalized "Figure 1" (scope := numerical)
 
 end Paper
 end HuLiWager

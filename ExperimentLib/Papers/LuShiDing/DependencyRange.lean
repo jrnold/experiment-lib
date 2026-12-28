@@ -9,29 +9,36 @@ Source paper attribution (adapted work):
    endorsement by the original authors is implied. See ExperimentLib/Papers/LuShiDing/README.md.
 END ATTRIBUTION -/
 /-
-The dependency range of Lu, Shi & Ding (arXiv:2603.19573v2), Assumption 4 and Lemma A.1: a
-counterexample under the paper's own design and exposure mapping.
+The dependency range of Lu, Shi & Ding (arXiv:2603.19573v2), Assumption 4: a counterexample under
+the paper's own design and exposure mapping, with every exposure probability at least `1/9`.
 
-Assumption 4 holds with `m = 1` for the running example (each `dᵢ` reads only `i`'s neighbours
-in the village network `ℬ`), and the text after it concludes that "any units separated by two or
-more steps behave independently" and that units outside each other's `2m`-step neighbourhoods
-have independent exposures. Lemma A.1 then counts at most `Δ^{2m}` nonzero entries per row of
-`Λ`, and the CLT proof uses the dependency graph `𝟙{ℬ^{2m} > 0}`.
+Assumption 4 holds with `m = 1` for the running example (each `dᵢ` reads only `i`'s neighbours in
+the village network `ℬ`). The text after it says that "any units separated by two or more steps
+behave independently", and that the exposures of units outside each other's `2m`-step neighborhoods
+are independent "conditional on the randomization". The proofs of Lemma A.1, Theorem 4.2, and
+Theorem S1 then use `𝟙{ℬ^{2m} > 0}` as a dependency graph for the unconditional law.
 
-That range is too short under a randomized saturation design. Six villages in three sublocations
-`{0,1}`, `{2,3}`, `{4,5}`; village `0` is close to `2`, village `5` is close to `3`. In `ℬ`, `0`
-and `5` are at distance exactly 3 (`dist_0_5`: `0 — 2 — 3 — 5`, no shorter path). Under the
-Design Mechanism (Egger et al.) with the threshold mapping of eqs. (1)–(2), `H₀ = A₂` and
-`H₅ = A₃`, and `A₂`, `A₃` share sublocation `{2,3}`'s saturation draw:
-`Cov(1{H₀ = 1}, 1{H₅ = 1}) = (½⋅(2/3)² + ½⋅(1/3)²) − (½)² = 5/18 − 1/4 = 1/36` (`cov_H0_H5`).
-So some `Λ₀₅(e; e') ≠ 0` (`lam_0_5_ne_zero`) at distance `3 = 2m + 1`. The correct range is
-`2m + 1` (`lam_eq_zero_of_disjoint`), and the row count becomes `(Δ + 1)³` for `m = 1`
-(`depCount_foot_le_sym`, for a symmetric closeness relation).
-The conclusions of Theorems 4.1–4.2 survive, since `Δ` is still fixed.
+Six villages in three sublocations `{0,1}`, `{2,3}`, `{4,5}`, with closeness `0 ↔ 2`, `1 ↔ 4`, and
+`3 ↔ 5`, so `ℬ` is the six-cycle `0 — 1 — 4 — 5 — 3 — 2 — 0`. Under the Design Mechanism (Egger et
+al.) with the threshold mapping of eqs. (1)–(2), `dᵢ = (Aᵢ, A_mate(i), A_near(i))`, and
+`1/9 ≤ πᵢ(e) ≤ 8/9` for every village and cell (`overlap6`: Assumption 2).
+
+* **Two steps.** Villages `0` and `3` are at distance 2 and `H₀ = S₃ = A₂` (`H0_eq_S3`), so they are
+  dependent, conditionally on the saturations or not. "Two or more steps" is wrong on either
+  reading; "more than `2m`" is right conditionally on the saturations.
+* **Three steps.** Villages `0` and `5` are at distance exactly 3 (`dist_0_5`), `H₀ = A₂` and
+  `H₅ = A₃`, and `A₂`, `A₃` share sublocation `{2,3}`'s saturation draw:
+  `Cov(1{H₀ = 1}, 1{H₅ = 1}) = (½⋅(2/3)² + ½⋅(1/3)²) − (½)² = 5/18 − 1/4 = 1/36` (`cov_H0_H5`).
+  So some `Λ₀₅(e; e') ≠ 0` at distance `2m + 1` (`lam_0_5_ne_zero`), and `𝟙{ℬ^{2m} > 0}` is not a
+  dependency graph.
+
+The correct unconditional range is `2m + 1` (`lam_eq_zero_of_not_mem_ball`), and the row count is
+`Δ^{2m+1}` (`depCount_ball_le`). The norm bound of Lemma A.1 is nevertheless true
+(`opNorm_lam_le`), and the conclusions of Theorem 4.2 survive, since `Δ` is fixed.
 -/
 module
 
-public import ExperimentLib.Papers.LuShiDing.Saturation
+public import ExperimentLib.Papers.LuShiDing.WitnessSat
 public import Causalean.Stat.FiniteDesign.MeasureBridge
 
 @[expose] public section
@@ -48,9 +55,14 @@ namespace Range
 /-- The [sublocation of village `i`](goal): `{0,1} ↦ 0`, `{2,3} ↦ 1`, `{4,5} ↦ 2`. -/
 def cl6 : Fin 6 → Fin 3 := fun i => ⟨i.val / 2, by omega⟩
 
-/-- The [closeness sets](goal): `0 ↔ 2` and `3 ↔ 5`. -/
-def G6 : Fin 6 → Finset (Fin 6) := fun i =>
-  if i = 0 then {2} else if i = 2 then {0} else if i = 3 then {5} else if i = 5 then {3} else ∅
+/-- The [only cluster-mate](goal) of each village. -/
+def mate6 : Fin 6 → Fin 6 := ![1, 0, 3, 2, 5, 4]
+
+/-- The [only close village](goal) of each village: `0 ↔ 2`, `1 ↔ 4`, `3 ↔ 5`. -/
+def near6 : Fin 6 → Fin 6 := ![2, 4, 0, 5, 1, 3]
+
+/-- The [closeness sets](goal): `0 ↔ 2`, `1 ↔ 4`, and `3 ↔ 5`. -/
+def G6 : Fin 6 → Finset (Fin 6) := fun i => {near6 i}
 
 /-- [Adjacency in the village network `ℬ`](goal): same sublocation or close. -/
 def adjB (i j : Fin 6) : Prop := i ≠ j ∧ (cl6 i = cl6 j ∨ j ∈ G6 i ∨ i ∈ G6 j)
@@ -65,25 +77,68 @@ theorem dist_0_5 : ¬ adjB 0 5 ∧ (∀ k, ¬ (adjB 0 k ∧ adjB k 5))
 /-- The [threshold mapping of eqs. (1)–(2)](goal) on this network. -/
 def X6 : LocalExpo cl6 G6 := threshExpo cl6 G6
 
-lemma outNbrs_0 : outNbrs cl6 G6 0 = {2} := by decide
-lemma outNbrs_5 : outNbrs cl6 G6 5 = {3} := by decide
+/-- [Closeness is symmetric](goal). -/
+lemma G6_symm : ∀ i j, j ∈ G6 i ↔ i ∈ G6 j := by decide
+
+lemma outNbrs6 : ∀ i, outNbrs cl6 G6 i = {near6 i} := by decide
+lemma mates6 : ∀ i, mates cl6 i = {mate6 i} := by decide
+
+/-- [`Hᵢ = A_near(i)`](goal). -/
+lemma gH6 (i : Fin 6) (z : Fin 6 → Bool) : X6.gH i z = z (near6 i) := by
+  change decide ((outNbrs cl6 G6 i).card < 2 * ((outNbrs cl6 G6 i).filter fun j => z j = true).card)
+    = _
+  rw [outNbrs6, WitnessSat.single_thresh']
+
+/-- [`Sᵢ = A_mate(i)`](goal). -/
+lemma fS6 (i : Fin 6) (z : Fin 6 → Bool) : X6.fS i z = z (mate6 i) := by
+  change decide ((mates cl6 i).card < 2 * ((mates cl6 i).filter fun j => z j = true).card) = _
+  rw [mates6, WitnessSat.single_thresh']
 
 /-- [`H₀ = A₂`](goal). -/
-lemma gH_0 (z : Fin 6 → Bool) : X6.gH 0 z = z 2 := by
-  change decide ((outNbrs cl6 G6 0).card < 2 * ((outNbrs cl6 G6 0).filter fun j => z j = true).card)
-    = z 2
-  rw [outNbrs_0]
-  cases h : z 2 <;> simp [Finset.filter_singleton, h]
+lemma gH_0 (z : Fin 6 → Bool) : X6.gH 0 z = z 2 := gH6 0 z
 
 /-- [`H₅ = A₃`](goal). -/
-lemma gH_5 (z : Fin 6 → Bool) : X6.gH 5 z = z 3 := by
-  change decide ((outNbrs cl6 G6 5).card < 2 * ((outNbrs cl6 G6 5).filter fun j => z j = true).card)
-    = z 3
-  rw [outNbrs_5]
-  cases h : z 3 <;> simp [Finset.filter_singleton, h]
+lemma gH_5 (z : Fin 6 → Bool) : X6.gH 5 z = z 3 := gH6 5 z
 
 /-- The [Design Mechanism](goal) on the six villages. -/
 noncomputable abbrev D6 : FiniteDesign (∀ k, Block cl6 Bool k) := eggerDesign cl6
+
+/-- [`dᵢ = (Aᵢ, A_mate(i), A_near(i))`](goal). -/
+lemma d6_eq (i : Fin 6) (ω : ∀ k, Block cl6 Bool k) :
+    dSat X6 i ω = (treat cl6 ω i, treat cl6 ω (mate6 i), treat cl6 ω (near6 i)) := by
+  unfold dSat expoOf
+  rw [gH6, fS6]
+
+lemma piD6_ge (i : Fin 6) (e : Expo) : 1 / 9 ≤ pi D6 (dSat X6) i e := by
+  obtain ⟨a, s, h⟩ := e
+  have h1 : ∀ i, i ≠ mate6 i := by decide
+  have h2 : ∀ i, cl6 (mate6 i) = cl6 i := by decide
+  have h3 : ∀ i, cl6 (near6 i) ≠ cl6 i := by decide
+  rw [pi_eq]
+  unfold FiniteDesign.Pr
+  refine WitnessSat.E_cell_ge cl6 (h1 i) (h2 i) (h3 i) a s h _ fun ω => ?_
+  unfold FiniteDesign.ind
+  simp only [d6_eq]
+  unfold WitnessSat.bI WitnessSat.tI
+  cases h1 : treat cl6 ω i <;> cases h2 : treat cl6 ω (mate6 i)
+    <;> cases h3 : treat cl6 ω (near6 i) <;> cases a <;> cases s <;> cases h <;> simp
+
+/-- **Assumption 2 holds on the six villages:** [every village has every exposure with probability
+between `1/9` and `8/9`](goal). -/
+theorem overlap6 (i : Fin 6) (e : Expo) :
+    1 / 9 ≤ pi D6 (dSat X6) i e ∧ pi D6 (dSat X6) i e ≤ 8 / 9 := by
+  refine ⟨piD6_ge i e, ?_⟩
+  have h1 := piD6_ge i (!e.1, e.2)
+  have h2 := WitnessSat.pi_add_le D6 (dSat X6) i (e := e) (e' := (!e.1, e.2)) (fun h => by
+    have := congrArg Prod.fst h
+    simp at this)
+  linarith
+
+/-- **Dependence at distance 2.** Villages `0` and `3` are two steps apart in `ℬ` (not adjacent,
+with common neighbour `2`), and [`H₀ = S₃` for every assignment](goal): both equal `A₂`. -/
+theorem H0_eq_S3 : (¬ adjB 0 3 ∧ adjB 0 2 ∧ adjB 2 3)
+    ∧ ∀ ω : ∀ k, Block cl6 Bool k, (dSat X6 0 ω).2.2 = (dSat X6 3 ω).2.1 :=
+  ⟨by decide, fun ω => by rw [d6_eq, d6_eq]; rfl⟩
 
 /-- The [indicator `1{Hᵢ = 1}`](goal). -/
 def hInd (i : Fin 6) (ω : ∀ k, Block cl6 Bool k) : ℝ := if (dSat X6 i ω).2.2 then 1 else 0
@@ -143,8 +198,10 @@ lemma hInd_eq (i : Fin 6) (ω : ∀ k, Block cl6 Bool k) :
   rw [Finset.sum_ite_eq]
   simp
 
-/-- **Lemma A.1's row count fails.** [Some entry `Λ₀₅(e; e')` is nonzero](goal) under the Design
-Mechanism with the threshold mapping, although `0` and `5` are at distance `3 > 2m` in `ℬ`. -/
+/-- **The support step in the proof of Lemma A.1 fails.** [Some entry `Λ₀₅(e; e')` is
+nonzero](goal) under the Design Mechanism with the threshold mapping, although `0` and `5` are at
+distance `3 > 2m` in `ℬ`. This refutes the step, not the norm bound, which holds
+(`opNorm_lam_le`). -/
 theorem lam_0_5_ne_zero : ∃ e e' : Expo, lam D6 (dSat X6) e e' 0 5 ≠ 0 := by
   let _ : MeasurableSpace (∀ k, Block cl6 Bool k) := ⊤
   have : MeasurableSingletonClass (∀ k, Block cl6 Bool k) :=

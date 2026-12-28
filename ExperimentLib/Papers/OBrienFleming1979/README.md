@@ -19,20 +19,24 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | :--- | :--- | :--- | :--- |
 | Section 2 | Partial |  | `OBrienFleming1979.Paper.sec_2` |
 | Section 3, normal approximation | As stated |  | `OBrienFleming1979.Paper.sec_3_normal` |
-| Section 3, Brownian motion | As stated |  | `OBrienFleming1979.Paper.sec_3_T`, `OBrienFleming1979.Paper.sec_3_partialSum` |
+| Section 3, Brownian motion | As stated |  | `OBrienFleming1979.Paper.sec_3_max`, `OBrienFleming1979.Paper.sec_3_T`, `OBrienFleming1979.Paper.sec_3_partialSum` |
 | Section 3, P(N, α) | As stated |  | `OBrienFleming1979.Paper.sec_3_size`, `OBrienFleming1979.Paper.sec_3_unique`, `OBrienFleming1979.Paper.sec_3_pos` |
 | Table 1 | Not formalized | remark | `OBrienFleming1979.Paper.table_1_lower_bound` |
 
 ### Non-vacuity witnesses
 
 - `OBrienFleming1979.Paper.witness_sec_3_normal` (Section 3, normal approximation): The hypotheses of `zStat_equalTimes` are satisfiable.
+- `OBrienFleming1979.Paper.witness_sec_3_max` (Section 3, Brownian motion): `max_T_eq_max_brownian` applied to a Brownian motion.
 - `OBrienFleming1979.Paper.witness_sec_3_brownian` (Section 3, Brownian motion): The hypotheses of `T_eq` and `obf_rule_iff_partialSum` are satisfiable.
 
-### Not formalized
+### Not yet formalized
 
 - **Section 3, Pearson statistic**: Section 3: `χ²(n) = Z_n²` with the pooled variance estimate (the usual Pearson statistic of a `2 × 2` table). Checked in exact rational arithmetic on random tables and on Table 7.
-- **Table 2** (remark): Section 3: approximating `P(N, α)` by `χ²_{1,1-α}` gives size "nearly equal to `α`" for `N ≤ 5` (Table 2). Exact sizes rise with `N` to `0.1267`, `0.0610` and `0.0115` at `N = 5` for `α = 0.10`, `0.05`, `0.01`. Table 2 prints six entries below `α`, which the bound rules out for the exact sizes; all are within 1.6 Monte Carlo standard errors (for example `0.0976` at `N = 1`, `α = 0.10`, is 0.8 standard errors low), so they are noise.
 - **Section 3, large N** (remark): Section 3: for large `N` the size of the `χ²` approximation is "nearly `2α`, for `α ≤ 0.5`": the limit is `P(sup_{t ≤ 1} \|W(t)\| ≥ z_{α/2})`, which is `2α` to within `2·10⁻⁶` for `α ≤ 0.1` and `0.915` at `α = 0.5`.
+
+### Tables of numbers and computed values
+
+- **Table 2** (remark): Section 3: approximating `P(N, α)` by `χ²_{1,1-α}` gives size "nearly equal to `α`" for `N ≤ 5` (Table 2). Exact sizes rise with `N` to `0.1267`, `0.0610` and `0.0115` at `N = 5` for `α = 0.10`, `0.05`, `0.01`. Table 2 prints six entries below `α`, which the bound rules out for the exact sizes; all are within 1.6 Monte Carlo standard errors (for example `0.0976` at `N = 1`, `α = 0.10`, is 0.8 standard errors low), so they are noise.
 - **Table 4** (remark): Table 4, the share of rejections at each test: recomputed. Printed shares are within three Monte Carlo standard errors of the exact ones. The least likely is `N = 3`, `α = 0.05`, test 1: printed `0.0`, exact `1.04` percent, so about 5 of roughly 500 rejections (Poisson chance of none about `0.006`).
 - **Tables 3, 5 and 6**: Tables 3, 5 and 6: Monte Carlo comparisons of size, power and average sample size with binomial data (1,000 samples); not reproduced.
 - **Section 5** (moderate): Section 5 and Table 7: the cumulative `χ²(n)` values `0.618`, `3.783`, `5.507` and the single-sample one-sided `P = 0.010` are reproduced. The claim that the procedure with `α = 0.01` (one-sided) rejects at test 3 is false: it needs `5.507 ≥ P(3, 0.02)`, true for the printed `5.462` but false for the exact `5.539`. The printed value is 0.65 Monte Carlo standard errors below the exact one, so the error comes from Monte Carlo noise in Table 1. Reading the example as two-sided `α = 0.01` would not reject either (`P(3, 0.01) = 6.503` printed, `6.734` exact). With `N = 4` and `α = 0.05` it does stop at test 3 (`4.13 ≥ 3.00`). Pocock's procedure reaches one-sided level `0.022`, printed "approximately `0.025`".
@@ -40,14 +44,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.OBrienFleming1979.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Sequential.GroupSequential.Boundary`.
+- Imports from elsewhere in this library or from vendored Causalean: `ExperimentLib.Statistics.Sequential.GroupSequential.Boundary`, `ExperimentLib.Statistics.Sequential.GroupSequential.Law`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_obrien_fleming_1979.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
 The procedure's normal-theory form is exact: `(n/N) χ²(n) ≥ P(N, α)` is the boundary
-`|Z_n| ≥ √P √(N/n)`, a flat boundary for `B(n/N)`, and `P(N, α)` exists and is unique. Lean also
-proves `P(N, α) ≥ χ²_{1,1-α}`, which twelve of Table 1's Monte Carlo values fall below, all
+`|Z_n| ≥ √P √(N/n)`, a flat boundary for `B(n/N)`, and `P(N, α)` exists and is unique. Lean proves
+that `max T_n` has the law of the maximum of a squared Brownian motion at the looks, and that the
+final test alone has size at most `α`. This gives `P(N, α) ≥ χ²_{1,1-α}`, which twelve of Table 1's Monte Carlo values fall below, all
 within Monte Carlo noise. Tables 1, 2 and 4 are
 recomputed exactly in `tests/test_exact_obrien_fleming_1979.py`. The full argument is in
 [`docs/notes/obrien-fleming-1979-proof-check.md`](../../../docs/notes/obrien-fleming-1979-proof-check.md).

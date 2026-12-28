@@ -10,6 +10,8 @@ codes of the first cluster have different key plants. Under the Bernoulli(1/2) a
 * the eq. (15)–(16) estimators are unbiased (`unbiased`, `unbiased_DE`);
 * eq. (13) differs from eq. (8): with `DE_{(i*,j)} = (1, 1, 0)`, `D̄E^* = 2/3` but
   `K⁻¹ ∑_k DE^{k*} = 1/2` (`DEstar_ne_DEstarK`);
+* eq. (14) differs from eq. (9): with outcomes that respond only to the non-key plant, `1/6`
+  against `1/8` (`IEstar_ne_IEstarK`);
 * the key-associated laws are not implementable (`not_implementable`).
 
 `General`: the Figure 1(c) mapping (overlapping, not partial interference) under Bernoulli(1/2):
@@ -128,6 +130,42 @@ theorem DEstar_ne_DEstarK :
     norm_num
   · unfold DEstarK
     simp only [DEk_eq, hDE, Fin.sum_univ_two, Mk0, Mk1]
+    rw [Finset.sum_pair (by decide), Finset.sum_singleton]
+    norm_num
+
+/-- The non-key plant of `m₀` and `m₁` (and the only plant of `m₂`). -/
+def oth : (j : Fin 3) → ↥(S j) := fun j => ⟨(![1, 0, 2] : Fin 3 → Fin 3) j, by
+  fin_cases j <;> decide⟩
+
+/-- Pure spillover outcomes: `m₀` and `m₁` respond only to their non-key plant, `m₂` to nothing. -/
+noncomputable def Y1 : (j : Fin 3) → Loc S j → ℝ :=
+  fun j v => if j = 2 then 0 else if v (oth j) then 1 else 0
+
+lemma Yi_Y1 (α : ℝ) (a : Bool) (j : Fin 3) :
+    Yi Y1 (bernAlloc α) j (key j) a = if j = 2 then 0 else α := by
+  by_cases hj : j = 2
+  · simp [Yi, Y1, hj]
+  · have hne : oth j ≠ key j := by
+      revert hj; fin_cases j <;> decide
+    unfold Yi bernAlloc Y1
+    simp only [hj, ite_false, ins_ne (key j) a _ (oth j) hne]
+    calc _ = ∑ s : Oth S j (key j) → Bool,
+          (∏ k, cb α (s k)) * (if s ⟨oth j, hne⟩ = true then 1 else 0) :=
+        Finset.sum_congr rfl fun s _ => mul_comm _ _
+      _ = α := by rw [sum_prod_cb_ind]; simp [cb]
+
+/-- **Eq. (14) is not eq. (9) with unequal cluster sizes** (counterexample to the text's "can be
+constructed" for unequal sizes). On clusters of two and one zip codes, with Bernoulli allocations
+at `α = 1/2` and `α' = 1/4`, [eq. (9) is `1/6` while eq. (14) is `1/8`](goal). -/
+theorem IEstar_ne_IEstarK (a : Bool) :
+    IEstar key Y1 (bernAlloc (1 / 2)) (bernAlloc (1 / 4)) a = 1 / 6 ∧
+      IEstarK Y1 (bernAlloc (1 / 2)) (bernAlloc (1 / 4)) key cM a = 1 / 8 := by
+  refine ⟨?_, ?_⟩
+  · unfold IEstar
+    simp only [IEij, Yi_Y1, Fin.sum_univ_three]
+    norm_num
+  · unfold IEstarK
+    simp only [IEk_eq, IEij, Yi_Y1, Fin.sum_univ_two, Mk0, Mk1]
     rw [Finset.sum_pair (by decide), Finset.sum_singleton]
     norm_num
 

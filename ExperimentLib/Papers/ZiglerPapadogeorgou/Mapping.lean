@@ -3,8 +3,9 @@ Interference mappings (§3.2, Figure 1, §5 opening) and the relation between `�
 `𝒫`-indexed effects (§4.3) for Zigler & Papadogeorgou (arXiv:1807.08660v1).
 
 * Bipartite partial interference is a block mapping `t_{ji} = 1[c_𝒫(i) = c_ℳ(j)]`
-  (`blockMap`). Its interference sets are pairwise equal or disjoint (the paper's
-  "`T_j = T_{j'}` in the same cluster, otherwise `T_j^⊤ T_{j'} = 0`"), and conversely every
+  (`blockMap`). Its interference sets are equal within a cluster and disjoint across clusters
+  (`blockMap_same_diff`; the paper's "`T_j = T_{j'}` in the same cluster, otherwise
+  `T_j^⊤ T_{j'} = 0`"), and conversely every
   mapping with nonempty, pairwise equal-or-disjoint interference sets is a block mapping
   (`partial_iff`).
 * Figure 1: the three `4 × 3` mappings; (a) and (b) are block mappings, (c) is not.
@@ -44,18 +45,25 @@ def blockMap {κ : Type*} [DecidableEq κ] (cP : N → κ) (cM : M → κ) : M �
 def EqOrDisjoint (S : M → Finset N) : Prop := ∀ j j', S j = S j' ∨ Disjoint (S j) (S j')
 
 omit [Fintype M] [DecidableEq N] [DecidableEq M] in
-/-- **§3.2 / §5.** Under [a block mapping](hyp:cP,cM), [interference sets in the same cluster
-are equal and those in different clusters are disjoint](goal). -/
-theorem blockMap_eqOrDisjoint {κ : Type*} [DecidableEq κ] (cP : N → κ) (cM : M → κ) :
-    EqOrDisjoint (iset (blockMap cP cM)) := by
-  intro j j'
-  by_cases h : cM j = cM j'
-  · left; ext i; simp [blockMap, h]
-  · right
-    rw [Finset.disjoint_left]
+/-- **§3.2 / §5.** Under [a block mapping](hyp:cP,cM), [interference sets of outcome units in the
+same cluster are equal, and those of outcome units in different clusters are disjoint](goal). -/
+theorem blockMap_same_diff {κ : Type*} [DecidableEq κ] (cP : N → κ) (cM : M → κ) :
+    (∀ j j', cM j = cM j' → iset (blockMap cP cM) j = iset (blockMap cP cM) j') ∧
+      ∀ j j', cM j ≠ cM j' → Disjoint (iset (blockMap cP cM) j) (iset (blockMap cP cM) j') := by
+  refine ⟨fun j j' h => ?_, fun j j' h => ?_⟩
+  · ext i; simp [blockMap, h]
+  · rw [Finset.disjoint_left]
     intro i hi hi'
     simp only [mem_iset, blockMap, decide_eq_true_eq] at hi hi'
     exact h (hi.symm.trans hi')
+
+omit [Fintype M] [DecidableEq N] [DecidableEq M] in
+/-- Under [a block mapping](hyp:cP,cM), [any two interference sets are equal or disjoint](goal).
+This is weaker than `blockMap_same_diff`, which also says which case holds. -/
+theorem blockMap_eqOrDisjoint {κ : Type*} [DecidableEq κ] (cP : N → κ) (cM : M → κ) :
+    EqOrDisjoint (iset (blockMap cP cM)) := fun j j' =>
+  (em (cM j = cM j')).imp ((blockMap_same_diff cP cM).1 j j')
+    ((blockMap_same_diff cP cM).2 j j')
 
 omit [Fintype M] [DecidableEq M] in
 /-- **Partial interference characterized.** For [a mapping with nonempty interference

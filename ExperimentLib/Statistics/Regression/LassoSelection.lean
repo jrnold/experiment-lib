@@ -38,7 +38,8 @@ constraints as non-strict (`Ay ≤ b`, Theorem 4.3); both differ from the event 
 * `IsLassoKKT.subgrad_eq`: all KKT pairs have the same `γ`.
 * `lassoSelects_iff`: the event is `{s ⊙ w ≥ 0, |u| < 1}` (corrected Lemma 4.1).
 * `lassoSelects_iff_polyhedron`: the event is `{A₁y ≤ b₁, A₀y < b₀}` (corrected Theorem 4.3).
-* `lassoModel_iff`: the model event is the union over signs (Corollary 4.4).
+* `lassoModel_iff`: the model event is the union over signs.
+* `lassoModel_iff_exists_polyhedron`: that union in polyhedral form (corrected Corollary 4.4).
 
 ## References
 
@@ -517,6 +518,17 @@ theorem lassoModel_iff {lam : ℝ} (y : o → ℝ) :
     exact ⟨fun i ↦ γ i, fun i ↦ (hE i).2 i.2, β, γ, h, hE, fun _ ↦ rfl⟩
   · rintro ⟨s, -, β, γ, h, hE, -⟩
     exact ⟨β, γ, h, hE⟩
+
+/-- **Corollary 4.4 of [leesunsuntaylor2016], corrected**: the model event is the union over sign
+vectors of the polyhedra `{A₁y ≤ b₁, A₀y < b₀}`, with the inactive constraints strict. -/
+theorem lassoModel_iff_exists_polyhedron {lam : ℝ} (hlam : 0 < lam)
+    (hG : IsUnit (activeGram X E).det) (y : o → ℝ) :
+    LassoModel X lam y E ↔ ∃ s : E → ℝ, (∀ i, |s i| = 1) ∧
+      (∀ i, (lassoA1 X E s *ᵥ y) i ≤ lassoB1 X E lam s i) ∧
+        ∀ k, (lassoA0 X E lam *ᵥ y) k < lassoB0 X E s k := by
+  rw [lassoModel_iff]
+  exact exists_congr fun s ↦ and_congr_right fun hs ↦
+    lassoSelects_iff_polyhedron X E hlam hG hs y
 
 end Regression
 end Statistics

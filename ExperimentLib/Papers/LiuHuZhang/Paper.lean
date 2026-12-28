@@ -68,7 +68,7 @@ alias sec_2_2_rbar_eq_bn := rbar_eq_bn
 /-- Assumption 1's design (i.i.d. Bernoulli(1/2) egos, alters follow their ego). The cluster-size
 condition `max_k |E_k| = o(n)` is a condition on a sequence of designs, used only by Theorems 1
 to 5, which are not formalized. -/
-@[paper_result "Assumption 1" (verdict := notFormalized)]
+@[paper_result "Assumption 1" (verdict := notFormalized) (scope := definition)]
 alias assumption_1_design := egoDesign
 
 /-- §2.3: `ρ_i = (1 − r_i) T^E_{e(i)} + ∑_{k ≠ e(i)} R_ik T^E_k`. -/
@@ -80,7 +80,7 @@ alias sec_2_3_rho_eq_T := rho_eq_treat_of_forall_lossRate_eq_zero
 
 /-- Assumption 2 (i.i.d. errors independent of `T`) is a probabilistic condition used only by
 Theorems 1 to 3, which are not formalized. -/
-paper_not_formalized "Assumption 2"
+paper_not_formalized "Assumption 2" (scope := definition)
 
 /-! ### §3: the dependency graph and the theorems -/
 
@@ -122,7 +122,7 @@ alias fig1_isEgoPartition := Fig1.fig1_isEgoPartition
 
 /-- Assumption 3 (`n⁻¹ ∑ |N_i| = o(n)`) is a condition on a sequence of designs, used only by
 Theorems 1 and 4, which are not formalized. -/
-paper_not_formalized "Assumption 3"
+paper_not_formalized "Assumption 3" (scope := definition)
 
 /-- The text after Assumption 3: every `j ∈ N_i` is within graph distance 4 of `i`. -/
 @[paper_result "Text after Assumption 3" (verdict := asStated)]
@@ -133,7 +133,7 @@ alias text_ass_3_card := card_depSet_le
 
 /-- Assumption 4 bounds `max{n⁻¹ ∑∑_{k≠e(i)} R_ik², n⁻¹ ∑ (r_i − r̄_n)²}` below along a sequence of
 designs; the substitute is the finite-`n` quantity `b_n`, the sum of the two terms. -/
-@[paper_result "Assumption 4" (verdict := notFormalized)]
+@[paper_result "Assumption 4" (verdict := notFormalized) (scope := definition)]
 alias assumption_4_bN := bN
 
 /-- The text after Assumption 4: `r_i² ≤ (|𝒦_i| − 1) ∑_{k ≠ e(i)} R_ik²`, the division-free
@@ -165,7 +165,7 @@ paper_not_formalized "Theorem 1"
 
 /-- Assumption 5 (moment conditions on `|N_i|` and `Λ³`) is a condition on a sequence of designs,
 used only by Theorems 2, 3 and 5, which are not formalized. -/
-paper_not_formalized "Assumption 5"
+paper_not_formalized "Assumption 5" (scope := definition)
 
 /-- The text after Assumption 5: `∑ |N_i|^p ≤ n (max_i |N_i|)^p`. -/
 @[paper_result "Text after Assumption 5" (verdict := asStated)]
@@ -202,7 +202,7 @@ alias text_thm_2 := bN_le_rbar_mul
 /-- Remark 3.1 (the partition is chosen from `A` alone, so Theorems 1 and 2 apply without sample
 splitting): it is a remark about conditioning on `(A, ℰ)`, which every formal statement here
 already does; there is nothing further to prove. -/
-paper_not_formalized "Remark 3.1"
+paper_not_formalized "Remark 3.1" (scope := noClaim)
 
 /-- Theorem 3 (consistency of `σ̂²_ε`): asymptotic, proof in the unavailable supplement. Like
 Theorem 2 it omits Assumption 3, which Assumption 5 implies (`sq_avg_card_depSet_le`). -/
@@ -213,10 +213,10 @@ independence of far-apart errors, strictly weaker than the dependency-graph prop
 uses it for (minor). The substitute shows that part (c1) adds nothing to Assumption 3 under the
 uniform reading of (b), since
 `𝒩(i;2) ⊆ N_i` and `∑ᵢ ∑_{j ∈ 𝒩(i;2)\{i}} |ν_ij| ≤ M ∑ᵢ |N_i|`. -/
-@[paper_result "Assumption 6" (verdict := notFormalized) (severity := minor)]
+@[paper_result "Assumption 6" (verdict := notFormalized) (severity := minor) (scope := definition)]
 alias assumption_6_c1 := sum_abs_cov_le
 /-- Not Assumption 6: units within graph distance 2 are dependent, `𝒩(i;2) ⊆ N_i`. -/
-@[paper_result "Assumption 6" (verdict := notFormalized) (severity := minor)]
+@[paper_result "Assumption 6" (verdict := notFormalized) (severity := minor) (scope := definition)]
 alias assumption_6_ball := ball_two_subset_depSet
 
 /-- Theorem 4 (consistency under correlated errors): asymptotic, proof in the unavailable
@@ -229,11 +229,11 @@ implies (`sq_avg_card_depSet_le`). -/
 paper_not_formalized "Theorem 5" (severity := remark)
 
 /-- Algorithm 1 (ego selection) is a randomized greedy procedure with no claim to prove. -/
-paper_not_formalized "Algorithm 1"
+paper_not_formalized "Algorithm 1" (scope := definition)
 
 /-- Algorithm 2 (alter reassignment) is a greedy procedure; its update formulas are formalized
 under "Section 4.2 update formulas". -/
-paper_not_formalized "Algorithm 2"
+paper_not_formalized "Algorithm 2" (scope := definition)
 
 /-! ### §4.2: alter reassignment -/
 

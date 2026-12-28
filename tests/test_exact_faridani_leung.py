@@ -259,7 +259,8 @@ def test_btilde_negative(p):
 # eq. Zbias
 
 
-def test_zbias_counterexample():
+def test_zbias_counterexample_two_units():
+    # the finite two-unit analogue; the Lean counterexample is `test_zbias_lean_counterexample`
     # sites at 0 and 11/10, units at 1/2 and 3/5, Delta = {1/2}, r = 1, c = gamma = 1
     sites, units = [F(0), F(11, 10)], [F(1, 2), F(3, 5)]
 
@@ -386,7 +387,7 @@ def test_remark2():
 
 class Model:
     """Sites `X`, units `xi` with masses `eta`, annulus radii `Delta` (a finite set of distances,
-    as `annW` uses `dist ∈ Δ`), outcomes `Y[u][T]` for `T` a frozenset of site indices."""
+    a finitely supported unit measure in `siteMean`), outcomes `Y[u][T]` for `T` a frozenset of site indices."""
 
     def __init__(self, X, xi, eta, Delta, Y, r):
         self.X, self.xi, self.eta, self.Delta, self.Y, self.r = X, xi, eta, Delta, Y, r
@@ -427,7 +428,7 @@ class Model:
         ) / self.n
 
     def min_c(self, gamma):
-        """The least `c` with `Spillover ξ X Y c γ`: `|Y_u T − Y_u T'| ≤ c d^{−γ}` where `d` is the
+        """The least `c` in Assumption 1 for exponent `γ`: `|Y_u T − Y_u T'| ≤ c d^{−γ}` where `d` is the
         distance from the unit to the nearest site on which `T` and `T'` differ."""
         subsets = [
             frozenset(s) for k in range(self.n + 1) for s in itertools.combinations(range(self.n), k)
@@ -483,10 +484,10 @@ def zbias_model():
 @pytest.mark.parametrize("p", [F(1, 2), F(1, 5), F(4, 5)])
 def test_zbias_model_theta_hat(p):
     m = zbias_model()
-    assert m.min_c(1) <= 1  # spillover_zY
+    assert m.min_c(1) <= 1  # Assumption 1 with c = gamma = 1
     E_abs = bias_checks(m, p, F(1), 1)
     if p == F(1, 2):
-        assert E_abs <= 4  # witness_bias
+        assert E_abs <= 4  # abs_bias_le_rpow with c = gamma = r = 1
     # every draw with both coins heads has contamination 5/3 > c r^-gamma = 1 at site 0
     assert abs(m.ann_mean(0, frozenset([0, 1])) - m.ann_mean(0, frozenset([0]))) == F(5, 3)
 
@@ -690,3 +691,132 @@ def test_lemma_b2_quarter_disc():
     assert 7600 < vals[0.01] < 8050
     for eps, v in vals.items():  # the ratio grows like 0.78 / eps²
         assert 0.7 < v * eps**2 < 0.8
+
+
+# ---------------------------------------------------------------------------------------------
+# the counterexamples in a general unit measure (`Witness.lean`, `Examples.lean`)
+
+
+def test_zbias_lean_counterexample():
+    # `zbias_counterexample`: eta = Lebesgue + 3 delta_{1/2}, Delta = [0, 1/2], c = gamma = r = 1,
+    # Y_x(S) = 5/3 if x = 1/2 and S meets [21/20, 11/10]
+    def mu(s, S):
+        assert abs(s - F(1, 2)) <= F(1, 2)  # the atom is in the annulus
+        mass = F(1) + 3
+        y = F(5, 3) if any(F(21, 20) <= z <= F(11, 10) for z in S) else F(0)
+        return 3 * y / mass  # Lebesgue part of the integral is 0
+
+    for x0 in [F(k, 400) for k in range(20)]:
+        for x1 in [F(21, 20) + F(k, 400) for k in range(21)]:
+            assert abs(x0 - x1) > 1  # both are potential sites
+            gap = abs(mu(x0, {x0, x1}) - mu(x0, {x0}))
+            assert gap == F(5, 4)
+            assert 1 < gap <= 1 / (1 - F(1, 2))  # above c r^-gamma, below the corrected bound
+            # Assumption 1: x1 is within 3/5 of the unit at 1/2, and 5/3 <= 1/s for s <= 3/5
+            assert abs(x1 - F(1, 2)) <= F(3, 5)
+    assert 3 * F(5, 3) < 6  # Assumption 2 with M = 6, c_0 = 1/2
+
+
+def test_example1_depends_on_n():
+    # Y_x(S) = min((x/lam)^2, 1), Lebesgue units, Delta = [0, 1]: mu = x^2 + 1/(3 lam^2)
+    for lam in [F(4), F(5), F(40)]:
+        for x in [F(k, 20) for k in range(1, 10)]:
+            s = lam * x
+            assert -lam <= s - 1 and s + 1 <= lam  # the cap is not reached
+            mean = ((s + 1) ** 3 - (s - 1) ** 3) / 3 / lam**2 / 2
+            assert mean == x**2 + 1 / (3 * lam**2)
+
+
+def test_example2_needs_invariant_units():
+    # Y_x(S) = 1{S meets B(x, 1/2)}, eta = Lebesgue + a delta_0, Delta = [0, 1]
+    def mu1(s, a):
+        num = 1 + (a if abs(s) <= F(1, 2) else 0)
+        return F(num) / (2 + (a if abs(s) <= 1 else 0))
+
+    assert mu1(F(0), 1) == F(2, 3) and mu1(F(5), 1) == F(1, 2)
+    # invariant eta (a = 0): constant
+    assert {mu1(F(k, 4), 0) for k in range(-20, 21)} == {F(1, 2)}
+
+
+def test_variance_estimator_can_be_negative():
+    # sites 0, 3/2, 3, r = 1, p = 1/2, Y = 1: all potential, N_i = 1; coins (1, 0, 1)
+    X, p = [F(0), F(3, 2), F(3)], F(1, 2)
+    vals = {}
+    for D in itertools.product([0, 1], repeat=3):
+        Z = [1 / p if d else -1 / (1 - p) for d in D]
+        th = sum(Z) / 3
+        vals[D] = (
+            sum(
+                (Z[i] - th) * (Z[j] - th)
+                for i in range(3) for j in range(3) if abs(X[i] - X[j]) <= 2
+            ) / 9
+        )
+    assert vals[(1, 0, 1)] == F(-32, 81)
+
+
+def test_simulation_theta0():
+    # tau(s) is the mean of alpha over the Poisson(1) units in a disc of radius 1/2, 0 if empty
+    nonempty = 1 - math.exp(-math.pi / 4)
+    assert abs(nonempty - 0.5441) < 1e-4
+    assert abs(1.5 * nonempty - 0.8161) < 1e-4  # the table reports 0.8157 to 0.8165
+    assert abs(math.exp(-math.pi / 4) - 0.4559) < 1e-4  # Assumption 2's first clause fails
+
+
+def test_simulation_assumption1_fails():
+    # m treated points at distance about 2 from x move Y_x by about m/16 (weights |x - s|^-4),
+    # so no c works at s = 1 when S ranges over all finite sets
+    for c in [1, 10, 100]:
+        m = 16 * (c + 1)
+        assert m * F(1, 2**4) > c
+
+
+def test_max_relative_error():
+    # with mean count a c log n the largest relative deviation tends to the root of
+    # (1 + t) log(1 + t) - t = 1/(a c); here a = 2 (uniform f on an interval)
+    def root(v):
+        lo, hi = 0.0, 50.0
+        for _ in range(200):
+            m = (lo + hi) / 2
+            lo, hi = (m, hi) if (1 + m) * math.log1p(m) - m < v else (lo, m)
+        return lo
+
+    for c in [10, 100, 1000]:
+        d = root(1 / (2 * c))
+        assert d < math.sqrt(3 / c)  # so sqrt(3/c) is not a lower bound
+        assert abs(d / math.sqrt(1 / c) - 1) < 0.1  # about sqrt(2/(a c))
+
+
+def test_step1_fails_for_every_constant():
+    # `stepY_not_spillover` (gamma = 1, k = 0): the unit at x = (c + 1)h and S = {-h}
+    for h in [F(1, 2), F(1), F(3)]:
+        for c in [F(0), F(1), F(2), F(10), F(1000)]:
+            x = s = (c + 1) * h
+            assert abs(x - (-h)) > s  # {-h} and the empty set agree on B(x, s)
+            assert step_y(F(0), h, [-h]) - step_y(F(0), h, []) == 1 / h > c / s
+
+
+def test_step1_repaired():
+    # `stepYLocal_spillover` with gamma = 1, c = 2 and an arbitrary cover map
+    rng = random.Random(8)
+    pts = [F(k, 4) for k in range(-16, 17)]
+    for _ in range(3000):
+        h, s = F(rng.randint(1, 8), 4), F(rng.randint(1, 40), 8)
+        x, kx = rng.choice(pts), rng.choice(pts)
+        S = set(rng.sample(pts, rng.randint(0, 4)))
+        near = {y for y in pts if abs(x - y) <= s}
+        Sp = (S & near) | set(rng.sample(sorted(set(pts) - near), min(2, len(set(pts) - near))))
+        ind = 1 if abs(x - kx) <= h else 0
+        assert ind * abs(step_y(kx, h, S) - step_y(kx, h, Sp)) <= 2 / s
+
+
+def test_lemma_b6_lens():
+    # L-shaped support: the plane minus the open first quadrant; x = (t, 0), x' = (0, t),
+    # radius s with t/sqrt 2 < s < t: the lens is nonempty and inside the removed quadrant
+    t, s = F(1), F(4, 5)
+    assert t**2 < 2 * s**2 and s < t
+    grid = [F(k, 50) for k in range(-50, 101)]
+    lens = [
+        (a, b) for a in grid for b in grid
+        if (a - t) ** 2 + b**2 <= s**2 and a**2 + (b - t) ** 2 <= s**2
+    ]
+    assert lens and all(a > 0 and b > 0 for a, b in lens)

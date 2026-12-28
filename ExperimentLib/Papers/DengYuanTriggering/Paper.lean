@@ -77,7 +77,7 @@ alias sec_1_trig := integral_itt_eq_trig
 /-- §1: trigger-dilute analysis "can reduce sampling variance by a factor of the inverse of the
 triggering rate". The paper calls this a rough heuristic; it needs equal outcome variances in the
 triggered and full populations and a known triggering rate. -/
-paper_not_formalized "Section 1, variance heuristic"
+paper_not_formalized "Section 1, variance heuristic" (scope := imprecise)
 
 /-! ### §2: CUPED -/
 

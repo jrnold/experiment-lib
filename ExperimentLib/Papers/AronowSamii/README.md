@@ -55,9 +55,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `AronowSamii.Paper.witness_reg_consistent` (§7.1 regression estimator): Regression-estimator consistency along the coin experiments.
 - `AronowSamii.Paper.witness_linearized_varEst` (§7 linearized variance estimators): The linearized variance estimator along the coin experiments.
 
-### Not formalized
+### Not yet formalized
 
 - **§7 remaining asymptotics**: The linearized estimator of the contrast's variance (`Ĉov_A` pairs residuals from two exposures with different estimated shifts), the regression estimator with several covariates or a nonlinear `g`, and convergence of the WLS `ξ̂` beyond the intercept model.
+
+### No claim to formalize
+
 - **§9–10 simulation and field experiment**: The simulation and the field experiment.
 
 ## Build and checks

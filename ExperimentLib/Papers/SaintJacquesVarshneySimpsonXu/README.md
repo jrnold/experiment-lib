@@ -28,10 +28,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Equation (2) | Corrected | minor | `SaintJacquesVarshneySimpsonXu.Paper.equation_2_counterexample`, `SaintJacquesVarshneySimpsonXu.Paper.equation_2_target`, `SaintJacquesVarshneySimpsonXu.Paper.equation_2_of_affine` |
 | §3.3 conservativeness | As stated | remark | `SaintJacquesVarshneySimpsonXu.Paper.conservative_abs_le`, `SaintJacquesVarshneySimpsonXu.Paper.conservative_abs_lt`, `SaintJacquesVarshneySimpsonXu.Paper.conservative_eq_of_zero`, `SaintJacquesVarshneySimpsonXu.Paper.conservative_abs_le_of_antitone`, `SaintJacquesVarshneySimpsonXu.Paper.conservative_armContrast`, `SaintJacquesVarshneySimpsonXu.Paper.conservative_egoContrast` |
 
-### Not formalized
+### Can't be formalized: no precise claim
+
+- **§4.1 stratified clustering algorithm**: A heuristic whose reattachment rule ("subject to an equalization condition") is not specified; its "maximum number of egos" and "minimized loss rates" are informal.
+
+### No claim to formalize
 
 - **§3.2 validity trade-offs**: Empirical observations on the LinkedIn graph (Figures 2 to 5): loss rates, collisions, and ego degree drift under Algorithm 2. No theorem is stated.
-- **§4.1 stratified clustering algorithm**: A heuristic whose reattachment rule ("subject to an equalization condition") is not specified; its "maximum number of egos" and "minimized loss rates" are informal.
 - **§4.2 automatic validation**: Operational t-tests on LinkedIn data.
 - **§5 practical considerations**: Empirical comparisons (Table 1, Figure 7).
 - **§6 applications**: Reported experiment results.

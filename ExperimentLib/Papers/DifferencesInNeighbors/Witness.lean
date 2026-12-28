@@ -11,6 +11,11 @@ theorems have models in which the conclusions say something. See
   hypotheses of `dnCluster_bias_le_cut_sq` hold for the extremal outcome
   (`dnCluster_bias_witness`).
 * **The corrected HT estimator** is unbiased for the same outcome (`htClosed_witness`).
+* **Assumption 2** (`k3_smooth_witness`): the extremal outcome at level `L δ²` satisfies it on the
+  triangle, and Corollary 1, Theorem 3 and Lemma 1 apply (`corollary_1_witness`,
+  `dnCluster_bias_smooth_witness`, `blockDiff_witness`).
+* **The repaired Theorem 4** (`var_dnCluster_witness`): singleton clusters on the complete graph
+  on three units, where `d = 2` and `n = 3`.
 * **The CLT** (`dn_clt_witness`): `n + 1` units, no edges, `yᵢ = zᵢ`. Then `d = 0`,
   `(d + 1)¹⁴/(n + 1) → 0`, and `Var(√(n+1) DN) = (1 − p)/p` at every `n` (`var_sqrt_dn_empty`).
 
@@ -20,6 +25,8 @@ that they hold with growing degree.
 module
 
 public import ExperimentLib.Papers.DifferencesInNeighbors.DifferencesInNeighborsCLT
+public import ExperimentLib.Papers.DifferencesInNeighbors.Smooth
+public import ExperimentLib.Papers.DifferencesInNeighbors.VarianceCounterexamples
 @[expose] public section
 
 open scoped BigOperators
@@ -79,6 +86,51 @@ theorem htClosed_witness {p : ℝ} (hp0' : 0 < p) (hp1' : p < 1) (ε : ℝ) :
     (bern (Fin 3) p hp0'.le hp1'.le).E (htClosed k3 p (tightOutcome k3 ε))
       = gate (tightOutcome k3 ε) :=
   htClosed_unbiased hp0'.le hp1'.le hp0' hp1' k3 _ (tightOutcome_nbr k3 ε)
+
+/-! ### Assumption 2 -/
+
+/-- Assumption 2 holds on the triangle for the extremal outcome at level `L δ²`. -/
+theorem k3_smooth_witness (δ L : ℝ) (hL : 0 ≤ L) :
+    SmoothInterference k3 (tightOutcome k3 (L * δ ^ 2)) δ L := tightOutcome_smooth k3 δ L hL
+
+/-- **`dn_bias_le_smooth` is not vacuous** (the triangle, `d = 2`). The bias here is
+`((1 − p)² + p²) L δ²` (`dn_bias_k3`). -/
+theorem corollary_1_witness {p : ℝ} (hp0' : 0 < p) (hp1' : p < 1) (δ L : ℝ) (hδ : 0 ≤ δ)
+    (hL : 0 ≤ L) :
+    |gate (tightOutcome k3 (L * δ ^ 2)) - (bern (Fin 3) p hp0'.le hp1'.le).E
+        (dn k3 p (tightOutcome k3 (L * δ ^ 2)))| ≤ (2 : ℕ) ^ 2 * δ ^ 2 * L :=
+  dn_bias_le_smooth hp0'.le hp1'.le hp0' hp1' k3 _ (tightOutcome_nbr k3 _) 2
+    (fun i => (k3_card i).le) δ L hδ hL (k3_smooth_witness δ L hL)
+
+/-- **`dnCluster_bias_le_smooth` is not vacuous**: singleton clusters on the triangle. -/
+theorem dnCluster_bias_smooth_witness {p : ℝ} (hp0' : 0 < p) (hp1' : p < 1) (δ L : ℝ)
+    (hδ : 0 ≤ δ) (hL : 0 ≤ L) :
+    |gate (tightOutcome k3 (L * δ ^ 2)) - (bern (Fin 3) p hp0'.le hp1'.le).E
+        (dnCluster (id : Fin 3 → Fin 3) p (tightOutcome k3 (L * δ ^ 2)) (nbrClusters k3 id))|
+      ≤ (∑ i, (k3.cut id i : ℝ) ^ 2) / (Fintype.card (Fin 3) : ℝ) * (L * δ ^ 2) :=
+  dnCluster_bias_le_smooth hp0'.le hp1'.le hp0' hp1' k3 id _ (tightOutcome_nbr k3 _) δ L hδ hL
+    (k3_smooth_witness δ L hL)
+
+/-- **`abs_blockDiff_condOut_le` is not vacuous**: unit `0` of the triangle and the singleton
+clusters of its two neighbors. -/
+theorem blockDiff_witness (δ L : ℝ) (hδ : 0 ≤ δ) (hL : 0 ≤ L) (b : Bool) (z : Fin 3 → Bool) :
+    |blockDiff (condOut (tightOutcome k3 (L * δ ^ 2)) 0 b)
+        ((k3.N 0).filter fun j => id j = 1) ((k3.N 0).filter fun j => id j = 2) z|
+      ≤ nbrMass k3 id 0 1 * nbrMass k3 id 0 2 * (L * δ ^ 2) :=
+  abs_blockDiff_condOut_le k3 id _ δ L hδ (k3_smooth_witness δ L hL) 0 b (by decide) z
+
+/-! ### The repaired Theorem 4 -/
+
+/-- **`var_dnCluster_le` is not vacuous**: singleton clusters on the complete graph on three
+units, with the product outcome. Every unit has two cluster neighbors and every cluster is seen by
+three units. -/
+theorem var_dnCluster_witness {p : ℝ} (hp0' : 0 < p) (hp1' : p < 1) :
+    (bern (Fin 3) p hp0'.le hp1'.le).Var
+        (dnCluster (id : Fin 3 → Fin 3) p (signOutcome 3) (nbrClusters (complete 3) id))
+      ≤ (((2 : ℕ) : ℝ) + 1) ^ 3 * (1 / (p * (1 - p))) ^ 2 * 1 ^ 2
+          * (((3 : ℕ) : ℝ) / (Fintype.card (Fin 3) : ℝ)) :=
+  var_dnCluster_le hp0'.le hp1'.le hp0' hp1' (complete 3) id _ (signOutcome_nbr 3) 2 3
+    (by decide) (by decide) 1 (fun i z => (abs_signOutcome 3 i z).le)
 
 /-! ### The CLT -/
 

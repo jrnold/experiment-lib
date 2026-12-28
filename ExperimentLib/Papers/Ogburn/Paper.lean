@@ -58,134 +58,134 @@ open ExperimentLib.ResultsIndex
 
 /-- Eq. (1): `Cᵢ = f_C(ε_C,i)`, `Xᵢ = f_X({Cⱼ : A_ij = 1}, ε_X,i)` and
 `Yᵢ = f_Y({Xⱼ}, {Cⱼ}, ε_Y,i)` on a network, each equation reading only units with `A_ij = 1`. -/
-@[paper_result "Eq. 1" (verdict := asStated)]
+@[paper_result "Eq. 1" (verdict := asStated) (scope := definition)]
 alias eq_1 := NetworkModel
 
 /-- Eq. (1): every model in the summary form (A6) is a model of eq. (1). -/
-@[paper_result "Eq. 1" (verdict := asStated)]
+@[paper_result "Eq. 1" (verdict := asStated) (scope := definition)]
 alias eq_1_from_a6 := NetSEM.toNetworkModel
 
 /-- (A6): the model depends on alters through summaries `Wᵢ = s_C,i({Cⱼ : A_ij = 1})` and
 `Vᵢ = s_X,i({Xⱼ : A_ij = 1})` with values in types shared by all units (finite in the theorems
 that use them). The equations may depend on `Kᵢ`, as the text after eq. (1) allows. -/
-@[paper_result "(A6)" (verdict := asStated)]
+@[paper_result "(A6)" (verdict := asStated) (scope := definition)]
 alias a6 := NetSEM
 
 /-- (A1): the vectors `ε_C`, `ε_X` and `ε_Y` are mutually independent, for errors on a finite
 probability space. -/
-@[paper_result "(A1)" (verdict := asStated)]
+@[paper_result "(A1)" (verdict := asStated) (scope := definition)]
 alias a1 := ErrorsIndep
 
 /-- (A1) gives the product form `(ε_C, ε_X) ⊥ ε_Y` that identification uses. -/
-@[paper_result "(A1)" (verdict := asStated)]
+@[paper_result "(A1)" (verdict := asStated) (scope := definition)]
 alias a1_block := blockIndep_of_errorsIndep
 
 /-- (A1) is needed: a latent trait shared by treatment and outcome breaks the g-formula. -/
-@[paper_result "(A1)" (verdict := asStated)]
+@[paper_result "(A1)" (verdict := asStated) (scope := definition)]
 alias a1_needed := gFormula_ne_of_shared_latent
 
 /-- (A2a): the unit errors are identically distributed, asked of `ε_X` and of `ε_Y`. -/
-@[paper_result "(A2a)" (verdict := asStated)]
+@[paper_result "(A2a)" (verdict := asStated) (scope := definition)]
 alias a2a := IdentDistErr
 
 /-- (A2a) with an outcome equation that is the same at every unit's degree gives
 unit-independent outcome means. -/
-@[paper_result "(A2a)" (verdict := asStated)]
+@[paper_result "(A2a)" (verdict := asStated) (scope := definition)]
 alias a2a_homogeneous := NetSEM.homogeneous_of_identical
 
 /-- (A2b) as printed: independence only for pairs with no tie and exactly one mutual contact. -/
-@[paper_result "(A2b)" (verdict := corrected) (severity := minor)]
+@[paper_result "(A2b)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias a2bPrinted := UniqueContactIndep
 
 /-- (A2b) as printed is vacuous on a graph with no ties and allows complete dependence. -/
-@[paper_result "(A2b)" (verdict := corrected) (severity := minor)]
+@[paper_result "(A2b)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias a2b_printed_false := uniqueContactIndep_allows_dependence
 
 /-- (A2b), repaired: for any two sets of units with no tie and no mutual contact between them,
 the errors of one are jointly independent of those of the other, the form §3.5 writes as
 `{C_I} ⊥ {C_J}`. -/
-@[paper_result "(A2b)" (verdict := corrected) (severity := minor)]
+@[paper_result "(A2b)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias a2bJoint := FarIndep
 
 /-- (A2b) with `∄` for `∃!`: pairwise independence outside `B₂(i)`. -/
-@[paper_result "(A2b)" (verdict := corrected) (severity := minor)]
+@[paper_result "(A2b)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias a2bPairwise := FarPairIndep
 
 /-- (A2b): the joint form implies the pairwise one. -/
-@[paper_result "(A2b)" (verdict := corrected) (severity := minor)]
+@[paper_result "(A2b)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias a2b_joint_pairwise := FarIndep.farPairIndep
 
 /-- (A2b): `j ∈ B₂(i)` iff `i` and `j` share a tie or a mutual contact. -/
-@[paper_result "(A2b)" (verdict := corrected) (severity := minor)]
+@[paper_result "(A2b)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias a2b_ball_two := mem_ball_two_iff
 
 /-- (A2b), pairwise: fair-sign errors on a graph with no ties that meet every stated condition
 of Lemma 1 except the dependency neighbourhoods. -/
-@[paper_result "(A2b)" (verdict := corrected) (severity := minor)]
+@[paper_result "(A2b)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias a2b_pairwise_false := farPairIndep_counterexample
 
 /-- (A2b), pairwise, does not give a CLT, so joint independence of sets is needed. -/
-@[paper_result "(A2b)" (verdict := corrected) (severity := minor)]
+@[paper_result "(A2b)" (verdict := corrected) (severity := minor) (scope := definition)]
 alias a2b_pairwise_not_clt := pairwise_not_clt
 
 /-- (A3a): the covariate errors `ε_C` are identically distributed. -/
-@[paper_result "(A3a)" (verdict := asStated)]
+@[paper_result "(A3a)" (verdict := asStated) (scope := definition)]
 alias a3a := IdentDistErr
 
 /-- (A3b), repaired: the covariate errors of any two sets of units with no tie and no mutual
 contact between them are jointly independent. -/
-@[paper_result "(A3b)" (verdict := corrected) (severity := moderate)]
+@[paper_result "(A3b)" (verdict := corrected) (severity := moderate) (scope := definition)]
 alias a3bJoint := FarIndep
 
 /-- (A3b) has the printed `∃!` of (A2b), and the same example applies with `ε_C` for `ε_Y`. -/
-@[paper_result "(A3b)" (verdict := corrected) (severity := moderate)]
+@[paper_result "(A3b)" (verdict := corrected) (severity := moderate) (scope := definition)]
 alias a3b_printed_false := uniqueContactIndep_allows_dependence
 
 /-- (A3b) in the joint form makes statistics that read `C` one tie away uncorrelated beyond four
 ties, not two. -/
-@[paper_result "(A3b)" (verdict := corrected) (severity := moderate)]
+@[paper_result "(A3b)" (verdict := corrected) (severity := moderate) (scope := definition)]
 alias a3b_radius_four := cov_eq_zero_of_farIndep
 
 /-- (A3b) does allow covariance at four ties, even under static interventions. -/
-@[paper_result "(A3b)" (verdict := corrected) (severity := moderate)]
+@[paper_result "(A3b)" (verdict := corrected) (severity := moderate) (scope := definition)]
 alias a3b_radius := latent_radius_counterexample
 
 /-- (A3b): the latent law of that example is jointly independent across far sets. -/
-@[paper_result "(A3b)" (verdict := corrected) (severity := moderate)]
+@[paper_result "(A3b)" (verdict := corrected) (severity := moderate) (scope := definition)]
 alias a3b_joint_example := latent_indep_of_far
 
 /-- (A3b), pairwise form, does not give a CLT. -/
-@[paper_result "(A3b)" (verdict := corrected) (severity := moderate)]
+@[paper_result "(A3b)" (verdict := corrected) (severity := moderate) (scope := definition)]
 alias a3b_pairwise_not_clt := pairwise_not_clt
 
 /-- (A4): given `C` the errors `ε_X` are i.i.d., and given `(C, X)` the errors `ε_Y` are; each
 half is this predicate. -/
-@[paper_result "(A4)" (verdict := asStated)]
+@[paper_result "(A4)" (verdict := asStated) (scope := definition)]
 alias a4 := IIDGiven
 
 /-- (A4): independent node errors give a dependency graph whose neighbourhoods are hop balls. -/
-@[paper_result "(A4)" (verdict := asStated)]
+@[paper_result "(A4)" (verdict := asStated) (scope := definition)]
 alias a4_dep_graph := ballDepGraph
 
 /-- (A5): the covariate errors `ε_C` are i.i.d. -/
-@[paper_result "(A5)" (verdict := asStated)]
+@[paper_result "(A5)" (verdict := asStated) (scope := definition)]
 alias a5 := IIDErrors
 
 /-- (A5): the same dependency graph, for the covariate components. -/
-@[paper_result "(A5)" (verdict := asStated)]
+@[paper_result "(A5)" (verdict := asStated) (scope := definition)]
 alias a5_dep_graph := ballDepGraph
 
 /-- (A5): the neighbourhoods of `ballDepGraph` are the radius-`2r` balls. -/
-@[paper_result "(A5)" (verdict := asStated)]
+@[paper_result "(A5)" (verdict := asStated) (scope := definition)]
 alias a5_nbhd := nbhd_ballDepGraph
 
 /-- (A7): `P(Vᵢ = v | Wᵢ = w) > 0` for every unit, every `w` in the support of `Wᵢ` and every
 `v` in the range of `V*ᵢ`. -/
-@[paper_result "(A7)" (verdict := asStated)]
+@[paper_result "(A7)" (verdict := asStated) (scope := definition)]
 alias a7 := Positivity
 
 /-- (A7) implies the weaker support inclusion that the identification theorems assume. -/
-@[paper_result "(A7)" (verdict := asStated)]
+@[paper_result "(A7)" (verdict := asStated) (scope := definition)]
 alias a7_support := Positivity.support
 
 /-! ### §3.1–§3.2: identification -/
@@ -237,39 +237,39 @@ alias eq_3_unit_ok := pooled_counterexample_unit
 
 /-- Eq. (4): the likelihood factorization; not formalized (the finite-law model factorizes by
 construction). -/
-paper_not_formalized "Eq. 4"
+paper_not_formalized "Eq. 4" (scope := definition)
 
 /-! ### §3.3: the influence function and the TMLE -/
 
 /-- Eq. (5): the mean of the estimating function for any working regression, weight and centre.
 That `D_n` is an influence function is cited and not formalized. -/
-@[paper_result "Eq. 5" (verdict := partialProof)]
+@[paper_result "Eq. 5" (verdict := partialProof) (scope := cited)]
 alias eq_5 := E_eif
 
 /-- Eq. (5): with the true `h̄*/h̄`, the estimating function has mean zero at `ψ_pool` for any
 `m'`. -/
-@[paper_result "Eq. 5" (verdict := partialProof)]
+@[paper_result "Eq. 5" (verdict := partialProof) (scope := cited)]
 alias eq_5_dr_h := eif_doubleRobust_h
 
 /-- Eq. (5): with the true pooled `m`, it has mean zero at `ψ_pool` for any weight. -/
-@[paper_result "Eq. 5" (verdict := partialProof)]
+@[paper_result "Eq. 5" (verdict := partialProof) (scope := cited)]
 alias eq_5_dr_m := eif_doubleRobust_m
 
 /-- Eq. (5): `ψ_pool = E[Ȳ*]` when the units' outcome means agree. -/
-@[paper_result "Eq. 5" (verdict := partialProof)]
+@[paper_result "Eq. 5" (verdict := partialProof) (scope := cited)]
 alias eq_5_causal := psiPool_eq_causal
 
 /-- §3.3, TMLE step 1: the printed weight `h̄*(V*ᵢ, Wᵢ)/h̄(Vᵢ, Wᵢ)`; `V*ᵢ` should be `Vᵢ`, a
 typo-level slip. -/
-@[paper_result "§3.3, TMLE step 1" (verdict := corrected) (severity := minor)]
+@[paper_result "§3.3, TMLE step 1" (verdict := corrected) (severity := minor) (scope := definition)]
 alias tmleStep1Printed := printedClever
 
 /-- §3.3, TMLE step 1: the literal reading loses double robustness (mean `−1` against `0`). -/
-@[paper_result "§3.3, TMLE step 1" (verdict := corrected) (severity := minor)]
+@[paper_result "§3.3, TMLE step 1" (verdict := corrected) (severity := minor) (scope := definition)]
 alias tmle_step_1_false := printedClever_counterexample
 
 /-- §3.3, TMLE step 1, corrected: the weight of eq. (5). -/
-@[paper_result "§3.3, TMLE step 1" (verdict := corrected) (severity := minor)]
+@[paper_result "§3.3, TMLE step 1" (verdict := corrected) (severity := minor) (scope := definition)]
 alias tmle_step_1 := cleverPool
 
 /-- §3.3, TMLE steps 3–5: the logistic fluctuation has a unique root when the weighted outcomes
@@ -370,7 +370,7 @@ paper_not_formalized "Lemma 4" (severity := moderate)
 
 /-- Eq. (7): Stein's bound for dependency neighbourhoods, cited from Ross (2011); the library's
 Rinott-type bound is used instead in `tendsto_cdf_depSum_of_var_floor`. -/
-paper_not_formalized "Eq. 7"
+paper_not_formalized "Eq. 7" (scope := cited)
 
 /-- Eq. (8): the ratio to show in the proof of Theorem 1; depends on Lemma 3's normalization. -/
 paper_not_formalized "Eq. 8" (severity := moderate)
@@ -419,17 +419,17 @@ alias app_var_latent := latent_radius_counterexample
 
 /-- Appendix, regularity conditions (bounded `h̄*/h̄`, entropy, rates for the nuisance
 estimators); the asymptotics they serve are not formalized. -/
-paper_not_formalized "Appendix: regularity conditions"
+paper_not_formalized "Appendix: regularity conditions" (scope := definition)
 
 /-! ### §4: interventions -/
 
 /-- Eq. (6): `X*ⱼ = f_X(s*_C,X,j(C), ε_X,j)` and `V*ᵢ = s*_X,i(X*)` for user-specified `s*_C,X`
 and `s*_X`, with the model's own treatment equation and errors. -/
-@[paper_result "Eq. 6" (verdict := asStated)]
+@[paper_result "Eq. 6" (verdict := asStated) (scope := definition)]
 alias eq6 := NetSEM.summaryIntervention
 
 /-- Eq. (6): the counterfactual treatments `X*`. -/
-@[paper_result "Eq. 6" (verdict := asStated)]
+@[paper_result "Eq. 6" (verdict := asStated) (scope := definition)]
 alias eq6Treatments := NetSEM.Xstar
 
 /-- §4.1: identification for any intervention, with each unit's own regression. -/
@@ -456,23 +456,23 @@ alias sec41Stochastic := NetSEM.stochasticIntervention
 
 /-- §4.2: peer effects as contrasts of interventions on alters' treatments; not formalized
 beyond the intervention types. -/
-paper_not_formalized "§4.2"
+paper_not_formalized "§4.2" (scope := definition)
 
 /-- §4.3: interventions on the ties in `s_X`, with a fixed adjacency matrix. -/
-@[paper_result "§4.3" (verdict := asStated)]
+@[paper_result "§4.3" (verdict := asStated) (scope := definition)]
 alias sec43 := NetSEM.tieIntervention
 
 /-- §4.3: interventions on the ties in `s_C,X`: treatments respond to the covariates of the
 units tied in `A*`. -/
-@[paper_result "§4.3" (verdict := asStated)]
+@[paper_result "§4.3" (verdict := asStated) (scope := definition)]
 alias sec43Covariate := NetSEM.covTieIntervention
 
 /-- §4.3: interventions on network features, with a random adjacency matrix. -/
-@[paper_result "§4.3" (verdict := asStated)]
+@[paper_result "§4.3" (verdict := asStated) (scope := definition)]
 alias sec43Random := NetSEM.randomTieIntervention
 
 /-- §4.4: targeting hubs; a substantive discussion, not formalized. -/
-paper_not_formalized "§4.4"
+paper_not_formalized "§4.4" (scope := noClaim)
 
 /-! ### Non-vacuity witnesses -/
 

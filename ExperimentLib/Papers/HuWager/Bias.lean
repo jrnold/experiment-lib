@@ -23,8 +23,9 @@ Results:
   `|E τ̂_BC − τ_GATE − design| ≤ 4Λρ^b(1 − ρ^l)/((1 − ρ) l)`, where `design = E τ̂_BC(mPure) −
   τ_GATE` is the estimator's bias without carryover.
 * `bc_design_eq`: `design = −((l − b)/l) 2^{−k} τ_FATE + (1/l) Σ_i (A_i − 1/k) Σ_{s<b} τ_{il+s}`
-  with `A_i = E[1{Z_i = Z_{i−1} = 1}/k_{11}]` (`A_0 = 0`). The weights are not uniform (Python), so
-  this is `Θ(1/k)` in general: the `O(1/k)` term of Theorem 5 is needed and is not `O(2^{−k})`.
+  with `A_i = E[1{Z_i = Z_{i−1} = 1}/k_{11}]` (`A_0 = 0`). `Weights.lean` proves
+  `Σ_i |A_i − 1/k| ≤ 38/k`, which gives Theorem 5's `O(1/k)`. The weights are not uniform, and in an
+  example the term is of exact order `1/k` (Python), so it is not `O(2^{−k})`.
 -/
 module
 
@@ -36,7 +37,7 @@ public import Mathlib.Tactic.LinearCombination
 @[expose] public section
 
 open scoped BigOperators
-open Finset
+open Finset MeasureTheory ProbabilityTheory
 
 set_option linter.unusedSectionVars false
 
@@ -44,7 +45,7 @@ namespace HuWager
 
 open Chain
 
-variable {St : Type*} [Fintype St] {k : ℕ}
+variable {St : Type*} [MeasurableSpace St] {k : ℕ}
 
 /-! ### Estimators as functions of a mean profile -/
 
@@ -69,50 +70,94 @@ noncomputable def bcGiven (l b : ℕ) (m : (Fin k → Bool) → ℕ → ℝ) (z 
   ((l : ℝ) - b) / l * dmGiven l b m z + burnGiven l b m z
 
 /-- The [experiment's mean profile](goal) `E[Y_t | W = path z]`. -/
-noncomputable def mAct (C : Chain St) (D : St → ℝ) (l : ℕ) (z : Fin k → Bool) (t : ℕ) : ℝ :=
+noncomputable def mAct (C : Chain St) (D : Measure St) (l : ℕ) (z : Fin k → Bool) (t : ℕ) : ℝ :=
   C.mean D (path l z) t
 
 /-- The [no-carryover mean profile](goal): the pure-history mean at the assigned arm. -/
-noncomputable def mPure (C : Chain St) (D1 D0 : St → ℝ) (l : ℕ) (z : Fin k → Bool) (t : ℕ) : ℝ :=
+noncomputable def mPure (C : Chain St) (D1 D0 : Measure St) (l : ℕ) (z : Fin k → Bool)
+    (t : ℕ) : ℝ :=
   if path l z t then C.mu1 D1 t else C.mu0 D0 t
+
+/-- [Mean outcomes are bounded by `Λ` almost surely](goal) (Theorem 1's `|μ_t(S_t, W_t)| ≤ Λ`
+a.s.) over the horizon `T = k l`: under every assignment of the experiment, started from [the law
+`D` of `S_0`](hyp:D), and under the always-treat and always-control histories that define the
+estimands, started from [`D1` and `D0`](hyp:D1,D0). -/
+def SwitchbackBounded (C : Chain St) (Λ : ℝ) (D D1 D0 : Measure St) (k l : ℕ) : Prop :=
+  (∀ (z : Fin k → Bool), ∀ t < k * l, ∀ᵐ s ∂(C.law D (path l z) t), |C.μ t s (path l z t)| ≤ Λ) ∧
+    (∀ t < k * l, ∀ᵐ s ∂(C.law D1 (fun _ => true) t), |C.μ t s true| ≤ Λ) ∧
+    ∀ t < k * l, ∀ᵐ s ∂(C.law D0 (fun _ => false) t), |C.μ t s false| ≤ Λ
+
+/-- [A bound at every state, period and arm](hyp:h) implies [the almost sure bound](goal). -/
+lemma SwitchbackBounded.of_forall {C : Chain St} {Λ : ℝ} (h : ∀ t s v, |C.μ t s v| ≤ Λ)
+    (D D1 D0 : Measure St) (k l : ℕ) : SwitchbackBounded C Λ D D1 D0 k l :=
+  ⟨fun _ _ _ => ae_of_all _ fun _ => h _ _ _, fun _ _ => ae_of_all _ fun _ => h _ _ _,
+    fun _ _ => ae_of_all _ fun _ => h _ _ _⟩
+
+lemma SwitchbackBounded.nonneg {C : Chain St} {Λ : ℝ} {D D1 D0 : Measure St}
+    [IsProbabilityMeasure D1] {k l : ℕ} (h : SwitchbackBounded C Λ D D1 D0 k l) (hk : 0 < k)
+    (hl : 0 < l) : 0 ≤ Λ :=
+  nonneg_of_ae_abs_le (h.2.1 0 (Nat.mul_pos hk hl))
+
+/-- [`|τ_t| ≤ 2Λ`](goal) over the horizon. -/
+lemma SwitchbackBounded.abs_tau_le {C : Chain St} {Λ : ℝ} {D D1 D0 : Measure St}
+    [IsProbabilityMeasure D1] [IsProbabilityMeasure D0] {k l : ℕ}
+    (h : SwitchbackBounded C Λ D D1 D0 k l) : ∀ t < k * l, |C.tau D1 D0 t| ≤ 2 * Λ := by
+  intro t ht
+  unfold tau mu1 mu0
+  refine (abs_sub _ _).trans ?_
+  have h1 := abs_mean_le (w := fun _ => true) (h.2.1 t ht)
+  have h0 := abs_mean_le (w := fun _ => false) (h.2.2 t ht)
+  linarith
+
+/-- Period `i l + s` lies in the horizon. -/
+lemma block_lt (i : Fin k) {l s : ℕ} (hs : s < l) : (i : ℕ) * l + s < k * l :=
+  calc (i : ℕ) * l + s < (i : ℕ) * l + l := by omega
+    _ = ((i : ℕ) + 1) * l := by ring
+    _ ≤ k * l := Nat.mul_le_mul_right l i.isLt
 
 /-! ### Mixing applied to the switchback -/
 
 section Mixing
 
-variable {C : Chain St} {D D1 D0 : St → ℝ} {ρ Λ : ℝ}
+variable {C : Chain St} {D D1 D0 : Measure St} [IsProbabilityMeasure D] [IsProbabilityMeasure D1]
+  [IsProbabilityMeasure D0] {ρ Λ : ℝ}
 
 /-- If [the path is constant `w` on periods `t − m, …, t`](hyp:hw) then [`|m_act − m_pure| ≤
 2Λρ^m` at `t`](goal). -/
-lemma abs_mAct_sub_mPure (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) (hΛ : C.Bounded Λ) (hD : IsProb D)
-    (hD1 : IsProb D1) (hD0 : IsProb D0) (l : ℕ) (z : Fin k → Bool) (w : Bool) (t m : ℕ)
-    (hm : m ≤ t) (hw : ∀ j, t - m ≤ j → j ≤ t → path l z j = w) :
+lemma abs_mAct_sub_mPure {l : ℕ} (hρ : 0 ≤ ρ) (hc : C.Contraction ρ (k * l))
+    (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (z : Fin k → Bool) (w : Bool) (t m : ℕ)
+    (hm : m ≤ t) (ht : t < k * l) (hw : ∀ j, t - m ≤ j → j ≤ t → path l z j = w) :
     |mAct C D l z t - mPure C D1 D0 l z t| ≤ 2 * Λ * ρ ^ m := by
   unfold mAct mPure
+  have hb := hΛ.1 z t ht
   rw [hw t (by omega) le_rfl]
   cases w
-  · exact abs_mean_sub_le hρ hc hΛ hD hD0 _ _ t m hm fun j h1 h2 => hw j h1 h2
-  · exact abs_mean_sub_le hρ hc hΛ hD hD1 _ _ t m hm fun j h1 h2 => hw j h1 h2
+  · exact abs_mean_sub_le hρ hc D D0 _ _ t m hm ht.le (fun j h1 h2 => hw j h1 h2) hb
+      (hΛ.2.2 t ht)
+  · exact abs_mean_sub_le hρ hc D D1 _ _ t m hm ht.le (fun j h1 h2 => hw j h1 h2) hb
+      (hΛ.2.1 t ht)
 
 /-- **Focal periods.** At [position `s < l`](hyp:hs) of [block `i`](hyp:i), `|m_act − m_pure| ≤
 2Λρ^s` ([`s` transitions since the block started](goal)): the proof of Lemma 11's
 `2Λ e^{−(t−1)/t_mix}` for the 1-indexed `t = s + 1`. -/
-lemma abs_mAct_sub_mPure_block (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) (hΛ : C.Bounded Λ)
-    (hD : IsProb D) (hD1 : IsProb D1) (hD0 : IsProb D0) {l : ℕ} (z : Fin k → Bool) (i : Fin k)
+lemma abs_mAct_sub_mPure_block {l : ℕ} (hρ : 0 ≤ ρ)
+    (hc : C.Contraction ρ (k * l)) (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (z : Fin k → Bool)
+    (i : Fin k)
     {s : ℕ} (hs : s < l) :
     |mAct C D l z (i * l + s) - mPure C D1 D0 l z (i * l + s)| ≤ 2 * Λ * ρ ^ s := by
-  refine abs_mAct_sub_mPure hρ hc hΛ hD hD1 hD0 l z (z i) _ s (by omega) fun j h1 h2 => ?_
+  refine abs_mAct_sub_mPure hρ hc hΛ z (z i) _ s (by omega) (block_lt i hs) fun j h1 h2 => ?_
   have hj : j = (i : ℕ) * l + (j - i * l) := by omega
   rw [hj, path_block z i (by omega), zz_fin]
 
 /-- **Burn-in periods without a switch.** If [`Z_i = Z_{i−1} = w`](hyp:hp) then at [position
 `s < l`](hyp:hs) of block `i`, [`|m_act − m_pure| ≤ 2Λρ^{l+s}`](goal). -/
-lemma abs_mAct_sub_mPure_burnin (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) (hΛ : C.Bounded Λ)
-    (hD : IsProb D) (hD1 : IsProb D1) (hD0 : IsProb D0) {l : ℕ} (z : Fin k → Bool) (i : Fin k)
+lemma abs_mAct_sub_mPure_burnin {l : ℕ} (hρ : 0 ≤ ρ)
+    (hc : C.Contraction ρ (k * l)) (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (z : Fin k → Bool)
+    (i : Fin k)
     (w : Bool) (hp : prw w z i) {s : ℕ} (hs : s < l) :
     |mAct C D l z (i * l + s) - mPure C D1 D0 l z (i * l + s)| ≤ 2 * Λ * ρ ^ (l + s) := by
   obtain ⟨hi, hzi, hzp⟩ := hp
-  refine abs_mAct_sub_mPure hρ hc hΛ hD hD1 hD0 l z w _ (l + s) (by nlinarith) fun j h1 h2 => ?_
+  refine abs_mAct_sub_mPure hρ hc hΛ z w _ (l + s) (by nlinarith) (block_lt i hs) fun j h1 h2 => ?_
   by_cases hj : j < (i : ℕ) * l
   · have he : j = ((i : ℕ) - 1) * l + (j - ((i : ℕ) - 1) * l) := by
       have : ((i : ℕ) - 1) * l ≤ j := by
@@ -157,7 +202,7 @@ lemma Ez_mono {f g : (Fin k → Bool) → ℝ} (h : ∀ z, f z ≤ g z) : Ez f �
 
 section DM
 
-variable (C : Chain St) (D D1 D0 : St → ℝ)
+variable (C : Chain St) (D D1 D0 : Measure St)
 
 lemma wDM_mul_ite (z : Fin k → Bool) (i : Fin k) (a c : ℝ) :
     wDM z i * (if z i then a else c)
@@ -250,9 +295,12 @@ lemma abs_dmGiven_le {l b : ℕ} (hbl : b < l) (e : (Fin k → Bool) → ℕ →
   exact mul_le_mul_of_nonneg_left (he i s (mem_Ico.mp hs).2) (abs_nonneg _)
 
 /-- [The design average of `|τ̂_DM(m_act − m_pure)|` is at most `(1 − 2^{−k}) 4Λ Σ_{s=b}^{l−1}
-ρ^s/(l − b)`](goal), under [geometric mixing](hyp:hρ,hc) and [`|μ| ≤ Λ`](hyp:hΛ). -/
-lemma Ez_abs_dm_carry_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) (hΛ : C.Bounded Λ)
-    (hD : IsProb D) (hD1 : IsProb D1) (hD0 : IsProb D0) {l b : ℕ} (hk : 0 < k) (hbl : b < l) :
+ρ^s/(l − b)`](goal), under [geometric mixing](hyp:hρ,hc) and [`|μ_t(S_t, W_t)| ≤ Λ`
+a.s.](hyp:hΛ). -/
+lemma Ez_abs_dm_carry_le [IsProbabilityMeasure D] [IsProbabilityMeasure D1]
+    [IsProbabilityMeasure D0] {ρ Λ : ℝ} {l b : ℕ} (hρ : 0 ≤ ρ)
+    (hc : C.Contraction ρ (k * l)) (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (hk : 0 < k)
+    (hbl : b < l) :
     Ez (k := k) (fun z => |dmGiven l b (fun z t => mAct C D l z t - mPure C D1 D0 l z t) z|)
       ≤ (1 - (1 / 2) ^ k) * (4 * Λ * ∑ s ∈ Ico b l, ρ ^ s) / ((l : ℝ) - b) := by
   have hlb : (0 : ℝ) < (l : ℝ) - b := by
@@ -261,7 +309,7 @@ lemma Ez_abs_dm_carry_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) 
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
   have h2k : (0 : ℝ) < 2 ^ k := by positivity
   refine (Ez_mono fun z => abs_dmGiven_le hbl _ (fun s => 2 * Λ * ρ ^ s) z
-    fun i s hs => abs_mAct_sub_mPure_block hρ hc hΛ hD hD1 hD0 z i hs).trans (le_of_eq ?_)
+    fun i s hs => abs_mAct_sub_mPure_block hρ hc hΛ z i hs).trans (le_of_eq ?_)
   unfold Ez
   rw [← Finset.sum_div, Finset.sum_comm]
   have hin : ∀ i : Fin k, ∑ z : Fin k → Bool, ∑ s ∈ Ico b l, |wDM z i| * (2 * Λ * ρ ^ s)
@@ -276,18 +324,20 @@ lemma Ez_abs_dm_carry_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) 
   linear_combination (4 * Λ * ∑ s ∈ Ico b l, ρ ^ s) * this
 
 /-- **Carryover part of the difference-in-means bias.** Under [geometric mixing with rate
-`ρ ≥ 0`](hyp:hρ,hc) and [`|μ| ≤ Λ`](hyp:hΛ), for [`0 < k`, `b < l`](hyp:hk,hbl),
+`ρ ≥ 0`](hyp:hρ,hc) and [`|μ_t(S_t, W_t)| ≤ Λ` a.s.](hyp:hΛ), for [`0 < k`, `b < l`](hyp:hk,hbl),
 [`|E τ̂_DM − E τ̂_DM(mPure)| ≤ (1 − 2^{−k}) 4Λ Σ_{s=b}^{l−1} ρ^s/(l − b)`](goal). -/
-theorem dm_carry_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) (hΛ : C.Bounded Λ)
-    (hD : IsProb D) (hD1 : IsProb D1) (hD0 : IsProb D0) {l b : ℕ} (hk : 0 < k) (hbl : b < l) :
+theorem dm_carry_le [IsProbabilityMeasure D] [IsProbabilityMeasure D1]
+    [IsProbabilityMeasure D0] {ρ Λ : ℝ} {l b : ℕ} (hρ : 0 ≤ ρ)
+    (hc : C.Contraction ρ (k * l)) (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (hk : 0 < k)
+    (hbl : b < l) :
     |Ez (k := k) (dmGiven l b (mAct C D l)) - Ez (k := k) (dmGiven l b (mPure C D1 D0 l))|
       ≤ (1 - (1 / 2) ^ k) * (4 * Λ * ∑ s ∈ Ico b l, ρ ^ s) / ((l : ℝ) - b) := by
   rw [Ez_sub]
   simp_rw [dmGiven_sub]
-  exact (abs_Ez_le _).trans (Ez_abs_dm_carry_le C D D1 D0 hρ hc hΛ hD hD1 hD0 hk hbl)
+  exact (abs_Ez_le _).trans (Ez_abs_dm_carry_le C D D1 D0 hρ hc hΛ hk hbl)
 
 lemma abs_fate_le {τ : ℕ → ℝ} {k l b : ℕ} (hk : 0 < k) (hbl : b < l) {B : ℝ}
-    (hτ : ∀ t, |τ t| ≤ B) : |fate τ k l b| ≤ B := by
+    (hτ : ∀ t < k * l, |τ t| ≤ B) : |fate τ k l b| ≤ B := by
   have hlb : (0 : ℝ) < (l : ℝ) - b := by
     have : (b : ℝ) < l := by exact_mod_cast hbl
     linarith
@@ -299,8 +349,9 @@ lemma abs_fate_le {τ : ℕ → ℝ} {k l b : ℕ} (hk : 0 < k) (hbl : b < l) {B
   rw [abs_div, abs_of_pos hden, div_le_iff₀ hden]
   calc |∑ i ∈ range k, ∑ s ∈ Ico b l, τ (i * l + s)|
       ≤ ∑ i ∈ range k, ∑ s ∈ Ico b l, B := by
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-        exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun s _ => hτ _)
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi => ?_)
+        exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun s hs =>
+          hτ _ (block_lt ⟨i, mem_range.mp hi⟩ (mem_Ico.mp hs).2))
     _ = B * (k * ((l : ℝ) - b)) := by
         simp only [Finset.sum_const, nsmul_eq_mul, hcard, card_range]; ring
 
@@ -315,16 +366,17 @@ lemma geom_Ico_eq {ρ : ℝ} (hρ1 : ρ < 1) {b l : ℕ} (hbl : b ≤ l) :
   ring
 
 /-- **Theorem 1 / Lemma 11, bias of the regular switchback estimator (explicit).** Under
-[geometric mixing with rate `0 ≤ ρ < 1`](hyp:hρ,hρ1,hc) and [`|μ| ≤ Λ`](hyp:hΛ), for [`0 < k`,
-`b < l`](hyp:hk,hbl),
+[geometric mixing with rate `0 ≤ ρ < 1`](hyp:hρ,hρ1,hc) and [`|μ_t(S_t, W_t)| ≤ Λ`
+a.s.](hyp:hΛ), for [`0 < k`, `b < l`](hyp:hk,hbl),
 [`|E τ̂_DM − τ_FATE| ≤ (1 − 2^{−k}) 4Λρ^b(1 − ρ^{l−b})/((1 − ρ)(l − b)) + 2^{−k}|τ_FATE|`](goal). -/
-theorem dm_bias_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1) (hc : C.Contraction ρ)
-    (hΛ : C.Bounded Λ) (hD : IsProb D) (hD1 : IsProb D1) (hD0 : IsProb D0) {l b : ℕ}
-    (hk : 0 < k) (hbl : b < l) :
+theorem dm_bias_le [IsProbabilityMeasure D] [IsProbabilityMeasure D1]
+    [IsProbabilityMeasure D0] {ρ Λ : ℝ} {l b : ℕ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1)
+    (hc : C.Contraction ρ (k * l)) (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (hk : 0 < k)
+    (hbl : b < l) :
     |Ez (k := k) (dmGiven l b (mAct C D l)) - fate (C.tau D1 D0) k l b|
       ≤ (1 - (1 / 2) ^ k) * (4 * Λ * (ρ ^ b * (1 - ρ ^ (l - b)) / (1 - ρ))) / ((l : ℝ) - b)
         + (1 / 2) ^ k * |fate (C.tau D1 D0) k l b| := by
-  have hcar := dm_carry_le C D D1 D0 hρ hc hΛ hD hD1 hD0 hk hbl
+  have hcar := dm_carry_le C D D1 D0 hρ hc hΛ hk hbl
   rw [geom_Ico_eq hρ1 hbl.le] at hcar
   have hpure := Ez_dm_pure C D1 D0 hk hbl
   have e : Ez (k := k) (dmGiven l b (mAct C D l)) - fate (C.tau D1 D0) k l b
@@ -337,24 +389,18 @@ theorem dm_bias_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1) (hc : C.Contra
 /-- **Theorem 1, bias, in the paper's form.** Under the same hypotheses,
 [`|E τ̂_DM − τ_FATE| ≤ 4Λρ^b/((1 − ρ)(l − b)) + 2Λ 2^{−k}`](goal): the paper's `O(2^{−k})` is at
 most `2Λ 2^{−k}`. -/
-theorem dm_bias_le_paper {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1) (hc : C.Contraction ρ)
-    (hΛ : C.Bounded Λ) (hD : IsProb D) (hD1 : IsProb D1) (hD0 : IsProb D0) {l b : ℕ}
-    (hk : 0 < k) (hbl : b < l) :
+theorem dm_bias_le_paper [IsProbabilityMeasure D] [IsProbabilityMeasure D1]
+    [IsProbabilityMeasure D0] {ρ Λ : ℝ} {l b : ℕ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1)
+    (hc : C.Contraction ρ (k * l)) (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (hk : 0 < k)
+    (hbl : b < l) :
     |Ez (k := k) (dmGiven l b (mAct C D l)) - fate (C.tau D1 D0) k l b|
       ≤ 4 * Λ * ρ ^ b / ((1 - ρ) * ((l : ℝ) - b)) + 2 * Λ * (1 / 2) ^ k := by
   have hlb : (0 : ℝ) < (l : ℝ) - b := by
     have : (b : ℝ) < l := by exact_mod_cast hbl
     linarith
-  have hΛ0 : 0 ≤ Λ := by
-    obtain ⟨s0, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (s := Finset.univ) (f := D)
-      (by rw [hD.2]; exact one_ne_zero)
-    exact (abs_nonneg _).trans (hΛ 0 s0 true)
-  have hτ : ∀ t, |C.tau D1 D0 t| ≤ 2 * Λ := fun t => by
-    unfold tau mu1 mu0
-    refine (abs_sub _ _).trans ?_
-    linarith [abs_mean_le hΛ hD1 (fun _ => true) t, abs_mean_le hΛ hD0 (fun _ => false) t]
-  have hf := abs_fate_le (b := b) (l := l) hk hbl hτ (k := k)
-  refine (dm_bias_le C D D1 D0 hρ hρ1 hc hΛ hD hD1 hD0 hk hbl).trans (add_le_add ?_ ?_)
+  have hΛ0 : 0 ≤ Λ := hΛ.nonneg hk (by omega)
+  have hf := abs_fate_le (b := b) (l := l) hk hbl hΛ.abs_tau_le (k := k)
+  refine (dm_bias_le C D D1 D0 hρ hρ1 hc hΛ hk hbl).trans (add_le_add ?_ ?_)
   · have h1 : 0 ≤ 1 - (1 / 2 : ℝ) ^ k := by
       have : (1 / 2 : ℝ) ^ k ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
       linarith
@@ -385,7 +431,7 @@ end DM
 
 section BC
 
-variable (C : Chain St) (D D1 D0 : St → ℝ)
+variable (C : Chain St) (D D1 D0 : Measure St)
 
 lemma burnGiven_sub (l b : ℕ) (m m' : (Fin k → Bool) → ℕ → ℝ) (z : Fin k → Bool) :
     burnGiven l b m z - burnGiven l b m' z = burnGiven l b (fun z t => m z t - m' z t) z := by
@@ -422,10 +468,12 @@ lemma abs_wb_sub_mul_le (z : Fin k → Bool) (i : Fin k) (e B : ℝ) (h1 : prw t
       rw [hw1, hw0]; simp
 
 /-- **Carryover part of the bias-corrected estimator's bias.** Under [geometric mixing with rate
-`ρ ≥ 0`](hyp:hρ,hc) and [`|μ| ≤ Λ`](hyp:hΛ), for [`0 < k`, `b < l`](hyp:hk,hbl),
+`ρ ≥ 0`](hyp:hρ,hc) and [`|μ_t(S_t, W_t)| ≤ Λ` a.s.](hyp:hΛ), for [`0 < k`, `b < l`](hyp:hk,hbl),
 [`|E τ̂_BC − E τ̂_BC(mPure)| ≤ 4Λ(Σ_{s=b}^{l−1} ρ^s + Σ_{s<b} ρ^{l+s})/l`](goal). -/
-theorem bc_carry_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) (hΛ : C.Bounded Λ)
-    (hD : IsProb D) (hD1 : IsProb D1) (hD0 : IsProb D0) {l b : ℕ} (hk : 0 < k) (hbl : b < l) :
+theorem bc_carry_le [IsProbabilityMeasure D] [IsProbabilityMeasure D1]
+    [IsProbabilityMeasure D0] {ρ Λ : ℝ} {l b : ℕ} (hρ : 0 ≤ ρ)
+    (hc : C.Contraction ρ (k * l)) (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (hk : 0 < k)
+    (hbl : b < l) :
     |Ez (k := k) (bcGiven l b (mAct C D l)) - Ez (k := k) (bcGiven l b (mPure C D1 D0 l))|
       ≤ 4 * Λ * (∑ s ∈ Ico b l, ρ ^ s + ∑ s ∈ range b, ρ ^ (l + s)) / l := by
   have hlb : (0 : ℝ) < (l : ℝ) - b := by
@@ -433,10 +481,7 @@ theorem bc_carry_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) (hΛ 
     linarith
   have hl : (0 : ℝ) < l := by exact_mod_cast (show 0 < l by omega)
   have h2k : (0 : ℝ) < 2 ^ k := by positivity
-  have hΛ0 : 0 ≤ Λ := by
-    obtain ⟨s0, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (s := Finset.univ) (f := D)
-      (by rw [hD.2]; exact one_ne_zero)
-    exact (abs_nonneg _).trans (hΛ 0 s0 true)
+  have hΛ0 : 0 ≤ Λ := hΛ.nonneg hk (by omega)
   set e : (Fin k → Bool) → ℕ → ℝ := fun z t => mAct C D l z t - mPure C D1 D0 l z t with he
   rw [Ez_sub]
   simp_rw [bcGiven_sub]
@@ -449,7 +494,7 @@ theorem bc_carry_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) (hΛ 
     rw [abs_mul, abs_of_pos (by positivity)]
   refine (Ez_mono hsplit).trans ?_
   rw [← Ez_add, ← Ez_const_mul]
-  have hdm := Ez_abs_dm_carry_le C D D1 D0 hρ hc hΛ hD hD1 hD0 hk hbl
+  have hdm := Ez_abs_dm_carry_le C D D1 D0 hρ hc hΛ hk hbl
   -- burn-in part
   have hburn : Ez (k := k) (fun z => |burnGiven l b e z|)
       ≤ 4 * Λ * (∑ s ∈ range b, ρ ^ (l + s)) / l := by
@@ -463,8 +508,8 @@ theorem bc_carry_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hc : C.Contraction ρ) (hΛ 
       refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun s hs => ?_)
       have hsl : s < l := by have := mem_range.mp hs; omega
       exact abs_wb_sub_mul_le z i _ _
-        (fun p => abs_mAct_sub_mPure_burnin hρ hc hΛ hD hD1 hD0 z i true p hsl)
-        (fun p => abs_mAct_sub_mPure_burnin hρ hc hΛ hD hD1 hD0 z i false p hsl)
+        (fun p => abs_mAct_sub_mPure_burnin hρ hc hΛ z i true p hsl)
+        (fun p => abs_mAct_sub_mPure_burnin hρ hc hΛ z i false p hsl)
     refine (Ez_mono hpt).trans ?_
     unfold Ez
     rw [← Finset.sum_div, div_div, div_le_div_iff₀ (by positivity) hl]
@@ -531,32 +576,31 @@ lemma geom_focal_burnin {ρ : ℝ} (hρ1 : ρ < 1) {b l : ℕ} (hbl : b ≤ l) :
   ring
 
 /-- **Theorem 5 / Lemma 16, mixing bias of the bias-corrected estimator.** Under [geometric
-mixing with rate `0 ≤ ρ < 1`](hyp:hρ,hρ1,hc) and [`|μ| ≤ Λ`](hyp:hΛ), for [`0 < k`,
+mixing with rate `0 ≤ ρ < 1`](hyp:hρ,hρ1,hc) and [`|μ_t(S_t, W_t)| ≤ Λ` a.s.](hyp:hΛ), for [`0 < k`,
 `b < l`](hyp:hk,hbl), [`|(E τ̂_BC − τ_GATE) − design| ≤ 4Λρ^b(1 − ρ^l)/((1 − ρ) l)`](goal), where
 `design = E τ̂_BC(mPure) − τ_GATE` is the bias the estimator would have without carryover. -/
-theorem bc_bias_le {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1) (hc : C.Contraction ρ)
-    (hΛ : C.Bounded Λ) (hD : IsProb D) (hD1 : IsProb D1) (hD0 : IsProb D0) {l b : ℕ}
-    (hk : 0 < k) (hbl : b < l) :
+theorem bc_bias_le [IsProbabilityMeasure D] [IsProbabilityMeasure D1]
+    [IsProbabilityMeasure D0] {ρ Λ : ℝ} {l b : ℕ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1)
+    (hc : C.Contraction ρ (k * l)) (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (hk : 0 < k)
+    (hbl : b < l) :
     |(Ez (k := k) (bcGiven l b (mAct C D l)) - gate (C.tau D1 D0) k l)
         - (Ez (k := k) (bcGiven l b (mPure C D1 D0 l)) - gate (C.tau D1 D0) k l)|
       ≤ 4 * Λ * (ρ ^ b * (1 - ρ ^ l) / (1 - ρ)) / l := by
   rw [sub_sub_sub_cancel_right, ← geom_focal_burnin hρ1 hbl.le]
-  exact bc_carry_le C D D1 D0 hρ hc hΛ hD hD1 hD0 hk hbl
+  exact bc_carry_le C D D1 D0 hρ hc hΛ hk hbl
 
 /-- [`|E τ̂_BC − τ_GATE| ≤ 4Λρ^b/((1 − ρ) l) + |design|`](goal), under the hypotheses of
 `bc_bias_le`. -/
-theorem bc_bias_le_design {ρ Λ : ℝ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1) (hc : C.Contraction ρ)
-    (hΛ : C.Bounded Λ) (hD : IsProb D) (hD1 : IsProb D1) (hD0 : IsProb D0) {l b : ℕ}
-    (hk : 0 < k) (hbl : b < l) :
+theorem bc_bias_le_design [IsProbabilityMeasure D] [IsProbabilityMeasure D1]
+    [IsProbabilityMeasure D0] {ρ Λ : ℝ} {l b : ℕ} (hρ : 0 ≤ ρ) (hρ1 : ρ < 1)
+    (hc : C.Contraction ρ (k * l)) (hΛ : SwitchbackBounded C Λ D D1 D0 k l) (hk : 0 < k)
+    (hbl : b < l) :
     |Ez (k := k) (bcGiven l b (mAct C D l)) - gate (C.tau D1 D0) k l|
       ≤ 4 * Λ * ρ ^ b / ((1 - ρ) * l)
         + |Ez (k := k) (bcGiven l b (mPure C D1 D0 l)) - gate (C.tau D1 D0) k l| := by
   have hl : (0 : ℝ) < l := by exact_mod_cast (show 0 < l by omega)
-  have hΛ0 : 0 ≤ Λ := by
-    obtain ⟨s0, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (s := Finset.univ) (f := D)
-      (by rw [hD.2]; exact one_ne_zero)
-    exact (abs_nonneg _).trans (hΛ 0 s0 true)
-  have h := bc_bias_le C D D1 D0 hρ hρ1 hc hΛ hD hD1 hD0 hk hbl
+  have hΛ0 : 0 ≤ Λ := hΛ.nonneg hk (by omega)
+  have h := bc_bias_le C D D1 D0 hρ hρ1 hc hΛ hk hbl
   have h1ρ : 0 < 1 - ρ := by linarith
   have hle : 4 * Λ * (ρ ^ b * (1 - ρ ^ l) / (1 - ρ)) / l ≤ 4 * Λ * ρ ^ b / ((1 - ρ) * l) := by
     rw [show 4 * Λ * (ρ ^ b * (1 - ρ ^ l) / (1 - ρ)) / l
@@ -658,7 +702,8 @@ theorem Ez_bc_pure {l b : ℕ} (hk : 0 < k) (hbl : b < l) :
 /-- **The design bias of the bias-corrected estimator.** For [`0 < k`, `b < l`](hyp:hk,hbl),
 [`E τ̂_BC(mPure) − τ_GATE = −((l − b)/l) 2^{−k} τ_FATE + (1/l) Σ_i (A_i − 1/k) Σ_{s<b}
 τ_{il+s}`](goal). Block 0 has `A_0 = 0` (`wb_zero`) and the other `A_i` are not all `1/k`, so
-this is of order `1/k` (Python: `test_bc_design_bias_order_one_over_k`). -/
+the last sum need not vanish at rate `2^{−k}` (Python: `test_bc_design_bias_order_one_over_k`);
+`Weights.lean` bounds it by a multiple of `1/k`. -/
 theorem bc_design_eq {l b : ℕ} (hk : 0 < k) (hbl : b < l) :
     Ez (k := k) (bcGiven l b (mPure C D1 D0 l)) - gate (C.tau D1 D0) k l
       = -(((l : ℝ) - b) / l * ((1 / 2) ^ k * fate (C.tau D1 D0) k l b))

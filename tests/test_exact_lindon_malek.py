@@ -7,14 +7,18 @@
 Lindon & Malek (arXiv:2011.03567v2), anytime-valid inference for multinomial count data. The
 Dirichlet-multinomial Bayes factor, its martingale property, Ville's bound and the confidence
 sequences are checked by exact enumeration with `fractions.Fraction`. The asymptotic claims of
-Theorem 2.3, the Poisson race of Theorem 4.1 and the simulation settings use floats.
+Theorem 2.3, the Poisson race of Theorem 4.1, the value of program (14) and the simulation settings
+use floats.
 
 Lean names: `poch`, `dirRatio_eq_poch`, `dirRatio_add`, `mvBeta_add_single`, `bayesFactor_succ`,
 `bfProc_eq_predLR`, `thm_2_1`, `thm_2_1_supermartingale`, `thm_2_1_boundary_counterexample`,
-`thm_2_2`, `seqP_eq_mPValue`, `isAnytimeValid_seqP`, `confSet`, `thm_2_4`, `thm_2_4_zero`, `convex_confSet`,
+`thm_2_2`, `seqP_eq_mPValue`, `isAnytimeValid_seqP`, `confSet`, `thm_2_4`, `thm_2_4_zero`,
+`convex_confSet`, `bfProc_eq_marginal_div`, `lemma_A_1`, `eq_12_next_success`,
+`eq_12_success_arms`, `eq_14_value`, `thm_4_1`, `thm_4_1_general`, `thm_4_1_counterexample`,
 `thm_2_3`, `catKL_eq_sum_klFun`, `catKL_pos`, `eq_12_first_success`, `softmaxρ_add_const`,
-`contrast_eq_log`, `bayesFactor_softmaxρ_le_iff`, `eq_15_unbounded`, `lemma_A_2`, `race_integral`,
-`thm_4_1_conditional`, `lemma_A_3_counterexample`, and from `Mixture.lean` `martingale_mixProc`,
+`contrast_eq_log`, `bayesFactor_softmaxρ_le_iff`, `eq_15_unbounded`, `mul_exp_div_exp_eq`,
+`race_integral`, `integral_raceDensity_div_sum_eq`, `thm_4_1_conditional`, `lemma_A_3_counterexample`,
+and from `Mixture.lean` `martingale_mixProc`,
 `martingale_stepProc`, `stepProc_one`, `mul_bfProc_le_mixProc`, `mixProc_isAnytimeValid`,
 `stepProc_isAnytimeValid`.
 """
@@ -408,7 +412,8 @@ def big_lam(t0: float, t: float) -> float:
 
 
 def test_lemma_A_2_identity():
-    """`lemma_A_2`: `lambda(t) e^{-Lambda(t0, t]} / e^{-Lambda(t0, T]} = lambda(t)
+    """`mul_exp_div_exp_eq`, the algebra of `lemma_A_2`: `lambda(t)
+    e^{-Lambda(t0, t]} / e^{-Lambda(t0, T]} = lambda(t)
     e^{-Lambda(T, t]}`."""
     t0, T = 0.0, 1.0
     for t in (1.2, 2.0, 3.5):
@@ -418,7 +423,7 @@ def test_lemma_A_2_identity():
 
 def test_race_integral_and_conditional():
     """`race_integral`: `int_T^t a_j lambda e^{-A Lambda} = (a_j/A)(1 - e^{-A Lambda(T, t]})`;
-    `thm_4_1_conditional`: given a point in `(T, t]`, the mark is `j` w.p. `a_j/A`."""
+    `integral_raceDensity_div_sum_eq`: the share of mark `j` over `(T, t]` is `a_j/A`."""
     a = [0.3, 1.1, 0.6]
     A = sum(a)
     T, t = 0.3, 2.1
@@ -465,8 +470,141 @@ def test_section_4_1_thinning_rate_exceeded():
     assert 0.642 < first < 0.644
 
 
-if __name__ == "__main__":
-    raise SystemExit(pytest.main([__file__, "-q"]))
+def test_section_3_1_share_of_units_above_one():
+    """§3.1: the success probability of arm 2 exceeds 1 for a share
+    `4 (pi - 2 asin(2 log 2.5 - 1)) / (7 pi) ~ 0.2135` of the units."""
+    exact = 4 * (math.pi - 2 * math.asin(2 * math.log(2.5) - 1)) / (7 * math.pi)
+    assert abs(exact - 0.2135) < 5e-4
+    n = 200_000
+    share = (
+        sum(0.4 * math.exp(0.5 * math.sin(7 * math.pi * i / n) + 0.5) > 1 for i in range(n)) / n
+    )
+    assert abs(share - exact) < 1e-4
+
+
+def test_section_4_1_share_of_time_above_rate():
+    """§4.1: `lambda_1 > 2000` on about 23.9% of `[0, 1]`."""
+    ratio = 0.25 * math.exp(1.5)
+    n = 200_000
+    share = (
+        sum(
+            ratio / (1 + math.exp(-(math.sin(10 * math.pi * i / n) + 8 * i / n - 4))) > 1
+            for i in range(n)
+        )
+        / n
+    )
+    assert abs(share - 0.239) < 1e-3
+
+
+def test_section_4_2_intensity_ratio():
+    """§4.2 caption: `lambda_1/lambda_0 = (rho_1/rho_0) e^{delta_1 - delta_0}`, not
+    `e^{delta_1 - delta_0}`. With `rho = (.8, .2)` and `delta_0 = delta_1` it is 1/4 against 1. The
+    §3 ratio `p_1(t)/p_0(t)` has no `rho`, so the caption at l.466 is right."""
+    w = [F(3, 2), F(3, 2)]  # e^{delta_i}
+    rho, lam_t = [F(4, 5), F(1, 5)], F(7, 3)
+    intensity = [r * x * lam_t for r, x in zip(rho, w)]
+    assert intensity[1] / intensity[0] == F(1, 4)
+    assert w[1] / w[0] == 1
+    p = [F(1, 9) * x for x in w]  # p_i(t) = e^{mu(t)} e^{delta_i}
+    assert p[1] / p[0] == w[1] / w[0]
+    equal = [F(1, 2) * x * lam_t for x in w]
+    assert equal[1] / equal[0] == w[1] / w[0]
+
+
+# ---------------------------------------------------------------------------- review additions
+
+
+def test_eq_3_dirichlet_integral_three_categories():
+    """`bfProc_eq_marginal_div`: `int prod theta_i^{s_i} dDirichlet(alpha) = B(alpha+s)/B(alpha)`,
+    exactly, by iterated Beta integrals `int_0^1 x^{a-1} (1-x)^{b-1} dx` over the 2-simplex."""
+
+    def beta_int(a, b):  # expand (1 - x)^{b-1} and integrate term by term
+        return sum(F((-1) ** k * math.comb(b - 1, k), a + k) for k in range(b))
+
+    def simplex_int(e):  # int of x^{e0-1} y^{e1-1} (1-x-y)^{e2-1}; substitute y = (1-x) z
+        return beta_int(e[0], e[1] + e[2]) * beta_int(e[1], e[2])
+
+    for alpha in ([1, 1, 1], [2, 1, 3]):
+        for s in product(range(4), repeat=3):
+            lhs = simplex_int([a + k for a, k in zip(alpha, s)]) / simplex_int(alpha)
+            assert lhs == dir_ratio([F(a) for a in alpha], s)
+
+
+def test_lemma_A_1_random_start():
+    """`lemma_A_1`: `Z_n = Z_0`, 0 or 2 with probability 1/2 each. At `u = 1` the crossing
+    probability is 1/2, above `Z_0/u = 0` on half the space, and at most `E[Z_0]/u = 1`."""
+    half, u = F(1, 2), 1
+    crossing = sum(half for z in (0, 2) if z >= u)
+    assert crossing == half
+    assert crossing > F(0, u)
+    assert crossing <= sum(half * z for z in (0, 2)) / u
+
+
+def test_eq_12_enumeration():
+    """`eq_12_next_success`, `eq_12_success_arms`: enumerate arms and outcomes of three independent
+    units with unequal time effects."""
+    rho, w, c = [F(1, 4), F(3, 4)], [F(1, 5), F(1, 3)], [F(1), F(2), F(1, 2)]
+    z = sum(r * x for r, x in zip(rho, w))
+    sigma = [r * x / z for r, x in zip(rho, w)]
+    first, some = [F(0), F(0)], F(0)
+    joint: dict = {}
+    for arms in product(range(2), repeat=3):
+        for ys in product((0, 1), repeat=3):
+            p = F(1)
+            for k in range(3):
+                q = c[k] * w[arms[k]]
+                p *= rho[arms[k]] * (q if ys[k] else 1 - q)
+            wins = tuple(arms[k] for k in range(3) if ys[k])
+            if wins:
+                first[wins[0]] += p
+                some += p
+            joint.setdefault(ys, {}).setdefault(wins, F(0))
+            joint[ys][wins] += p
+    assert first == [x * some for x in sigma]
+    for law in joint.values():
+        total = sum(law.values())
+        for wins, p in law.items():
+            assert p == total * math.prod((sigma[i] for i in wins), start=F(1))
+
+
+def test_eq_14_value():
+    """`eq_14_value` for two arms: the relaxed and strict sets give the same bounds on
+    `delta_1 - delta_0`, by bisection on each side, and points just inside are strictly feasible."""
+    rho, alpha, s, u = [0.3, 0.7], [1.0, 1.0], [12, 40], 0.05
+    c = log_dir_ratio_gamma(alpha, s) + math.log(u)
+
+    def slack(x):
+        sig = softmax_rho(rho, [0.0, x])
+        return sum(k * math.log(t) for k, t in zip(s, sig)) - c
+
+    mle = math.log(s[1] / s[0]) - math.log(rho[1] / rho[0])
+    assert slack(mle) > 0
+    for sign in (1, -1):
+        lo, hi = 0.0, 20.0
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if slack(mle + sign * mid) >= 0 else (lo, mid)
+        assert slack(mle + sign * lo * (1 - 1e-9)) > 0
+        assert slack(mle + sign * lo * (1 + 1e-9)) < 0
+
+
+def test_theorem_4_1_first_points():
+    """`thm_4_1`, `thm_4_1_general`, `thm_4_1_counterexample`: simulate the next points of
+    independent Poisson processes with intensity `a_k e^{-t}` by inverting `P(tau_k > t) =
+    e^{-a_k Lambda(t)}`; a process has no point after 0 when its exponential exceeds `a_k`."""
+    rng = random.Random(41)
+    for a in ([1.0, 1.0], [0.4, 1.6]):
+        n, wins, some = 200_000, 0, 0
+        for _ in range(n):
+            tau = []
+            for ak in a:
+                v = rng.expovariate(1.0) / ak  # Lambda(tau_k)
+                tau.append(-math.log(1 - v) if v < 1 else math.inf)
+            some += min(tau) < math.inf
+            wins += tau[1] < tau[0]
+        A = sum(a)
+        assert abs(wins / n - a[1] / A * (1 - math.exp(-A))) < 0.005
+        assert abs(wins / some - a[1] / A) < 0.005
 
 
 # ---------------------------------------------------------------------------- Mixture.lean
@@ -536,3 +674,7 @@ def test_mixture_p_values_anytime_valid(u):
             step += p
     assert 0 < mix <= u
     assert 0 < step <= u
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))

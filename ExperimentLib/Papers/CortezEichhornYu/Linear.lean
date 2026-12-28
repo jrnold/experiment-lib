@@ -23,11 +23,12 @@ Corollary `cor:lin_bounds` (Bernoulli part) and Theorem `thm:extra_points_dont_h
 module
 
 public import ExperimentLib.Papers.CortezEichhornYu.Noise
+public import Causalean.Experimentation.DesignBased.ProductVariance
 
 @[expose] public section
 
 open scoped BigOperators
-open Finset
+open Finset MeasureTheory ProbabilityTheory
 open Causalean.Experimentation.DesignBased
 
 set_option linter.unusedSectionVars false
@@ -284,13 +285,15 @@ theorem var_linear_bernoulli_le (P : Schedule 1) (hp0 : P.p 0 = 0) (hp : 0 < P.p
 
 /-- **Corollary `cor:lin_bounds` (Bernoulli), with noise.** [`Var ≤ (1 − p) L_max²/(n p) +
 2σ²/(n p²)`](goal) with [independent noise of variance `σ²`](hyp:ν). -/
-theorem var_linear_bernoulli_obs_le {E : Type*} [Fintype E] (ν : Noise E) (P : Schedule 1)
+theorem var_linear_bernoulli_obs_le {E : Type*} [MeasurableSpace E]
+    (ν : Noise (U × Fin (1 + 1)) E) (P : Schedule 1)
     (hp0 : P.p 0 = 0) (hp : 0 < P.p 1) (M : Model U) (hM : M.HasDegree 1) {L : ℝ}
     (hL : ∀ j, M.influence j ≤ L) :
-    (joint (P.design U) ν 1).Var (fun sε => estObs M P.p 1 (fun t => treat t sε.1) ν.e sε.2)
+    Var[fun p => estObs M P.p 1 (fun t => treat t p.1) (fun k => ν.ε k p.2);
+        joint (P.design U) ν]
       ≤ (1 - P.p 1) / ((Fintype.card U : ℝ) * P.p 1) * L ^ 2
         + 2 * ν.σ2 / ((Fintype.card U : ℝ) * P.p 1 ^ 2) := by
-  rw [var_estObs (P.design U) (fun t s => treat t s) ν M P.p 1]
+  rw [var_estObs (P.design U) (fun t s => treat t s) M P.p 1 ν]
   refine add_le_add (var_linear_bernoulli_le P hp0 hp M hM hL) (le_of_eq ?_)
   obtain ⟨w0, w1⟩ := wt_two_nodes (x := P.p) (by rw [hp0]; exact hp.ne)
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, w0, w1, hp0, sub_zero]

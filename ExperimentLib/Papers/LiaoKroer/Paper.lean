@@ -43,40 +43,40 @@ open ExperimentLib.ResultsIndex ExperimentLib.Economics
 
 /-- Equation (1), for a finite market: the utility `uᵢ = µ̄ᵢ + δᵢ`. The paper defines it for the
 limit market. -/
-@[paper_result "Equation (1)" (verdict := partialProof)]
+@[paper_result "Equation (1)" (verdict := partialProof) (scope := definition)]
 alias eq_1 := utility
 
 /-- Equation (2), for a finite market: `uᵢ = bᵢ/βᵢ` at an FPPE. The paper states it for the limit
 market. -/
-@[paper_result "Equation (2)" (verdict := partialProof)]
+@[paper_result "Equation (2)" (verdict := partialProof) (scope := cited)]
 alias eq_2_utility := utility_eq_div
 /-- Equation (2), for a finite market: `(βᵢ − 1) δᵢ = 0` at an FPPE. -/
-@[paper_result "Equation (2)" (verdict := partialProof)]
+@[paper_result "Equation (2)" (verdict := partialProof) (scope := cited)]
 alias eq_2_slackness := sub_one_mul_leftover
 
 /-- Fact 1 (Conitzer et al. 2022, Theorem 2), for a finite market: each buyer's FPPE allocation
 maximizes its quasi-linear utility over affordable bundles, without the constraint `y ≤ 1`. -/
-@[paper_result "Fact 1" (verdict := partialProof) (severity := remark)]
+@[paper_result "Fact 1" (verdict := partialProof) (severity := remark) (scope := cited)]
 alias fact_1 := buyer_satisfaction
 
 /-- Definition 2 (observed FPPE, informal), with the supply per item folded into the values. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2 := Economics.IsFPPE
 
 /-- Definition 3 (observed FPPE, formal), with the supply per item folded into the values. -/
-@[paper_result "Definition 3" (verdict := asStated) (severity := nit)]
+@[paper_result "Definition 3" (verdict := asStated) (severity := nit) (scope := definition)]
 alias def_3 := Economics.IsFPPE
 /-- Definition 3 with the supply `σ` and the price `p` kept separate. The paper's first-price
 condition prints `x_i` where it needs `v_i`. -/
-@[paper_result "Definition 3" (verdict := asStated) (severity := nit)]
+@[paper_result "Definition 3" (verdict := asStated) (severity := nit) (scope := definition)]
 alias def_3_observed := IsObservedFPPE
 /-- The two forms of Definition 3 agree when `σ > 0` and budgets are positive. -/
-@[paper_result "Definition 3" (verdict := asStated) (severity := nit)]
+@[paper_result "Definition 3" (verdict := asStated) (severity := nit) (scope := definition)]
 alias def_3_iff := isObservedFPPE_iff
 
 /-- Assumption 2 (SCS), for a finite market: every buyer with `βᵢ = 1` has budget left over. The
 paper assumes it of the limit market. -/
-@[paper_result "Assumption 2" (verdict := partialProof)]
+@[paper_result "Assumption 2" (verdict := partialProof) (scope := definition)]
 alias assumption_2 := SCS
 
 /-- Equation (6), for a finite market, in the translated form `βᵢ < 1 ⇒ δᵢ = 0` and
@@ -86,19 +86,19 @@ alias eq_6 := first_order_condition
 
 /-- Lemma 2, for a finite market: an FPPE's `β` minimizes the dual objective `H` over `(0, 1]ⁿ`. The
 limit market and the primal program are not covered. -/
-@[paper_result "Lemma 2" (verdict := partialProof)]
+@[paper_result "Lemma 2" (verdict := partialProof) (scope := cited)]
 alias lemma_2 := egObjective_le
 /-- Lemma 2, for a finite market: `H(β') − H(β) ≥ ∑ᵢ bᵢ (rᵢ − 1 − log rᵢ)` with `rᵢ = β'ᵢ/βᵢ`. -/
-@[paper_result "Lemma 2" (verdict := partialProof)]
+@[paper_result "Lemma 2" (verdict := partialProof) (scope := cited)]
 alias lemma_2_margin := egObjective_sub_ge
 /-- Lemma 2, for a finite market: an FPPE's `β` is the unique minimizer of `H` over `(0, 1]ⁿ`. -/
-@[paper_result "Lemma 2" (verdict := partialProof)]
+@[paper_result "Lemma 2" (verdict := partialProof) (scope := cited)]
 alias lemma_2_unique_min := egObjective_lt
 /-- Lemma 2, for a finite market: two FPPEs have the same multipliers. -/
-@[paper_result "Lemma 2" (verdict := partialProof)]
+@[paper_result "Lemma 2" (verdict := partialProof) (scope := cited)]
 alias lemma_2_unique := beta_unique
 /-- Beside Lemma 2, for a finite market: two FPPEs give each buyer the same utility. -/
-@[paper_result "Lemma 2" (verdict := partialProof)]
+@[paper_result "Lemma 2" (verdict := partialProof) (scope := cited)]
 alias lemma_2_utility_unique := utility_unique
 
 /-- Lemma 5, second display: the printed price `p` is wrong after `v ↦ α v`, `σ ↦ σ/α`. On one item
@@ -120,28 +120,32 @@ alias lemma_5 := isFPPE_scale_iff
 
 /-- Lemma 7, for a market without ties: `∂H/∂βₖ = µ̄ₖ − bₖ/βₖ = −δₖ`. The lemma's subgradient
 inclusions, which allow ties, and its formula for Nash social welfare are not proved. -/
-@[paper_result "Lemma 7" (verdict := partialProof)]
+@[paper_result "Lemma 7" (verdict := partialProof) (scope := cited)]
 alias lemma_7_gradient := partialDeriv_egObjective
 /-- Beside Lemma 7, which states no Hessian: in a finite market without ties the second partial
 derivatives of `H` at `β` are `diag(bᵢ/βᵢ²)`. -/
-@[paper_result "Lemma 7" (verdict := partialProof)]
+@[paper_result "Lemma 7" (verdict := partialProof) (scope := cited)]
 alias lemma_7_hessian := hasDerivAt_partialDeriv_egObjective
 
 /-- Section 4's estimator `REV(1) − REV(0)` is wrong: with one buyer and no treatment effect it is
 `(2π − 1)/2`, for any numbers of items in the arms. -/
-@[paper_result "Section 4 (budget-split design)" (verdict := corrected) (severity := major)]
+@[paper_result "Section 4 (budget-split design)" (verdict := corrected) (severity := major)
+  (scope := definition)]
 alias budget_split_counterexample := printedEstimator_ne_effect
 /-- At `π = 1/2` the printed estimator returns half of a nonzero effect on a one-buyer market. -/
-@[paper_result "Section 4 (budget-split design)" (verdict := corrected) (severity := major)]
+@[paper_result "Section 4 (budget-split design)" (verdict := corrected) (severity := major)
+  (scope := definition)]
 alias budget_split_counterexample_half := printedEstimator_ne_effect_half
 /-- The repair, dividing each arm by its share: `REV₁/π − REV₀/(1 − π)` equals the effect. This is a
 deterministic identity for a proportional market, where each arm holds an exact share of every
 item; it says nothing about randomly sampled arms. -/
-@[paper_result "Section 4 (budget-split design)" (verdict := corrected) (severity := major)]
+@[paper_result "Section 4 (budget-split design)" (verdict := corrected) (severity := major)
+  (scope := definition)]
 alias budget_split := budgetSplit_estimator_eq_global
 /-- In the proportional market the printed `REV₁ − REV₀` equals
 `π REV(b, v₁) − (1 − π) REV(b, v₀)`. -/
-@[paper_result "Section 4 (budget-split design)" (verdict := corrected) (severity := major)]
+@[paper_result "Section 4 (budget-split design)" (verdict := corrected) (severity := major)
+  (scope := definition)]
 alias budget_split_printed := budgetSplit_printed_estimator_eq
 
 /-! ### Witnesses -/
@@ -187,11 +191,11 @@ alias witness_gradient := Witness.witness_gradient
 /-! ### Not formalized -/
 
 /-- The limit FPPE over a continuum of items. The finite observed FPPE is formalized. -/
-paper_not_formalized "Definition 1"
+paper_not_formalized "Definition 1" (scope := definition)
 
 /-- SMO: `β ↦ E[max_i βᵢ vᵢ(θ)]` is `C²` near `β*`. `NoTies` stands in for its consequence in a
 finite market. -/
-paper_not_formalized "Assumption 1"
+paper_not_formalized "Assumption 1" (scope := definition)
 
 /-- SMO implies no ties almost surely. False as printed (checked by hand and in Python): the printed
 tie set includes ties below the top bid. With values `(1, 1/4, 1/4)` and `b₁ = 1/2`, buyers 2 and 3
@@ -228,10 +232,10 @@ paper_not_formalized "Theorem 5" (severity := major)
 
 /-- First-order conditions of the limit FPPE (Gao and Kroer, cited). Equations (2) and (6) are
 proved for finite markets. -/
-paper_not_formalized "Lemma 3"
+paper_not_formalized "Lemma 3" (scope := cited)
 
 /-- From EG to FPPE in the limit market. -/
-paper_not_formalized "Lemma 4"
+paper_not_formalized "Lemma 4" (scope := cited)
 
 /-- `p* = µ̄*ᵀ H⁻¹ µ*` for the limit FPPE. -/
 paper_not_formalized "Lemma 6"

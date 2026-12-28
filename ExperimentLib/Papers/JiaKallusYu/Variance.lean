@@ -1,32 +1,33 @@
 /-
-Jia, Kallus & Yu (arXiv:2312.15574v6), Appendix 7 and Theorem 3.1: the variance and the MSE of
-the truncated HT estimator, corrected.
+Jia, Kallus & Yu (arXiv:2312.15574v6), Appendix B and Theorem 1: bounds on the variance and
+the MSE of the truncated HT estimator, for any rate `ρ < 1`, any radius `r` and any design
+probability `q`. `Printed.lean` derives the bounds with the paper's constants from them.
 
 Pairwise covariances of the HT terms `Δ̂_a`, `a = (i, t)` (`v_a = 1/p_{a1} + 1/p_{a0}`):
 
 * `cov_mixDesign` (law of total covariance) and `cov_hD`:
   `Cov(Δ̂_a, Δ̂_b) = E[g_a g_b cc_{ab}(W)] + Cov(g_a m_a(W), g_b m_b(W))`.
-* `abs_cov_hD_le_close` (Lemma 7.1, corrected constant): `|Cov(Δ̂_a, Δ̂_b)| ≤ M₂ √(v_a v_b)`.
+* `abs_cov_hD_le_close` (Lemma 4, with a sharper constant): `|Cov(Δ̂_a, Δ̂_b)| ≤ M₂ √(v_a v_b)`.
   For the fair design `v = 2/p`, so this is `2(1 + σ²)/√(p_a p_b)`, half the paper's
   `4(1 + σ²)/√(p_a p_b)` (the events `X_{a1}`, `X_{a0}` are disjoint).
-* `cov_hD_eq_zero_of_not_dep` (Lemma 2.8 in covariance form): if `i ≁ i'` fails, the covariance
+* `cov_hD_eq_zero_of_not_dep` (Lemma 1 in covariance form): if `i ≁ i'` fails, the covariance
   is zero. Needs `CondCov` (cross-unit conditional covariances vanish).
-* `abs_cov_hD_le_far` (Lemma 7.4, corrected): if `t + ℓ + r ≤ t'` then
+* `abs_cov_hD_le_far` (Lemma 7, repaired): if `t + ℓ + r ≤ t'` then
   `|Cov(Δ̂_{it}, Δ̂_{i't'})| ≤ 4ρ^{t'−t} [i = i'] + 8ρ^{t'−t−ℓ}`. The paper claims
   `8ρ^{t'−t}`; the decay can only start at the end of `t`'s block, and the claim is false
-  (`Counterexamples.cov_hD_exceeds_block_bound`).
+  (`Ex74.cov_hD_exceeds_block_bound`).
 
 Assembly:
 
 * `var_le_pairs`: `Var(Δ̂^r) ≤ (NT)^{−2} ∑_{a,b} β(a, b)` with `β = 0` off the dependence graph,
   `M₂ √(v_a v_b)` for `|t − t'| ≤ r + ℓ`, and `4ρ^{|t−t'|} + 8ρ^{|t−t'|−ℓ}` beyond.
-* `var_le` (Proposition 3.3, corrected): with `v_{it} ≤ V_i` for all `t`,
+* `var_le` (Proposition 3 with explicit terms): with `v_{it} ≤ V_i` for all `t`,
   `Var(Δ̂^r) ≤ ((2(r + ℓ) + 1)/T) M₂ N^{−2} ∑_{i≁i'} √(V_i V_{i'})
     + (24 ρ^{r+1}/((1 − ρ)T)) |{i ≁ i'}|/N²`.
   The paper's proof counts `r + ℓ` rounds within distance `r + ℓ` of `t`; there are up to
-  `2(r + ℓ) + 1`. With the halved Lemma 7.1 constant the leading term for the fair design is
+  `2(r + ℓ) + 1`. With the halved Lemma 4 constant the leading term for the fair design is
   `(4(r + ℓ) + 2)(1 + σ²)/T · N^{−2} ∑ 1/√(p_i p_{i'})`, below the paper's `8(r + ℓ)`.
-* `mse_le` (Theorem 3.1, corrected): `MSE ≤ 4ρ^{2r} + var_le`'s bound.
+* `mse_le` (Theorem 1 with explicit terms): `MSE ≤ 4ρ^{2r} + var_le`'s bound.
 -/
 module
 
@@ -247,7 +248,7 @@ theorem var_hD_le {M2 : ℝ} (hM2 : M.SecondMoment M2) (r : ℕ) (i : U) (t : Fi
     _ = M2 * S.vt r i t := by
         rw [FiniteDesign.E_mul_const, S.E_gHT_sq]; unfold Setup.vt; ring
 
-/-- **Lemma 7.1 (covariance bound, corrected constant).** Under [conditional second moments at
+/-- **Lemma 4 (covariance bound, with a sharper constant).** Under [conditional second moments at
 most `M₂`](hyp:hM2), [`|Cov(Δ̂_{it}, Δ̂_{i't'})| ≤ M₂ √(v_{it} v_{i't'})`](goal). -/
 theorem abs_cov_hD_le_close {M2 : ℝ} (hM2 : M.SecondMoment M2) (hM : 0 ≤ M2) (r : ℕ) (i : U)
     (t : Fin S.T) (i' : U) (t' : Fin S.T) :
@@ -283,7 +284,7 @@ lemma readsOnly_gm_past (hC : M.Causal) (r : ℕ) (i : U) (t : Fin S.T) :
   S.readsOnly_mul ((S.readsOnly_gHT r i t).mono (S.cells_subset_pastCells r i t))
     (S.readsOnly_past t (M.m i t) fun w w' h => hC i t w w' fun j _ s hs => h j s hs)
 
-/-- **Lemma 2.8 (independence of far-apart units), covariance form.** Under [causal
+/-- **Lemma 1 (independence of far-apart units), covariance form.** Under [causal
 means](hyp:hC) and [vanishing cross-unit conditional covariances](hyp:hcc), [if `i ≁ i'` fails
 then `Cov(Δ̂_{it}, Δ̂_{i't'}) = 0`](goal). -/
 theorem cov_hD_eq_zero_of_not_dep {ρ : ℝ} (hC : M.Causal) (hcc : M.CondCov ρ) (r : ℕ) {i i' : U}
@@ -306,7 +307,7 @@ theorem cov_hD_eq_zero_of_not_dep {ρ : ℝ} (hC : M.Causal) (hcc : M.CondCov ρ
   rw [h1, S.cov_disj hdisj (M.readsOnly_gm_nbhd hC r i t) (M.readsOnly_gm_nbhd hC r i' t')]
   ring
 
-/-- **Lemma 7.4 (far-apart HT terms), corrected.** Under [means in `[0, 1]`](hyp:hB), [causal
+/-- **Lemma 7 (far-apart HT terms), repaired.** Under [means in `[0, 1]`](hyp:hB), [causal
 means](hyp:hC), [decaying temporal interference](hyp:hmix) and [conditional covariance
 decay](hyp:hcc) with [rate `ρ ≥ 0`](hyp:hρ), [if `t + ℓ + r ≤ t'`](hyp:htt) then
 [`|Cov(Δ̂_{it}, Δ̂_{i't'})| ≤ 4ρ^{t'−t}[i = i'] + 8ρ^{t'−t−ℓ}`](goal). -/
@@ -532,9 +533,9 @@ theorem sum_beta_le {ρ M2 : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hM2 : 0 ≤
     linarith
   · simp [hd]
 
-/-- **Proposition 3.3 (variance), corrected.** Under the model hypotheses with [`0 ≤ ρ < 1`](hyp:
-hρ0,hρ1) and [`v_{it} ≤ V_i`](hyp:hV), [`Var(Δ̂^r) ≤ ((2(r+ℓ)+1)/T) M₂ N^{−2} ∑_{i≁i'} √(V_i
-V_{i'}) + 24ρ^{r+1}/((1−ρ) T) · N^{−2} |{(i, i') : i ≁ i'}|`](goal). -/
+/-- **Proposition 3 (variance), with explicit terms.** Under the model hypotheses with [`0 ≤ ρ <
+1`](hyp: hρ0,hρ1) and [`v_{it} ≤ V_i`](hyp:hV), [`Var(Δ̂^r) ≤ ((2(r+ℓ)+1)/T) M₂ N^{−2} ∑_{i≁i'}
+√(V_i V_{i'}) + 24ρ^{r+1}/((1−ρ) T) · N^{−2} |{(i, i') : i ≁ i'}|`](goal). -/
 theorem var_le {ρ M2 : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hB : M.MeanBounded) (hC : M.Causal)
     (hmix : M.Mixing ρ) (hcc : M.CondCov ρ) (hM2 : M.SecondMoment M2) (hM2' : 0 ≤ M2) (r : ℕ)
     (V : U → ℝ) (hV : ∀ i t, S.vt r i t ≤ V i) :
@@ -583,8 +584,8 @@ theorem var_le {ρ M2 : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hB : M.MeanBound
         · simp [hN]
         field_simp
 
-/-- **Theorem 3.1 (MSE), corrected.** Under the hypotheses of `var_le`, [`MSE(Δ̂^r) ≤ 4ρ^{2r} +
-var_le`'s bound](goal). -/
+/-- **Theorem 1 (MSE), with explicit terms.** Under the hypotheses of `var_le`, [`MSE(Δ̂^r) ≤
+4ρ^{2r} + var_le`'s bound](goal). -/
 theorem mse_le {ρ M2 : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hB : M.MeanBounded) (hC : M.Causal)
     (hmix : M.Mixing ρ) (hcc : M.CondCov ρ) (hM2 : M.SecondMoment M2) (hM2' : 0 ≤ M2) (r : ℕ)
     (V : U → ℝ) (hV : ∀ i t, S.vt r i t ≤ V i) :

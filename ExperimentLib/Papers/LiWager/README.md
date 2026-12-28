@@ -40,7 +40,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LiWager.Paper.example_2_repair_witness` (Example 2): Non-vacuity: the repaired bound for `G ≡ 1/2` on `[0, 1]`.
 - `LiWager.Paper.example_2_witness` (Example 2): Non-vacuity: the step-graphon bound on two cells.
 
-### Not formalized
+### Not yet formalized
 
 - **Eq. CLT_DIR_POP**: The population-level CLT (eq. `CLT_DIR_POP`) and the graphon form of `V` in Theorem 4: random graphons and the identification of the variance limit.
 - **Theorem 4 (Hájek)** (nit): Theorem 4 for Hájek: a ratio estimator; the linearization with coefficient `Rᵢ − R̄ + Qᵢ` is worked out in the note but not formalized; centering at `E[R]` is a presentational nit (an `O_p(1/n)` change to the estimator). Two final displays of the appendix write `E[Q²]` for `(EQ)²`.
@@ -60,7 +60,6 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Lemma 19**: Finite higher moments of `G(Uᵢ, Uⱼ)` under the Bernstein condition (graphons).
 - **Lemma 20**: Decompositions of sums over index tuples, used for Theorem 6's moment bounds.
 - **Lemma 21**: Cross terms vanish in expectation for i.i.d. node and edge variables.
-- **Lemma 22**: A Bernstein-type moment bound.
 - **Lemma 23**: Moments and tail of `G(U₁, U₂)`, and `E\|G − Gₙ/ρₙ\|^m`, under the Bernstein condition.
 - **Lemma 25**: Operator-norm bounds on the adjacency matrix (random matrices).
 - **Lemma 26**: Closeness of the empirical eigenvalues and eigenvectors to the graphon's (random matrices).
@@ -68,9 +67,19 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Lemma 28**: `‖E(ψ̂ᴿₖ − ψₖ)‖ = O_p(nρₙ)` (random matrices).
 - **Lemma 29**: The rotation identity `∑ₖ β̂ₖψ̂ₖᵢ = ∑ₖ β̂ᴿₖψ̂ᴿₖᵢ` and the rates of `β̂ₖ` (random matrices).
 - **Lemma 30**: `F = E + Δ`, `Δ = (ρₙG − 1)1{ρₙG > 1}`, is close to `E` in mean square (random graphs).
-- **Theorem 31**: Ross's Stein-method CLT under local dependence, cited. PaperLib has it for `σ = 1` and fourth moments: `ProbabilityTheory.wassersteinEDist_one_localDependence_variance_le`.
 - **Example 3**: The star graphon: `ηE[Q²] → (Eφ)²` as `η → 0`, checked by hand and numerically.
+
+### Definitions and assumptions, not formalized
+
 - **Procedure 1** (nit): PC balancing; eq. `PC_oracle` writes `β̃_l` for `β̃_k`.
+
+### Quoted from other papers
+
+- **Lemma 22**: A Bernstein-type moment bound.
+- **Theorem 31**: Ross's Stein-method CLT under local dependence, cited. PaperLib has it for `σ = 1` and fourth moments: `ProbabilityTheory.wassersteinEDist_one_localDependence_variance_le`.
+
+### Tables of numbers and computed values
+
 - **§5 sensitivity analysis** (nit): The sensitivity analysis of Duflo et al.: "standard error 0.99" and `V₀ = 4 × 473 × 0.99²` are typos for `0.099`, the test writes `Φ(1 − α/2)` for `Φ⁻¹(1 − α/2)`, and eq. `dir_recap` centers at `τ̄_DIR` where `σ₀²` belongs to `τ_DIR`; the other numbers are checked in Python.
 
 ## Build and checks

@@ -22,7 +22,7 @@ last of `N = 4` looks (`k = 3`), with scale `s = 2` and, under the alternative, 
 
 @[expose] public section
 
-open Finset
+open Finset ProbabilityTheory
 open ExperimentLib.Statistics.Sequential.GroupSequential
 
 namespace ExperimentLib.Pocock1977.WitnessApplied
@@ -53,5 +53,32 @@ theorem standardized_alt_model :
       ((((3 : ℕ) : ℝ) + 1) * (1 / 2) + ∑ j ∈ range (3 + 1), (j : ℝ)) /
         √(((3 : ℕ) : ℝ) + 1) :=
   standardized_alt (by norm_num) 1 3 _
+
+/-- **Section 2, the law of `d̄_i` and the level of one test**, for `n = 8` patients per arm and
+group, `σ = 1`, and `δ = 0`, after three groups, with critical value `2`. -/
+theorem hasLaw_dbar_model :
+    HasLaw (dbar (fun j ω => 0 + √(2 * 1 ^ 2 / 8) * ω j) 2)
+        (gaussianReal 0 (2 * 1 ^ 2 / (((2 : ℕ) + 1 : ℝ) * 8)).toNNReal) stdNormalSeq ∧
+      stdNormalSeq.real {x | 2 ≤ |testStat 8 1 (fun j ω => 0 + √(2 * 1 ^ 2 / 8) * ω j) 2 x|} =
+        nominalLevel 2 :=
+  ⟨hasLaw_dbar (by norm_num) one_pos (isNormalDesign_model (by norm_num) one_pos 0) 2,
+    single_look_level (by norm_num) one_pos (isNormalDesign_model (by norm_num) one_pos 0) 2 2⟩
+
+/-- **Section 2, independence of `n`**, for `N = 5` groups of `n = 8`, `σ = 1`, and `α = 1/20`. -/
+theorem stop_prob_null_iff_model (c : ℝ) :
+    stdNormalSeq.real {x | ∃ k : Fin 5,
+        c ≤ |testStat 8 1 (fun j ω => 0 + √(2 * 1 ^ 2 / 8) * ω j) k x|} = 1 / 20 ↔
+      c = pocockConstant 5 (1 / 20) :=
+  stop_prob_null_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num) one_pos
+    (isNormalDesign_model (by norm_num) one_pos 0)
+
+/-- **Section 2, power**, for `N = 5` groups of `n = 8`, `σ = 1`, `δ = 1`, and critical value
+`2`. -/
+theorem stop_prob_eq_power_model :
+    stdNormalSeq.real {x | ∃ k : Fin 5,
+        2 ≤ |testStat 8 1 (fun j ω => 1 + √(2 * 1 ^ 2 / 8) * ω j) k x|} =
+      power 5 2 (Delta 8 1 1) :=
+  stop_prob_eq_power (by norm_num) (by norm_num) one_pos
+    (isNormalDesign_model (by norm_num) one_pos 1) 2
 
 end ExperimentLib.Pocock1977.WitnessApplied

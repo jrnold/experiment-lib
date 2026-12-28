@@ -34,9 +34,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `SchultzbergAnkargren.Paper.witness_bootIdx_eq_iff_three_applied` (Theorem 1): The hypotheses of `bootIdx_eq_iff_three` are satisfiable.
 - `SchultzbergAnkargren.Paper.witness_iL_le_Q_and_Q_le_iL_succ_applied` (Corollary 1): The hypotheses of `iL_le_Q_and_Q_le_iL_succ` hold for the CDF of the uniform law on `{1, …, 100}`.
 
-### Not formalized
+### Definitions and assumptions, not formalized
 
 - **Algorithm 2** (nit): The resampling Poisson bootstrap for the difference in quantiles; a definition (step 2 has `y_{c,j}` for `y_{t,j}`).
+
+### No claim to formalize
+
 - **Section 5.1**: Monte Carlo coverage of Algorithm 3 at `N = 10⁵`; empirical.
 - **Section 5.2**: Time and memory benchmarks; empirical.
 
@@ -44,7 +47,6 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - Build: `lake build ExperimentLib.Papers.SchultzbergAnkargren.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_schultzberg_ankargren.py`.
-- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_schultzberg_ankargren_franberg.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 

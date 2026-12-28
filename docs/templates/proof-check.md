@@ -101,7 +101,8 @@ paper (a finding).
 ## What is not formalized, and why
 
 <!--
-Each outline result that is not formalized gets `paper_not_formalized "<label>"` in Paper.lean,
+Each outline result that is not formalized gets `paper_not_formalized "<label>"` in Paper.lean
+(with a `(scope := …)` if it is not a claim),
 with the reason as its docstring (scripts/check-outline-coverage.py fails on an untagged
 result). Summarize those reasons here.
 -->

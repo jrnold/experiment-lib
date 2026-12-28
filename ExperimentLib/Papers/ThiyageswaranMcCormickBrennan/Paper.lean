@@ -60,11 +60,11 @@ open ExperimentLib.ResultsIndex
 /-! ### §2: the model and the estimator -/
 
 /-- Eq. (1): potential outcomes `α + g(zᵢ) + f(eᵢ) + εᵢ` of the fractional exposure. -/
-@[paper_result "Eq. (1)" (verdict := asStated)]
+@[paper_result "Eq. (1)" (verdict := asStated) (scope := definition)]
 alias eq_1 := outcome
 
 /-- Eq. (3): the linear model `α + βᵢzᵢ + γᵢeᵢ + εᵢ`. -/
-@[paper_result "Eq. (3)" (verdict := asStated)]
+@[paper_result "Eq. (3)" (verdict := asStated) (scope := definition)]
 alias eq_3 := linOutcome
 
 /-- Eq. (4)–(6): the ATE contrasts everyone treated with no one treated, and equals
@@ -74,11 +74,11 @@ alias eq_4 := gate_linOutcome
 
 /-- Eq. (7): the threshold-`h` HT estimator with events `{zᵢ = 1, eᵢ ≥ h}` and
 `{zᵢ = 0, eᵢ ≤ 1 − h}`. -/
-@[paper_result "Eq. (7)" (verdict := asStated)]
+@[paper_result "Eq. (7)" (verdict := asStated) (scope := definition)]
 alias eq_7 := htH
 
 /-- Eq. (9): the MSE-optimal threshold minimizes `Bias² + Var` of `τ̂_h` over the candidates. -/
-@[paper_result "Eq. (9)" (verdict := asStated)]
+@[paper_result "Eq. (9)" (verdict := asStated) (scope := definition)]
 alias eq_9 := IsMSEOptimal
 
 /-! ### §2.1 and Appendix A.7: the power-cycle toy results -/
@@ -164,15 +164,15 @@ alias witness_prop4_display_applied := WitnessApplied.prop4_display_applied
 /-! ### §4: assumptions and threshold selection -/
 
 /-- Assumption 1 (positivity): each unit has both assignments with positive probability. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1 := Positivity
 
 /-- Assumption 2: `e ↦ ψ(z, e)` has bounded variation on `[0, 1]` for each `z`. -/
-@[paper_result "Assumption 2" (verdict := asStated)]
+@[paper_result "Assumption 2" (verdict := asStated) (scope := definition)]
 alias assumption_2 := BoundedVariationPsi
 
 /-- Assumption 3: the closed neighborhoods have uniformly bounded size. -/
-@[paper_result "Assumption 3" (verdict := asStated)]
+@[paper_result "Assumption 3" (verdict := asStated) (scope := definition)]
 alias assumption_3 := BoundedFirstOrder
 
 /-- Assumption 3 holds for the empty graphs on `Fin (n + 1)`: every closed neighborhood has

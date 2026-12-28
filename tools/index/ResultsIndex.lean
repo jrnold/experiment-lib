@@ -236,6 +236,7 @@ def papersJson (envs : Array Environment) (entries : Array DeclEntry) :
       let mut witnesses := #[]
       let mut notes := #[]
       let mut labelVerdicts : Std.HashMap String String := {}
+      let mut labelScopes : Std.HashMap String String := {}
       let mut labelOrder := #[]
       for e in es do
         match e with
@@ -244,9 +245,10 @@ def papersJson (envs : Array Environment) (entries : Array DeclEntry) :
           problems := problems ++ bad
           results := results.push <| Json.mkObj <|
             [("label", toJson r.label), ("verdict", toJson r.verdict),
-             ("severity", toJson r.severity)] ++ fields
+             ("severity", toJson r.severity), ("scope", toJson r.scope)] ++ fields
           unless labelVerdicts.contains r.label do labelOrder := labelOrder.push r.label
           labelVerdicts := labelVerdicts.insert r.label r.verdict
+          labelScopes := labelScopes.insert r.label r.scope
         | .witness w =>
           let (fields, bad) ← declJson w.decl w.target
           problems := problems ++ bad
@@ -254,17 +256,20 @@ def papersJson (envs : Array Environment) (entries : Array DeclEntry) :
         | .note n =>
           notes := notes.push <| Json.mkObj
             [("label", toJson n.label), ("verdict", toJson "notFormalized"),
-             ("severity", toJson n.severity), ("reason", toJson n.reason),
+             ("severity", toJson n.severity), ("scope", toJson n.scope), ("reason", toJson n.reason),
              ("file", toJson file), ("line", toJson n.line)]
           unless labelVerdicts.contains n.label do labelOrder := labelOrder.push n.label
           labelVerdicts := labelVerdicts.insert n.label "notFormalized"
+          labelScopes := labelScopes.insert n.label n.scope
         | .paper _ => pure ()
       -- Verdict counts over distinct labels (a label tagged on several declarations counts once).
-      let counts := labelOrder.foldl (init := ({} : Std.HashMap String Nat)) fun c l =>
-        let v := labelVerdicts.getD l ""
-        c.insert v (c.getD v 0 + 1)
-      let countsJson := Json.mkObj <| (counts.toList.toArray.qsort (·.1 < ·.1)).toList.map
-        fun (k, n) => (k, toJson n)
+      -- `claimCounts` keeps only the labels that count toward the share formalized.
+      let tally (ls : Array String) (of : String → String) : Json :=
+        let counts := ls.foldl (init := ({} : Std.HashMap String Nat)) fun c l =>
+          c.insert (of l) (c.getD (of l) 0 + 1)
+        Json.mkObj <| (counts.toList.toArray.qsort (·.1 < ·.1)).toList.map fun (k, n) => (k, toJson n)
+      let verdictOf := fun l => labelVerdicts.getD l ""
+      let scopeOf := fun l => labelScopes.getD l "claim"
       papers := papers.push <| Json.mkObj [
         ("key", toJson (paperKey m)),
         ("module", toJson m.toString),
@@ -283,7 +288,9 @@ def papersJson (envs : Array Environment) (entries : Array DeclEntry) :
         ("folders", toJson p.folders),
         ("source", toJson p.source),
         ("review", toJson p.review),
-        ("verdictCounts", countsJson),
+        ("verdictCounts", tally labelOrder verdictOf),
+        ("claimCounts", tally (labelOrder.filter (scopeOf · == "claim")) verdictOf),
+        ("scopeCounts", tally labelOrder scopeOf),
         ("results", toJson results),
         ("witnesses", toJson witnesses),
         ("notFormalized", toJson notes)]

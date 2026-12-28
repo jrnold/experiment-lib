@@ -303,6 +303,88 @@ def test_eq13_is_not_eq8_counterexample():
     assert est == F(1, 2)
 
 
+def test_eq14_is_not_eq9_counterexample():
+    """Mirror of `Clustered.IEstar_ne_IEstarK`: outcomes respond only to the non-key plant.
+
+    With alpha = 1/2 and alpha' = 1/4, eq. (9) is 1/6 and eq. (14) is 1/8.
+    """
+    other = [1, 0, None]
+    Y = [
+        {
+            v: (F(0) if other[j] is None else F(v[CS[j].index(other[j])]))
+            for v in bits(len(CS[j]))
+        }
+        for j in range(3)
+    ]
+    pi, pi2 = bern_alloc(F(1, 2)), bern_alloc(F(1, 4))
+    for a in (0, 1):
+        ie = [IEij(Y, CS, pi, pi2, j, CKEY[j], a) for j in range(3)]
+        assert ie == [F(1, 4), F(1, 4), 0]
+        IEk = [
+            Ybark(Y, CS, pi, CKEY, CM, a, k) - Ybark(Y, CS, pi2, CKEY, CM, a, k)
+            for k in (0, 1)
+        ]
+        assert sum(ie) / 3 == F(1, 6)
+        assert sum(IEk) / 2 == F(1, 8)
+        # the size-weighted repair recovers eq. (9)
+        assert F(2, 3) * IEk[0] + F(1, 3) * IEk[1] == F(1, 6)
+
+
+def test_section6_sign_against_eq4():
+    """Under eq. (4), IE(a1, a2) = mean at a1 - mean at a2, so a fall of the outcome mean when the
+    allocation moves from a1 to a2 is a positive IE(a1, a2) (section 6 reads it as negative)."""
+    S = [(0, 1)]
+    Y = [{v: F(-v[1]) for v in bits(2)}]  # treating the non-key plant lowers the outcome
+    a1, a2 = F(1, 10), F(458, 1000)
+    lo, hi = bern_alloc(a1), bern_alloc(a2)
+    change = Yi(Y, S, hi, 0, 0, 0) - Yi(Y, S, lo, 0, 0, 0)
+    assert change == a1 - a2 < 0  # fewer events after the move from a1 to a2
+    assert IEij(Y, S, lo, hi, 0, 0, 0) == -change > 0
+
+
+def test_eq1_direct_effect_orientation():
+    """Eq. (1) is Y(a) - Y(a'), so a = 0, a' = 1 is not treating minus treating."""
+    Y = {0: F(0), 1: F(1)}  # treating raises the outcome by one
+
+    def eq1(a, a2):
+        return Y[a] - Y[a2]
+
+    assert eq1(0, 1) == -1  # the text's choice
+    assert eq1(1, 0) == 1  # "treating (vs. not treating)"
+
+
+def test_block_map_same_and_different_clusters():
+    """Mirror of `blockMap_same_diff`: equal sets within a cluster, disjoint sets across."""
+    for cP in itertools.product(range(2), repeat=3):
+        for cM in itertools.product(range(2), repeat=3):
+            sets = [{i for i in range(3) if cP[i] == cM[j]} for j in range(3)]
+            for j, k in itertools.product(range(3), repeat=2):
+                if cM[j] == cM[k]:
+                    assert sets[j] == sets[k]
+                else:
+                    assert not sets[j] & sets[k]
+
+
+def test_general_covariate_identification():
+    """Mirror of `GeneralSuper.integral_gIPW` with the witness propensity (1 + x)/3, x uniform on
+    [0, 1]: for every x the propensity-weighted average of eq. (15) is eq. (10), so the identity
+    holds under any law of x. Also the witness's floor 1/9."""
+    rng = random.Random(23)
+    S, key = [(0, 1), (0, 1)], [0, 1]
+    pi = bern_alloc(F(1, 2))
+    for _ in range(30):
+        x = F(rng.randint(0, 1000), 1000)
+        f = bernoulli(2, (1 + x) / 3)
+        assert sum(f.values()) == 1 and min(f.values()) >= F(1, 9)
+        Y = rand_Y(S, rng)
+        for a in (0, 1):
+            lhs = sum(
+                f[z] * sum(g(S, pi, j, key[j], a, z) * Y[j][z] for j in range(2)) / 2 / f[z]
+                for z in bits(2)
+            )
+            assert lhs == sum(Yi(Y, S, pi, j, key[j], a) for j in range(2)) / 2
+
+
 def test_weighted_identity_random_clusters():
     rng = random.Random(8)
     for _ in range(50):

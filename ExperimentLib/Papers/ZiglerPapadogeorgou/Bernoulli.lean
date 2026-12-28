@@ -3,7 +3,7 @@ The Bernoulli allocation of the application (§6) and the implementability of ke
 allocations, for Zigler & Papadogeorgou (arXiv:1807.08660v1).
 
 §6 sets `π(A^k_{(-i*)} | A_{i*} = a, α) = ∏_{p_{k ≠ i} ∈ T_j} α^{A_k} (1 − α)^{1 − A_k}`
-(`bernAlloc`); it is a probability (`bernAlloc_isProb`).
+(`bernAlloc`); its weights sum to one (`bernAlloc_isProb`).
 
 §5.1 describes `Ȳ^k(A_{i*} = a, α)` as "the cluster-level average potential outcome when `p*`
 receives treatment `a` and all other `p_i` in the cluster receive allocation program `α`". The key
@@ -72,7 +72,8 @@ lemma sum_prod_cb {ι : Type*} [Fintype ι] [DecidableEq ι] (α : ℝ) :
 noncomputable def bernAlloc (α : ℝ) : Alloc S := fun _ _ _ s => ∏ k, cb α (s k)
 
 omit [Fintype N] [Fintype M] [DecidableEq M] in
-/-- [The Bernoulli allocation is a probability](goal) for every `α`. -/
+/-- [The Bernoulli allocation's weights sum to one](goal), for every real `α`. They are nonnegative
+when `0 ≤ α ≤ 1`, which this statement doesn't say. -/
 theorem bernAlloc_isProb (α : ℝ) : IsProb (bernAlloc (S := S) α) :=
   fun _ _ _ => sum_prod_cb α
 

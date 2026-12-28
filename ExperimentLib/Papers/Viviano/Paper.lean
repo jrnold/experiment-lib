@@ -350,7 +350,7 @@ alias thm_C_1_witness := _root_.ExperimentLib.Viviano.WitnessV5.hetWorstObj_isBi
 
 /-- The semidefinite relaxation with K-means rounding is a heuristic; its guarantee is Theorem 3.4.
 -/
-paper_not_formalized "Algorithm 1"
+paper_not_formalized "Algorithm 1" (scope := definition)
 
 /-- The central limit step for general bounded variables with a dependency graph. The part Theorem
 4.1 needs is proved for `τ̂` at finite `n` (`thm_4_1_kolmogorov`, `thm_4_1_miss`); the lemma for

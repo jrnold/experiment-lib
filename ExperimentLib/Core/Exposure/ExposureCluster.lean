@@ -1,5 +1,5 @@
 /-
-M15b: exposure probabilities under graph cluster randomization.
+Exposure probabilities under graph cluster randomization.
 
 Paper-independent facts about the exposure conditions of `Exposure.lean` when clusters are
 treated independently with a common probability `p` (the design `design p` of
@@ -229,7 +229,8 @@ end Probabilities
 Bernoulli(`p`) coins with [weights](hyp:ws) and [threshold](hyp:T), computed by the paper's
 recursion `f(j, T) = p f(j−1, T − w_j) + (1 − p) f(j−1, T)`, peeling the head of the list, with
 the base case `f(0, T) = 1[T ≤ 0]` (the paper's base case `f(1, T) = p 1[T < w₁]` is wrong;
-see `Ugander.lean`). -/
+see `published_expProb_counterexample` in
+`Papers/UganderKarrerBackstromKleinberg/Ugander.lean`). -/
 noncomputable def tailProb (p : ℝ) : List ℕ → ℤ → ℝ
   | [], T => if T ≤ 0 then 1 else 0
   | w :: ws, T => p * tailProb p ws (T - w) + (1 - p) * tailProb p ws T

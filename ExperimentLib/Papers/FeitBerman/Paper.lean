@@ -42,7 +42,7 @@ open ExperimentLib.ResultsIndex
 /-! ### Section 1–3: hypothesis-test sizes and the symmetric test -/
 
 /-- Eq. (2): the hypothesis-test sample size `n_HT = z² 2s²/d²`. -/
-@[paper_result "Equation (2)" (verdict := asStated) (severity := nit)]
+@[paper_result "Equation (2)" (verdict := asStated) (severity := nit) (scope := definition)]
 alias eq_2 := nHT
 
 /-- Footnote 2's `n_FPC` misses its power target: for `{0, 0, 1, 1}` with one unit per arm,

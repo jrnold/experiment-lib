@@ -28,7 +28,8 @@ the conservative variance estimator.
   where `V^U2 = (T − m)⁻² ∑_k w_k (Ȳ_k(1)² + Ȳ_k(0)²)`, `w = 4` at the ends and `8` in the middle.
 * `phi_fStar`: `phi(𝕋*) = 16 m (T − 2m)`, so with `Minimax.phi_ge` (`fStar_minimax_risk`) `𝕋*` with
   fair coins is minimax optimal among all regular switchback designs, single-coin included.
-* `phi_ident`, `phi_ident_le`: for `m = 0`, `𝕋 = [T]` is optimal.
+* `phi_ident`, `phi_ident_le`: for `m = 0`, `𝕋 = [T]` minimizes `phi`. `Optimality.lean` states both
+  closed forms as minimax optimality.
 -/
 module
 

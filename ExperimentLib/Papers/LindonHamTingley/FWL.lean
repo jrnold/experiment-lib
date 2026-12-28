@@ -13,8 +13,8 @@ when `z - r ∈ K` and `r ⊥ K` (`IsResidual`); it is unique (`IsResidual.uniqu
 * Corollary 4.4 (`k = 1`, `d = 2`): the printed reparameterization keeps `Z̃† = Z̃E'`, the
   residual on `C(X)` alone. `printed_not_residual` shows this is not the residual on
   `C(X†) = C([X, ZN])` unless `E M N = 0`; `printedQuad_counterexample` shows that the printed
-  statistic differs from the classical `F` numerator and that the printed estimator `δ̂†` has a
-  nonzero mean under the null `Eδ = 0`. `sq_mul_correctedGram_eq_classicalQuad` proves the repair:
+  statistic differs from the classical `F` numerator (`PrintedContrast.lean` refutes the
+  test-martingale claim itself). `sq_mul_correctedGram_eq_classicalQuad` proves the repair:
   with the true residual `(I - P_{X†}) Z E'` (squared norm `correctedGram`) and `δ̂† = Eδ̂/(EE')`,
   the statistic is the classical `F` numerator `(Eδ̂)²/(E M⁻¹ E')`.
 -/
@@ -156,10 +156,11 @@ theorem printed_not_residual {K : Submodule ℝ V} {ze zn re rn : V} (hn : IsRes
   rw [inner_sub_right, h1, zero_sub, neg_eq_zero] at h2
   exact hne h2
 
-/-- **Corollary 4.4 is false as printed.** With `Z̃'Z̃ = [[2, 1], [1, 1]]`, the contrast
-`E = (1, 0)` and `δ̂ = (0, 1)`, the printed statistic is `1/2` but the classical `F` numerator
-is `0`; and under the null `Eδ = 0` with `δ = (0, 1)` the printed estimator has mean `1/2`, so
-its law depends on the nuisance coefficient. -/
+/-- **Corollary 4.4: the printed statistic is not the `F` numerator.** With
+`Z̃'Z̃ = [[2, 1], [1, 1]]`, the contrast `E = (1, 0)`, and `δ̂ = (0, 1)`, the printed statistic is
+`1/2` but the classical `F` numerator is `0`. The last conjunct evaluates the printed linear map
+`δ̂ ↦ δ̂†` at `(0, 1)`: `δ̂†` is linear in `δ̂`, so by hand its mean at the null value
+`δ = (0, 1)` is `1/2`. -/
 theorem printedQuad_counterexample :
     printedQuad 2 1 1 (1, 0) (0, 1) = 1 / 2 ∧ classicalQuad 2 1 1 (1, 0) (0, 1) = 0 ∧
       bil 2 1 1 (1, 0) (nullDir (1, 0)) ≠ 0 ∧ printedEst 2 1 1 (1, 0) (0, 1) = 1 / 2 := by

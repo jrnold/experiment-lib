@@ -10,10 +10,14 @@ For `K` arms with observed means `mₖ` and squared standard errors `σₖ²`, E
 * `abs_js_sub_le`: for `K ≥ 3`, `|mₖᴶˢ − mₖ| ≤ √(σₖ² (K − 3))` for every data vector. The paper's
   consistency argument (§2) needs `(K − 3)/s²` to converge to a constant, which fails when all
   `μₖ` are equal; this bound gives consistency without it (`tendstoInMeasure_js`).
-* `xi_scale_free`: with equal true means and equal `σ²`, `ξₖ` does not depend on `σ`, so it does
-  not tend to zero as the sample grows (the step of §2 that fails).
-* `js_eq_self_of_card_three`: at `K = 3` the estimator is the sample mean, so it cannot improve
-  on it (§3.1 reports gains "so long as there are three arms").
+* `xi_scale_free`: with equal true means and equal `σ²`, `ξₖ` does not depend on `σ`. For `K ≥ 4`
+  and sample means that are not all equal it is positive, so it does not tend to zero as the
+  sample grows (`not_tendsto_xi_zero`, the step of §2 that fails).
+* `js_eq_self_of_card_three`, `risk_eq_of_card_three`: at `K = 3` the estimator is the sample mean,
+  so it cannot improve on it (§3.1 reports gains "so long as there are three arms").
+* `ebRaw`, `ebPos`: Appendix A's estimators with a common `σ²`, Eq. (6) with `ξ` not capped and its
+  positive-part version. The second is Eq. (1) at equal `σₖ` (`ebPos_eq_js`); the two agree when
+  `σ²(K − 3) ≤ s²` (`ebRaw_eq_ebPos`) and differ otherwise (`ebRaw_ne_ebPos_example`).
 * `xi_neg_of_card_lt_three`: at `K ≤ 2`, `ξₖ < 0` and Eq. (1) moves arms away from `m̄`.
 -/
 module
@@ -21,6 +25,7 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 @[expose] public section
 
@@ -46,6 +51,26 @@ noncomputable def xi (σ2 : ι → ℝ) (m : ι → ℝ) (k : ι) : ℝ :=
 /-- Eq. (1): the positive-part James–Stein estimator `mₖᴶˢ = m̄ + (1 − ξₖ)(mₖ − m̄)`. -/
 noncomputable def js (σ2 : ι → ℝ) (m : ι → ℝ) (k : ι) : ℝ :=
   mbar m + (1 - xi σ2 m k) * (m k - mbar m)
+
+/-- Appendix A's `ξ = σ² / (s²/(K − 3))` with a common `σ²`, not capped at one. -/
+noncomputable def ebXi (σsq : ℝ) (m : ι → ℝ) : ℝ := σsq * ((Fintype.card ι : ℝ) - 3) / s2 m
+
+/-- Eq. (6): the empirical Bayes (James–Stein) estimator `m̄ + (1 − ξ)(mₖ − m̄)`, with `ξ` not
+capped. -/
+noncomputable def ebRaw (σsq : ℝ) (m : ι → ℝ) (k : ι) : ℝ :=
+  mbar m + (1 - ebXi σsq m) * (m k - mbar m)
+
+/-- Appendix A, positive part: Eq. (6) with `ξ` restricted to be at most one. -/
+noncomputable def ebPos (σsq : ℝ) (m : ι → ℝ) (k : ι) : ℝ :=
+  mbar m + (1 - min (ebXi σsq m) 1) * (m k - mbar m)
+
+/-- The positive-part estimator of Appendix A is Eq. (1) with a common standard error. -/
+theorem ebPos_eq_js (σsq : ℝ) (m : ι → ℝ) (k : ι) : ebPos σsq m k = js (fun _ => σsq) m k := rfl
+
+/-- Eq. (6) and its positive part agree when the cap does not bind. -/
+theorem ebRaw_eq_ebPos {σsq : ℝ} {m : ι → ℝ} (h : ebXi σsq m ≤ 1) (k : ι) :
+    ebRaw σsq m k = ebPos σsq m k := by
+  unfold ebRaw ebPos; rw [min_eq_left h]
 
 lemma s2_nonneg (m : ι → ℝ) : 0 ≤ s2 m := sum_nonneg fun _ _ => sq_nonneg _
 
@@ -98,6 +123,19 @@ theorem js_eq_self_of_card_three (σ2 m : ι → ℝ) (k : ι) (hK : Fintype.car
     unfold xi; rw [hK]; norm_num
   unfold js; rw [hξ]; ring
 
+/-- At `K = 3`, Eq. (1) and the sample means have the same compound MSE, whatever the law of the
+data, the true means, and the standard errors. -/
+theorem risk_eq_of_card_three (hK : Fintype.card ι = 3) {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) (M : Ω → ι → ℝ) (σ2 μ : ι → ℝ) :
+    ∫ ω, ∑ k, (js σ2 (M ω) k - μ k) ^ 2 ∂P = ∫ ω, ∑ k, (M ω k - μ k) ^ 2 ∂P := by
+  simp_rw [js_eq_self_of_card_three σ2 _ _ hK]
+
+/-- For `K ≥ 4`, `σₖ² > 0`, and sample means that are not all equal, `ξₖ > 0`. -/
+theorem xi_pos {σ2 m : ι → ℝ} {k : ι} (hK : 4 ≤ Fintype.card ι) (hσ : 0 < σ2 k)
+    (hS : 0 < s2 m) : 0 < xi σ2 m k := by
+  have hK' : (4 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hK
+  exact lt_min (div_pos (mul_pos hσ (by linarith)) hS) one_pos
+
 /-- At `K ≤ 2` with `σₖ² > 0` and `s² > 0`, `ξₖ < 0`: Eq. (1) expands away from `m̄`. -/
 theorem xi_neg_of_card_lt_three {σ2 m : ι → ℝ} {k : ι} (hK : Fintype.card ι < 3)
     (hσ : 0 < σ2 k) (hS : 0 < s2 m) : xi σ2 m k < 0 := by
@@ -116,14 +154,25 @@ lemma s2_affine [Nonempty ι] (c σ : ℝ) (x : ι → ℝ) : s2 (fun k => c + �
   unfold s2; rw [mbar_affine, mul_sum]
   exact sum_congr rfl fun _ _ => by ring
 
-/-- §2's consistency step fails at equal means: with `mₖ = c + σ xₖ` (equal true means, common
-standard error `σ`), the factor `ξₖ` is the same for every `σ ≠ 0`, so it does not tend to zero. -/
+/-- With `mₖ = c + σ xₖ` (equal true means, common standard error `σ`), the factor `ξₖ` is the same
+for every `σ ≠ 0`. -/
 theorem xi_scale_free [Nonempty ι] (c : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (x : ι → ℝ) (k : ι) :
     xi (fun _ => σ ^ 2) (fun j => c + σ * x j) k = xi (fun _ => 1) x k := by
   unfold xi; rw [s2_affine]
   congr 1
   have : σ ^ 2 ≠ 0 := pow_ne_zero 2 hσ
   rw [mul_div_mul_left _ _ this, one_mul]
+
+/-- **§2's consistency step fails at equal means.** For `K ≥ 4`, let `mₖ⁽ⁿ⁾ = c + σₙ xₖ` with equal
+true means `c`, common standard errors `σₙ`, and noise `x` whose coordinates are not all equal.
+Then `ξₖ` does not tend to zero, whatever the sequence `σₙ`. -/
+theorem not_tendsto_xi_zero (hK : 4 ≤ Fintype.card ι) (c : ℝ) {σ : ℕ → ℝ} (hσ : ∀ n, σ n ≠ 0)
+    {x : ι → ℝ} (hx : 0 < s2 x) (k : ι) :
+    ¬ Tendsto (fun n => xi (fun _ => σ n ^ 2) (fun j => c + σ n * x j) k) atTop (𝓝 0) := by
+  have : Nonempty ι := ⟨k⟩
+  simp_rw [fun n => xi_scale_free c (hσ n) x k]
+  intro h
+  exact (xi_pos (σ2 := fun _ => 1) hK one_pos hx).ne' (tendsto_nhds_unique tendsto_const_nhds h)
 
 /-- Pointwise form of consistency: `|mₖᴶˢ − μₖ| ≤ |mₖ − μₖ| + √(σₖ² (K − 3))`. -/
 theorem abs_js_sub_target_le {σ2 : ι → ℝ} (m : ι → ℝ) {k : ι} (μk : ℝ)
@@ -172,6 +221,25 @@ theorem tendstoInMeasure_js {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     rw [ENNReal.ofReal_lt_ofReal_iff (by linarith)]
     linarith
   exact absurd (hω.trans_lt this) (not_lt.2 hδε)
+
+/-- Four sample means close together: `m = (−1/10, 0, 0, 1/10)`. -/
+noncomputable def closeM : Fin 4 → ℝ := ![-(1 / 10), 0, 0, 1 / 10]
+
+lemma mbar_closeM : mbar closeM = 0 := by
+  simp [mbar, closeM, Fin.sum_univ_four]
+
+lemma s2_closeM : s2 closeM = 1 / 50 := by
+  rw [s2, mbar_closeM]; simp [closeM, Fin.sum_univ_four]; norm_num
+
+lemma xi_closeM (k : Fin 4) : xi (fun _ => 1) closeM k = 1 := by
+  rw [xi, s2_closeM]; norm_num
+
+/-- With `σ = 1` and the data `closeM`, Eq. (6) and its positive part differ: at arm 1 they are
+`49/10` and `0`. The uncapped `ξ` is `50`. -/
+theorem ebRaw_ne_ebPos_example : ebRaw 1 closeM 0 = 49 / 10 ∧ ebPos 1 closeM 0 = 0 := by
+  constructor
+  · rw [ebRaw, ebXi, s2_closeM, mbar_closeM]; norm_num [closeM]
+  · rw [ebPos_eq_js, js, xi_closeM, mbar_closeM]; norm_num
 
 end DimmeryBakshySekhon
 end ExperimentLib

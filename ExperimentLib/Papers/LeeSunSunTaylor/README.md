@@ -25,7 +25,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Lemma 5.1 | As stated |  | `LeeSunSunTaylor.Paper.lemma_5_1`, `LeeSunSunTaylor.Paper.lemma_5_1_slice`, `LeeSunSunTaylor.Paper.lemma_5_1_indep` |
 | Theorem 5.2 | As stated | nit | `LeeSunSunTaylor.Paper.theorem_5_2`, `LeeSunSunTaylor.Paper.theorem_5_2_furthermore`, `LeeSunSunTaylor.Paper.theorem_5_2_lasso` |
 | Theorem 5.3 | Corrected | moderate | `LeeSunSunTaylor.Paper.theorem_5_3_counterexample`, `LeeSunSunTaylor.Paper.theorem_5_3`, `LeeSunSunTaylor.Paper.theorem_5_3_set` |
-| Theorem 6.1 | Corrected | moderate | `LeeSunSunTaylor.Paper.theorem_6_1`, `LeeSunSunTaylor.Paper.theorem_6_1_general`, `LeeSunSunTaylor.Paper.theorem_6_1_interval` |
+| Theorem 6.1 | Corrected | major | `LeeSunSunTaylor.Paper.theorem_6_1`, `LeeSunSunTaylor.Paper.theorem_6_1_general`, `LeeSunSunTaylor.Paper.theorem_6_1_interval` |
 | Lemma A.1 | As stated | minor | `LeeSunSunTaylor.Paper.lemma_A_1` |
 
 ### Non-vacuity witnesses
@@ -58,10 +58,10 @@ in [`docs/notes/lee-sun-sun-taylor-proof-check.md`](../../../docs/notes/lee-sun-
   patterns, dropping the condition `V0_s >= 0`. The printed pivot is not uniform: Lean gives a
   counterexample with `y ~ N(0, I_2)` (`theorem_5_3_counterexample`, conditional probability
   0.5685 instead of 1/2) and proves the corrected union pivot (`theorem_5_3`).
-- **Theorem 6.1** (moderate) uses Theorem 5.3's truncation set, which is wrong. Lean proves exact
+- **Theorem 6.1** (major) uses Theorem 5.3's truncation set, which is wrong. Lean proves exact
   conditional coverage with the corrected set (`theorem_6_1`), of the inverted set
-  `C = {beta : alpha/2 <= F_beta <= 1 - alpha/2}`, not of `[L, U]`, and assuming `a' S a > 0` for
-  every row `a` of `A_0`. The failure of the printed interval
+  `C = {beta : alpha/2 <= F_beta <= 1 - alpha/2}`, not of `[L, U]`, and assuming that every
+  row `a` of `A_0` has `a' S a > 0` or is zero with nonzero offsets. The failure of the printed interval
   for the lasso itself is shown numerically, not in Lean: in a two-column design with correlation
   0.6, the printed 90% interval covers with conditional probability 0.8614
   (`test_theorem_6_1_lasso_counterexample`).
@@ -70,14 +70,14 @@ in [`docs/notes/lee-sun-sun-taylor-proof-check.md`](../../../docs/notes/lee-sun-
 - **Theorem 4.3** (minor) prints `Ay <= b`, but the inactive block must be strict; counterexample
   at `y = (2, 1)`. **Corollary 4.4** (minor) inherits the error and fails at the same point
   (`corollary_4_4_counterexample`). The two events agree almost surely when every row `a` of
-  `A_0` has `a' S a > 0`.
+  `A_0` has `a' S a > 0` or is zero with a nonzero offset.
 - **Lemma A.1's proof** (minor) claims strict decrease at every `x`, false outside the truncation
   set; **Theorem 6.1** asserts unique finite endpoints without proof (Lean proves the inverted set
   is an interval with exact coverage, not that its endpoints are finite).
 - The pivot for one sign pattern (`theorem_5_2_lasso`) needs no condition on `A_0`. The coverage
-  theorem for the model event assumes `a' S a > 0` for every row `a` of `A_0`, which the paper
-  does not state. This excludes models whose columns span `R^n` (such as `|E| = n < p`), where
-  `A_0 = 0` and the inactive constraint does not depend on `y`.
+  theorem for the model event assumes that every row `a` of `A_0` has `a' S a > 0` or is zero with
+  nonzero offsets. Designs in general position with `S = sigma^2 I` satisfy this (by hand, not in
+  Lean).
 - PaperLib has the lasso KKT characterization (`LassoScreening`), cited as an extra alias; the local
   version is kept for the explicit subgradient. PaperLib v4.36.0 also had the polyhedral lemma and
   the single-polyhedron pivot, which v4.37.0 removed (see the note's "Upstream search").

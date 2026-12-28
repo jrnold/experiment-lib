@@ -1,6 +1,6 @@
 /-
 M20: Sussman & Airoldi (arXiv:1702.03578), §6.2: MIV LUEs under SANIA, and the constant-prior
-results. See `../docs/notes/sussman-airoldi-proof-check.md`.
+results. See `docs/notes/sussman-airoldi-proof-check.md`.
 
 * **Theorem 6.2** (`sania_isMIV`): for a prior on SANIA parameters that is uncorrelated across
   units, the MIV LUE of `β̄` has weights `(C_{i,d}/∑_d C_{i,d}) (2zᵢ − 1)/(n Pr[zᵢ, dᵢᶻ = d])` with
@@ -454,6 +454,53 @@ lemma E_unit_eq (hvt : VertexTransitive g) (D : FiniteDesign (U → Bool))
   exact Finset.sum_congr rfl fun z _ => by
     rw [he, hD σ hσ z]; exact congrArg (D.p z * ·) (hF σ hσ z i)
 
+omit [Fintype U] in
+lemma IsAut.trans {σ ρ : Equiv.Perm U} (hσ : IsAut g σ) (hρ : IsAut g ρ) :
+    IsAut g (σ.trans ρ) := fun i j => (hρ (σ i) (σ j)).trans (hσ i j)
+
+omit [Fintype U] in
+lemma IsAut.symm {σ : Equiv.Perm U} (hσ : IsAut g σ) : IsAut g σ.symm := fun i j => by
+  simpa using (hσ (σ.symm i) (σ.symm j)).symm
+
+omit [Fintype U] in
+/-- **Lemma B.4.** On a [vertex-transitive network](hyp:hvt), [as many automorphisms map `i` to
+`j` as map `i` to `k`](goal). -/
+theorem card_aut_map_eq (hvt : VertexTransitive g) (i j k : U) :
+    Nat.card {σ : Equiv.Perm U // IsAut g σ ∧ σ i = j}
+      = Nat.card {σ : Equiv.Perm U // IsAut g σ ∧ σ i = k} := by
+  obtain ⟨ρ, hρ, hjk⟩ := hvt j k
+  refine Nat.card_congr
+    { toFun := fun σ => ⟨σ.1.trans ρ, σ.2.1.trans hρ, by simp [σ.2.2, hjk]⟩
+      invFun := fun σ => ⟨σ.1.trans ρ.symm, σ.2.1.trans hρ.symm, by simp [σ.2.2, ← hjk]⟩
+      left_inv := fun σ => by ext; simp
+      right_inv := fun σ => by ext; simp }
+
+/-- **Lemma B.5.** On a [vertex-transitive network](hyp:hvt), with [a design invariant under
+automorphisms](hyp:hD) and [supported on the orbit of one assignment `z₀`](hyp:horb), [unit `i`
+has own treatment `t` and treated degree `d` with probability `n_{t,d}(z₀) / n`](goal). -/
+theorem Pr_cell_eq_cellCount_div (hvt : VertexTransitive g) (D : FiniteDesign (U → Bool))
+    (hD : ∀ σ, IsAut g σ → ∀ z, D.p (z ∘ σ.symm) = D.p z) (z₀ : U → Bool)
+    (horb : ∀ z, D.p z ≠ 0 → ∃ σ, IsAut g σ ∧ z = z₀ ∘ σ.symm) (i : U) (t : Bool) (d : ℕ) :
+    D.Pr (fun z => z i = t ∧ g.tdeg z i = d)
+      = (cellCount g z₀ t d : ℝ) / (Fintype.card U : ℝ) := by
+  have hU : (0 : ℝ) < Fintype.card U := card_pos_of i
+  let F : (U → Bool) → U → ℝ := fun z j => if z j = t ∧ g.tdeg z j = d then 1 else 0
+  have heq := E_unit_eq hvt D hD F
+    (fun σ hσ z j => by simp only [F, tdeg_aut hσ, Function.comp_apply, Equiv.symm_apply_apply]) i
+  have hcount : ∀ z, ∑ j, F z j = (cellCount g z t d : ℝ) := fun z => by
+    simp [F, cellCount, Finset.sum_boole]
+  have hsum : (Fintype.card U : ℝ) * D.E (fun z => F z i) = (cellCount g z₀ t d : ℝ) := by
+    calc (Fintype.card U : ℝ) * D.E (fun z => F z i) = D.E (fun z => ∑ j, F z j) := by
+          rw [FiniteDesign.E_sum, Finset.sum_congr rfl fun j _ => heq j, Finset.sum_const,
+            Finset.card_univ, nsmul_eq_mul]
+      _ = D.E (fun _ => (cellCount g z₀ t d : ℝ)) :=
+          E_congr_supp D fun z hz => by
+            obtain ⟨σ, hσ, rfl⟩ := horb z hz
+            rw [hcount, cellCount_aut hσ]
+      _ = _ := by simp [FiniteDesign.E, ← Finset.sum_mul, D.p_sum]
+  rw [eq_div_iff hU.ne', mul_comm, ← hsum]
+  rfl
+
 /-- **Proposition 6.5 (unbiasedness).** On a [vertex-transitive network](hyp:hvt), with [a design
 invariant under automorphisms](hyp:hD) and [supported on balanced assignments](hyp:hbal), [the
 stratified difference in means is an LUE of `β̄` under SANIA](goal) (with no constant-effect
@@ -497,10 +544,11 @@ theorem stratNaive_isLUE (hvt : VertexTransitive g) (D : FiniteDesign (U → Boo
           (g.tdeg z i) from rfl, this]
     simp [FiniteDesign.E]
 
-/-- **Proposition 6.5 (optimality).** Under the hypotheses of `stratNaive_isLUE`, for [every
-nonnegative weighting](hyp:hq) of SANIA outcomes whose parameters [`αc`, `βc`, `Γc`](hyp:αc,βc,Γc)
-are equal across units, [the stratified difference in means has zero integrated variance, so no LUE
-does better](goal). -/
+/-- **Proposition 6.5 (zero integrated variance).** For [a design supported on balanced
+assignments](hyp:hbal) and [every nonnegative weighting](hyp:hq) of SANIA outcomes whose
+parameters [`αc`, `βc`, `Γc`](hyp:αc,βc,Γc) are equal across units, [the stratified difference in
+means has zero integrated variance, so no weights do better](goal). Unbiasedness needs more
+(`stratNaive_isLUE`); the two are combined in `SussmanAiroldi.stratNaive_isLUE_isMIV`. -/
 theorem stratNaive_isMIV {S : Type*} [Fintype S] (D : FiniteDesign (U → Bool))
     (hbal : ∀ z, D.p z ≠ 0 → Balanced g z) (q : S → ℝ) (hq : ∀ s, 0 ≤ q s)
     (αc βc : S → ℝ) (Γc : S → ℕ → ℝ) (w : (U → Bool) → U → ℝ) :

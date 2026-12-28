@@ -4,9 +4,10 @@ Section 3 of Lindon & Malek (arXiv:2011.03567v2): inhomogeneous Bernoulli proces
 Arm `i` is assigned with probability `ρᵢ` and succeeds with probability `p_i(t) = e^{μ(t)} e^{δᵢ}`.
 Only successes are recorded; the arm of each success is the categorical observation.
 
-* `softmaxρ ρ δ` is `σ_ρ(δ)`, the right side of eq. (12). `arm_prob_eq_softmaxρ`: the arm of a
-  success at time `t` has law `σ_ρ(δ)`, free of `μ(t)`; `first_success_arm_prob_eq`: the same for
-  the first success among independent units at times `t_0, t_1, …`, whatever the `μ(t_k)`.
+* `softmaxρ ρ δ` is `σ_ρ(δ)`, the right side of eq. (12). `arm_prob_eq_softmaxρ` and
+  `first_success_arm_prob_eq` are the algebra of eq. (12) for one unit and for the first success
+  among units at times `t_0, t_1, …`. The statements about random arms and outcomes are in
+  `SuccessArms.lean`.
 * Identifiability (text after eq. (12)): `softmaxρ_add_const`, `softmaxρ_eq_iff` (`σ_ρ(δ)`
   determines `δ` up to an additive constant), `contrast_eq_of_softmaxρ_eq` (contrasts are
   identified), `contrast_eq_log`, `softmaxρ_eq_self_iff` (equal success probabilities iff
@@ -16,7 +17,7 @@ Only successes are recorded; the arm of each success is the categorical observat
 * `lUpper`, `lLower`, `contrast_interval_coverage`: **Corollary 3.2**, simultaneous confidence
   sequences for all contrasts, with the bounds in `EReal` (they can be infinite). `lUpper_eq_top`:
   for `∑ aᵢ ≠ 0` the upper bound is `⊤`, so only contrasts give finite bounds.
-* `composite_test`: rejecting `H` once `H ∩ K_n(u) = ∅` has size `u`.
+* `composite_test`: rejecting `H` once `H ∩ K_n(u) = ∅` has size at most `u`.
 
 Programs (14) and (15) are in `Programs.lean`.
 -/
@@ -80,6 +81,17 @@ theorem first_success_arm_prob_eq (ρ δ : ι → ℝ) (hZ : ∑ j, ρ j * exp (
   refine sum_congr rfl fun k _ => ?_
   rw [hqk k, softmaxρ]
   field_simp
+
+/-- `∑ ρⱼ e^{δⱼ} > 0` for a probability vector `ρ`, zero entries allowed. -/
+lemma sum_rho_exp_pos_of_sum_eq_one {ρ : ι → ℝ} (hρ : ∀ i, 0 ≤ ρ i) (hρ1 : ∑ i, ρ i = 1)
+    (δ : ι → ℝ) : 0 < ∑ j, ρ j * exp (δ j) := by
+  have h0 : ∀ j ∈ univ, 0 ≤ ρ j * exp (δ j) := fun j _ => mul_nonneg (hρ j) (exp_pos _).le
+  refine lt_of_le_of_ne (sum_nonneg h0) fun h => ?_
+  have hz := (sum_eq_zero_iff_of_nonneg h0).1 h.symm
+  have : ∑ i, ρ i = 0 := sum_eq_zero fun j hj =>
+    (mul_eq_zero.1 (hz j hj)).resolve_right (exp_pos _).ne'
+  rw [hρ1] at this
+  exact one_ne_zero this
 
 /-! ### Identifiability -/
 

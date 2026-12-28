@@ -31,7 +31,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Footnote 7 | As stated |  | `JohnsonLewisNubbemeyer.Paper.fn_7`, `JohnsonLewisNubbemeyer.Paper.fn_7_roots`, `JohnsonLewisNubbemeyer.Paper.fn_7_value` |
 | Appendix A | As stated |  | `JohnsonLewisNubbemeyer.Paper.app_A_identity`, `JohnsonLewisNubbemeyer.Paper.app_A_le`, `JohnsonLewisNubbemeyer.Paper.app_A_nonzero` |
 
-### Not formalized
+### Tables of numbers and computed values
 
 - **Section 5.3, cost claims** (nit): Section 5.3's cost figures are arithmetic on rounded inputs, recomputed in the mirror test: "save 58%" is `1 - 3/7 = 57.1%`, the "$45,000" PSA cost is `$30,500 × 10/7 = $43,571`, and "costs fall 83%" uses `p = 6%` (`p = 5.56%` gives 84%).
 

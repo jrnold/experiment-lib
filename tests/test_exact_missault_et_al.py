@@ -570,3 +570,235 @@ def test_lemma1_decomposition_fails_shared_switchback():
     v = var(des, lambda W: tau_lag_hat(des, Y, W, 1))
     per_unit = sum(var(des, lambda W, n=n: ite1(W, n)) for n in range(2)) / 4
     assert v == 3 and per_unit == F(3, 2)
+
+
+# ---------------------------------------------------------------------------------------------
+# Theorems 1 and 2: "a consistent estimator of the standard error" is false
+
+
+def unit_lag_hats(des, Y, lag):
+    """{W: [ITE_n^(lag)(W) for n]} for every supported W (lag 0 is Theorem 1's ITE_n)."""
+    N, S = len(des[0][1]), len(des[0][1][0])
+    probs = {
+        (n, s, b): pr(des, lambda V, n=n, s=s, b=b: win(V, n, s, lag, b))
+        for n in range(N)
+        for s in range(lag, S)
+        for b in (0, 1)
+    }
+    assert all(q > 0 for q in probs.values())
+    out = {}
+    for _, W in des:
+        out[W] = [
+            sum(
+                Y(n, s, W[n])
+                * (
+                    F(int(win(W, n, s, lag, 1))) / probs[n, s, 1]
+                    - F(int(win(W, n, s, lag, 0))) / probs[n, s, 0]
+                )
+                for s in range(lag, S)
+            )
+            / (S - lag)
+            for n in range(N)
+        ]
+    return out
+
+
+def sig2_and_var(des, Y, lag):
+    """(E[sigma-hat^2], Var(tau-hat)) at a given lag."""
+    hats = unit_lag_hats(des, Y, lag)
+    N = len(des[0][1])
+    return (
+        E(des, lambda W: sigma2(hats[W])),
+        var(des, lambda W: sum(hats[W]) / N),
+    )
+
+
+def switchback(N, S, r):
+    """The paper's switchback design: r of the S steps, the same for every unit."""
+    return uniform([(row,) * N for row in rows_with(S, r)])
+
+
+def test_standard_error_zero_under_switchback():
+    """Lean: standard_error_counterexample and standard_error_counterexample_lag."""
+    for N in (2, 3, 7):
+        des = switchback(N, 2, 1)
+        hats = unit_lag_hats(des, lambda _n, s, w: F(w[s] * (s == 0)), 0)
+        assert all(sigma2(hats[W]) == 0 for _, W in des)
+        assert sig2_and_var(des, lambda _n, s, w: F(w[s] * (s == 0)), 0) == (0, F(1, 4))
+        des = switchback(N, 4, 2)
+        assert all(
+            pr(des, lambda W, s=s, b=b: win(W, 0, s, 1, b)) == F(1, 6)
+            for s in (1, 2, 3)
+            for b in (0, 1)
+        )
+        assert sig2_and_var(des, lambda _n, s, w: F(w[s] * (s == 1)), 1) == (0, F(5, 9))
+
+
+def test_independent_coins_unequal_effects_not_consistent():
+    """Y_{n,s}(w) = e_n w_s, e alternating 1 and 3, iid fair coins, S steps, N units.
+
+    Var = 5/(S N) and E[sigma-hat^2] = Var + 1/(N - 1), so the ratio tends to 1 + S/5:
+    6/5 for S = 1 and 7/5 for S = 2.
+    """
+    for S, Ns in ((1, (2, 4, 6)), (2, (2, 4))):
+        for N in Ns:
+            Y = lambda n, s, w: F((1 if n % 2 == 0 else 3) * w[s])
+            sig, v = sig2_and_var(iid(N, S, F(1, 2)), Y, 0)
+            assert v == F(5, S * N) and sig == v + F(1, N - 1)
+            assert sig / v == 1 + F(S * N, 5 * (N - 1))
+
+
+def test_complement_copies_anticonservative_for_every_size():
+    """M independent copies of the N = 2, S = 4 complement pair: the ratio tends to 3/4."""
+    rows = rows_with(4, 2)
+    comp = lambda r: tuple(1 - b for b in r)
+    for M in (1, 2, 3):
+        des = uniform(
+            tuple(x for r in ch for x in (r, comp(r)))
+            for ch in itertools.product(rows, repeat=M)
+        )
+        assert all(balanced(W, F(1, 2)) for _, W in des)
+        Y = lambda n, s, w: F(w[s] * (s == (3 if n % 2 == 0 else 2)))
+        sig, v = sig2_and_var(des, Y, 0)
+        assert v == F(1, 24 * M)
+        assert sig == F(1, 32 * M) - F(1, 96 * M * (2 * M - 1))
+        assert sig < v
+
+
+def independent_rows(row_laws):
+    out = []
+    for ch in itertools.product(*row_laws):
+        out.append((math.prod((p for p, _ in ch), start=F(1)), tuple(r for _, r in ch)))
+    return out
+
+
+def test_independent_rows_lagged_decomposition_and_conservative():
+    """Independent rows: Var = (1/N^2) sum Var(unit), and Var <= E[sigma-hat^2], lags 0 to 2."""
+    rng = random.Random(5)
+    rows = list(itertools.product((0, 1), repeat=3))
+    for _ in range(6):
+        laws = []
+        for _n in range(2):
+            ws = [F(rng.randint(1, 5)) for _ in rows]
+            laws.append([(w / sum(ws), r) for w, r in zip(ws, rows, strict=True)])
+        des = independent_rows(laws)
+        Y = carry_model(1, rng)
+        for lag in (0, 1, 2):
+            hats = unit_lag_hats(des, Y, lag)
+            sig, v = sig2_and_var(des, Y, lag)
+            assert v == sum(var(des, lambda W, n=n, hats=hats: hats[W][n]) for n in range(2)) / 4
+            assert v <= sig
+
+
+def test_coin_sampler_regular():
+    """Two units, S = 4, breakpoints {1, 3}, q = (1/3, 3/4): marginals, constancy, windows."""
+    row = [(p, W[0]) for p, W in block_coin_design(4, (0, 2), (F(1, 3), F(3, 4)))]
+    des = independent_rows([row, row])
+    for n in range(2):
+        assert [marg(des, n, s) for s in range(4)] == [F(1, 3)] * 2 + [F(3, 4)] * 2
+        assert all(W[n][0] == W[n][1] and W[n][2] == W[n][3] for _, W in des)
+    assert collapse(des)[((1,) * 4,) * 2] == F(1, 16)
+    rng = random.Random(6)
+    Y = carry_model(1, rng)
+    hats = unit_lag_hats(des, Y, 2)
+    assert E(des, lambda W: sum(hats[W]) / 2) == tau_lag(2, 4, 2, Y)
+
+
+# ---------------------------------------------------------------------------------------------
+# Lemma 1: the printed program with K fixed
+
+
+def lemma1_objective(S, m, bps):
+    """bps = (1 = s_0, ..., s_K), 1-indexed as in the paper."""
+    s = [*bps, S + 1]
+    K = len(bps) - 1
+    return (
+        4 * sum((s[k + 1] - s[k]) ** 2 for k in range(K + 1))
+        + 8 * m * (s[K] - s[1])
+        + 4 * m * m * K
+        - 4 * m * m
+        + 4 * sum(max(m - s[k + 1] + s[k], 0) ** 2 for k in range(1, K))
+    )
+
+
+def fair_terms(S, m, bps):
+    """For each coin outcome, the inverse-probability weights at steps m + 1, ..., S."""
+    starts = [b - 1 for b in bps]
+    block = [max(k for k, b in enumerate(starts) if b <= t) for t in range(S)]
+    out = []
+    for coins in itertools.product((0, 1), repeat=len(bps)):
+        ws = []
+        for t in range(m, S):
+            seen = {block[u] for u in range(t - m, t + 1)}
+            vals = {coins[k] for k in seen}
+            ws.append((1 if vals == {1} else -1) * 2 ** len(seen) if len(vals) == 1 else 0)
+        out.append((coins, ws))
+    return out
+
+
+def risk_const(S, m, bps):
+    """(S - m)^2 Var(tau-hat_m) for one unit with fair coins and Y = 1."""
+    tot = [sum(ws) for _, ws in fair_terms(S, m, bps)]
+    return F(sum(t * t for t in tot), len(tot)) - F(sum(tot), len(tot)) ** 2
+
+
+def worst_risk(S, m, bps):
+    """The same, maximized over outcomes in [-1, 1]: the risk is convex, so vertices suffice.
+
+    Only the all-treated and all-control values at each kept step enter.
+    """
+    terms = fair_terms(S, m, bps)
+    n = S - m
+    best = F(0)
+    for y in itertools.product((-1, 1), repeat=2 * n):
+        tot = [
+            sum(w * (y[i] if w > 0 else y[n + i]) for i, w in enumerate(ws)) for _, ws in terms
+        ]
+        best = max(best, F(sum(t * t for t in tot), len(tot)) - F(sum(tot), len(tot)) ** 2)
+    return best
+
+
+def designs(S, K):
+    return [(1, *r) for r in itertools.combinations(range(2, S + 1), K)]
+
+
+def argmins(cands, f):
+    lo = min(map(f, cands))
+    return lo, [c for c in cands if f(c) == lo]
+
+
+def test_lemma1_program_picks_wrong_breakpoints():
+    """Lean: breakpoint_program_counterexample (S = 6, m = 2, K = 1)."""
+    obj = lambda S, m: lambda b: lemma1_objective(S, m, b)
+    assert argmins(designs(6, 1), obj(6, 2)) == (72, [(1, 4)])
+    worst = {b: worst_risk(6, 2, b) for b in designs(6, 1)}
+    assert worst[1, 4] == 72 and worst[1, 2] == 68 == min(worst.values())
+    # the worst case is at Y = 1, as Bojinov et al.'s Lemma 1 says
+    assert all(worst[b] == risk_const(6, 2, b) for b in worst)
+    # with K >= 1 free the program still picks {1, 4}
+    free = [b for K in range(1, 6) for b in designs(6, K)]
+    assert argmins(free, obj(6, 2))[1] == [(1, 4)]
+    assert min(risk_const(6, 2, b) for b in free) == 68
+
+
+def test_lemma1_fixed_k_fails_at_longer_horizon():
+    """S = 8 = 4m, K = 2: fixing K breaks the program where the free-K optimum is right."""
+    lo, picks = argmins(designs(8, 2), lambda b: lemma1_objective(8, 2, b))
+    assert (1, 4, 6) in picks and lo == 136
+    assert all(risk_const(8, 2, b) == 136 for b in picks)
+    assert risk_const(8, 2, (1, 2, 5)) == 132
+    assert min(risk_const(8, 2, b) for b in designs(8, 2)) == 132
+    assert worst_risk(8, 2, (1, 2, 5)) == 132
+    # K >= 1 free: Bojinov et al.'s closed form {1, 2m + 1} is minimax, at 16 m (S - 2m)
+    free = [b for K in range(1, 8) for b in designs(8, K)]
+    assert argmins(free, lambda b: lemma1_objective(8, 2, b)) == (128, [(1, 5)])
+    assert min(risk_const(8, 2, b) for b in free) == risk_const(8, 2, (1, 5)) == 128
+
+
+# ---------------------------------------------------------------------------------------------
+# section 6
+
+
+def test_application_has_no_rbsd():
+    """N = 40,581 and S = 14: pN and pS both integers forces p to be an integer."""
+    assert math.gcd(40581, 14) == 1

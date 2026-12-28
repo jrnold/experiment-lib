@@ -17,16 +17,21 @@ error for `τ_GATE` by the squared mixing bias plus the clustered-assignment var
   T`) the squared bias is `12Λ² l/T`, `lead(l) = 28 Λ² l/T` and `lead(l)³ = (87808/3) Λ⁶/(c² T²)`,
   about `30.82 Λ² c^{−2/3} T^{−2/3}`.
 * `bias_cube_eq_of_four_thirds`: at that `l` the squared bias alone is exactly
-  `48^{2/3} Λ² c^{−2/3} T^{−2/3}` (cube `2304 Λ⁶/(c² T²)`), so the stated constant omits the
-  variance.
+  `48^{2/3} Λ² c^{−2/3} T^{−2/3}` (cube `2304 Λ⁶/(c² T²)`), so the variance
+  term appears to have been dropped.
 * `leadTerms_le_of_mixing`: Corollary 8's choice `l = b + C`, `ρ^{2b} T ≤ 1` (i.e. `b ≥ (t_mix/2)
   log T`) makes Theorem 1's leading terms at most
   `(16Λ² + 4σ²/C) l/T + 16Λ²/(c² C² T) + 16Λ²ρ^b l/(c C T)`.
 * `leading_at_log_block` (a ring identity; the asymptotic step is informal): with
   `l = (t_mix/2) log T + C`, a variance term `aΛ²/k = aΛ² l/T` is
-  `(a/2) Λ² t_mix log T/T + O(1/T)`. For Corollary 8 (`a = 16`) this is `8Λ² t_mix log T/T`, not
-  the stated `6Λ²`; the `σ²` part, `2σ²/C`, matches. For Theorem 5 (`a = 88`) it is the stated
-  `44Λ²`.
+  `(a/2) Λ² t_mix log T/T + O(1/T)`. For Corollary 8 (`a = 16`) this is `8Λ² t_mix log T/T`, where
+  the paper states `6Λ²`; the `σ²` part, `2σ²/C`, matches. For Theorem 5 (`a = 88`) it is the
+  stated `44Λ²`.
+
+These statements are about Theorem 1's bounds, transcribed as expressions, not about an estimator's
+mean squared error. They show what does and does not follow from Theorem 1, not that a printed
+constant is false; the note gives a sharper hand argument under which both printed bounds hold. The
+squared-bias parts are proved for the chain in `Corollaries.lean`.
 -/
 module
 
@@ -43,8 +48,10 @@ namespace HuWager
 
 /-- [Theorem 1's leading terms at `b = 0`](goal): squared mixing bias `16Λ²/(c² l²)` plus the
 clustered-assignment variance `16Λ² l/T`, for [`c = 1 − ρ`, horizon `T`, block length
-`l`](hyp:c,T,l). -/ noncomputable def lead (c Λ T l : ℝ) : ℝ := 16 * Λ ^ 2 / (c ^ 2 * l ^ 2) + 16 *
-Λ ^ 2 * l / T
+`l`](hyp:c,T,l). The expression is transcribed from the paper's bounds: the bias term is proved
+for the chain (`abs_bias_gate_zero_le`), the variance term is not formalized. -/
+noncomputable def lead (c Λ T l : ℝ) : ℝ :=
+  16 * Λ ^ 2 / (c ^ 2 * l ^ 2) + 16 * Λ ^ 2 * l / T
 
 lemma amgm3 {a x : ℝ} (ha : 0 ≤ a) (hx : 0 ≤ x) : 27 * a * x ^ 2 ≤ (a + 2 * x) ^ 3 := by
   nlinarith [mul_nonneg (sq_nonneg (a - x)) (by linarith : 0 ≤ a + 8 * x)]

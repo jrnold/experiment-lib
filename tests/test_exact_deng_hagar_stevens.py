@@ -6,11 +6,13 @@
 
 Deng, Hagar, Stevens, Xifara, Yuan & Gandhi (arXiv:2312.02935v1), "From Augmentation to
 Decomposition: A New Look at CUPED in 2023". Exact `Fraction` arithmetic; correlations are
-compared through their squares and signs.
+compared through their squares and signs. Regressions are solved from their normal equations.
 
 Lean names: `aug_var`, `thetaAug`, `aug_min`, `E_deltaPre`, `deltaPre_max_counterexample`,
-`thetaStar_p`, `ancova2_identity`, `Cov_mix`, `mse_eq`, `thetaErr`, `thetaCorr`,
-`corr_quad_bound`, `thetaCorr_counterexample`, `bivmean`, `bayes_gap`, `bayes_strict_fails`.
+`thetaOpt_p`, `thetaOpt_limit_counterexample`, `ancova2_better`, `ancova2_centred`,
+`ancova2_printed`, `ancova1_eq`, `ancova2_uncentred_counterexample`, `Cov_mix`, `mse_eq`,
+`thetaErr`, `thetaCorr`, `corr_quad_bound`, `thetaCorr_minimal`, `thetaCorr_counterexample`,
+`bivmean`, `bayes_gap`, `bayes_eq_iff`, `bayes_strict_fails`.
 """
 
 from __future__ import annotations
@@ -92,6 +94,19 @@ def test_third_insight():
     assert pre_delta_mean(rat, ratio, 2, 1) != 0
 
 
+def test_third_insight_unbiased_nonlinear_metric():
+    """The sample variance with divisor n - 1 is not linear, yet its delta is mean zero with
+    unequal arms: the condition is equal expectations, not linearity."""
+    coin = [(F(1, 2), F(0)), (F(1, 2), F(1))]
+
+    def s2(w):
+        m = sum(w) / len(w)
+        return sum((x - m) ** 2 for x in w) / (len(w) - 1)
+
+    assert E(iid(coin, 2), s2) == E(iid(coin, 3), s2) == F(1, 4)
+    assert pre_delta_mean(coin, s2, 3, 2) == 0
+
+
 # ---------------------------------------------------------------------------- §2.2
 
 
@@ -110,14 +125,95 @@ def test_theta_p_and_mixture(seed):
     theta = (ct / nt + cc / nc) / (vx / nt + vx / nc)
     p = F(nt, nt + nc)
     assert theta == ((1 - p) * ct + p * cc) / vx
-    # ANCOVA2 identity
-    yt, yc, xt, xc, bT, bC = (F(rng.randint(-5, 5)) for _ in range(6))
-    xbar = p * xt + (1 - p) * xc
-    assert (yt - bT * (xt - xbar)) - (yc - bC * (xc - xbar)) == (yt - yc) - ((1 - p) * bT + p * bC) * (xt - xc)
+    # ANCOVA2's weights beat ANCOVA1's by the stated gap
+    v = lambda th: (
+        var(D, lambda u: u["y1"] - th * u["x"]) / nt + var(D, lambda u: u["y0"] - th * u["x"]) / nc
+    )
+    th1 = (p * ct + (1 - p) * cc) / vx
+    assert v(th1) - v(theta) == (vx / nt + vx / nc) * ((1 - 2 * p) * (ct - cc) / vx) ** 2
     # pooled covariance of the mixture
     mix = [(p * q, (u["y1"], u["x"])) for q, u in D] + [((1 - p) * q, (u["y0"], u["x"])) for q, u in D]
     pooled = cov(mix, lambda z: z[0], lambda z: z[1])
     assert pooled == p * ct + (1 - p) * cc  # E X equal in both arms
+
+
+def ols(X, y):
+    """Least-squares coefficients from the normal equations, by Gauss-Jordan elimination."""
+    k = len(X[0])
+    M = [[sum(r[i] * r[j] for r in X) for j in range(k)] + [sum(r[i] * v for r, v in zip(X, y))] for i in range(k)]
+    for i in range(k):
+        piv = next(r for r in range(i, k) if M[r][i] != 0)
+        M[i], M[piv] = M[piv], M[i]
+        M[i] = [v / M[i][i] for v in M[i]]
+        for r in range(k):
+            if r != i:
+                M[r] = [a - M[r][i] * b for a, b in zip(M[r], M[i])]
+    return [row[k] for row in M]
+
+
+def ancova1(A, x, y):
+    return ols([[F(1), F(a), v] for a, v in zip(A, x)], y)[1]
+
+
+def ancova2(A, x, y):
+    return ols([[F(1), F(a), v, a * v] for a, v in zip(A, x)], y)[1]
+
+
+def arm_stats(A, x, y, z):
+    xs = [v for a, v in zip(A, x) if a == z]
+    ys = [v for a, v in zip(A, y) if a == z]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    sxx = sum((v - mx) ** 2 for v in xs)
+    sxy = sum((v - mx) * (w - my) for v, w in zip(xs, ys))
+    return mx, my, sxx, sxy
+
+
+@pytest.mark.parametrize("m", [1, 2, 5])
+def test_ancova2_printed_does_not_estimate_ate(m):
+    A = [1, 1, 0, 0] * m
+    x = [F(v) for v in (0, 2, 0, 2)] * m
+    y = [v if a else F(0) for a, v in zip(A, x)]  # Y(1) = X, Y(0) = 0
+    assert sum(x) / len(x) == 1  # the average effect
+    assert ancova2(A, x, y) == 0
+    assert ancova2(A, [v - 1 for v in x], y) == 1
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_ancova_identities(seed):
+    rng = random.Random(seed)
+    A = [1, 1, 1, 0, 0, 0, 0]
+    while True:
+        x = [F(rng.randint(-4, 4)) for _ in A]
+        if all(arm_stats(A, x, x, z)[2] > 0 for z in (0, 1)):
+            break
+    y = [F(rng.randint(-5, 5)) for _ in A]
+    xt, yt, sxxt, sxyt = arm_stats(A, x, y, 1)
+    xc, yc, sxxc, sxyc = arm_stats(A, x, y, 0)
+    bt, bc, p, xbar = sxyt / sxxt, sxyc / sxxc, F(3, 7), sum(x) / len(x)
+    centred = ancova2(A, [v - xbar for v in x], y)
+    assert centred == (yt - yc) - ((1 - p) * bt + p * bc) * (xt - xc)
+    assert ancova2(A, x, y) == centred - (bt - bc) * xbar
+    pooled = (sxyt + sxyc) / (sxxt + sxxc)
+    assert ancova1(A, x, y) == (yt - yc) - pooled * (xt - xc)
+    assert ancova1(A, [v - xbar for v in x], y) == ancova1(A, x, y)
+
+
+def test_ancovas_differ_in_finite_samples_at_half():
+    """With p = 1/2 the two regressions weight the arm slopes 1/5 and 1/2."""
+    A, x, y = [1, 1, 0, 0], [F(v) for v in (0, 1, 0, 2)], [F(v) for v in (0, 1, 0, 0)]
+    # Delta(Y) = 1/2 and Delta(X) = -1/2, so the estimate is 1/2 + theta/2
+    assert ancova1(A, x, y) == F(1, 2) + F(1, 5) / 2
+    assert ancova2(A, [v - F(3, 4) for v in x], y) == F(1, 2) + F(1, 2) / 2
+
+
+def test_printed_limit_of_theta():
+    D = [(F(1, 2), F(-2)), (F(1, 2), F(2))]
+    ident = lambda u: u
+    c, vx = cov(D, ident, ident), var(D, ident)
+    for nt, nc in [(1, 1), (3, 1), (10, 90)]:
+        assert (c / nt + c / nc) / (vx / nt + vx / nc) == 1
+        p = F(nt, nt + nc)
+        assert (1 - p) * c + p * c == 4
 
 
 # ---------------------------------------------------------------------------- §4.2 Theorem
@@ -191,10 +287,22 @@ def test_theorem_optima(seed):
 
 
 def test_theta_corr_counterexample():
-    L = [[F(1), F(0)], [F(0), F(0)]]
+    # both matrices positive definite
+    L = [[F(1), F(0)], [F(0), F(1, 10)]]
     S = [[F(2), F(1)], [F(1), F(1)]]
-    assert theta_corr(L, S) == -1
-    assert corr_parts(L, S, F(-1))[0] < 0 < corr_parts(L, S, F(1))[0]
+    for M in (L, S):
+        assert M[0][0] > 0 and M[0][0] * M[1][1] - M[0][1] ** 2 > 0
+    k = (L[0][1] + L[1][1]) * (L[0][0] + S[0][0]) - (L[0][0] + L[0][1]) * (L[0][1] + S[0][1])
+    assert k == F(-7, 10)
+    tc = theta_corr(L, S)
+    assert tc == F(-10, 7)
+    assert corr_parts(L, S, tc)[0] < 0 < corr_parts(L, S, F(1))[0]
+    # the printed theta is the minimizer; the supremum a^2/B00 is approached and not attained
+    grid = [F(j, 7) for j in range(-200, 201)] + [F(10) ** j for j in range(2, 8)]
+    assert all(corr_key(L, S, tc) <= corr_key(L, S, t) for t in grid)
+    sup = F(1) / 3
+    assert all(corr_key(L, S, t) < sup for t in grid)
+    assert sup - corr_key(L, S, F(10) ** 7) < F(1, 10**6)
 
 
 def test_paper_estimates():
@@ -251,6 +359,7 @@ def test_bayes(seed):
     lam = l11 + 2 * l12 + l22
     sig = s11 + 2 * s12 + s22
     assert uni - post == g**2 / ((lam + sig) * C)
+    assert (post == uni) == ((l11 + l12) * (s12 + s22) == (l12 + l22) * (s11 + s12))
     assert post <= uni
 
 

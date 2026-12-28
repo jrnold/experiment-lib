@@ -45,16 +45,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `ParkWager.Paper.witness_lemma_10` (Lemma 10): Lemma 10 applies to `Kₙ` with `ρₙ = 1`.
 - `ParkWager.Paper.witness_lemma_10_a` (Lemma 10): The hypotheses of the step for Lemma 10(a) are satisfiable.
 
-### Not formalized
+### Not yet formalized
 
-- **Definition 1**: Convergence under SUTVA: `L¹` convergence of step functions.
-- **Definition 4**: Joint convergence of `(Gₙ, vₙ)` under one relabeling. Definition 3 covers the graph part; no formalized result uses the joint form.
 - **Lemma 1**: `G(n, L, ρₙ)` converges almost surely: random graphons.
 - **Remark after Lemma 1**: The Erdős–Rényi special case of Lemma 1.
 - **Lemma 3**: Random thinning converges almost surely.
 - **Theorem 1: identification of the variance**: The identification `V = V^HT_{L,ℓ,π}` in Theorem 1 (graphons, cut distance, the coupling).
 - **Theorem 1 (Hájek)** (remark): Theorem 1 for Hájek: a ratio estimator, undefined when one arm is empty.
-- **Proposition 5**: Li & Wager's Theorem 4, cited.
 - **Lemma 6**: The coupling of `(Gₙ, vₙ)` with `(Lₙ, ℓₙ)`.
 - **Corollary 8**: The conditional CLT for almost every `(Lₙ, ℓₙ)`.
 - **Lemma 9**: SUTVA convergence gives `Fₙ ⇒ F`.
@@ -62,6 +59,18 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Lemma 12** (nit): Degree moments of `Lₙ`; the proof writes `E[deg]^k` for `E[deg^k]`.
 - **Lemma 13**: `Lₙ` satisfies Condition 3 almost surely.
 - **Lemma 14**: The Hájek linearization.
+
+### Definitions and assumptions, not formalized
+
+- **Definition 1**: Convergence under SUTVA: `L¹` convergence of step functions.
+- **Definition 4**: Joint convergence of `(Gₙ, vₙ)` under one relabeling. Definition 3 covers the graph part; no formalized result uses the joint form.
+
+### Quoted from other papers
+
+- **Proposition 5**: Li & Wager's Theorem 4, cited.
+
+### No claim to formalize
+
 - **§5 simulations** (nit): The simulations; the limiting variances are checked in Python, and HT's `0.19958` is printed as 0.199, which may be a Monte Carlo value.
 
 ## Build and checks

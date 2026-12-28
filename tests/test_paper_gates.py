@@ -127,6 +127,32 @@ def test_paper_not_formalized_tags_a_result(tmp_path):
     assert coverage.check_note(note, folder, require=False) == []
 
 
+@pytest.mark.parametrize(
+    "options",
+    [
+        " (scope := numerical)",
+        " (severity := minor) (scope := numerical)",
+        " (severity := minor)\n  (scope := numerical)",
+    ],
+)
+def test_scope_after_severity_is_parsed(tmp_path, options):
+    path = tmp_path / "Paper.lean"
+    path.write_text(f'/-- Numbers. -/\npaper_not_formalized "Table 1"{options}\n')
+    (tag,) = sys.modules["notelib"].tags(tmp_path)
+    assert (tag.label, tag.verdict) == ("Table 1", "notFormalized")
+    assert tag.severity == ("minor" if "severity" in options else None)
+
+
+def test_scope_on_a_result_is_parsed(tmp_path):
+    path = tmp_path / "Paper.lean"
+    path.write_text(
+        '/-- A definition. -/\n@[paper_result "Definition 1" (verdict := asStated)\n'
+        "  (scope := definition)]\nalias def_1 := foo\n"
+    )
+    (tag,) = sys.modules["notelib"].tags(tmp_path)
+    assert (tag.name, tag.verdict, tag.severity) == ("def_1", "asStated", None)
+
+
 def test_paper_not_formalized_label_need_not_be_in_outline(tmp_path):
     lean = FULL_LEAN + not_formalized("Table 9")
     note, folder = paper(tmp_path, lean, OUTLINE)

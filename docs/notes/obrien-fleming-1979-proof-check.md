@@ -2,10 +2,11 @@
 
 Lean: `ExperimentLib/Papers/OBrienFleming1979/` (namespace `ExperimentLib.OBrienFleming1979`):
 `Basic.lean`, `Paper.lean`, on the shared group-sequential model in
-`ExperimentLib/Statistics/Sequential/GroupSequential/` (`Canonical.lean`, `Boundary.lean`).
-Sorry-free; `scripts/axcheck.sh OBrienFleming1979` passes for all 8 aliases (`propext`,
+`ExperimentLib/Statistics/Sequential/GroupSequential/` (`Canonical.lean`, `Boundary.lean`,
+`Law.lean`).
+Sorry-free; `scripts/axcheck.sh OBrienFleming1979` passes for all 9 aliases (`propext`,
 `Classical.choice`, `Quot.sound` only). Python mirror: `tests/test_exact_obrien_fleming_1979.py`
-(32 tests). Linear: JRN-706.
+(33 tests). Linear: JRN-706.
 
 Source: Biometrics 35(3), 549–556 (1979), JSTOR scan in
 `~/data/experiment-lib/papers/obrien-fleming-1979/`, licence International Biometric Society
@@ -218,7 +219,7 @@ most `α`. So no exact value can be below `χ²_{1,1-α}`. Printed entries below
 `0.77` (`α = 0.001`, `N = 1`) and `0.51` (`α = 0.005`, `N = 3`). In Monte Carlo standard errors
 (10,000 samples, delta method through the density of `max T_n`) the violations are at most 2.04
 (`α = 0.005`, `N = 3`), then `1.65` (`α = 0.03`, `N = 3`), `1.33` (`α = 0.01`, `N = 3`) and
-`1.31` (`α = 0.001`, `N = 1`). Twelve of 66 entries below the bound is what noise of this size
+`1.31` (`α = 0.001`, `N = 1`). Twelve of 65 entries below the bound is what noise of this size
 gives near the bound, since the exact values sit only slightly above `χ²_{1,1-α}`. Severity
 remark: the paper says the values are approximate. Mirror: `test_table_1`,
 `test_monte_carlo_z_scores`.
@@ -249,7 +250,7 @@ rules out for exact sizes; they are within 1.6 Monte Carlo standard errors (`0.0
 | Section 3, P(N, α) | `0 < N`, `0 < α < 1` | as for any size | implied by the setting |
 | Section 3, normal approximation | `0 < N` in `zStat_equalTimes` | the look times `n/N` need `N ≠ 0` | regularity |
 | Section 3, normal approximation | data reduction: `T_n = (n/N) χ²(n) = (n/N) Z_n²`, with `Z_n` replaced by `Z_n*`, and rejection `T_n ≥ P` is `|Z_n| ≥ √(PN/n)` | Lean works on the canonical `Z_n`; the step from the binomial data is the paper's approximation, not a Lean theorem | modelling reading |
-| Section 3, Brownian motion | `√(n/N) Z_n` is `B(n/N)` | holds by construction: independent `N(0, 1/N)` increments | model definition |
+| Section 3, Brownian motion | `0 < N`; `W` has the finite-dimensional laws of Brownian motion (`IsPreBrownianReal`) | only the values at `n/N` enter, so path continuity is not used | regularity |
 
 ## What is formalized
 
@@ -257,15 +258,15 @@ rules out for exact sizes; they are within 1.6 Monte Carlo standard errors (`0.0
 |---|---|---|
 | Section 2 | `sec_2` (`obf_rule_iff`), normal-theory form only | partialProof |
 | Section 3, normal approximation | `sec_3_normal` (`zStat_equalTimes`) | asStated |
-| Section 3, Brownian motion | `sec_3_T` (`T_eq`), `sec_3_partialSum` | asStated |
+| Section 3, Brownian motion | `sec_3_max` (`max_T_eq_max_brownian`); `sec_3_T` (`T_eq`) and `sec_3_partialSum` are the pointwise steps | asStated |
 | Section 3, P(N, α) | `sec_3_size`, `sec_3_unique`, `sec_3_pos` | asStated |
 | (untagged supporting lemma) | `sec_3_strictAnti` | none |
 | Table 1 | `table_1_lower_bound` (`obf_nominal_le`), substitute | notFormalized, remark |
 
-In the model `B(n/N) = (U_1 + ⋯ + U_n)/√N` exactly (`partialSum_equalTimes`), so "has the same
-distribution as" is an identity. The `asStated` verdict for "Section 3, Brownian motion" rests
-on that construction: `partialSum` has independent Gaussian increments of variance `1/N` by
-definition of the canonical model, so no separate covariance lemma is proved. The outline's normal approximation is taken as the model; the
+In the model `T_n` is the square of `(U_1 + ⋯ + U_n)/√N` exactly (`T_eq`), and the vector of these
+partial sums has the law of `(W(n/N))_n` for any Brownian motion `W` (`map_brownian_eq`, in
+`Statistics/Sequential/GroupSequential/Law.lean`). `max_T_eq_max_brownian` combines the two: `max T_n`
+and `max W(n/N)²` have the same law, as the paper says. The outline's normal approximation is taken as the model; the
 binomial procedure itself is not formalized.
 
 ## What is not formalized, and why
@@ -310,6 +311,74 @@ to `-4.txt`.
   does not apply: the `T_n` here are dependent.
 * Other ingredients as in `docs/notes/pocock-1977-proof-check.md`.
 
+## Statement grades
+
+```yaml
+- alias: "sec_2"
+  label: "Section 2"
+  grade: "weaker"
+  back_translation: |
+    For all N, k in {0, ..., N-1}, real P ≥ 0, and real z: P ≤ ((k+1)/N) z^2 if and only if
+    sqrt(P) sqrt(N/(k+1)) ≤ |z|. Pure algebra: no data, Pearson statistic, or stopping rule.
+- alias: "sec_3_normal"
+  label: "Section 3, normal approximation"
+  grade: "matched"
+  back_translation: |
+    For K ≥ 1 and times t_k = (k+1)/K, every k and every real sequence w: (sum_{i≤k} sqrt(t_i -
+    t_{i-1}) w_i)/sqrt(t_k) = (w_0 + ... + w_k)/sqrt(k+1). The statement is pointwise; the standard
+    normal law of the w_i comes from the model measure, not from this identity.
+- alias: "sec_3_max"
+  label: "Section 3, Brownian motion"
+  grade: "regularity"
+  back_translation: |
+    For N ≥ 1, i.i.d. N(0,1) variables w_i, and any process W indexed by [0,inf) whose finite-
+    dimensional laws are those of standard Brownian motion: max over n = 1..N of (w_1 + ... +
+    w_n)^2/N has the same law as max over n = 1..N of W(n/N)^2. (Path continuity is not assumed, so
+    this covers Brownian motion.)
+- alias: "sec_3_T"
+  label: "Section 3, Brownian motion"
+  grade: "side result"
+  back_translation: |
+    For every N, k and real sequence w: (w_0 + ... + w_k)^2 / N = B_k(w)^2, where B_k(w) =
+    sum_{i≤k} sqrt(t_i - t_{i-1}) w_i with t_i = (i+1)/N and t_{-1} = 0. Pointwise algebra: no
+    maximum, no law, and no Brownian motion.
+- alias: "sec_3_partialSum"
+  label: "Section 3, Brownian motion"
+  grade: "side result"
+  back_translation: |
+    For k < N, P ≥ 0, and every real sequence w: P ≤ ((k+1)/N) Z_k(w)^2 if and only if sqrt(P) ≤
+    |B_k(w)|, where B_k is the partial sum at times (i+1)/N and Z_k = B_k/sqrt((k+1)/N). Pointwise;
+    no probability statement.
+- alias: "sec_3_size"
+  label: "Section 3, P(N, α)"
+  grade: "regularity"
+  back_translation: |
+    With Z_k = (w_0 + ... + w_k)/sqrt(k+1) for i.i.d. N(0,1) w_i (looks k = 0, ..., N-1), N ≥ 1,
+    and 0 < alpha < 1, a chosen real c* with P(c* sqrt(N/(k+1)) ≤ |Z_k| for some k < N) = alpha
+    does satisfy that equation, so it exists. P(N, alpha) is c*^2.
+- alias: "sec_3_unique"
+  label: "Section 3, P(N, α)"
+  grade: "regularity"
+  back_translation: |
+    With Z_k = (w_0 + ... + w_k)/sqrt(k+1) for i.i.d. N(0,1) w_i (looks k = 0, ..., N-1), N ≥ 1,
+    and 0 < alpha < 1, every real c with P(c sqrt(N/(k+1)) ≤ |Z_k| for some k < N) = alpha equals
+    the chosen solution c*.
+- alias: "sec_3_pos"
+  label: "Section 3, P(N, α)"
+  grade: "side result"
+  back_translation: |
+    With Z_k = (w_0 + ... + w_k)/sqrt(k+1) for i.i.d. N(0,1) w_i (looks k = 0, ..., N-1), N ≥ 1,
+    and 0 < alpha < 1, the constant c* with P(c* sqrt(N/(k+1)) ≤ |Z_k| for some k < N) = alpha is
+    strictly positive.
+- alias: "table_1_lower_bound"
+  label: "Table 1"
+  grade: "substitute"
+  back_translation: |
+    With Z_k = (w_0 + ... + w_k)/sqrt(k+1) for i.i.d. N(0,1) w_i (looks k = 0, ..., N-1), N ≥ 1, 0
+    < alpha < 1, and c* the size-alpha constant above: for a standard normal X, P(c* ≤ |X|) ≤
+    alpha. No table entry is stated.
+```
+
 ## Proof sketches
 
 ```yaml
@@ -330,9 +399,11 @@ to `-4.txt`.
   sketch: |
     `T_eq` rewrites the partial sum at the equally spaced look with `partialSum_equalTimes`,
     `div_pow` and `Real.sq_sqrt`, so `(U_1 + ⋯ + U_n)² / N = partialSum (equalTimes N) k ω ^ 2`.
-    The partial sum is `B(n / N)` in the canonical model by construction (independent Gaussian
-    increments of variance `1 / N`), so `max T_n` is `max B(n / N)²` as an identity and no
-    covariance lemma is needed. `obf_rule_iff_partialSum` combines `obf_rule_iff` with
+    `map_brownian_eq` shows that, for a process `W` with the finite-dimensional laws of Brownian
+    motion, `(W(n / N))_n` has the law of the partial sums: the increments of `W` over the looks,
+    divided by the square roots of their lengths, are independent standard normals, and summing
+    them back telescopes to `W(n / N)`. Taking the maximum of the squares, a measurable function
+    of the vector, gives `max_T_eq_max_brownian`. `obf_rule_iff_partialSum` combines `obf_rule_iff` with
     `obfShape_le_iff` to show the rule is the flat boundary `√P` on `|B(n / N)|`.
 - label: "Section 3, P(N, α)"
   sketch: |
@@ -361,8 +432,12 @@ to `-4.txt`.
 * Second review: Table 1 and Table 2 were lowered to remarks once measured in Monte Carlo
   standard errors (at most 2.04 and 1.6); Section 5 stays moderate as a false claim caused by
   noise; `sec_3_strictAnti` was untagged as a supporting lemma; the Brownian-motion verdict was
-  tied to the model construction; the unequal-group-size extension was listed as not formalized;
+  tied to the model construction (and later proved, see the next item); the unequal-group-size extension was listed as not formalized;
   upstream pointers from the review search were added.
+* Third review (statement grades, 2026-12-25): the aliases for "Section 3, Brownian motion" were
+  pointwise identities with no law, so `asStated` was not supported. `max_T_eq_max_brownian` now
+  states and proves the equality in law; the verdict is unchanged. Docstrings that credited Lean
+  with `P(N, α) ≥ χ²_{1,1-α}` now say that only the size of the final test is proved.
 
 ## Upstream results used
 

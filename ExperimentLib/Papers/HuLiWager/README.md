@@ -42,11 +42,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `HuLiWager.Paper.witness_example_3_large_m` (Example 3, large clusters): The large-cluster form of Example 3 on the same four units, with `τ_ADE = 3/4`.
 - `HuLiWager.Paper.witness_remark_2` (Remark 2): Remark 2's rate at `π = 1/2` under Bernoulli designs, where the limit is `2`.
 
-### Not formalized
+### Not yet formalized
 
 - **Remark 2, distributional claims**: Distributional claims: `Yᵢ` is approximately standard normal and `Ȳ` does not concentrate. Not attempted; Mathlib and PaperLib have the central limit theorem they need.
-- **Section 3, exposure-mapping contrasts** (nit): The exposure-mapping contrasts `μ(k)`, `τ(k, k')`; they are the Aronow–Samii estimands. The display prints `hᵢ(Wᵢ)` for `hᵢ(W)`.
 - **Example 2, identifiability**: The remark that the individual parameters are not identifiable.
+
+### Definitions and assumptions, not formalized
+
+- **Section 3, exposure-mapping contrasts** (nit): The exposure-mapping contrasts `μ(k)`, `τ(k, k')`; they are the Aronow–Samii estimands. The display prints `hᵢ(Wᵢ)` for `hᵢ(W)`.
+
+### Tables of numbers and computed values
+
 - **Figure 1**: The plotted curves of three settings; Setting 1 follows from `ade_aie_limOutcome`.
 
 ## Build and checks

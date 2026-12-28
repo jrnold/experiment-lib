@@ -5,8 +5,8 @@ Theorem 4.1 and Corollary 4.3, in measure-theoretic form.
 * `IsLRProcess 𝒢 P Q E`: for every `n`, `E n` is a version of the likelihood ratio `dQ/dP`
   restricted to `𝒢 n`: nonnegative, integrable, `𝒢 n`-strongly measurable, and
   `∫_s E n dP = Q(s)` for every `s ∈ 𝒢 n`. With `𝒢 n = σ(m_1(Y_1), …, m_n(Y_n))` this is the
-  ratio `q(m_1, …, m_n)/p(m_1, …, m_n)` of eq. (1); when the `m_i` are maximal invariants
-  `𝒢 n = σ(m_n(Y_n))` and the same object is eq. (2).
+  ratio `q(m_1, …, m_n)/p(m_1, …, m_n)` of eq. (1). `InvariantStatistic.lean` builds it from a
+  group action and proves eq. (2).
 * `IsLRProcess.martingale`, `IsLRProcess.integral_eq_one`, `IsLRProcess.ville`: such a process
   is a nonnegative `P`-martingale with mean one (a test martingale), so it crosses `1/α` with
   probability at most `α`.
@@ -94,7 +94,7 @@ theorem pValue_typeI [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : IsLR
 
 end IsLRProcess
 
-/-- **Lemma 3.1.** Let `P₀` be the common law, on the filtration `𝒢` of the invariant
+/-- **Lemma 3.1, abstract form.** Let `P₀` be the common law, on the filtration `𝒢` of the invariant
 statistics, of every null distribution `P ρ` (`hinv`), and let `E` be the likelihood ratio of an
 alternative `Q` against `P₀` on `𝒢`. Then under every null distribution `E` is a martingale with
 mean one, a test martingale, and it crosses `1/α` with probability at most `α`. -/

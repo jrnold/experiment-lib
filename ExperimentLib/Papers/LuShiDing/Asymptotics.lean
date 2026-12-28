@@ -20,17 +20,17 @@ The exposures live on a product design over blocks (clusters) and `dᵢ` reads o
 
 * `pr_abs_htW_sub_target_ge_le`: a finite-sample Chebyshev bound,
   `P(|T − ∑ₑ wₑ Ȳ(e; Γ)| ≥ ε) ≤ M b²/(n ε²)`, where `M` bounds the number of units whose read-sets
-  meet unit `i`'s. Under the saturation design with a symmetric closeness relation and village
-  network degree `Δ`, `M ≤ (Δ + 1)³` (`depCount_foot_le_sym`; the range is `2m + 1`, see
-  `DependencyRange.lean`), a constant, so `T` is consistent.
+  meet unit `i`'s. Under the saturation design with a symmetric closeness relation, clusters of at
+  most `Δ + 1` units, and closeness sets of at most `Δ`, `M ≤ (Δ + 1)³` (`depCount_foot_le_sym`).
+  Consistency as a limit is `tendstoInProb_htW` in `Consistency.lean`.
 * `tendsto_cdf_std_htW`: along a sequence, if `M_n⁴/n → 0` and `Var T_n ≥ σ²/n` (the non-degeneracy
   condition (4) in direction `w`), then `(T_n − E T_n)/√Var T_n → N(0, 1)` in distribution. The
   proof is the growing-degree dependency-graph Stein CLT (`Saturation.localSum_clt`). This is the
   Cramér–Wold direction `w` of Theorem 4.2(2); the joint statement for the 8-vector and the
-  Hájek version are not formalized.
+  Hájek version are not formalized. `tendsto_cdf_std_htW_ball` is the version for a general `m`.
 * `tendsto_cdf_std_htW_sat`: the same for a sequence of randomized saturation designs with local
   exposure mappings, with the read-sets discharged by `expo_readsOnly`.
-* `tendsto_cdf_std_htW_sat_of_degree`: the paper's setting, a fixed degree `Δ`: with a symmetric
+* `tendsto_cdf_std_htW_sat_of_degree`: fixed bounds on cluster size and closeness: with a symmetric
   closeness relation and a growing population, `M_n = (Δ + 1)³` and `M_n⁴/n → 0` are discharged.
   `M_n⁴/n → 0` in `tendsto_cdf_std_htW` mildly generalizes the paper's fixed `Δ`.
 -/
@@ -254,8 +254,8 @@ theorem tendsto_cdf_std_htW_sat {K U L : ℕ → Type*} [∀ n, Fintype (K n)] [
 
 /-- **Theorem 4.2(2) for randomized saturation designs, Assumptions 3–4 discharged.** Along
 [a sequence of saturation designs](hyp:sat,W) with [local exposure mappings](hyp:Xe), if
-[`𝒢` is symmetric](hyp:hsymm), [the village network has maximum degree `Δ` for every
-`n`](hyp:hC,hG) and [the population grows](hyp:hgrow), then `M_n = (Δ + 1)³`
+[`𝒢` is symmetric](hyp:hsymm), [clusters have at most `Δ + 1` units and closeness sets at most `Δ`
+for every `n`](hyp:hC,hG), and [the population grows](hyp:hgrow), then `M_n = (Δ + 1)³`
 (`depCount_foot_le_sym`), `M_n⁴/n → 0`, and [the standardized `T_n` is asymptotically
 normal](goal) under the remaining hypotheses of `tendsto_cdf_std_htW`. -/
 theorem tendsto_cdf_std_htW_sat_of_degree {K U L : ℕ → Type*} [∀ n, Fintype (K n)] [∀ n, DecidableEq

@@ -1,7 +1,7 @@
 /-
 M34 (continued): asymptotics for the difference in means under random spillover weights.
 
-The source paper (Shirani et al., arXiv:2502.01106, Theorem 3) bounds the Wasserstein distance of
+The source paper (Shirani et al., arXiv:2502.01106, Theorem 4.2) bounds the Wasserstein distance of
 its decomposition by `c√(t log N / N)` through approximate message passing. That machinery is not
 used here; the statements below follow from the exact second moments of
 `SpilloverHeterogeneity.lean`, Chebyshev, and Causalean's dependency-graph Stein CLT.
@@ -23,12 +23,11 @@ used here; the statements below follow from the exact second moments of
   average degree), bounded weights and messages, both arms at least a fixed share `α` of `N` and
   average spillover noise `(∑ᵢ rᵢ)/N ≥ η > 0`, the conditions hold with `Bₙ ∝ N^{-1/2}`
   (`clt_dim_spill_bounded`). The dependency graph of the entries is the identity (degree 1), so
-  Causalean's fixed-degree Stein CLT suffices; the growing-degree version in
-  `Deps/GrowingDegreeCLT.lean` is not needed.
+  Causalean's fixed-degree Stein CLT suffices.
 * **Joint CLT, conditionally standardized.** If the assignment-dependent hypotheses hold at every
   assignment the design can draw, `(DM − E_M DM)/sd_M` is asymptotically standard normal under
-  the joint law of assignment and weights (`clt_dim_spill_mix`; witness in
-  `Witness/SpilloverHeterogeneity.lean`). A CLT for `DM` around its overall mean would also need
+  the joint law of assignment and weights (`clt_dim_spill_mix`; witness
+  `clt_mix_witness` in `Witness.lean`). A CLT for `DM` around its overall mean would also need
   a design CLT for `E_M DM` under cluster randomization, which the library does not have for the
   balanced design (not a product design).
 

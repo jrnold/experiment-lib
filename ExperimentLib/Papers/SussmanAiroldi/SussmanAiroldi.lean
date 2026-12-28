@@ -1,6 +1,6 @@
 /-
 M20: Sussman & Airoldi, "Elements of estimation theory for causal effects in the presence of
-network interference" (arXiv:1702.03578), §§3–5. See `../docs/notes/sussman-airoldi-proof-check.md`.
+network interference" (arXiv:1702.03578), §§3–5. See `docs/notes/sussman-airoldi-proof-check.md`.
 
 The paper's numbering (from the LaTeX source): Definition 3.1 is NIA and Definitions 3.3–3.6 are
 the four structural assumptions (Remark 3.2 sits between them; the paper numbers definitions,

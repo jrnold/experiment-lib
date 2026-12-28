@@ -10,234 +10,399 @@ Source paper attribution (adapted work):
    authors is implied. See ExperimentLib/Papers/DengHagarStevens/README.md.
 END ATTRIBUTION -/
 /-
-CUPED as augmentation (Deng, Hagar, Stevens, Xifara, Yuan & Gandhi 2023, §2).
+CUPED as augmentation (Deng, Hagar, Stevens, Xifara, Yuan & Gandhi 2023, §2), for
+square-integrable variables on any probability space.
 
 - `aug_unbiased`: first insight, `δ̂* = δ̂ + δ̂₀` with `E δ̂₀ = 0` keeps the mean.
 - `aug_var`, `aug_opt`, `aug_min`: second insight, `var(δ̂ + θδ̂₀)` is minimized at
   `θ = −cov(δ̂₀, δ̂)/var δ̂₀`, with minimum `var δ̂ (1 − corr(δ̂, δ̂₀)²)`.
-- `armDesign`, `E_deltaPre`: third insight, a pre-period metric difference
-  `Δ_pre(M) = M(X_pre)_t − M(X_pre)_c` has mean `E M_{nt} − E M_{nc}`. It is zero for a sample
-  mean (`E_deltaPre_mean`) and for any metric when the arms have equal sizes
-  (`E_deltaPre_equal`), but not in general: the sample maximum of a fair `0/1` signal with
+- `E_deltaPre`: third insight, a pre-period metric difference
+  `Δ_pre(M) = M(X_pre)_t − M(X_pre)_c` has mean `E M_{nt} − E M_{nc}`, so it is mean zero exactly
+  when the metric has the same expectation at the two arm sizes. That holds for any metric when
+  the arms have equal sizes (`E_deltaPre_equal`) and for a sample mean at any sizes
+  (`E_deltaPre_mean`), but not in general: the sample maximum of a fair `0/1` signal with
   arms of sizes 2 and 1 has `E Δ_pre = 1/4` (`deltaPre_max_counterexample`).
-- `thetaStar_p`: eq. (opttheta) with a pre-experiment covariate equals
-  `((1 − p) cov_T + p cov_C)/var X` exactly, `p = nt/(nt + nc)`.
-- `ancova2_identity`: the interacted regression (ANCOVA2) estimate with arm slopes `β_T, β_C`
-  and the covariate centred at its pooled mean is `Δ(Y) − ((1 − p)β_T + pβ_C) Δ(X)`.
-- `mixDesign`, `Cov_mix`: the pooled covariance of a two-arm mixture is
+- `thetaOpt`, `thetaOpt_optimal`: eq. (opttheta) as printed, and its optimality.
+- `thetaOpt_p`: with a pre-experiment covariate it equals `((1 − p) cov_T + p cov_C)/var X`
+  exactly, `p = nt/(nt + nc)`. `thetaOpt_limit_counterexample`: the printed limit has no
+  `/var X`; for `Y = X = ±2` the coefficient is always `1` and the printed limit is `4`.
+- `ancova2_better`: the variance of `Δ(Y) − θΔ(X)` at the two weightings of `θ`.
+- `mixLaw`, `Cov_mix`: the pooled covariance of a two-arm mixture is
   `p cov_T + (1 − p) cov_C + p(1 − p)(μ_{Y,T} − μ_{Y,C})(μ_{X,T} − μ_{X,C})`; the last term
   vanishes for a pre-experiment covariate (`Cov_mix_pre`).
+
+The least-squares side of §2.2 is in `Ancova.lean`.
 -/
 module
 
-public import ExperimentLib.Statistics.Regression.ControlVariateSampling
-public import ExperimentLib.Statistics.DesignBased.Designs
+public import ExperimentLib.Statistics.Regression.ControlVariatePopulation
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.UniformOn
 
 @[expose] public section
 
-open scoped BigOperators
-open Finset
-open Causalean.Experimentation.DesignBased
-open ExperimentLib.Statistics.DesignBased ExperimentLib.Statistics.Regression
+open MeasureTheory ProbabilityTheory
+open ExperimentLib.Statistics.Regression.Population
 
 namespace ExperimentLib
 namespace DengHagarStevens
 
-variable {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω)
+variable {Ω Ω' E : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'}
+  [MeasurableSpace E] {μ : Measure Ω} {ν : Measure Ω'}
 
 /-! ### First and second insights -/
 
 section Insights
 
-variable (d d₀ : Ω → ℝ)
+variable {d d₀ : Ω → ℝ}
 
 /-- **First insight.** Adding a mean-zero term keeps the mean (eq. (1)). -/
-theorem aug_unbiased (h₀ : D.E d₀ = 0) : D.E (fun z => d z + d₀ z) = D.E d := by
-  rw [D.E_add, h₀, add_zero]
-
-/-- **Second insight.** `var(δ̂ + θδ̂₀) = var δ̂ + θ² var δ̂₀ + 2θ cov(δ̂, δ̂₀)`. -/
-theorem aug_var (θ : ℝ) :
-    D.Var (fun z => d z + θ * d₀ z) = D.Var d + θ ^ 2 * D.Var d₀ + 2 * θ * D.Cov d d₀ := by
-  have h := Var_cv D d d₀ (-θ)
-  rw [show (fun z => d z - -θ * d₀ z) = (fun z => d z + θ * d₀ z) from
-    funext fun z => by ring] at h
-  rw [h]; ring
+theorem aug_unbiased (hd : Integrable d μ) (hd₀ : Integrable d₀ μ) (h₀ : ∫ ω, d₀ ω ∂μ = 0) :
+    ∫ ω, (d ω + d₀ ω) ∂μ = ∫ ω, d ω ∂μ := by
+  rw [integral_add hd hd₀, h₀, add_zero]
 
 /-- The optimal augmentation coefficient `θ = −cov(δ̂₀, δ̂)/var δ̂₀`. -/
-noncomputable def thetaAug : ℝ := -(D.Cov d₀ d / D.Var d₀)
+noncomputable def thetaAug (d d₀ : Ω → ℝ) (μ : Measure Ω) : ℝ := -(cov[d₀, d; μ] / Var[d₀; μ])
 
-lemma aug_eq_cv (θ : ℝ) :
-    D.Var (fun z => d z + θ * d₀ z) = D.Var (fun z => d z - (-θ) * d₀ z) :=
-  D.Var_congr fun z => by ring
+lemma thetaAug_eq : thetaAug d d₀ μ = -cvCoef d d₀ μ := by
+  unfold thetaAug cvCoef; rw [covariance_comm]
 
-lemma thetaAug_eq : -thetaAug D d d₀ = thetaStar D d d₀ := by
-  unfold thetaAug thetaStar; rw [D.Cov_comm]; ring
+lemma aug_fun_eq (θ : ℝ) : (fun ω => d ω + θ * d₀ ω) = fun ω => d ω - (-θ) * d₀ ω := by
+  funext ω; ring
+
+variable [IsProbabilityMeasure μ]
+
+/-- **Second insight.** `var(δ̂ + θδ̂₀) = var δ̂ + θ² var δ̂₀ + 2θ cov(δ̂, δ̂₀)`. -/
+theorem aug_var (hd : MemLp d 2 μ) (hd₀ : MemLp d₀ 2 μ) (θ : ℝ) :
+    Var[fun ω => d ω + θ * d₀ ω; μ] =
+      Var[d; μ] + θ ^ 2 * Var[d₀; μ] + 2 * θ * cov[d, d₀; μ] := by
+  rw [aug_fun_eq, variance_sub_mul hd hd₀]; ring
 
 /-- **Second insight.** `θ = −cov(δ̂₀, δ̂)/var δ̂₀` minimizes the variance. -/
-theorem aug_opt (h₀ : 0 < D.Var d₀) (θ : ℝ) :
-    D.Var (fun z => d z + thetaAug D d d₀ * d₀ z) ≤ D.Var (fun z => d z + θ * d₀ z) := by
-  rw [aug_eq_cv, aug_eq_cv D d d₀ θ, thetaAug_eq]
-  exact thetaStar_optimal D d d₀ h₀ (-θ)
+theorem aug_opt (hd : MemLp d 2 μ) (hd₀ : MemLp d₀ 2 μ) (h₀ : 0 < Var[d₀; μ]) (θ : ℝ) :
+    Var[fun ω => d ω + thetaAug d d₀ μ * d₀ ω; μ] ≤ Var[fun ω => d ω + θ * d₀ ω; μ] := by
+  rw [aug_fun_eq, aug_fun_eq θ, thetaAug_eq, neg_neg, variance_sub_mul_eq_sq hd hd₀ h₀ (-θ)]
+  have := mul_nonneg h₀.le (sq_nonneg (-θ - cvCoef d d₀ μ))
+  linarith
 
 /-- **Second insight.** The minimum is `var δ̂ (1 − cov²/(var δ̂ var δ̂₀)) =
 var δ̂ (1 − corr(δ̂, δ̂₀)²)`. -/
-theorem aug_min (hd : 0 < D.Var d) (h₀ : 0 < D.Var d₀) :
-    D.Var (fun z => d z + thetaAug D d d₀ * d₀ z) =
-        D.Var d * (1 - D.Cov d₀ d ^ 2 / (D.Var d * D.Var d₀)) ∧
-      D.Var (fun z => d z + thetaAug D d d₀ * d₀ z) = D.Var d * (1 - corr D d d₀ ^ 2) := by
-  have h : D.Var (fun z => d z + thetaAug D d d₀ * d₀ z) = D.Var d * (1 - corr D d d₀ ^ 2) := by
-    rw [aug_eq_cv, thetaAug_eq]; exact Var_thetaStar_corr D d d₀ hd h₀
+theorem aug_min (hd : MemLp d 2 μ) (hd₀ : MemLp d₀ 2 μ) (hv : 0 < Var[d; μ])
+    (h₀ : 0 < Var[d₀; μ]) :
+    Var[fun ω => d ω + thetaAug d d₀ μ * d₀ ω; μ] =
+        Var[d; μ] * (1 - cov[d₀, d; μ] ^ 2 / (Var[d; μ] * Var[d₀; μ])) ∧
+      Var[fun ω => d ω + thetaAug d d₀ μ * d₀ ω; μ] =
+        Var[d; μ] * (1 - pearsonCorr d d₀ μ ^ 2) := by
+  have h : Var[fun ω => d ω + thetaAug d d₀ μ * d₀ ω; μ] =
+      Var[d; μ] * (1 - pearsonCorr d d₀ μ ^ 2) := by
+    rw [aug_fun_eq, thetaAug_eq, neg_neg, variance_sub_cvCoef hd hd₀ h₀]
   refine ⟨?_, h⟩
-  rw [h, corr_sq, D.Cov_comm]
+  rw [h, covariance_comm, ← pearsonCorr_sq_mul hd hd₀, mul_div_assoc,
+    div_self (mul_pos hv h₀).ne', mul_one]
 
 end Insights
 
 /-! ### Third insight: pre-period metric differences -/
 
-/-- Two independent arms of `nt` and `nc` independent draws (`true` is treatment). -/
-def armDesign (nt nc : ℕ) : FiniteDesign ((b : Bool) → Fin (cond b nt nc) → Ω) :=
-  prodDesign (α := fun b => Fin (cond b nt nc) → Ω) (fun b => iidDesign D (cond b nt nc))
+section PrePeriod
 
-/-- `Δ_pre(M) = M(X_pre)_t − M(X_pre)_c` for a metric `M`, given for every sample size. -/
-def deltaPre {nt nc : ℕ} (M : (n : ℕ) → (Fin n → Ω) → ℝ)
-    (w : (b : Bool) → Fin (cond b nt nc) → Ω) : ℝ :=
-  M nt (w true) - M nc (w false)
+variable {ρ : Measure E} {nt nc : ℕ}
 
-/-- **Third insight, exact form.** `E Δ_pre(M) = E M_{nt} − E M_{nc}`. -/
-theorem E_deltaPre (nt nc : ℕ) (M : (n : ℕ) → (Fin n → Ω) → ℝ) :
-    (armDesign D nt nc).E (deltaPre M) = (iidDesign D nt).E (M nt) - (iidDesign D nc).E (M nc) := by
-  unfold deltaPre armDesign
-  rw [FiniteDesign.E_sub]
-  have ht := FiniteDesign.E_prod_apply (α := fun b => Fin (cond b nt nc) → Ω)
-    (fun b => iidDesign D (cond b nt nc)) true (M nt)
-  have hc := FiniteDesign.E_prod_apply (α := fun b => Fin (cond b nt nc) → Ω)
-    (fun b => iidDesign D (cond b nt nc)) false (M nc)
-  rw [ht, hc]; rfl
+/-- `Δ_pre(M) = M(X_pre)_t − M(X_pre)_c` for a metric `M`, given for every sample size, and the
+pre-period data `Zt`, `Zc` of the two arms. -/
+def deltaPre (M : (n : ℕ) → (Fin n → E) → ℝ) (Zt : Ω → Fin nt → E) (Zc : Ω → Fin nc → E)
+    (ω : Ω) : ℝ := M nt (Zt ω) - M nc (Zc ω)
 
-/-- With equal arm sizes, `Δ_pre(M)` has mean zero for every metric `M`. -/
-theorem E_deltaPre_equal (n : ℕ) (M : (n : ℕ) → (Fin n → Ω) → ℝ) :
-    (armDesign D n n).E (deltaPre M) = 0 := by
-  rw [E_deltaPre, sub_self]
+/-- **Third insight, exact form.** Let the arms' pre-period data be `nt` and `nc` independent
+draws from the same law `ρ`. Then `E Δ_pre(M) = E M_{nt} − E M_{nc}`, so `Δ_pre(M)` is mean zero
+exactly when the metric has the same expectation at the two sample sizes. The two arms need not
+be independent of each other. -/
+theorem E_deltaPre [SigmaFinite ρ] {M : (n : ℕ) → (Fin n → E) → ℝ} {Zt : Ω → Fin nt → E}
+    {Zc : Ω → Fin nc → E} (ht : HasLaw Zt (Measure.pi fun _ => ρ) μ)
+    (hc : HasLaw Zc (Measure.pi fun _ => ρ) μ)
+    (hMt : Integrable (M nt) (Measure.pi fun _ => ρ))
+    (hMc : Integrable (M nc) (Measure.pi fun _ => ρ)) :
+    ∫ ω, deltaPre M Zt Zc ω ∂μ =
+        ∫ w, M nt w ∂(Measure.pi fun _ => ρ) - ∫ w, M nc w ∂(Measure.pi fun _ => ρ) ∧
+      (∫ ω, deltaPre M Zt Zc ω ∂μ = 0 ↔
+        ∫ w, M nt w ∂(Measure.pi fun _ => ρ) = ∫ w, M nc w ∂(Measure.pi fun _ => ρ)) := by
+  have it : Integrable (fun ω => M nt (Zt ω)) μ := by
+    have := hMt
+    rw [← ht.map_eq] at this
+    exact this.comp_aemeasurable ht.aemeasurable
+  have ic : Integrable (fun ω => M nc (Zc ω)) μ := by
+    have := hMc
+    rw [← hc.map_eq] at this
+    exact this.comp_aemeasurable hc.aemeasurable
+  have key : ∫ ω, deltaPre M Zt Zc ω ∂μ =
+      ∫ w, M nt w ∂(Measure.pi fun _ => ρ) - ∫ w, M nc w ∂(Measure.pi fun _ => ρ) := by
+    unfold deltaPre
+    rw [integral_sub it ic]
+    exact congrArg₂ _ (ht.integral_comp hMt.aestronglyMeasurable)
+      (hc.integral_comp hMc.aestronglyMeasurable)
+  exact ⟨key, by rw [key, sub_eq_zero]⟩
 
-/-- For a sample mean, `Δ_pre` has mean zero for any arm sizes. -/
-theorem E_deltaPre_mean (nt nc : ℕ) (hnt : 0 < nt) (hnc : 0 < nc) (f : Ω → ℝ) :
-    (armDesign D nt nc).E (deltaPre (fun _ => sampleMean f)) = 0 := by
-  rw [E_deltaPre, E_sampleMean D hnt, E_sampleMean D hnc, sub_self]
+/-- With equal arm sizes, `Δ_pre(M)` has mean zero for every integrable metric `M`. -/
+theorem E_deltaPre_equal [SigmaFinite ρ] {n : ℕ} {M : (n : ℕ) → (Fin n → E) → ℝ}
+    {Zt Zc : Ω → Fin n → E} (ht : HasLaw Zt (Measure.pi fun _ => ρ) μ)
+    (hc : HasLaw Zc (Measure.pi fun _ => ρ) μ)
+    (hM : Integrable (M n) (Measure.pi fun _ => ρ)) :
+    ∫ ω, deltaPre M Zt Zc ω ∂μ = 0 :=
+  (E_deltaPre ht hc hM hM).2.2 rfl
 
-/-- A `0/1` signal on the fair coin. -/
-def x01 (b : Bool) : ℝ := if b then 1 else 0
+/-- The metric `(1/n) ∑ᵢ f(Xᵢ)`, the paper's `f(X)`-bar. -/
+noncomputable def meanMetric (f : E → ℝ) (n : ℕ) (w : Fin n → E) : ℝ := (∑ i, f (w i)) / n
+
+/-- For the sample mean of a function `f` of the signal, `Δ_pre` has mean zero for any arm
+sizes. -/
+theorem E_deltaPre_mean [IsProbabilityMeasure ρ] (hnt : 0 < nt) (hnc : 0 < nc) {f : E → ℝ}
+    (hfm : Measurable f) (hf : Integrable f ρ) {Zt : Ω → Fin nt → E} {Zc : Ω → Fin nc → E}
+    (ht : HasLaw Zt (Measure.pi fun _ => ρ) μ) (hc : HasLaw Zc (Measure.pi fun _ => ρ) μ) :
+    ∫ ω, deltaPre (meanMetric f) Zt Zc ω ∂μ = 0 := by
+  have hs : ∀ n, IsSample (fun (i : Fin n) (w : Fin n → E) => f (w i)) f
+      (Measure.pi fun _ => ρ) ρ := fun n => isSample_pi n hfm
+  have hi : ∀ n, Integrable (meanMetric f n) (Measure.pi fun _ => ρ) := fun n =>
+    integrable_avg fun i => ((hs n).ident i).integrable_iff.2 hf
+  have hm : ∀ n, 0 < n → ∫ w, meanMetric f n w ∂(Measure.pi fun _ => ρ) = ∫ x, f x ∂ρ :=
+    fun n hn => integral_avg hn (hs n).ident hf
+  exact (E_deltaPre ht hc (hi nt) (hi nc)).2.2 (by rw [hm nt hnt, hm nc hnc])
+
+/-- A fair coin as a measure on `Bool`. -/
+noncomputable abbrev coinLaw : Measure Bool := uniformOn Set.univ
 
 /-- The sample maximum of a `0/1` signal (one if any draw is `true`), the 100th percentile. -/
 def sampleMax01 (n : ℕ) (w : Fin n → Bool) : ℝ := if ∃ i, w i = true then 1 else 0
 
-lemma coin_E_x01 : fairCoin.E x01 = 1 / 2 := by
-  unfold FiniteDesign.E fairCoin x01; norm_num [Fintype.sum_bool]
+/-- Independent arms of `nt` and `nc` draws of the coin. -/
+noncomputable abbrev coinArms (nt nc : ℕ) : Measure ((Fin nt → Bool) × (Fin nc → Bool)) :=
+  (Measure.pi fun _ => coinLaw).prod (Measure.pi fun _ => coinLaw)
 
-lemma E_sampleMax01_one : (iidDesign fairCoin 1).E (sampleMax01 1) = 1 / 2 := by
-  have h : ∀ w : Fin 1 → Bool, sampleMax01 1 w = x01 (w 0) := by
-    intro w
-    unfold sampleMax01 x01
-    by_cases h0 : w 0 = true
-    · rw [ite_eq_left ⟨0, h0⟩, ite_eq_left h0]
-    · rw [ite_eq_right, ite_eq_right h0]
-      rintro ⟨i, hi⟩; exact h0 (by rwa [Subsingleton.elim i 0] at hi)
-  rw [FiniteDesign.E_congr _ h]
-  unfold iidDesign
-  rw [FiniteDesign.E_prod_apply (α := fun _ => Bool) (fun _ : Fin 1 => fairCoin) 0 x01, coin_E_x01]
+lemma coinLaw_real (b : Bool) : coinLaw.real {b} = 1 / 2 := by
+  rw [measureReal_def, coinLaw, uniformOn_univ]; simp
 
-lemma E_sampleMax01_two : (iidDesign fairCoin 2).E (sampleMax01 2) = 3 / 4 := by
-  have h : ∀ w : Fin 2 → Bool, sampleMax01 2 w =
-      x01 (w 0) + x01 (w 1) - x01 (w 0) * x01 (w 1) := by
-    intro w
-    unfold sampleMax01 x01
-    rcases h0 : w 0 <;> rcases h1 : w 1
-    · rw [ite_eq_right]
-      · norm_num
-      rintro ⟨i, hi⟩; fin_cases i <;> simp_all
-    all_goals rw [ite_eq_left (by first | exact ⟨0, h0⟩ | exact ⟨1, h1⟩)]; norm_num
-  rw [FiniteDesign.E_congr _ h]
-  unfold iidDesign
-  rw [FiniteDesign.E_sub, FiniteDesign.E_add,
-    FiniteDesign.E_prod_apply (α := fun _ => Bool) (fun _ : Fin 2 => fairCoin) 0 x01,
-    FiniteDesign.E_prod_apply (α := fun _ => Bool) (fun _ : Fin 2 => fairCoin) 1 x01,
-    FiniteDesign.E_prod_apply₂ (α := fun _ => Bool) (fun _ : Fin 2 => fairCoin) (by decide) x01 x01,
-    coin_E_x01]
+lemma coin_pi_real {n : ℕ} (w : Fin n → Bool) :
+    (Measure.pi fun _ : Fin n => coinLaw).real {w} = (1 / 2) ^ n := by
+  rw [measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod]
+  have : ∀ i, (coinLaw {w i}).toReal = 1 / 2 := fun i => coinLaw_real (w i)
+  simp only [this, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
+lemma hasLaw_fst_coinArms (nt nc : ℕ) :
+    HasLaw Prod.fst (Measure.pi fun _ : Fin nt => coinLaw) (coinArms nt nc) :=
+  measurePreserving_fst.hasLaw
+
+lemma hasLaw_snd_coinArms (nt nc : ℕ) :
+    HasLaw Prod.snd (Measure.pi fun _ : Fin nc => coinLaw) (coinArms nt nc) :=
+  measurePreserving_snd.hasLaw
+
+lemma integral_sampleMax01_one :
+    ∫ w, sampleMax01 1 w ∂(Measure.pi fun _ : Fin 1 => coinLaw) = 1 / 2 := by
+  rw [integral_fintype .of_finite, ← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp]
+  simp [coin_pi_real, sampleMax01]
+
+lemma integral_sampleMax01_two :
+    ∫ w, sampleMax01 2 w ∂(Measure.pi fun _ : Fin 2 => coinLaw) = 3 / 4 := by
+  rw [integral_fintype .of_finite, ← (finTwoArrowEquiv Bool).symm.sum_comp]
+  simp [coin_pi_real, sampleMax01, Fintype.sum_prod_type]
   norm_num
 
-/-- **Third insight fails for non-linear metrics with unequal arms.** For a fair `0/1` signal and
-the sample maximum, arms of sizes `2` and `1` give `E Δ_pre = 3/4 − 1/2 = 1/4 ≠ 0`. -/
+/-- **The third insight fails for a metric whose expectation depends on the sample size.** For a
+fair `0/1` signal and the sample maximum, independent arms of sizes `2` and `1` give
+`E Δ_pre = 3/4 − 1/2 = 1/4 ≠ 0`. -/
 theorem deltaPre_max_counterexample :
-    (armDesign fairCoin 2 1).E (deltaPre sampleMax01) = 1 / 4 := by
-  rw [E_deltaPre]
-  show (iidDesign fairCoin 2).E (sampleMax01 2) - (iidDesign fairCoin 1).E (sampleMax01 1) = 1 / 4
-  rw [E_sampleMax01_two, E_sampleMax01_one]; norm_num
+    ∫ ω, deltaPre sampleMax01 (Prod.fst : (Fin 2 → Bool) × (Fin 1 → Bool) → _) Prod.snd ω
+      ∂(coinArms 2 1) = 1 / 4 := by
+  rw [(E_deltaPre (hasLaw_fst_coinArms 2 1) (hasLaw_snd_coinArms 2 1) .of_finite .of_finite).1,
+    integral_sampleMax01_two, integral_sampleMax01_one]
+  norm_num
 
-/-! ### §2.2: relation to regression adjustment -/
+end PrePeriod
 
-/-- **Eq. (opttheta).** For a pre-experiment covariate, the optimal common `θ` is exactly
+/-! ### §2.2: the optimal common `θ` and its weights -/
+
+section Weights
+
+variable {nt nc : ℕ} {Yt Xt : Fin nt → Ω → ℝ} {Yc Xc : Fin nc → Ω → ℝ} {Y₁ Y₀ X₁ X₀ : Ω' → ℝ}
+
+/-- **Eq. (opttheta), as printed.**
+`θ* = (cov(Ȳ_t, X̄_t) + cov(Ȳ_c, X̄_c))/(var X̄_t + var X̄_c)`. -/
+noncomputable def thetaOpt (Yt Xt : Fin nt → Ω → ℝ) (Yc Xc : Fin nc → Ω → ℝ) (μ : Measure Ω) :
+    ℝ :=
+  (cov[avg Yt, avg Xt; μ] + cov[avg Yc, avg Xc; μ]) / (Var[avg Xt; μ] + Var[avg Xc; μ])
+
+variable [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+lemma thetaOpt_eq_cvCoef (h : IsPairedSample Yt Xt Yc Xc Y₁ X₁ Y₀ X₀ μ ν)
+    (hY₁ : MemLp Y₁ 2 ν) (hY₀ : MemLp Y₀ 2 ν) (hX₁ : MemLp X₁ 2 ν) (hX₀ : MemLp X₀ 2 ν) :
+    thetaOpt Yt Xt Yc Xc μ = cvCoef (delta Yt Yc) (delta Xt Xc) μ := by
+  rw [cvCoef_delta h hY₁ hY₀ hX₁ hX₀, thetaOpt, covariance_avg h.treat hY₁ hX₁,
+    covariance_avg h.control hY₀ hX₀, variance_avg h.snd.treat hX₁,
+    variance_avg h.snd.control hX₀]
+
+/-- The variance of `Δ(Y) − θΔ(X)` as a square around `θ*`. -/
+theorem variance_deltaCv_eq_sq (h : IsPairedSample Yt Xt Yc Xc Y₁ X₁ Y₀ X₀ μ ν)
+    (hY₁ : MemLp Y₁ 2 ν) (hY₀ : MemLp Y₀ 2 ν) (hX₁ : MemLp X₁ 2 ν) (hX₀ : MemLp X₀ 2 ν)
+    (hpos : 0 < Var[avg Xt; μ] + Var[avg Xc; μ]) (θ : ℝ) :
+    Var[deltaCv Yt Xt Yc Xc θ; μ] =
+      (Var[avg Xt; μ] + Var[avg Xc; μ]) * (θ - thetaOpt Yt Xt Yc Xc μ) ^ 2 +
+        Var[deltaCv Yt Xt Yc Xc (thetaOpt Yt Xt Yc Xc μ); μ] := by
+  have e : ∀ θ, deltaCv Yt Xt Yc Xc θ = fun ω => delta Yt Yc ω - θ * delta Xt Xc ω :=
+    fun θ => funext fun ω => deltaCv_eq_sub θ ω
+  have hV := (variance_delta h.snd hX₁ hX₀).1
+  rw [← hV] at hpos ⊢
+  rw [e, e, thetaOpt_eq_cvCoef h hY₁ hY₀ hX₁ hX₀]
+  exact variance_sub_mul_eq_sq (memLp_delta h.fst hY₁ hY₀) (memLp_delta h.snd hX₁ hX₀) hpos θ
+
+/-- **Eq. (opttheta).** For independent arms, the printed `θ*` minimizes the variance of
+`Δ(Y) − θΔ(X)` over `θ`, and it is the only minimizer. -/
+theorem thetaOpt_optimal (h : IsPairedSample Yt Xt Yc Xc Y₁ X₁ Y₀ X₀ μ ν)
+    (hY₁ : MemLp Y₁ 2 ν) (hY₀ : MemLp Y₀ 2 ν) (hX₁ : MemLp X₁ 2 ν) (hX₀ : MemLp X₀ 2 ν)
+    (hpos : 0 < Var[avg Xt; μ] + Var[avg Xc; μ]) (θ : ℝ) :
+    Var[deltaCv Yt Xt Yc Xc (thetaOpt Yt Xt Yc Xc μ); μ] ≤ Var[deltaCv Yt Xt Yc Xc θ; μ] ∧
+      (Var[deltaCv Yt Xt Yc Xc θ; μ] = Var[deltaCv Yt Xt Yc Xc (thetaOpt Yt Xt Yc Xc μ); μ] →
+        θ = thetaOpt Yt Xt Yc Xc μ) := by
+  have key := variance_deltaCv_eq_sq h hY₁ hY₀ hX₁ hX₀ hpos θ
+  refine ⟨?_, fun he => ?_⟩
+  · have := mul_nonneg hpos.le (sq_nonneg (θ - thetaOpt Yt Xt Yc Xc μ))
+    linarith
+  · have h0 : (Var[avg Xt; μ] + Var[avg Xc; μ]) * (θ - thetaOpt Yt Xt Yc Xc μ) ^ 2 = 0 := by
+      linarith
+    exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1
+      ((mul_eq_zero.1 h0).resolve_left hpos.ne'))
+
+/-- **§2.2, the weights of `θ*`.** When `var X` is the same in both arms, `θ*` is exactly
 `((1 − p) cov_T(Y, X) + p cov_C(Y, X))/var X` with `p = nt/(nt + nc)`. -/
-theorem thetaStar_p {nt nc : ℕ} (hnt : 0 < nt) (hnc : 0 < nc) (Y₁ Y₀ X : Ω → ℝ)
-    (hX : D.Var X ≠ 0) :
-    thetaStar (expDesign D nt nc) (deltaCV Y₁ Y₀ X X 0) (deltaX X X) =
-      ((1 - (nt : ℝ) / (nt + nc)) * D.Cov Y₁ X + (nt : ℝ) / (nt + nc) * D.Cov Y₀ X) /
-        D.Var X := by
-  rw [thetaStar_delta_eq]
+theorem thetaOpt_p (hnt : 0 < nt) (hnc : 0 < nc)
+    (h : IsPairedSample Yt Xt Yc Xc Y₁ X₁ Y₀ X₀ μ ν)
+    (hY₁ : MemLp Y₁ 2 ν) (hY₀ : MemLp Y₀ 2 ν) (hX₁ : MemLp X₁ 2 ν) (hX₀ : MemLp X₀ 2 ν)
+    (hV : Var[X₁; ν] = Var[X₀; ν]) :
+    thetaOpt Yt Xt Yc Xc μ =
+      ((1 - (nt : ℝ) / (nt + nc)) * cov[Y₁, X₁; ν] + (nt : ℝ) / (nt + nc) * cov[Y₀, X₀; ν]) /
+        Var[X₀; ν] := by
+  rw [thetaOpt_eq_cvCoef h hY₁ hY₀ hX₁ hX₀, cvCoef_delta h hY₁ hY₀ hX₁ hX₀, hV]
   have ht : (nt : ℝ) ≠ 0 := by exact_mod_cast hnt.ne'
   have hc : (nc : ℝ) ≠ 0 := by exact_mod_cast hnc.ne'
   have hs : (nt : ℝ) + nc ≠ 0 := by positivity
-  field_simp
-  ring
-
-/-- **ANCOVA2 as CUPED.** With arm slopes `β_T, β_C` and the covariate centred at its pooled mean
-`X̄ = p X̄_t + (1 − p) X̄_c`, the interacted-regression estimate
-`(Ȳ_t − β_T(X̄_t − X̄)) − (Ȳ_c − β_C(X̄_c − X̄))` equals `Δ(Y) − ((1 − p)β_T + pβ_C) Δ(X)`. -/
-theorem ancova2_identity (p yt yc xt xc βT βC : ℝ) :
-    (yt - βT * (xt - (p * xt + (1 - p) * xc))) - (yc - βC * (xc - (p * xt + (1 - p) * xc))) =
-      (yt - yc) - ((1 - p) * βT + p * βC) * (xt - xc) := by
-  ring
-
-/-- The pooled population: arm `true` with probability `p`, drawn from `DT`; arm `false` with
-probability `1 − p`, drawn from `DC`. -/
-noncomputable def mixDesign (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (DT DC : FiniteDesign Ω) :
-    FiniteDesign (Bool × Ω) where
-  p z := if z.1 then p * DT.p z.2 else (1 - p) * DC.p z.2
-  p_nonneg z := by
-    split_ifs
-    · exact mul_nonneg hp0 (DT.p_nonneg _)
-    · exact mul_nonneg (by linarith) (DC.p_nonneg _)
-  p_sum := by
-    rw [Fintype.sum_prod_type, Fintype.sum_bool]
-    simp only [ite_true, Bool.false_eq_true, ite_false, ← Finset.mul_sum, DT.p_sum, DC.p_sum]
+  rcases eq_or_ne Var[X₀; ν] 0 with h0 | h0
+  · simp [h0]
+  · field_simp
     ring
 
-lemma E_mix (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (DT DC : FiniteDesign Ω) (F : Bool × Ω → ℝ) :
-    (mixDesign p hp0 hp1 DT DC).E F = p * DT.E (fun u => F (true, u)) +
-      (1 - p) * DC.E (fun u => F (false, u)) := by
-  unfold FiniteDesign.E mixDesign
-  rw [Fintype.sum_prod_type, Fintype.sum_bool]
-  simp only [ite_true, Bool.false_eq_true, ite_false, Finset.mul_sum]
-  congr 1 <;> exact Finset.sum_congr rfl fun u _ => by ring
+/-- **§2.2, "ANCOVA2 is theoretically better than ANCOVA1".** Let `θ₁` weight the arm covariances
+by `(p, 1 − p)`, as ANCOVA1 does, and `θ₂` by `(1 − p, p)`, as ANCOVA2 does, with
+`p = nt/(nt + nc)`. The variance of `Δ(Y) − θΔ(X)` at `θ₁` exceeds that at `θ₂` by
+`var Δ(X) ((1 − 2p)(cov_T − cov_C)/var X)²`, and `θ₁ = θ₂` when `p = 1/2`. -/
+theorem ancova2_better (hnt : 0 < nt) (hnc : 0 < nc)
+    (h : IsPairedSample Yt Xt Yc Xc Y₁ X₁ Y₀ X₀ μ ν)
+    (hY₁ : MemLp Y₁ 2 ν) (hY₀ : MemLp Y₀ 2 ν) (hX₁ : MemLp X₁ 2 ν) (hX₀ : MemLp X₀ 2 ν)
+    (hV : Var[X₁; ν] = Var[X₀; ν]) (hpos : 0 < Var[X₀; ν]) :
+    let p : ℝ := (nt : ℝ) / (nt + nc)
+    let θ₁ := (p * cov[Y₁, X₁; ν] + (1 - p) * cov[Y₀, X₀; ν]) / Var[X₀; ν]
+    let θ₂ := ((1 - p) * cov[Y₁, X₁; ν] + p * cov[Y₀, X₀; ν]) / Var[X₀; ν]
+    Var[deltaCv Yt Xt Yc Xc θ₂; μ] ≤ Var[deltaCv Yt Xt Yc Xc θ₁; μ] ∧
+      Var[deltaCv Yt Xt Yc Xc θ₁; μ] - Var[deltaCv Yt Xt Yc Xc θ₂; μ] =
+        Var[delta Xt Xc; μ] *
+          ((1 - 2 * p) * (cov[Y₁, X₁; ν] - cov[Y₀, X₀; ν]) / Var[X₀; ν]) ^ 2 ∧
+      (p = 1 / 2 → θ₁ = θ₂) := by
+  intro p θ₁ θ₂
+  have hθ : thetaOpt Yt Xt Yc Xc μ = θ₂ := thetaOpt_p hnt hnc h hY₁ hY₀ hX₁ hX₀ hV
+  have ht : (0 : ℝ) < nt := by exact_mod_cast hnt
+  have hc : (0 : ℝ) < nc := by exact_mod_cast hnc
+  have hp : 0 < Var[avg Xt; μ] + Var[avg Xc; μ] := by
+    rw [variance_avg h.snd.treat hX₁, variance_avg h.snd.control hX₀, hV]
+    positivity
+  have key := variance_deltaCv_eq_sq h hY₁ hY₀ hX₁ hX₀ hp θ₁
+  rw [hθ] at key
+  have hd : θ₁ - θ₂ = -((1 - 2 * p) * (cov[Y₁, X₁; ν] - cov[Y₀, X₀; ν]) / Var[X₀; ν]) := by
+    simp only [θ₁, θ₂]; ring
+  refine ⟨?_, ?_, fun hp2 => ?_⟩
+  · have := mul_nonneg hp.le (sq_nonneg (θ₁ - θ₂))
+    linarith
+  · rw [key, hd, (variance_delta h.snd hX₁ hX₀).1]; ring
+  · simp only [θ₁, θ₂, hp2]; ring
 
-/-- **The pooled covariance (ANCOVA1).** For outcome and covariate functions `Y_b, X_b` of the
-arm `b`,
+/-- The covariate `±2` of a coin flip. -/
+def x2 (b : Bool) : ℝ := if b then 2 else -2
+
+lemma variance_x2 : Var[x2; coinLaw] = 4 := by
+  have hm : ∫ b, x2 b ∂coinLaw = 0 := by
+    rw [integral_fintype .of_finite]; simp [coinLaw_real, x2]
+  rw [variance_eq_integral (measurable_of_finite _).aemeasurable, hm,
+    integral_fintype .of_finite]
+  simp [coinLaw_real, x2]
+  norm_num
+
+/-- **§2.2, the printed limit of `θ*` fails.** Take `Y₁ = Y₀ = X = ±2`, a fair coin. In arms of
+any positive sizes `θ* = 1`, while the printed limit `(1 − p) cov_T + p cov_C` is `4` for every
+`p`. The printed limit lacks the division by `var X = 4`. -/
+theorem thetaOpt_limit_counterexample :
+    (∀ nt nc : ℕ, 0 < nt → 0 < nc →
+      thetaOpt (fun (i : Fin nt) (ω : Fin nt ⊕ Fin nc → Bool) => x2 (ω (.inl i)))
+        (fun i ω => x2 (ω (.inl i))) (fun (i : Fin nc) ω => x2 (ω (.inr i)))
+        (fun i ω => x2 (ω (.inr i))) (Measure.pi fun _ => coinLaw) = 1) ∧
+      ∀ p : ℝ, (1 - p) * cov[x2, x2; coinLaw] + p * cov[x2, x2; coinLaw] = 4 := by
+  have hL : MemLp x2 2 coinLaw := .of_discrete
+  have hc : cov[x2, x2; coinLaw] = 4 := by
+    rw [covariance_self (measurable_of_finite _).aemeasurable, variance_x2]
+  refine ⟨fun nt nc hnt hnc => ?_, fun p => by rw [hc]; ring⟩
+  have h := isTwoArmSample_pi (ν := coinLaw) nt nc (ζ₁ := fun b => (x2 b, x2 b))
+    (ζ₀ := fun b => (x2 b, x2 b)) (measurable_of_finite _) (measurable_of_finite _)
+  rw [thetaOpt_p hnt hnc h hL hL hL hL rfl, hc, variance_x2]
+  ring
+
+end Weights
+
+/-! ### §2.2: the pooled covariance -/
+
+section Pooled
+
+variable {W : Type*} [MeasurableSpace W] {T C : Measure W} {Y X : W → ℝ}
+
+/-- The pooled law: a treatment unit with probability `p`, a control unit with probability
+`1 − p`. -/
+noncomputable def mixLaw (p : ℝ) (T C : Measure W) : Measure W :=
+  ENNReal.ofReal p • T + ENNReal.ofReal (1 - p) • C
+
+lemma integral_mixLaw {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) {f : W → ℝ} (hT : Integrable f T)
+    (hC : Integrable f C) :
+    ∫ w, f w ∂mixLaw p T C = p * ∫ w, f w ∂T + (1 - p) * ∫ w, f w ∂C := by
+  unfold mixLaw
+  rw [integral_add_measure (hT.smul_measure ENNReal.ofReal_ne_top)
+    (hC.smul_measure ENNReal.ofReal_ne_top), integral_smul_measure, integral_smul_measure,
+    ENNReal.toReal_ofReal hp0, ENNReal.toReal_ofReal (by linarith), smul_eq_mul, smul_eq_mul]
+
+variable [IsProbabilityMeasure T] [IsProbabilityMeasure C]
+
+lemma isProbabilityMeasure_mixLaw {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    IsProbabilityMeasure (mixLaw p T C) := ⟨by
+  simp only [mixLaw, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, measure_univ,
+    smul_eq_mul, mul_one]
+  rw [← ENNReal.ofReal_add hp0 (by linarith)]
+  simp⟩
+
+/-- **The pooled covariance (ANCOVA1).** For arm laws `T` and `C` of `(Y, X)`,
 `cov_pooled(Y, X) = p cov_T + (1 − p) cov_C + p(1 − p)(μ_{Y,T} − μ_{Y,C})(μ_{X,T} − μ_{X,C})`. -/
-theorem Cov_mix (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (DT DC : FiniteDesign Ω)
-    (YT YC XT XC : Ω → ℝ) :
-    (mixDesign p hp0 hp1 DT DC).Cov (fun z => if z.1 then YT z.2 else YC z.2)
-        (fun z => if z.1 then XT z.2 else XC z.2) =
-      p * DT.Cov YT XT + (1 - p) * DC.Cov YC XC +
-        p * (1 - p) * (DT.E YT - DC.E YC) * (DT.E XT - DC.E XC) := by
-  rw [FiniteDesign.Cov_eq, E_mix, E_mix, E_mix, DT.Cov_eq, DC.Cov_eq]
-  simp only [ite_true, Bool.false_eq_true, ite_false]
+theorem Cov_mix {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hYT : MemLp Y 2 T) (hXT : MemLp X 2 T)
+    (hYC : MemLp Y 2 C) (hXC : MemLp X 2 C) :
+    cov[Y, X; mixLaw p T C] = p * cov[Y, X; T] + (1 - p) * cov[Y, X; C] +
+      p * (1 - p) * (∫ w, Y w ∂T - ∫ w, Y w ∂C) * (∫ w, X w ∂T - ∫ w, X w ∂C) := by
+  have := isProbabilityMeasure_mixLaw (T := T) (C := C) hp0 hp1
+  have hL : ∀ {f : W → ℝ}, MemLp f 2 T → MemLp f 2 C → MemLp f 2 (mixLaw p T C) :=
+    fun hT hC => (hT.smul_measure ENNReal.ofReal_ne_top).add_measure
+      (hC.smul_measure ENNReal.ofReal_ne_top)
+  rw [covariance_eq_sub (hL hYT hYC) (hL hXT hXC), covariance_eq_sub hYT hXT,
+    covariance_eq_sub hYC hXC,
+    integral_mixLaw hp0 hp1 (hYT.integrable_mul hXT) (hYC.integrable_mul hXC),
+    integral_mixLaw hp0 hp1 (hYT.integrable one_le_two) (hYC.integrable one_le_two),
+    integral_mixLaw hp0 hp1 (hXT.integrable one_le_two) (hXC.integrable one_le_two)]
   ring
 
 /-- With a pre-experiment covariate (`E_T X = E_C X`), `cov_pooled = p cov_T + (1 − p) cov_C`. -/
-theorem Cov_mix_pre (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (DT DC : FiniteDesign Ω)
-    (YT YC XT XC : Ω → ℝ) (hX : DT.E XT = DC.E XC) :
-    (mixDesign p hp0 hp1 DT DC).Cov (fun z => if z.1 then YT z.2 else YC z.2)
-        (fun z => if z.1 then XT z.2 else XC z.2) =
-      p * DT.Cov YT XT + (1 - p) * DC.Cov YC XC := by
-  rw [Cov_mix, hX, sub_self, mul_zero, add_zero]
+theorem Cov_mix_pre {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hYT : MemLp Y 2 T) (hXT : MemLp X 2 T)
+    (hYC : MemLp Y 2 C) (hXC : MemLp X 2 C) (hX : ∫ w, X w ∂T = ∫ w, X w ∂C) :
+    cov[Y, X; mixLaw p T C] = p * cov[Y, X; T] + (1 - p) * cov[Y, X; C] := by
+  rw [Cov_mix hp0 hp1 hYT hXT hYC hXC, hX, sub_self, mul_zero, add_zero]
+
+end Pooled
 
 end DengHagarStevens
 end ExperimentLib

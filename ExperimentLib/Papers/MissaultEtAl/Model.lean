@@ -28,10 +28,11 @@ experimentation" (arXiv:2506.12654v1), §3: the setting, Assumptions 1–4, the 
   constantly `b` on it; `piL D b ℓ n s` is its probability.
 * `tauLag`, `tauLagHat`, `iteLagHat`: `τ_ℓ`, `τ̂_ℓ` and `ITÊ_n^{(ℓ)}`.
 * `E_tauLagHat_eq_tauLag`: **Theorem 2, corrected**: `E[τ̂_ℓ] = τ_ℓ` when `m ≤ ℓ` and both window
-  probabilities are nonzero. The paper assumes neither; see `Counterexamples.lean`.
+  probabilities are nonzero. The paper supplies the first condition in §3.3 and in the proof, not
+  in the theorem; it states the second nowhere. See `Counterexamples.lean`.
 * `piL_pos_of_const`, `E_tauLagHat_eq_tauLag_of_const`: the window probabilities are positive, and
-  Theorem 2 holds with `ℓ ≥ m`, whenever both constant matrices have positive mass, e.g. under
-  the paper's independent block-coin sampler.
+  Theorem 2 holds with `ℓ ≥ m`, whenever both constant matrices have positive mass, as under
+  the paper's coin sampler (`CoinSampler.lean`).
 * `iteLagHat_zero`, `tauLagHat_zero`: `ITÊ_n^{(0)} = ITÊ_n` and `τ̂_0 = τ̂`.
 
 A design is any `FiniteDesign (Assign U S)`. Division by a zero probability is `0` in Lean, so
@@ -238,7 +239,8 @@ noncomputable def tauLagHat (D : FiniteDesign (Assign U S)) (ℓ : ℕ) (Y : Out
 
 /-- **Theorem 2, corrected.** Under [Assumptions 1, 2 and 4 with order `m`](hyp:h2,h4), with
 [a lag `ℓ ≥ m`](hyp:hm) and [both window probabilities nonzero](hyp:h1,h0) at every kept step,
-[`τ̂_ℓ` is unbiased for `τ_ℓ`](goal). The paper requires only marginals in `(0, 1)`. -/
+[`τ̂_ℓ` is unbiased for `τ_ℓ`](goal). The printed theorem requires only marginals in `(0, 1)`;
+§3.3 and the proof supply `ℓ ≥ m`. -/
 theorem E_tauLagHat_eq_tauLag (D : FiniteDesign (Assign U S)) {m ℓ : ℕ} {Y : Outcomes U S}
     (hm : m ≤ ℓ) (h2 : NonAnticipating Y) (h4 : MCarryover m Y)
     (h1 : ∀ n, ∀ s ∈ lagSteps S ℓ, piL D true ℓ n s ≠ 0)
@@ -292,9 +294,8 @@ lemma piL_pos_of_const (D : FiniteDesign (Assign U S)) (b : Bool) (hb : 0 < D.p 
 
 /-- **Theorem 2 for designs that can treat everyone or no one.** Under [Assumptions 2 and 4 with
 `m ≤ ℓ`](hyp:hm,h2,h4), if [the all-treated and all-control matrices both have positive
-mass](hyp:h1,h0), [`τ̂_ℓ` is unbiased for `τ_ℓ`](goal). This covers the paper's coin sampler
-(independent `Bernoulli(q_k)` coins for each unit and block, `q_k ∈ (0, 1)`), under which the
-constant matrices have mass `∏ q_k^N > 0` and `∏ (1 − q_k)^N > 0`. -/
+mass](hyp:h1,h0), [`τ̂_ℓ` is unbiased for `τ_ℓ`](goal). `E_tauLagHat_coinSampler` applies it to
+the paper's coin sampler. -/
 theorem E_tauLagHat_eq_tauLag_of_const (D : FiniteDesign (Assign U S)) {m ℓ : ℕ} {Y : Outcomes U S}
     (hm : m ≤ ℓ) (h2 : NonAnticipating Y) (h4 : MCarryover m Y)
     (h1 : 0 < D.p fun _ _ => true) (h0 : 0 < D.p fun _ _ => false) :

@@ -25,6 +25,7 @@ Theorem 4.5 (a conservative variance estimator for the spillover contrast) for t
   `Σ̂(γ)` strictly biased downward.
 * `thm_4_5`: **Theorem 4.5** with the corrected `Σ̂`.
 * `thm_4_5_printed_false`: with the printed `Σ̂`, Theorem 4.5 fails.
+* `lemma_A_18_printed_false`: Lemma A.18 fails with the printed `Σ̂`.
 * `lemma_A_18_false`: with the corrected `Σ̂`, the Lemma A.18 estimator of the average treatment
   effect `ȳ(tt) − ȳ(cc)` has negative expectation for a single treated cell.
 * `E_l1Hat_ge`: `(∑|β|)(∑|β| Σ̂)` is conservative for every `β`.
@@ -497,9 +498,85 @@ theorem lemma_A_18_false (hn : 2 ≤ nB B IT .cc) (hm : 2 ≤ nS S JT .cc)
   · rw [tauHat_ateTable]
     exact Var_ybarHat_ateTable_pos hint i₀ j₀
 
-/-- **Lemma A.18 read with unordered pairs is also false.** Under [the same
-hypotheses](hyp:hint,hn,hm,hn',hm',i₀,j₀), [the expectation of the unordered estimator is `0`,
-strictly below `Var(τ̂)`](goal). -/
+/-- The [single-treated-column outcomes](goal): [column `j₀`](hyp:j₀) has outcome `1` under `tt`;
+everything else is `0`. -/
+def ateColTable (j₀ : S) : Ty → B → S → ℝ := fun γ =>
+  if γ = .tt then colTable j₀ else fun _ _ => 0
+
+/-- **Lemma A.18 (eq. (15)) with the printed `Σ̂` is false.** Under [any SMRD with at least two
+buyers and two sellers of type `tt`](hyp:hint,hn,hm), for [a single treated column](hyp:j₀), [the
+Lemma A.18 estimator of the average treatment effect, built from the `Σ̂` printed in Theorem 4.4,
+has negative expectation, and `Var(τ̂) > 0`](goal). -/
+theorem lemma_A_18_printed_false (hn : 2 ≤ nB B IT .tt) (hm : 2 ≤ nS S JT .tt) (j₀ : S) :
+    (smrd IT JT hint.hI hint.hJ).E
+        (fun w => youngHat ateCoef
+          (fun γ => sigmaHatPrinted IT JT (ateColTable (B := B) j₀) γ w)) < 0 ∧
+      0 < (smrd IT JT hint.hI hint.hJ).Var
+        (tauHat IT JT ateCoef (ateColTable (B := B) j₀)) := by
+  have hB2 := hint.card_B_ge
+  have hS2 := hint.card_S_ge
+  have hB0 : (Fintype.card B : ℝ) ≠ 0 := by linarith
+  have hnl := hint.nB_lt .tt
+  have hml := hint.nS_lt .tt
+  obtain ⟨h0, hb, hs, -⟩ := colTable_P (B := B) j₀
+  obtain ⟨hR, hC⟩ := E_res_of_colLike hint (ateColTable (B := B) j₀) .tt h0 hb hs
+  obtain ⟨hsB, hsBS, hsS⟩ := colTable_sigmas (B := B) hB0 hS2 j₀
+  have hV : (smrd IT JT hint.hI hint.hJ).Var (ybarHat IT JT (ateColTable (B := B) j₀) .tt) =
+      alphaS S JT .tt * (((Fintype.card S : ℝ) - 1) / (Fintype.card S : ℝ) ^ 2) := by
+    rw [Var_ybarHat hint, show ateColTable (B := B) j₀ .tt = colTable j₀ from rfl]
+    simp only [sigB, sigS, sigBS, hsB, hsBS, hsS]
+    ring
+  have hVpos : 0 < (smrd IT JT hint.hI hint.hJ).Var
+      (ybarHat IT JT (ateColTable (B := B) j₀) .tt) := by
+    rw [hV]
+    have h1 := alphaS_pos hint .tt
+    have h2 : 0 < ((Fintype.card S : ℝ) - 1) / (Fintype.card S : ℝ) ^ 2 := by
+      apply div_pos <;> nlinarith
+    positivity
+  have hcc : ∀ w, sigmaHatPrinted IT JT (ateColTable (B := B) j₀) .cc w = 0 := fun w => by
+    simp [sigmaHatPrinted, sigmaHatGen, sigBHat, sigSHat, sigBSHat, resBHat, resSHat, rowHat,
+      colHat, ybarHat, twoStat, ateColTable]
+  have htau : tauHat IT JT ateCoef (ateColTable (B := B) j₀) =
+      ybarHat IT JT (ateColTable (B := B) j₀) .tt := by
+    funext w
+    simp [tauHat, ateCoef, ateColTable, ybarHat, twoStat]
+  refine ⟨?_, htau ▸ hVpos⟩
+  simp only [youngHat_ate, hcc, zero_add]
+  rw [FiniteDesign.E_neg, neg_lt_zero, E_sigmaHatPrinted hint _ _ hn hm, hR, hC, mul_zero, sub_zero,
+    sub_pos, hV]
+  unfold biasB alphaS
+  rw [one_sub_alphaB hint .tt]
+  unfold alphaB
+  generalize nB B IT .tt = n at *
+  generalize nS S JT .tt = m at *
+  generalize (Fintype.card B : ℝ) = I at *
+  generalize (Fintype.card S : ℝ) = J at *
+  have e1 : (J - m) / (m * (J - 1)) * ((J - 1) / J ^ 2) -
+      (I - n) / (n * (I - 1)) / (I * (n - 1) / (n * (I - 1))) * ((J - m) / (m - 1)) *
+        (1 / (J - 1) - 1 / J) * ((m - 1) / (J * m)) =
+      (J - m) / (m * J ^ 2) * (1 - (I - n) / (I * (n - 1) * (J - 1))) := by
+    have : n - 1 ≠ 0 := by linarith
+    have : m - 1 ≠ 0 := by linarith
+    have : I - 1 ≠ 0 := by linarith
+    have : J - 1 ≠ 0 := by linarith
+    have : J ≠ 0 := by linarith
+    have : n ≠ 0 := by linarith
+    have : m ≠ 0 := by linarith
+    field_simp
+    ring
+  have h1 : (I - n) / (I * (n - 1) * (J - 1)) < 1 := by
+    have h2 : I ≤ I * (n - 1) := by nlinarith
+    have h3 : I * (n - 1) ≤ I * (n - 1) * (J - 1) := by nlinarith
+    rw [div_lt_one (by nlinarith)]
+    linarith
+  have h2 : 0 < (J - m) / (m * J ^ 2) := div_pos (by linarith) (by positivity)
+  have h3 := mul_pos h2 (sub_pos.2 h1)
+  rw [← e1] at h3
+  linarith
+
+/-- **Lemma A.18 read with unordered pairs is also false.** Under [an SMRD](hyp:hint), for [a single
+treated cell](hyp:i₀,j₀), [the expectation of the unordered estimator is strictly below
+`Var(τ̂)`](goal); the estimator is identically `0` for the average treatment effect. -/
 theorem lemma_A_18_unordered_false (i₀ : B) (j₀ : S) :
     (smrd IT JT hint.hI hint.hJ).E
         (fun w => youngHatUnordered ateCoef (fun γ => sigmaHat IT JT (ateTable i₀ j₀) γ w)) <

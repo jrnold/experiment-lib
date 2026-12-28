@@ -31,8 +31,8 @@ type.
 * `outcome_eq_of_tyOf_eq`: **Lemma 3.5**, for two assignments of the same SMRD (the same numbers
   `I_T`, `J_T` of treated buyers and sellers).
 * `outcome_eq_typeOutcomes`: every SMRD outcome is `y_ij(γ_ij)` for one type-indexed table.
-* `example_2_5_localInterference`: the equilibrium revenue of Example 2.5 satisfies local
-  interference (the paper's claim for the profit `π_ij` is not formalized).
+* `example_2_5_localInterference`, `example_2_5_profit_localInterference`: the equilibrium revenue
+  and profit of Example 2.5 satisfy local interference.
 
 ## References
 
@@ -237,10 +237,28 @@ noncomputable def example25Revenue (m : B → S → ℝ) (η : ℝ) (rc : B → 
         ((∑ i', m i' j) / Fintype.card B + η * (colCount w j : ℝ) / Fintype.card B))
 
 /-- **Example 2.5.** [The equilibrium revenue `y_ij` satisfies local interference](goal), for
-[any primitives](hyp:m,η,rc,ra). Only the revenue is formalized, not the profit `π_ij`. -/
+[any primitives](hyp:m,η,rc,ra). `example_2_5_profit_localInterference` is the profit. -/
 theorem example_2_5_localInterference (m : B → S → ℝ) (η : ℝ) (rc : B → ℝ) (ra : S → ℝ) :
     LocalInterference (example25Revenue m η rc ra) := by
   intro w w' i j h1 h2 h3
   simp only [example25Revenue, h1, h2, h3]
+
+/-- The [equilibrium profit of Example 2.5](goal), eq. (2): `π_ij(w) = {(1 − r^c_i − r^a_j) m_ij −
+(r^c_i + r^a_j) η w_ij} (J r^c_i (m̄^c_i + η w̄^c_i) + I r^a_j (m̄^a_j + η w̄^a_j))`, for
+[compatibilities `m`, incentive `η` and contract shares `rc`, `ra`](hyp:m,η,rc,ra). -/
+noncomputable def example25Profit (m : B → S → ℝ) (η : ℝ) (rc : B → ℝ) (ra : S → ℝ)
+    (w : Assignment B S) (i : B) (j : S) : ℝ :=
+  ((1 - rc i - ra j) * m i j - (rc i + ra j) * η * (if w i j then 1 else 0)) *
+    ((Fintype.card S : ℝ) * rc i *
+        ((∑ j', m i j') / Fintype.card S + η * (rowCount w i : ℝ) / Fintype.card S) +
+      (Fintype.card B : ℝ) * ra j *
+        ((∑ i', m i' j) / Fintype.card B + η * (colCount w j : ℝ) / Fintype.card B))
+
+/-- **Example 2.5.** [The equilibrium profit `π_ij` satisfies local interference](goal), for
+[any primitives](hyp:m,η,rc,ra). -/
+theorem example_2_5_profit_localInterference (m : B → S → ℝ) (η : ℝ) (rc : B → ℝ) (ra : S → ℝ) :
+    LocalInterference (example25Profit m η rc ra) := by
+  intro w w' i j h1 h2 h3
+  simp only [example25Profit, h1, h2, h3]
 
 end ExperimentLib.MasoeroEtAl

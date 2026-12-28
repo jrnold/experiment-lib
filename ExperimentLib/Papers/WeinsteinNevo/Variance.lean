@@ -19,7 +19,10 @@ M30: Weinstein & Nevo (arXiv:2302.11322), Web Appendices B and C. See
   `Yobs_nmrOutcome` (the selected units' inputs are observed outcomes). So the variance
   (`Var_nmrTotal`, eq. (var_NMR_HT); `Cov_nmrTotal`, eq. (cov_NMR_ht)) and Proposition C.1 (the
   Young-inequality estimator is conservative, `var_nmrEffect_le_E_varEst`) are Causalean's
-  `Var_htTotal`, `Cov_htTotal` and `E_htEffectVarEstA_ge`.
+  `Var_htTotal`, `Cov_htTotal` and `E_htEffectVarEstA_ge`; for equal exposures the estimator is
+  nonnegative (`WeinsteinNevo.htEffectVarEstA_self_nonneg`). It vanishes when every observed
+  outcome is zero (`WeinsteinNevo.nmrVarEst_eq_zero_of_yr`), which the Theorem 5 counterexample
+  uses.
 * Web Appendix B (Hájek): `nmrWeight`, `nmrHajek`; the Hartley–Ross bound `nmr_hajek_bias_le`
   (from `abs_hajekMean_bias_le`). The printed bound `|μ̂ᴴ_𝒜(c) − μ(c)| ≤ √(Var V₁ · Var V₂)` is
   false, read for the estimator or for its bias (`wn_hajek_bound_counterexample`, and in a
@@ -266,20 +269,72 @@ theorem Cov_nmrTotal_paper [DecidableEq ι] {Y : ι → C → ℝ} {yr : ι → 
     rw [hsum]
     ring
 
+omit [Fintype M] [DecidableEq C] in
+/-- For [one exposure on both sides](hyp:d), [Causalean's effect-variance estimator is nonnegative
+at every assignment](goal): the products over distinct units cancel, leaving the single-unit
+squares and the Young corrections. -/
+theorem WeinsteinNevo.htEffectVarEstA_self_nonneg {Δ Θ' : Type*} [DecidableEq Δ] [DecidableEq ι]
+    (y : ι → Δ → ℝ) (g : Ω → Θ' → Δ) (θ : ι → Θ') (d : Δ) (ω : Ω) :
+    0 ≤ htEffectVarEstA D y g θ d d ω := by
+  have hI : ∀ i, 0 ≤ expoInd g θ i d ω := fun i => FiniteDesign.ind_nonneg _ ω
+  have hp0 : ∀ i, 0 ≤ prop D g θ i d := fun i => D.Pr_nonneg _
+  have hp1 : ∀ i, prop D g θ i d ≤ 1 := fun i => D.Pr_le_one _
+  have hc : ∀ i j, propPairCross D g θ i j d d = propPairSame D g θ i j d := fun _ _ => rfl
+  have hdiag : 0 ≤ ∑ i, expoInd g θ i d ω * (1 - prop D g θ i d)
+      * (Yobs y g θ i ω / prop D g θ i d) ^ 2 :=
+    Finset.sum_nonneg fun i _ =>
+      mul_nonneg (mul_nonneg (hI i) (sub_nonneg.mpr (hp1 i))) (sq_nonneg _)
+  have hyoung : ∀ i j, 0 ≤ (if propPairSame D g θ i j d = 0 then (1 : ℝ) else 0)
+      * (expoInd g θ i d ω * (Yobs y g θ i ω) ^ 2 / (2 * prop D g θ i d)
+          + expoInd g θ j d ω * (Yobs y g θ j ω) ^ 2 / (2 * prop D g θ j d)) := fun i j =>
+    mul_nonneg (by split_ifs <;> norm_num) (add_nonneg
+      (div_nonneg (mul_nonneg (hI i) (sq_nonneg _)) (mul_nonneg zero_le_two (hp0 i)))
+      (div_nonneg (mul_nonneg (hI j) (sq_nonneg _)) (mul_nonneg zero_le_two (hp0 j))))
+  have hA2 : 0 ≤ htA2 D y g θ d ω :=
+    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => hyoung i j
+  have hall := Finset.sum_nonneg fun i (_ : i ∈ (univ : Finset ι)) =>
+    Finset.sum_nonneg fun j (_ : j ∈ (univ : Finset ι)) => hyoung i j
+  unfold htEffectVarEstA
+  refine div_nonneg ?_ (sq_nonneg _)
+  unfold htVarEst htCovEstA
+  simp only [hc]
+  linarith
+
+/-- **The paper's `Var̂` vanishes when every observed outcome is zero.** If [some network of the
+collection specifies the outcomes](hyp:hspec) and [every observed outcome is `0` at the
+assignment](hyp:h0), then [the variance estimator of Web Appendix C is `0` there](goal): every term
+carries `Yᵢ` or `Yⱼ`. -/
+theorem WeinsteinNevo.nmrVarEst_eq_zero_of_yr [DecidableEq ι] {Y : ι → C → ℝ} {yr : ι → Ω → ℝ}
+    {θs : M → ι → Θ} {m : M} (hspec : ProperlySpecified Y yr f (θs m)) (m0 : M) (cl ck : C)
+    {ω : Ω} (h0 : ∀ i, yr i ω = 0) :
+    htEffectVarEstA D (nmrOutcome Y) (nmrExpo f m0) (nmrTraits θs) (some cl) (some ck) ω = 0 := by
+  have hY : ∀ i, Yobs (nmrOutcome Y) (nmrExpo f m0) (nmrTraits θs) i ω = 0 := fun i => by
+    cases h : expo (nmrExpo f m0) (nmrTraits θs) i ω with
+    | none => unfold Yobs; rw [h]; rfl
+    | some c => rw [Yobs_nmrOutcome f hspec m0 i ω c h, h0]
+  unfold htEffectVarEstA htVarEst htA2 htCovEstA
+  simp [hY]
+
 /-- **Web Appendix C, Proposition C.1 (conservative variance estimator).** If [some network of
-the collection specifies the outcomes](hyp:hspec), [`c_l ≠ c_k`](hyp:hne) and [joint positivity
-holds at both exposures](hyp:hl,hk), then [the Young-inequality variance estimator of Web
-Appendix C — Causalean's `htEffectVarEstA` (A&S Prop. 5.6) for the intersected mapping, with the
+the collection specifies the outcomes](hyp:hspec) and [joint positivity holds at both
+exposures](hyp:hl,hk), then [the Young-inequality variance estimator of Web
+Appendix C (Causalean's `htEffectVarEstA`, A&S Prop. 5.6, for the intersected mapping, with the
 corrections `Â₂` over pairs with `p_ij^{(𝒜)}(c) = 0` and the covariance correction over all `j`
-with `p_ij^{(𝒜)}(c_l, c_k) = 0` — has expectation at least `Var τ̂_𝒜(c_l, c_k)`](goal). Its inputs
-are observed outcomes (`Yobs_nmrOutcome`). -/
+with `p_ij^{(𝒜)}(c_l, c_k) = 0`) has expectation at least `Var τ̂_𝒜(c_l, c_k)`](goal). The case
+`c_l = c_k` is included (the variance is then `0`). Its inputs are observed outcomes
+(`Yobs_nmrOutcome`). -/
 theorem var_nmrEffect_le_E_varEst [DecidableEq ι] {Y : ι → C → ℝ} {yr : ι → Ω → ℝ} {θs : M → ι → Θ}
     {m : M}
-    (hspec : ProperlySpecified Y yr f (θs m)) (cl ck : C) (hne : cl ≠ ck)
+    (hspec : ProperlySpecified Y yr f (θs m)) (cl ck : C)
     (hl : ∀ i, nmrProp D f θs i cl ≠ 0) (hk : ∀ i, nmrProp D f θs i ck ≠ 0) :
     D.Var (nmrEffect D f θs yr cl ck)
       ≤ D.E (htEffectVarEstA D (nmrOutcome Y) (nmrExpo f m) (nmrTraits θs) (some cl)
           (some ck)) := by
+  by_cases hne : cl = ck
+  · subst hne
+    rw [D.Var_congr (fun ω => show nmrEffect D f θs yr cl cl ω = 0 from sub_self _)]
+    exact le_trans (le_of_eq (by simp [FiniteDesign.Var])) (D.E_nonneg fun ω =>
+      WeinsteinNevo.htEffectVarEstA_self_nonneg D _ _ _ _ ω)
   rw [nmrEffect_eq_htEffect D f hspec m]
   exact E_htEffectVarEstA_ge D _ _ _ _ _ (fun h => hne (Option.some_injective _ h))
     (fun i => by rw [prop_nmrExpo]; exact hl i) (fun i => by rw [prop_nmrExpo]; exact hk i)
@@ -291,7 +346,7 @@ networks](hyp:θs) and [an exposure](hyp:c). -/
 noncomputable def nmrWeight (θs : M → ι → Θ) (c : C) (ω : Ω) : ℝ :=
   ∑ i, nmrInd f θs i c ω / nmrProp D f θs i c
 
-/-- The [NMR Hájek estimator](goal) `μ̂ᴴ_𝒜(c) = V₁/V₂` (eq. (8)), `V₁ = nmrTotal`, for [a
+/-- The [NMR Hájek estimator](goal) `μ̂ᴴ_𝒜(c) = V₁/V₂` (eq. (6)), `V₁ = nmrTotal`, for [a
 collection of networks](hyp:θs), [observed outcomes](hyp:yr) and [an exposure](hyp:c). -/
 noncomputable def nmrHajek (θs : M → ι → Θ) (yr : ι → Ω → ℝ) (c : C) (ω : Ω) : ℝ :=
   nmrTotal D f θs yr c ω / nmrWeight D f θs c ω

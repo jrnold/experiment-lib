@@ -248,7 +248,8 @@ lemma pts_subset_range (p : ℕ) (t : Fin T) : ∀ u ∈ S.pts p t, S.f u = u :=
 
 /-- **Theorem 1, equality.** With [`B ≠ 0`](hyp:hB) and [`p < T`](hyp:hpT), [the worst-case risk
 with coins `Q` equals that with fair coins iff every randomization point has
-`q = 1/2`](goal). So every minimax-optimal design flips fair coins. -/
+`q = 1/2`](goal). `fair_of_isOptimalAmong` concludes that every minimax-optimal design flips fair
+coins. -/
 theorem risk_yConst_eq_half_iff (Q : Coins T) {p : ℕ} (hpT : p < T) {B : ℝ} (hB : B ≠ 0) :
     S.risk Q p (yConst B) = S.risk (Coins.half T) p (yConst B)
       ↔ ∀ u, S.f u = u → Q.q u = 1 / 2 := by

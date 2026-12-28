@@ -17,6 +17,8 @@ M30: Weinstein & Nevo (arXiv:2302.11322), Web Appendix D: asymptotics of the NMR
   `Var_nmrTotal_le`: with a correct network, joint positivity `p_i^{(𝒜)}(c) ≥ δ` and `|Ỹ| ≤ κ`,
   `Var(n μ̂_𝒜(c)) ≤ n κ²/δ + (κ/δ)² ∑ᵢ ∑_{j≠i} |Cov_ij|`. `nmrMean_tail_le` is the Chebyshev
   rate `P(|μ̂_𝒜(c) − μ(c)| ≥ ε) ≤ (κ²/(δ n) + (κ/δ)² S/n²)/ε²`.
+* **Assumption 5, as printed.** `WeinsteinNevo.PairwiseDependence`: the signed covariance sum is
+  `o(n²)` for every pair of exposures.
 * **Theorem 3 (consistency), repaired.** `tendstoInProb_nmrMean`, `tendstoInProb_nmrEffect`:
   consistency under uniform joint positivity and `∑ᵢ ∑_{j≠i} |Cov_ij| = o(n²)`.
 * **Theorem 3 as stated is false**, in two ways:
@@ -208,6 +210,18 @@ theorem tendstoInProb_nmrEffect {Y : ∀ n, ι n → C → ℝ} {yr : ∀ n, ι 
     (tendstoInProb_nmrMean D f θs hspec ck hδ hposk (fun n i => hκ n i ck) hN hcovk)
 
 end Consistency
+
+/-- **Assumption 5 (pairwise dependence), as printed.** Along [a sequence of populations, designs
+and collections of networks](hyp:D,f,θs), [for every pair of exposures the signed sum
+`∑ᵢ ∑_{j≠i} (p_ij^{(𝒜)}(c, c') − p_i^{(𝒜)}(c) p_j^{(𝒜)}(c'))` is `o(n²)`](goal). There are no
+absolute values, which is why it is too weak for Theorem 3
+(`nmr_signed_cov_counterexample_conforming`). -/
+def WeinsteinNevo.PairwiseDependence {Ω : ℕ → Type*} [∀ n, Fintype (Ω n)] {ι : ℕ → Type*}
+    [∀ n, Fintype (ι n)] [∀ n, DecidableEq (ι n)] {Θ M : ℕ → Type*} [∀ n, Fintype (M n)]
+    {C : Type*} [DecidableEq C] (D : ∀ n, FiniteDesign (Ω n)) (f : ∀ n, Ω n → Θ n → C)
+    (θs : ∀ n, M n → ι n → Θ n) : Prop :=
+  ∀ c c' : C, Tendsto (fun n => (∑ i, ∑ j ∈ univ.erase i,
+    nmrCov (D n) (f n) (θs n) i j c c') / (Fintype.card (ι n) : ℝ) ^ 2) atTop (𝓝 0)
 
 /-! ### Theorem 3 as stated is false -/
 

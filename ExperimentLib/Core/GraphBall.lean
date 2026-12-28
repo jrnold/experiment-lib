@@ -1,5 +1,5 @@
 /-
-M15c: hop balls `B_r(v)` in a `Graph`, and the restricted-growth condition of Ugander et al.
+Hop balls `B_r(v)` in a `Graph`, and the restricted-growth condition of Ugander et al.
 (2013, §4).
 
 `ball r v` is the set of units within `r` hops of `v` (`B₀(v) = {v}`, `B₁(v)` the closed

@@ -18,8 +18,9 @@ common `p ∈ (0, 1)`, potential outcomes `y i z` indexed by the full assignment
 * Theorem 1, sharpened (`dn_bias_le`): under neighborhood interference and per-unit
   `εᵢ`-smoothness on neighbor pairs, `|ATE − E[DN]| ≤ (1/N) ∑ᵢ ((1 − p)² + p²) C(dᵢ, 2) εᵢ`;
   the paper's `d²ε` follows (`dn_bias_le_d_sq`). The constant is attained for every graph
-  (`dn_bias_tight`), so the worst-case bias over `ε`-smooth outcomes is `Θ(d²ε)` in the sense of
-  a matching lower bound, which the paper does not prove.
+  (`dn_bias_tight`), so on `d`-regular graphs with `d ≥ 2` the worst-case bias over
+  `ε`-smooth outcomes is of order `d²ε`; the paper proves only the upper bound. `Smooth.lean`
+  derives `ε = L δ²` from Assumption 2 and states the bounds in terms of `L` and `δ`.
 * The cluster block lemma (`abs_blockDiff_le`, the appendix lemma with weights) and the cluster
   DN bias bound (`dnCluster_bias_le`, Theorem `thm:dn-cluster-bias`) with the appendix's
   definition of `N_i^C`, which excludes `i`'s own cluster. The main-text definition (all clusters
@@ -633,8 +634,9 @@ theorem E_dn (G : Graph U) (y : U → (U → Bool) → ℝ) :
   exact E_dnWeight_mul hp0 hp1 hp0' hp1' i (G.N i) (G.irrefl i) (y i)
 
 omit hp0' hp1' in
-/-- `E[∂ⱼ g]` is the partial derivative of the Bernoulli polynomial (`margEffect`): `E[DN]` is the
-first-order Taylor expansion of `F^b(w) = E_w[f^b]` at `w = p`. -/
+/-- `E[∂ⱼ g] = margEffect g j`, the upstream difference `E[g | zⱼ = 1] − E[g | zⱼ = 0]` of the
+Bernoulli polynomial at `w = p`. That it is the partial derivative of `F(w) = E_w[g]` is an
+upstream fact about `margEffect`, not part of this statement. -/
 lemma E_fd_eq_margEffect (g : (U → Bool) → ℝ) (j : U) :
     (bern U p hp0 hp1).E (fd g j) = margEffect (fun _ => p) g j := by
   rw [margEffect_eq_E (fun _ : U => p) (fun _ => hp0) (fun _ => hp1)]

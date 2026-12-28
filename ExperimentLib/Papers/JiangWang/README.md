@@ -55,9 +55,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `JiangWang.Paper.witness_lemma_5` (Lemma 5): Lemma 5 on a witness with a fixed full-rank assignment.
 - `JiangWang.Paper.witness_lemma_5_random` (Lemma 5): Lemma 5 on a witness with the assignment drawn from the full-rank assignments.
 
-### Not formalized
+### Definitions and assumptions, not formalized
 
 - **Algorithm 1**: Algorithm 1's merge loop is not formalized as a procedure; Theorem 1 covers any clustering whose surrogate `S` is at most the matching's. Whether actual outputs need the signed-weight factor is open in Lean.
+
+### No claim to formalize
+
 - **Section 7**: The simulations of §7 are not formalized.
 
 ## Build and checks

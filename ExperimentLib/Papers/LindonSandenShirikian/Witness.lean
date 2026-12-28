@@ -11,8 +11,8 @@ inequality and every time-uniform band hold with probability one, and the null `
 * `normLowPrinted_never_covers` (**Corollary 3.3 as printed is false**): the printed interval
   `[max(|inf d^u|, |sup d^l|), u]` misses `‖F_b − F_a‖∞ = 0` with probability one, not at most
   `α`.
-* `normLowPrinted_const_rejects` (**Table 1 with the printed `l`**): the rule "reject `A =ᵈ B` when
-  `l > 0`" rejects the true null at every `(n_a, n_b)` with probability one.
+* `normLowPrinted_const_rejects` (**Table 1 and eq. (28) with the printed `l`**): the rule "reject
+  `A =ᵈ B` when `l > 0`" rejects the true null at every `(n_a, n_b)` with probability one.
 * `normLow_const_covers`, `const_not_rejected`: with the corrected `l` the same model is
   covered and never rejected.
 -/
@@ -92,7 +92,7 @@ theorem timeUniform_const (μ : Measure Ω) (c : ℝ) (eps : ℕ → ℝ → ℝ
 
 /-- **Corollary 3.3 as printed is false.** In the constant model (where eq. (4) holds and
 `‖F_b − F_a‖∞ = 0`), the printed interval `[max(|inf d^u|, |sup d^l|), u]` misses `0` for every
-outcome: its failure probability is `1`, not at most `α < 1`. -/
+outcome: its failure probability is `1`, stated here as more than `α`. -/
 theorem normLowPrinted_never_covers (μ : Measure Ω) [IsProbabilityMeasure μ] (c : ℝ) {na nb : ℕ}
     (hna : 1 ≤ na) (hnb : 1 ≤ nb) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     ENNReal.ofReal α < μ {_ω : Ω | ¬ (normLowPrinted (ecdf (fun _ => c) na)
@@ -129,9 +129,10 @@ theorem normLow_const_covers (c : ℝ) {na nb : ℕ} (hna : 1 ≤ na) (hnb : 1 �
   supNorm_mem (within_const c hna hεa) (within_const c hnb hεb) (pointCDF_unitValued c)
     (pointCDF_unitValued c)
 
-/-- **Table 1 with the printed `l`.** In the constant model the null `A =ᵈ B` is true and every
-band holds, yet the rule "reject when `l > 0`", with the printed `l`, rejects at every
-`(n_a, n_b)`: its error probability is `1`. -/
+/-- **Table 1 and eq. (28) with the printed `l`.** In the constant model the null `A =ᵈ B` is
+true and every band holds, yet the rule "reject when `l > 0`", with the printed `l`, rejects at
+every `(n_a, n_b)`: its error probability is `1`, stated here as more than `α`. Since
+`‖F_b − F_a‖∞ = 0`, the intersection over time of the printed intervals (28) misses it. -/
 theorem normLowPrinted_const_rejects (μ : Measure Ω) [IsProbabilityMeasure μ] (c : ℝ)
     (eps : ℕ → ℝ → ℝ) {α : ℝ} (hrad : ∀ n, 1 ≤ n → 0 < eps n (α / 2)) (hα1 : α < 1) :
     ENNReal.ofReal α < μ {_ω : Ω | ∀ na nb, 1 ≤ na → 1 ≤ nb →

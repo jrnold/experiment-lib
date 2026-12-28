@@ -6,19 +6,17 @@ Prior `μ ~ Laplace(0, ν²)` (density `(√2 ν)⁻¹ exp(−√2|μ|/ν)`, rat
   `E(μ | Δ) = w(Δ)(Δ + b) + (1 − w(Δ))(Δ − b)`,   `b = λ v = √2 σ²/(Nν)`,
   `w(Δ) = F(Δ)/(F(Δ) + F(−Δ))`,   `F(Δ) = e^{λΔ} Φ((−Δ − b)/s)`.
 
+This file treats the printed right side for an arbitrary function `F`; `LaplacePosterior.lean` puts
+in the paper's own `b`, `w`, `F` and `f` and proves Eqs. (4) and (5) for the Laplace posterior.
+
 The posterior is a two-piece mixture of normals `N(Δ + b, v)` truncated to `μ < 0` (weight `w`)
 and `N(Δ − b, v)` truncated to `μ > 0`. Each truncated mean carries a Mills-ratio term; the two
 terms cancel exactly because `e^{λΔ} φ((Δ + b)/s) = e^{−λΔ} φ((Δ − b)/s)` (`lap_cancel`). That
-identity is why Eq. (4) has no `φ` terms; it was also checked by hand against Tweedie's formula
-(`G' = λ(F(Δ) − F(−Δ))` for `G(Δ) = F(Δ) + F(−Δ) ∝ marg`) and numerically in the Python mirror.
+identity is why Eq. (4) has no `φ` terms.
 
-Proved here for the printed formula, with `Φ` replaced by any positive function:
-* `|E(μ | Δ) − Δ| ≤ b` for every `Δ`, the "bounded bias correction" of §3.2 (in contrast with the
-  Gaussian prior, `gauss_correction_unbounded`);
-* the correction is odd in `Δ` and `E(μ | 0) = 0`.
-Not proved: that the printed formula is the posterior mean (it needs the truncated Gaussian
-integrals in closed form), the limits `w(Δ) → 0` as `Δ → ∞` (a Mills-ratio bound), and
-Eq. (5) for the posterior variance (checked by hand and numerically only).
+Proved here for the right side of Eq. (4), with `F` any positive function:
+* it is within `b` of `Δ` (`lapMean_bounded`);
+* it is odd in `Δ` (`lapMean_odd`), so it is zero at `Δ = 0`.
 -/
 module
 
@@ -54,8 +52,8 @@ lemma lapW_mem {F : ℝ → ℝ} (hF : ∀ x, 0 < F x) (Δ : ℝ) : 0 < lapW F �
   unfold lapW
   exact ⟨by positivity, (div_lt_one (by positivity)).2 (by linarith)⟩
 
-/-- §3.2, bounded bias correction: `|E(μ | Δ) − Δ| ≤ b` for every `Δ`, for the printed Eq. (4)
-with any positive `F` (in particular the paper's, for any positive `Φ`). -/
+/-- The right side of Eq. (4) is within `b` of `Δ` for every `Δ` and any positive `F`. For the
+posterior mean itself see `postMean_laplace_bounded`. -/
 theorem lapMean_bounded {b : ℝ} (hb : 0 ≤ b) {F : ℝ → ℝ} (hF : ∀ x, 0 < F x) (Δ : ℝ) :
     |lapMean b F Δ - Δ| ≤ b := by
   rw [lapMean_eq]
@@ -75,7 +73,7 @@ theorem lapMean_odd {F : ℝ → ℝ} (hF : ∀ x, 0 < F x) (b Δ : ℝ) :
   field_simp
   ring
 
-/-- `E(μ | 0) = 0`. -/
+/-- The right side of Eq. (4) is zero at `Δ = 0`. -/
 theorem lapMean_zero {F : ℝ → ℝ} (hF : ∀ x, 0 < F x) (b : ℝ) : lapMean b F 0 = 0 := by
   have := lapMean_odd hF b 0
   rw [neg_zero] at this

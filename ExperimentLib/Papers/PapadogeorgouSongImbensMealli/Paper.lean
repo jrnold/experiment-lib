@@ -62,22 +62,22 @@ open ExperimentLib.ResultsIndex
 
 /-- Definition 1: the intervention set `𝒩_m` is the parameter `S m`, and `res S m` is the
 restriction `w_{𝒩_m}` of an assignment to it. -/
-@[paper_result "Definition 1" (verdict := asStated)]
+@[paper_result "Definition 1" (verdict := asStated) (scope := definition)]
 alias def_1 := res
 /-- Assumption 1 (B-SUTVA). -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1 := BSUTVA
 /-- Under B-SUTVA, outcomes are functions of the intervention-set restriction. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1_factor := bsutva_factor
 /-- Definition 5: the implied design `π_𝒮` on an intervention set. -/
-@[paper_result "Definition 5" (verdict := asStated)]
+@[paper_result "Definition 5" (verdict := asStated) (scope := definition)]
 alias definition5 := pi1
 /-- Definition 6: implementable policies. -/
-@[paper_result "Definition 6" (verdict := asStated)]
+@[paper_result "Definition 6" (verdict := asStated) (scope := definition)]
 alias definition6 := Implementable
 /-- The display after Definition 6: `Ȳ_h = ∑_w Ȳ(w) g(w)` for an implementable policy. -/
-@[paper_result "Definition 6" (verdict := asStated)]
+@[paper_result "Definition 6" (verdict := asStated) (scope := definition)]
 alias def_6_display := barY_of_implied
 /-- The example printed just before Definition 6: overlapping "all treated" and "all control"
 interventions are not implementable. -/
@@ -306,34 +306,34 @@ alias witness_hatY_consistent_applied := WitnessApplied.hatY_consistent_model
 /-! ### Not formalized -/
 
 /-- The outcome set `ℳ_n` of an intervention unit: no result uses it, so it has no declaration. -/
-paper_not_formalized "Definition 2"
+paper_not_formalized "Definition 2" (scope := definition)
 
 /-- Consistent experience has no declaration of its own: it is the hypothesis
 `∀ n ∈ S m, z n = z' n` inside `BSUTVA` (`assumption_1`). -/
-paper_not_formalized "Definition 3"
+paper_not_formalized "Definition 3" (scope := definition)
 
 /-- Total and average experience, the test statistics of the randomization tests in §3. -/
-paper_not_formalized "Definition 4"
+paper_not_formalized "Definition 4" (scope := definition)
 
 /-- Bounded potential outcomes has no declaration of its own: it is the hypothesis `hB`
 (`|Y_m| ≤ B`) of `thm_2`, `thm_4` and their finite forms. -/
-paper_not_formalized "Assumption 2"
+paper_not_formalized "Assumption 2" (scope := definition)
 
 /-- Fisher randomization tests of the sharp null of no effect: classical tests on the bipartite
 exposure, nothing new to prove. -/
-paper_not_formalized "§3 randomization tests"
+paper_not_formalized "§3 randomization tests" (scope := noClaim)
 
 /-- Definitions of estimands and examples (Bernoulli, complete randomization, direct and spillover
 effects, point masses, target exposures, the implementable CRD policy), with no claim beyond the
 definitions; the framework covers them through `hatY` and `barY` with the corresponding `h`. -/
-paper_not_formalized "Special Cases 1–8 and 10"
+paper_not_formalized "Special Cases 1–8 and 10" (scope := definition)
 
 /-- The complete-randomization `K = 1` weight, a closed form for `rhoP` at `K = 1`; checked
 exactly in `tests/test_exact_papadogeorgou.py`. -/
 paper_not_formalized "Special Case 12"
 
 /-- The high-speed-rail application and Appendix B (results under the second-degree graph). -/
-paper_not_formalized "§6 application and Appendix B"
+paper_not_formalized "§6 application and Appendix B" (scope := noClaim)
 
 end Paper
 end PSIM

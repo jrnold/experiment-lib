@@ -13,8 +13,9 @@ END ATTRIBUTION -/
 Missault, Masoero, Delbé, Richardson & Imbens (arXiv:2506.12654v1): the variance estimator of
 Theorems 1 and 2, and the variance decomposition in the proof of Lemma 1.
 
-Theorems 1 and 2 call `σ̂² = Σ_n (ITÊ_n − τ̂)²/(N(N − 1))` "consistent", with no asymptotic
-regime, so that claim has no formal content. What holds in every finite design is an identity.
+Theorems 1 and 2 call the root of `σ̂² = Σ_n (ITÊ_n − τ̂)²/(N(N − 1))` a consistent estimator of the
+standard error, for any design. That is false (`StandardError.lean`). What holds in every finite
+design is an identity, and with independently assigned units it makes `σ̂²` conservative.
 
 * `meanOf X`, `sig2 X`: the average of `N` statistics and the paper's `σ̂²` built from them.
 * `E_sig2_sub_Var`: **the bias of `σ̂²`, any design.** With `μ_n = E X_n` and `μ̄` their average,
@@ -22,6 +23,9 @@ regime, so that claim has no formal content. What holds in every finite design i
 * `sig2_conservative`: with uncorrelated statistics, `σ̂²` is conservative.
 * `Cov_prodDesign_ne`, `conservative_independent_rows`: when the rows of `W` are independent, the
   `ITÊ_n` are uncorrelated (each depends on its own row, Assumption 1), so `E[σ̂²] ≥ Var(τ̂)`.
+  `conservative_independent_rows_lag` is the same for `τ̂_ℓ` at every lag.
+* `Var_tauLagHat_of_independent_rows`: with independent rows `Var(τ̂_ℓ) = (1/N²) Σ_n
+  Var(ITÊ_n^{(ℓ)})`, the decomposition in the proof of Lemma 1.
 * `complement_anticonservative`: **`σ̂²` can be anti-conservative under the paper's own design.**
   The Lemma 3 design with `N = 2`, `S = 2` (`compPair_eq`: it is `compDesign Unit 2 1`, i.e.
   Lemma 2 with `pS = 1`, outside Lemma 2's stated range) and the nonnegative outcome
@@ -190,6 +194,55 @@ theorem conservative_independent_rows (Drow : U → FiniteDesign (Fin S → Bool
       Y i s row)
     (fun row => (1 / (S : ℝ)) * ∑ s, (bz (row s) / pi1 D j s - bz (!row s) / pi0 D j s) *
       Y j s row)
+
+/-- [Under independent rows the lagged unit estimates are uncorrelated](goal), for [distinct
+units](hyp:hij): each depends on its own row (Assumption 1). -/
+lemma Cov_iteLagHat_ne (Drow : U → FiniteDesign (Fin S → Bool)) (ℓ : ℕ) (Y : Outcomes U S)
+    {i j : U} (hij : i ≠ j) :
+    (prodDesign (α := fun _ => Fin S → Bool) Drow).Cov
+      (fun W => iteLagHat (prodDesign (α := fun _ => Fin S → Bool) Drow) ℓ Y W i)
+      (fun W => iteLagHat (prodDesign (α := fun _ => Fin S → Bool) Drow) ℓ Y W j) = 0 := by
+  set D := prodDesign (α := fun _ => Fin S → Bool) Drow
+  exact Cov_prodDesign_ne Drow hij
+    (fun row => (1 / ((S : ℝ) - ℓ)) * ∑ s ∈ lagSteps S ℓ, Y i s row *
+      ((if allOn true ℓ s row then 1 else 0) / piL D true ℓ i s -
+        (if allOn false ℓ s row then 1 else 0) / piL D false ℓ i s))
+    (fun row => (1 / ((S : ℝ) - ℓ)) * ∑ s ∈ lagSteps S ℓ, Y j s row *
+      ((if allOn true ℓ s row then 1 else 0) / piL D true ℓ j s -
+        (if allOn false ℓ s row then 1 else 0) / piL D false ℓ j s))
+
+/-- **Independent rows make `σ̂_ℓ²` conservative, lagged estimator.** For [any design with
+independent rows](hyp:Drow), [any lag](hyp:ℓ), [any outcomes satisfying Assumption 1](hyp:Y) and
+[`N ≥ 2`](hyp:hN), [`Var(τ̂_ℓ) ≤ E[σ̂_ℓ²]`](goal). -/
+theorem conservative_independent_rows_lag (Drow : U → FiniteDesign (Fin S → Bool)) (ℓ : ℕ)
+    (Y : Outcomes U S) (hN : 2 ≤ Fintype.card U) :
+    (prodDesign (α := fun _ => Fin S → Bool) Drow).Var
+        (tauLagHat (prodDesign (α := fun _ => Fin S → Bool) Drow) ℓ Y) ≤
+      (prodDesign (α := fun _ => Fin S → Bool) Drow).E
+        (sig2 fun n W => iteLagHat (prodDesign (α := fun _ => Fin S → Bool) Drow) ℓ Y W n) :=
+  sig2_conservative _ (fun n W => iteLagHat _ ℓ Y W n) hN
+    fun _ _ hij => Cov_iteLagHat_ne Drow ℓ Y hij
+
+/-- **The variance decomposition in the proof of Lemma 1, under independent rows.** For [any
+design with independent rows](hyp:Drow), [`Var(τ̂_ℓ) = (1/N²) Σ_n Var(ITÊ_n^{(ℓ)})`](goal). -/
+theorem Var_tauLagHat_of_independent_rows (Drow : U → FiniteDesign (Fin S → Bool)) (ℓ : ℕ)
+    (Y : Outcomes U S) :
+    (prodDesign (α := fun _ => Fin S → Bool) Drow).Var
+        (tauLagHat (prodDesign (α := fun _ => Fin S → Bool) Drow) ℓ Y) =
+      (1 / (Fintype.card U : ℝ) ^ 2) * ∑ n,
+        (prodDesign (α := fun _ => Fin S → Bool) Drow).Var fun W =>
+          iteLagHat (prodDesign (α := fun _ => Fin S → Bool) Drow) ℓ Y W n := by
+  set D := prodDesign (α := fun _ => Fin S → Bool) Drow with hD
+  have h1 : D.Var (tauLagHat D ℓ Y) =
+      D.Var (fun W => ∑ n, (1 / (Fintype.card U : ℝ)) * iteLagHat D ℓ Y W n) :=
+    D.Var_congr fun W => by unfold tauLagHat; rw [Finset.mul_sum]
+  rw [h1, FiniteDesign.Var_linear_comb, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.sum_eq_single i]
+  · rw [FiniteDesign.Cov_self]; ring
+  · intro j _ hji
+    rw [Cov_iteLagHat_ne Drow ℓ Y hji.symm, mul_zero]
+  · intro h; exact absurd (mem_univ i) h
 
 /-! ### The complement design can make `σ̂²` anti-conservative -/
 

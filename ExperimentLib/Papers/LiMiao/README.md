@@ -50,13 +50,19 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LiMiao.Paper.witness_thm_6_tendsto` (Theorem 6): Theorem 6 at the corrected scale: the same matching with `Δ = d_∞ = 1`.
 - `LiMiao.Paper.witness_sec_4_nonneg` (Section 4, σ̂² not conservative): Section 4, nonnegative effects: the same matching, where every effect is `0`.
 
-### Not formalized
+### Not yet formalized
 
 - **Section 2, inconsistency of the unit-level contrasts**: The unit-level contrasts are inconsistent or have non-vanishing bias along sequences of outcomes (claimed in both versions).
 - **Hájek estimator**: The Hájek estimator, eq. (5): its rates and CLT.
 - **Variance under complete randomization**: The bound on the variance of `τ̂_HT` under complete randomization (v1's proof of Theorem 2).
-- **Relative-difference estimators**: The relative-difference estimators of the application.
 - **Supplement S.1, cluster randomization**: Cluster randomization (supplement S.1).
+
+### Definitions and assumptions, not formalized
+
+- **Relative-difference estimators**: The relative-difference estimators of the application.
+
+### No claim to formalize
+
 - **Simulations and applications**: Simulations and applications.
 
 ## Build and checks

@@ -57,16 +57,16 @@ open ExperimentLib.ResultsIndex
 /-! ### Assumptions -/
 
 /-- A1: independent Bernoulli(`q`) allocations and Bernoulli(`p`) assignments. -/
-@[paper_result "Assumption A1" (verdict := asStated)]
+@[paper_result "Assumption A1" (verdict := asStated) (scope := definition)]
 alias assumption_A1 := Assumption1
 /-- A1 is satisfiable for every `q, p ∈ (0, 1)`: the product space of cells. -/
 @[paper_witness "Assumption A1"]
 alias witness_A1 := assumption1_witness
 /-- A2: locality (i) and exclusion of would-be assignments (ii) of the conditional means. -/
-@[paper_result "Assumption A2" (verdict := asStated)]
+@[paper_result "Assumption A2" (verdict := asStated) (scope := definition)]
 alias assumption_A2 := Assumption2
 /-- A3: additivity of the conditional means across randomisation units. -/
-@[paper_result "Assumption A3" (verdict := asStated)]
+@[paper_result "Assumption A3" (verdict := asStated) (scope := definition)]
 alias assumption_A3 := Assumption3
 /-- A3*: `e_a = B₀ + B₁ G_a + B₂ F_a`. The remark that A3* implies A3 fails in the degenerate
 graph with no randomisation units when `B₀ ≠ 0`; nothing in the paper depends on that case. -/
@@ -76,7 +76,7 @@ alias assumption_A3_star := Assumption3Star
 @[paper_result "Assumption A3*" (verdict := asStated) (severity := remark)]
 alias assumption_A3_star_imp_A2 := Assumption3Star.assumption2
 /-- A4: square-integrable outcomes with conditionally uncorrelated errors. -/
-@[paper_result "Assumption A4" (verdict := asStated)]
+@[paper_result "Assumption A4" (verdict := asStated) (scope := definition)]
 alias assumption_A4 := Assumption4
 /-- A4*: errors mutually independent and independent of `(S, Z)`. -/
 @[paper_result "Assumption A4*" (verdict := asStated)]
@@ -85,13 +85,13 @@ alias assumption_A4_star := Assumption4Star
 @[paper_result "Assumption A4*" (verdict := asStated)]
 alias assumption_A4_star_imp := Assumption4Star.assumption4
 /-- A5: `N Var(τ̂_EARL) > δ > 0` eventually. -/
-@[paper_result "Assumption A5" (verdict := asStated)]
+@[paper_result "Assumption A5" (verdict := asStated) (scope := definition)]
 alias assumption_A5 := Assumption5
 /-- A6 (a uniform eigenvalue bound `λ_N` on the monomial covariance matrices with
 `d_A³ d_R³ = o(N λ_N²)`) is used only for the invertibility of `Σ`, which enters Theorem 3.5's
 unbiasedness through `isCalibrated_inv_mulVec`, and for the rate in its unformalized consistency
 step. -/
-paper_not_formalized "Assumption A6"
+paper_not_formalized "Assumption A6" (scope := definition)
 
 /-! ### Section 3.2 -/
 

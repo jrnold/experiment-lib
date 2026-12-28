@@ -65,7 +65,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `NeymanJackknife.Paper.witness_var_le_E_njVar_bool_applied` (Theorem 1): The hypotheses of `var_le_E_njVar_bool` are satisfiable.
 - `NeymanJackknife.Paper.witness_robust_asymptotic_applied` (Lemma S5): Lemma S5, asymptotic form, on `m + 1` fair coins, `m → ∞`.
 
-### Not formalized
+### Not yet formalized
 
 - **Lemma S1** (remark): The gap of permutation-invariant rules on the CRD: needs the eigenvalues of the Gibbs kernel on every level of the Johnson scheme. The step from `χ_d` to `χ_1` in its proof is correct.
 - **Lemma S2**: The gap of stratified rules: needs the Johnson-scheme spectrum within strata; checked numerically in Python.

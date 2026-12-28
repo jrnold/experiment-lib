@@ -12,7 +12,8 @@ Missing data and within-subject analyses, Deng, Knoblich & Lu (arXiv:1803.06336v
 * `crossover_unbiased`, `crossover_var`: for the cross-over model eq. (8) with
   `Σ_X = diag(Σ, Σ)`, `Σ = [[a, c], [c, b]]`, the GLS estimate of `Δ` is
   `((b + c)(X̄₁₁ − X̄₂₁) + (a + c)(X̄₂₂ − X̄₁₂))/(a + b + 2c)` with variance
-  `2(ab − c²)/(a + b + 2c)`. It weights the two period contrasts equally only when `a = b`.
+  `2(ab − c²)/(a + b + 2c)`. It weights the two period contrasts equally when `a = b`
+  (`crossover_equal_var`). `GLSModel` proves that these are the GLS weights.
 -/
 module
 
@@ -50,15 +51,16 @@ section GLS
 
 variable {m k : Type*} [Fintype m] [Fintype k] [DecidableEq m] [DecidableEq k]
 
-/-- **GLS is unbiased**: `A = (Mᵀ Σ⁻¹ M)⁻¹ Mᵀ Σ⁻¹` satisfies `A M = 1`, so `E θ̂ = A M θ = θ`. -/
+/-- `A = (Mᵀ Σ⁻¹ M)⁻¹ Mᵀ Σ⁻¹` satisfies `A M = 1`, the identity behind GLS unbiasedness
+(`gls_mean_cov` in `GLSModel` states it for a random vector). -/
 theorem gls_unbiased (M : Matrix m k ℝ) (S : Matrix m m ℝ) (hF : IsUnit (Mᵀ * S⁻¹ * M).det) :
     (Mᵀ * S⁻¹ * M)⁻¹ * Mᵀ * S⁻¹ * M = 1 := by
   rw [show (Mᵀ * S⁻¹ * M)⁻¹ * Mᵀ * S⁻¹ * M = (Mᵀ * S⁻¹ * M)⁻¹ * (Mᵀ * S⁻¹ * M) by
     simp only [Matrix.mul_assoc]]
   exact Matrix.nonsing_inv_mul _ hF
 
-/-- **The GLS covariance is the inverse Fisher information**: for symmetric invertible `Σ`,
-`A Σ Aᵀ = (Mᵀ Σ⁻¹ M)⁻¹`. -/
+/-- For symmetric invertible `Σ`, `A Σ Aᵀ = (Mᵀ Σ⁻¹ M)⁻¹`, the identity behind the GLS covariance
+(`gls_mean_cov` in `GLSModel` states it for a random vector). -/
 theorem gls_cov (M : Matrix m k ℝ) (S : Matrix m m ℝ) (hS : Sᵀ = S) (hSu : IsUnit S.det)
     (hF : IsUnit (Mᵀ * S⁻¹ * M).det) :
     ((Mᵀ * S⁻¹ * M)⁻¹ * Mᵀ * S⁻¹) * S * ((Mᵀ * S⁻¹ * M)⁻¹ * Mᵀ * S⁻¹)ᵀ =

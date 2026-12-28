@@ -13,7 +13,9 @@ joint distribution that depends on its cell (t, a). Expectations enumerate every
 
 Lean names: `tauHat`, `sigmaHat` (naive, Section 4.1), `tcHat` (Section 4.4), `lam2Hat` and
 `jkHat` (Section 4.2, Proposition 2), `cfHat` with `wfold` (split-sample), `theta1`, `covK`,
-`inside_counterexample`, `uncentred_lead_counterexample`.
+`inside_counterexample`, `uncentred_lead_counterexample`, `altModel_jk`,
+`jk_theta1_inconsistent`, `lam2HatC`, `jkHatC`, `isTheta2_nearSingular`,
+`centred_lead_negative_weight`.
 """
 
 from __future__ import annotations
@@ -224,6 +226,101 @@ def test_jk_counterexample_constant(K, m, c):
     assert jk_hat(data, K, m) == -4 * c * c / (2 * m - 1)
 
 
+def alt_theta1(K: int, m: int) -> tuple[F, F, F, F]:
+    """(Lambda^JK_SS, Lambda^JK_SY, Lambda_SS, Lambda_SY) in the noiseless alternating model."""
+    n = 2 * m
+
+    def s(t, a):
+        return F(2) if a == 1 and t % 2 == 1 else F(1)
+
+    def entry(f, g):
+        # no unit-level noise, so sums over j != i follow from the cell values
+        second = F(0)
+        for t in range(K):
+            df = {a: 2 * (2 * a - 1) * f(t, a) for a in (0, 1)}
+            dg = {a: 2 * (2 * a - 1) * g(t, a) for a in (0, 1)}
+            tot = m * (df[0] + df[1])
+            second += sum(m * (tot - df[a]) / (n - 1) * dg[a] for a in (0, 1)) / n
+        tf = [f(t, 1) - f(t, 0) for t in range(K)]
+        tg = [g(t, 1) - g(t, 0) for t in range(K)]
+        return second / K - (sum(tf) / K) * (sum(tg) / K), cov_k(tf, tg)
+
+    ss, lss = entry(s, s)
+    sy, lsy = entry(s, lambda t, a: F(1))
+    return ss, sy, lss, lsy
+
+
+@pytest.mark.parametrize("K", [2, 4, 50])
+def test_jk_theta1_inconsistent(K):
+    """`jk_theta1_inconsistent`: beta = 0, Lambda_SS = 1/4, theta_1(Lambda^JK) = -20/73, n = 100."""
+    ss, sy, lss, lsy = alt_theta1(K, 50)
+    assert (lss, lsy) == (F(1, 4), 0)
+    assert (ss, sy) == (F(73, 396), F(-5, 99))
+    assert sy / ss == F(-20, 73)
+
+
+@pytest.mark.parametrize("K,m", [(2, 1), (2, 2), (4, 3)])
+def test_alt_model_general_n(K, m):
+    """`altModel_jk`: the closed form, against the estimator applied to unit-level data."""
+    n = 2 * m
+    ss, sy, _, _ = alt_theta1(K, m)
+    assert ss == F(1, 4) - F(13, 2 * (n - 1)) and sy == F(-5, n - 1)
+    assert sy / ss == F(-20, n - 27)
+    sval = {u: F(2) if u[1] == 1 and u[0] % 2 == 1 else F(1) for u in units(K, m)}
+    assert jk_hat({u: (v, v) for u, v in sval.items()}, K, m) == ss
+    assert jk_hat({u: (v, F(1)) for u, v in sval.items()}, K, m) == sy
+
+
+def test_lam2_counterexample():
+    """`lam2_counterexample`: means 2 and 1, n = 100, give E Lambda-hat_2 = 10/11, tau^2 = 1."""
+    data = {(1, a, j): (F(1 + a), F(1 + a)) for a in (0, 1) for j in range(50)}
+    assert lam2_hat(data, 1, 50) == F(10, 11)
+
+
+def centred(data, K: int, m: int):
+    """Outcomes minus the pooled sample mean of their experiment."""
+    means = {
+        t: [sum(data[(t, a, j)][k] for a in (0, 1) for j in range(m)) / (2 * m) for k in (0, 1)]
+        for t in range(K)
+    }
+    return {u: (x - means[u[0]][0], y - means[u[0]][1]) for u, (x, y) in data.items()}
+
+
+@pytest.mark.parametrize("K,m", [(1, 1), (1, 2), (1, 3), (2, 2)])
+def test_sample_mean_centring(K, m):
+    """`integral_lam2HatC`, `integral_jkHatC`: the bias left by pooled-sample-mean centring."""
+    n = 2 * m
+    for t in range(K):
+        got = expect(K, m, lambda d: lam2_hat(centred(d, K, m), t, m))
+        tx, ty = tau_true(t)
+        assert got == tx * ty + vbar(t, m) / (n - 1)
+    got = expect(K, m, lambda d: jk_hat(centred(d, K, m), K, m))
+    noise = sum(vbar(t, m) for t in range(K)) / K
+    assert got == lam_K(K) - noise / K + noise / (n - 1)
+
+
+def test_jackknife_covariance_under_bernoulli():
+    """Independent Bernoulli(1/2) assignment, K = 1: E Lambda^JK - Lambda
+    = -n^-1 [4 Omega-bar + (mu_1 + mu_0)(mu_1 + mu_0)'], so a bound in Omega alone still fails."""
+    n, t = 3, 0
+    laws = {a: cell_dist(t, a) for a in (0, 1)}
+    (x1, y1, c1), (x0, y0, c0) = moments(t, 1), moments(t, 0)
+    second = F(0)  # E[tau-hat_g tau-hat_h] with tau-hat = n^-1 sum D-tilde
+    for arms in product((0, 1), repeat=n):
+        for choice in product(range(2), repeat=n):
+            p = F(1, 2**n)
+            sx = sy = F(0)
+            for a, c in zip(arms, choice):
+                p *= laws[a][c][0]
+                x, y = laws[a][c][1]
+                sx += 2 * (2 * a - 1) * x
+                sy += 2 * (2 * a - 1) * y
+            second += p * sx * sy / n**2
+    # K = 1: Lambda = 0 and E Lambda-hat_2 = tau tau', so the bias is tau tau' - second
+    bias = (x1 - x0) * (y1 - y0) - second
+    assert bias == -(2 * (c1 + c0) + (x1 + x0) * (y1 + y0)) / n
+
+
 def test_jackknife_unbiased_under_bernoulli():
     """Under iid Bernoulli(1/2) assignment the jackknifed second moment is unbiased (remark)."""
     n, t = 3, 0
@@ -352,7 +449,65 @@ def test_no_direct_effects_ols_and_tls():
     assert row0 == 0 and rows == [0, 0]
 
 
-@pytest.mark.parametrize("eps", [F(1), F(1, 10), F(1, 1000)])
+def test_printed_inside_and_mediated_effect():
+    """`mediated_counterexample`: under the printed INSIDE condition tau_S theta_1 = beta - 1 but
+    the natural indirect effect is beta (new experiment with first-stage effect 1)."""
+    beta, ts, py = F(7, 3), [F(1), F(2), F(3)], [F(2), F(-1), F(0)]
+    # repeating the three experiments leaves the divisor-K covariances, and so theta_1, unchanged
+    for reps in (1, 4):
+        s, p = ts * reps, py * reps
+        y = [a * beta + b for a, b in zip(s, p)]
+        assert sum(a * b for a, b in zip(s, p)) == 0
+        assert cov_k(s, y) / cov_k(s, s) == beta - 1
+
+
+@pytest.mark.parametrize("a,uy", [(0, F(-2)), (1, F(3))])
+def test_structural_model_identities(a, uy):
+    """`tauS_eq`, `tauY_eq`, `natural_indirect_effect` on a two-point confounder."""
+    muS, piS, muY, piY, beta, gam = F(1), F(3), F(2), F(5), F(-1, 2), F(4)
+    us = [(F(1, 4), F(3)), (F(3, 4), F(-1))]
+
+    def s(arm, u):
+        return muS + piS * arm + gam * u
+
+    def y(arm, sval, u):
+        return muY + piY * arm + sval * beta + uy * u
+
+    tau_s = sum(p * (s(1, u) - s(0, u)) for p, u in us)
+    tau_y = sum(p * (y(1, s(1, u), u) - y(0, s(0, u), u)) for p, u in us)
+    nie = sum(p * (y(a, s(1, u), u) - y(a, s(0, u), u)) for p, u in us)
+    assert tau_s == piS and tau_y == piS * beta + piY and nie == piS * beta
+
+
+def _theta2_2x2(lam, eigs, nonneg):
+    """-gamma_S / gamma_Y at the smallest eigenvalue (>= 0 if `nonneg`), Psi = I."""
+    (a, b), (_, d) = lam
+    for k in eigs:
+        assert (a - k) * (d - k) - b * b == 0
+    k = min(k for k in eigs if k >= 0 or not nonneg)
+    return (a - k) / b  # row 1: (a - k) gamma_Y + b gamma_S = 0
+
+
+@pytest.mark.parametrize("u", [F(10, 9), F(1001, 1000), F(1), F(9, 10), F(999, 1000)])
+def test_theta2_smallest_nonneg_kappa_jumps(u):
+    """`isTheta2_nearSingular`: 1/u for u <= 1 and -u for u > 1. Without the sign restriction the
+    value is 1/u throughout, which is continuous at u = 1."""
+    lam = ((1 - (u - 1 / u), F(1)), (F(1), F(1)))
+    eigs = (1 - u, 1 + 1 / u)
+    assert _theta2_2x2(lam, eigs, nonneg=True) == (1 / u if u <= 1 else -u)
+    assert _theta2_2x2(lam, eigs, nonneg=False) == 1 / u
+
+
+@pytest.mark.parametrize("eps", [F(1), F(1, 100), F(-1, 7)])
+def test_centred_lead_negative_weight(eps):
+    """`centred_lead_negative_weight`: gradients 1 and 0, centred leading term -1."""
+    mu, pi = [F(1), F(0)], [eps, 2 * eps]
+    ty = [(m + p) ** 2 / 2 - m**2 / 2 for m, p in zip(mu, pi)]
+    assert cov_k(pi, [p * m for p, m in zip(pi, mu)]) / cov_k(pi, pi) == -1
+    assert cov_k(pi, ty) / cov_k(pi, pi) == -1 + 3 * eps / 2
+
+
+@pytest.mark.parametrize("eps", [F(1), F(1, 10), F(1, 1000), F(-4, 5)])
 def test_prop1_counterexample(eps):
     """`uncentred_lead_counterexample`: theta_1 = 2 + 3 eps/2, the paper's leading term is 4/5."""
     h = lambda s: s * s / 2  # noqa: E731
@@ -363,9 +518,11 @@ def test_prop1_counterexample(eps):
     lead = sum(p * p * g for p, g in zip(pi, mu)) / sum(p * p for p in pi)
     assert theta1 == 2 + 3 * eps / 2
     assert lead == F(4, 5)
-    # the centred leading term is within M eps / c, here c = Var(pi)/eps^2 = 1/4
+    # the gap tends to 6/5 as eps -> 0, but is 0 at eps = -4/5
+    assert theta1 - lead == F(6, 5) + 3 * eps / 2
+    # the centred leading term is within M |eps| / c, here c = Var(pi)/eps^2 = 1/4
     lead_c = cov_k(pi, [p * g for p, g in zip(pi, mu)]) / cov_k(pi, pi)
-    assert abs(theta1 - lead_c) <= 1 * eps / F(1, 4)
+    assert abs(theta1 - lead_c) <= 1 * abs(eps) / F(1, 4)
 
 
 if __name__ == "__main__":

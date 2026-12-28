@@ -13,12 +13,15 @@ Delta Method in Metric Analytics" (arXiv:1803.06336v4), Section 2.
   of `1` (`printed_center_sub`), and the printed `g` carries `n` instead of `1/n`
   (`printed_g_eq`).
 * Algorithm 1 and eq. (4) agree (`vestAlg_eq_ratio_variance`); the in-text bias correction
-  divides by `(n x̄)²` where Algorithm 1 divides by `n x̄²` (`bias_text_eq`).
+  divides by `(n x̄)²` where Algorithm 1 divides by `n x̄²` (`bias_text_eq`). Both are added
+  where they should be subtracted: `pestAlg_bias_example` and `pestText_bias_example` compute the
+  bias exactly for two draws of a two-point law.
 -/
 module
 
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
@@ -105,6 +108,42 @@ theorem bias_text_eq (n x y sx2 sxy : ℝ) (hn : n ≠ 0) (hx : x ≠ 0) :
 /-- With `n = 2`, `x̄ = ȳ = s_x² = 1` and `s_xy = 0` the two corrections differ (`1/4 ≠ 1/2`). -/
 theorem bias_text_ne_alg : biasText 2 1 1 1 0 ≠ biasAlg 2 1 1 1 0 := by
   unfold biasText biasAlg
+  norm_num
+
+/-! ### The sign of the bias correction -/
+
+/-- The sample covariance with divisor `n − 1`. -/
+noncomputable def sampleCov {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
+  (∑ i, (x i - (∑ j, x j) / n) * (y i - (∑ j, y j) / n)) / (n - 1)
+
+/-- The estimate `ȳ/x̄ − 1 + s · bias` of the percent change, where `bias` is a bias correction
+evaluated at the sample means, `s_x²` and `s_xy`. `s = 1` with `biasAlg` is Algorithm 1's `pest`,
+`s = 0` is eq. (4)'s point estimate, and `s = −1` subtracts the correction. -/
+noncomputable def pestWith (bias : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (s : ℝ) {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
+  (∑ i, y i) / n / ((∑ i, x i) / n) - 1 +
+    s * bias n ((∑ i, x i) / n) ((∑ i, y i) / n) (sampleCov x x) (sampleCov x y)
+
+/-- The bias `E(estimate) − Δ%` of an estimate `f` from `n = 2` independent pairs with `X` uniform
+on `{1, 2}` and `Y = 1`, so that `Δ% = (1 − 3/2)/(3/2)`. -/
+noncomputable def twoPointBias (f : (Fin 2 → ℝ) → (Fin 2 → ℝ) → ℝ) : ℝ :=
+  (∑ a : Fin 2, ∑ b : Fin 2, f ![![1, 2] a, ![1, 2] b] ![1, 1]) / 4 - (1 - 3 / 2) / (3 / 2)
+
+/-- **Algorithm 1 increases the bias it means to correct.** In the two-point example eq. (4)'s
+estimate has bias `1/24`, Algorithm 1's `pest = ȳ/x̄ − 1 + bc` has bias `17/216`, and `bc`
+subtracted leaves `1/216`. -/
+theorem pestAlg_bias_example :
+    twoPointBias (pestWith biasAlg 0) = 1 / 24 ∧
+      twoPointBias (pestWith biasAlg 1) = 17 / 216 ∧
+      twoPointBias (pestWith biasAlg (-1)) = 1 / 216 := by
+  simp only [twoPointBias, pestWith, biasAlg, sampleCov, Fin.sum_univ_two]
+  norm_num
+
+/-- **The correction in the text of Section 2.2 also has the wrong sign**: added as printed it
+raises the bias of the two-point example from `1/24` to `13/216`. -/
+theorem pestText_bias_example :
+    twoPointBias (pestWith biasText 0) = 1 / 24 ∧
+      twoPointBias (pestWith biasText 1) = 13 / 216 := by
+  simp only [twoPointBias, pestWith, biasText, sampleCov, Fin.sum_univ_two]
   norm_num
 
 /-! ### Fieller's interval, eq. (2) -/
@@ -210,7 +249,7 @@ theorem printed_center_sub (hg : fiellerG x v11 t ≠ 1) :
   field_simp
   ring
 
-/-- So the printed interval for `ρ − 1` is off whenever `g ≠ 0`. -/
+/-- So the centre printed for `ρ − 1` is wrong whenever `g` is neither `0` nor `1`. -/
 theorem printed_center_ne (hg : fiellerG x v11 t ≠ 1) (hg0 : fiellerG x v11 t ≠ 0) :
     printedCenter x y v11 v12 t ≠ fiellerCenter x y v11 v12 t - 1 := by
   rw [printed_center_sub x y v11 v12 t hg]
@@ -223,8 +262,7 @@ theorem printed_center_ne (hg : fiellerG x v11 t ≠ 1) (hg0 : fiellerG x v11 t 
 
 end Fieller
 
-/-- The printed `g = n s_x² t²/x̄²` is `n²` times Fieller's `g = t² (s_x²/n)/x̄²`, so it grows
-with `n` instead of tending to `0`. -/
+/-- The printed `g = n s_x² t²/x̄²` is `n²` times Fieller's `g = t² (s_x²/n)/x̄²`. -/
 theorem printed_g_eq (n x sx2 t : ℝ) (hn : n ≠ 0) :
     n * sx2 * t ^ 2 / x ^ 2 = n ^ 2 * fiellerG x (sx2 / n) t := by
   unfold fiellerG

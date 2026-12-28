@@ -48,11 +48,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `WangBakhitovCoey.Paper.thm_2_witness_var` (Theorem 2): Non-vacuity: Theorem 2 (i) on the endogenous experiment `Seq`.
 - `WangBakhitovCoey.Paper.thm_2_witness_clt` (Theorem 2): Non-vacuity: every hypothesis of Theorem 2 (ii) along `Seq` (`n_a Var μ̂ = 21/2`).
 
-### Not formalized
+### Not yet formalized
 
-- **Remark 2**: Remark 2: a self-loop convention (`E_aa ≡ 1`), definitional.
 - **Theorem 3 (power)** (minor): Theorem 3's power statement (power `→ 1`). It inherits Theorem 2 (c), so it needs the signed (c): under the printed one `μ̃` can be undefined. With the signed (c) it is true by a hand derivation (Chebyshev). The proof's last step writes "→ 1" for "→ 0".
 - **Corollary 2** (minor): Corollary 2 (unipartite consistency): Theorem 2 (c) with `w_aa = 0` contradicts the self-loop `a ∈ 𝓡_a`, so the hypotheses are unsatisfiable under Remark 2's self-loop convention `E_aa = 1` (which the paper says is typical, not required); (c) should range over `𝓡_a \ {a}` and be signed, as in Theorem 2, after which the proof is Theorem 2's. Checked by hand.
+
+### Definitions and assumptions, not formalized
+
+- **Remark 2**: Remark 2: a self-loop convention (`E_aa ≡ 1`), definitional.
 - **Appendix A** (nit): Appendix A: the numerator of `x_a^post` uses `e^pre`, and `μ̂^post` uses `x_a^pre` (typos); the simulations are not checked.
 
 ## Build and checks

@@ -56,11 +56,11 @@ def stop (ω : Ω2) : ℕ := if ω.1 then 1 else 2
 /-- An improper rule: stop after the first flip if the second is tails. -/
 def peek (ω : Ω2) : ℕ := if ω.2 then 2 else 1
 
-lemma stop_isStoppingTime : IsStoppingTime obs stop := by
-  unfold IsStoppingTime; decide
+lemma stop_isStoppingTime : IsPathStoppingTime obs stop := by
+  unfold IsPathStoppingTime; decide
 
-lemma peek_not_isStoppingTime : ¬ IsStoppingTime obs peek := by
-  unfold IsStoppingTime; decide
+lemma peek_not_isStoppingTime : ¬ IsPathStoppingTime obs peek := by
+  unfold IsPathStoppingTime; decide
 
 lemma μ₀_nonneg : ∀ ω, 0 ≤ μ₀ ω := fun _ => by norm_num [μ₀]
 
@@ -118,7 +118,7 @@ lemma peek_argmax (ω : Ω2) :
 /-- **Theorem 1 on the example.** Under the proper rule, `P(BF_τ = 3/2 | H₁) = 3/4` and
 `P(BF_τ = 3/2 | H₀) = 1/2`, so the ratio is `3/2`. -/
 theorem witness_calib :
-    IsStoppingTime obs stop ∧
+    IsPathStoppingTime obs stop ∧
     ∑ ω ∈ univ.filter (fun ω => bfStop obs μ₀ μ₁ stop ω = 3 / 2), μ₁ ω = 3 / 4 ∧
     ∑ ω ∈ univ.filter (fun ω => bfStop obs μ₀ μ₁ stop ω = 3 / 2), μ₀ ω = 1 / 2 := by
   refine ⟨stop_isStoppingTime, ?_, ?_⟩ <;>
@@ -133,7 +133,7 @@ fails. -/
 theorem peek_counterexample :
     (∀ ω, (peek ω = 1 ∨ peek ω = 2) ∧
       ∀ t, t = 1 ∨ t = 2 → t ≠ peek ω → bf obs μ₀ μ₁ t ω < bfStop obs μ₀ μ₁ peek ω) ∧
-    ¬ IsStoppingTime obs peek ∧
+    ¬ IsPathStoppingTime obs peek ∧
     ∑ ω ∈ univ.filter (fun ω => bfStop obs μ₀ μ₁ peek ω = 3 / 2), μ₁ ω = 3 / 16 ∧
     (3 / 2 : ℝ) * ∑ ω ∈ univ.filter (fun ω => bfStop obs μ₀ μ₁ peek ω = 3 / 2), μ₀ ω = 3 / 8 := by
   refine ⟨peek_argmax, peek_not_isStoppingTime, ?_, ?_⟩
@@ -152,7 +152,7 @@ continuous monitoring at the same threshold `K` (`stop_eq_one_iff`). The bounds 
 at `K = 9/4` with strict rejection no path is rejected, nothing is selected, and Theorem 1 applies
 again. -/
 theorem reanalysis_counterexample {K : ℝ} (hlo : 3 / 4 < K) (hhi : K < 9 / 4) :
-    IsStoppingTime obs stop ∧
+    IsPathStoppingTime obs stop ∧
     (∑ ω ∈ univ.filter (fun ω => bf obs μ₀ μ₁ 2 ω < K ∧ bfStop obs μ₀ μ₁ stop ω = 3 / 2), μ₁ ω
         = 3 / 16 ∧
       (3 / 2 : ℝ) * ∑ ω ∈ univ.filter (fun ω => bf obs μ₀ μ₁ 2 ω < K ∧

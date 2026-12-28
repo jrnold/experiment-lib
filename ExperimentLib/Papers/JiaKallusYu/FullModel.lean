@@ -23,8 +23,9 @@ random variable on a finite probability space, as in the paper.
   `M₂ = 1 + σ²`. So the abstract layer's `CondCov` is a theorem about the paper's model, not an
   extra assumption, once the initial states are independent.
 * `Markov.latentModel Dθ D`: a joint initial law over `S^N`, written as a latent `θ ~ Dθ` with
-  unit `i` started from `D θ i`, and the same per-unit kernels (Definition 2.2 allows any initial
-  law). `latent_m`, `latent_cc_ne`: means and cross-unit conditional covariances.
+  unit `i` started from `D θ i`, and the same per-unit kernels (the paper's independence
+  across units excludes this case; it shows that the assumption is needed). `latent_m`,
+  `latent_cc_ne`: means and cross-unit conditional covariances.
 * Copy chain (`CopyChain.lean`): `CopyChain.fwd_true_sub` (a start in state 1 rather than 0
   raises `P(S_{a+k} = 1)` by exactly `ρ^k`) and `CopyChain.full_cc` (the exact same-unit
   conditional covariance `W_{it} W_{it'} p_t(1 − p_t) ρ^{t'−t}`).
@@ -413,7 +414,7 @@ theorem full_causal (hε : ∀ a, (ν a).E (ε a) = 0) : (Mk.fullModel ν ε).Ca
   have := Mk.markov_causal i t w w' h
   simpa [meanModel] using this
 
-/-- **Lemma 6.1 for the full model.** [Rapid mixing at rate `ρ ≥ 0`](hyp:hρ,hc) [gives
+/-- **Lemma 2 for the full model.** [Rapid mixing at rate `ρ ≥ 0`](hyp:hρ,hc) [gives
 `Mixing ρ`](goal). -/
 theorem full_mixing (hε : ∀ a, (ν a).E (ε a) = 0) {ρ : ℝ} (hρ : 0 ≤ ρ) (hc : Mk.Contraction ρ) :
     (Mk.fullModel ν ε).Mixing ρ := by

@@ -25,10 +25,11 @@ paper-independent and lives in `SpatialTreatment.lean`; the variance of Theorem 
   (`Pr_noneNear_eq`, `Pr_isNearest_eq`). Online Appendix 6 writes `Nᵢ(0)` with a strict
   `d(s, rᵢ) < d₀`; a location at exactly `d₀` then breaks the identification
   (`noneNearStrict_counterexample`).
-* Assumption 6(iii) versus the type-mean propensity estimator of Theorem 4: `typeMean` equals 1
+* The type-mean propensity estimator of Theorem 4 and Assumption 6(iii): `typeMean` equals 1
   whenever every location of a type is realized (`typeMean_eq_one`, in particular singleton types,
-  `typeMean_singleton`), so it violates `π̂_s ∈ [0, 1 − c]` with probability one for every `c > 0`
-  (`not_propBound_typeMean`). As printed (`1{S ∋ s}` inside the sum) the estimator is the
+  `typeMean_singleton`), so it does not satisfy `π̂_s ∈ [0, 1 − c]` with probability one for any
+  `c > 0` (`not_propBound_typeMean`); the paper does not claim that it does. As printed
+  (`1{S ∋ s}` inside the sum) the estimator is the
   treatment indicator itself (`typeMeanPrinted_eq`).
 -/
 module
@@ -651,11 +652,68 @@ theorem Pr_isNearest_eq (i : I) (s : C) :
       · refine (Finset.prod_eq_zero (Finset.mem_univ s) ?_).symm
         simp [hzs]
 
+omit [Fintype I] in
+/-- **`Pr(Nᵢ(s) = 1 ∣ S ∋ s)`, corrected.** Under independent assignment with [`π_s >
+0`](hyp:hs), [`Pr(Nᵢ(s) = 1 ∣ S ∋ s) = ∏_{s' : d(s', rᵢ) < d(s, rᵢ)} (1 − π_{s'})`](goal); Online
+Appendix 6 prints `π_s` for `π_{s'}` inside the product. -/
+theorem condE_isNearest_eq (i : I) (s : C) (hs : 0 < π s) :
+    condE (bern π hp0 hp1) (fun z => z s = true) (FiniteDesign.ind (IsNearest dist i s))
+      = ∏ t, (if dist t i < dist s i then 1 - π t else 1) := by
+  have h : (bern π hp0 hp1).Pr (fun z => z s = true) = π s := candProb_bernoulli π hp0 _ s
+  unfold Statistics.DesignBased.condE
+  rw [h, div_eq_iff hs.ne', mul_comm, ← Pr_isNearest_eq dist π hp0 hp1 i s]
+  refine (bern π hp0 hp1).E_congr fun z => ?_
+  unfold FiniteDesign.ind
+  by_cases hz : IsNearest dist i s z
+  · simp [hz, hz.1]
+  · simp [hz]
+
+omit [Fintype I] in
+/-- **`Pr(Nᵢ(0) = 1 ∣ S ∌ s)`, corrected.** Under independent assignment, [`Pr(Nᵢ(0) = 1 ∣ S ∌ s)
+= ∏_{s' ≠ s : d(s', rᵢ) ≤ d₀} (1 − π_{s'})`](goal), whether or not `s` is within `d₀` of `i`. The
+printed formula has the exponent on `d(s, rᵢ)` and a factor `1/(1 − π_s)` for every `s`. -/
+theorem condE_noneNear_eq (i : I) (s : C) :
+    condE (bern π hp0 hp1) (fun z => z s = false) (FiniteDesign.ind (NoneNear dist d0 i))
+      = ∏ t, (if t ≠ s ∧ dist t i ≤ d0 then 1 - π t else 1) := by
+  have hne : (1 : ℝ) - π s ≠ 0 := sub_ne_zero.mpr (hp1 s).ne'
+  have hPr : (bern π hp0 hp1).Pr (fun z => z s = false) = 1 - π s := by
+    unfold FiniteDesign.Pr FiniteDesign.ind
+    rw [bern, bernoulli_E_ite π hp0 _ s false (fun _ => 1)]
+    simp [coinW]
+  -- moving `s` out of range turns the event for `S ∖ {s}` into an unconditional one
+  let dist' : C → I → ℝ := fun t j => if t = s then d0 + 1 else dist t j
+  have hev : ∀ z, NoneNear dist d0 i (Function.update z s false) ↔ NoneNear dist' d0 i z := by
+    intro z
+    refine forall_congr' fun t => ?_
+    by_cases ht : t = s
+    · subst ht; simp [dist']
+    · simp [dist', ht]
+  have hnum : (bern π hp0 hp1).E (fun z => FiniteDesign.ind (fun z => z s = false) z
+      * FiniteDesign.ind (NoneNear dist d0 i) z)
+        = (1 - π s) * (bern π hp0 hp1).Pr (NoneNear dist' d0 i) := by
+    rw [(bern π hp0 hp1).E_congr (Y := fun z =>
+      if z s = false then FiniteDesign.ind (NoneNear dist d0 i) z else 0) (fun z => by
+        unfold FiniteDesign.ind; split_ifs <;> simp_all)]
+    rw [bern, bernoulli_E_ite π hp0 _ s false]
+    simp only [coinW, Bool.false_eq_true, if_false]
+    congr 1
+    exact FiniteDesign.E_congr _ fun z => by
+      unfold FiniteDesign.ind
+      simp only [hev z]
+  unfold Statistics.DesignBased.condE
+  rw [hPr, hnum, mul_div_cancel_left₀ _ hne, Pr_noneNear_eq dist' d0 π hp0 hp1 i]
+  refine Finset.prod_congr rfl fun t _ => ?_
+  by_cases ht : t = s
+  · simp [dist', ht]
+  · simp [dist', ht]
+
 end Theorem2
 
-/-- **Online Appendix 6's strict `Nᵢ(0)` breaks Theorem 2.** One location at distance exactly
-`d₀ = 1` from one individual, with effect 1: no effect beyond `d₀` holds, yet [the strict event
-`Nᵢ(0)` has probability one and `E[Yᵢ ∣ Nᵢ(0) = 1] = 1/2 ≠ 0 = Yᵢ(∅)`](goal). -/
+/-- **Online Appendix 6's strict `Nᵢ(0)` does not identify `Yᵢ(∅)`.** One location at distance
+exactly `d₀ = 1` from one individual, with effect 1: no effect beyond `d₀` holds, yet [the strict
+event `Nᵢ(0)` has probability one and `E[Yᵢ ∣ Nᵢ(0) = 1] = 1/2 ≠ 0 = Yᵢ(∅)`](goal). Theorem 2
+itself, with the event `d(s, rᵢ) ≤ d₀` that the paper's prose describes, is
+`tauATT_eq_of_onlyNearest`. -/
 theorem noneNearStrict_counterexample :
     NoEffectBeyond (fun (_ : Unit) (_ : Unit) => (1 : ℝ)) 1
         (fun _ (z : Unit → Bool) => if z () = true then (1 : ℝ) else 0)
@@ -676,7 +734,7 @@ theorem noneNearStrict_counterexample :
     rw [bern, bernoulli_E_split _ _ _ ()]
     simp
 
-/-! ### Assumption 6(iii) and the type-mean propensity estimator -/
+/-! ### The type-mean propensity estimator -/
 
 section TypeMean
 
@@ -732,7 +790,8 @@ theorem typeMean_singleton (z : C → Bool) (s : C) (hs : ∀ t, Zt t = Zt s →
 def PropBound (D : FiniteDesign (C → Bool)) (πhat : (C → Bool) → C → ℝ) (c : ℝ) : Prop :=
   ∀ s, D.Pr (fun z => 0 ≤ πhat z s ∧ πhat z s ≤ 1 - c) = 1
 
-/-- **Assumption 6(iii) fails for the type-mean estimator.** Under independent assignment with
+/-- **The type-mean estimator does not satisfy Assumption 6(iii) without clipping.** The paper
+does not claim that it does. Under independent assignment with
 [`π ∈ (0, 1)`](hyp:hpos,hp1) and [at least one location](hyp:hC), for [any location
 types](hyp:Zt) and [any `c > 0`](hyp:hc), [`π̂_s ≤ 1 − c` with probability one fails](goal): all
 locations of a type are realized with positive probability, and then `π̂_s = 1`. -/

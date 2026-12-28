@@ -16,7 +16,7 @@ General results (any finite design):
 * `E_naive_decomp`: `E[μ̂_naive] = E[baseline] + τ E[contrast]`, for any design on any assignment
   space, any experimental set and any alter rule depending on the assignment.
 * `E_antisymm_inv`, `E_baseline_eq_zero_inv`, `E_naive_symm_inv`, `ratio_of_means_eq_tau_inv`:
-  for a design on any assignment space `Ω` with a probability-preserving involution `σ` that swaps
+  for a design on any assignment space `Ω` with a probability-preserving bijection `σ` that swaps
   the arms (`z (σ ω) = compl (z ω)`, e.g. balanced complete randomization) and a filter with
   `S (σ ω) = S ω`, the baseline difference has mean zero, `E[μ̂_naive] = τ E[contrast]`, and
   `E[μ̂_naive] / E[contrast] = τ`. The versions without `_inv` are the case `Ω = E → Bool`,
@@ -33,24 +33,27 @@ General results (any finite design):
 
 Counterexamples to the paper's §6.3 identity `E[μ̂_naive] = τ n̄ (α_T − α_C)`:
 * 0/1 weights (the paper's alter counts), argmax rule without ties:
-  - `expectation_identity_counterexample01` (Ex7): three egos, the paired design on two
-    complementary assignments. `α_T − α_C = 0` and `(1 − OLR_T) − OLR_C = 0` in both
-    realizations, so the paper's formula gives `0` under any reading of `α`, but
-    `E[μ̂_naive] = τ/2`.
+  - `independent_expectation_counterexample01` (Ex9): three egos, each assigned independently
+    with probability 1/2 as in the paper's Step 3, conditional on both arms being nonempty.
+    `E[μ̂_naive] = 2τ/3`, while `τ n̄ E[α_T − α_C] = τ n̄ E[(1 − OLR_T) − OLR_C] = 10τ/27`.
+  - `expectation_identity_counterexample01` (Ex7): the same graph under a paired design on two
+    complementary assignments (not the paper's independent assignment). `α_T − α_C = 0` and
+    `(1 − OLR_T) − OLR_C = 0` in both realizations, so the formula gives `0` when `α` is computed
+    within each realization, but `E[μ̂_naive] = τ/2`.
   - `cr_expectation_counterexample01` (Ex8): four egos, balanced complete randomization (6
     assignments, `uniformDesign (Fin 6)`). `E[μ̂_naive] = 3τ/4`, while `τ n̄ E[α_T − α_C] = 5τ/8`
-    and `τ n̄ E[(1 − OLR_T) − OLR_C] = 5τ/6`.
+    and `τ n̄ E[(1 − OLR_T) − OLR_C] = 5τ/6`. Not the paper's independent assignment either.
 * Weighted model only (non-0/1 weights; they refute the weighted reading of §6.2): with two
   egos a shared 0/1 alter always ties, so Ex3 and Ex5 use weight 2 on the shared alter.
   - `expectation_identity_counterexample` (Ex3): gap `0` in both realizations,
     `E[μ̂_naive] = 3τ/2`.
-  - `paperCorrected_expectation_counterexample` (Ex5): `E[μ̂_naive] = 2τ ≠ 3τ/2`. Its last
-    component (`E[τ̂_corrected] = 4τ/3`) is a caveat, not a paper error: the paper does not claim
-    finite-sample unbiasedness.
+  - `paperCorrected_expectation_counterexample` (Ex5): `E[μ̂_naive] = 2τ` against `3τ/2`. Its
+    last component, `E[τ̂_corrected] = 4τ/3`, comes from the unequal arm mean degrees; the
+    denominator is constant there. The paper does not claim finite-sample unbiasedness.
 Caveats (not paper errors):
 * `correctedArm_ratio_bias` (Ex4): the arm-specific corrected estimator is a ratio and has mean
   `τ + 1/4` with no spillover, although `E[baseline] = 0`.
-* `filter_selection_bias` (Ex6): the baseline-balance hypothesis is necessary. With no
+* `filter_selection_bias` (Ex6): the filter hypothesis cannot simply be dropped. With no
   interference (`w = 0`), a filter that drops one ego only when it is in control gives
   `E[μ̂_naive] = 1/4`. It does not show that the paper's filter violates the hypothesis.
 -/
@@ -119,7 +122,7 @@ section Involution
 variable {Ω : Type*} [Fintype Ω]
 
 /-- **Antisymmetric statistics have mean zero** under [a design](hyp:D) with [a
-probability-preserving involution `σ`](hyp:σ,hD), for [a statistic that changes sign under
+probability-preserving bijection `σ`](hyp:σ,hD), for [a statistic that changes sign under
 `σ`](hyp:hX): [`E[X] = 0`](goal). -/
 theorem E_antisymm_inv (D : FiniteDesign Ω) (σ : Ω ≃ Ω) (hD : ∀ ω, D.p (σ ω) = D.p ω)
     (X : Ω → ℝ) (hX : ∀ ω, X (σ ω) = - X ω) : D.E X = 0 := by
@@ -194,10 +197,11 @@ theorem ratio_of_means_eq_tau (D : FiniteDesign (E → Bool)) (hD : ∀ z, D.p (
       / D.E (fun z => contrast (S z) w z (a z)) = τ :=
   ratio_of_means_eq_tau_inv D (complEquiv E) hD (fun z => z) (fun _ => rfl) S hS a y0 τ w h
 
-/-- **Ego assignment independent of the alter assignment identifies nothing.** If [the alter
+/-- **Without alter clustering the ego-arm contrast has mean zero.** If [the alter
 assignment is fixed](hyp:a) (any alter rule, clustered or not, conditioned on), [the experimental
 set is fixed](hyp:S) and [the design is arm-swap invariant](hyp:hD), then [`E[μ̂_naive] = 0` for
-every `τ`](goal). §9.1's individual alter randomization is one case. -/
+every `τ`](goal). §9.1's individual alter randomization is one case. The per-alter `τ` is still
+estimable there from another statistic (`exposureRegression_unbiased`). -/
 theorem E_naive_fixed_alters (D : FiniteDesign (E → Bool)) (hD : ∀ z, D.p (compl z) = D.p z)
     (S : Finset E) (a : A → Bool) (y0 : E → ℝ) (τ : ℝ) (w : E → A → ℝ) :
     D.E (fun z => naive S z (outcome y0 τ w a)) = 0 :=
@@ -316,8 +320,8 @@ end Ex5
 `cr_expectation_counterexample01` for 0/1 weights). Argmax alter rule
 (`Ex5.a_eq_argmax`), zero baseline. The gap `(1 − OLR_T) − OLR_C` is `1/2` in both
 realizations and `n̄ = 3`, so the paper predicts `E[μ̂_naive] = 3τ/2`; in fact [`E[μ̂_naive] = 2τ`
-and `E[τ̂_corrected] = 4τ/3`](goal). The last part is a caveat (the corrected estimator is a
-ratio), not a paper error. -/
+and `E[τ̂_corrected] = 4τ/3`](goal). The last part comes from the unequal arm mean degrees: the
+denominator `n̄ · 1/2` is the same in both realizations. -/
 theorem paperCorrected_expectation_counterexample (τ : ℝ) :
     (∀ b, (1 - olrT univ Ex5.w (zB b) (Ex5.a b)) - olrC univ Ex5.w (zB b) (Ex5.a b) = 1 / 2) ∧
     nbar univ Ex5.w = 3 ∧
@@ -398,7 +402,7 @@ lemma armC_f : armC (S false) (z false) = {0} := by decide
 
 end Ex6
 
-/-- **The baseline-balance hypothesis is necessary.** No interference (`w = 0`,
+/-- **The filter hypothesis cannot simply be dropped.** No interference (`w = 0`,
 any alter rule), yet [`E[μ̂_naive] = 1/4`](goal) under the uniform design on the two
 complementary assignments, because the filter is not arm-swap invariant. This does not show that
 the paper's filter violates the hypothesis. -/
@@ -451,10 +455,10 @@ lemma loss_val (b : Bool) (i : Fin 3) : lossW w (z b) (a b) i = if i.val = 0 the
 
 end Ex7
 
-/-- **Counterexample to the §6.3 expectation identity with 0/1 weights.** Three egos, the paired
-design on two complementary assignments, the argmax rule with no ties (`Ex7.a_eq_argmax`) and
-zero baseline. [`α_T − α_C = 0` and `(1 − OLR_T) − OLR_C = 0` in both realizations, but
-`E[μ̂_naive] = τ/2`](goal). -/
+/-- **Counterexample to the §6.3 expectation identity with 0/1 weights.** Three egos, a paired
+design on two complementary assignments (not the paper's independent assignment), the argmax
+rule with no ties (`Ex7.a_eq_argmax`) and zero baseline. [`α_T − α_C = 0` and
+`(1 − OLR_T) − OLR_C = 0` in both realizations, but `E[μ̂_naive] = τ/2`](goal). -/
 theorem expectation_identity_counterexample01 (τ : ℝ) :
     (∀ b, alphaT univ Ex7.w (Ex7.z b) (Ex7.a b) - alphaC univ Ex7.w (Ex7.z b) (Ex7.a b) = 0) ∧
     (∀ b, (1 - olrT univ Ex7.w (Ex7.z b) (Ex7.a b)) - olrC univ Ex7.w (Ex7.z b) (Ex7.a b) = 0) ∧
@@ -567,6 +571,95 @@ theorem cr_expectation_counterexample01 (τ : ℝ) :
   · rw [Ex8.nbar_eq, (uniformDesign (Fin 6)).E_congr fun ω => (Ex8.vals ω).2.1]
     simp; ring
   · rw [Ex8.nbar_eq, (uniformDesign (Fin 6)).E_congr fun ω => (Ex8.vals ω).2.2]
+    simp; ring
+
+/-! ### Independent assignment (the paper's Step 3), conditional on nonempty arms -/
+
+namespace Ex9
+
+/-- The treated sets of the six assignments of three egos with both arms nonempty. Realizations
+`ω` and `5 − ω` are complementary. -/
+def T (ω : Fin 6) : Finset (Fin 3) :=
+  if ω.val = 0 then {0} else if ω.val = 1 then {1} else if ω.val = 2 then {2}
+  else if ω.val = 3 then {0, 1} else if ω.val = 4 then {0, 2} else {1, 2}
+
+/-- The ego assignment of realization `ω`. -/
+def z (ω : Fin 6) (i : Fin 3) : Bool := decide (i ∈ T ω)
+
+/-- Alters 0, 1 follow ego 1, their only ego; alter 2, seen by every ego, follows the majority. -/
+def a (ω : Fin 6) (j : Fin 3) : Bool := if j.val ≤ 1 then z ω 1 else decide (3 ≤ ω.val)
+
+/-- The six realizations are exactly the ego assignments with both arms nonempty, each once, so
+the uniform law on them is independent assignment with probability 1/2 conditional on that. -/
+lemma z_enumerates : ∀ x : Fin 3 → Bool,
+    ((∃ i, x i = true) ∧ (∃ i, x i = false)) ↔ ∃! ω, z ω = x := by
+  unfold ExistsUnique
+  decide
+
+lemma armT_eq (ω : Fin 6) : armT univ (z ω) = T ω := by ext i; simp [armT, z]
+lemma armC_eq (ω : Fin 6) : armC univ (z ω) = T (Fin.revPerm ω) := by
+  fin_cases ω <;> decide
+
+/-- The alter rule is the argmax rule, with no ties. -/
+lemma a_eq_argmax (ω : Fin 6) : a ω = argmaxRule Ex7.w univ (z ω) := by
+  funext j
+  rw [argmaxRule, WC, WT, armT_eq, armC_eq]
+  fin_cases ω <;> fin_cases j <;>
+    simp (config := { decide := true }) [a, Ex7.w, z, T, -Finset.sum_boole]
+
+lemma nbar_eq : nbar (univ : Finset (Fin 3)) Ex7.w = 5 / 3 := by
+  simp [nbar, amean, Fin.sum_univ_three, Ex7.deg_val]; norm_num
+
+lemma nT_val (ω : Fin 6) (i : Fin 3) : nT Ex7.w (a ω) i
+    = (if i.val = 1 then 2 * ind (z ω 1) else 0) + ind (decide (3 ≤ ω.val)) := by
+  rw [nT, Fin.sum_univ_three]; fin_cases i <;> simp [Ex7.w, a]; ring
+
+lemma sumDeg_pos (s : Finset (Fin 3)) (hs : s.Nonempty) : 0 < ∑ i ∈ s, deg Ex7.w i :=
+  Finset.sum_pos (fun i _ => by rw [Ex7.deg_val]; split_ifs <;> norm_num) hs
+
+lemma T_nonempty (ω : Fin 6) : (T ω).Nonempty := by fin_cases ω <;> decide
+
+/-- Per-realization values of the exposure contrast and of the two gaps. -/
+lemma vals (ω : Fin 6) :
+    contrast univ Ex7.w (z ω) (a ω) = ![0, 2, 0, 1, 0, 1] ω ∧
+    alphaT univ Ex7.w (z ω) (a ω) - alphaC univ Ex7.w (z ω) (a ω)
+      = ![0, 2 / 3, 0, 0, 2 / 3, 0] ω ∧
+    (1 - olrT univ Ex7.w (z ω) (a ω)) - olrC univ Ex7.w (z ω) (a ω)
+      = ![0, 2 / 3, 0, 0, 2 / 3, 0] ω := by
+  have hT : ∑ i ∈ armT univ (z ω), deg Ex7.w i ≠ 0 := by
+    rw [armT_eq]; exact (sumDeg_pos _ (T_nonempty _)).ne'
+  rw [one_sub_olrT _ _ _ _ hT, olrC_eq]
+  fin_cases ω <;>
+  · simp only [contrast, alphaT, alphaC, amean, armT_eq, armC_eq, nT_val, Ex7.deg_val]
+    simp (config := { decide := true }) [T, z, -Finset.sum_boole] <;> norm_num
+
+end Ex9
+
+/-- **Counterexample to the §6.3 expectation identity under the paper's independent assignment.**
+Three egos, 0/1 weights, each ego treated independently with probability 1/2 conditional on both
+arms being nonempty (`Ex9.z_enumerates`), argmax rule with no ties (`Ex9.a_eq_argmax`), no
+filtering, zero baseline. Then [`E[μ̂_naive] = 2τ/3`, while `τ n̄ E[α_T − α_C]` and
+`τ n̄ E[(1 − OLR_T) − OLR_C]` are both `10τ/27`](goal). -/
+theorem independent_expectation_counterexample01 (τ : ℝ) :
+    (uniformDesign (Fin 6)).E
+      (fun ω => naive univ (Ex9.z ω) (outcome (fun _ => 0) τ Ex7.w (Ex9.a ω))) = 2 * τ / 3 ∧
+    τ * nbar univ Ex7.w * (uniformDesign (Fin 6)).E
+      (fun ω => alphaT univ Ex7.w (Ex9.z ω) (Ex9.a ω) - alphaC univ Ex7.w (Ex9.z ω) (Ex9.a ω))
+      = 10 * τ / 27 ∧
+    τ * nbar univ Ex7.w * (uniformDesign (Fin 6)).E
+      (fun ω => (1 - olrT univ Ex7.w (Ex9.z ω) (Ex9.a ω)) - olrC univ Ex7.w (Ex9.z ω) (Ex9.a ω))
+      = 10 * τ / 27 := by
+  have hn : ∀ ω, naive univ (Ex9.z ω) (outcome (fun _ => 0) τ Ex7.w (Ex9.a ω))
+      = τ * ![0, 2, 0, 1, 0, 1] ω := fun ω => by
+    rw [naive_decomp, (Ex9.vals ω).1]; simp [baseline, amean]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [(uniformDesign (Fin 6)).E_congr hn, E_uniformDesign, Fin.sum_univ_six]
+    simp; ring
+  · rw [Ex9.nbar_eq, (uniformDesign (Fin 6)).E_congr fun ω => (Ex9.vals ω).2.1,
+      E_uniformDesign, Fin.sum_univ_six]
+    simp; ring
+  · rw [Ex9.nbar_eq, (uniformDesign (Fin 6)).E_congr fun ω => (Ex9.vals ω).2.2,
+      E_uniformDesign, Fin.sum_univ_six]
     simp; ring
 
 end SuYan

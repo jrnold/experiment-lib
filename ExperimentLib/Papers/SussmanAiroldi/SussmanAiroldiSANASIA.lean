@@ -1,6 +1,6 @@
 /-
 M20: Sussman & Airoldi (arXiv:1702.03578), Appendix C (Theorem C.1, `thm:mivlueSANASIA`): the
-MIV LUE under SANASIA. See `../docs/notes/sussman-airoldi-proof-check.md`.
+MIV LUE under SANASIA. See `docs/notes/sussman-airoldi-proof-check.md`.
 
 The paper's prior: `αᵢ`, `βᵢ` uncorrelated across units with second moments `σ_{α,i}`, `σ_{β,i}`,
 and one interference effect `γ` (second moment `σ_γ`) uncorrelated with them. `sanasiaPriorQ`,

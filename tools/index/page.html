@@ -118,6 +118,9 @@ foot{display:block;color:var(--mute);font-size:14px;margin-top:40px}
 {
 const V=['asStated','corrected','falseCounterexample','conditional','partialProof','specialization','notFormalized'];
 const VN={asStated:'As stated',corrected:'Corrected',falseCounterexample:'False',conditional:'Conditional',partialProof:'Partial',specialization:'Specialization',notFormalized:'Not formalized'};
+// Items that are not claims: left out of the share formalized (docs/notes/results-index.md, "Scopes").
+const SN={definition:'Definition or assumption',cited:'Quoted result',numerical:'Numbers only',noClaim:'No claim',imprecise:'No precise claim'};
+const scopeTag=s=>SN[s]?`<span class="src" title="Not counted in the share formalized">${SN[s]}</span>`:'';
 const SEV=['major','moderate','minor','nit','remark','none'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const md=s=>esc(s).replace(/\[([^\]]+)\]\((?:goal|hyp:[^)]*|[^)\s]*)\)/g,'$1').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
@@ -137,11 +140,11 @@ const sev=s=>s&&s!=='none'?`<span class="sev ${esc(s)}">${esc(s)}</span>`:'';
 
 function header(){
   const tot={};let res=0,find=0,maj=0;
-  for(const p of P.papers){for(const v in p.verdictCounts)tot[v]=(tot[v]||0)+p.verdictCounts[v];
+  for(const p of P.papers){for(const v in p.claimCounts)tot[v]=(tot[v]||0)+p.claimCounts[v];
     const labs=new Map();for(const r of [...p.results,...p.notFormalized])labs.set(r.label,r);
-    for(const r of labs.values()){if(r.verdict!=='notFormalized')res++;if(r.severity&&r.severity!=='none'&&r.severity!=='remark')find++;if(r.severity==='major'||r.severity==='moderate')maj++}}
+    for(const r of labs.values()){if(r.scope==='claim'&&r.verdict!=='notFormalized')res++;if(r.severity&&r.severity!=='none'&&r.severity!=='remark')find++;if(r.severity==='major'||r.severity==='moderate')maj++}}
   const lab=V.reduce((a,v)=>a+(tot[v]||0),0);
-  document.getElementById('figs').innerHTML=[[P.papers.length,'papers'],[lab.toLocaleString(),'numbered results'],[res.toLocaleString(),'with a Lean proof'],[(tot.corrected||0)+(tot.falseCounterexample||0),'shown false as printed',1],[maj,'major or moderate findings',1],[(P.foundations||[]).filter(x=>x.k==='theorem'&&x.tr).length.toLocaleString(),'foundation theorems in use']].map(([n,l,h])=>`<div class="fig${h?' hot':''}"><b>${n}</b><span>${l}</span></div>`).join('');
+  document.getElementById('figs').innerHTML=[[P.papers.length,'papers'],[lab.toLocaleString(),'results that could be formalized'],[`${res.toLocaleString()} (${Math.round(100*res/lab)}%)`,'with a Lean proof'],[(tot.corrected||0)+(tot.falseCounterexample||0),'shown false as printed',1],[maj,'major or moderate findings',1],[(P.foundations||[]).filter(x=>x.k==='theorem'&&x.tr).length.toLocaleString(),'foundation theorems in use']].map(([n,l,h])=>`<div class="fig${h?' hot':''}"><b>${n}</b><span>${l}</span></div>`).join('');
   document.getElementById('total').innerHTML=bars(tot,'total').replace(/^<div[^>]*>|<\/div>$/g,'');
   document.getElementById('keys').innerHTML=V.filter(v=>tot[v]).map(v=>`<span style="--c:${col(v)}">${VN[v]} ${tot[v]}</span>`).join('');
 }
@@ -149,8 +152,8 @@ function header(){
 function home(){
   const rows=[...P.papers].sort((a,b)=>a.authors[0].split(' ').pop().localeCompare(b.authors[0].split(' ').pop()));
   const auth=a=>a.length>2?a[0].split(' ').pop()+' et al.':a.map(x=>x.split(' ').pop()).join(' & ');
-  view.innerHTML=`<h2>Papers</h2><p class="empty">Each bar shows the paper's numbered results by verdict. Open a paper for its results, findings, Lean statements and the foundation results each one is built on; <a href="#f">Foundations</a> lists the general library results by how many papers use them. ${P.papers.filter(unchecked).length} of ${P.papers.length} papers are marked <span class="ubadge" style="margin-left:0">Unchecked</span>: they have no recorded re-derivation review.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Verdicts</th><th class="n">Results</th><th class="n">False as printed</th></tr></thead><tbody>${rows.map(p=>{const c=p.verdictCounts,t=V.reduce((a,v)=>a+(c[v]||0),0),f=(c.corrected||0)+(c.falseCounterexample||0);
+  view.innerHTML=`<h2>Papers</h2><p class="empty">Each bar shows, by verdict, the paper's results that could be formalized; definitions and assumptions, quoted results, tables of numbers, and items with no precise claim are left out. Open a paper for its results, findings, Lean statements and the foundation results each one is built on; <a href="#f">Foundations</a> lists the general library results by how many papers use them. ${P.papers.filter(unchecked).length} of ${P.papers.length} papers are marked <span class="ubadge" style="margin-left:0">Unchecked</span>: they have no recorded re-derivation review.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Verdicts</th><th class="n">Results</th><th class="n">False as printed</th></tr></thead><tbody>${rows.map(p=>{const c=p.claimCounts,t=V.reduce((a,v)=>a+(c[v]||0),0),f=(c.corrected||0)+(c.falseCounterexample||0);
   return `<tr class="pp${unchecked(p)?' unchecked':''}" data-k="${esc(p.key)}"><td class="pt"><a href="#p-${esc(p.key)}">${esc(auth(p.authors))}</a>${unchecked(p)?'<span class="ubadge">Unchecked</span>':''}<small>${esc(p.title)}</small>${unchecked(p)?'<small class="gap">No re-derivation review recorded</small>':''}${noSource(p)?'<small>Source not recorded</small>':''}</td><td>${bars(c,'vb')}</td><td class="n">${t}</td><td class="n">${f||''}</td></tr>`}).join('')}</tbody></table></div>
   <foot>Index of commit <a href="${src?`${src.repo}/commit/${src.commit}`:'#'}" class="mono">${esc(src?.commit.slice(0,8))}</a>, built ${esc(src?.indexDate.slice(0,10))} with ${esc(P.toolchain)}. Verdicts and severities are defined in <a href="${gh('docs/notes/results-index.md')}">docs/notes/results-index.md</a>.</foot>`;
   view.querySelectorAll('tr.pp').forEach(r=>r.addEventListener('click',e=>{if(e.target.tagName!=='A')location.hash='p-'+r.dataset.k}));
@@ -180,12 +183,12 @@ function typeset(el){
 function paper(key){
   const p=P.papers.find(x=>x.key===key);if(!p){view.innerHTML='<p class="status">No paper with that key.</p>';return}
   const groups=new Map();
-  for(const r of p.results){if(!groups.has(r.label))groups.set(r.label,{label:r.label,verdict:r.verdict,severity:r.severity,decls:[]});groups.get(r.label).decls.push(r)}
-  for(const r of p.notFormalized){if(!groups.has(r.label))groups.set(r.label,{label:r.label,verdict:'notFormalized',severity:r.severity,decls:[],reason:r.reason,file:r.file,line:r.line})}
+  for(const r of p.results){if(!groups.has(r.label))groups.set(r.label,{label:r.label,verdict:r.verdict,severity:r.severity,scope:r.scope,decls:[]});groups.get(r.label).decls.push(r)}
+  for(const r of p.notFormalized){if(!groups.has(r.label))groups.set(r.label,{label:r.label,verdict:'notFormalized',severity:r.severity,scope:r.scope,decls:[],reason:r.reason,file:r.file,line:r.line})}
   const G=[...groups.values()],present=V.filter(v=>G.some(g=>g.verdict===v));
   const draw=()=>{
     const show=G.filter(g=>!filter.size||filter.has(g.verdict));
-    document.getElementById('rows').innerHTML=show.map(g=>`<tr><td class="lab">${esc(g.label)}</td><td>${chip(g.verdict)} ${sev(g.severity)}</td><td>${
+    document.getElementById('rows').innerHTML=show.map(g=>`<tr><td class="lab">${esc(g.label)}</td><td>${chip(g.verdict)} ${sev(g.severity)} ${scopeTag(g.scope)}</td><td>${
       g.decls.length?`${md(g.decls[0].doc||'')}${sketch(p,g.label)}<ul class="decls">${g.decls.map(declItem).join('')}</ul>${builtOn(g.decls)}${graphBox(g.decls)}`:`${md(g.reason||'')}${g.file?` <a class="src" href="${gh(g.file,g.line)}">entry</a>`:''}${sketch(p,g.label)}`}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No results with these verdicts.</td></tr>';
     view.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',filter.has(b.dataset.v)));
   };
@@ -194,7 +197,7 @@ function paper(key){
   <div class="meta"><span>${esc(p.authors.join(', '))}</span>${p.arxiv?`<a href="https://arxiv.org/abs/${esc(p.arxiv)}v${esc(p.arxivVersion)}">arXiv ${esc(p.arxiv)}v${esc(p.arxivVersion)}</a>`:''}${p.doi?`<a href="https://doi.org/${esc(p.doi)}">doi:${esc(p.doi)}</a>`:''}${p.venue?`<span>${esc(p.venue)}</span>`:''}</div>
   <div class="meta"><a href="${gh(p.note)}">Proof-check note</a><a href="${gh(p.file)}">Paper.lean</a><span>${esc(p.license)}</span>${checkMarks(p)}</div>
   ${abstractBox(p)}
-  ${bars(p.verdictCounts,'vb')}
+  ${bars(p.claimCounts,'vb')}
   <div class="filters">${present.map(v=>`<button type="button" data-v="${v}" style="--c:${col(v)}" aria-pressed="false">${VN[v]} ${G.filter(g=>g.verdict===v).length}</button>`).join('')}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>Label</th><th>Verdict</th><th>Finding and Lean declarations</th></tr></thead><tbody id="rows"></tbody></table></div>
   ${p.witnesses.length?`<h3>Non-vacuity witnesses</h3><p class="empty">Concrete instances where the hypotheses of these results hold.</p><div class="scroll"><table class="stack"><thead><tr><th>Results</th><th>Witness</th></tr></thead><tbody>${p.witnesses.map(w=>`<tr><td class="lab">${esc(w.labels.join(', '))}</td><td>${md(w.doc||'')}<ul class="decls">${declItem(w)}</ul></td></tr>`).join('')}</tbody></table></div>`:''}`;

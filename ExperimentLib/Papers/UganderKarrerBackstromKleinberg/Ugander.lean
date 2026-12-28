@@ -14,13 +14,15 @@ paper's results and records its errors.
 * Proposition 3.2 (core exposure is rarer than neighborhood exposure):
   `expProb_coreExp_le_threshExp`.
 * Proposition 3.3 (bounded degree and bounded cluster size give `O(1/n)` variance), as an
-  explicit finite-sample bound: `var_htExp_le_of_bounded_degree`. The proof's claim "`π_ij = πᵢπⱼ`
-  iff `Sᵢ ∩ Sⱼ = ∅`" fails for absolute-`k` exposure (`shared_cluster_indep_counterexample`); the
-  proposition does not need it.
+  explicit finite-sample bound for outcomes of either sign: `var_htExp_le_of_bounded_degree`
+  (through `SignedVariance.lean`). The proof's claim "`π_ij = πᵢπⱼ` iff `Sᵢ ∩ Sⱼ = ∅`" fails for
+  absolute `k = 1` exposure (`shared_cluster_indep_counterexample`); the proposition does not need
+  it.
 * Proposition 4.3 (vertex randomization has variance exponential in the degree):
   `le_var_htExp_fullExp`, which is stronger than both the stated bound (`… − 1`) and the proof's
   (`… − 2`): `le_var_htExp_fullExp_sub_one`, `le_var_htExp_fullExp_sub_two`. `var_fullExp_vertex_ge`
-  is the version for arbitrary degrees.
+  is the version for arbitrary degrees, with the factor `1/n²` where the paper's remark prints
+  `O(1/n)` (`VertexRemark.lean`).
 
 See `docs/notes/ugander-proof-check.md`.
 -/
@@ -28,6 +30,7 @@ module
 
 public import ExperimentLib.Core.Exposure.ExposureCluster
 public import ExperimentLib.Core.GraphExamples
+public import ExperimentLib.Papers.UganderKarrerBackstromKleinberg.SignedVariance
 @[expose] public section
 
 open scoped BigOperators
@@ -157,8 +160,8 @@ theorem card_depSet_le_bounded (G : Graph U) (clus : U → C) (Δ cmax : ℕ)
 variance of the Horvitz–Thompson estimator for full, `k`-neighborhood, and `q`-fractional
 neighborhood exposure under graph cluster randomization is `O(1/n)`." With [degrees at most
 `Δ`](hyp:hΔ), [clusters of at most `c` units](hyp:hc), [threshold exposures with thresholds at
-most the degree](hyp:ht1,ht0), [properly specified](hyp:hspec) [outcomes in
-`[0, Y_M]`](hyp:hy1,hy0) and [`p ∈ (0,1)`](hyp:hp0,hp1), [`Var τ̂ ≤ K/n`](goal) with
+most the degree](hyp:ht1,ht0), [properly specified](hyp:hspec) [outcomes with
+`|Y| ≤ Y_M`](hyp:hy1,hy0) and [`p ∈ (0,1)`](hyp:hp0,hp1), [`Var τ̂ ≤ K/n`](goal) with
 `K = Y_M²((Δ + 1)² c + 1)[(p^{-(Δ+1)} − 1) + ((1−p)^{-(Δ+1)} − 1) + 2]`. -/
 theorem var_htExp_le_of_bounded_degree (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (G : Graph U)
     (clus : U → C)
@@ -166,8 +169,7 @@ theorem var_htExp_le_of_bounded_degree (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (G 
     (hc : ∀ c, (Finset.univ.filter fun u => clus u = c).card ≤ cmax)
     (t1 t0 : U → ℝ) (ht1 : ∀ i, t1 i ≤ G.deg i) (ht0 : ∀ i, t0 i ≤ G.deg i)
     (μ : U → (U → Bool) → ℝ) (hspec : ExposureSpec (threshExp G t1 true) (threshExp G t0 false) μ)
-    (YM : ℝ) (hy1 : ∀ i, 0 ≤ μ i (fun _ => true) ∧ μ i (fun _ => true) ≤ YM)
-    (hy0 : ∀ i, 0 ≤ μ i (fun _ => false) ∧ μ i (fun _ => false) ≤ YM) :
+    (YM : ℝ) (hy1 : ∀ i, |μ i (fun _ => true)| ≤ YM) (hy0 : ∀ i, |μ i (fun _ => false)| ≤ YM) :
     (design (C := C) p hp0.le hp1.le).Var
         (htExp (design (C := C) p hp0.le hp1.le) (lift clus) (threshExp G t1 true)
           (threshExp G t0 false) μ)
@@ -183,47 +185,69 @@ theorem var_htExp_le_of_bounded_degree (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) (G 
     calc (((depSet G clus i).erase i).card : ℝ) ≤ (((Δ + 1) * cmax * (Δ + 1) : ℕ) : ℝ) := by
           exact_mod_cast h'
       _ = (Δ + 1) ^ 2 * cmax := by push_cast; ring
-  refine (var_htExp_cluster_le p hp0 hp1 G clus t1 t0 ht1 ht0 μ hspec YM hy1 hy0 (Δ + 1) hm
-    _ hD).trans (le_of_eq ?_)
+  refine (UganderKarrerBackstromKleinberg.var_htExp_cluster_abs_le p hp0 hp1 G clus t1 t0 ht1 ht0
+    μ hspec YM hy1 hy0 (Δ + 1) hm _ hD).trans (le_of_eq ?_)
   ring
 
+/-- The [graph on five units with edges `0 – 1`, `0 – 2`, and `3 – 4`](goal), used against the "only
+if" in the proof of Proposition 3.3. -/
+def UganderKarrerBackstromKleinberg.sharedClusterGraph : Graph (Fin 5) where
+  N := ![{1, 2}, {0}, {0}, {4}, {3}]
+  symm := by decide
+  irrefl := by decide
+
+/-- The [clustering](goal) `{0, 1}`, `{2, 3, 4}` of the units of `sharedClusterGraph`. -/
+def UganderKarrerBackstromKleinberg.sharedClusterClus : Fin 5 → Fin 2 := ![0, 0, 1, 1, 1]
+
+open UganderKarrerBackstromKleinberg in
 /-- **The proof of Proposition 3.3 overstates dependence.** It claims "`π^{xx}_{ij} = πˣᵢπˣⱼ`
-if and only if `i` and `j` have no common cluster neighbors" and "whenever `|Sᵢ ∩ Sⱼ| > 0`,
-`π^{xx}_{ij} > πˣᵢπˣⱼ` for full, `k`-neighborhood, and `q`-fractional neighborhood exposure".
-For absolute `k = 0` exposure on two adjacent vertices in singleton clusters
-([`p ∈ (0, 1]`](hyp:hp0,hp1)), [`S₀ ∩ S₁ ≠ ∅` yet `π¹¹₀₁ = π¹₀π¹₁`](goal). The proposition
-itself only needs the "if" direction. -/
-theorem shared_cluster_indep_counterexample (p : ℝ) (hp0 : 0 < p) (hp1 : p ≤ 1) :
-    ¬ Disjoint (clusSet pairGraph (id : Fin 2 → Fin 2) 0) (clusSet pairGraph id 1)
-    ∧ jointProb (design (C := Fin 2) p hp0.le hp1) (lift id) (absExp pairGraph 0 true)
-        (absExp pairGraph 0 true) 0 1
-      = expProb (design (C := Fin 2) p hp0.le hp1) (lift id) (absExp pairGraph 0 true) 0
-        * expProb (design (C := Fin 2) p hp0.le hp1) (lift id) (absExp pairGraph 0 true) 1 := by
-  refine ⟨by decide, ?_⟩
-  set D := design (C := Fin 2) p hp0.le hp1
-  have hk : ∀ (i : Fin 2) (z : Fin 2 → Bool), absExp pairGraph 0 true i (lift id z) ↔
-      z i = true := by
-    intro i z; simp [absExp, threshExp, lift]
-  have h1 : ∀ i : Fin 2, expProb D (lift id) (absExp pairGraph 0 true) i = p := by
-    intro i
-    have e : D.Pr (fun z => z i = true) = p := E_ind p hp0.le hp1 i
-    rw [← e]; exact D.Pr_congr _ _ fun z => hk i z
-  have h2 : jointProb D (lift id) (absExp pairGraph 0 true) (absExp pairGraph 0 true) 0 1
-      = p ^ 2 := by
-    have e := Pr_all_true (C := Fin 2) p hp0.le hp1 {0, 1}
-    rw [show ({0, 1} : Finset (Fin 2)).card = 2 by decide] at e
-    have hc := D.Pr_congr
-      (fun z => absExp pairGraph 0 true 0 (lift id z) ∧ absExp pairGraph 0 true 1 (lift id z))
-      (fun z => ∀ c ∈ ({0, 1} : Finset (Fin 2)), z c = true) fun z => by
-        constructor
-        · rintro ⟨h0, h1⟩ c hc
-          rcases Finset.mem_insert.mp hc with rfl | hc
-          · exact (hk 0 z).mp h0
-          · rw [Finset.mem_singleton.mp hc]; exact (hk 1 z).mp h1
-        · intro h
-          exact ⟨(hk 0 z).mpr (h 0 (by simp)), (hk 1 z).mpr (h 1 (by simp))⟩
-    exact hc.trans (by convert e)
-  rw [h1, h1, h2, sq]
+if and only if `i` and `j` have no common cluster neighbors", and strict inequalities for
+`π^{xx}_{ij}` and `π^{10}_{ij}` whenever `|Sᵢ ∩ Sⱼ| > 0`, for full, `k`-neighborhood, and
+`q`-fractional neighborhood exposure. Take absolute `k = 1` exposure, edges `0 – 1`, `0 – 2`,
+`3 – 4`, clusters `{0, 1}` and `{2, 3, 4}`, and [`p ∈ [0, 1]`](hyp:hp0,hp1). Units 0 and 3 have
+degree at least 1, and [`S₀ ∩ S₃ ≠ ∅` yet `π^{xy}₀₃ = πˣ₀πʸ₃` for all arms `x`, `y`](goal): unit
+0's neighbor in its own cluster already meets the threshold, so its exposure is its own cluster's
+coin. The proposition itself only needs the "if" direction. -/
+theorem shared_cluster_indep_counterexample (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    1 ≤ sharedClusterGraph.deg 0 ∧ 1 ≤ sharedClusterGraph.deg 3
+    ∧ ¬ Disjoint (clusSet sharedClusterGraph sharedClusterClus 0)
+        (clusSet sharedClusterGraph sharedClusterClus 3)
+    ∧ ∀ x y : Bool, jointProb (design (C := Fin 2) p hp0 hp1) (lift sharedClusterClus)
+        (absExp sharedClusterGraph 1 x) (absExp sharedClusterGraph 1 y) 0 3
+      = expProb (design (C := Fin 2) p hp0 hp1) (lift sharedClusterClus)
+          (absExp sharedClusterGraph 1 x) 0
+        * expProb (design (C := Fin 2) p hp0 hp1) (lift sharedClusterClus)
+          (absExp sharedClusterGraph 1 y) 3 := by
+  refine ⟨by decide, by decide, by decide, fun x y => ?_⟩
+  set D := design (C := Fin 2) p hp0 hp1
+  have hnat : ∀ (x : Bool) (i : Fin 5) (z : Fin 2 → Bool),
+      absExp sharedClusterGraph 1 x i (lift sharedClusterClus z) ↔
+        lift sharedClusterClus z i = x ∧ min 1 (sharedClusterGraph.deg i)
+          ≤ nbrCount sharedClusterGraph x (lift sharedClusterClus z) i := by
+    intro x i z; unfold absExp threshExp; rw [Nat.cast_le]
+  have h0 : ∀ (x : Bool) (z : Fin 2 → Bool),
+      absExp sharedClusterGraph 1 x 0 (lift sharedClusterClus z) ↔ z 0 = x := by
+    intro x z; rw [hnat]; revert x z; decide
+  have h3 : ∀ (x : Bool) (z : Fin 2 → Bool),
+      absExp sharedClusterGraph 1 x 3 (lift sharedClusterClus z) ↔ z 1 = x := by
+    intro x z; rw [hnat]; revert x z; decide
+  have e0 : expProb D (lift sharedClusterClus) (absExp sharedClusterGraph 1 x) 0
+      = D.E (fun z => if z 0 = x then (1 : ℝ) else 0) :=
+    D.Pr_congr _ (fun z => z 0 = x) fun z => h0 x z
+  have e3 : expProb D (lift sharedClusterClus) (absExp sharedClusterGraph 1 y) 3
+      = D.E (fun z => if z 1 = y then (1 : ℝ) else 0) :=
+    D.Pr_congr _ (fun z => z 1 = y) fun z => h3 y z
+  have e03 : jointProb D (lift sharedClusterClus) (absExp sharedClusterGraph 1 x)
+        (absExp sharedClusterGraph 1 y) 0 3
+      = D.E (fun z => (if z 0 = x then (1 : ℝ) else 0) * (if z 1 = y then (1 : ℝ) else 0)) := by
+    refine (D.Pr_congr _ (fun z => z 0 = x ∧ z 1 = y) fun z => and_congr (h0 x z) (h3 y z)).trans ?_
+    refine D.E_congr fun z => ?_
+    unfold FiniteDesign.ind
+    by_cases ha : z 0 = x <;> by_cases hb : z 1 = y <;> simp [ha, hb]
+  rw [e0, e3, e03]
+  exact E_mul_block p hp0 hp1 {0} _ _
+    (fun z z' h => by rw [h 0 (Finset.mem_singleton_self 0)])
+    (fun z z' h => by rw [h 1 (by decide)])
 
 /-! ### Proposition 4.3 -/
 

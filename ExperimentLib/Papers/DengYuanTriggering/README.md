@@ -42,7 +42,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `DengYuanTriggering.Paper.witness_eq_4` (Equation (4)): The same population: eq. (4) with `θ = 1`.
 - `DengYuanTriggering.Paper.witness_eq_4_ae` (Equation (4)): The same population: eq. (4) is consistent.
 
-### Not formalized
+### Can't be formalized: no precise claim
 
 - **Section 1, variance heuristic**: §1: trigger-dilute analysis "can reduce sampling variance by a factor of the inverse of the triggering rate". The paper calls this a rough heuristic; it needs equal outcome variances in the triggered and full populations and a known triggering rate.
 

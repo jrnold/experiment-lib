@@ -36,7 +36,7 @@ open ExperimentLib.ResultsIndex
 
 /-- Definition 1: the member-level completely randomized design, as the mean over a uniformly
 random `K`-subset of the members. The printed weights `η(W) = 1` are unnormalized (nit). -/
-@[paper_result "Definition 1" (verdict := asStated) (severity := nit)]
+@[paper_result "Definition 1" (verdict := asStated) (severity := nit) (scope := definition)]
 alias def_1 := avgSub
 
 /-- Example 1: if the campaign already spends its whole budget under control and revenue is capped
@@ -57,7 +57,7 @@ alias example_2_pos := tauC_lt_expNaive
 alias example_2_chain := tauC_lt_expNaive_of_chain
 
 /-- Assumption 3 (stable system) at bucket size `K`. -/
-@[paper_result "Assumption 3" (verdict := asStated)]
+@[paper_result "Assumption 3" (verdict := asStated) (scope := definition)]
 alias assumption_3 := StableSystem
 
 /-- Theorem 1 as stated: with equal buckets and `p = 1/2` the budget-split estimator is unbiased. -/
@@ -80,15 +80,15 @@ alias witness_example_2 := Witness.witness_naive
 /-! ### Not formalized -/
 
 /-- No interference when budgets are unlimited. No formal result needs it. -/
-paper_not_formalized "Assumption 1"
+paper_not_formalized "Assumption 1" (scope := definition)
 
 /-- The proportionally restricted campaign. It enters as the outcome `Yr w S i` of member `i`
 when the campaign is restricted to the members `S` with budget `|S|B/N`. -/
-paper_not_formalized "Definition 2"
+paper_not_formalized "Definition 2" (scope := definition)
 
 /-- Limited interference: a restricted campaign's outcomes depend only on its own bucket. It is
 built into the type of `Yr w S i`. -/
-paper_not_formalized "Assumption 2"
+paper_not_formalized "Assumption 2" (scope := definition)
 
 end Paper
 end LiuMaoKang

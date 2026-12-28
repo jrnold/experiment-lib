@@ -15,7 +15,8 @@ and `iut_isSize_max`, and `IsLevel.isSize_of_tendsto` are in
   (`IsLevel.isSize_of_tendsto`).
 * `iut_size_counterexample`: without the limit condition two size-`1/2` tests can form an IUT of
   size `0`.
-* `coverage_ge_of_acceptance` (**Theorem 3**, test inversion), `isLevel_of_coverage` (**Theorem 4**,
+* `coverage_ge_of_acceptance` (**Theorem 3**, test inversion; `hasConfidenceCoverage_of_isLevel` is
+  the measurable case through TauCeti's confidence sets), `isLevel_of_coverage` (**Theorem 4**,
   a confidence set defines a level-`α` test), `coverage_interval_ge` (**Theorem 5**, two one-sided
   bounds give a `1 − α₁ − α₂` interval).
 -/
@@ -30,6 +31,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Algebra.Order.LiminfLimsup
 public import Mathlib.Topology.Algebra.Monoid
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import TauCeti.Statistics.Experiments.ConfidenceSets
 
 @[expose] public section
 
@@ -109,6 +111,19 @@ theorem coverage_ge_of_acceptance (A : Θ → Set Ω) {α : ℝ} (h : ∀ θ, 1 
     1 - α ≤ (P θ).real {x | θ ∈ {θ' | x ∈ A θ'}} :=
   h θ
 
+/-- **Theorem 3 for measurable tests**, from TauCeti's duality of tests and confidence sets
+(`TauCeti.hasConfidenceCoverage_confidenceSetOfTests`): if for every `θ₀` the test that rejects off
+the measurable region `A θ₀` is level `α` for `{θ₀}`, the parameters not rejected at `x` form a
+confidence set of coverage `1 − α`, with measurable coverage events. -/
+theorem hasConfidenceCoverage_of_isLevel (A : Θ → Set Ω) (hA : ∀ θ, MeasurableSet (A θ)) {α : ℝ}
+    (h : ∀ θ, IsLevel P {θ} (A θ)ᶜ α) :
+    TauCeti.HasConfidenceCoverage P (TauCeti.confidenceSetOfTests fun θ => (A θ)ᶜ) α :=
+  TauCeti.hasConfidenceCoverage_confidenceSetOfTests fun θ =>
+    TauCeti.HasTestLevel.mk (TauCeti.isStatisticalTest_indicator_one_iff.2 (hA θ).compl)
+      fun θ' hθ' => by
+        rw [TauCeti.testPower_indicator_one (hA θ).compl]
+        exact h θ θ' hθ'
+
 /-- **Theorem 4**: if `C` is a `100(1 − α)%` confidence set, the test that rejects `H₀ : θ ∈ Θ₀`
 when `C(X) ∩ Θ₀ = ∅` is level `α`. The printed hypothesis `Θ₀ ∩ Θ₁ = ∅` is not needed. -/
 theorem isLevel_of_coverage (C : Ω → Set Θ) (hC : ∀ θ, MeasurableSet {x | θ ∈ C x}) {α : ℝ}
@@ -137,16 +152,16 @@ lemma real_inter_ge (μ : Measure Ω) [IsProbabilityMeasure μ] {A B : Set Ω}
   rw [probReal_compl_eq_one_sub hB] at h1
   linarith
 
-/-- **Theorem 5** (Casella & Berger 1990, Exercise 9.1): if `(−∞, U(X))` is a `100(1 − α₁)%` upper
-confidence bound and `(L(X), ∞)` a `100(1 − α₂)%` lower confidence bound for `g(θ)`, then
-`(L(X), U(X))` is a `100(1 − α₁ − α₂)%` confidence interval. -/
+/-- **Theorem 5** (Casella & Berger 1990, Exercise 9.1): if `(−∞, U(X)]` is a `100(1 − α₁)%` upper
+confidence bound and `[L(X), ∞)` a `100(1 − α₂)%` lower confidence bound for `g(θ)`, then
+`[L(X), U(X)]` is a `100(1 − α₁ − α₂)%` confidence interval. -/
 theorem coverage_interval_ge (g : Θ → ℝ) (L U : Ω → ℝ) {α₁ α₂ : ℝ}
-    (hLm : ∀ θ, MeasurableSet {x | L x < g θ})
-    (hU : ∀ θ, 1 - α₁ ≤ (P θ).real {x | g θ < U x})
-    (hL : ∀ θ, 1 - α₂ ≤ (P θ).real {x | L x < g θ}) (θ : Θ) :
-    1 - (α₁ + α₂) ≤ (P θ).real {x | L x < g θ ∧ g θ < U x} := by
-  have h := real_inter_ge (P θ) (A := {x | g θ < U x}) (hLm θ)
-  have he : {x | g θ < U x} ∩ {x | L x < g θ} = {x | L x < g θ ∧ g θ < U x} := by
+    (hLm : ∀ θ, MeasurableSet {x | L x ≤ g θ})
+    (hU : ∀ θ, 1 - α₁ ≤ (P θ).real {x | g θ ≤ U x})
+    (hL : ∀ θ, 1 - α₂ ≤ (P θ).real {x | L x ≤ g θ}) (θ : Θ) :
+    1 - (α₁ + α₂) ≤ (P θ).real {x | L x ≤ g θ ∧ g θ ≤ U x} := by
+  have h := real_inter_ge (P θ) (A := {x | g θ ≤ U x}) (hLm θ)
+  have he : {x | g θ ≤ U x} ∩ {x | L x ≤ g θ} = {x | L x ≤ g θ ∧ g θ ≤ U x} := by
     ext x; simp [and_comm]
   rw [he] at h
   linarith [hU θ, hL θ]

@@ -23,25 +23,23 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Section 2.2, experiment splitting | As stated |  | `DengLiLu.Paper.sec_2_2_split` |
 | Equation (2) | As stated |  | `DengLiLu.Paper.eq_2_mean`, `DengLiLu.Paper.eq_2_var` |
 | Equation (3) | As stated |  | `DengLiLu.Paper.eq_3_js`, `DengLiLu.Paper.eq_3_mean`, `DengLiLu.Paper.eq_3_var` |
-| Equation (4) | Partial |  | `DengLiLu.Paper.eq_4_cancel`, `DengLiLu.Paper.eq_4_odd` |
-| Equation (6) | As stated |  | `DengLiLu.Paper.eq_6` |
+| Equation (4) | As stated |  | `DengLiLu.Paper.eq_4`, `DengLiLu.Paper.eq_4_cancel`, `DengLiLu.Paper.eq_4_odd` |
+| Equation (5) | As stated |  | `DengLiLu.Paper.eq_5` |
+| Equation (6) | As stated |  | `DengLiLu.Paper.eq_6`, `DengLiLu.Paper.eq_6_b` |
 | Equation (7) | As stated |  | `DengLiLu.Paper.eq_7` |
-| Section 3.2, bounded bias correction | Partial |  | `DengLiLu.Paper.sec_3_2_bounded`, `DengLiLu.Paper.sec_3_2_gauss_unbounded` |
+| Equation (8) | As stated |  | `DengLiLu.Paper.eq_8` |
+| Section 3.2, bounded bias correction | As stated |  | `DengLiLu.Paper.sec_3_2_bounded`, `DengLiLu.Paper.sec_3_2_gauss_linear`, `DengLiLu.Paper.sec_3_2_gauss_unbounded` |
 | Equation (9) | As stated |  | `DengLiLu.Paper.eq_9` |
 | Equation (10) | As stated |  | `DengLiLu.Paper.eq_10` |
+| Section 3.4, related metrics | False (counterexample) | minor | `DengLiLu.Paper.sec_3_4_counterexample`, `DengLiLu.Paper.sec_3_4_gain` |
 | Equation (11) | As stated | remark | `DengLiLu.Paper.eq_11`, `DengLiLu.Paper.eq_11_lower`, `DengLiLu.Paper.eq_11_exceeds_one` |
 | Section 4.1, second moment | As stated |  | `DengLiLu.Paper.sec_4_1_second_moment` |
-| Section 4.2, variance reduction | As stated |  | `DengLiLu.Paper.sec_4_2`, `DengLiLu.Paper.sec_4_2_prekopa`, `DengLiLu.Paper.sec_4_2_logConcavePrior`, `DengLiLu.Paper.sec_4_2_isLogConcaveMeasure` |
-| Section 4.3, log-concave mean bound | Corrected | minor | `DengLiLu.Paper.sec_4_3_counterexample`, `DengLiLu.Paper.sec_4_3_repair`, `DengLiLu.Paper.sec_4_3_centred` |
-| Equation (12) | As stated |  | `DengLiLu.Paper.eq_12_identity`, `DengLiLu.Paper.eq_12_upper` |
-| Equation (13) | Corrected | minor | `DengLiLu.Paper.eq_13_identity`, `DengLiLu.Paper.eq_13_repair`, `DengLiLu.Paper.eq_13_printed_fails` |
+| Section 4.2, variance reduction | As stated |  | `DengLiLu.Paper.sec_4_2`, `DengLiLu.Paper.sec_4_2_strict`, `DengLiLu.Paper.sec_4_2_prekopa`, `DengLiLu.Paper.sec_4_2_logConcavePrior`, `DengLiLu.Paper.sec_4_2_isLogConcaveMeasure` |
+| Section 4.3, log-concave mean bound | Corrected | minor | `DengLiLu.Paper.sec_4_3_counterexample`, `DengLiLu.Paper.sec_4_3_symmetric`, `DengLiLu.Paper.sec_4_3_repair`, `DengLiLu.Paper.sec_4_3_variance`, `DengLiLu.Paper.sec_4_3_centred` |
+| Equation (12) | Corrected | minor | `DengLiLu.Paper.eq_12_identity`, `DengLiLu.Paper.eq_12_counterexample`, `DengLiLu.Paper.eq_12_symmetric`, `DengLiLu.Paper.eq_12_upper` |
+| Equation (13) | Corrected | minor | `DengLiLu.Paper.eq_13_identity`, `DengLiLu.Paper.eq_13_symmetric`, `DengLiLu.Paper.eq_13_repair`, `DengLiLu.Paper.eq_13_printed_fails` |
 | Equation (14) | False (counterexample) | minor | `DengLiLu.Paper.eq_14_counterexample` |
 | Section 4.3, plug-in of the odds bound | False (counterexample) | minor | `DengLiLu.Paper.sec_4_3_plug_in` |
-
-### Not formalized
-
-- **Equation (5)**: Eq. (5), the Laplace posterior variance: checked by hand through Tweedie's formula and by quadrature in the Python mirror; the truncated Gaussian integrals are not formalized.
-- **Equation (8)**: Eq. (8) defines the auxiliary `f(Δ)` used only in Eq. (5).
 
 ## Build and checks
 
@@ -50,12 +48,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The paper has no numbered theorems, so the check is of its displays. The methods it recommends
-hold as stated: Tweedie's formula (eq. 2, for every finite prior), the James-Stein posterior
-mean (eq. 3), the Laplace posterior (eqs. 4 and 5), the Ghidorah mixture rule (eqs. 9 and 10), the
-experiment-splitting identities, and the selection-bias formula behind eq. 1. The errors are all
-minor and sit in the cold-start method of Section 4.3. The authors' released R code has the first
-two right. The full argument is in
+The paper has no numbered theorems, so the check is of its displays and a few claims in the text.
+The methods it recommends hold as stated, and Lean proves them: Tweedie's formula (eq. 2, for every
+finite prior), the James-Stein posterior mean (eq. 3), the Laplace posterior mean and variance and
+the bounded bias correction (eqs. 4 to 8, Section 3.2), the Ghidorah mixture rule (eqs. 9 and 10),
+the experiment-splitting identities, and eq. 1 as the equation the conditional maximum likelihood
+estimate solves. The errors are all minor. Most are in the cold-start method of Section 4.3, and the
+authors' released R code has the first two right. The full argument is in
 [`docs/notes/deng-li-lu-proof-check.md`](../../../docs/notes/deng-li-lu-proof-check.md).
 
 - **Eq. (14)** is inverted. As printed, the posterior odds of the alternative are at most the prior
@@ -64,23 +63,27 @@ two right. The full argument is in
   calibration runs the other way, and the R code divides. The note did not read that paper and
   rests the direction on the counterexample, the code, and numerical Bayes factors.
 - **Eq. (13)'s bound** has `P(H1 | D)^3` where `P(H1 | D)` belongs. Lean proves the corrected
-  bound and a counterexample to the printed one (`eq_13_repair`, `eq_13_printed_fails`). The R
+  bound and a counterexample to the printed one (`eq_13_symmetric`, `eq_13_printed_fails`). The R
   code computes the corrected bound.
-- **The Section 4.3 mean bound** `E(mu | D, H1) <= D` needs more than log-concavity. The exact
-  condition is that the marginal density is non-increasing at `D`. A log-concave alternative
-  centred away from zero violates the claim (`sec_4_3_counterexample`), and the exact condition and
-  the symmetric case are proved (`sec_4_3_repair`, `sec_4_3_centred`).
+- **The Section 4.3 mean bound** `E(mu | D, H1) <= D`, and the inequality of **eq. (12)** that uses
+  it, do not follow from log-concavity: the alternative `Normal(2, 1)` violates both
+  (`sec_4_3_counterexample`, `eq_12_counterexample`). Both hold for alternatives that are log-concave
+  and symmetric about zero (`sec_4_3_symmetric`, `eq_12_symmetric`).
 - **Plugging the bound on `P(H1 | D)` into eq. (13)** does not bound the variance, because the
-  right side is not monotone in `P(H1 | D)` (`sec_4_3_plug_in`).
+  right side is not monotone in `P(H1 | D)`. Lean has a counterexample with the calibrated value
+  itself (`sec_4_3_plug_in`).
+- **Eq. (14), turned over,** still fails by about 1% at `z = 0.01` for a smooth, symmetric,
+  log-concave alternative that meets the conditions the text states. This is numerical, not Lean,
+  and the paper defers the exact condition to a source the note did not read.
+- **Section 3.4** says a second metric is more informative when the movement correlation is larger or
+  the noise correlation is lower. Neither holds in general (`sec_3_4_counterexample`). The Lean
+  statement takes the jointly normal conditional-variance formula as its definition.
 - **The adjusted p-value (eq. 11)** can exceed one under a prior with a point mass at zero, since
   the mass at zero is counted on both sides (`eq_11_exceeds_one`, a remark).
 
-Eq. (14), turned over, is checked only numerically for other log-concave alternatives, where a
-uniform alternative beats it by about 2% at `z = 0.01`. Eqs. (4) and (5) are verified by hand and by
-quadrature, and Lean proves only the cancellation behind them and the oddness of the mean, which is
-why those rows are partial, as is Section 3.2. Section 4.2's variance reduction is proved in full:
-Prékopa's theorem, through TauCeti's Prékopa–Leindler inequality, makes the marginal log-concave for
-any prior with a log-concave density (`postVar_le_of_logConcavePrior`), so `l''(Δ) ≤ 0` and the
-posterior variance is at most `v`. Mixture priors such as Ghidorah, which the paper says need not be
-log-concave, are not covered. Not formalized: the Sellke, Bayarri, and Berger bound in its correct
-direction, the Bernstein-von Mises nit, and the simulations and data sections.
+Section 4.2's variance reduction is proved as `<=` for every prior with a log-concave density, using
+TauCeti's Prékopa–Leindler inequality, and strictly where the second derivative of the log marginal
+is negative. Mixture priors such as Ghidorah, which the paper says need not be log-concave, are not
+covered. Not formalized: the Sellke, Bayarri, and Berger bound in its correct direction, existence
+of the conditional maximum likelihood estimate, the Bernstein-von Mises nit, and the simulations and
+data sections.

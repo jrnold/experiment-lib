@@ -14,17 +14,23 @@ M30: Weinstein & Nevo (arXiv:2302.11322), Web Appendix A.1–A.2: uniqueness of 
 specified network. See `docs/notes/weinstein-nevo-proof-check.md`.
 
 * Assumption A.3 (`DistinguishesNetworks`, via `Distinguishable`): two distinct positive networks
-  give some unit different exposures under some assignment. Proposition A.1
+  of the admissible set (the paper's undirected networks, `WeinsteinNevo.undirectedNets`) give some
+  unit different exposures under some assignment. Proposition A.1
   (`eq_of_properlySpecified_of_injective`, `eq_of_correctlySpecifies`): under A.3 and A.4 (each `Ỹᵢ`
   is injective, the sharp null fails for every unit and pair of exposures) at most one network
   correctly specifies the outcomes.
 * Proposition A.2 (`distinguishable_nbrTraits`): the heterogeneous-threshold four-level mapping of
-  eq. (10), `f(z, Aᵢ) = (zᵢ, 1{g(z, Aᵢ) > νᵢ})` with `g` the share of treated neighbours
+  eq. (7), `f(z, Aᵢ) = (zᵢ, 1{g(z, Aᵢ) > νᵢ})` with `g` the share of treated neighbours
   (`thresholdExpo`), satisfies Assumption A.3 on networks without self-loops, for any design
   over `{0,1}ⁿ`. The core is the counting lemma `exists_threshold_split`; the paper's case analysis
   is replaced by one minimal-count argument. `wn_threshold_unique` combines A.1 and A.2.
   Positivity of both networks is used only on the larger neighbourhood, and it also yields
-  `0 ≤ νᵢ < 1`.
+  `0 ≤ νᵢ < 1`. `WeinsteinNevo.distinguishesNetworks_thresholdExpo` states it as Assumption A.3 on
+  the undirected networks. (The appendix cites the mapping as "(10)"; it is eq. (7) of v3.)
+* A caveat to the Theorem 2 counterexample: for this mapping and a design that gives every
+  assignment positive probability, positivity of each network implies joint positivity
+  (`WeinsteinNevo.nmrProp_thresholdExpo_pos`), so Theorem 2 holds as printed there
+  (`WeinsteinNevo.E_nmrMean_thresholdExpo_eq_muTrue`).
 -/
 module
 
@@ -48,10 +54,11 @@ assignment gives some unit different exposures under them](hyp:θ,θ'). -/
 def Distinguishable (f : Ω → Θ → C) (θ θ' : ι → Θ) : Prop := ∃ ω i, f ω (θ i) ≠ f ω (θ' i)
 
 /-- **Assumption A.3.** Under [a design](hyp:D), [an exposure mapping](hyp:f) [distinguishes
-distinct networks](goal) if any two distinct networks that both satisfy positivity are
-distinguishable. -/
-def DistinguishesNetworks (D : FiniteDesign Ω) (f : Ω → Θ → C) : Prop :=
-  ∀ θ θ' : ι → Θ, NetPositive D f θ → NetPositive D f θ' → θ ≠ θ' → Distinguishable f θ θ'
+distinct networks](goal) of [an admissible set](hyp:𝒩) if any two distinct networks of the set that
+both satisfy positivity are distinguishable. The paper's admissible set is the space of undirected
+networks. The distinguishing assignment need not have positive probability. -/
+def DistinguishesNetworks (D : FiniteDesign Ω) (f : Ω → Θ → C) (𝒩 : Set (ι → Θ)) : Prop :=
+  ∀ θ ∈ 𝒩, ∀ θ' ∈ 𝒩, NetPositive D f θ → NetPositive D f θ' → θ ≠ θ' → Distinguishable f θ θ'
 
 omit [Fintype Ω] [DecidableEq C] in
 /-- **Proposition A.1, pairwise form.** If [the two networks are distinguishable when
@@ -66,13 +73,15 @@ theorem eq_of_properlySpecified_of_injective {Y : ι → C → ℝ} {yr : ι →
   exact hi (hA4 i ((h₁ i ω).symm.trans (h₂ i ω)))
 
 /-- **Proposition A.1.** Under [Assumption A.3](hyp:hA3) and [Assumption A.4](hyp:hA4), [two
-networks that both correctly specify the interference structure](hyp:h₁,h₂) (Definition 2) [are
-equal](goal): the correctly specified network is unique. -/
+admissible networks](hyp:hθ,hθ') that [both correctly specify the interference
+structure](hyp:h₁,h₂) (Definition 2) [are equal](goal): the correctly specified network is
+unique. -/
 theorem eq_of_correctlySpecifies {D : FiniteDesign Ω} {f : Ω → Θ → C} {Y : ι → C → ℝ}
-    {yr : ι → Ω → ℝ} {θ θ' : ι → Θ} (hA3 : DistinguishesNetworks (ι := ι) D f)
-    (hA4 : ∀ i, Function.Injective (Y i)) (h₁ : CorrectlySpecifies D f θ Y yr)
+    {yr : ι → Ω → ℝ} {θ θ' : ι → Θ} {𝒩 : Set (ι → Θ)} (hA3 : DistinguishesNetworks D f 𝒩)
+    (hθ : θ ∈ 𝒩) (hθ' : θ' ∈ 𝒩) (hA4 : ∀ i, Function.Injective (Y i))
+    (h₁ : CorrectlySpecifies D f θ Y yr)
     (h₂ : CorrectlySpecifies D f θ' Y yr) : θ = θ' :=
-  eq_of_properlySpecified_of_injective (hA3 θ θ' h₁.1 h₂.1) hA4 h₁.2 h₂.2
+  eq_of_properlySpecified_of_injective (hA3 θ hθ θ' hθ' h₁.1 h₂.1) hA4 h₁.2 h₂.2
 
 end PropA1
 
@@ -189,7 +198,7 @@ theorem exists_threshold_split {S S' : Finset ι} (hne : S ≠ S') {ν : ℝ} (h
 /-- The [treated units](goal) of [an assignment](hyp:z). -/
 def treatedSet (z : ι → Bool) : Finset ι := univ.filter fun j => z j = true
 
-/-- **The heterogeneous-threshold exposure mapping, eq. (10).** For [thresholds `νᵢ`](hyp:ν),
+/-- **The heterogeneous-threshold exposure mapping, eq. (7).** For [thresholds `νᵢ`](hyp:ν),
 [an assignment](hyp:z) and [a unit's trait `(i, 𝒩ᵢ(A))`](hyp:t), [the exposure is `(zᵢ, 1{g > νᵢ})`
 with `g` the share of treated neighbours](goal) (`c₁₁, c₀₁, c₁₀, c₀₀` are the four pairs). -/
 noncomputable def thresholdExpo (ν : ι → ℝ) (z : ι → Bool) (t : ι × Finset ι) : Bool × Bool :=
@@ -201,7 +210,7 @@ def nbrTraits (N : ι → Finset ι) : ι → ι × Finset ι := fun i => (i, N 
 
 /-- **Proposition A.2.** For [any design over binary treatments](hyp:D), [thresholds](hyp:ν) and
 [two distinct networks without self-loops](hyp:hN,hN',hne) that [both satisfy
-positivity](hyp:hpos,hpos') under the mapping (10), [some assignment gives some unit different
+positivity](hyp:hpos,hpos') under the mapping (7), [some assignment gives some unit different
 exposures](goal) (Assumption A.3). -/
 theorem distinguishable_nbrTraits (D : FiniteDesign (ι → Bool)) (ν : ι → ℝ) {N N' : ι → Finset ι}
     (hN : ∀ i, i ∉ N i) (hN' : ∀ i, i ∉ N' i)
@@ -242,7 +251,7 @@ theorem distinguishable_nbrTraits (D : FiniteDesign (ι → Bool)) (ν : ι → 
   exact ⟨fun h' => of_decide_eq_true (h2 ▸ decide_eq_true h'),
     fun h' => of_decide_eq_true (h2.symm ▸ decide_eq_true h')⟩
 
-/-- **Uniqueness under the mapping (10).** If [Assumption A.4 holds](hyp:hA4) and [two networks
+/-- **Uniqueness under the mapping (7).** If [Assumption A.4 holds](hyp:hA4) and [two networks
 without self-loops](hyp:hN,hN') both [correctly specify the interference structure](hyp:h₁,h₂),
 then [they have the same neighbour sets](goal) (Propositions A.1 and A.2). -/
 theorem wn_threshold_unique (D : FiniteDesign (ι → Bool)) (ν : ι → ℝ) {Y : ι → Bool × Bool → ℝ}
@@ -255,6 +264,91 @@ theorem wn_threshold_unique (D : FiniteDesign (ι → Bool)) (ν : ι → ℝ) {
     hA4 h₁.2 h₂.2
   funext i
   exact congrArg Prod.snd (congrFun h i)
+
+namespace WeinsteinNevo
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- The [paper's network space](goal), in the trait form `nbrTraits`: neighbour sets without
+self-loops (`Aᵢᵢ = 0`) that are symmetric (`Aᵢⱼ = Aⱼᵢ`). -/
+def undirectedNets : Set (ι → ι × Finset ι) :=
+  {θ | ∃ N : ι → Finset ι, (∀ i, i ∉ N i) ∧ (∀ i j, j ∈ N i ↔ i ∈ N j) ∧ θ = nbrTraits N}
+
+/-- **Proposition A.2, as printed.** For [any design over binary treatments](hyp:D) and [any
+thresholds](hyp:ν), [Assumption A.3 holds for the mapping (7) on the undirected networks](goal). -/
+theorem distinguishesNetworks_thresholdExpo (D : FiniteDesign (ι → Bool)) (ν : ι → ℝ) :
+    DistinguishesNetworks D (thresholdExpo ν) (undirectedNets (ι := ι)) := by
+  rintro θ ⟨N, hN, -, rfl⟩ θ' ⟨N', hN', -, rfl⟩ hpos hpos' hne
+  exact distinguishable_nbrTraits D ν hN hN' hpos hpos' fun h => hne (by rw [h])
+
+/-! ### Joint positivity for the threshold mapping under a design with full support -/
+
+variable {M : Type*} [Fintype M]
+
+/-- **Per-network positivity gives joint positivity for the mapping (7) under full support.** If
+[the design gives every assignment positive probability](hyp:hD) and [every network of the
+collection](hyp:Ns) [has no self-loops](hyp:hN) and [satisfies positivity](hyp:hpos) under the
+threshold mapping, then [every unit has every exposure under all networks at once with positive
+probability](goal). Give unit `i` the treatment `c.1` and every other unit `c.2`: positivity makes
+the neighbourhoods nonempty and `0 ≤ νᵢ < 1`, so every network gives exposure `c`. -/
+theorem nmrProp_thresholdExpo_pos (D : FiniteDesign (ι → Bool)) (hD : ∀ z, 0 < D.p z)
+    (ν : ι → ℝ) {Ns : M → ι → Finset ι} (hN : ∀ m i, i ∉ Ns m i)
+    (hpos : ∀ m, NetPositive D (thresholdExpo ν) (nbrTraits (Ns m))) (i : ι) (c : Bool × Bool) :
+    0 < nmrProp D (thresholdExpo ν) (fun m => nbrTraits (Ns m)) i c := by
+  classical
+  obtain ⟨a, b⟩ := c
+  rw [nmrProp_pos_iff_of_full_support D _ hD]
+  refine ⟨fun j => if j = i then a else b, fun m => ?_⟩
+  have hget : ∀ b' : Bool, ∃ z : ι → Bool,
+      decide (ν i < shareIn (treatedSet z) (Ns m i)) = b' := by
+    intro b'
+    have h := hpos m i (true, b')
+    unfold prop at h
+    rw [Pr_pos_iff_exists] at h
+    obtain ⟨z, _, hz⟩ := h
+    exact ⟨z, congrArg Prod.snd hz⟩
+  obtain ⟨z0, h0⟩ := hget false
+  obtain ⟨z1, h1⟩ := hget true
+  have hν : 0 ≤ ν i := (shareIn_nonneg _ _).trans (not_lt.mp (of_decide_eq_false h0))
+  have h1' : ν i < shareIn (treatedSet z1) (Ns m i) := of_decide_eq_true h1
+  have hν1 : ν i < 1 := h1'.trans_le (shareIn_le_one _ _)
+  have hcard : ((Ns m i).card : ℝ) ≠ 0 := fun h => by
+    unfold shareIn at h1'
+    rw [h, div_zero] at h1'
+    linarith
+  have hinter : treatedSet (fun j => if j = i then a else b) ∩ Ns m i
+      = if b then Ns m i else ∅ := by
+    ext j
+    by_cases hj : j ∈ Ns m i
+    · have hji : j ≠ i := fun h => hN m i (h ▸ hj)
+      cases b <;> simp [treatedSet, hji, hj]
+    · cases b <;> simp [hj]
+  have hshare : shareIn (treatedSet fun j => if j = i then a else b) (Ns m i)
+      = if b then 1 else 0 := by
+    unfold shareIn
+    rw [hinter]
+    cases b
+    · simp
+    · simpa using div_self hcard
+  change thresholdExpo ν (fun j => if j = i then a else b) (i, Ns m i) = (a, b)
+  unfold thresholdExpo
+  rw [hshare]
+  cases b <;> simp [hν, hν1]
+
+/-- **Theorem 2 as printed, for the mapping (7) and a design with full support.** If [every
+assignment has positive probability](hyp:hD), [the networks have no self-loops](hyp:hN), [each
+satisfies positivity](hyp:hpos) and [one of them correctly specifies the interference
+structure](hyp:hcorr), then [`E μ̂_𝒜(c) = μ(c)` for every exposure](goal), with no separate
+joint-positivity hypothesis. -/
+theorem E_nmrMean_thresholdExpo_eq_muTrue (D : FiniteDesign (ι → Bool)) (hD : ∀ z, 0 < D.p z)
+    (ν : ι → ℝ) {Ns : M → ι → Finset ι} (hN : ∀ m i, i ∉ Ns m i)
+    (hpos : ∀ m, NetPositive D (thresholdExpo ν) (nbrTraits (Ns m)))
+    {Y : ι → Bool × Bool → ℝ} {yr : ι → (ι → Bool) → ℝ} {m : M}
+    (hcorr : CorrectlySpecifies D (thresholdExpo ν) (nbrTraits (Ns m)) Y yr) (c : Bool × Bool) :
+    D.E (nmrMean D (thresholdExpo ν) (fun m => nbrTraits (Ns m)) yr c) = muTrue Y c :=
+  E_nmrMean_eq_muTrue_of_correct (θs := fun m => nbrTraits (Ns m)) D (thresholdExpo ν) hpos hcorr c
+    fun i => nmrProp_thresholdExpo_pos D hD ν hN hpos i c
+
+end WeinsteinNevo
 
 end PropA2
 

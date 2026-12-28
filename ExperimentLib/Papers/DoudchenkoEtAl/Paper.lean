@@ -43,17 +43,17 @@ open ExperimentLib.ResultsIndex
 /-! ### Section 2: assumptions and the generalized propensity score -/
 
 /-- Assumption 0: the network weights are independent of the treatment assignment. -/
-@[paper_result "Assumption 0" (verdict := asStated)]
+@[paper_result "Assumption 0" (verdict := asStated) (scope := definition)]
 alias assumption_0 := ExperimentLib.DoudchenkoEtAl.FixedNetworkWeights
 /-- Assumption 1 (strong unconfoundedness): `E ⊥ {Y(e)}_e | W`. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1 := ExperimentLib.DoudchenkoEtAl.StrongUnconfoundedness
 /-- Assumption 2 (weak unconfoundedness): `Y(e) ⊥ 1{E = e} | W` for each `e`. -/
-@[paper_result "Assumption 2" (verdict := asStated)]
+@[paper_result "Assumption 2" (verdict := asStated) (scope := definition)]
 alias assumption_2 := ExperimentLib.DoudchenkoEtAl.WeakUnconfoundedness
 /-- Definition 1, read as `r(e, W) = Pr(E = e | W)`; the paper's "density" does not match its
 proofs or example. -/
-@[paper_result "Definition 1" (verdict := asStated) (severity := minor)]
+@[paper_result "Definition 1" (verdict := asStated) (severity := minor) (scope := definition)]
 alias definition_1 := ExperimentLib.DoudchenkoEtAl.gps
 
 /-! ### Section 3: balancing and unconfoundedness given the GPS -/
@@ -131,10 +131,10 @@ quadratic-form variance step is incomplete for non-Gaussian errors (mirror test)
 paper_not_formalized "Theorem 6" (severity := minor)
 
 /-- Assumption 3: a regularity condition used only by the limit statements of Theorems 4 to 6. -/
-paper_not_formalized "Assumption 3"
+paper_not_formalized "Assumption 3" (scope := definition)
 
 /-- Assumption 4: a regularity condition used only by the limit statements of Theorems 4 to 6. -/
-paper_not_formalized "Assumption 4"
+paper_not_formalized "Assumption 4" (scope := definition)
 
 /-! ### Appendix: naive estimators -/
 

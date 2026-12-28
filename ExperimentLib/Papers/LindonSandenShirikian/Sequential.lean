@@ -12,6 +12,7 @@ that one event by the deterministic results of `Bands.lean`.
   time-uniform band from the DKW inequality, by a union bound over `n` and `∑ 1/n² = π²/6`.
 * `howardLevelMax`, `howard_range_iff` (**eq. (19)**): the radius of Howard & Ramdas (2022) is
   cited; their Theorem 2 needs `0.8 log(1612/α) ≥ 7`, i.e. `α ≤ 1612 e^{−35/4} ≈ 0.2554`.
+  `HowardRamdas.lean` derives the band from that theorem, taken as a hypothesis.
 * `allWithin_fail_le`: both arms' bands at level `α/2` hold at every sample size except with
   probability `α`.
 * `seq_typeI_LE`, `seq_typeI_EQ`: the sequential tests reject at some `(n_a, n_b)` with
@@ -429,7 +430,8 @@ theorem measure_seqError_EQ_le [Nonempty X] (ha : TimeUniform μ Ga Fa eps αmax
 
 /-- **§3.3.3, maximum sample size.** Once the band on `d` is narrower than `τ`,
 `2(ε_{n_a}(α/2) + ε_{n_b}(α/2)) < τ`, the test of `A =ᵈ B` has stopped: it rejects or `u < τ`.
-The paper's `r ≤ τ/2` (diameter `≤ τ`) is not enough for the strict rule `u < τ`. -/
+At `r = τ/2` (diameter `τ`) the argument leaves the boundary case `u = τ`, which the strict rule
+`u < τ` does not accept. -/
 theorem stops_of_band_lt [Nonempty X] {Ga' Gb' : X → ℝ} {εa εb τ : ℝ} (hw : 2 * (εa + εb) < τ) :
     (∃ x, 0 < diffL Ga' Gb' εa εb x ∨ diffU Ga' Gb' εa εb x < 0) ∨ normUp Ga' Gb' εa εb < τ :=
   stops_of_width_two (fun x => diffU_sub_diffL_le Ga' Gb' εa εb x) hw

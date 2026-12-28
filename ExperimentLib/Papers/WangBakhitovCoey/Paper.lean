@@ -54,11 +54,11 @@ open ExperimentLib.Probability.PairDependency
 /-! ### §2: setting -/
 
 /-- Definition 1 (exogenous interference graph): edges do not depend on the assignment. -/
-@[paper_result "Definition 1" (verdict := asStated)]
+@[paper_result "Definition 1" (verdict := asStated) (scope := definition)]
 alias def_1 := IsExogInterference
 /-- Definition 2 (endogenous interference graph): outcomes depend on the assignment only through
 the realized graph and the treatments of the realized neighbors. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2 := IsEndogInterference
 /-- Remark 1: with constant edges, endogenous interference is exogenous interference. -/
 @[paper_result "Remark 1" (verdict := asStated)]
@@ -98,7 +98,7 @@ alias example_3_case11 := Ex3.htEndog_all_true
 /-! ### §4: the anchor estimator, unbiasedness (Lemmas 1–2 are in Appendix B) -/
 
 /-- Definition 3 (anchor subgraph). -/
-@[paper_result "Definition 3" (verdict := asStated)]
+@[paper_result "Definition 3" (verdict := asStated) (scope := definition)]
 alias def3 := IsAnchor
 /-- Eq. (1): under the linear model the TTE is `n⁻¹ ∑_a β_a W_a(1)`. -/
 @[paper_result "Eq. (1)" (verdict := asStated)]
@@ -176,7 +176,7 @@ alias lemma_3_counterexample := Lemma3CE.bound_counterexample
 mean (`σ` here is `n` times the paper's) and with `√26 ≤ √28`. The dependency neighbourhoods are
 PaperLib's: symmetric, and with each pair `(aᵢ, aⱼ)` independent of the variables outside both. The
 paper's "dependency degree" asks for neither. Theorem 2 below does not use this lemma. -/
-@[paper_result "Lemma 4" (verdict := conditional) (severity := remark)]
+@[paper_result "Lemma 4" (verdict := conditional) (severity := remark) (scope := cited)]
 alias lemma_4 :=
   IsPairDependencyNeighborhood.wassersteinEDist_one_sum_div_gaussianReal_le_ross
 /-- Theorem 2 (i): `Var μ̂ ≤ K² d_𝒜³ d_𝓡/n_a`, with (c) signed. -/
@@ -244,7 +244,7 @@ treated units and `2(p^d + (1 − p)^d) ≤ α`. -/
 alias exog_two_sided_rejects := exog_two_sided_power
 
 /-- Remark 2: a self-loop convention (`E_aa ≡ 1`), definitional. -/
-paper_not_formalized "Remark 2"
+paper_not_formalized "Remark 2" (scope := definition)
 /-- Theorem 3's power statement (power `→ 1`). It inherits Theorem 2 (c), so it needs the signed
 (c): under the printed one `μ̃` can be undefined. With the signed (c) it is true by a hand
 derivation (Chebyshev). The proof's last step writes "→ 1" for "→ 0". -/
@@ -257,7 +257,7 @@ Checked by hand. -/
 paper_not_formalized "Corollary 2" (severity := minor)
 /-- Appendix A: the numerator of `x_a^post` uses `e^pre`, and `μ̂^post` uses `x_a^pre` (typos); the
 simulations are not checked. -/
-paper_not_formalized "Appendix A" (severity := nit)
+paper_not_formalized "Appendix A" (severity := nit) (scope := definition)
 
 end Paper
 end WangBakhitovCoey

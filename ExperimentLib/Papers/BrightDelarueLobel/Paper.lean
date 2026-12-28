@@ -50,7 +50,7 @@ open ExperimentLib.ResultsIndex
 /-! ### Section 4: the RCT estimator -/
 
 /-- Definition 3: the partial-treatment value function `Ψ(η) = Φ(λ + ηβ)`. -/
-@[paper_result "Definition 3" (verdict := asStated)]
+@[paper_result "Definition 3" (verdict := asStated) (scope := definition)]
 alias def_3 := Market.psi
 
 /-- Proposition 1, concavity of `Φ` on the nonnegative orthant. The piecewise-linearity part is
@@ -141,7 +141,7 @@ the same statement as Proposition 6. The text after it should say `Δ̂_SP`, not
 alias thm_8 := Market.delta_eq_integral_sp
 
 /-- Definition 7: the SP+ estimator `(1 − 2ρ) Δ̂_RCT + 2ρ Δ̂_SP`. -/
-@[paper_result "Definition 7" (verdict := asStated)]
+@[paper_result "Definition 7" (verdict := asStated) (scope := definition)]
 alias def_7 := Market.spPlus
 
 /-- Theorem 9: for `β ≤ 0` the SP+ estimator has no more bias than the RCT estimator at every
@@ -211,13 +211,13 @@ alias witness_thm_5 := VarianceInstance.witness_deltaVar
 /-! ### Not formalized -/
 
 /-- The finite-`τ` global treatment effect; the formal results use its fluid limit `delta`. -/
-paper_not_formalized "Definition 1"
+paper_not_formalized "Definition 1" (scope := definition)
 
 /-- The LP is blind to treatment status. No formal result needs it. -/
-paper_not_formalized "Assumption 1"
+paper_not_formalized "Assumption 1" (scope := definition)
 
 /-- The finite-`τ` RCT estimator; its fluid limit is the definition `rct`. -/
-paper_not_formalized "Definition 2"
+paper_not_formalized "Definition 2" (scope := definition)
 
 /-- The fluid limit of the average total value (law of large numbers for the matching LP). The
 almost sure convergence of the solutions needs them to be unique at `(λ, π)`, which the proof
@@ -229,13 +229,13 @@ paper_not_formalized "Corollary 1"
 
 /-- Uniqueness of the optimal primal and dual solutions. The results proved here hold for any
 optimal primal and any optimal dual; the limit results, not proved here, rely on it. -/
-paper_not_formalized "Assumption 2" (severity := remark)
+paper_not_formalized "Assumption 2" (severity := remark) (scope := definition)
 
 /-- Sign consistency of `β`. It enters as the hypothesis `hsign` of Theorems 2 and 4. -/
-paper_not_formalized "Assumption 3"
+paper_not_formalized "Assumption 3" (scope := definition)
 
 /-- The Two-LP estimator. -/
-paper_not_formalized "Definition 4"
+paper_not_formalized "Definition 4" (scope := definition)
 
 /-- The simplified form of the Two-LP estimator. -/
 paper_not_formalized "Proposition 3"
@@ -248,13 +248,13 @@ the construction grows, not values at a finite marketplace, as the proof's `o(1/
 paper_not_formalized "Proposition 4" (severity := nit)
 
 /-- The finite-`τ` SP estimator; its fluid limit is the definition `sp`. -/
-paper_not_formalized "Definition 5"
+paper_not_formalized "Definition 5" (scope := definition)
 
 /-- The fluid limit of the SP estimator; `sp` is defined as its right side. -/
 paper_not_formalized "Proposition 5"
 
 /-- The finite-sample partial-treatment value function `Ψ_τ`. -/
-paper_not_formalized "Definition 6"
+paper_not_formalized "Definition 6" (scope := definition)
 
 /-- `E[Δ̂^τ_SP] = Ψ'_τ(ρ)`. Its Poisson step is Lemma 5, proved; the rest is not. If `A` is an
 optimal dual, the identity needs integer capacities `τk`, which the statement omits. -/
@@ -278,7 +278,7 @@ alias cor_2_lipschitz := abs_deriv_sub_delta_le
 paper_not_formalized "Theorem 7"
 
 /-- The secondary shadow price. -/
-paper_not_formalized "Definition 8"
+paper_not_formalized "Definition 8" (scope := definition)
 
 /-- Complementary slackness for secondary metrics. As an existence statement it is empty (take the
 identity matrix); the content is the construction in the proof. -/

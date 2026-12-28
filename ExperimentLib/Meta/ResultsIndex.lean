@@ -27,11 +27,11 @@ paper_not_formalized "§3"
 ```
 
 Checks at elaboration: a module has at most one `paper_metadata`, which precedes its tags; labels
-are non-empty; verdicts and severities are constructor names of `Verdict` and `Severity`;
-`corrected` and `falseCounterexample` need a severity other than `none`; every declaration of one
-label carries the same verdict and severity; no declaration is tagged twice; no label is both a
-`paper_result` and a `paper_not_formalized`; tagged declarations have docstrings; witness labels
-name results tagged earlier in the module. -/
+are non-empty; verdicts and severities are constructor names of `Verdict` and `Severity` (and
+scopes of `Scope`); `corrected` and `falseCounterexample` need a severity other than `none`;
+every declaration of one label carries the same verdict, severity and scope; no declaration is
+tagged twice; no label is both a `paper_result` and a `paper_not_formalized`; tagged declarations
+have docstrings; witness labels name results tagged earlier in the module. -/
 
 public meta section
 
@@ -66,6 +66,7 @@ structure ResultEntry where
   label : String
   verdict : String
   severity : String
+  scope : String
   deriving Inhabited
 
 /-- One `paper_witness` tag: a non-vacuity witness for the listed results. -/
@@ -79,6 +80,7 @@ structure WitnessEntry where
 structure NoteEntry where
   label : String
   severity : String
+  scope : String
   reason : String
   line : Nat
   deriving Inhabited
@@ -224,9 +226,11 @@ syntax (name := paperMetadata) "paper_metadata" : attr
 
 /-- `@[paper_result "Theorem 5" (verdict := corrected) (severity := major)]` tags a declaration
 (usually an alias in `Paper.lean`) as formalizing the paper's result with that label. The
-severity defaults to `none`. -/
+severity defaults to `none`. An optional `(scope := …)` last says that the item is not a claim (see
+`Scope`), so it is left out of the share of results formalized; it defaults to `claim`. -/
 syntax (name := paperResult) "paper_result " str " (" &"verdict" " := " ident ")"
-  (" (" &"severity" " := " ident ")")? : attr
+  (atomic(" (" &"severity") " := " ident ")")?
+  (" (" &"scope" " := " ident ")")? : attr
 
 /-- `@[paper_witness "Theorem 1(a)" "Proposition 1"]` tags a non-vacuity witness for results
 tagged earlier in the module. -/
@@ -234,9 +238,11 @@ syntax (name := paperWitness) "paper_witness" (ppSpace str)+ : attr
 
 /-- `/-- reason -/ paper_not_formalized "Special Case 12"` records a result with no Lean
 declaration; the doc comment gives the reason. An optional `(severity := …)` records a finding
-checked outside Lean. -/
+checked outside Lean. An optional `(scope := …)` last says that there is no claim to formalize;
+without it the result counts as not yet formalized. -/
 syntax (name := paperNotFormalized) docComment "paper_not_formalized " str
-  (" (" &"severity" " := " ident ")")? : command
+  (atomic(" (" &"severity") " := " ident ")")?
+  (" (" &"scope" " := " ident ")")? : command
 
 initialize registerBuiltinAttribute {
   name := `paperMetadata
@@ -258,15 +264,19 @@ initialize registerBuiltinAttribute {
   descr := "tag a declaration as formalizing a numbered result of the paper"
   add := fun decl stx kind => do
     unless kind == .global do throwError "paper_result: must be global"
-    let (label, v, s?) ← match stx with
-      | `(attr| paper_result $l:str (verdict := $v:ident) $[(severity := $s:ident)]?) =>
-        pure (l.getString.trimAscii.toString, v, s)
+    let (label, v, s?, c?) ← match stx with
+      | `(attr| paper_result $l:str (verdict := $v:ident) $[(severity := $s:ident)]?
+          $[(scope := $c:ident)]?) =>
+        pure (l.getString.trimAscii.toString, v, s, c)
       | _ => throwUnsupportedSyntax
     if label.isEmpty then throwError "paper_result: the label is empty"
     let verdict ← checkCtor ``Verdict v
     let severity ← match s? with
       | some s => checkCtor ``Severity s
       | none => pure "none"
+    let scope ← match c? with
+      | some c => checkCtor ``Scope c
+      | none => pure "claim"
     if needsSeverity verdict && severity == "none" then
       throwError "paper_result: verdict `{verdict}` reports an error in the paper; give \
         `(severity := …)`"
@@ -277,13 +287,15 @@ initialize registerBuiltinAttribute {
       throwError "paper_result: \"{label}\" is already recorded with `paper_not_formalized`"
     for e in resultsIndexExt.getState env do
       if let .result r := e then
-        if r.label == label && (r.verdict != verdict || r.severity != severity) then
-          throwError "paper_result: \"{label}\" is tagged ({r.verdict}, {r.severity}) on \
-            {r.decl}; tag every declaration of one result the same way"
+        if r.label == label && (r.verdict != verdict || r.severity != severity
+            || r.scope != scope) then
+          throwError "paper_result: \"{label}\" is tagged ({r.verdict}, {r.severity}, {r.scope}) \
+            on {r.decl}; tag every declaration of one result the same way"
     if (← findDocString? env decl).isNone then
       throwError "paper_result: {decl} needs a docstring (the one-line finding)"
     let target ← aliasTarget decl
-    modifyEnv (resultsIndexExt.addEntry · (.result { decl, target, label, verdict, severity }))
+    modifyEnv (resultsIndexExt.addEntry ·
+      (.result { decl, target, label, verdict, severity, scope }))
 }
 
 initialize registerBuiltinAttribute {
@@ -310,7 +322,8 @@ initialize registerBuiltinAttribute {
 @[command_elab paperNotFormalized]
 def elabPaperNotFormalized : Command.CommandElab := fun stx => do
   match stx with
-  | `($doc:docComment paper_not_formalized $l:str $[(severity := $s:ident)]?) =>
+  | `($doc:docComment paper_not_formalized $l:str $[(severity := $s:ident)]?
+      $[(scope := $c:ident)]?) =>
     let label := l.getString.trimAscii.toString
     if label.isEmpty then throwError "paper_not_formalized: the label is empty"
     let reason := (← getDocStringText doc).trimAscii.toString
@@ -318,6 +331,9 @@ def elabPaperNotFormalized : Command.CommandElab := fun stx => do
     let severity ← match s with
       | some s => Command.liftCoreM (checkCtor ``Severity s)
       | none => pure "none"
+    let scope ← match c with
+      | some c => Command.liftCoreM (checkCtor ``Scope c)
+      | none => pure "claim"
     Command.liftCoreM (requirePaper "paper_not_formalized")
     let env ← getEnv
     if (resultLabels env).contains label then
@@ -325,7 +341,7 @@ def elabPaperNotFormalized : Command.CommandElab := fun stx => do
     if (noteLabels env).contains label then
       throwError "paper_not_formalized: \"{label}\" is already recorded"
     let line := ((← getFileMap).toPosition (stx.getPos?.getD 0)).line
-    modifyEnv (resultsIndexExt.addEntry · (.note { label, severity, reason, line }))
+    modifyEnv (resultsIndexExt.addEntry · (.note { label, severity, scope, reason, line }))
   | _ => throwUnsupportedSyntax
 
 end ExperimentLib.ResultsIndex

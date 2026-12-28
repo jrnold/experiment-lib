@@ -29,6 +29,7 @@ the mean and variance of `Y` under the conditional law `ν[· | S = k]`. A strat
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
+open ExperimentLib.Statistics.Regression.Population
 
 namespace ExperimentLib.DengXuKohaviWalker.Population
 

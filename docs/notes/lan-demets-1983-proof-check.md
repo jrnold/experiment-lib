@@ -5,7 +5,7 @@ Lean: `ExperimentLib/Papers/LanDeMets1983/` (namespace `ExperimentLib.LanDeMets1
 `ExperimentLib/Statistics/Sequential/GroupSequential/`: `Spending.lean` (the spending recursion
 for any sequence of statistics with atomless laws) and `AlphaSpending.lean` (its specialization
 to `Z_i = B(t_i)/√t_i`, and the three spending functions). Sorry-free;
-`scripts/axcheck.sh LanDeMets1983` passes for all 12 aliases (`propext`, `Classical.choice`,
+`scripts/axcheck.sh LanDeMets1983` passes for all 13 aliases (`propext`, `Classical.choice`,
 `Quot.sound` only). Python mirror: `tests/test_exact_lan_demets_1983.py` (20 tests). Linear:
 JRN-704.
 
@@ -330,6 +330,111 @@ to `-4.txt`.
   does not apply: the statistics at successive looks are dependent.
 * Intermediate value theorem, cdf continuity, Gaussian cdf: as in the Pocock note;
   `convexOn_exp` (`Mathlib/Analysis/Convex/SpecificFunctions/Basic.lean`) for case (iii).
+
+## Statement grades
+
+```yaml
+- alias: "eq_1"
+  label: "Equation (1)"
+  grade: "weaker"
+  back_translation: |
+    Let g_z(t) = 0 for t ≤ 0 and 2 - 2 Phi(z/sqrt t) for t > 0. For every z ≥ 0, g_z is
+    nondecreasing on [0, 1], g_z(0) = 0, and g_z(1) = 2 - 2 Phi(z). No Brownian motion or
+    first-passage probability appears.
+- alias: "eq_1_strictMono"
+  label: "Equation (1)"
+  grade: "weaker"
+  back_translation: |
+    For every z > 0, the function g_z(t) (0 for t ≤ 0, 2 - 2 Phi(z/sqrt t) for t > 0) is strictly
+    increasing on [0, 1]. No first-passage probability appears.
+- alias: "eq_1_quantile"
+  label: "Equation (1)"
+  grade: "side result"
+  back_translation: |
+    For every alpha in (0, 1) there is z > 0 with 2 - 2 Phi(z) = alpha.
+- alias: "sec_2_exact"
+  label: "Section 2, construction"
+  grade: "regularity"
+  back_translation: |
+    w_0, w_1, ... are i.i.d. N(0,1) with law P0; information times t_0 > 0, strictly increasing; Z_k
+    = (sum_{i≤k} sqrt(t_i - t_{i-1}) w_i) / sqrt(t_k), t_{-1} = 0. For f, A_k = f(min(t_k, 1)) and
+    A_{-1} = 0; the boundary b_k (a real number or +infinity) is a chosen real x solving P0(Z_j <
+    b_j for all j < k, x ≤ Z_k) = A_k - A_{k-1} if one exists, else +infinity. If f is
+    nondecreasing on [0, 1] with f(0) = 0 and f(1) = alpha < 1, then for every k with t_k ≤ 1,
+    P0(b_j ≤ Z_j for some j ≤ k) = f(t_k).
+- alias: "sec_2_size"
+  label: "Section 2, construction"
+  grade: "regularity"
+  back_translation: |
+    w_0, w_1, ... are i.i.d. N(0,1) with law P0; information times t_0 > 0, strictly increasing; Z_k
+    = (sum_{i≤k} sqrt(t_i - t_{i-1}) w_i) / sqrt(t_k), t_{-1} = 0. For f, A_k = f(min(t_k, 1)) and
+    A_{-1} = 0; the boundary b_k (a real number or +infinity) is a chosen real x solving P0(Z_j <
+    b_j for all j < k, x ≤ Z_k) = A_k - A_{k-1} if one exists, else +infinity. If f is
+    nondecreasing on [0, 1], f(0) = 0, f(1) = alpha < 1, and t_k = 1, then P0(b_j ≤ Z_j for some j
+    ≤ k) = alpha.
+- alias: "sec_2_unique"
+  label: "Section 2, construction"
+  grade: "regularity"
+  back_translation: |
+    w_0, w_1, ... are i.i.d. N(0,1) with law P0; information times t_0 > 0, strictly increasing; Z_k
+    = (sum_{i≤k} sqrt(t_i - t_{i-1}) w_i) / sqrt(t_k), t_{-1} = 0. For f, A_k = f(min(t_k, 1)) and
+    A_{-1} = 0; the boundary b_k (a real number or +infinity) is a chosen real x solving P0(Z_j <
+    b_j for all j < k, x ≤ Z_k) = A_k - A_{k-1} if one exists, else +infinity. Let f be as for a
+    spending function with level alpha < 1. Any values c_k (real or +infinity) with P0(Z_j < c_j for
+    all j < k, c_k ≤ Z_k) = A_k - A_{k-1} for all k ≤ n satisfy c_k = b_k for all k ≤ n.
+- alias: "sec_2_real"
+  label: "Section 2, construction"
+  grade: "regularity"
+  back_translation: |
+    w_0, w_1, ... are i.i.d. N(0,1) with law P0; information times t_0 > 0, strictly increasing; Z_k
+    = (sum_{i≤k} sqrt(t_i - t_{i-1}) w_i) / sqrt(t_k), t_{-1} = 0. For f, A_k = f(min(t_k, 1)) and
+    A_{-1} = 0; the boundary b_k (a real number or +infinity) is a chosen real x solving P0(Z_j <
+    b_j for all j < k, x ≤ Z_k) = A_k - A_{k-1} if one exists, else +infinity. Let f be
+    nondecreasing on [0, 1], f(0) = 0, f(1) = alpha < 1. For every k with A_k - A_{k-1} positive, b_k is
+    a real number.
+- alias: "sec_2_b1"
+  label: "Section 2, first boundary"
+  grade: "regularity"
+  back_translation: |
+    For z > 0 and information times with t_0 ≤ 1, with f(t) = 0 for t ≤ 0 and 2 - 2 Phi(z/sqrt t)
+    for t > 0, the first boundary b_0 on the Z scale (Z_0 standard normal, P(b_0 ≤ Z_0) = f(t_0))
+    is a real number x with Phi(x) = 2 Phi(z/sqrt(t_0)) - 1.
+- alias: "sec_2_prefix"
+  label: "Section 2, dependence on past times"
+  grade: "matched"
+  back_translation: |
+    w_0, w_1, ... are i.i.d. N(0,1) with law P0; information times t_0 > 0, strictly increasing; Z_k
+    = (sum_{i≤k} sqrt(t_i - t_{i-1}) w_i) / sqrt(t_k), t_{-1} = 0. For f, A_k = f(min(t_k, 1)) and
+    A_{-1} = 0; the boundary b_k (a real number or +infinity) is a chosen real x solving P0(Z_j <
+    b_j for all j < k, x ≤ Z_k) = A_k - A_{k-1} if one exists, else +infinity. For any function f
+    and any two time sequences t, t' that agree at indices 0, ..., k, the boundaries b_j computed
+    from t and from t' are equal for every j ≤ k.
+- alias: "sec_2_general"
+  label: "Section 2, general processes"
+  grade: "extra hypothesis"
+  back_translation: |
+    On any probability space let Y_0, Y_1, ... be measurable statistics, each with no atoms, and A_k
+    a nondecreasing sequence with 0 ≤ A_0 and A_k < 1. Define c_k recursively as a chosen real x
+    with P(Y_j < c_j for all j < k, x ≤ Y_k) = A_k - A_{k-1} (A_{-1} = 0) if one exists, else
+    +infinity. Then P(c_j ≤ Y_j for some j ≤ k) = A_k for every k.
+- alias: "sec_3_ii"
+  label: "Section 3, case (ii)"
+  grade: "regularity"
+  back_translation: |
+    For every alpha ≥ 0, f(t) = alpha log(1 + (e - 1) t) is nondecreasing on [0, 1], with f(0) = 0
+    and f(1) = alpha.
+- alias: "sec_3_iii"
+  label: "Section 3, case (iii)"
+  grade: "weaker"
+  back_translation: |
+    For every alpha ≥ 0, f(t) = alpha t is nondecreasing on [0, 1], with f(0) = 0 and f(1) = alpha.
+- alias: "sec_3_iii_le"
+  label: "Section 3, case (iii)"
+  grade: "weaker"
+  back_translation: |
+    For every alpha ≥ 0 and t in [0, 1], alpha t ≤ alpha log(1 + (e - 1) t). Nothing is said about
+    2 - 2 Phi(z/sqrt t) ≤ alpha t.
+```
 
 ## Proof sketches
 

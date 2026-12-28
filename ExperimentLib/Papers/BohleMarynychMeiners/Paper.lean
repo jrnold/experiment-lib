@@ -59,17 +59,17 @@ alias sec_2_cov_counterexample_pos := mixVar_counterexample_pos
 
 /-- Example 2.1: the arithmetic behind `μ₀ = (948, 4, 48)/1000` on `(0,0), (0,1), (1,0)`, from the
 printed branch probabilities; no law or decision tree is formalized. -/
-@[paper_result "Example 2.1" (verdict := partialProof) (severity := nit)]
+@[paper_result "Example 2.1" (verdict := partialProof) (severity := nit) (scope := numerical)]
 alias ex_2_1_mu0 := Ranking.alg0_tree_probs
 /-- Example 2.1: the arithmetic behind `μ₁ = (91, 8, 1)/100`, likewise. -/
-@[paper_result "Example 2.1" (verdict := partialProof) (severity := nit)]
+@[paper_result "Example 2.1" (verdict := partialProof) (severity := nit) (scope := numerical)]
 alias ex_2_1_mu1 := Ranking.alg1_tree_probs
 /-- Example 2.1: the sums `p₀ = 52/1000`, `p₁ = 9/100`, `m^η = 42/1000`, on typed-in values. -/
-@[paper_result "Example 2.1" (verdict := partialProof) (severity := nit)]
+@[paper_result "Example 2.1" (verdict := partialProof) (severity := nit) (scope := numerical)]
 alias ex_2_1_rates := Ranking.ranking_rates
 /-- Example 2.1: neither `μ₀` nor `μ₁` is positive at every point of `{0,1}²`, so the running
 example violates (A2) as printed. -/
-@[paper_result "Example 2.1" (verdict := partialProof) (severity := nit)]
+@[paper_result "Example 2.1" (verdict := partialProof) (severity := nit) (scope := numerical)]
 alias ex_2_1_A2 := Ranking.not_forall_mu0_pos_and_mu1_pos
 
 /-! ### §3: the chi-squared test -/
@@ -101,12 +101,12 @@ alias thm_3_1_null := drift_zero
 
 /-- Eq. (3.2): `(½ · (−38/1000) · ½)/((42/1000)√(19/400)) = −5√19/21`. The decimal `−1.037833` is
 checked in Python. -/
-@[paper_result "Equation (3.2)" (verdict := asStated)]
+@[paper_result "Equation (3.2)" (verdict := asStated) (scope := numerical)]
 alias eq_3_2 := Ranking.ranking_drift_eq
 
 /-- Eq. (3.4): `V₁` is the second-moment matrix of one post-sell-out step
 `(p − I, (1 − I)Z − (1 − p)p_θ, I·Z − p p_θ)`, which is centred (`step_mean`). -/
-@[paper_result "Equation (3.4)" (verdict := asStated)]
+@[paper_result "Equation (3.4)" (verdict := asStated) (scope := definition)]
 alias eq_3_4 := V1_eq_stepCov
 
 /-- Example 3.6: `(p₀ − p_θ)/m₀^η = 1/2 = (p₁ − p_θ)/m₁^η`, on the printed values. That the limit
@@ -132,18 +132,18 @@ alias ex_3_8_power := power_event_iff
 /-! ### Not formalized -/
 
 /-- The motivating simulation; no mathematical claim beyond eq. (3.1). -/
-paper_not_formalized "Example 1.1"
+paper_not_formalized "Example 1.1" (scope := noClaim)
 
 /-- The step rule. Its second case defines `R_k` through `S_k` itself; it should read
 `(S_{k−1} + ξ_k, (T_{k−1} + η_k) ∧ c_n)`. -/
-paper_not_formalized "Assumption (A5)" (severity := nit)
+paper_not_formalized "Assumption (A5)" (severity := nit) (scope := definition)
 
 /-- The rejection probability `P((𝒩 + 1.0378)² > q_{95%}) = 0.1795898…`, from eq. (3.2) and
 Theorem 3.1; checked in Python. -/
-paper_not_formalized "Example 3.2"
+paper_not_formalized "Example 3.2" (scope := numerical)
 
 /-- Regular variation of `c_n`: a hypothesis of the limit theorems. -/
-paper_not_formalized "Equation (2.1)"
+paper_not_formalized "Equation (2.1)" (scope := definition)
 
 /-- Strong law for `C_n^{(p)}` under `P_p`; a consequence of Theorem 3.4 at `c_∞ = 0`, where the
 boundary error does not matter. Needs the strong law for the hitting time `τ₁(n)`. -/
@@ -171,7 +171,7 @@ paper_not_formalized "Equation (3.7)"
 
 /-- The `7 × 7` step covariance `V`. Every entry matches the step covariance except the
 `(ξ, η)` block, which inherits the §2 mixture error (Python check). -/
-paper_not_formalized "Equation (3.8)" (severity := minor)
+paper_not_formalized "Equation (3.8)" (severity := minor) (scope := definition)
 
 /-- The functional CLT, wrong as printed for `c_∞ > 0` (by hand and in Python, not in Lean). The
 regime boundary should be `m^η`, not `1/m^η` (see Theorem 3.4). For `0 < c_∞ < m^η` the printed

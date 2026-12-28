@@ -59,10 +59,10 @@ open ExperimentLib.ResultsIndex
 
 /-- Def 4 agrees with the variational spectral gap used throughout, given an orthonormal
 eigenbasis. -/
-@[paper_result "Definition 4" (verdict := asStated)]
+@[paper_result "Definition 4" (verdict := asStated) (scope := definition)]
 alias def_4 := poincareGap_eq_of_eigen
 /-- Def 6: `s_eff = m · λ`. -/
-@[paper_result "Definition 6" (verdict := asStated)]
+@[paper_result "Definition 6" (verdict := asStated) (scope := definition)]
 alias definition6 := sEff
 /-- Thm 1 (binary treatments), with `s_eff > 0`, which the estimator `m/s_eff` presupposes. -/
 @[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
@@ -71,7 +71,7 @@ alias thm_1 := var_le_E_njVar_bool
 @[paper_result "Theorem 1" (verdict := asStated) (severity := remark)]
 alias thm_1_counterexample := nj_seff_zero_counterexample
 /-- Lemma 2 (Poincaré inequality from the spectrum). -/
-@[paper_result "Lemma 2" (verdict := asStated)]
+@[paper_result "Lemma 2" (verdict := asStated) (scope := cited)]
 alias lemma_2 := poincare_of_eigen
 /-- Lemma 3 (exchangeability of Gibbs rerandomization). -/
 @[paper_result "Lemma 3" (verdict := asStated)]
@@ -189,13 +189,13 @@ alias prop_14 := IPWM.wald_coverage
 @[paper_result "Proposition 14" (verdict := asStated)]
 alias prop_14_general := wald_coverage
 /-- The unit statistics `ψᵢ = (Tᵢ/pᵢ) Yᵢ(1) − (Cᵢ/qᵢ) Yᵢ(0)` of the IPW estimator. -/
-@[paper_result "Section 5.2 IPW estimator" (verdict := asStated)]
+@[paper_result "Section 5.2 IPW estimator" (verdict := asStated) (scope := definition)]
 alias ipw_psi := IPWM.psi
 /-- IPW unbiasedness `E ψᵢ = Yᵢ(1) − Yᵢ(0)`, a fact Section 5.2 uses without stating. -/
-@[paper_result "Section 5.2 IPW estimator" (verdict := asStated)]
+@[paper_result "Section 5.2 IPW estimator" (verdict := asStated) (scope := definition)]
 alias ipw_unbiased := IPWM.integral_psi
 /-- `Nᵢ ≠ ∅` in the IPW setting, a fact Section 5.2 uses without stating. -/
-@[paper_result "Section 5.2 IPW estimator" (verdict := asStated)]
+@[paper_result "Section 5.2 IPW estimator" (verdict := asStated) (scope := definition)]
 alias ipw_N_nonempty := IPWM.N_nonempty
 /-- Eq. (CE_form). -/
 @[paper_result "Equation (CE_form)" (verdict := asStated)]

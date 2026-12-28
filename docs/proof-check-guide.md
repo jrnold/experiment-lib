@@ -142,7 +142,7 @@ against the statement.
 | counterexample | Proves that the printed statement fails | `corrected` or `falseCounterexample` |
 | repair | A corrected statement that the finding describes; graded against the finding, not the printed text | `corrected` (needs one) |
 | substitute | The alias of a result that is not formalized names a related result | `notFormalized` |
-| side result | A fact tagged beside the result (a proof step, a related example, or a check that a hypothesis is needed), not a version of the claim | any verdict, but every label except `notFormalized` needs one alias graded otherwise |
+| side result | A fact tagged beside the result (a proof step, a related example, or a check that a hypothesis is needed), not a version of the claim, or a special case of the claim that another alias of the label proves in full | any verdict, but every label except `notFormalized` needs one alias graded otherwise |
 
 Record the grades in the note's "Statement grades" block, one entry per alias: its name, its
 label, the grade, and the back-translation. `scripts/check-grades.py` fails when an alias has no

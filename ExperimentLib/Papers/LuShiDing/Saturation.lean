@@ -26,9 +26,9 @@ the running example, eqs. (1)–(2).
   whatever `h`.
 * `expo_readsOnly`, `lam_eq_zero_of_disjoint`: `dᵢ` reads only the clusters of its footprint
   `foot i = {i} ∪ {cluster-mates} ∪ 𝒢ᵢ`, so `Λᵢⱼ(e; e') = 0` unless the footprints of `i` and `j`
-  share a cluster. That is the correct dependency range: graph distance at most `3 = 2m + 1` in
-  the village network `ℬ` (one step to the footprint, one within a cluster, one back), not `2m`.
-  `DependencyRange.lean` shows that distance 3 does occur.
+  share a cluster. `Neighborhoods.lean` states this for a general dependence order `m` as graph
+  distance at most `2m + 1` in the village network `ℬ` (`lam_eq_zero_of_not_mem_ball`), and
+  `DependencyRange.lean` shows that distance `2m + 1` does occur.
 -/
 module
 
@@ -324,9 +324,10 @@ theorem depCount_foot_le (C Δ Δin : ℕ) (hC : ∀ k, (univ.filter fun j => cl
 
 omit [Fintype K] in
 /-- **The row count for a symmetric closeness relation.** If [`𝒢` is symmetric](hyp:hsymm) and
-[the village network `ℬ` has maximum degree `Δ`](hyp:hC,hG) (so a cluster has at most `Δ + 1`
-units and a unit at most `Δ` close units), then [at most `(Δ + 1)³` units have footprints sharing a
-cluster with unit `i`'s](goal): the paper's `Δ^{2m}` with `m = 1` becomes `(Δ + 1)^{2m+1}`. -/
+[a cluster has at most `Δ + 1` units and a unit at most `Δ` close units](hyp:hC,hG), then [at most
+`(Δ + 1)³` units have footprints sharing a cluster with unit `i`'s](goal). This `Δ` is not the
+paper's, which bounds `|{j : k_j = k_i} ∪ 𝒢ᵢ|` and counts `i`; in the paper's `Δ` the count is
+`Δ^{2m+1}` (`depCount_ball_le`). The hypotheses allow a unit up to `2Δ` neighbours in `ℬ`. -/
 theorem depCount_foot_le_sym (Δ : ℕ) (hsymm : ∀ i j, j ∈ G i ↔ i ∈ G j)
     (hC : ∀ k, (univ.filter fun j => cl j = k).card ≤ Δ + 1) (hG : ∀ i, (G i).card ≤ Δ)
     (i : U) : depCount (fun j => (foot cl G j).image cl) i ≤ (Δ + 1) ^ 3 := by

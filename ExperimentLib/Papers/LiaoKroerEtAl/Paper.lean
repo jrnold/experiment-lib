@@ -54,38 +54,38 @@ open ExperimentLib.ResultsIndex ExperimentLib.Economics
 /-! ### Definitions and equations -/
 
 /-- Definition 2 (SMO), for finitely many items: `β ↦ E_s[max_i βᵢ vᵢ]` is `C²` near `β*`. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2 := SMO
 
 /-- Definition 3 (SCS): every unpaced buyer has budget left over. -/
-@[paper_result "Definition 3" (verdict := asStated)]
+@[paper_result "Definition 3" (verdict := asStated) (scope := definition)]
 alias def_3 := Economics.SCS
 
 /-- Definition 4 (finite FPPE, informal): a limit FPPE with a discrete supply, the supply folded
 into the values. -/
-@[paper_result "Definition 4" (verdict := asStated)]
+@[paper_result "Definition 4" (verdict := asStated) (scope := definition)]
 alias def_4 := Economics.IsFPPE
 
 /-- Definition 5 (finite FPPE, formal). With positive budgets, `β ∈ [0, 1]ⁿ` and `β ∈ (0, 1]ⁿ`
 give the same equilibria; uniqueness is a theorem (`Economics.beta_unique`). -/
-@[paper_result "Definition 5" (verdict := asStated)]
+@[paper_result "Definition 5" (verdict := asStated) (scope := definition)]
 alias def_5 := Economics.IsFPPE
 
 /-- Equation (1): the EG integrand `F(θ, β) = max_i βᵢ vᵢ(θ) − ∑ᵢ bᵢ log βᵢ`. -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1 := egIntegrand
 
 /-- Equation (2): `H(β) = ∫ F(θ, β) w(θ) dθ` for a finite supply `w`. -/
-@[paper_result "Equation (2)" (verdict := asStated)]
+@[paper_result "Equation (2)" (verdict := asStated) (scope := definition)]
 alias eq_2 := egIntegral
 
 /-- Equation (4): the multipliers of a finite FPPE are the unique minimizer of the sample EG
 objective over `(0, 1]ⁿ`. -/
-@[paper_result "Equation (4)" (verdict := asStated)]
+@[paper_result "Equation (4)" (verdict := asStated) (scope := cited)]
 alias eq_4 := egIntegral_lt_of_isFPPE
 
 /-- Equation (5): the directional derivative `dβ*(α) = lim_{ε ↓ 0} (β*_{α−ε} − β*_α)/ε`. -/
-@[paper_result "Equation (5)" (verdict := asStated)]
+@[paper_result "Equation (5)" (verdict := asStated) (scope := definition)]
 alias eq_5 := HasSupplyDirDeriv
 
 /-- Equation (6), finite items: for `α ∈ (0, ᾱ)`, `dβ*(α) = −(P_α H_α P_α)⁺ δ_α`. Only finite
@@ -98,7 +98,7 @@ alias eq_6 := hasSupplyDirDeriv_contamBeta
 alias eq_6_closedForm := Standing.biasFormula_eq
 
 /-- Equation (7): the debiased surrogate `β̃_α = β*_α + α (−(P_α H_α P_α)⁺ δ_α)`. -/
-@[paper_result "Equation (7)" (verdict := asStated)]
+@[paper_result "Equation (7)" (verdict := asStated) (scope := definition)]
 alias eq_7 := debiasedBeta
 
 /-! ### Theorem 1 -/
@@ -175,22 +175,22 @@ alias witness_standing := Witness.witness_standing
 
 /-- The limit FPPE over a general item space. The finite case is Definitions 4 and 5; PaperLib's
 `GameTheory.IsLimitFPPE` formalizes the continuum object. -/
-paper_not_formalized "Definition 1"
+paper_not_formalized "Definition 1" (scope := definition)
 
 /-- `β* = argmin H` in the limit market (cited). The finite case is Equation (4). -/
-paper_not_formalized "Equation (3)"
+paper_not_formalized "Equation (3)" (scope := cited)
 
 /-- The plug-in estimator, a statistical object. -/
-paper_not_formalized "Equation (8)"
+paper_not_formalized "Equation (8)" (scope := definition)
 
 /-- Shapiro's perturbation theorem (cited). In the finite case the explicit formula for `β*_α`
 replaces it. PaperLib has the smooth, unique-multiplier case
 (`Optimization.hasFDerivWithinAt_postOptimalSensitivity`), but not Shapiro's version with
 non-unique multipliers over a general item space. -/
-paper_not_formalized "Lemma 1"
+paper_not_formalized "Lemma 1" (scope := cited)
 
 /-- Stewart's matrix-inverse perturbation bound (cited), used only for Theorem 3. -/
-paper_not_formalized "Lemma 2"
+paper_not_formalized "Lemma 2" (scope := cited)
 
 /-- Consistency of the estimator: needs the limit theory of Liao and Kroer (2023). -/
 paper_not_formalized "Theorem 2"

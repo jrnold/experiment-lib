@@ -27,6 +27,8 @@ extend-ignore-re = [
   "assignment probabilites",
   # The same, for Schultzberg & Ankargren (arXiv:2202.10992)
   "\\bboostrap\\b",
+  # The same, for Liao & Kroer (arXiv:2406.15522)
+  "\\bapproxiamtion\\b",
   # LaTeX labels in verbatim quotes: Papadogeorgou et al. (arXiv:2507.20231), Lu et al.
   # (arXiv:2501.09844)
   "bias_yhat",
@@ -38,8 +40,33 @@ extend-ignore-re = [
   # Verbatim quotes of Ogburn et al. (arXiv:1705.08527)
   "asymptotically neglible",
   "variance esitmation",
+  # Label in a verbatim quote of Faridani & Leung (arXiv:2609.08335)
+  "wass2",
+  # Verbatim quote of Lindon & Malek (arXiv:2011.03567)
+  "observation having occured",
+  # Verbatim quotes of Peng, Ye & Zheng (arXiv:2503.02271)
+  "z_iz_j",
+  "assum:second-order-finite-difference",
+  # Verbatim quote of Bibaut et al. (arXiv:2402.17637)
+  "eigenvector assoicated",
   # Verbatim quote of Deng et al. (arXiv:2112.13299)
   "\\bCompliers\\b",
+  # Verbatim quote of Lu, Shi & Ding (arXiv:2603.19573)
+  "\\bexpecatation\\b",
+  # Abbreviation in a verbatim quote of Missault et al. (arXiv:2506.12654)
+  "\\bFPR\\b",
+  # Citation key and labels in verbatim quotes of Schultzberg et al. (arXiv:2402.11609)
+  "Offen2007",
+  "fpr_and_power",
+  "casesFPR",
+  # Verbatim quotes of Tang, Lin & Sahni (arXiv:2311.14698)
+  "\\bopitmal\\b",
+  "\\bHTE\\b",
+  # LaTeX labels in verbatim quotes of Wang & Jetsupphasuk (arXiv:2106.15074)
+  "assum:\\w+",
+  # Verbatim quotes of Yu et al. (arXiv:2205.12803)
+  "\\babitrary\\b",
+  "\\bindepedent\\b",
   # The LaTeX environment, in verbatim displays
   "\\{multline\\*?\\}",
 ]

@@ -21,7 +21,9 @@ paper's `ñ`, `ỹ'` and `ỹ''`.
 * `rss_compress`, `wss_compress` (§5.1, §7.2): `RSS = ∑_g (ŷ_g² ñ_g − 2ŷ_g ỹ'_g + ỹ''_g)` for any
   `β`, and the weighted version; `card_eq_sum_count`, `covHomo_compress`.
 * `meatEHW_compress`, `covEHW_compress` (§5.2): `Mᵀ diag(e²) M = M̃ᵀ diag(RSS_g) M̃`;
-  `meatEHWw_compress` (§7.2) with weights, using `w²`-weighted statistics.
+  `meatEHWw_compress` (§7.2) with weights, using `w²`-weighted statistics. `meatEHW_replicate`:
+  with frequency weights the meat is `Mᵀ diag(w e²) M`, with `w` and not `w²`;
+  `freq_weight_counterexample`: two records with weight `2` each.
 * `wGram_compress`, `wlsCoef_compress` (§7.2): WLS with observation weights from `w̃`, `ỹ'(w)`.
 * `logLikelihood_compress`, `logitInfo_compress` (§7.3): the logistic log-likelihood and Fisher
   information from `(ỹ', ñ)`. `logit_printed_counterexample`: the printed covariance
@@ -307,6 +309,74 @@ theorem meatEHWw_compress {M : Matrix ι κ ℝ} {grp : ι → γ} {Mt : Matrix 
     exact Finset.sum_congr rfl fun i _ => by simp only [resid, fitted_comp h]
   unfold meatEHWw
   rw [gram_compress h, hd]
+
+/-- **§7.2, frequency weights.** If the data repeat record `i` of `(M, y)` `w i` times (`rec`
+maps each observation to its record, so `w = gcount rec`), the EHW meat of the full data is
+`Mᵀ diag(w e²) M`, where `meatEHWw` has `w²`. -/
+theorem meatEHW_replicate {ν : Type*} [Fintype ν] [DecidableEq ν] (rec : ν → ι)
+    (M : Matrix ι κ ℝ) (y : ι → ℝ) (β : κ → ℝ) :
+    meatEHW (Matrix.of fun a => M (rec a)) (fun a => y (rec a)) β
+      = Mᵀ * diagonal (fun i => gcount rec i * resid M y β i ^ 2) * M := by
+  have h : IsCompression (Matrix.of fun a => M (rec a)) rec M := fun _ => rfl
+  have hd : gsum rec (fun a => resid (Matrix.of fun a => M (rec a)) (fun a => y (rec a)) β a ^ 2)
+      = fun i => gcount rec i * resid M y β i ^ 2 := by
+    funext i
+    unfold gcount gsum
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun a ha => ?_
+    simp only [resid, fitted_comp h, (Finset.mem_filter.1 ha).2, one_mul]
+  unfold meatEHW
+  rw [gram_compress h, hd]
+
+/-- **§7.2 with frequency weights, counterexample.** Intercept only, records `y = 0, 2`, each
+standing for two observations. The coefficient is `1` either way. The sandwich with the `w²` meat
+has variance `1/2`, and the EHW variance of the four observations is `1/4`. -/
+theorem freq_weight_counterexample :
+    let M : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun _ _ => 1
+    let y : Fin 2 → ℝ := ![0, 2]
+    let w : Fin 2 → ℝ := gcount (Prod.fst : Fin 2 × Fin 2 → Fin 2)
+    let M' : Matrix (Fin 2 × Fin 2) (Fin 1) ℝ := Matrix.of fun a => M a.1
+    let y' : Fin 2 × Fin 2 → ℝ := fun a => y a.1
+    w = ![2, 2] ∧
+      ((Mᵀ * diagonal w * M)⁻¹ * meatEHWw M w y (fun _ => 1) * (Mᵀ * diagonal w * M)⁻¹) 0 0
+        = 1 / 2 ∧
+      covEHW M' y' (fun _ => 1) 0 0 = 1 / 4 ∧
+      NormalEq M' y' (fun _ => 1) := by
+  intro M y w M' y'
+  have hw : w = ![2, 2] := by
+    funext i
+    simp only [w, gcount, gsum, Finset.sum_filter, Fintype.sum_prod_type, Fin.sum_univ_two]
+    fin_cases i <;> norm_num
+  have hc : IsCompression M' Prod.fst M := fun _ => rfl
+  have hb : Mᵀ * diagonal w * M = Matrix.of fun _ _ => (4 : ℝ) := by
+    ext a b
+    simp [hw, M, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two]
+    norm_num
+  have hi : (Mᵀ * diagonal w * M)⁻¹ = Matrix.of fun _ _ => (1 / 4 : ℝ) := by
+    rw [hb]
+    apply Matrix.inv_eq_right_inv
+    ext a b
+    fin_cases a; fin_cases b
+    simp [Matrix.mul_apply]
+  refine ⟨hw, ?_, ?_, ?_⟩
+  · rw [hi]
+    simp [meatEHWw, hw, M, y, resid, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two,
+      mulVec, dotProduct]
+    norm_num
+  · have hm : meatEHW M' y' (fun _ => 1)
+        = Mᵀ * diagonal (fun i => w i * resid M y (fun _ => 1) i ^ 2) * M :=
+      meatEHW_replicate Prod.fst M y _
+    have hbr : M'ᵀ * M' = Mᵀ * diagonal w * M := bread_compress hc
+    rw [covEHW, hm, hbr, hi]
+    simp [hw, M, y, resid, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two,
+      mulVec, dotProduct]
+    norm_num
+  · unfold NormalEq
+    funext a
+    simp only [M', M, y', y, mulVec, dotProduct, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.of_apply, Fintype.sum_prod_type, Fin.sum_univ_two, Finset.univ_unique,
+      Finset.sum_singleton]
+    norm_num
 
 /-! ### §7.2: weighted least squares -/
 

@@ -60,14 +60,14 @@ open ExperimentLib.ResultsIndex
 
 /-- Equation (1): `ρ_i` is the proportion of `i`'s neighbors that are treated (`0` when `i` has
 no neighbors, a case the paper leaves out). -/
-@[paper_result "Equation (1)" (verdict := asStated)]
+@[paper_result "Equation (1)" (verdict := asStated) (scope := definition)]
 alias eq_1_rho := rho
 
 /-- Assumption 1: the outcome depends on `Z` only through `Z_i` and `ρ_i`. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1 := InterferenceOnProportion
 /-- Assumption 1 gives the paper's notation `Y_i(Z_i, ρ_i)`: a function of the two arguments. -/
-@[paper_result "Assumption 1" (verdict := asStated)]
+@[paper_result "Assumption 1" (verdict := asStated) (scope := definition)]
 alias assumption_1_factor := exists_factor_of_interferenceOnProportion
 
 /-- Section 2.2: on an independent set, `ρ_i = (Γ Z_A)_i` with `Γ_{ij} = d_i⁻¹ 1{(i, j) ∈ E}`. -/
@@ -116,7 +116,7 @@ paper_not_formalized "Theorem 1" (severity := major)
 /-! ### Section 3.3.1: direct effects -/
 
 /-- Equation (3): the difference in means over `V_I`, with `Z_A` fixed. -/
-@[paper_result "Equation (3)" (verdict := asStated)]
+@[paper_result "Equation (3)" (verdict := asStated) (scope := definition)]
 alias eq_3_estimator := tauHatG
 
 /-- Theorem 2's bias bound fails for the printed estimand, the average over all `n` units: on the
@@ -139,7 +139,7 @@ alias thm_2_variance_exact := Var_tauHat
 /-! ### Section 3.3.2: spillover and total effects by regression -/
 
 /-- Equation (5): the linear potential outcomes `α + β z + γ ρ + ε_i`. -/
-@[paper_result "Equation (5)" (verdict := asStated)]
+@[paper_result "Equation (5)" (verdict := asStated) (scope := definition)]
 alias eq_5_linear_model := linPO
 
 /-- Theorem 3 holds with the errors random and the design fixed: `E γ̂ = γ`,

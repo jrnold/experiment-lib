@@ -54,34 +54,34 @@ open ExperimentLib.Statistics.DesignBased.AnonymousInterference
 /-! ### §2–§3: setting, cut norm, examples -/
 
 /-- §2.1: the HT estimator as displayed. -/
-@[paper_result "§2.1" (verdict := asStated)]
+@[paper_result "§2.1" (verdict := asStated) (scope := definition)]
 alias sec_2_1_ht := htPW_eq
 /-- §2.1, not claimed by the paper: HT is unbiased for the ADE on a simple graph under
 Bernoulli(`π`). -/
-@[paper_result "§2.1" (verdict := asStated)]
+@[paper_result "§2.1" (verdict := asStated) (scope := definition)]
 alias sec_2_1_ht_unbiased := htPW_unbiased
 /-- §2.1: the class `ℱ`, with derivatives of orders 0 to 3 bounded by `C`. The direct proof of
 Theorem 1 needs only orders 0 to 2. -/
-@[paper_result "§2.1 class ℱ" (verdict := asStated) (severity := remark)]
+@[paper_result "§2.1 class ℱ" (verdict := asStated) (severity := remark) (scope := definition)]
 alias sec_2_1_classF := outcomeClass
 /-- §2.1: a member of `ℱ` satisfies the order-two class that the proofs use. -/
-@[paper_result "§2.1 class ℱ" (verdict := asStated) (severity := remark)]
+@[paper_result "§2.1 class ℱ" (verdict := asStated) (severity := remark) (scope := definition)]
 alias sec_2_1_classF_order_two := classF_of_mem_outcomeClass
 /-- Definition 2 (cut norm): the supremum over measurable `S, T ⊆ [0, 1]`. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2 := kernelCutNorm
 /-- The display after Definition 2, for two graphs on `n` vertices. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2_display := abs_block_le_kernelCutNorm
 /-- Definition 2 on step functions: the supremum is a maximum over sets of units. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2_step := kernelCutNorm_stepFn
 /-- Definition 2 on the grid: weights in `[0, 1]` do no better than sets of units, the step that
 reduces measurable sets to unions of cells in `def_2_step`. -/
-@[paper_result "Definition 2" (verdict := asStated)]
+@[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2_fractional := abs_bilinear_le_cutNorm
 /-- Definition 3: graph convergence at scale `ρₙ`, up to relabeling. -/
-@[paper_result "Definition 3" (verdict := asStated)]
+@[paper_result "Definition 3" (verdict := asStated) (scope := definition)]
 alias def_3 := GraphTendsto
 /-- A sequence that converges in the sense of Definition 3: `Kₙ` with one vertex isolated. -/
 @[paper_witness "Definition 3"]
@@ -222,10 +222,10 @@ alias lemma_16_hajek := permutation_law_hajek
 /-! ### Not formalized -/
 
 /-- Convergence under SUTVA: `L¹` convergence of step functions. -/
-paper_not_formalized "Definition 1"
+paper_not_formalized "Definition 1" (scope := definition)
 /-- Joint convergence of `(Gₙ, vₙ)` under one relabeling. Definition 3 covers the graph part; no
 formalized result uses the joint form. -/
-paper_not_formalized "Definition 4"
+paper_not_formalized "Definition 4" (scope := definition)
 /-- `G(n, L, ρₙ)` converges almost surely: random graphons. -/
 paper_not_formalized "Lemma 1"
 /-- The Erdős–Rényi special case of Lemma 1. -/
@@ -237,7 +237,7 @@ paper_not_formalized "Theorem 1: identification of the variance"
 /-- Theorem 1 for Hájek: a ratio estimator, undefined when one arm is empty. -/
 paper_not_formalized "Theorem 1 (Hájek)" (severity := remark)
 /-- Li & Wager's Theorem 4, cited. -/
-paper_not_formalized "Proposition 5"
+paper_not_formalized "Proposition 5" (scope := cited)
 /-- The coupling of `(Gₙ, vₙ)` with `(Lₙ, ℓₙ)`. -/
 paper_not_formalized "Lemma 6"
 /-- The conditional CLT for almost every `(Lₙ, ℓₙ)`. -/
@@ -254,7 +254,7 @@ paper_not_formalized "Lemma 13"
 paper_not_formalized "Lemma 14"
 /-- The simulations; the limiting variances are checked in Python, and HT's `0.19958` is printed
 as 0.199, which may be a Monte Carlo value. -/
-paper_not_formalized "§5 simulations" (severity := nit)
+paper_not_formalized "§5 simulations" (severity := nit) (scope := noClaim)
 
 end Paper
 end ParkWager

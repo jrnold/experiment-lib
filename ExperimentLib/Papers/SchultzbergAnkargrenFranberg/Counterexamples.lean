@@ -20,6 +20,8 @@ the joint law of the tests, so one such space refutes them.
 * `printed_power_counterexample`: one success metric, no guardrails, the success metric's own
   deterioration test and four quality tests, `α₋ = 1/5`, `β = 2/5`. The printed design
   (`β* = (β − α₋)/(1 − α₋) = 1/4`, levels `α₋/5`) ships with probability `59/100 < 3/5 = 1 − β`.
+* `printed_alpha_power_counterexample`: the statement's `β*` has `α` where the proof has `α₋`.
+  With `α = 1/10 < α₋ = 3/10` it fails with a quality test independent of the success test.
 * `printed_level_counterexample`: one success metric at its null boundary, one further
   deterioration metric that never rejects (a large improvement), `α = 9/100`, `α₋ = 1/5`. The
   printed `α* = α/((1 − α₋/2)S) = 1/10` makes the type I error `1/10 > α`.
@@ -31,6 +33,9 @@ the joint law of the tests, so one such space refutes them.
   undercounts when `S = 0`, even under independence.
 * `dependent_power_counterexample`: one success metric with its deterioration test and two
   quality tests, `α₋ = 3/10`, `β = 2/5`; `φ = 1/5`, `β* = 1/4`; power `11/20 < 3/5`.
+* `twoSuccess_power_counterexample`: two success metrics, each with its deterioration test, and no
+  other test, `α₋ = β = 1/5`; `φ = 1/10`, `β* = 1/9`; power `71/90 < 4/5`. The `S − 1` in `φ`
+  undercounts: either metric's deterioration test can reject beside the other's superiority.
 -/
 module
 
@@ -74,12 +79,6 @@ lemma ship2_coe {n : ℕ} {ι κ τ : Type*} (S : Finset ι) (Fs : ι → Finset
   classical
   ext x
   simp [ship2, ship1, anyRej, allRej, and_assoc]
-
-/-- Decision Rule 2 without success metrics (`S = 0`): every guardrail non-inferior and no
-deterioration or quality test rejects. -/
-def ship2G {Ω κ τ : Type*} (G : Finset κ) (Rg : κ → Set Ω) (K : Finset τ) (Rd : τ → Set Ω) :
-    Set Ω :=
-  allRej G Rg ∩ (anyRej K Rd)ᶜ
 
 lemma ship2G_coe {n : ℕ} {κ τ : Type*} (G : Finset κ) (Fg : κ → Finset (Fin n)) (K : Finset τ)
     (Fd : τ → Finset (Fin n)) :
@@ -139,6 +138,58 @@ theorem printed_power_counterexample :
     decide
   · rw [hship, unif_real, show (iv 100 16 75).card = 59 by decide]; norm_num
   · rw [hship, unif_real, show (iv 100 16 75).card = 59 by decide]; norm_num [β]
+
+namespace CE41A
+
+/-- Superiority test of the one success metric: power `2/3`. -/
+def Fs : Unit → Finset (Fin 60) := fun _ => iv 60 0 40
+/-- No guardrails. -/
+def Fg : Empty → Finset (Fin 60) := fun e => e.elim
+/-- Test `0`: the success metric's deterioration test, disjoint from its superiority region.
+Test `1`: a quality test independent of the superiority test. Both have level `3/20`. -/
+def Fd : Fin 2 → Finset (Fin 60) := fun k => if k = 0 then iv 60 45 54 else iv 60 34 43
+
+end CE41A
+
+/-- **Proposition 4.1's printed `β*` fails even with an independent quality test.** The statement
+has `α` where its proof derives `α₋`. With `α = 1/10`, `α₋ = 3/10`, `β = 2/5`, `S = Q = 1`, and
+`G = D = 0`, it is `β* = (β − α)/((1 − α)(G + 1)) = 1/3`. The success test has power `2/3`, its
+deterioration test is disjoint from its superiority region, the quality test is independent of
+the superiority test, both have level `α₋/2 = 3/20`, and Decision Rule 2 ships with probability
+`17/30 < 1 − β`. -/
+theorem printed_alpha_power_counterexample :
+    let α : ℝ := 1 / 10
+    let αm : ℝ := 3 / 10
+    let β : ℝ := 2 / 5
+    let Rs := fun i => (CE41A.Fs i : Set (Fin 60))
+    let Rg := fun j => (CE41A.Fg j : Set (Fin 60))
+    let Rd := fun k => (CE41A.Fd k : Set (Fin 60))
+    (unif 60).real (Rs ()) = 1 - (β - α) / ((1 - α) * ((univ : Finset Empty).card + 1)) ∧
+    (∀ k, (unif 60).real (Rd k) = αm / 2) ∧
+    Disjoint (Rd 0) (Rs ()) ∧
+    (unif 60).real (Rs () ∩ Rd 1) = (unif 60).real (Rs ()) * (unif 60).real (Rd 1) ∧
+    (unif 60).real (ship2 {()} Rs univ Rg univ Rd) = 17 / 30 ∧
+    (unif 60).real (ship2 {()} Rs univ Rg univ Rd) < 1 - β := by
+  intro α αm β Rs Rg Rd
+  have hship : ship2 {()} Rs univ Rg univ Rd = ((iv 60 0 34 : Finset (Fin 60)) : Set _) := by
+    simp only [Rs, Rg, Rd]
+    rw [ship2_coe]
+    exact congrArg (fun s : Finset (Fin 60) => (s : Set (Fin 60))) (by decide)
+  have hc : (iv 60 0 34).card = 34 := by decide
+  have hs : (iv 60 0 40).card = 40 := by decide
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [Rs, CE41A.Fs]; rw [unif_real, hs]; simp [β, α]; norm_num
+  · intro k
+    have hcard : ∀ k, (CE41A.Fd k).card = 9 := by decide
+    simp only [Rd]
+    rw [unif_real, hcard]; norm_num [αm]
+  · simp only [Rd, Rs, CE41A.Fd, CE41A.Fs, Finset.disjoint_coe]; decide
+  · simp only [Rd, Rs, CE41A.Fd, CE41A.Fs, one_ne_zero, ite_false]
+    rw [← Finset.coe_inter, unif_real, unif_real, unif_real, hs,
+      show (iv 60 34 43).card = 9 by decide, show (iv 60 0 40 ∩ iv 60 34 43).card = 6 by decide]
+    norm_num
+  · rw [hship, unif_real, hc]; norm_num
+  · rw [hship, unif_real, hc]; norm_num [β]
 
 /-! ### Proposition A.1, type I -/
 
@@ -326,6 +377,62 @@ theorem dependent_power_counterexample :
     simp only [Rd]
     rw [unif_real, hcard]; norm_num [αm]
   · simp only [Rd, Rs, CEA1D.Fd, CEA1D.Fs, Finset.disjoint_coe]; decide
+  · rw [hship, unif_real, hc]; norm_num
+  · rw [hship, unif_real, hc]; norm_num [β]
+
+/-! ### Proposition A.1, power with two success metrics and nothing else -/
+
+namespace CEA1S2
+
+/-- Superiority tests of the two success metrics: power `8/9` each. -/
+def Fs : Fin 2 → Finset (Fin 90) := fun i =>
+  if i = 0 then iv 90 0 80 else iv 90 0 71 ∪ iv 90 80 89
+/-- No guardrails. -/
+def Fg : Empty → Finset (Fin 90) := fun e => e.elim
+/-- The two metrics' deterioration tests, level `1/10` each, each disjoint from its own metric's
+superiority region and inside the other's. -/
+def Fd : Fin 2 → Finset (Fin 90) := fun k => if k = 0 then iv 90 80 89 else iv 90 71 80
+
+end CEA1S2
+
+set_option maxRecDepth 2000 in
+/-- **Proposition A.1's power claim is false for `S = 2` with no other tests.** `α₋ = β = 1/5`,
+`S = 2`, `G = D = Q = 0`: `φ = (S − 1)α₋/S = 1/10` and `β* = (β − φ)/((1 − φ)(G + 1)) = 1/9`. Both
+success tests have power `8/9`, each metric's deterioration test has level `α₋/2` and is disjoint
+from its own superiority region (Lemma A.1), and the decision has power `71/90 < 1 − β`. Which
+success metric is superior varies with the data, so all `S` deterioration tests can block a
+shipping decision, not `S − 1` of them. -/
+theorem twoSuccess_power_counterexample :
+    let αm : ℝ := 1 / 5
+    let β : ℝ := 1 / 5
+    let φ : ℝ := (0 + 2 + 0 - 1) / 2 * αm
+    let Rs := fun i => (CEA1S2.Fs i : Set (Fin 90))
+    let Rg := fun j => (CEA1S2.Fg j : Set (Fin 90))
+    let Rd := fun k => (CEA1S2.Fd k : Set (Fin 90))
+    (∀ i, (unif 90).real (Rs i) =
+      1 - (β - φ) / ((1 - φ) * ((univ : Finset Empty).card + 1))) ∧
+    (∀ k, (unif 90).real (Rd k) = αm / 2) ∧
+    (∀ i, Disjoint (Rd i) (Rs i)) ∧
+    (unif 90).real (ship2 univ Rs univ Rg univ Rd) = 71 / 90 ∧
+    (unif 90).real (ship2 univ Rs univ Rg univ Rd) < 1 - β := by
+  intro αm β φ Rs Rg Rd
+  have hship : ship2 univ Rs univ Rg univ Rd = ((iv 90 0 71 : Finset (Fin 90)) : Set _) := by
+    simp only [Rs, Rg, Rd]
+    rw [ship2_coe]
+    exact congrArg (fun s : Finset (Fin 90) => (s : Set (Fin 90))) (by decide)
+  have hc : (iv 90 0 71).card = 71 := by decide
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro i
+    have hcard : ∀ i, (CEA1S2.Fs i).card = 80 := by decide
+    simp only [Rs]
+    rw [unif_real, hcard]; simp [β, φ, αm]; norm_num
+  · intro k
+    have hcard : ∀ k, (CEA1S2.Fd k).card = 9 := by decide
+    simp only [Rd]
+    rw [unif_real, hcard]; norm_num [αm]
+  · intro i
+    simp only [Rd, Rs, Finset.disjoint_coe]
+    revert i; decide
   · rw [hship, unif_real, hc]; norm_num
   · rw [hship, unif_real, hc]; norm_num [β]
 

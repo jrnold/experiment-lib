@@ -14,7 +14,11 @@ Lean names: `like`, `marg`, `postE`, `postMean`, `postVar` (Model), `tweedie_mea
 (Tweedie), `postMeanG`, `postVarG`, `postMean_gaussianReal` (Conjugate), `integral_Ioi_sub_mul_like`, `remark_1`,
 `selBias_abs_gt_eq` (WinnersCurse), `postMean_null_mixture`, `postVar_null_mixture`, `eq_13_counterexample`, `postOdds_gt_printed_sbb_bound`, `postMean_and_postVar_ghidorah`,
 `varBound_not_mono`, `adjP`, `adjP_ge`, `adjP_gt_one` (ColdStart), `postMean_le_iff_deriv_nonpos`
-(Tweedie), `lapMean`, `lap_cancel` (Laplace), `split_mean`, `split_second_moment` (Splitting).
+(Tweedie), `lapMean`, `lap_cancel` (Laplace), `split_mean`, `split_second_moment` (Splitting),
+`cmle_equation`, `selection_illustration` (Cmle), `postMean_laplace`, `postVar_laplace`,
+`lapWeight_le`, `postMean_laplace_correction` (LaplacePosterior), `postMean_mem_of_symmetric`,
+`eq12_counterexample` (Symmetric), `plugIn_counterexample` (PlugIn), `infoGain_eq`,
+`postVarBoth_isLeast`, `relatedMetrics_counterexample` (RelatedMetrics).
 
 The paper's released R code (github.com/lycbest1-yicheng/ghidorah, commit 851227c) is mirrored in
 `r_local_h1_bound`, to check that it computes the corrected Eq. (13) and the Sellke-Bayarri-Berger
@@ -185,6 +189,97 @@ def test_mean_bound_needs_centring():
         assert var <= v + 1e-12  # the variance half of the claim needs log-concavity only
 
 
+@pytest.mark.parametrize("a,b", [(F(1, 2), F(1, 2)), (F(7, 8), F(1, 8)), (F(1, 1000), F(999, 1000))])
+def test_eq_12_counterexample(a, b):
+    """`eq12_counterexample`: Normal(2, 1) alternative, v = 1, Delta = 1: E(mu | Delta) = 3w/2 > w."""
+    m1 = post_mean_g(F(2), F(1), F(1), F(1))
+    assert m1 == F(3, 2)
+    # exact in units of the ratio B = marg1/marg0 > 0: w = b B/(a + b B), so 3w/2 > w for any B
+    for bf in [F(1, 100), F(1), F(100)]:
+        w = b * bf / (a + b * bf)
+        assert w * m1 == F(3, 2) * w > w * 1
+    # quadrature, at the actual Bayes factor
+    _, mean, _ = post_moments(lambda mu: float(b) * phi(mu, 2.0, 1.0), 1.0, 1.0, atoms=[(float(a), 0.0)])
+    bf = phi(1, 2, 2) / phi(1, 0, 1)
+    w = float(b) * bf / (float(a) + float(b) * bf)
+    assert mean == pytest.approx(1.5 * w, rel=1e-8)
+    assert mean > w
+
+
+@pytest.mark.parametrize("d", [0.0, 0.4, 1.5, 4.0])
+@pytest.mark.parametrize(
+    "prior",
+    [
+        lambda mu: phi(mu, 0.0, 3.0),
+        laplace_density(1.3),
+        lambda mu: 1 / 5 if abs(mu) <= 2.5 else 0.0,
+        lambda mu: math.exp(-(mu**4) / 4) / 2.5636939453,
+    ],
+)
+def test_symmetric_log_concave_repairs(prior, d):
+    """`postMean_mem_of_symmetric` and the repaired Eqs. (12), (13), symmetric log-concave priors."""
+    v = 0.8
+    m, m1, v1 = (
+        [quad(lambda mu: mu**j * prior(mu) * phi(d, mu, v), -2.5, 2.5) for j in range(3)]
+        if prior(2.6) == 0
+        else [quad(lambda mu: mu**j * prior(mu) * phi(d, mu, v)) for j in range(3)]
+    )
+    m1, v1 = m1 / m, v1 / m - (m1 / m) ** 2
+    assert -1e-10 <= m1 <= d + 1e-10
+    assert v1 <= v + 1e-10
+    m0 = phi(d, 0, v)
+    for p in [0.1, 0.5, 0.875]:
+        w = (1 - p) * m / (p * m0 + (1 - p) * m)
+        assert w * m1 <= w * d + 1e-10
+        assert w * v1 + w * (1 - w) * m1**2 <= w * v + w * (1 - w) * d**2 + 1e-10
+
+
+# ------------------------------------------------------------------ Section 3.4, related metrics
+
+
+def info_gain(r: F, rho: F) -> F:
+    """Var(mu1 | D1) - Var(mu1 | D1, D2), unit variances, by exact 2x2 linear algebra."""
+    a, b = F(2), r + rho
+    det = a * a - b * b
+    c1, c2 = F(1), r
+    one = 1 - c1 * c1 / a
+    both = 1 - (c1 * (a * c1 - b * c2) + c2 * (a * c2 - b * c1)) / det
+    return one - both
+
+
+def test_related_metrics():
+    """`infoGain_eq`, `relatedMetrics_counterexample`, and the repair region, exactly."""
+    grid = [F(i, 10) for i in range(-9, 10)]
+    for r in grid:
+        for rho in grid:
+            assert info_gain(r, rho) == (r - rho) ** 2 / (8 - 2 * (r + rho) ** 2)
+    assert info_gain(F(0), F(1, 2)) == F(1, 30)
+    assert info_gain(F(1, 2), F(1, 2)) == 0
+    assert info_gain(F(0), F(9, 10)) == F(81, 638)
+    assert info_gain(F(0), F(0)) == 0
+    # on this grid both halves of the claim hold while r >= rho
+    h = F(1, 10)
+    for r in grid:
+        for rho in grid:
+            if r >= rho and r + h < 1:
+                assert info_gain(r + h, rho) > info_gain(r, rho)
+            if r >= rho and rho - h > -1:
+                assert info_gain(r, rho - h) > info_gain(r, rho)
+
+
+def test_related_metrics_best_linear_predictor():
+    """`postVarBoth_isLeast`: the conditional variance is the least linear-prediction error."""
+    for r, rho in [(F(0), F(1, 2)), (F(1, 2), F(9, 10)), (F(-3, 10), F(2, 5))]:
+        s = r + rho
+        mse = lambda a, b: 1 - 2 * (a + b * r) + 2 * a * a + 2 * b * b + 2 * a * b * s
+        dd = 4 - s * s
+        a, b = (2 - r * s) / dd, (2 * r - s) / dd
+        assert mse(a, b) == F(1, 2) - info_gain(r, rho)
+        for da in [F(-1, 3), F(0), F(1, 7)]:
+            for db in [F(-1, 5), F(0), F(1, 2)]:
+                assert mse(a + da, b + db) >= mse(a, b)
+
+
 # ------------------------------------------------------------------ Laplace prior, Eqs. (4)-(8)
 
 
@@ -208,7 +303,7 @@ def laplace_closed_form(d: float, v: float, nu: float):
 @pytest.mark.parametrize("d", [-3.0, -0.4, 0.0, 0.25, 1.0, 2.5])
 @pytest.mark.parametrize("v,nu", [(1.0, 1.0), (0.3, 2.0), (2.0, 0.5)])
 def test_eq_4_5(d, v, nu):
-    """Eqs. (4)-(5) are the Laplace posterior mean and variance; |E - Delta| <= b."""
+    """`postMean_laplace`, `postVar_laplace`: Eqs. (4)-(5); and |E - Delta| <= b."""
     mean, var, b = laplace_closed_form(d, v, nu)
     _, qmean, qvar = post_moments(laplace_density(nu), v, d)
     assert mean == pytest.approx(qmean, abs=1e-8)
@@ -227,10 +322,23 @@ def test_lap_cancel():
 
 
 def test_laplace_asymptote():
-    """Section 3.2: E(mu | Delta) - Delta -> -b as Delta -> infinity (not formalized)."""
+    """Section 3.2, `postMean_laplace_correction`: E(mu | Delta) - Delta -> -b, +b at the two ends."""
     v, nu = 1.0, 1.0
     mean, _, b = laplace_closed_form(8.0, v, nu)
     assert mean - 8.0 == pytest.approx(-b, abs=1e-6)
+    mean, _, b = laplace_closed_form(-8.0, v, nu)
+    assert mean + 8.0 == pytest.approx(b, abs=1e-6)
+
+
+@pytest.mark.parametrize("v,nu", [(1.0, 1.0), (0.3, 2.0), (2.0, 0.5)])
+def test_laplace_weight_bound(v, nu):
+    """`lapWeight_le`: 0 <= w(Delta) <= exp(-(Delta - b)^2 / (2v)) for Delta >= b."""
+    b = SQ2 * v / nu
+    for t in [0.0, 0.5, 1.0, 2.0, 3.0]:
+        d = b + t * math.sqrt(v)
+        mean, _, _ = laplace_closed_form(d, v, nu)
+        w = (mean - (d - b)) / (2 * b)
+        assert -1e-12 <= w <= math.exp(-((d - b) ** 2) / (2 * v)) + 1e-12
 
 
 # ------------------------------------------------------------------ zero-inflated priors
@@ -329,23 +437,31 @@ def test_r_code_uses_corrected_displays():
 def test_plug_in_variance_is_not_a_bound():
     """Section 4.3: an upper bound on P(H1 | Delta) plugged into Eq. (13) does not bound Var.
 
-    Alternative Normal(0, 10^6) (local, log-concave), v = 1, Delta = 4, prior odds 1. The true
+    Alternative Normal(0, 999999) (centred, log-concave), v = 1, Delta = 4, prior odds 1. The true
     w = 0.749 and Var(mu | Delta) = 3.76; the Sellke-Bayarri-Berger bound gives w_bar = 0.998 and
-    the corrected Eq. (13) at w_bar is 1.02. `varBound_not_mono` is the w_bar = 1 case in Lean.
+    the corrected Eq. (13) at w_bar is 1.02. Lean: `plugIn_counterexample` (Var > 2.8, the four
+    plug-in values < 1.3); `varBound_not_mono` is the w_bar = 1 case.
     """
-    v, d, tau = 1.0, 4.0, 1e6
+    v, d, tau = 1.0, 4.0, 999999.0
     bf10 = phi(d, 0, tau + v) / phi(d, 0, v)
+    assert 1.04 < bf10 < 2.99
     w = bf10 / (1 + bf10)
     k = tau / (tau + v)
     var = w * k * v + w * (1 - w) * (k * d) ** 2
     z = 2 * stats.norm.sf(d)
-    assert bf10 <= 1 / sbb(z)  # the bound on the odds itself holds here
-    wbar = (1 / sbb(z)) / (1 + 1 / sbb(z))
+    q = sbb(z)
+    assert 0 < z <= math.exp(-8) and 0 < q < 0.01
+    assert bf10 <= 1 / q  # the bound on the odds itself holds here
+    assert 1 / q == pytest.approx(600.8, abs=0.1)
+    wbar = (1 / q) / (1 + 1 / q)
     assert w <= wbar
     assert w * d <= wbar * d  # the mean bound, Eq. (12), is monotone in w
     plug_in = wbar * v + wbar * (1 - wbar) * d * d
-    assert (w, var, wbar, plug_in) == pytest.approx((0.7488, 3.757, 0.99834, 1.0249), rel=2e-3)
-    assert var > plug_in
+    assert (w, var, wbar, plug_in) == pytest.approx((0.7488, 3.758, 0.99834, 1.0249), rel=1e-3)
+    # repaired and printed Eq. (13), at the weight from Eq. (14) the right way up and as printed
+    for u in [wbar, q / (1 + q)]:
+        for plug in [u * v + u * (1 - u) * d * d, u * v + u**3 * (1 - u) * d * d]:
+            assert plug < 1.3 < 2.8 < var
     # exact: g(w) = w v + w (1 - w) D^2 peaks at w = 1/2 + v/(2 D^2), then decreases
     g = lambda x: x * F(1) + x * (1 - x) * F(16)
     assert g(F(1)) == 1 < F(21, 8) < g(F(1, 2)) == F(9, 2)
@@ -371,6 +487,34 @@ def test_sbb_calibration_is_not_a_bound_for_uniform_alternatives():
         assert tt * math.exp(-(tt * tt - 1) / 2) >= sbb(zz)
 
 
+def test_sbb_calibration_fails_for_a_smooth_local_alternative():
+    """Eq. (14), right way up, fails for a density that is unimodal at 0 with both tails decaying.
+
+    Density proportional to exp(-|mu/3.6|^20): smooth, positive everywhere, symmetric, log-concave.
+    At z = 0.01, B01 = 0.12389 < -e z log z = 0.12518. High-precision quadrature.
+    """
+    from mpmath import erfinv, exp, mp, mpf, npdf, sqrt
+    from mpmath import quad as mpquad
+
+    with mp.workdps(20):
+        t = sqrt(2) * erfinv(1 - mpf("0.01"))
+        c = mpf("3.6")
+        g = lambda m: exp(-((m / c) ** 20))
+        cuts = [-6, -4.2, -3.6, -3, 0, 3, 3.6, 4.2, 6]
+        b01 = npdf(t) * mpquad(g, cuts) / mpquad(lambda m: g(m) * npdf(t - m), cuts)
+    assert float(b01) == pytest.approx(0.123889, abs=2e-6)
+    assert float(b01) < 0.99 * sbb(0.01)
+
+
+def test_r_code_large_p_branch_is_not_a_bound():
+    """`bfbound.R` returns e^-1/p for p > 1/e, below one near p = 1.
+
+    At Delta = 0 (p = 1) it returns 0.37, but the Bayes factor for H1 = Normal(0, 1/100) is 0.995.
+    """
+    assert r_local_h1_bound(0.0, 1.0, 1.0)[0] == pytest.approx(math.exp(-1) / (1 + math.exp(-1)))
+    assert phi(0, 0, 1.01) / phi(0, 0, 1) > 0.99 > math.exp(-1)
+
+
 def test_adjusted_p_value_exceeds_one():
     """`adjP_gt_one`: prior (1/2) delta_0 + (1/2) Normal(0, 3), v = 1, Delta = 0."""
     # exact: m1(0)/m0(0) = sqrt(1/4) = 1/2, so P(H1 | 0) = 1/3; the alternative's posterior is
@@ -389,8 +533,8 @@ def test_adjusted_p_value_exceeds_one():
 
 
 def test_tail_probability_illustration():
-    """Section 1.2: P(Delta > mu + 1.65 sd) = 4.95%, the paper's "5%"."""
-    assert stats.norm.sf(1.65) == pytest.approx(0.0495, abs=5e-5)
+    """Section 1.2, `selection_illustration`: P(Delta > mu + 1.65 sd) = 4.947%, the paper's "5%"."""
+    assert 0.0494 < stats.norm.sf(1.65) < 0.0495
 
 
 # ------------------------------------------------------------------ experiment splitting

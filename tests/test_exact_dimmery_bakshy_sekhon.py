@@ -1,17 +1,17 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pytest"]
+# dependencies = ["pytest", "numpy", "scipy"]
 # ///
 """Exact mirror of `ExperimentLib/Papers/DimmeryBakshySekhon/`.
 
 Dimmery, Bakshy & Sekhon (arXiv:1904.12918v1), shrinkage estimators in online experiments.
-Every algebraic check uses exact rational arithmetic (`fractions.Fraction`). The last group runs
-seeded Monte Carlo simulations as a sanity check of the risk statements proved in Lean; those
-are numerical, not proofs.
+Every algebraic check uses exact rational arithmetic (`fractions.Fraction`). The groups marked
+numerical use quadrature or seeded Monte Carlo simulations as a sanity check; those are not proofs.
 
 Lean names: `mbar`, `s2`, `xi`, `js` (Eq. (1)), `jsPlus` and `ppExcess` (canonical positive-part
-estimator), `varMain` (Eq. (3)), `varApp` (Eq. (9)), `cxMu`, `cxSig`, `cxRad` (the
-heteroscedastic counterexample).
+estimator), `varMain` (Eq. (3)), `varApp` (Eq. (9)), `ebRaw` and `ebPos` (Appendix A), `hierVar`,
+`armPost` and `truncGamma` (Appendix B's posterior), `mixPost` (the mixture view), `cxMu`,
+`cxSig`, `cxRad` (the heteroscedastic counterexample).
 """
 
 from __future__ import annotations
@@ -20,7 +20,9 @@ import math
 import random
 from fractions import Fraction as F
 
+import numpy as np
 import pytest
+from scipy import integrate, stats
 
 # ---------------------------------------------------------------------------------------------
 # Eq. (1)
@@ -92,6 +94,13 @@ def test_card_two_expands():
     assert js(sig2, m, 1) > m[1]
 
 
+def test_xi_does_not_vanish():
+    """`not_tendsto_xi_zero`: at equal means xi is the same positive number for every sigma."""
+    x = [F(0), F(1), F(2), F(5)]
+    vals = {xi([s**2] * 4, [F(3) + s * v for v in x], 0) for s in (F(1), F(1, 10), F(1, 10**9))}
+    assert vals == {F(1, 14)}
+
+
 def test_xi_scale_free():
     """`xi_scale_free`: equal means, common sigma -> xi does not depend on sigma."""
     rng = random.Random(2)
@@ -108,6 +117,39 @@ def test_s2_le_sum_sq():
     for _ in range(100):
         m = [rand_frac(rng) for _ in range(rng.randint(1, 8))]
         assert s2(m) <= sum(x * x for x in m)
+
+
+# ---------------------------------------------------------------------------------------------
+# Appendix A's estimators: Eq. (6) is not capped
+
+CLOSE = [F(-1, 10), F(0), F(0), F(1, 10)]
+
+
+def eb_xi(sigsq, m):
+    s = s2(m)
+    return sigsq * (len(m) - 3) / s if s != 0 else F(0)
+
+
+def eb_raw(sigsq, m, k):
+    return mbar(m) + (1 - eb_xi(sigsq, m)) * (m[k] - mbar(m))
+
+
+def eb_pos(sigsq, m, k):
+    return mbar(m) + (1 - min(eb_xi(sigsq, m), F(1))) * (m[k] - mbar(m))
+
+
+def test_eq6_is_not_capped():
+    """`ebRaw_ne_ebPos_example`, `ebPos_eq_js`, `ebRaw_eq_ebPos`."""
+    assert (s2(CLOSE), eb_xi(F(1), CLOSE)) == (F(1, 50), 50)
+    assert (eb_raw(F(1), CLOSE, 0), eb_pos(F(1), CLOSE, 0)) == (F(49, 10), 0)
+    rng = random.Random(21)
+    for _ in range(100):
+        K = rng.randint(3, 9)
+        m, sig = [rand_frac(rng) for _ in range(K)], F(rng.randint(1, 30), 7)
+        for k in range(K):
+            assert eb_pos(sig, m, k) == js([sig] * K, m, k)
+            if eb_xi(sig, m) <= 1:
+                assert eb_raw(sig, m, k) == eb_pos(sig, m, k)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -169,7 +211,8 @@ def test_var_example():
 def test_var_main_minus_app():
     rng = random.Random(6)
     for _ in range(100):
-        sig2, K, x, s, d = F(rng.randint(1, 9), 4), rng.randint(4, 30), F(rng.randint(0, 10), 10), F(rng.randint(1, 99), 3), rand_frac(rng)
+        sig2, K = F(rng.randint(1, 9), 4), rng.randint(4, 30)
+        x, s, d = F(rng.randint(0, 10), 10), F(rng.randint(1, 99), 3), rand_frac(rng)
         assert var_main(sig2, K, x, s, d) - var_app(sig2, K, x, d) == x * (s - sig2) / K
 
 
@@ -203,14 +246,180 @@ def test_posterior_moments():
         assert first + second == var_app(sig2, K, x, d)
 
 
+def test_eq3_too_small():
+    """`var_collapse_example`: K = 4, sigma = 1, m = (-1/10, 0, 0, 1/10), xi capped at 1."""
+    x = xi([F(1)] * 4, CLOSE, 0)
+    s, d = s2(CLOSE), [v - mbar(CLOSE) for v in CLOSE]
+    assert x == 1
+    assert (var_main(F(1), 4, x, s, d[0]), var_app(F(1), 4, x, d[0])) == (F(1, 40), F(27, 100))
+    assert (var_main(F(1), 4, x, s, d[1]), var_app(F(1), 4, x, d[1])) == (F(1, 200), F(1, 4))
+
+
+def test_eq3_direction():
+    """`varApp_le_varMain` (cap not binding, K >= 4), `varMain_lt_varApp` (s^2 < sigma^2), and
+    `varMain_capped_le` (xi = 1)."""
+    rng = random.Random(22)
+    for _ in range(300):
+        K, sig2, s = rng.randint(4, 30), F(rng.randint(1, 20), 5), F(rng.randint(1, 300), 9)
+        d = rand_frac(rng)
+        raw = sig2 * (K - 3) / s
+        if raw <= 1:
+            assert var_app(sig2, K, raw, d) <= var_main(sig2, K, raw, s, d)
+        if s < sig2:
+            for x in (raw, min(raw, F(1))):
+                assert var_main(sig2, K, x, s, d) < var_app(sig2, K, x, d)
+        if d * d <= s:
+            assert var_main(sig2, K, F(1), s, d) <= s * (F(1, K) + F(2, K - 3))
+            assert var_app(sig2, K, F(1), d) >= sig2 / K
+
+
+def test_eq9_can_be_negative():
+    """`varApp_neg_example`: K = 10, sigma^2 = s^2 = 1, d = 0, xi = 7."""
+    assert var_app(F(1), 10, F(7), F(0)) == F(-53, 10)
+
+
+# ---------------------------------------------------------------------------------------------
+# Appendix B's posterior
+
+
+def test_precision_form():
+    """`precision_form`: the two lines of Eq. (4)."""
+    rng = random.Random(23)
+    for _ in range(100):
+        sig2 = F(rng.randint(1, 20), 5)
+        tau2 = sig2 + F(rng.randint(1, 50), 7)
+        mu, mk = rand_frac(rng), rand_frac(rng)
+        p, q = 1 / (tau2 - sig2), 1 / sig2
+        assert (p * mu + q * mk) / (p + q) == mu + (1 - sig2 / tau2) * (mk - mu)
+        assert 1 / (p + q) == (1 - sig2 / tau2) * sig2
+
+
+def hier_var(sig2, K, d, e, v):
+    return (1 - sig2 * e) * sig2 + sig2**2 * (e / K + d**2 * v)
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_hierarchical_variance(seed):
+    """`armPost_mean`, `armPost_variance`, `variance_armMean`, exactly, for a law of l = 1/tau^2 on
+    finitely many points of (0, 1/sigma^2]. Only the first two moments of the normal laws enter."""
+    rng = random.Random(300 + seed)
+    K, sig2 = rng.randint(4, 12), F(rng.randint(1, 9), 4)
+    mb, mk = rand_frac(rng), rand_frac(rng)
+    pts = [F(rng.randint(1, 20), 20) / sig2 for _ in range(4)]
+    w = [F(rng.randint(1, 9)) for _ in pts]
+    w = [x / sum(w) for x in w]
+    first = second = cond_second = F(0)
+    for p, ell in zip(w, pts):
+        # E[mu_k | mu, l] = (1 - sig2 l) mk + sig2 l mu, with mu | l of mean mb, variance 1/(K l)
+        a, b = (1 - sig2 * ell) * mk, sig2 * ell
+        mean = a + b * mb
+        sq = mean**2 + b**2 / (K * ell)
+        first += p * mean
+        cond_second += p * sq
+        second += p * (sq + (1 - sig2 * ell) * sig2)
+    e = sum(p * ell for p, ell in zip(w, pts))
+    v = sum(p * ell**2 for p, ell in zip(w, pts)) - e**2
+    d = mk - mb
+    assert first == mk - sig2 * d * e
+    assert cond_second - first**2 == sig2**2 * (e / K + d**2 * v)
+    assert second - first**2 == hier_var(sig2, K, d, e, v)
+
+
+@pytest.mark.parametrize("shift", [3, 1])
+def test_hier_var_at_gamma_moments(shift):
+    """`hierVar_gamma`: Eq. (9), and the alternative prior with K - 1 for K - 3."""
+    rng = random.Random(24)
+    for _ in range(100):
+        K, sig2 = rng.randint(4, 30), F(rng.randint(1, 20), 5)
+        s, d, N = F(rng.randint(1, 300), 7), rand_frac(rng), K - shift
+        x = sig2 * N / s
+        got = hier_var(sig2, K, d, N / s, 2 * N / s**2)
+        assert got == (1 - x) * sig2 + x * sig2 / K + 2 * x**2 * d**2 / N
+        if shift == 3:
+            assert got == var_app(sig2, K, x, d)
+
+
+def test_truncated_gamma_posterior_mc():
+    """Numerical: `armPost_truncGamma`. Simulates tau^-2 from the truncated Gamma law, then mu, then
+    mu_k, and compares the variance with the formula at the truncated moments (by quadrature)."""
+    rng = np.random.default_rng(25)
+    K, sig2, s, mb, mk = 6, 1.0, 4.0, 0.0, 1.5
+    g = stats.gamma((K - 3) / 2, scale=2 / s)
+    mass = g.cdf(1 / sig2)
+    e, e2 = (
+        integrate.quad(lambda x, j=j: x**j * g.pdf(x), 0, 1 / sig2)[0] / mass for j in (1, 2)
+    )
+    ell = g.ppf(rng.random(400_000) * mass)
+    mu = mb + rng.standard_normal(ell.size) / np.sqrt(K * ell)
+    arm = mu + (1 - sig2 * ell) * (mk - mu)
+    arm = arm + rng.standard_normal(ell.size) * np.sqrt(np.maximum(1 - sig2 * ell, 0) * sig2)
+    d = mk - mb
+    assert abs(arm.mean() - (mk - sig2 * d * e)) < 0.01
+    assert abs(arm.var() - hier_var(sig2, K, d, e, e2 - e**2)) < 0.01
+
+
+@pytest.mark.parametrize("q", [0, 1])
+@pytest.mark.parametrize("K", [4, 5, 9])
+def test_flat_prior_posterior(K, q):
+    """Numerical: `flat_posterior` (q = 0) and `inv_prior_posterior` (q = 1). The ratio of
+    prior times likelihood to normal density times inverse-gamma density does not depend on
+    (mu, tau^2)."""
+    m = np.array([0.3 * k * k - k for k in range(K)])
+    mb, s = m.mean(), ((m - m.mean()) ** 2).sum()
+    ratios = []
+    for mu in (-1.0, 0.2, 3.0):
+        for t in (0.4, 1.0, 7.0):
+            dens = np.prod(stats.norm.pdf(m, mu, math.sqrt(t))) * t**-q
+            post = stats.norm.pdf(mu, mb, math.sqrt(t / K))
+            post *= stats.invgamma.pdf(t, (K - 3) / 2 + q, scale=s / 2)
+            ratios.append(dens / post)
+    assert max(ratios) / min(ratios) - 1 < 1e-9
+
+
+def test_flat_posterior_improper_at_three():
+    """Numerical: `flat_posterior_improper`. At K = 3 the density of tau^2 is exp(-b/t)/t, whose
+    integral over (c, T) grows like log T; at K = 4 it converges."""
+    b, c = 0.7, 1.0
+    # substitute t = exp(u)
+    mass = [integrate.quad(lambda u: math.exp(-b * math.exp(-u)), math.log(c), U)[0]
+            for U in (20, 40, 80)]
+    assert abs((mass[1] - mass[0]) - 20) < 1e-6
+    assert abs((mass[2] - mass[1]) - 40) < 1e-6
+    four = [integrate.quad(lambda u: math.exp(-b * math.exp(-u) - u / 2), 0, U)[0]
+            for U in (40, 80)]
+    assert abs(four[1] - four[0]) < 1e-6
+
+
 def test_mixture():
+    """`mixPost_mean`, `mixPost_variance`: moments of the two-component normal mixture."""
     rng = random.Random(9)
     for _ in range(100):
-        x, mk, mb, sig2, K = F(rng.randint(0, 10), 10), rand_frac(rng), rand_frac(rng), F(rng.randint(1, 9), 4), rng.randint(2, 20)
+        x, mk, mb = F(rng.randint(0, 10), 10), rand_frac(rng), rand_frac(rng)
+        sig2, K = F(rng.randint(1, 9), 4), rng.randint(2, 20)
         mean = (1 - x) * mk + x * mb
         second = (1 - x) * (sig2 + mk**2) + x * (sig2 / K + mb**2)
         assert mean == mb + (1 - x) * (mk - mb)
-        assert second - mean**2 == (1 - x) * sig2 + sig2 * x / K + x * (1 - x) * (mk - mb) ** 2
+        assert second - mean**2 == (
+            (1 - x) * sig2 + sig2 * x / K + x * (1 - x) * (mk - mb) ** 2)
+
+
+def test_mc_eq3_coverage():
+    """Numerical, not in Lean: average coverage of m_JS +- 1.96 sqrt(V) at sigma = 1. Eq. (3) as
+    printed stays above 95% in these cells, although s^2 < sigma^2 happens in a fifth of samples
+    at K = 4 with equal means."""
+    rng = np.random.default_rng(26)
+    for mu in (np.zeros(4), np.linspace(-1, 1, 4), np.linspace(-1, 1, 5), np.zeros(20)):
+        K = len(mu)
+        m = mu + rng.standard_normal((100_000, K))
+        mb = m.mean(1, keepdims=True)
+        d = m - mb
+        s = (d**2).sum(1, keepdims=True)
+        x = np.minimum((K - 3) / s, 1)
+        v3 = (1 - x) + x * s / K + 2 * x**2 * d**2 / (K - 3)
+        cover = (np.abs(mb + (1 - x) * d - mu) <= 1.96 * np.sqrt(v3)).mean()
+        assert cover > 0.95
+        if K == 4 and not mu.any():
+            assert abs((s < 1).mean() - 0.199) < 0.01
 
 
 # ---------------------------------------------------------------------------------------------
@@ -224,6 +433,14 @@ def inv_chi2_mean(d, n=40_000, umax=40.0):
     us = ((i + 0.5) * h for i in range(n))
     tot = sum(2 * u ** (d - 3) * math.exp(-u * u / 2) for u in us)
     return tot * h / (2 ** (d / 2) * math.gamma(d / 2))
+
+
+def test_app_a_precision_fails_at_three():
+    """`integral_K3_div_s2_card_three`: at K = 3 the variable (K - 3)/s^2 is zero for all data."""
+    rng = random.Random(27)
+    for _ in range(20):
+        m = [rand_frac(rng) + F(k, 100) for k in range(3)]
+        assert s2(m) == 0 or (len(m) - 3) / s2(m) == 0
 
 
 @pytest.mark.parametrize("K", [4, 5, 6, 9, 14, 20])

@@ -10,18 +10,25 @@ Source paper attribution (adapted work):
    authors is implied. See ExperimentLib/Papers/DengHagarStevens/README.md.
 END ATTRIBUTION -/
 /-
-Satisfiability witnesses for Deng, Hagar, Stevens, Xifara, Yuan & Gandhi (2023), Section 2.1,
-third insight, that apply `E_deltaPre` and `E_deltaPre_equal` to a concrete model: a fair `0/1`
-signal and the sample maximum as the metric.
+Satisfiability witnesses for Deng, Hagar, Stevens, Xifara, Yuan & Gandhi (2023): each applies the
+theorems of `Augmentation.lean`, `Ancova.lean`, and `ANA.lean` to a concrete model.
+
+- `insight_3_exact_model`, `insight_3_equal_model`: a fair `0/1` signal and the sample maximum.
+- `two_arm_model`: any positive arm sizes, a standard normal covariate, `Y₁ = 5X`, `Y₀ = X`.
+- `ancova_model`: four units with `X = 0, 2, 0, 2`, two treated.
+- `ana_model`, `posterior_model`: the normal model with `Λ = Σ = I`.
 -/
 module
 
+public import ExperimentLib.Papers.DengHagarStevens.ANA
+public import ExperimentLib.Papers.DengHagarStevens.Ancova
 public import ExperimentLib.Papers.DengHagarStevens.Augmentation
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 @[expose] public section
 
-open Causalean.Experimentation.DesignBased
-open ExperimentLib.Statistics.DesignBased
+open MeasureTheory ProbabilityTheory
+open ExperimentLib.Statistics.Regression.Population
 
 namespace ExperimentLib
 namespace DengHagarStevens
@@ -30,14 +37,127 @@ namespace WitnessApplied
 /-- **Third insight, exact form, on the sample maximum of a fair coin** with arms of sizes `2`
 and `1`: `E Δ_pre = E M₂ − E M₁`. -/
 theorem insight_3_exact_model :
-    (armDesign fairCoin 2 1).E (deltaPre sampleMax01) =
-      (iidDesign fairCoin 2).E (sampleMax01 2) - (iidDesign fairCoin 1).E (sampleMax01 1) :=
-  E_deltaPre fairCoin 2 1 sampleMax01
+    ∫ ω, deltaPre sampleMax01 (Prod.fst : (Fin 2 → Bool) × (Fin 1 → Bool) → _) Prod.snd ω
+        ∂(coinArms 2 1) =
+      ∫ w, sampleMax01 2 w ∂(Measure.pi fun _ => coinLaw) -
+        ∫ w, sampleMax01 1 w ∂(Measure.pi fun _ => coinLaw) :=
+  (E_deltaPre (hasLaw_fst_coinArms 2 1) (hasLaw_snd_coinArms 2 1) .of_finite .of_finite).1
 
-/-- **Third insight, repaired, on the sample maximum of a fair coin** with two units per arm:
-`E Δ_pre = 0`. -/
-theorem insight_3_equal_model : (armDesign fairCoin 2 2).E (deltaPre sampleMax01) = 0 :=
-  E_deltaPre_equal fairCoin 2 sampleMax01
+/-- **Third insight, repaired, on the sample maximum of a fair coin** with two units per arm, and
+on the mean of a coin with arms of sizes `3` and `1`: `E Δ_pre = 0`. -/
+theorem insight_3_equal_model :
+    ∫ ω, deltaPre sampleMax01 (Prod.fst : (Fin 2 → Bool) × (Fin 2 → Bool) → _) Prod.snd ω
+        ∂(coinArms 2 2) = 0 ∧
+      ∫ ω, deltaPre (meanMetric x2) (Prod.fst : (Fin 3 → Bool) × (Fin 1 → Bool) → _)
+        Prod.snd ω ∂(coinArms 3 1) = 0 :=
+  ⟨E_deltaPre_equal (hasLaw_fst_coinArms 2 2) (hasLaw_snd_coinArms 2 2) .of_finite,
+    E_deltaPre_mean (by norm_num) (by norm_num) (measurable_of_finite _) .of_finite
+      (hasLaw_fst_coinArms 3 1) (hasLaw_snd_coinArms 3 1)⟩
+
+/-- **§2.2 with a standard normal covariate**, `Y₁ = 5X`, `Y₀ = X`, and any positive arm sizes:
+the printed `θ*` is optimal, has the weights `(1 − p, p)`, and beats the weights `(p, 1 − p)`. -/
+theorem two_arm_model (nt nc : ℕ) (hnt : 0 < nt) (hnc : 0 < nc) :
+    let P : Measure (Fin nt ⊕ Fin nc → ℝ) := Measure.pi fun _ => gaussianReal 0 1
+    let Yt := fun (i : Fin nt) (ω : Fin nt ⊕ Fin nc → ℝ) => 5 * ω (.inl i)
+    let Xt := fun (i : Fin nt) (ω : Fin nt ⊕ Fin nc → ℝ) => ω (.inl i)
+    let Yc := fun (i : Fin nc) (ω : Fin nt ⊕ Fin nc → ℝ) => ω (.inr i)
+    let p : ℝ := (nt : ℝ) / (nt + nc)
+    thetaOpt Yt Xt Yc Yc P = 5 * (1 - p) + p ∧
+      (∀ θ, Var[deltaCv Yt Xt Yc Yc (thetaOpt Yt Xt Yc Yc P); P] ≤
+        Var[deltaCv Yt Xt Yc Yc θ; P]) ∧
+      Var[deltaCv Yt Xt Yc Yc (5 * (1 - p) + p); P] ≤
+        Var[deltaCv Yt Xt Yc Yc (5 * p + (1 - p)); P] := by
+  intro P Yt Xt Yc p
+  have h : IsPairedSample Yt Xt Yc Yc (fun x : ℝ => 5 * x) (fun x : ℝ => x) (fun x : ℝ => x)
+      (fun x : ℝ => x) P (gaussianReal 0 1) :=
+    isTwoArmSample_pi nt nc (ζ₁ := fun x : ℝ => (5 * x, x)) (ζ₀ := fun x : ℝ => (x, x))
+      (by fun_prop) (by fun_prop)
+  have hX : MemLp (fun x : ℝ => x) 2 (gaussianReal 0 1) := memLp_id_gaussianReal 2
+  have hY : MemLp (fun x : ℝ => 5 * x) 2 (gaussianReal 0 1) := hX.const_mul 5
+  have hV : Var[fun x : ℝ => x; gaussianReal 0 1] = 1 := by simp
+  have hc : cov[fun x : ℝ => x, fun x : ℝ => x; gaussianReal 0 1] = 1 := by
+    rw [covariance_self aemeasurable_id', hV]
+  have hc5 : cov[fun x : ℝ => 5 * x, fun x : ℝ => x; gaussianReal 0 1] = 5 := by
+    rw [covariance_const_mul_left, hc, mul_one]
+  have ht : (0 : ℝ) < nt := by exact_mod_cast hnt
+  have hn : (0 : ℝ) < nc := by exact_mod_cast hnc
+  have hpos : 0 < Var[avg Xt; P] + Var[avg Yc; P] := by
+    rw [variance_avg h.snd.treat hX, variance_avg h.snd.control hX, hV]
+    positivity
+  refine ⟨?_, fun θ => (thetaOpt_optimal h hY hX hX hX hpos θ).1, ?_⟩
+  · rw [thetaOpt_p hnt hnc h hY hX hX hX rfl, hV, hc, hc5]
+    simp only [p]; ring
+  · have hb := (ancova2_better hnt hnc h hY hX hX hX rfl (by rw [hV]; exact one_pos)).1
+    rw [hV, hc, hc5] at hb
+    convert hb using 3 <;> simp only [p] <;> ring
+
+/-- **The regressions of §2.2 on four units**, `X = 0, 2, 0, 2`, `A = 1, 1, 0, 0`: the covariate
+varies within each arm, so the least-squares identities apply. -/
+theorem ancova_model (y : Fin 1 × Fin 4 → ℝ) :
+    let A : Fin 1 × Fin 4 → Bool := exA
+    let x : Fin 1 × Fin 4 → ℝ := exX
+    ancova2 A (fun i => x i - fullMean x) y =
+        (olsArmMean A y true - olsArmMean A y false) -
+          ((1 - propTreated A) * armSlope A x y true + propTreated A * armSlope A x y false) *
+            (olsArmMean A x true - olsArmMean A x false) ∧
+      ancova1 A x y = (olsArmMean A y true - olsArmMean A y false) -
+        (armSxy A x y true + armSxy A x y false) / (armSxx A x true + armSxx A x false) *
+          (olsArmMean A x true - olsArmMean A x false) := by
+  intro A x
+  have hne : ∀ z, (olsArmSet (exA (m := 1)) z).Nonempty := by
+    intro z
+    cases z
+    · exact ⟨(0, 2), by simp [exA]⟩
+    · exact ⟨(0, 0), by simp [exA]⟩
+  have hx : ∀ z, 0 < armSxx (exA (m := 1)) exX z := by
+    intro z
+    have key : ∀ i j : Fin 1 × Fin 4, i ∈ olsArmSet (exA (m := 1)) z →
+        j ∈ olsArmSet (exA (m := 1)) z → exX i ≠ exX j → 0 < armSxx (exA (m := 1)) exX z := by
+      intro i j hi hj hij
+      rcases eq_or_ne (exX i) (olsArmMean (exA (m := 1)) exX z) with h | h
+      · exact Finset.sum_pos' (fun _ _ => sq_nonneg _)
+          ⟨j, hj, sq_pos_of_ne_zero (sub_ne_zero.2 fun h' => hij (h.trans h'.symm))⟩
+      · exact Finset.sum_pos' (fun _ _ => sq_nonneg _)
+          ⟨i, hi, sq_pos_of_ne_zero (sub_ne_zero.2 h)⟩
+    cases z
+    · exact key (0, 2) (0, 3) (by simp [exA]) (by simp [exA]) (by simp [exX])
+    · exact key (0, 0) (0, 1) (by simp [exA]) (by simp [exA]) (by simp [exX])
+  exact ⟨ancova2_centred hx y, ancova1_eq hne (add_pos (hx true) (hx false)) y⟩
+
+/-- **The Theorem in the normal model with `Λ = Σ = I`**: `θ = 1/2` minimizes the mean squared
+error, and the printed `θ = 1` of eq. (5) maximizes the correlation (`k = 2`). -/
+theorem ana_model (θ : ℝ) :
+    ∫ ω, (target (fun i ω => ω.1 i) ω -
+          anaEst (fun i ω => ω.1 i) (fun i ω => ω.2 i) (1 / 2) ω) ^ 2 ∂gaussModel 1 1 ≤
+        ∫ ω, (target (fun i ω => ω.1 i) ω -
+          anaEst (fun i ω => ω.1 i) (fun i ω => ω.2 i) θ ω) ^ 2 ∂gaussModel 1 1 ∧
+      pearsonCorr (target fun i ω => ω.1 i)
+          (anaEst (fun i ω => ω.1 i) (fun i ω => ω.2 i) θ) (gaussModel 1 1) ≤
+        pearsonCorr (target fun i ω => ω.1 i)
+          (anaEst (fun i ω => ω.1 i) (fun i ω => ω.2 i) 1) (gaussModel 1 1) := by
+  have h := moments_gaussModel (L := 1) (S := 1) Matrix.PosSemidef.one Matrix.PosSemidef.one
+  have he : thetaErr 1 1 = 1 / 2 := by norm_num [thetaErr]
+  have hc : thetaCorr 1 1 = 1 := by norm_num [thetaCorr]
+  have h1 := thetaErr_optimal h (by norm_num) θ
+  have h2 := thetaCorr_optimal h (by norm_num) (by norm_num) (by norm_num) (by norm_num) θ
+  rw [he] at h1
+  rw [hc] at h2
+  exact ⟨h1, h2⟩
+
+/-- **Eq. (3) in the normal model with `Λ = Σ = I`**: the posterior mean is `(Δ₁ + Δ₂)/2`. -/
+theorem posterior_model :
+    (gaussModel (lamM 1 0 1) (sigM 1 0 1))[fun ω => ω.1 0 + ω.1 1 |
+        MeasurableSpace.comap (fun ω => ω.1 + ω.2) inferInstance]
+      =ᵐ[gaussModel (lamM 1 0 1) (sigM 1 0 1)]
+        fun ω => (ω.1 0 + ω.2 0) / 2 + (ω.1 1 + ω.2 1) / 2 := by
+  have hL : (lamM 1 0 1).PosSemidef := (posDef_two one_pos (by norm_num)).posSemidef
+  have hS : (sigM 1 0 1).PosSemidef := (posDef_two one_pos (by norm_num)).posSemidef
+  have h := posterior_mean (μ := gaussModel (lamM 1 0 1) (sigM 1 0 1)) 1 0 1 1 0 1 hL hS
+    (by norm_num [detC]) measurable_fst measurable_snd measurePreserving_fst.hasLaw
+    measurePreserving_snd.hasLaw (indepFun_prod measurable_id measurable_id)
+  refine h.trans (.of_forall fun ω => ?_)
+  norm_num [detC]
+  ring
 
 end WitnessApplied
 end DengHagarStevens

@@ -18,6 +18,8 @@ their Cesàro average tends to `0`.
 * `catKL_pos`: Gibbs' inequality, `D_KL(θ ‖ θ₀) > 0` for `θ ≠ θ₀` in the simplex.
 * `ae_exists_le_bfProc`, `measure_exists_le_bfProc_eq_one`: the remark after Theorem 2.3, the test
   has asymptotic power one: for `θ ≠ θ₀` the odds reach every threshold `1/u` almost surely.
+  `ae_tendsto_bfProc_atTop`, `ae_tendsto_seqP_zero`: the odds diverge and the p-value of eq. (7)
+  tends to zero almost surely.
 -/
 module
 
@@ -256,6 +258,43 @@ theorem ae_exists_le_bfProc [IsProbabilityMeasure μ] [DecidableEq ι] [Nonempty
   rw [← log_le_log_iff (by positivity) (hpos n)]
   rw [lt_div_iff₀ hn'] at hn1
   exact (hn2.trans_lt hn1).le
+
+/-- **Remark after Theorem 2.3.** If `θ ≠ θ₀` (with `θ ≪ θ₀`), the Bayes factor diverges to
+infinity almost surely. -/
+theorem ae_tendsto_bfProc_atTop [IsProbabilityMeasure μ] [DecidableEq ι] [Nonempty ι]
+    {X : ℕ → Ω → ι} {θ θ₀ α : ι → ℝ} (h : IsIIDCat μ X θ) (hα : ∀ i, 0 < α i)
+    (hθ₀ : ∀ j, 0 ≤ θ₀ j) (hθ₀1 : ∑ j, θ₀ j = 1) (hac : ∀ j, 0 < θ j → 0 < θ₀ j)
+    (hne : θ ≠ θ₀) : ∀ᵐ ω ∂μ, Tendsto (fun n => bfProc α θ₀ X n ω) atTop atTop := by
+  have hc := catKL_pos h.nonneg h.sum_eq_one hθ₀ hθ₀1 hac hne
+  have hnz : ∀ᵐ ω ∂μ, ∀ k, θ (X k ω) ≠ 0 := by
+    rw [ae_iff]
+    simpa using h.null_zero
+  filter_upwards [tendsto_log_bfProc_div h hα hac, hnz] with ω hlim hnz
+  have hpos : ∀ n, 0 < bfProc α θ₀ X n ω := bfProc_pos_of hα hθ₀
+    fun k => (hac _ (lt_of_le_of_ne (h.nonneg _) (hnz k).symm)).ne'
+  have hlog : Tendsto (fun n : ℕ => log (bfProc α θ₀ X n ω)) atTop atTop := by
+    refine (hlim.pos_mul_atTop hc tendsto_natCast_atTop_atTop).congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    exact div_mul_cancel₀ _ (Nat.cast_pos.2 hn).ne'
+  exact (tendsto_exp_atTop.comp hlog).congr fun n => exp_log (hpos n)
+
+/-- **Remark after Theorem 2.3.** If `θ ≠ θ₀` (with `θ ≪ θ₀`), the sequential p-value of eq. (7)
+tends to zero almost surely. -/
+theorem ae_tendsto_seqP_zero [IsProbabilityMeasure μ] [DecidableEq ι] [Nonempty ι]
+    {X : ℕ → Ω → ι} {θ θ₀ α : ι → ℝ} (h : IsIIDCat μ X θ) (hα : ∀ i, 0 < α i)
+    (hθ₀ : ∀ j, 0 ≤ θ₀ j) (hθ₀1 : ∑ j, θ₀ j = 1) (hac : ∀ j, 0 < θ j → 0 < θ₀ j)
+    (hne : θ ≠ θ₀) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n => seqP (bfProc α θ₀ X) n ω) atTop (𝓝 0) := by
+  filter_upwards [ae_tendsto_bfProc_atTop h hα hθ₀ hθ₀1 hac hne] with ω hω
+  have hnn : ∀ n, 0 ≤ seqP (bfProc α θ₀ X) n ω := fun n => by
+    induction n with
+    | zero => exact zero_le_one
+    | succ n ih => exact le_min ih (one_div_nonneg.2 (bfProc_nonneg hα hθ₀ X (n + 1) ω))
+  have hinv : Tendsto (fun n => 1 / bfProc α θ₀ X n ω) atTop (𝓝 0) := by
+    simpa only [one_div, Function.comp_def] using tendsto_inv_atTop_zero.comp hω
+  refine (tendsto_add_atTop_iff_nat 1).1 ?_
+  exact squeeze_zero (fun n => hnn (n + 1)) (fun n => min_le_right _ _)
+    ((tendsto_add_atTop_iff_nat 1).2 hinv)
 
 /-- Asymptotic power one as a probability: `P_θ(∃ n, O_n(θ₀) ≥ 1/u) = 1` for `θ ≠ θ₀`. -/
 theorem measure_exists_le_bfProc_eq_one [IsProbabilityMeasure μ] [DecidableEq ι] [Nonempty ι]

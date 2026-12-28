@@ -59,16 +59,19 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `UganderYin.Paper.wit_thm_4_10_b` (Theorem 4.10): Theorem 4.10(b) has a model.
 - `UganderYin.Paper.wit_lemma_B_7` (Lemma B.7): Lemma B.7 has a model.
 
-### Not formalized
+### Not yet formalized
 
 - **Theorem 4.1**: Theorem 4.1 (parallel work and depth of the clustering algorithms): a complexity result.
 - **Theorem 4.4**: Theorem 4.4 (NP-hardness of the 3-net objective) and Lemmas B.1–B.5, its proof: complexity results, out of scope.
 - **Lemma B.6 for plain complete randomization**: Lemma B.6 for plain complete randomization (`π_ij ≤ πᵢπⱼ`) is false: a 561-unit graph with integer weights has `π_ij > 1.05 πᵢπⱼ` for units in different components (exact arithmetic in the Python mirror, not in Lean). Repairs are proved: the multiplicative `(1 + γ)` version and, in `UganderYinPlainSharp.lean`, `π_ij ≤ (πᵢ + δ)(πⱼ + δ)` with `δ = 3(d_max + 1)/(4n)`, which gives Theorems 4.6–4.8 at the paper's rate and Theorem 4.9 case (i) at `d_max = o(n^{1/2})`, all at `p = 1/2` (`thm_4_9_pcr_i_sharp`). Whether Theorems 4.6–4.8 hold with the printed constants for this design is open.
 - **Theorems 4.6–4.9 with random tie-breaking**: Theorems 4.6–4.9 for the paper's paired design with random tie-breaking. Theorem 4.6 fails for every tie rule on a family with no ties in size (two cliques sharing a vertex, of distinct sizes; `d_max = Θ(n^{1/2})`, `κ = 2`): `Var Ŷ ≥ D²/4 → 1/25` while the bound is `O(n^{-1/2})`, first exceeded at `m = 91` (proof in the note, finding 3d, exact checks in Python; not in Lean). Theorems 4.7–4.9 are unsettled: their bounds are of order one on that family, and on bounded-degree families random ties give `n Var Ŷ ≈ 0.44` against a bound of `10.4/n` (simulation). The paper does not specify a tie rule.
 - **Theorems 4.14–4.15 under complete randomization**: Theorems 4.14–4.15 as printed under plain complete randomization (proved only with an extra term: `γȲ²` in `thm_4_14_pcr` and `thm_4_15_pcr`, or one of the paper's order in `UganderYinPlainSharp.lean`) and under the paired design with random tie-breaking: their proofs use Lemma B.6. With index tie-breaking they fail (`PairedParity.var_hatY_spectral_counterexample`, `var_htExp_spectral_counterexample`).
-- **§6**: The §6 simulations.
 - **Theorem 5.1 with growing k**: Theorem 5.1 with `k` growing (the paper writes `k = o(n)`, but its limits depend on `k`, so the formalized reading is `k` fixed), and complete randomization with odd `k`, which the paper does not define.
 - **Theorem 5.1 appendix covariances**: The corrected appendix covariances of Theorem 5.1: the printed `Cov(μ̂(1), μ̂(0))` limits have the wrong sign, and the values consistent with the printed variances and the correct limits are their negatives. Stated in the note, not formalized (the Lean proofs bypass the covariance split).
+
+### No claim to formalize
+
+- **§6**: The §6 simulations.
 
 ## Build and checks
 

@@ -284,13 +284,13 @@ paper_not_formalized "Hájek estimator"
 paper_not_formalized "Variance under complete randomization"
 
 /-- The relative-difference estimators of the application. -/
-paper_not_formalized "Relative-difference estimators"
+paper_not_formalized "Relative-difference estimators" (scope := definition)
 
 /-- Cluster randomization (supplement S.1). -/
 paper_not_formalized "Supplement S.1, cluster randomization"
 
 /-- Simulations and applications. -/
-paper_not_formalized "Simulations and applications"
+paper_not_formalized "Simulations and applications" (scope := noClaim)
 
 end Paper
 end LiMiao

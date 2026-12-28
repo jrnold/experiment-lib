@@ -646,3 +646,292 @@ def test_table1():
             mu[(1, 1)] - mu[(1, 0)] - mu[(0, 1)] + mu[(0, 0)],
         ]
     assert [0 + 0 * a1 + 0 * a2 + 1 * a1 * a2 for a1 in (0, 1) for a2 in (0, 1)] == [0, 0, 0, 1]
+
+
+# ---------------------------------------------------------------------------- the hub design
+
+# One hub (unit 0) and pairs (1, 2), (3, 4), ...; T = 2. The hub's period-1 treatment is the
+# period-2 confounder of every pair member. A pair member's outcome is 1 when the pair's period-2
+# treatments differ; the hub's is 1/2. Mirrors `HubExample.lean`.
+
+HS = list(itertools.product((0, 1), repeat=2))
+
+
+def hub_kappa(k, t, w):
+    if t == 1 and k != 0:
+        return F(3, 4) if w[0][0] else F(1, 4)
+    return F(1, 2)
+
+
+def hub_y(i, w):
+    if i == 0:
+        return F(1, 2)
+    partner = i + 1 if i % 2 else i - 1
+    return F(w[i][1] ^ w[partner][1])
+
+
+def hub_l2(i, w):
+    return 0 if i == 0 else w[0][0]
+
+
+def seq_exchangeable(kappa, n, y, l2):
+    """Assumption 1 as displayed, with the realized A_{-j}, for T = 2 and L^(1) constant."""
+    laws = [(w, pmf(kappa, w, 2)) for w in histories(n, 2)]
+    for i, j, a, t in itertools.product(range(n), range(n), HS, (0, 1)):
+        joint = {}
+        for w, p in laws:
+            u = set_unit(w, j, a)
+            x = (y(i, u), l2(i, u) if t == 0 else None)
+            v = () if t == 0 else (w[j][0], l2(j, w))
+            joint[(x, w[j][t], v)] = joint.get((x, w[j][t], v), F(0)) + p
+        xs, vs = {k[0] for k in joint}, {k[2] for k in joint}
+        for v in vs:
+            pv = sum(q for k, q in joint.items() if k[2] == v)
+            for x, z in itertools.product(xs, (0, 1)):
+                pxz = joint.get((x, z, v), F(0))
+                px = sum(joint.get((x, b, v), F(0)) for b in (0, 1))
+                pz = sum(joint.get((x2, z, v), F(0)) for x2 in xs)
+                if pxz * pv != px * pz:
+                    return False
+    return True
+
+
+def test_hub_assumption1():
+    """`hub_seqExchangeable` by enumeration with one pair; the spillover design violates it."""
+    assert seq_exchangeable(hub_kappa, 3, hub_y, hub_l2)
+
+    def spill(k, t, w):
+        return (F(3, 4) if w[0][0] else F(1, 4)) if (k, t) == (1, 1) else F(1, 2)
+
+    assert not seq_exchangeable(
+        spill, 2, lambda i, w: F(w[1][1]), lambda i, w: w[0][0] if i == 1 else 0
+    )
+
+
+def test_hub_prop1():
+    """`hub_prop_1`: the IPW mean and the AMR are both 1/2 for every history."""
+    omega = [[j] for j in range(3)]
+    for a in HS:
+        assert ipw_amr(hub_kappa, 3, 2, hub_y, omega, a) == F(1, 2)
+        assert amr(hub_kappa, 3, 2, hub_y, omega, a) == F(1, 2)
+
+
+def hub_pair_law(b):
+    """Law over one pair: both members in cell (1,1), one with Y = 0, one with Y = 1, or none."""
+    q = F(3, 4) if b else F(1, 4)
+    law = {"both": F(0), "zero": F(0), "one": F(0), "none": F(0)}
+    for h, g in itertools.product(HS, repeat=2):
+        p = F(1, 4) * (q if h[1] else 1 - q) * (q if g[1] else 1 - q)
+        hit = (h == (1, 1)) + (g == (1, 1))
+        key = "none" if hit == 0 else "both" if hit == 2 else ("one" if h[1] ^ g[1] else "zero")
+        law[key] += p
+    return law
+
+
+def hub_atoms(n):
+    """Atoms (prob, fitted AMR of (1,1), HAC estimate) of the hub design, floating point.
+
+    The saturated fit makes m(1,1)'beta-hat the weighted mean of cell (1,1); the HAC quadratic form
+    groups the weighted residuals of that cell by pair, for any bandwidth from 2 to N - 1.
+    """
+    import numpy as np
+    from scipy.special import gammaln
+
+    out = []
+    c, z = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij")
+    for b in (0, 1):
+        law = {k: float(v) for k, v in hub_pair_law(b).items()}
+        wt = 2 / 3 if b else 2.0
+        for hub2 in (0, 1):
+            hub = 1 if b and hub2 else 0
+            for s in range(n + 1):
+                r = n - c - z - s
+                ok = r >= 0
+                cc, zz, rr = c[ok], z[ok], r[ok]
+                logp = (
+                    gammaln(n + 1)
+                    - gammaln(cc + 1)
+                    - gammaln(zz + 1)
+                    - gammaln(s + 1)
+                    - gammaln(rr + 1)
+                    + cc * np.log(law["both"])
+                    + zz * np.log(law["zero"])
+                    + s * np.log(law["one"])
+                    + rr * np.log(law["none"])
+                )
+                den = wt * (2 * cc + zz + s) + hub
+                fine = den > 0
+                den1 = np.where(fine, den, 1)
+                fit = np.where(fine, (wt * s + hub / 2) / den1, 0)
+                quad = (
+                    cc * (2 * wt * fit) ** 2
+                    + zz * (wt * fit) ** 2
+                    + s * (wt * (1 - fit)) ** 2
+                    + hub * (0.5 - fit) ** 2
+                )
+                hac = np.where(fine, (2 * n + 1) * quad / den1**2, 0)
+                out.append((np.exp(logp) / 4, fit, hac))
+    return tuple(np.concatenate(x) for x in zip(*out, strict=True))
+
+
+def test_hub_estimator_inconsistent():
+    """`hub_near_prob`, `hub_var_ge`, `thm2_false`: probabilities computed over the full law."""
+    near, short = [], []
+    for n in (20, 60, 150, 300):
+        p, fit, hac = hub_atoms(n)
+        assert abs(p.sum() - 1) < 1e-9
+        mean = (p * fit).sum()
+        assert (p * (fit - mean) ** 2).sum() > 1 / 16
+        var = (2 * n + 1) * (p * (fit - mean) ** 2).sum()
+        near.append(p[abs(fit - 0.5) < 1 / 8].sum())
+        short.append(p[hac < var].sum())
+    assert near[0] > near[1] > near[2] > near[3]
+    assert near[3] < 0.01
+    assert min(short[1:]) > 0.999
+    # conditional limits: 1/4 when the hub is treated, 3/4 when it is not
+    for b, lim in ((1, F(1, 4)), (0, F(3, 4))):
+        law = hub_pair_law(b)
+        assert law["one"] / (2 * law["both"] + law["zero"] + law["one"]) == lim
+
+
+def test_hub_variance_nonsingular():
+    """Sigma_N is positive definite for n = 5: each cell mean varies with the others held fixed.
+
+    For each cell h, two assignments of positive probability with nonsingular Gram matrix differ
+    only in the weighted mean of cell h. So no nonzero combination of the cell means is constant.
+    """
+
+    def cell_means(w):
+        b = w[0][0]
+        out = {}
+        for h in HS:
+            num = den = F(0)
+            for i, a in enumerate(w):
+                if a == h:
+                    q = F(3, 4) if b else F(1, 4)
+                    wt = F(1) if i == 0 else F(1, 2) / (q if a[1] else 1 - q)
+                    num, den = num + wt * hub_y(i, w), den + wt
+            out[h] = num / den
+        return out
+
+    for h in HS:
+        others = [g for g in HS if g != h]
+        means = []
+        for blocks in ([h, h, *others], [h, others[0], *others]):
+            w = (h, *(g for g in blocks for _ in range(2)))
+            assert pmf(hub_kappa, w, 2) > 0
+            means.append(cell_means(w))
+        assert means[0][h] != means[1][h]
+        assert all(means[0][g] == means[1][g] for g in others)
+
+
+def test_fixed_outcome_hub():
+    """The simpler hub example (hand argument): fixed outcomes +-1, bounded Sigma_N.
+
+    Given the hub's coin b the terms c_k 1{A_k = (1,1)}/e are independent with variance 1/e - 1.
+    """
+    cond = {}
+    for b, q in ((0, F(1, 2)), (1, F(1, 4))):
+        e = F(1, 2) * q
+        cond[b] = e * (1 / e) ** 2 - 1
+    assert cond == {0: 3, 1: 7}
+    second = F(cond[0] + cond[1], 2)
+    fourth = 3 * F(cond[0] ** 2 + cond[1] ** 2, 2)
+    assert second == 5
+    assert fourth / second**2 == F(87, 25)  # a normal law has 3
+    assert [cond[b] + 1 for b in (0, 1)] == [4, 8]  # HAC limits, against 5
+
+
+@pytest.mark.parametrize("n", [3, 5])
+def test_h_set_readings(n):
+    """|H_N(0, q)| when all units are far apart: N^2 as printed (i' free), N with i' in N(i, q)."""
+    q = 1
+    dist = [[0 if i == j else n for j in range(n)] for i in range(n)]
+    printed = intended = 0
+    for i, j, i2, j2 in itertools.product(range(n), repeat=4):
+        if dist[i][j] == 0 and dist[i][j2] <= q and dist[j][j2] <= q:
+            printed += 1
+        if dist[i][j] == 0 and dist[i][i2] <= q and dist[j][j2] <= q:
+            intended += 1
+    assert (printed, intended) == (n**2, n)
+
+
+# ---------------------------------------------------------------------------- Lemma B.2
+
+
+def coin_stat_law(dist, b, kap):
+    """Values of (1/N) sum_i sum_{j: d_ij <= b} kap_i (A_i - 1/2), over independent fair coins."""
+    n = len(dist)
+    ball = [sum(d <= b for d in row) for row in dist]
+    return [
+        sum(ball[i] * kap[i] * (z[i] - F(1, 2)) for i in range(n)) / n
+        for z in itertools.product((0, 1), repeat=n)
+    ]
+
+
+@pytest.mark.parametrize("leaves", [2, 5, 9])
+def test_lemma_b2_star(leaves):
+    """`star_stat`."""
+    n = leaves + 1
+    dist = [[0 if i == j else 1 if 0 in (i, j) else 2 for j in range(n)] for i in range(n)]
+    vals = coin_stat_law(dist, 1, [F(i == 0) for i in range(n)])
+    assert set(map(abs, vals)) == {F(1, 2)}
+    ball = [sum(d <= 1 for d in row) for row in dist]
+    assert F(sum(ball), n) <= 3
+    assert F(sum(x**2 for x in ball), n) <= n + 4
+
+
+@pytest.mark.parametrize("m", [1, 2, 3])
+def test_lemma_b2_blocks(m):
+    """`block_var`."""
+    units = list(itertools.product(range(m), repeat=2))
+    dist = [[0 if i == j else 1 if i[0] == j[0] else m**2 for j in units] for i in units]
+    for b in range(1, m**2):
+        vals = coin_stat_law(dist, b, [F(1)] * len(units))
+        assert sum(vals) == 0
+        assert sum(v * v for v in vals) / len(vals) == F(1, 4)
+        assert {sum(d <= b for d in row) for row in dist} == {m}
+
+
+# ---------------------------------------------------------------------------- appendix slips
+
+
+def test_appendix_a2_sign():
+    """The order-k mixed partial, k = t - t' + 1, has sign (-1)^(k - sum a), not (-1)^(t - sum a).
+
+    T = 3, t' = 2, t = 3, so k = 2 and the printed sign is the opposite one.
+    """
+    rng = random.Random(11)
+    y = {a: F(rng.randint(-5, 5)) for a in itertools.product((0, 1), repeat=3)}
+    p1 = F(1, 3)
+
+    def welfare(g2, g3):
+        return sum(
+            (p1 if a[0] else 1 - p1) * (g2 if a[1] else 1 - g2) * (g3 if a[2] else 1 - g3) * y[a]
+            for a in y
+        )
+
+    # bilinear in (g2, g3), so the mixed partial is the second difference over the unit square
+    partial = welfare(1, 1) - welfare(1, 0) - welfare(0, 1) + welfare(0, 0)
+    mean = {b: p1 * y[(1, *b)] + (1 - p1) * y[(0, *b)] for b in HS}
+    assert partial != 0
+    assert partial == sum((-1) ** (2 - sum(b)) * mean[b] for b in HS)
+    assert partial == -sum((-1) ** (3 - sum(b)) * mean[b] for b in HS)
+
+
+@pytest.mark.parametrize("g", [F(1, 5), F(1, 2), F(7, 10)])
+def test_sigma_adj_sign(g):
+    """-d(1/P(A))/d(eta) for a logit: (1-g)/g at A = 1 and -g/(1-g) at A = 0; H_t prints + twice."""
+    dg = g * (1 - g)
+    treated = -(-1 / g**2) * dg
+    control = -(1 / (1 - g) ** 2) * dg
+    assert treated == (1 - g) / g
+    assert control == -g / (1 - g)
+
+
+def test_sigma_a_is_an_expectation():
+    """(0,0) entry of w m m' with A ~ Bernoulli(1/2), w = 2: variance 0, expectation 2."""
+    vals = [F(2), F(2)]
+    mean = sum(vals) / 2
+    assert mean == 2
+    assert sum((v - mean) ** 2 for v in vals) == 0

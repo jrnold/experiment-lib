@@ -27,25 +27,34 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Corollary 3.7 | Not formalized |  | `BohleMarynychMeiners.Paper.cor_3_7` |
 | Example 3.8 | Partial | remark | `BohleMarynychMeiners.Paper.ex_3_8_rates`, `BohleMarynychMeiners.Paper.ex_3_8_power` |
 
-### Not formalized
+### Not yet formalized
 
-- **Example 1.1**: The motivating simulation; no mathematical claim beyond eq. (3.1).
-- **Assumption (A5)** (nit): The step rule. Its second case defines `R_k` through `S_k` itself; it should read `(S_{k−1} + ξ_k, (T_{k−1} + η_k) ∧ c_n)`.
-- **Example 3.2**: The rejection probability `P((𝒩 + 1.0378)² > q_{95%}) = 0.1795898…`, from eq. (3.2) and Theorem 3.1; checked in Python.
-- **Equation (2.1)**: Regular variation of `c_n`: a hypothesis of the limit theorems.
 - **Theorem 3.3**: Strong law for `C_n^{(p)}` under `P_p`; a consequence of Theorem 3.4 at `c_∞ = 0`, where the boundary error does not matter. Needs the strong law for the hitting time `τ₁(n)`.
 - **Theorem 3.4** (moderate): Strong laws for `L_n^{(i)}`, false as printed (checked by hand and in Python, not in Lean). The two regimes should be `c_∞ < m^η` and `c_∞ > m^η`, not `1/m^η`, since `τ₁(n)/n → c_∞/m^η`. With `(ξ, η)` uniform on `{0,1}²` in both arms, `p = 1/2`, `θ = 0` and `c_n = n + 1`, the good never sells out and `L_n^{(0)}/n → 3/8`; the printed limit is `3/4`.
 - **Theorem 3.5**: Joint CLT for `(N⁽⁰⁾, N⁽¹⁾, L⁽⁰⁾, L⁽¹⁾)` at scale `√n`; the paper takes Theorem 3.9 at `t = 1` with `c_∞ = 0`. `V₁` is checked (`eq_3_4`). It looks formalizable without a functional limit theorem, from a multivariate CLT, the strong law and Lemma 4.1; future work.
 - **Equation (3.5)**: The pure-strategy limits; consistent with `V₁` at `p ∈ {0, 1}` (checked by hand).
 - **Equation (3.6)**: The pure-strategy limit under `P₁`.
 - **Equation (3.7)**: The limit form of `χ² > q` with `p = 1/2`; `ex_3_8_power` simplifies the inequality.
-- **Equation (3.8)** (minor): The `7 × 7` step covariance `V`. Every entry matches the step covariance except the `(ξ, η)` block, which inherits the §2 mixture error (Python check).
 - **Theorem 3.9** (moderate): The functional CLT, wrong as printed for `c_∞ > 0` (by hand and in Python, not in Lean). The regime boundary should be `m^η`, not `1/m^η` (see Theorem 3.4). For `0 < c_∞ < m^η` the printed limit also reads correlated Brownian coordinates at different times (`B₁(t/m^η)` with `B₅(t)`, and `B₆(t/m^η)` with `B₆(t)`) and inverts the exponent of `m^η` on `B₅`; its variance at `t = 1` is `0.0429` in a test case, against `0.0319` derived and `0.032 ± 0.001` simulated. The case `c_∞ = 0`, which gives Theorems 3.1 and 3.5, is unaffected.
 - **Equation (3.9)** (moderate): The FCLT display for small `c_∞`. The condition should read `c_∞ < m^η`, not `c_∞ < 1/m^η`, and for `c_∞ > 0` the limit law is wrong; see Theorem 3.9.
 - **Equation (3.10)** (moderate): The FCLT display for large `c_∞`. The condition should read `c_∞ > m^η`, not `c_∞ > 1/m^η`. With `m^η = 2`, `c_n = n`, `θ = 0`, `p = 1/2` and `p₀ = 0.9`, the display centres `L⁽⁰⁾` at `0.45 nt`, but the good sells out near `n/2` and `L⁽⁰⁾/n → 0.225` (by hand and in Python).
 - **Lemma 4.1** (minor): `sup \|τ₂ − τ₁\|/√c_n → 0` in probability. True, but the printed proof needs `q > 0`, and (A1) allows `q = 0`; there use the steps with `η = 1`, which (A2) gives positive probability (by hand).
 - **Lemma 4.2** (minor): `(τ₂ − τ₁)/c_n → 0` almost surely. True, but the printed proof needs `q > 0`; the repair is that of Lemma 4.1 (by hand).
 - **Proposition 4.3** (minor): Donsker's invariance principle for the seven-dimensional step sums. The stated covariance `V` inherits the §2 mixture error in its `(ξ, η)` block whenever `m₁ ≠ m₀`.
+
+### Definitions and assumptions, not formalized
+
+- **Assumption (A5)** (nit): The step rule. Its second case defines `R_k` through `S_k` itself; it should read `(S_{k−1} + ξ_k, (T_{k−1} + η_k) ∧ c_n)`.
+- **Equation (2.1)**: Regular variation of `c_n`: a hypothesis of the limit theorems.
+- **Equation (3.8)** (minor): The `7 × 7` step covariance `V`. Every entry matches the step covariance except the `(ξ, η)` block, which inherits the §2 mixture error (Python check).
+
+### Tables of numbers and computed values
+
+- **Example 3.2**: The rejection probability `P((𝒩 + 1.0378)² > q_{95%}) = 0.1795898…`, from eq. (3.2) and Theorem 3.1; checked in Python.
+
+### No claim to formalize
+
+- **Example 1.1**: The motivating simulation; no mathematical claim beyond eq. (3.1).
 
 ## Build and checks
 

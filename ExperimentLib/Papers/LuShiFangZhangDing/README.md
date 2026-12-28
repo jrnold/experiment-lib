@@ -51,22 +51,31 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LuShiFangZhangDing.Paper.witness_clt` (Theorem 3.2): The Theorem 3.2 substitute applied on the witness.
 - `LuShiFangZhangDing.Paper.witness_clt_sequence` (Theorem 3.2): The limit form of the Theorem 3.2 substitute applied along a sequence.
 
-### Not formalized
+### Not yet formalized
+
+- **Remark 3.1**: Super-population interpretation and almost-sure limits of a random `n v_n`.
+- **Lemma A.1**: Martingale CLT machinery for random polynomials; not yet formalized.
+- **Theorem A.1**: Martingale CLT machinery for random polynomials; not yet formalized.
+- **Example 5 (continued)**: The cluster analogue of Example 4 (continued), with the same degenerate case on cluster totals; not separately formalized.
+
+### Definitions and assumptions, not formalized
+
+- **Assumption 1**: Bipartite interference: only `Y(𝟏)` and `Y(𝟎)` enter every result here, so the potential outcomes are the two vectors `y1`, `y0`; Assumptions 3 and 4 appear as hypotheses.
+- **Assumption 6**: Limits of scaled quadratic forms, used only by Theorem 4.1; stated in Lean as `LimitValues` for its counterexample.
+- **Definition A.1**: Random polynomials of i.i.d. variables (martingale CLT machinery); not yet formalized.
+
+### Quoted from other papers
+
+- **Proposition A.1**: Martingale CLT cited from Hall & Heyde. PaperLib has the case of a constant limiting variance; the random-variance form printed here is not yet formalized.
+
+### No claim to formalize
 
 - **Example 1**: Motivating prose (power plant).
 - **Example 2**: Motivating prose (Facebook groups).
 - **Example 3**: Motivating prose (Amazon market).
-- **Assumption 1**: Bipartite interference: only `Y(𝟏)` and `Y(𝟎)` enter every result here, so the potential outcomes are the two vectors `y1`, `y0`; Assumptions 3 and 4 appear as hypotheses.
-- **Remark 3.1**: Super-population interpretation and almost-sure limits of a random `n v_n`.
-- **Assumption 6**: Limits of scaled quadratic forms, used only by Theorem 4.1; stated in Lean as `LimitValues` for its counterexample.
 - **Remark 4.1**: Prose on the choice of objective.
 - **Section 5**: Simulations.
 - **Section 6**: Discussion.
-- **Definition A.1**: Random polynomials of i.i.d. variables (martingale CLT machinery); not yet formalized.
-- **Lemma A.1**: Martingale CLT machinery for random polynomials; not yet formalized.
-- **Theorem A.1**: Martingale CLT machinery for random polynomials; not yet formalized.
-- **Proposition A.1**: Martingale CLT cited from Hall & Heyde. PaperLib has the case of a constant limiting variance; the random-variance form printed here is not yet formalized.
-- **Example 5 (continued)**: The cluster analogue of Example 4 (continued), with the same degenerate case on cluster totals; not separately formalized.
 
 ## Build and checks
 

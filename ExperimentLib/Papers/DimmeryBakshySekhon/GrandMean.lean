@@ -19,6 +19,7 @@ The grand-mean version needs `K ≥ 4` (dimension `K − 1 ≥ 3`); the paper ci
 module
 
 public import ExperimentLib.Papers.DimmeryBakshySekhon.Estimator
+public import ExperimentLib.Papers.DimmeryBakshySekhon.Heteroscedastic
 public import ExperimentLib.Papers.DimmeryBakshySekhon.PositivePart
 public import PaperLib.Statistics.Estimation.JamesStein.QuadraticRatioMoments
 public import TauCeti.Probability.Distributions.Gaussian.Projection
@@ -343,6 +344,28 @@ theorem integral_K3_div_s2 (c : ℝ) {τ : ℝ} (hτ : τ ≠ 0) :
     push_cast; ring
   rw [h2]
   field_simp
+
+omit hK in
+/-- **Appendix A**: `E m̄ = c` when every `mₖ` has mean `c`. -/
+theorem integral_mbar [Nonempty ι] (c τ : ℝ) :
+    ∫ y, mbar (fun j => y j) ∂(multivariateGaussian (c • onesV) (τ ^ 2 • (1 : Matrix ι ι ℝ))) =
+      c := by
+  have hK : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  unfold mbar
+  rw [integral_div, integral_finsetSum _ fun k _ =>
+    (memLp_eval_multivariateGaussian _ _ k).integrable one_le_two]
+  simp_rw [TauCeti.Probability.integral_eval_multivariateGaussian]
+  simp [onesV]
+
+omit hK in
+/-- At `K = 3` the left side of `E[(K − 3)/s²] = 1/τ²` is zero, so the identity fails for every
+`τ ≠ 0`. -/
+theorem integral_K3_div_s2_card_three (h3 : Fintype.card ι = 3) (c : ℝ) {τ : ℝ} (hτ : τ ≠ 0) :
+    ∫ y, ((Fintype.card ι : ℝ) - 3) / s2 (fun j => y j)
+        ∂(multivariateGaussian (c • onesV) (τ ^ 2 • (1 : Matrix ι ι ℝ))) = 0 ∧
+      (0 : ℝ) ≠ 1 / τ ^ 2 := by
+  refine ⟨by rw [h3]; norm_num, ?_⟩
+  positivity
 
 omit hK in
 /-- The sample means' compound MSE is `K σ²`. -/

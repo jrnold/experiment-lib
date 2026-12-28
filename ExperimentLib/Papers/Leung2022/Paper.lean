@@ -288,7 +288,7 @@ paper_not_formalized "Remark: Confidence interval"
 paper_not_formalized "Section 3.2, design discussion"
 /-- Near-epoch dependence needs Jenish's `L²`-NED definition and the covariance bound it implies,
 neither in Mathlib nor PaperLib; the paper itself only states the mixing case. -/
-paper_not_formalized "Theorem SA under near-epoch dependence"
+paper_not_formalized "Theorem SA under near-epoch dependence" (scope := cited)
 
 end Paper
 end Leung

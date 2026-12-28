@@ -20,25 +20,34 @@ Exact results (any weights, any clustering):
 * `contrast_eq_olr`: `mean_T nᵀ − mean_C nᵀ = n̄_T (1 − OLR_T) − n̄_C OLR_C` with arm-specific
   mean degrees.
 * `correctedArm_eq`, `correctedArm_exact`: dividing by that contrast recovers `τ` up to
-  `baseline / contrast`, and exactly when the baseline difference is zero.
+  `baseline / contrast`, so it returns `τ` when the baseline difference is zero.
 * `paperCorrected_eq_correctedArm`, `paperCorrected_exact`: the paper's estimator (pooled `n̄`)
   equals the arm-specific one when both arms have the pooled mean degree.
 * `amean_fullEffect`, `fullEffect_estimator_exact`: the paper's estimator returns the per-alter
   `τ`; the ego-level full-treatment effect is `τ n̄`, recovered by `μ̂_naive / (α̂_T − α̂_C)`.
+* `paperCorrected_eq_factor`, `paperCorrected_no_spillover`: the displayed estimator multiplies
+  `μ̂_naive` by `1 / (n̄ (α̂_T − α̂_C))`, not by the §6.4 Interpretation paragraph's
+  `1 / (α̂_T − α̂_C)`; with no spillover the factor is `1 / n̄`, not 1.
+* `paperCorrected_sub`, `abs_paperCorrected_sub_le`: the exact error of the printed estimator and
+  a bound by the baseline difference and the two arm-degree imbalances. All of these vanish in
+  large samples under independent assignment without filtering (a hand argument in the
+  proof-check note, not proved here).
 
 Single-realization counterexamples (conditional on the assignment; 0/1 weights):
 * `paperCorrected_counterexample`: no spillover at all (`OLR_T = OLR_C = 0`), zero baseline, yet
   the paper's estimator returns `τ/2`, because the realized arm mean degrees differ (a
   finite-sample or filter-induced degree imbalance).
-* `alpha_identity_counterexample`: with equal arm mean degrees, the per-realization version of
-  the §6.3 identity with the paper's unweighted `α` is off by a factor 2, because degree and
-  treated fraction are correlated within an arm. The OLR-based estimator is exact.
+* `alpha_identity_counterexample`: argmax rule, equal arm mean degrees, yet the per-realization
+  version of the §6.3 identity with the paper's unweighted `α` gives `τ` against
+  `μ̂_naive = 3τ/2`, because degree and treated fraction are correlated within an arm. The
+  OLR-based estimator returns `τ` there.
 -/
 module
 
 public import ExperimentLib.Papers.SuYan.Setting
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
 
 @[expose] public section
 
@@ -144,6 +153,73 @@ theorem paperCorrected_exact (S : Finset E) (z : E → Bool) (y0 : E → ℝ) (�
   rw [paperCorrected_eq_correctedArm S w z a _ hT hC hnT hnC,
     correctedArm_exact S z y0 τ w a h hb]
 
+/-! ### The correction factor and the error of the printed estimator -/
+
+/-- **The displayed correction factor.** [The §6.4 estimator is `1/n̄` times
+`(1 / (α̂_T − α̂_C)) · μ̂_naive`](goal), the quantity the Interpretation paragraph describes. -/
+theorem paperCorrected_eq_factor (S : Finset E) (w : E → A → ℝ) (z : E → Bool) (a : A → Bool)
+    (Y : E → ℝ) :
+    paperCorrected S w z a Y
+      = 1 / nbar S w * (1 / ((1 - olrT S w z a) - olrC S w z a) * naive S z Y) := by
+  unfold paperCorrected
+  rw [div_eq_mul_inv, mul_inv]; ring
+
+/-- With [no spillover](hyp:hT,hC) [the displayed factor is `1/n̄`](goal), not 1. -/
+theorem paperCorrected_no_spillover (S : Finset E) (w : E → A → ℝ) (z : E → Bool) (a : A → Bool)
+    (Y : E → ℝ) (hT : olrT S w z a = 0) (hC : olrC S w z a = 0) :
+    paperCorrected S w z a Y = naive S z Y / nbar S w := by
+  rw [paperCorrected, hT, hC, sub_zero, sub_zero, mul_one]
+
+/-- **Exact error of the printed estimator.** Given [nonzero arm weights](hyp:hT,hC) and [a
+nonzero denominator](hyp:h), [`τ̂_corrected − τ` is the baseline difference plus `τ` times
+`(n̄_T − n̄)(1 − OLR_T) − (n̄_C − n̄) OLR_C`, over `n̄ (α̂_T − α̂_C)`](goal). -/
+theorem paperCorrected_sub (S : Finset E) (z : E → Bool) (y0 : E → ℝ) (τ : ℝ) (w : E → A → ℝ)
+    (a : A → Bool)
+    (hT : ∑ i ∈ armT S z, deg w i ≠ 0) (hC : ∑ i ∈ armC S z, deg w i ≠ 0)
+    (h : nbar S w * ((1 - olrT S w z a) - olrC S w z a) ≠ 0) :
+    paperCorrected S w z a (outcome y0 τ w a) - τ
+      = (baseline S z y0 + τ * ((amean (armT S z) (deg w) - nbar S w) * (1 - olrT S w z a)
+          - (amean (armC S z) (deg w) - nbar S w) * olrC S w z a))
+        / (nbar S w * ((1 - olrT S w z a) - olrC S w z a)) := by
+  rw [paperCorrected, naive_decomp, contrast_eq_olr S w z a hT hC, eq_div_iff h, sub_mul,
+    div_mul_cancel₀ _ h]
+  ring
+
+/-- **Error bound for the printed estimator.** With [nonnegative weights](hyp:hw), [positive arm
+weights](hyp:hT,hC) and [a nonzero denominator](hyp:h), [the error is at most the absolute
+baseline difference plus `|τ|` times the two arm-degree imbalances, over the absolute
+denominator](goal). -/
+theorem abs_paperCorrected_sub_le {w : E → A → ℝ} (hw : ∀ i j, 0 ≤ w i j) (S : Finset E)
+    (z : E → Bool) (y0 : E → ℝ) (τ : ℝ) (a : A → Bool)
+    (hT : 0 < ∑ i ∈ armT S z, deg w i) (hC : 0 < ∑ i ∈ armC S z, deg w i)
+    (h : nbar S w * ((1 - olrT S w z a) - olrC S w z a) ≠ 0) :
+    |paperCorrected S w z a (outcome y0 τ w a) - τ|
+      ≤ (|baseline S z y0| + |τ| * (|amean (armT S z) (deg w) - nbar S w|
+          + |amean (armC S z) (deg w) - nbar S w|))
+        / |nbar S w * ((1 - olrT S w z a) - olrC S w z a)| := by
+  have hle : ∀ i, nT w a i ≤ deg w i := fun i =>
+    Finset.sum_le_sum fun j _ => mul_le_of_le_one_right (hw i j) (ind_le_one _)
+  have t0 : 0 ≤ 1 - olrT S w z a := by
+    rw [one_sub_olrT S w z a hT.ne']
+    exact div_nonneg (Finset.sum_nonneg fun i _ => nT_nonneg hw a i) hT.le
+  have t1 : 1 - olrT S w z a ≤ 1 := by
+    rw [one_sub_olrT S w z a hT.ne']
+    exact div_le_one_of_le₀ (Finset.sum_le_sum fun i _ => hle i) hT.le
+  have c0 : 0 ≤ olrC S w z a := by
+    rw [olrC_eq]
+    exact div_nonneg (Finset.sum_nonneg fun i _ => nT_nonneg hw a i) hC.le
+  have c1 : olrC S w z a ≤ 1 := by
+    rw [olrC_eq]
+    exact div_le_one_of_le₀ (Finset.sum_le_sum fun i _ => hle i) hC.le
+  rw [paperCorrected_sub S z y0 τ w a hT.ne' hC.ne' h, abs_div]
+  refine div_le_div_of_nonneg_right ?_ (abs_nonneg _)
+  refine (abs_add_le _ _).trans (add_le_add le_rfl ?_)
+  rw [abs_mul]
+  refine mul_le_mul_of_nonneg_left ((abs_sub _ _).trans ?_) (abs_nonneg _)
+  rw [abs_mul, abs_mul, abs_of_nonneg t0, abs_of_nonneg c0]
+  exact add_le_add (mul_le_of_le_one_right (abs_nonneg _) t1)
+    (mul_le_of_le_one_right (abs_nonneg _) c1)
+
 /-! ### Units: per-alter `τ` versus the ego-level full-treatment effect -/
 
 /-- [The mean ego-level full-treatment effect over `S` is `τ n̄`](goal) (from `fullEffect`). -/
@@ -199,7 +275,8 @@ lemma loss1 : lossW w z a 1 = 0 := by rw [lossW, Fin.sum_univ_four]; simp [w, a,
 
 end Ex1
 
-/-- **Counterexample to §6.4.** With [no spillover](goal) (`OLR_T = OLR_C = 0`), zero baseline
+/-- **An instance where the §6.4 estimator does not return `τ`.**
+With [no spillover](goal) (`OLR_T = OLR_C = 0`), zero baseline
 and `τ = 1`, [the paper's corrected estimator returns `1/2`](goal), because the treatment arm's
 mean degree (1) differs from the pooled `n̄ = 2`. The arm-specific estimator returns 1. -/
 theorem paperCorrected_counterexample :
@@ -220,52 +297,63 @@ theorem paperCorrected_counterexample :
 
 namespace Ex2
 
-/-- Egos 0, 1 treated, ego 2 control. Ego 0: alter 0; ego 1: alters 1–3; ego 2: alters 4, 5. -/
-def w (i : Fin 3) (j : Fin 6) : ℝ :=
-  if (i.val = 0 ∧ j.val = 0) ∨ (i.val = 1 ∧ 1 ≤ j.val ∧ j.val ≤ 3) ∨ (i.val = 2 ∧ 4 ≤ j.val)
-  then 1 else 0
+/-- Egos 0, 1 treated, egos 2, 3 control. Ego 0: alters 0–2; ego 1: alter 3; ego 2: alters 3, 4;
+ego 3: alters 3, 5. -/
+def w (i : Fin 4) (j : Fin 6) : ℝ :=
+  if (i.val = 0 ∧ j.val ≤ 2) ∨ (1 ≤ i.val ∧ j.val = 3) ∨ (i.val = 2 ∧ j.val = 4) ∨
+    (i.val = 3 ∧ j.val = 5) then 1 else 0
 
-/-- The ego treatments: egos 0 and 1 treated, ego 2 control. -/
-def z (i : Fin 3) : Bool := decide (i.val ≤ 1)
+/-- The ego treatments: egos 0 and 1 treated, egos 2 and 3 control. -/
+def z (i : Fin 4) : Bool := decide (i.val ≤ 1)
 
-/-- Only alter 0 is treated: ego 1 loses all three of its alters to control. -/
-def a (j : Fin 6) : Bool := decide (j.val = 0)
+/-- Alters 0–2 are treated. The shared alter 3 goes to control, two egos against one, so ego 1
+loses its only alter. This is the argmax rule with no ties (`Ex2.a_eq_argmax`). -/
+def a (j : Fin 6) : Bool := decide (j.val ≤ 2)
 
 lemma armT_eq : armT univ z = {0, 1} := by decide
-lemma armC_eq : armC univ z = {2} := by decide
+lemma armC_eq : armC univ z = {2, 3} := by decide
 
-lemma nT0 : nT w a 0 = 1 := by rw [nT, Fin.sum_univ_six]; simp [w, a]
-lemma nT1 : nT w a 1 = 0 := by rw [nT, Fin.sum_univ_six]; simp [w, a]
-lemma nT2 : nT w a 2 = 0 := by rw [nT, Fin.sum_univ_six]; simp [w, a]
-lemma deg0 : deg w 0 = 1 := by rw [deg, Fin.sum_univ_six]; simp [w]
-lemma deg1 : deg w 1 = 3 := by rw [deg, Fin.sum_univ_six]; simp [w]; norm_num
-lemma deg2 : deg w 2 = 2 := by rw [deg, Fin.sum_univ_six]; simp [w]; norm_num
-lemma loss0 : lossW w z a 0 = 0 := by rw [lossW, Fin.sum_univ_six]; simp [w, a, z]
-lemma loss1 : lossW w z a 1 = 3 := by rw [lossW, Fin.sum_univ_six]; simp [w, a, z]; norm_num
-lemma loss2 : lossW w z a 2 = 0 := by rw [lossW, Fin.sum_univ_six]; simp [w, a, z]
+lemma deg_val (i : Fin 4) : deg w i = if i.val = 0 then 3 else if i.val = 1 then 1 else 2 := by
+  rw [deg, Fin.sum_univ_six]; fin_cases i <;> norm_num [w]
+lemma nT_val (i : Fin 4) : nT w a i = if i.val = 0 then 3 else 0 := by
+  rw [nT, Fin.sum_univ_six]; fin_cases i <;> norm_num [w, a]
+lemma loss_val (i : Fin 4) : lossW w z a i = if i.val = 1 then 1 else 0 := by
+  have h : ∀ i, z i = decide (i.val ≤ 1) := fun _ => rfl
+  rw [lossW, Fin.sum_univ_six, h]; fin_cases i <;> simp [w, a]
+
+lemma sum_T (f : Fin 4 → ℝ) : ∑ i ∈ ({0, 1} : Finset (Fin 4)), f i = f 0 + f 1 :=
+  Finset.sum_pair (by decide)
+lemma sum_C (f : Fin 4 → ℝ) : ∑ i ∈ ({2, 3} : Finset (Fin 4)), f i = f 2 + f 3 :=
+  Finset.sum_pair (by decide)
 
 end Ex2
 
-/-- **Counterexample to the §6.3 identity with unweighted `α`.** Both arms have mean degree
-`n̄ = 2`, the baseline is zero and `τ = 1`. Then [`μ̂_naive = 1/2` but
-`τ n̄ (α_T − α_C) = 1`](goal), while [the OLR-based estimator is exact](goal). The paper's `α` must
-be weight-aggregated, which is what its OLR estimates are. -/
-theorem alpha_identity_counterexample :
+/-- **The unweighted `α` fails in one realization of the argmax rule.** 0/1 weights, no ties
+(`Ex2.a_eq_argmax`), zero baseline, and both arms have mean degree `n̄ = 2`. Then
+[`μ̂_naive = 3τ/2` but `τ n̄ (α_T − α_C) = τ`](goal), while [the OLR-based estimator returns
+`τ`](goal). Degree and treated fraction are correlated within the treatment arm. -/
+theorem alpha_identity_counterexample (τ : ℝ) :
     nbar univ Ex2.w = 2 ∧ amean (armT univ Ex2.z) (deg Ex2.w) = 2 ∧
     amean (armC univ Ex2.z) (deg Ex2.w) = 2 ∧
-    naive univ Ex2.z (outcome (fun _ => 0) 1 Ex2.w Ex2.a) = 1 / 2 ∧
-    1 * nbar univ Ex2.w * (alphaT univ Ex2.w Ex2.z Ex2.a - alphaC univ Ex2.w Ex2.z Ex2.a) = 1 ∧
-    paperCorrected univ Ex2.w Ex2.z Ex2.a (outcome (fun _ => 0) 1 Ex2.w Ex2.a) = 1 := by
-  have hn : nbar (univ : Finset (Fin 3)) Ex2.w = 2 := by
-    simp [nbar, amean, Fin.sum_univ_three, Ex2.deg0, Ex2.deg1, Ex2.deg2]; norm_num
-  refine ⟨hn, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [amean, Ex2.armT_eq, Ex2.deg0, Ex2.deg1]; norm_num
-  · simp [amean, Ex2.armC_eq, Ex2.deg2]
-  · simp [naive, amean, Ex2.armT_eq, Ex2.armC_eq, outcome, Ex2.nT0, Ex2.nT1, Ex2.nT2]
-  · simp [hn, alphaT, alphaC, amean, Ex2.armT_eq, Ex2.armC_eq, Ex2.nT0, Ex2.nT1, Ex2.nT2,
-      Ex2.deg0, Ex2.deg1, Ex2.deg2]
-  · simp [paperCorrected, naive, olrT, olrC, olr, hn, Ex2.armT_eq, Ex2.armC_eq, amean, outcome,
-      Ex2.nT0, Ex2.nT1, Ex2.nT2, Ex2.deg0, Ex2.deg1, Ex2.deg2, Ex2.loss0, Ex2.loss1, Ex2.loss2]
-    norm_num
+    naive univ Ex2.z (outcome (fun _ => 0) τ Ex2.w Ex2.a) = 3 * τ / 2 ∧
+    τ * nbar univ Ex2.w * (alphaT univ Ex2.w Ex2.z Ex2.a - alphaC univ Ex2.w Ex2.z Ex2.a) = τ ∧
+    paperCorrected univ Ex2.w Ex2.z Ex2.a (outcome (fun _ => 0) τ Ex2.w Ex2.a) = τ := by
+  have hn : nbar (univ : Finset (Fin 4)) Ex2.w = 2 := by
+    simp [nbar, amean, Fin.sum_univ_four, Ex2.deg_val]; norm_num
+  have hnaive : naive univ Ex2.z (outcome (fun _ => 0) τ Ex2.w Ex2.a) = 3 * τ / 2 := by
+    rw [naive, amean, amean, Ex2.armT_eq, Ex2.armC_eq, Ex2.sum_T, Ex2.sum_C]
+    simp [outcome, Ex2.nT_val]; ring
+  have hT : olrT univ Ex2.w Ex2.z Ex2.a = 1 / 4 := by
+    rw [olrT, olr, Ex2.armT_eq, Ex2.sum_T, Ex2.sum_T]
+    simp [Ex2.loss_val, Ex2.deg_val]; norm_num
+  have hC : olrC univ Ex2.w Ex2.z Ex2.a = 0 := by
+    rw [olrC, olr, Ex2.armC_eq, Ex2.sum_C]
+    simp [Ex2.loss_val]
+  refine ⟨hn, ?_, ?_, hnaive, ?_, ?_⟩
+  · rw [amean, Ex2.armT_eq, Ex2.sum_T]; simp [Ex2.deg_val]; norm_num
+  · rw [amean, Ex2.armC_eq, Ex2.sum_C]; simp [Ex2.deg_val]
+  · rw [hn, alphaT, alphaC, amean, amean, Ex2.armT_eq, Ex2.armC_eq, Ex2.sum_T, Ex2.sum_C]
+    simp [Ex2.nT_val, Ex2.deg_val]
+  · rw [paperCorrected, hnaive, hn, hT, hC]; ring
 
 end SuYan

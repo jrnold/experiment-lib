@@ -2,14 +2,14 @@
 Cortez, Eichhorn & Yu (arXiv:2205.14552v4), §2 and Appendix A: observation noise.
 
 The paper observes `Y^obs_{i,t} = Y_i(z^t) + ε_{i,t}` with `ε_{i,t}` iid `N(0, σ²)`, independent
-of the design. Only the mean and variance of the noise enter, so the noise here is any finite
-law (`η`, a design on a finite type, read through `e`) with mean zero and variance `σ²`.
-**The noise theorems are proved for such finite-support laws, not for Gaussian noise**: a
-Gaussian is not a `FiniteDesign`. The formulas are the same, since only the first two moments
-and independence are used. The
-joint law draws the assignment from any design `D` and then independent noise for every
-unit-stage pair (`joint`, Causalean's two-stage `compoundCore` through `mixDesign`).
+of the design. Only the first two moments and independence enter, so the noise here is any family
+of real random variables on a probability space, one per unit and stage, that are square
+integrable and pairwise independent, with mean zero and variance `σ²` (`Noise`). The Gaussian
+noise of Assumption 3 is `Noise.gaussian`. The joint law of assignment and noise is the product of
+the design's measure and the noise's measure (`joint`).
 
+* `integral_joint`, `variance_joint`: the mean and variance of `F(ω) + Σ_k c_k ε_k` under the joint
+  law. In `integral_joint` the coefficients may depend on the assignment.
 * `estObs`: the estimator on noisy observations, `Σ_t w_t (1/n) Σ_i (Y_i(z^t) + ε_{i,t})`.
 * `E_estObs`: the noise does not move the mean, so unbiasedness carries over
   (`unbiased_bernoulli_obs`).
@@ -22,14 +22,16 @@ unit-stage pair (`joint`, Causalean's two-stage `compoundCore` through `mixDesig
 module
 
 public import ExperimentLib.Papers.CortezEichhornYu.Variance
-public import ExperimentLib.Core.Design.MixtureDesign
+public import Causalean.Stat.FiniteDesign.MeasureBridge
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.MeasureTheory.Integral.Prod
 
 @[expose] public section
 
 open scoped BigOperators
-open Finset
+open Finset MeasureTheory ProbabilityTheory
 open Causalean.Experimentation.DesignBased
-open ExperimentLib
 
 set_option linter.unusedSectionVars false
 
@@ -37,45 +39,134 @@ namespace CortezEichhornYu
 
 variable {U : Type*} [Fintype U] [DecidableEq U]
 
-/-- [Observation noise](goal): [a finite noise law](hyp:η) read through [a real value](hyp:e)
-with [mean zero](hyp:mean) and [variance `σ²`](hyp:var). -/
-structure Noise (E : Type*) [Fintype E] where
-  /-- The finite noise law. -/
-  η : FiniteDesign E
-  /-- The real value read off each noise outcome. -/
-  e : E → ℝ
+/-- [Observation noise](goal) indexed by `K` on a probability space `E`: [real random
+variables](hyp:ε) that are [square integrable](hyp:memLp), [pairwise independent](hyp:indep), and
+have [mean zero](hyp:mean) and [variance `σ²`](hyp:var). They need not be Gaussian or
+identically distributed. -/
+structure Noise (K E : Type*) [MeasurableSpace E] where
+  /-- The law on the noise space. -/
+  μ : Measure E
+  prob : IsProbabilityMeasure μ
+  /-- The noise variables. -/
+  ε : K → E → ℝ
   /-- The noise variance `σ²`. -/
   σ2 : ℝ
-  mean : η.E e = 0
-  var : η.Var e = σ2
+  memLp : ∀ k, MemLp (ε k) 2 μ
+  mean : ∀ k, ∫ e, ε k e ∂μ = 0
+  var : ∀ k, Var[ε k; μ] = σ2
+  indep : Pairwise fun k l => IndepFun (ε k) (ε l) μ
 
-variable {E : Type*} [Fintype E]
+attribute [instance] Noise.prob
 
-/-- The [independent noise for every unit and stage](goal) of [a noise law](hyp:ν) over [`T + 1`
-stages](hyp:T). -/
-noncomputable def Noise.field (ν : Noise E) (U : Type*) [Fintype U] [DecidableEq U] (T : ℕ) :
-    FiniteDesign (U × Fin (T + 1) → E) :=
-  prodDesign fun _ => ν.η
+namespace Noise
 
-/-- The [joint law of assignment and noise](goal): [a design](hyp:D), then [independent
-noise](hyp:ν). -/
-noncomputable def joint {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (ν : Noise E) (T : ℕ) :
-    FiniteDesign (Ω × (U × Fin (T + 1) → E)) :=
-  mixDesign D fun _ => ν.field U T
+/-- [Gaussian noise](goal), the paper's Assumption 3: independent `N(0, v)` variables, one per
+index, as the coordinates of a product of Gaussian measures. -/
+noncomputable def gaussian (K : Type*) [Fintype K] (v : NNReal) : Noise K (K → ℝ) where
+  μ := Measure.pi fun _ => gaussianReal 0 v
+  prob := inferInstance
+  ε k e := e k
+  σ2 := v
+  memLp k := (memLp_id_gaussianReal' 2 (by simp)).comp_measurePreserving
+    (measurePreserving_eval (fun _ : K => gaussianReal 0 v) k)
+  mean k := by
+    have h := (measurePreserving_eval (fun _ : K => gaussianReal 0 v) k)
+    have h2 := integral_map (μ := Measure.pi fun _ : K => gaussianReal 0 v)
+      (φ := Function.eval k) h.measurable.aemeasurable (f := fun x : ℝ => x)
+      measurable_id.aestronglyMeasurable
+    rw [h.map_eq, integral_id_gaussianReal] at h2
+    exact h2.symm
+  var k := by
+    have h := (measurePreserving_eval (fun _ : K => gaussianReal 0 v) k)
+    have h2 := h.variance_fun_comp (f := fun x : ℝ => x) measurable_id.aemeasurable
+    exact h2.trans variance_id_gaussianReal
+  indep k l hkl :=
+    (iIndepFun_pi (μ := fun _ : K => gaussianReal 0 v) (X := fun _ (x : ℝ) => x)
+      fun _ => measurable_id.aemeasurable).indepFun hkl
+
+variable {K E : Type*} [MeasurableSpace E] (ν : Noise K E)
+
+lemma σ2_nonneg [Nonempty K] : 0 ≤ ν.σ2 := by
+  obtain ⟨k⟩ := ‹Nonempty K›
+  rw [← ν.var k]
+  exact variance_nonneg _ _
+
+variable [Fintype K]
+
+lemma memLp_lin (c : K → ℝ) : MemLp (fun e => ∑ k, c k * ν.ε k e) 2 ν.μ :=
+  memLp_finsetSum _ fun k _ => (ν.memLp k).const_mul (c k)
+
+/-- [`Var(Σ_k c_k ε_k) = σ² Σ_k c_k²`](goal). -/
+lemma variance_lin (c : K → ℝ) :
+    Var[fun e => ∑ k, c k * ν.ε k e; ν.μ] = ∑ k, c k ^ 2 * ν.σ2 := by
+  have h := IndepFun.variance_sum (μ := ν.μ) (X := fun k e => c k * ν.ε k e) (s := univ)
+    (fun k _ => (ν.memLp k).const_mul (c k))
+    (fun k _ l _ hkl => (ν.indep hkl).comp (measurable_const_mul (c k))
+      (measurable_const_mul (c l)))
+  have e : (∑ k, fun e => c k * ν.ε k e) = fun e => ∑ k, c k * ν.ε k e := by
+    ext e; simp
+  rw [e] at h
+  rw [h]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [variance_const_mul, ν.var k]
+
+end Noise
+
+section Joint
+
+variable {Ω K E : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+  [Fintype K] [MeasurableSpace E] (D : FiniteDesign Ω) (ν : Noise K E)
+
+/-- The [joint law of assignment and noise](goal): [the design](hyp:D) and [the noise](hyp:ν) are
+independent. -/
+noncomputable def joint : Measure (Ω × E) := D.toMeasure.prod ν.μ
+
+instance : IsProbabilityMeasure (joint D ν) := by unfold joint; infer_instance
+
+/-- **Mean under the joint law.** For [a statistic of the assignment](hyp:F) and [noise
+coefficients that may depend on the assignment](hyp:c), [the mean of `F(ω) + Σ_k c_k(ω) ε_k` is
+`E[F]`](goal). -/
+theorem integral_joint (F : Ω → ℝ) (c : Ω → K → ℝ) :
+    ∫ p, (F p.1 + ∑ k, c p.1 k * ν.ε k p.2) ∂(joint D ν) = D.E F := by
+  unfold joint
+  have hF : Integrable F D.toMeasure := (D.memLp_toMeasure F 1).integrable le_rfl
+  have hc : ∀ k, Integrable (fun p : Ω × E => c p.1 k * ν.ε k p.2) (D.toMeasure.prod ν.μ) :=
+    fun k => ((D.memLp_toMeasure (fun ω => c ω k) 1).integrable le_rfl).mul_prod
+      ((ν.memLp k).integrable (by norm_num))
+  rw [integral_add (hF.comp_fst ν.μ) (integrable_finsetSum _ fun k _ => hc k),
+    integral_finsetSum _ fun k _ => hc k]
+  have h0 : ∀ k, ∫ p : Ω × E, c p.1 k * ν.ε k p.2 ∂(D.toMeasure.prod ν.μ) = 0 := by
+    intro k
+    rw [integral_prod_mul (fun ω => c ω k) (ν.ε k), ν.mean k, mul_zero]
+  rw [Finset.sum_eq_zero fun k _ => h0 k, add_zero, integral_fun_fst]
+  simp [D.integral_toMeasure]
+
+lemma memLp_joint (F : Ω → ℝ) (c : K → ℝ) :
+    MemLp (fun p : Ω × E => F p.1 + ∑ k, c k * ν.ε k p.2) 2 (joint D ν) :=
+  ((D.memLp_toMeasure F 2).comp_fst ν.μ).add ((ν.memLp_lin c).comp_snd D.toMeasure)
+
+/-- **Variance under the joint law.** For [a statistic of the assignment](hyp:F) and [fixed noise
+coefficients](hyp:c), [`Var(F(ω) + Σ_k c_k ε_k) = Var(F) + σ² Σ_k c_k²`](goal). -/
+theorem variance_joint (F : Ω → ℝ) (c : K → ℝ) :
+    Var[fun p => F p.1 + ∑ k, c k * ν.ε k p.2; joint D ν] = D.Var F + ∑ k, c k ^ 2 * ν.σ2 := by
+  unfold joint
+  rw [variance_add_prod (D.memLp_toMeasure F 2) (ν.memLp_lin c), D.variance_toMeasure,
+    ν.variance_lin]
+
+end Joint
 
 /-- The [estimate from noisy observations](goal) `Σ_t w_t (1/n) Σ_i (Y_i(z^t) + ε_{i,t})` for
-[the model](hyp:M), [nodes](hyp:x,T), [stage assignments](hyp:z), [the noise value](hyp:e) and
-[a noise draw](hyp:ε). -/
-noncomputable def estObs (M : Model U) (x : ℕ → ℝ) (T : ℕ) (z : ℕ → U → Bool) (e : E → ℝ)
-    (ε : U × Fin (T + 1) → E) : ℝ :=
-  ∑ t : Fin (T + 1), wt x T t * ((1 / (Fintype.card U : ℝ)) * ∑ i, (M.Y i (z t) + e (ε (i, t))))
+[the model](hyp:M), [nodes](hyp:x,T), [stage assignments](hyp:z) and [the noise values](hyp:ε). -/
+noncomputable def estObs (M : Model U) (x : ℕ → ℝ) (T : ℕ) (z : ℕ → U → Bool)
+    (ε : U × Fin (T + 1) → ℝ) : ℝ :=
+  ∑ t : Fin (T + 1), wt x T t * ((1 / (Fintype.card U : ℝ)) * ∑ i, (M.Y i (z t) + ε (i, t)))
 
-omit [DecidableEq U] [Fintype E] in
+omit [DecidableEq U] in
 /-- [The noisy estimate is the noiseless one plus a linear combination of the noise](goal). -/
-theorem estObs_eq (M : Model U) (x : ℕ → ℝ) (T : ℕ) (z : ℕ → U → Bool) (e : E → ℝ)
-    (ε : U × Fin (T + 1) → E) :
-    estObs M x T z e ε = est M x T z
-      + ∑ k : U × Fin (T + 1), wt x T k.2 / (Fintype.card U : ℝ) * e (ε k) := by
+theorem estObs_eq (M : Model U) (x : ℕ → ℝ) (T : ℕ) (z : ℕ → U → Bool)
+    (ε : U × Fin (T + 1) → ℝ) :
+    estObs M x T z ε = est M x T z
+      + ∑ k : U × Fin (T + 1), wt x T k.2 / (Fintype.card U : ℝ) * ε k := by
   unfold estObs est
   rw [← Fin.sum_univ_eq_sum_range (fun t => wt x T t * ((1 / (Fintype.card U : ℝ)) *
     ∑ i, M.Y i (z t)))]
@@ -88,78 +179,61 @@ theorem estObs_eq (M : Model U) (x : ℕ → ℝ) (T : ℕ) (z : ℕ → U → B
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
 
-variable {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω) (Z : ℕ → Ω → U → Bool) (ν : Noise E)
+section Estimator
 
-lemma E_noise_lin (T : ℕ) (c : U × Fin (T + 1) → ℝ) :
-    (ν.field U T).E (fun ε => ∑ k, c k * ν.e (ε k)) = 0 := by
-  unfold Noise.field
-  rw [FiniteDesign.E_sum]
-  refine Finset.sum_eq_zero fun k _ => ?_
-  rw [FiniteDesign.E_const_mul, FiniteDesign.E_prod_apply (fun _ => ν.η) k ν.e, ν.mean, mul_zero]
+variable {Ω E : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+  [MeasurableSpace E] (D : FiniteDesign Ω) (Z : ℕ → Ω → U → Bool)
 
-lemma Var_noise_lin (T : ℕ) (a : ℝ) (c : U × Fin (T + 1) → ℝ) :
-    (ν.field U T).Var (fun ε => a + ∑ k, c k * ν.e (ε k)) = ∑ k, c k ^ 2 * ν.σ2 := by
-  have h : (ν.field U T).Var (fun ε => a + ∑ k, c k * ν.e (ε k))
-      = (ν.field U T).Var (fun ε => ∑ k, c k * ν.e (ε k)) := by
-    unfold FiniteDesign.Var
-    rw [FiniteDesign.E_add, FiniteDesign.E_const]
-    refine (ν.field U T).E_congr fun ε => ?_
-    ring
-  rw [h]
-  unfold Noise.field
-  rw [FiniteDesign.Var_prod_linear_comb (fun _ => ν.η) c (fun _ => ν.e)]
-  simp only [ν.var]
-
+omit [DecidableEq U] in
 /-- **The noise does not move the mean.** Under [any design](hyp:D) with [mean-zero
 noise](hyp:ν), [`E[estObs] = E[est]`](goal). -/
-theorem E_estObs (M : Model U) (x : ℕ → ℝ) (T : ℕ) :
-    (joint D ν T).E (fun ωε => estObs M x T (fun t => Z t ωε.1) ν.e ωε.2)
+theorem E_estObs (M : Model U) (x : ℕ → ℝ) (T : ℕ) (ν : Noise (U × Fin (T + 1)) E) :
+    ∫ p, estObs M x T (fun t => Z t p.1) (fun k => ν.ε k p.2) ∂(joint D ν)
       = D.E (fun ω => est M x T (fun t => Z t ω)) := by
-  unfold joint
-  rw [E_mixDesign]
-  refine D.E_congr fun ω => ?_
   simp only [estObs_eq]
-  rw [FiniteDesign.E_add, FiniteDesign.E_const]
-  have := E_noise_lin (U := U) ν T (fun k => wt x T k.2 / (Fintype.card U : ℝ))
-  rw [this, add_zero]
+  exact integral_joint D ν (fun ω => est M x T (fun t => Z t ω))
+    (fun _ k => wt x T k.2 / (Fintype.card U : ℝ))
 
+omit [DecidableEq U] in
 /-- **Exact variance with noise.** Under [any design](hyp:D) with [independent noise of mean zero
 and variance `σ²`](hyp:ν), [`Var[estObs] = Var[est] + (σ²/n) Σ_t w_t²`](goal). -/
-theorem var_estObs (M : Model U) (x : ℕ → ℝ) (T : ℕ) :
-    (joint D ν T).Var (fun ωε => estObs M x T (fun t => Z t ωε.1) ν.e ωε.2)
+theorem var_estObs (M : Model U) (x : ℕ → ℝ) (T : ℕ) (ν : Noise (U × Fin (T + 1)) E) :
+    Var[fun p => estObs M x T (fun t => Z t p.1) (fun k => ν.ε k p.2); joint D ν]
       = D.Var (fun ω => est M x T (fun t => Z t ω))
         + ν.σ2 / (Fintype.card U : ℝ) * ∑ t ∈ range (T + 1), wt x T t ^ 2 := by
-  unfold joint
-  rw [var_mixDesign]
-  have hcond : ∀ ω, (ν.field U T).E (fun ε => estObs M x T (fun t => Z t ω) ν.e ε)
-      = est M x T (fun t => Z t ω) := by
-    intro ω
-    simp only [estObs_eq]
-    rw [FiniteDesign.E_add, FiniteDesign.E_const,
-      E_noise_lin ν T (fun k => wt x T k.2 / (Fintype.card U : ℝ)), add_zero]
-  have hvar : ∀ ω, (ν.field U T).Var (fun ε => estObs M x T (fun t => Z t ω) ν.e ε)
-      = ν.σ2 / (Fintype.card U : ℝ) * ∑ t ∈ range (T + 1), wt x T t ^ 2 := by
-    intro ω
-    simp only [estObs_eq]
-    rw [Var_noise_lin ν T _ (fun k => wt x T k.2 / (Fintype.card U : ℝ)),
-      Fintype.sum_prod_type, ← Fin.sum_univ_eq_sum_range (fun t => wt x T t ^ 2),
-      Finset.mul_sum, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun t _ => ?_
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    rcases Nat.eq_zero_or_pos (Fintype.card U) with hn | hn
-    · simp [hn]
-    · have hn' : (Fintype.card U : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-      field_simp
-  simp only [hcond, hvar, FiniteDesign.E_const]
-  ring
+  simp only [estObs_eq]
+  rw [variance_joint D ν (fun ω => est M x T (fun t => Z t ω))
+    (fun k => wt x T k.2 / (Fintype.card U : ℝ))]
+  congr 1
+  rw [Fintype.sum_prod_type, ← Fin.sum_univ_eq_sum_range (fun t => wt x T t ^ 2),
+    Finset.mul_sum, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  rcases Nat.eq_zero_or_pos (Fintype.card U) with hn | hn
+  · simp [hn]
+  · have hn' : (Fintype.card U : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    field_simp
 
-/-- **Theorem `thm:ga_bern_var`, unbiasedness with noise.** -/
-theorem unbiased_bernoulli_obs {T : ℕ} (P : Schedule T) (hx : Distinct P.p T) (M : Model U)
-    {β : ℕ} (hβ : M.HasDegree β) (hβT : β ≤ T) :
-    (joint (P.design U) ν T).E (fun sε => estObs M P.p T (fun t => treat t sε.1) ν.e sε.2)
+omit [DecidableEq U] in
+lemma memLp_estObs (M : Model U) (x : ℕ → ℝ) (T : ℕ) (ν : Noise (U × Fin (T + 1)) E) :
+    MemLp (fun p : Ω × E => estObs M x T (fun t => Z t p.1) (fun k => ν.ε k p.2)) 2
+      (joint D ν) := by
+  simp only [estObs_eq]
+  exact memLp_joint D ν (fun ω => est M x T (fun t => Z t ω))
+    (fun k => wt x T k.2 / (Fintype.card U : ℝ))
+
+/-- **Theorem `thm:ga_bern_var`, unbiasedness with noise.** Under [the staggered Bernoulli design
+with schedule `p`](hyp:P), [distinct probabilities](hyp:hx), [a model of degree at most
+`β ≤ T`](hyp:hβ,hβT) and [independent mean-zero noise](hyp:ν), [the estimator on the noisy
+outcomes is unbiased for the TTE](goal). -/
+theorem unbiased_bernoulli_obs {T : ℕ} (ν : Noise (U × Fin (T + 1)) E) (P : Schedule T)
+    (hx : Distinct P.p T) (M : Model U) {β : ℕ} (hβ : M.HasDegree β) (hβT : β ≤ T) :
+    ∫ p, estObs M P.p T (fun t => treat t p.1) (fun k => ν.ε k p.2) ∂(joint (P.design U) ν)
       = M.tte := by
-  rw [E_estObs (P.design U) (fun t s => treat t s) ν M P.p T]
+  rw [E_estObs (P.design U) (fun t s => treat t s) M P.p T ν]
   exact unbiased_bernoulli P hx M hβ hβT
+
+end Estimator
 
 /-- [`Σ_t w_t² ≤ 4(T + 1) Δ^{−2T}`](goal) under [the hypotheses of
 `abs_wt_le`](hyp:hΔ,hgap,h0,h1). -/
@@ -176,24 +250,32 @@ theorem sum_wt_sq_le {x : ℕ → ℝ} {T : ℕ} {Δ : ℝ} (hΔ : 0 < Δ)
         push_cast
         ring
 
+/-- `σ²/n ≥ 0`; for an empty population this is `σ²/0 = 0`. -/
+lemma Noise.σ2_div_card_nonneg {E : Type*} [MeasurableSpace E] {T : ℕ}
+    (ν : Noise (U × Fin (T + 1)) E) : 0 ≤ ν.σ2 / (Fintype.card U : ℝ) := by
+  rcases isEmpty_or_nonempty U with h | h
+  · simp
+  · exact div_nonneg ν.σ2_nonneg (Nat.cast_nonneg _)
+
 /-- **Theorem `thm:ga_bern_var`, variance with noise.** Under the hypotheses of
-`var_bernoulli_le` and [independent noise of variance `σ² ≥ 0`](hyp:ν,hσ), [`Var ≤ 4(T + 1)²
+`var_bernoulli_le` and [independent noise of variance `σ²`](hyp:ν), [`Var ≤ 4(T + 1)²
 d_in d_out Y_max²/(n Δ^{2T}) + 4(T + 1) σ²/(n Δ^{2T})`](goal). -/
-theorem var_bernoulli_obs_le {T : ℕ} (P : Schedule T) {Δ : ℝ} (hΔ : 0 < Δ)
+theorem var_bernoulli_obs_le {E : Type*} [MeasurableSpace E] {T : ℕ}
+    (ν : Noise (U × Fin (T + 1)) E) (P : Schedule T) {Δ : ℝ} (hΔ : 0 < Δ)
     (hgap : ∀ t < T, P.p t + Δ ≤ P.p (t + 1)) (M : Model U) {N : U → Finset U}
     (hN : M.Supported N) {dIn dOut : ℕ} (hin : ∀ i, (N i).card ≤ dIn)
     (hout : ∀ j, (univ.filter fun i => j ∈ N i).card ≤ dOut) {Y : ℝ}
-    (hY : ∀ i, M.absSum i ≤ Y) (hσ : 0 ≤ ν.σ2) :
-    (joint (P.design U) ν T).Var (fun sε => estObs M P.p T (fun t => treat t sε.1) ν.e sε.2)
+    (hY : ∀ i, M.absSum i ≤ Y) :
+    Var[fun p => estObs M P.p T (fun t => treat t p.1) (fun k => ν.ε k p.2);
+        joint (P.design U) ν]
       ≤ 4 * (T + 1) ^ 2 * (dIn * dOut) * Y ^ 2 / ((Fintype.card U : ℝ) * Δ ^ (2 * T))
         + 4 * (T + 1) * ν.σ2 / ((Fintype.card U : ℝ) * Δ ^ (2 * T)) := by
-  rw [var_estObs (P.design U) (fun t s => treat t s) ν M P.p T]
+  rw [var_estObs (P.design U) (fun t s => treat t s) M P.p T ν]
   refine add_le_add (var_bernoulli_le P hΔ hgap M hN hin hout hY) ?_
   have h := sum_wt_sq_le hΔ hgap (fun t _ => P.p_nonneg t) (fun t ht => P.p_le_one ht)
-  have hn : (0 : ℝ) ≤ Fintype.card U := Nat.cast_nonneg _
   calc ν.σ2 / (Fintype.card U : ℝ) * ∑ t ∈ range (T + 1), wt P.p T t ^ 2
       ≤ ν.σ2 / (Fintype.card U : ℝ) * (4 * (T + 1) / Δ ^ (2 * T)) :=
-        mul_le_mul_of_nonneg_left h (div_nonneg hσ hn)
+        mul_le_mul_of_nonneg_left h ν.σ2_div_card_nonneg
     _ = 4 * (T + 1) * ν.σ2 / ((Fintype.card U : ℝ) * Δ ^ (2 * T)) := by
         rw [div_mul_div_comm]; ring
 

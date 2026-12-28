@@ -19,12 +19,14 @@ parts of Theorem 1. See `docs/notes/pollmann-proof-check.md`.
   (`zTerm_local`), so individuals whose read sets are disjoint are independent
   (`spatialDepGraph`). With bounded outcomes and weights, a dependency degree `mₙ` with
   `mₙ⁴/|𝕊| → 0`, `|𝕀| ≤ ρ|𝕊|` and `√|𝕊| σ ≥ σ_min > 0`, the growing-degree dependency-graph CLT
-  (`Deps/GrowingDegreeCLT.lean`) gives `(τ̃ − τ_marg)/σ ⇒ N(0, 1)`. The paper proves (v) under
-  the weaker Assumption 3(b) through Jenish and Prucha's mixing CLT; that version is not
-  formalized.
+  (`Statistics/DesignBased/GrowingDegreeCLT.lean`) gives `(τ̃ − τ_marg)/σ ⇒ N(0, 1)`. The paper
+  proves (v) under the weaker Assumption 3(b) through Jenish and Prucha's mixing CLT; that version
+  is not formalized.
 * **Theorem 4** `tendstoInProb_typeMean_sq_err`: with probabilities constant within types
   (Assumption 5), `E ∑_s (π̂_s − π_s)² = ∑_s π_s(1 − π_s)/n_{Z_s} ≤ |ℤ|/4` (`E_sum_sq_typeMean_le`),
   so by Markov `|𝕊|^{-1} ∑_s (π̂_s − π_s)² = o_p(|𝕊|^{-1/2})` when `|ℤ| = o(√|𝕊|)`.
+  `typeMean_rate_and_zero` is the theorem as printed, with the sum over the candidate set and
+  `π̂_s = 0` outside it (`Pr_typeMean_eq_zero`).
 -/
 module
 
@@ -581,7 +583,7 @@ read set meets those of at most `mₙ` individuals](hyp:hdeg) (itself included),
 [`|𝕀| ≤ ρ|𝕊|`](hyp:hI), [`mₙ⁴/|𝕊| → 0`](hyp:hrate) and [`√|𝕊| σ ≥ σ_min > 0`](hyp:hσmin,hσ) (the
 paper's `1/σ = O(√|𝕊|)`). Then [`(τ̃(d) − τ_marg(d))/σ ⇒ N(0, 1)`](goal): its CDF converges
 pointwise to `Φ`. Here `σ² = Var τ̃(d)`. The proof is the dependency-graph CLT of
-`Deps/GrowingDegreeCLT.lean` in place of Jenish and Prucha's mixing CLT. -/
+`Statistics/DesignBased/GrowingDegreeCLT.lean` in place of Jenish and Prucha's mixing CLT. -/
 theorem tauTilde_clt (π : ∀ n, C n → ℝ) {c : ℝ} (hc : 0 < c) (hp0 : ∀ n s, 0 < π n s)
     (hp1 : ∀ n s, π n s ≤ 1 - c) (w : ∀ n, I n → C n → ℝ) (hw : ∀ n i s, 0 ≤ w n i s) (W : ℝ)
     (hW : 0 ≤ W) (hWi : ∀ n i, ∑ s, w n i s ≤ W) (Y : ∀ n, I n → (C n → Bool) → ℝ) (B : ℝ)
@@ -785,6 +787,26 @@ lemma sum_inv_typeCount : ∑ s, 1 / typeCount Zt s = ((univ.image Zt).card : �
     simp only [typeCount, hs0]
   rw [hcard, mul_one_div_cancel (typeCount_pos Zt s0).ne', Nat.cast_one]
 
+omit [DecidableEq C] in
+/-- Over [any set of locations](hyp:S), [`∑_{s ∈ S} 1/n_{Z_s}` is at most the number
+of types present in `S`](goal). -/
+lemma sum_inv_typeCount_le (S : Finset C) :
+    ∑ s ∈ S, 1 / typeCount Zt s ≤ ((S.image Zt).card : ℝ) := by
+  rw [← Finset.sum_fiberwise_of_maps_to (s := S) (t := S.image Zt) (g := Zt)
+    (fun s hs => Finset.mem_image_of_mem Zt hs), Finset.card_eq_sum_ones, Nat.cast_sum]
+  refine Finset.sum_le_sum fun τ hτ => ?_
+  obtain ⟨s0, -, hs0⟩ := Finset.mem_image.mp hτ
+  have hc : ∀ s ∈ S.filter (fun s => Zt s = τ), 1 / typeCount Zt s = 1 / typeCount Zt s0 := by
+    intro s hs
+    have : Zt s = Zt s0 := by rw [(Finset.mem_filter.mp hs).2, hs0]
+    simp only [typeCount, this]
+  rw [Finset.sum_congr rfl hc, Finset.sum_const, nsmul_eq_mul, mul_one_div,
+    div_le_iff₀ (typeCount_pos Zt s0), Nat.cast_one, one_mul]
+  unfold typeCount
+  exact_mod_cast Finset.card_le_card fun s hs => by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
+    rw [hs.2, hs0]
+
 variable (π : C → ℝ) (hp0 : ∀ s, 0 ≤ π s) (hp1 : ∀ s, π s < 1)
   (hπ : ∀ s t, Zt s = Zt t → π s = π t)
 include hπ
@@ -832,6 +854,47 @@ theorem E_sum_sq_typeMean_le :
   rw [div_le_div_iff₀ hpos (by norm_num), div_mul_eq_mul_div, one_mul,
     le_div_iff₀ hpos]
   nlinarith [sq_nonneg (π s - 1 / 2)]
+
+/-- **Theorem 4, finite form over a subset.** Under independent assignment with [probabilities
+constant within types](hyp:hπ), for [any set of locations](hyp:S), [`E ∑_{s ∈ S} (π̂_s − π_s)²` is
+at most a quarter of the number of types present in `S`](goal). -/
+theorem E_sum_sq_typeMean_le_on (S : Finset C) :
+    (bern π hp0 hp1).E (fun z => ∑ s ∈ S, (typeMean Zt z s - π s) ^ 2)
+      ≤ ((S.image Zt).card : ℝ) / 4 := by
+  rw [FiniteDesign.E_sum]
+  simp only [E_sq_typeMean Zt π hp0 hp1 hπ]
+  refine le_trans ?_ (div_le_div_of_nonneg_right (sum_inv_typeCount_le Zt S) (by norm_num))
+  rw [Finset.sum_div]
+  refine Finset.sum_le_sum fun s _ => ?_
+  have hpos := typeCount_pos Zt s
+  rw [div_le_div_iff₀ hpos (by norm_num), div_mul_eq_mul_div, one_mul, le_div_iff₀ hpos]
+  nlinarith [sq_nonneg (π s - 1 / 2)]
+
+/-- **Theorem 4, second conclusion.** Under independent assignment with [probabilities constant
+within types](hyp:hπ), a location with [`π_s = 0`](hyp:hs), that is, one outside the candidate set,
+has [`π̂_s = 0` with probability one](goal): no location of its type is ever realized. -/
+theorem Pr_typeMean_eq_zero {s : C} (hs : π s = 0) :
+    (bern π hp0 hp1).Pr (fun z => typeMean Zt z s = 0) = 1 := by
+  rw [← (bern π hp0 hp1).p_sum]
+  unfold FiniteDesign.Pr FiniteDesign.E FiniteDesign.ind
+  refine Finset.sum_congr rfl fun z _ => ?_
+  by_cases h : ∃ t, Zt t = Zt s ∧ z t = true
+  · obtain ⟨t, ht, hzt⟩ := h
+    have : (bern π hp0 hp1).p z = 0 := by
+      change ∏ s, (coinDesign (π s) (hp0 s) (hp1 s).le).p (z s) = 0
+      refine Finset.prod_eq_zero (Finset.mem_univ t) ?_
+      rw [hzt]
+      exact (hπ t s ht).trans hs
+    rw [this, zero_mul]
+  · push Not at h
+    have : typeMean Zt z s = 0 := by
+      unfold typeMean
+      rw [Finset.sum_eq_zero fun t _ => ?_, zero_div]
+      split_ifs with h1 h2
+      · exact absurd h2 (h t h1)
+      · rfl
+      · rfl
+    rw [if_pos this, mul_one]
 
 end TypeMeanRate
 
@@ -889,6 +952,49 @@ theorem tendstoInProb_typeMean_sq_err (Zt : ∀ n, C n → T n) (π : ∀ n, C n
           exact key N (Real.sqrt N) _ hs (Real.mul_self_sqrt hN.le).symm
         · have h0 : N = 0 := hN.symm
           simp [h0]
+
+/-- **Theorem 4, both conclusions.** The known set `𝕊̃` of locations is `C n`, and the candidate
+set is `𝕊 = {s : π_s > 0}`. Along a sequence of populations with independent assignment ([`π_s ∈
+[0, 1)`](hyp:hp0,hp1)) and [probabilities constant within types](hyp:hπ) (Assumption 5), if [the
+number of types present in `𝕊` is `o(√|𝕊|)`](hyp:hZ), then [`√|𝕊| · |𝕊|⁻¹ ∑_{s ∈ 𝕊} (π̂_s −
+π_s)² → 0` in probability, and `π̂_s = 0` with probability one for every `s ∈ 𝕊̃ ∖ 𝕊`](goal).
+Nothing is assumed about the number of locations or types outside `𝕊`. -/
+theorem typeMean_rate_and_zero (Zt : ∀ n, C n → T n) (π : ∀ n, C n → ℝ)
+    (hp0 : ∀ n s, 0 ≤ π n s)
+    (hp1 : ∀ n s, π n s < 1) (hπ : ∀ n s t, Zt n s = Zt n t → π n s = π n t)
+    (hZ : Tendsto (fun n => (((univ.filter fun s => 0 < π n s).image (Zt n)).card : ℝ)
+      / Real.sqrt ((univ.filter fun s => 0 < π n s).card)) atTop (𝓝 0)) :
+    FiniteDesign.TendstoInProb (fun n => bern (π n) (hp0 n) (hp1 n))
+        (fun n z => Real.sqrt ((univ.filter fun s => 0 < π n s).card)
+            / (univ.filter fun s => 0 < π n s).card
+          * ∑ s ∈ univ.filter (fun s => 0 < π n s), (typeMean (Zt n) z s - π n s) ^ 2)
+        (fun _ => 0)
+      ∧ ∀ n s, ¬ 0 < π n s →
+          (bern (π n) (hp0 n) (hp1 n)).Pr (fun z => typeMean (Zt n) z s = 0) = 1 := by
+  refine ⟨fun ε hε => ?_, fun n s hs => Pr_typeMean_eq_zero (Zt n) (π n) (hp0 n) (hp1 n) (hπ n)
+    (le_antisymm (not_lt.mp hs) (hp0 n s))⟩
+  have hlim := hZ.div_const (4 * ε)
+  rw [zero_div] at hlim
+  refine squeeze_zero (fun n => FiniteDesign.Pr_nonneg _ _) (fun n => ?_) hlim
+  set D := bern (π n) (hp0 n) (hp1 n)
+  set S := univ.filter fun s => 0 < π n s
+  set N : ℝ := (S.card : ℝ)
+  have hN : 0 ≤ N := Nat.cast_nonneg _
+  have hk : 0 ≤ Real.sqrt N / N := div_nonneg (Real.sqrt_nonneg _) hN
+  have hX : ∀ z, 0 ≤ Real.sqrt N / N * ∑ s ∈ S, (typeMean (Zt n) z s - π n s) ^ 2 :=
+    fun z => mul_nonneg hk (Finset.sum_nonneg fun s _ => sq_nonneg _)
+  calc D.Pr (fun z => ε ≤ |Real.sqrt N / N * ∑ s ∈ S, (typeMean (Zt n) z s - π n s) ^ 2 - 0|)
+      = D.Pr (fun z => ε ≤ Real.sqrt N / N * ∑ s ∈ S, (typeMean (Zt n) z s - π n s) ^ 2) :=
+        D.Pr_congr _ _ fun z => by rw [sub_zero, abs_of_nonneg (hX z)]
+    _ ≤ D.E (fun z => Real.sqrt N / N * ∑ s ∈ S, (typeMean (Zt n) z s - π n s) ^ 2) / ε :=
+        pr_ge_le_E_div D _ hX hε
+    _ ≤ Real.sqrt N / N * (((S.image (Zt n)).card : ℝ) / 4) / ε := by
+        rw [FiniteDesign.E_const_mul]
+        exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+          (E_sum_sq_typeMean_le_on (Zt n) (π n) (hp0 n) (hp1 n) (hπ n) S) hk) hε.le
+    _ = ((S.image (Zt n)).card : ℝ) / Real.sqrt N / (4 * ε) := by
+        rw [Real.sqrt_div_self']
+        ring
 
 end Thm4
 

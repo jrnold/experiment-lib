@@ -43,31 +43,34 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `BrightDelarueLobel.Paper.witness_thm_10_cond_mirror` (Theorem 10): An instance with `β < 0` where the mirror of condition (19) holds.
 - `BrightDelarueLobel.Paper.witness_thm_5` (Theorem 5): The selections in `thm_5_instance` exist: the explicit matching and the constant dual.
 
-### Not formalized
+### Not yet formalized
 
-- **Definition 1**: The finite-`τ` global treatment effect; the formal results use its fluid limit `delta`.
-- **Assumption 1**: The LP is blind to treatment status. No formal result needs it.
-- **Definition 2**: The finite-`τ` RCT estimator; its fluid limit is the definition `rct`.
 - **Theorem 1** (nit): The fluid limit of the average total value (law of large numbers for the matching LP). The almost sure convergence of the solutions needs them to be unique at `(λ, π)`, which the proof assumes and the statement leaves to the word "the".
 - **Corollary 1**: The fluid limit of the global treatment effect; `delta` is defined as its right side.
-- **Assumption 2** (remark): Uniqueness of the optimal primal and dual solutions. The results proved here hold for any optimal primal and any optimal dual; the limit results, not proved here, rely on it.
-- **Assumption 3**: Sign consistency of `β`. It enters as the hypothesis `hsign` of Theorems 2 and 4.
-- **Definition 4**: The Two-LP estimator.
 - **Proposition 3**: The simplified form of the Two-LP estimator.
 - **Theorem 3**: The Two-LP estimator is unbiased in the fluid limit.
 - **Proposition 4** (nit): A worst case for the Two-LP estimator. The stated biases are limits as the number of types in the construction grows, not values at a finite marketplace, as the proof's `o(1/n)` terms show.
-- **Definition 5**: The finite-`τ` SP estimator; its fluid limit is the definition `sp`.
 - **Proposition 5**: The fluid limit of the SP estimator; `sp` is defined as its right side.
-- **Definition 6**: The finite-sample partial-treatment value function `Ψ_τ`.
 - **Theorem 6** (minor): `E[Δ̂^τ_SP] = Ψ'_τ(ρ)`. Its Poisson step is Lemma 5, proved; the rest is not. If `A` is an optimal dual, the identity needs integer capacities `τk`, which the statement omits.
 - **Theorem 7**: Local linearity of the integral matching function.
-- **Definition 8**: The secondary shadow price.
 - **Proposition 8** (remark): Complementary slackness for secondary metrics. As an existence statement it is empty (take the identity matrix); the content is the construction in the proof.
 - **Theorem 11** (minor): Undersupply and oversupply in bipartite matching. The `≠ 0` of part (b) fails if `β = 0`, or if the supply rate tends to `0` with the demand rate fixed.
 - **Lemma 1**: The scaled matching problem.
 - **Lemma 2**: The maximum of scaled Poisson variables.
 - **Lemma 3**: The derivative of a Poisson expectation in its rate.
 - **Lemma 4**: An intermediate derivative step for Theorem 6.
+
+### Definitions and assumptions, not formalized
+
+- **Definition 1**: The finite-`τ` global treatment effect; the formal results use its fluid limit `delta`.
+- **Assumption 1**: The LP is blind to treatment status. No formal result needs it.
+- **Definition 2**: The finite-`τ` RCT estimator; its fluid limit is the definition `rct`.
+- **Assumption 2** (remark): Uniqueness of the optimal primal and dual solutions. The results proved here hold for any optimal primal and any optimal dual; the limit results, not proved here, rely on it.
+- **Assumption 3**: Sign consistency of `β`. It enters as the hypothesis `hsign` of Theorems 2 and 4.
+- **Definition 4**: The Two-LP estimator.
+- **Definition 5**: The finite-`τ` SP estimator; its fluid limit is the definition `sp`.
+- **Definition 6**: The finite-sample partial-treatment value function `Ψ_τ`.
+- **Definition 8**: The secondary shadow price.
 
 ## Build and checks
 

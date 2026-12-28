@@ -24,16 +24,16 @@ family of exposure maps into such networks, so sharing `f` loses nothing. Divisi
   Causalean's `ProperlySpecified`, `Yᵢ(z) = Ỹᵢ(f(z, Aᵢ))`); `consistency`
   (`Yᵢ = ∑ⱼ 1{f(Z, A*ᵢ) = cⱼ} Ỹᵢ(cⱼ)`); `correct_obs_eq` (all correct networks give the same
   observed outcomes).
-* §4 (one specified network): `htMeanObs` (eq. (3) from observed outcomes), `jointProp`
-  (eq. (5)), `condProp` (`pᵢ(c'; A* | c; A^sp)`). Web Appendix A: `E_htMeanObs_misspec` (the
+* §4 (one specified network): `htMeanObs` (eq. (1) from observed outcomes), `jointProp`
+  (eq. (4)), `condProp` (`pᵢ(c'; A* | c; A^sp)`). Web Appendix A: `E_htMeanObs_misspec` (the
   exact expectation), `E_htEffectObs_misspec` (the exact bias `B(c_l, c_k)`),
   `misspec_bias_indep` (the same for every correct `A*`). Theorem 1: `abs_E_htMeanObs_sub_muTrue_le`
   (positivity of `A^sp` is not needed), `abs_E_htEffectObs_sub_tauTrue_le`; sharpness for every
   design, mapping and pair of networks: `E_htMeanObs_sharpOutcome_sub_muTrue`,
   `exists_htMeanObs_bias_eq_bound`. Corollary 1: `E_htMeanObs_eq_muTrue`, `condProp_self`.
-* §5 (the NMR estimator): `nmrInd`, `nmrProp`, `nmrTotal`, `nmrMean`, `nmrEffect` (eq. (7)).
-  `E_nmrMean`: with one correct network and no positivity, `E μ̂_𝒜(c)` is the average of `Ỹᵢ(c)`
-  over the units with positive joint probability. Theorem 2 needs **joint** positivity
+* §5 (the NMR estimator): `nmrInd`, `nmrProp`, `nmrTotal`, `nmrMean`, `nmrEffect` (eq. (5)).
+  `E_nmrMean`: with one correct network and no positivity, `E μ̂_𝒜(c)` is `1/n` times the sum of
+  `Ỹᵢ(c)` over the units with positive joint probability. Theorem 2 needs **joint** positivity
   `p_i^{(𝒜)}(c) > 0`, not the per-network positivity the paper assumes: `E_nmrMean_eq_muTrue`,
   `E_nmrEffect_eq_tauTrue`; `nmr_unbiased_iff` (joint positivity is also necessary);
   `nmr_joint_pos_counterexample` (three units, two networks, each satisfying Definition 1, unit `i`
@@ -131,13 +131,13 @@ variable {Ω : Type*} [Fintype Ω] {ι Θ C : Type*} [Fintype ι] [DecidableEq C
   (D : FiniteDesign Ω) (f : Ω → Θ → C)
 
 /-- The [HT estimator `μ̂_{A^sp}(c) = (1/n) ∑ᵢ 1{f(Z, A^sp_i) = c} Yᵢ/p_i^{(A^sp)}(c)`](goal)
-(eq. (3)), for [a design](hyp:D), [an exposure mapping](hyp:f), [the specified network](hyp:θ),
+(eq. (1)), for [a design](hyp:D), [an exposure mapping](hyp:f), [the specified network](hyp:θ),
 [observed outcomes](hyp:yr) and [an exposure](hyp:c). -/
 noncomputable def htMeanObs (θ : ι → Θ) (yr : ι → Ω → ℝ) (c : C) (ω : Ω) : ℝ :=
   htTotalObs D f θ yr c ω / (Fintype.card ι : ℝ)
 
 omit [Fintype ι] in
-/-- The [joint exposure probability](goal) `p_i^{(A, A')}(c, c')` (eq. (5)) that [unit `i`](hyp:i)
+/-- The [joint exposure probability](goal) `p_i^{(A, A')}(c, c')` (eq. (4)) that [unit `i`](hyp:i)
 has [exposure `c` under `A` and `c'` under `A'`](hyp:θ,θ',c,c'). -/
 def jointProp (θ θ' : ι → Θ) (i : ι) (c c' : C) : ℝ :=
   D.Pr (fun ω => expo f θ i ω = c ∧ expo f θ' i ω = c')
@@ -417,8 +417,8 @@ theorem abs_E_htMeanObs_sub_muTrue_lt {Y : ι → C → ℝ} {yr : ι → Ω →
 
 /-- **Corollary 1.** If [the specified network specifies the outcomes](hyp:hspec) and [gives
 every unit exposure `c` with positive probability](hyp:hpos), then [`E μ̂_{A^sp}(c) = μ(c)`](goal)
-(through Causalean's A&S Lemma 4.1, `E_htTotal`; Theorem 1 with `A* = A^sp` gives the same, as
-`condProp_self` makes its bound `0`). -/
+(from the unit-by-unit decomposition `E_htMeanObs_sub_muTrue`, whose terms all vanish; for bounded
+outcomes Theorem 1 with `A* = A^sp` gives the same, as `condProp_self` makes its bound `0`). -/
 theorem E_htMeanObs_eq_muTrue {Y : ι → C → ℝ} {yr : ι → Ω → ℝ} {θsp : ι → Θ}
     (hspec : ProperlySpecified Y yr f θsp) (c : C) (hpos : ∀ i, prop D f θsp i c ≠ 0) :
     D.E (htMeanObs D f θsp yr c) = muTrue Y c := by
@@ -467,7 +467,7 @@ networks](hyp:θs), [observed outcomes](hyp:yr) and [an exposure](hyp:c). -/
 noncomputable def nmrTotal (θs : M → ι → Θ) (yr : ι → Ω → ℝ) (c : C) (ω : Ω) : ℝ :=
   ∑ i, nmrInd f θs i c ω * yr i ω / nmrProp D f θs i c
 
-/-- The [NMR estimator](goal) `μ̂_𝒜(c)` (eq. (7)), for [a collection of networks](hyp:θs),
+/-- The [NMR estimator](goal) `μ̂_𝒜(c)` (eq. (5)), for [a collection of networks](hyp:θs),
 [observed outcomes](hyp:yr) and [an exposure](hyp:c). -/
 noncomputable def nmrMean (θs : M → ι → Θ) (yr : ι → Ω → ℝ) (c : C) (ω : Ω) : ℝ :=
   nmrTotal D f θs yr c ω / (Fintype.card ι : ℝ)
@@ -748,9 +748,9 @@ theorem nmr_joint_pos_counterexample_strict :
 /-- **The failure does not depend on the convention for `0/0`.** In the counterexample design,
 for [any two outcome tables that agree off unit `i`](hyp:hY) and [any value `r` given to unit
 `i`'s weight](hyp:r), [the estimator `(1/n) ∑ᵤ I_u^{(𝒜)} · w_u · Yᵤ`, with `w_u = 1/p_u^{(𝒜)}`
-for `u ≠ i` and `w_i = r`, is the same function of the assignment for both tables](goal), while
-`μ(c)` differs whenever `Ỹᵢ(c)` does. So no reading of the paper's undefined term makes `μ̂_𝒜`
-unbiased. -/
+for `u ≠ i` and `w_i = r`, is the same function of the assignment for both tables](goal). Not part
+of the statement, but immediate: `μ(c)` differs whenever `Ỹᵢ(c)` does, so no value given to the
+undefined weight makes `μ̂_𝒜` unbiased for both tables. -/
 theorem nmr_joint_pos_counterexample_blind (Y Y' : Fin 3 → Bool → ℝ) (hY : ∀ u ≠ 0, Y u = Y' u)
     (r : ℝ) (c : Bool) (ω : Bool × Bool) :
     (∑ u, nmrInd wnCexExpo wnCexNets u c ω

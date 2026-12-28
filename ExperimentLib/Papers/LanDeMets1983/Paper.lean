@@ -52,13 +52,13 @@ open ExperimentLib.Statistics.Sequential.GroupSequential
 
 /-- Equation (1): `α₁*(t) = 2 - 2Φ(z_{α/2} / √t)` is nondecreasing, `0` at `0` and `α` at `1`.
 That it equals the first-passage probability `pr(T ≤ t)` is not proved here. -/
-@[paper_result "Equation (1)" (verdict := partialProof)]
+@[paper_result "Equation (1)" (verdict := partialProof) (scope := cited)]
 alias eq_1 := isSpendingFunction_obfSpending
 /-- Equation (1): "`α*(t)` is strictly increasing in `t`". -/
-@[paper_result "Equation (1)" (verdict := partialProof)]
+@[paper_result "Equation (1)" (verdict := partialProof) (scope := cited)]
 alias eq_1_strictMono := strictMonoOn_obfSpending
 /-- Equation (1): `z_{α/2}` exists for every `α ∈ (0, 1)`. -/
-@[paper_result "Equation (1)" (verdict := partialProof)]
+@[paper_result "Equation (1)" (verdict := partialProof) (scope := cited)]
 alias eq_1_quantile := exists_obfSpending_one
 
 /-! ### §2: the construction -/
@@ -99,13 +99,13 @@ alias sec_2_general := measureReal_crossBy_spendingBoundary
 
 /-- Section 2: the Slud–Wei construction (spending fixed amounts `α_i` regardless of the times):
 a cited procedure, the special case of the construction with targets `α₁ + ⋯ + α_i`. -/
-paper_not_formalized "Section 2, Slud and Wei"
+paper_not_formalized "Section 2, Slud and Wei" (scope := definition)
 
 /-! ### §3: choice of `α*` -/
 
 /-- Equation (2): the single-stage test as the spending function `0` before `1` and `α` at `1`:
 a definition; not formalized separately. -/
-paper_not_formalized "Equation (2)"
+paper_not_formalized "Equation (2)" (scope := definition)
 
 /-- Section 3, case (ii): `α₂*(t) = α log{1 + (e - 1)t}` is a spending function for `α`. -/
 @[paper_result "Section 3, case (ii)" (verdict := asStated)]
@@ -122,22 +122,22 @@ alias sec_3_iii_le := linearSpending_le_pocockSpending
 
 /-- Section 3: `α₁*(1/2) < 0.006` for `α = 0.05` (exact `0.00557`) and `α₂*(0.5) ≈ 0.62α`
 (`log{(1 + e)/2} = 0.620`): reproduced. -/
-paper_not_formalized "Section 3, numerical claims"
+paper_not_formalized "Section 3, numerical claims" (scope := numerical)
 
 /-- Section 3: by the law of the iterated logarithm, `pr{B(t) ≥ c√t for some t ∈ (0, 1]} = 1`
 for every `c`: a cited fact about Brownian motion; not formalized here. -/
-paper_not_formalized "Section 3, iterated logarithm"
+paper_not_formalized "Section 3, iterated logarithm" (scope := cited)
 
 /-- Table 1, one-sided boundaries for `K = 5` equally spaced looks, `α = 0.025` and `0.05`:
 recomputed. All 50 entries agree to the printed two decimals except two for `α₁*` at
 `α = 0.025`. The finding is `c₁`: exact `4.877`, printed `4.90`. The other, `c₂` exact `3.357`
 printed `3.35`, is a last-digit rounding nit. The O'Brien–Fleming and Pocock
 rows are the two-sided `2α` constants, whose one-sided size is `α` to within `4·10⁻⁶`. -/
-paper_not_formalized "Table 1" (severity := minor)
+paper_not_formalized "Table 1" (severity := minor) (scope := numerical)
 
 /-- Section 3: capping `c_i` at `3.5` turns `(4.23, 2.89, 2.30, 1.96, 1.74)` into
 `(3.50, 2.91, 2.30, 1.96, 1.74)`: reproduced, spending later looks from the cumulative targets. -/
-paper_not_formalized "Section 3, capped boundary"
+paper_not_formalized "Section 3, capped boundary" (scope := numerical)
 
 /-- Section 1: the two-sided symmetric test (spend `α/2` on each side). Its size is at most `α`
 and, for the functions of Table 1, below `α` by less than `10⁻⁵`; checked numerically. An exact

@@ -32,10 +32,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Proposition 1 | False (counterexample) | moderate | `DoudchenkoEtAl.Paper.prop_1_counterexample` |
 | Proposition 2 | False (counterexample) | moderate | `DoudchenkoEtAl.Paper.prop_2_counterexample` |
 
-### Not formalized
+### Not yet formalized
 
 - **Theorem 4**: Theorem 4 (bootstrap intervals under model (4)): asymptotic, with regularity conditions given only as a sketch. PaperLib's bootstrap CLTs cover i.i.d. observations; the paper's rows are independent but not identically distributed given `(E, W)`, and the parametric bootstrap needs a separate argument.
 - **Theorem 6** (minor): Theorem 6 (sandwich intervals under model (5)): asymptotic, as Theorem 4; the proof's quadratic-form variance step is incomplete for non-Gaussian errors (mirror test).
+
+### Definitions and assumptions, not formalized
+
 - **Assumption 3**: Assumption 3: a regularity condition used only by the limit statements of Theorems 4 to 6.
 - **Assumption 4**: Assumption 4: a regularity condition used only by the limit statements of Theorems 4 to 6.
 

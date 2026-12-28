@@ -6,20 +6,23 @@
 
 Wong, Lewis & Wardrop (arXiv:1910.01305v2), linear-model treatment effects, and Wong, Forsell,
 Lewis, Mao & Wardrop (arXiv:2102.11297v3), "You Only Compress Once" (YOCO). Exact `Fraction`
-checks of every identity on small random datasets, plus the two counterexamples. The logistic
+checks of every identity on small random datasets, plus the counterexamples. The logistic
 log-likelihood is checked in floating point.
 
 Lean names, 1910.01305: `slopeOLS_eq_diffMeans`, `olsCoef_twoSample`, `score_diff_twoSample`,
-`rss_twoSample`, `covHomo_twoSample`, `tStat_twoSample`, `covEHW_twoSample` (TwoSample);
+`rss_twoSample`, `covHomo_twoSample`, `tStat_twoSample`, `covEHW_twoSample`,
+`hc_changes_covariance` (TwoSample); `ate_simple`, `armMean_add`, `ate_add` (Population);
 `deltaScore_eq_sub`, `cateHat_eq_gavg`, `cateHat_eq_colMeans`, `ateHat_eq_cateHat_univ`,
 `ateHat_eq_colMeans`, `Var_dot`, `E_dot`, `deltaM_add`, `colMeans_add`, `ateHat_add`,
-`teVar_add`, `deltaM_int`, `colMeans_int`, `cateHat_int`, `teVar_int`, `printedVarInt_eq_iff`,
+`deltaM_int`, `colMeans_int`, `cateHat_int`, `Var_cateHat_int`, `teVar_int`,
+`printedVarInt_eq_iff`,
 `printed_var_counterexample` (Counterfactual); `olsCoefMulti_col`, `residMulti_col`,
 `olsCoefMulti_compress` (Multiresponse).
 
 Lean names, 2102.11297: `sum_mul_comp`, `gram_compress`, `bread_compress`, `moment_compress`,
 `normalEq_iff_wNormalEq`, `olsCoef_eq_wlsCoef`, `rss_compress`, `wss_compress`,
 `covHomo_compress`, `meatEHW_compress`, `covEHW_compress`, `meatEHWw_compress`,
+`meatEHW_replicate`, `freq_weight_counterexample`,
 `wlsCoef_compress`, `logLikelihood_compress`, `logitInfo_compress`,
 `logit_printed_counterexample` (YocoCompression); `meatNW_apply`, `meatNW_id`,
 `meatNW_within_compress`, `meatNW_between_group`, `sum_K1`, `sum_K2`, `meatNW_static`,
@@ -275,7 +278,7 @@ def test_var_linear_functional():
 
 @pytest.mark.parametrize("seed", range(3))
 def test_additive_model(seed):
-    """`deltaM_add`, `colMeans_add`, `ateHat_add`, `teVar_add`: the fitted additive model."""
+    """`deltaM_add`, `colMeans_add`, `ateHat_add`: the fitted additive model."""
     rng = random.Random(200 + seed)
     M, y = random_data(rng, 10)
     b = ols(M, y)
@@ -593,6 +596,213 @@ def test_yoco_balanced_panel():
         By = mv(tr(B), [y[idx.index((c, t))] for t in range(T)])
         expect = [A[c][j] * By[k] for j in range(p1) for k in range(p2)]
         assert [score[r][c] for r in range(p1 * p2)] == expect
+
+
+# ------------------------------------------------- checks added with the 2026-12-24 review
+
+
+def mmc(A, B):
+    """`mm`, failing when the shapes do not conform (`mm` truncates silently)."""
+    if len(A[0]) != len(B):
+        raise ValueError(f"{len(A)}x{len(A[0])} times {len(B)}x{len(B[0])}")
+    return mm(A, B)
+
+
+def kron(A, B):
+    return [[a * b for a in ra for b in rb] for ra in A for rb in B]
+
+
+def test_population_ate():
+    """`ate_simple`, `armMean_add`, `ate_add`: X and W independent, E[eps | X] = 0. With only
+    E[eps] = 0 the difference of conditional means is not beta_1."""
+    alpha, b1, b2 = F(2), F(3), [F(-1), F(5, 2)]
+    pX = {1: F(1, 3), 0: F(2, 3)}
+    pW = {(F(0), F(1)): F(1, 4), (F(2), F(-1)): F(3, 4)}
+    EW = [sum(pr * w[j] for w, pr in pW.items()) for j in range(2)]
+    # the error's spread depends on X, and its mean given X is zero
+    space = [(pX[x] * pw / 2, x, w, s * (1 + 2 * x)) for x in pX for w, pw in pW.items()
+             for s in (1, -1)]
+
+    def arm(f, b):
+        return sum(pr * f(x, w, e) for pr, x, w, e in space if x == b) / pX[b]
+
+    def y(x, w, e):
+        return alpha + x * b1 + dot(w, b2) + e
+
+    for b in (0, 1):
+        assert arm(y, b) == alpha + b * b1 + dot(EW, b2)
+    assert arm(y, 1) - arm(y, 0) == b1
+    assert arm(lambda x, w, e: alpha + x * b1 + e, 1) - arm(
+        lambda x, w, e: alpha + x * b1 + e, 0) == b1
+    # mean-zero error correlated with X: eps = X - E[X]
+    assert sum(pr * (x - pX[1]) for pr, x, _, _ in space) == 0
+
+    def y_bad(x, w, e):
+        return alpha + x * b1 + (x - pX[1])
+
+    assert arm(y_bad, 1) - arm(y_bad, 0) == b1 + 1
+
+
+def test_interaction_model_block():
+    """`colMeans_int`, `cateHat_int`, `Var_cateHat_int` with two covariates."""
+    rng = random.Random(41)
+    n, q = 9, 2
+    W = [[F(rng.randint(-3, 3)) for _ in range(q)] for _ in range(n)]
+
+    def design(x):
+        return [[F(1), F(x), *r, *(x * v for v in r)] for r in W]
+
+    dM = [[a - b for a, b in zip(r, s)] for r, s in zip(design(1), design(0))]
+    beta = [F(rng.randint(-5, 5)) for _ in range(2 + 2 * q)]
+    L = [[F(rng.randint(-2, 2)) for _ in range(6)] for _ in range(6)]
+    Sig = gram(L)
+    for g in (range(n), [1, 4, 6]):
+        m = [sum(W[i][j] for i in g) / len(g) for j in range(q)]
+        K = [sum(dM[i][k] for i in g) / len(g) for k in range(6)]
+        assert K == [0, 1, 0, 0, *m]
+        assert dot(K, beta) == beta[1] + dot(m, beta[4:])
+        quad = sum(m[j] * m[k] * Sig[4 + j][4 + k] for j in range(q) for k in range(q))
+        cross = 2 * sum(m[j] * Sig[1][4 + j] for j in range(q))
+        assert dot(K, mv(Sig, K)) == Sig[1][1] + quad + cross
+
+
+def test_unconditional_variance():
+    """Finding W3, not in Lean: over random covariates the variance of the ATE estimate is
+    E[K Cov(b | W) K'] + beta_3^2 Var(wbar). Enumeration over W in {0, 1}^6 of full rank and, for
+    each W, over errors in {-1, 1}^6."""
+    X, b = [0, 0, 0, 1, 1, 1], [F(1), F(1), F(-1), F(2)]
+    n = len(X)
+    est, cond, wbar = [], [], []
+    for W in product((0, 1), repeat=n):
+        M = [[F(1), F(x), F(w), F(x * w)] for x, w in zip(X, W)]
+        if rank(M) < 4:
+            continue
+        m = F(sum(W), n)
+        K = [F(0), F(1), F(0), m]
+        h = mv(mm(M, inv(gram(M))), K)  # K b-hat = h'y
+        mean = dot(h, mv(M, b))
+        assert mean == b[1] + m * b[3]
+        draws = [mean + dot(h, e) for e in product((-1, 1), repeat=n)]
+        est.append(draws)
+        cond.append(dot(K, mv(inv(gram(M)), K)))  # Cov(b | W) = (M'M)^-1 for unit variance
+        wbar.append(m)
+
+    def var(v):
+        mu = sum(v) / len(v)
+        return sum((x - mu) ** 2 for x in v) / len(v)
+
+    total = var([d for draws in est for d in draws])
+    assert total == sum(cond) / len(cond) + b[3] ** 2 * var(wbar)
+    assert total > sum(cond) / len(cond)
+
+
+def test_hc_changes_covariance():
+    """`hc_changes_covariance` (Section 3.2)."""
+    M = [[F(1), F(int(i < 2))] for i in range(6)]
+    y = [F(0), F(2), F(0), F(0), F(0), F(0)]
+    b = ols(M, y)
+    assert b == [0, 1]
+    assert cov_homo(M, y, b)[1][1] == F(3, 8)
+    assert cov_ehw(M, y, b)[1][1] == F(1, 2)
+    # not only a degrees-of-freedom factor: HC1 is larger still
+    assert cov_ehw(M, y, b)[1][1] * F(6, 4) == F(3, 4)
+
+
+def test_user_fixed_effects_rank():
+    """Finding W4: with user dummies, a treatment constant within user is not identified. One user
+    whose treatment changes over time identifies it."""
+    users, T = 4, 2
+
+    def design(x):
+        return [[F(1), *(F(int(u == k)) for k in range(1, users)), F(t), F(x[u][t])]
+                for u in range(users) for t in range(T)]
+
+    constant = design([[0, 0], [0, 0], [1, 1], [1, 1]])
+    assert rank(constant) == len(constant[0]) - 1
+    # moving beta_1 by c and the treated users' effects by -c leaves the fit unchanged
+    assert set(mv(constant, [F(0), F(0), F(-1), F(-1), F(0), F(1)])) == {0}
+    varying = design([[0, 0], [0, 0], [0, 1], [1, 1]])
+    assert rank(varying) == len(varying[0])
+
+
+def test_checklist_and_sorting():
+    """Smaller points of 1910.01305: column means over compressed rows need the counts, and only
+    joint cells or prefix groups are consecutive after sorting."""
+    rows = [(0, 0), (1, 0), (0, 0), (1, 1)]
+    distinct = sorted(set(rows))
+    assert F(sum(w for _, w in rows), 4) == F(1, 4)
+    assert F(sum(w for _, w in distinct), len(distinct)) == F(1, 3)
+    assert F(sum(rows.count(r) * r[1] for r in distinct), 4) == F(1, 4)
+    cells = sorted(product("ab", (0, 1)))
+    assert [i for i, c in enumerate(cells) if c[1] == 0] == [0, 2]
+
+
+def test_yoco_frequency_weights():
+    """`meatEHW_replicate`, `freq_weight_counterexample` (finding Y4, Section 7.2)."""
+    M, y, w = [[F(1)], [F(1)]], [F(0), F(2)], [2, 2]
+    bread = inv(mm(mm(tr(M), diag(w)), M))
+    b = mv(bread, mv(tr(M), [a * v for a, v in zip(w, y)]))
+    e = resid(M, y, b)
+    printed = sandwich(bread, mm(mm(tr(M), diag([a**2 * r**2 for a, r in zip(w, e)])), M))
+    Mx = [r for r, a in zip(M, w) for _ in range(a)]
+    yx = [v for v, a in zip(y, w) for _ in range(a)]
+    assert b == ols(Mx, yx) == [1]
+    assert printed == [[F(1, 2)]]
+    assert cov_ehw(Mx, yx, b) == [[F(1, 4)]]
+    rng = random.Random(51)
+    M = [[F(1), F(rng.randint(0, 3))] for _ in range(6)]
+    y = [F(rng.randint(-4, 4)) for _ in range(6)]
+    w = [rng.randint(1, 4) for _ in range(6)]
+    beta = [F(1, 2), F(-1, 3)]
+    e = resid(M, y, beta)
+    Mx = [r for r, a in zip(M, w) for _ in range(a)]
+    yx = [v for v, a in zip(y, w) for _ in range(a)]
+    assert meat_ehw(Mx, yx, beta) == mm(mm(tr(M), diag([a * r**2 for a, r in zip(w, e)])), M)
+
+
+def test_yoco_panel_transposes():
+    """Finding Y2 and the YOCO smaller points: the (1,3) block and row 3 of [K1 beta] in Section
+    5.3.3, `Vec(M2' y_c M1c')`, and Appendix A item 2 do not conform as printed."""
+    rng = random.Random(61)
+    C, T, p1, p2 = 5, 3, 2, 2
+    A = [[F(rng.randint(-3, 3)) for _ in range(p1)] for _ in range(C)]
+    B = [[F(rng.randint(-3, 3)) for _ in range(p2)] for _ in range(T)]
+    full1 = [A[c] for c in range(C) for _ in range(T)]
+    full2 = [B[t] for _ in range(C) for t in range(T)]
+    full3 = kron(A, B)
+    one = [[F(1)] for _ in range(T)]
+    stack = [mmc(tr(one), kron([A[c]], B))[0] for c in range(C)]  # [1_T'(A_c x B)], C x p3
+    block13 = mmc(tr(full1), full3)
+    assert mmc(tr(A), stack) == block13
+    # printed, A' [stack]': does not conform whether the 1 x p3 blocks stack down or across
+    across = [[v for r in stack for v in r]]
+    for printed in (stack, across):
+        with pytest.raises(ValueError):
+            mmc(tr(A), tr(printed))
+    # (2,3) is right as printed
+    colsum = [[sum(r[j] for r in A) for j in range(p1)]]
+    assert mmc(tr(B), kron(colsum, B)) == mmc(tr(full2), full3)
+    # row 3, part 1 of [K1 beta]: column c is M3c' M1c beta_1, which needs [stack]'
+    beta1 = [F(2), F(-1)]
+    fit1 = mv(A, beta1)
+    want = tr([mv(tr(kron([A[c]], B)), [fit1[c]] * T) for c in range(C)])
+    assert mmc(tr(stack), diag(fit1)) == want
+    assert (len(stack), len(stack[0])) != (p1 * p2, C)
+    # Appendix A item 2 needs A', not A
+    b3 = [F(rng.randint(-3, 3)) for _ in range(p1 * p2)]
+    B3 = [[b3[j * p2 + k] for j in range(p1)] for k in range(p2)]
+    GB = mmc(gram(B), B3)
+    want = tr([mv(tr(B), mv(kron([A[c]], B), b3)) for c in range(C)])
+    assert mmc(GB, tr(A)) == want
+    with pytest.raises(ValueError):
+        mmc(GB, A)
+    # K2: Vec(B' y_c A_c) with A_c a row; the printed A_c' does not conform
+    yc = [[F(rng.randint(-3, 3))] for _ in range(T)]
+    out = mmc(mmc(tr(B), yc), [A[0]])
+    assert [out[k][j] for j in range(p1) for k in range(p2)] == mv(
+        tr(kron([A[0]], B)), [v[0] for v in yc])
+    with pytest.raises(ValueError):
+        mmc(mmc(tr(B), yc), tr([A[0]]))
 
 
 if __name__ == "__main__":

@@ -141,11 +141,16 @@ globs = [
   "ExperimentLib.Papers.HamBojinovLindon.+",
   "ExperimentLib.ForMathlib.+",
   "ExperimentLib.Economics.+",
+  "ExperimentLib.Optimization.+",
   "ExperimentLib.Papers.LiuMaoKang.+",
   "ExperimentLib.Papers.LiuHuZhang.+",
   "ExperimentLib.Papers.BrightDelarueLobel.+",
   "ExperimentLib.Papers.LiaoKroer.+",
+  "ExperimentLib.Papers.LiaoKroerInference.+",
   "ExperimentLib.Papers.LiaoKroerEtAl.+",
+  "ExperimentLib.Papers.GaoKroer.+",
+  "ExperimentLib.Papers.KroerEtAl.+",
+  "ExperimentLib.Papers.Heymann.+",
   "ExperimentLib.Papers.ShekharHoward.+",
   "ExperimentLib.Papers.MunroKuangWager.+",
   "ExperimentLib.Papers.JohariLiLiskovichWeintraub.+",
@@ -158,6 +163,8 @@ globs = [
   "ExperimentLib.Papers.CaiZhangAiroldi.+",
   "ExperimentLib.Papers.TingHung.+",
   "ExperimentLib.Papers.NajmiKeselman.+",
+  "ExperimentLib.Papers.Lin2013.+",
+  "ExperimentLib.Papers.AtheyEcklesImbens.+",
 ]
 
 # Results index (docs/index.json; see docs/notes/results-index.md). `LibraryIndexCore` is vendored

@@ -2,11 +2,12 @@
 Eq. (1) of Dimmery, Bakshy & Sekhon (arXiv:1904.12918v1) with unequal standard errors does not
 dominate the sample means.
 
-§2 calls Eq. (1) "guaranteed to be both consistent and more accurate than the naïve estimator",
-and the printed estimator uses an arm-specific `σₖ`. The guarantee holds with a common `σ`
-(`GrandMean.lean`). With unequal `σₖ` the factor `ξₖ = min(σₖ²(K − 3)/s², 1)` compares one arm's
-noise with a spread `s²` that the precise arms keep small, so a noisy arm is pulled all the way to
-`m̄` even when its mean is far from the others.
+§2 calls Eq. (1) "guaranteed to be both consistent and more accurate than the naïve estimator".
+It assumes a common variance and says that unequal variances "will not be addressed here", and in
+that setting the guarantee holds for `K ≥ 4` (`GrandMean.lean`). Eq. (1) is nevertheless printed
+with an arm-specific `σₖ`, and this file reads it that way. With unequal `σₖ` the factor
+`ξₖ = min(σₖ²(K − 3)/s², 1)` compares one arm's noise with a spread `s²` that the precise arms keep
+small, so a noisy arm is pulled all the way to `m̄` even when its mean is far from the others.
 
 Counterexample (`K = 20`): arm 0 has `σ₀ = 1` and `μ₀ = 2`; arms 1–19 have `σₖ = 10⁻³` (so
 `σₖ² = 10⁻⁶` in the definitions) and `μₖ = 0`. The sample means have compound MSE `1 + 19·10⁻⁶`
@@ -240,7 +241,8 @@ theorem cx_js_risk_gt :
   have := cx_good_prob
   nlinarith
 
-/-- **Eq. (1) with unequal standard errors is not guaranteed to beat the sample means.** -/
+/-- **Eq. (1) with unequal standard errors is not guaranteed to beat the sample means.** The paper's
+claim is made under equal variances, so this limits Eq. (1) as printed, not that claim. -/
 theorem cx_not_dominate :
     ∫ y, ∑ k, (y k - cxMu k) ^ 2 ∂cxLaw <
       ∫ y, ∑ k, (js cxSig (fun j => y j) k - cxMu k) ^ 2 ∂cxLaw := by

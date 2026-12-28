@@ -78,7 +78,7 @@ theorem lasso_model_coverage_model :
       ENNReal.ofReal (1 - 1 / 2) *
         P₂ {ω | LassoModel exX 1 (id ω : EuclideanSpace ℝ (Fin 2)).ofLp exE} :=
   lasso_model_coverage measurable_id PosSemidef.one HasLaw.id e₀ (by simp) exX exE one_pos
-    exGram_det witness_lasso.2.1 (by norm_num) (by norm_num)
+    exGram_det (fun k ↦ Or.inl (witness_lasso.2.1 k)) (by norm_num) (by norm_num)
 
 end WitnessApplied
 end LeeSunSunTaylor

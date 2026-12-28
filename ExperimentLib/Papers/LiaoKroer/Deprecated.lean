@@ -1,13 +1,14 @@
 module
 
-public import ExperimentLib.Economics.Market.EisenbergGale
+public import ExperimentLib.Economics.Market.BudgetSplit
 
 /-!
 # Deprecated names for Liao and Kroer (2023)
 
 Deprecated aliases at the old `ExperimentLib.LiaoKroer` names of the declarations that moved to
-`ExperimentLib/Economics/Market/EisenbergGale.lean` (JRN-663). Nothing in the library imports this
-file; it keeps the old names available to code outside it until the next cleanup.
+`ExperimentLib/Economics/Market/`: to `EisenbergGale.lean` (JRN-663), and to `Observed.lean` and
+`BudgetSplit.lean` when the long version of the paper needed them. Nothing in the library imports
+this file; it keeps the old names available to code outside it until the next cleanup.
 -/
 
 @[expose] public section
@@ -92,5 +93,39 @@ alias partialDeriv_eventually := ExperimentLib.Economics.partialDeriv_eventually
 @[deprecated (since := "2026-12-17")]
 alias hasDerivAt_partialDeriv_egObjective :=
   ExperimentLib.Economics.hasDerivAt_partialDeriv_egObjective
+
+/-! ### Moved to `Observed.lean` and `BudgetSplit.lean` -/
+
+@[deprecated (since := "2026-12-27")]
+alias IsObservedFPPE := ExperimentLib.Economics.IsObservedFPPE
+@[deprecated (since := "2026-12-27")]
+alias IsObservedFPPE.beta_pos := ExperimentLib.Economics.IsObservedFPPE.beta_pos
+@[deprecated (since := "2026-12-27")]
+alias isObservedFPPE_iff := ExperimentLib.Economics.isObservedFPPE_iff
+@[deprecated (since := "2026-12-27")]
+alias IsObservedFPPE.scale := ExperimentLib.Economics.IsObservedFPPE.scale
+@[deprecated (since := "2026-12-27")]
+alias isObservedFPPE_scale_budget_value := ExperimentLib.Economics.isObservedFPPE_scale_budget_value
+@[deprecated (since := "2026-12-27")]
+alias isObservedFPPE_scale_value_supply := ExperimentLib.Economics.isObservedFPPE_scale_value_supply
+@[deprecated (since := "2026-12-27")]
+alias not_isObservedFPPE_scale_value_supply_printed :=
+  ExperimentLib.Economics.not_isObservedFPPE_scale_value_supply_printed
+@[deprecated (since := "2026-12-27")]
+alias budgetSplit_estimator_eq := ExperimentLib.Economics.budgetSplit_estimator_eq
+@[deprecated (since := "2026-12-27")]
+alias budgetSplit_estimator_eq_global := ExperimentLib.Economics.budgetSplit_estimator_eq_global
+@[deprecated (since := "2026-12-27")]
+alias budgetSplit_printed_estimator_eq := ExperimentLib.Economics.budgetSplit_printed_estimator_eq
+@[deprecated (since := "2026-12-27")]
+alias HasObservedRevenue := ExperimentLib.Economics.HasObservedRevenue
+@[deprecated (since := "2026-12-27")]
+alias oneBuyer_auctionPrice := ExperimentLib.Economics.oneBuyer_auctionPrice
+@[deprecated (since := "2026-12-27")]
+alias oneBuyer_hasObservedRevenue := ExperimentLib.Economics.oneBuyer_hasObservedRevenue
+@[deprecated (since := "2026-12-27")]
+alias printedEstimator_ne_effect := ExperimentLib.Economics.printedEstimator_ne_effect
+@[deprecated (since := "2026-12-27")]
+alias printedEstimator_ne_effect_half := ExperimentLib.Economics.printedEstimator_ne_effect_half
 
 end ExperimentLib.LiaoKroer

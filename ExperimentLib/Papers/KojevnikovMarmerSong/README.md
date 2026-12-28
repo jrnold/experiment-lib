@@ -44,33 +44,39 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `KMS.Paper.witness_wasserstein_le_model_applied` (Lemma A.2): The hypotheses of `wasserstein_le` are satisfiable.
 - `KMS.Paper.witness_kolmogorov_le_model_applied` (Lemma A.3): The hypotheses of `kolmogorov_le` are satisfiable.
 
-### Not formalized
+### Not yet formalized
 
-- **Definition 2.1**: Isometric embeddings of a network into a metric space.
 - **Proposition 2.1**: A connected network embeds isometrically only if its clique number is at most `e(𝒳)`.
-- **Proposition 2.2**: Conditional strong mixing gives ψ-dependence (via Prakasa Rao's covariance inequality).
 - **Proposition 2.3**: Functional-causal models with independent shocks.
 - **Proposition 2.4**: Functional-causal models with ψ-dependent shocks.
-- **Proposition 2.5**: Positively or negatively associated processes.
 - **Corollary 2.1**: Associated processes with `ψ_{a,b} = ab Lip f Lip g`.
-- **Condition NF**: The Erdős–Rényi-type network formation condition.
 - **Lemma 3.1**: Condition NF implies Condition ND (proved in the supplement via Chung–Lu tail bounds).
+- **Proposition 4.1**: HAC consistency.
+- **Proposition 4.2**: HAC with a kernel.
+- **Proposition 4.3**: HAC with a partially observed network.
+- **Lemma A.1**: Preservation of general ψ-dependence under transformations.
+- **Theorem A.1**: The general covariance inequality; only bounds of its type for single coordinates are proved, with their own constants (`abs_pcov_pair_le`, `abs_pcov_far_le`).
+- **Theorem A.2**: The covariance inequality with truncated domains; only bounds of its type for `\|Yᵢ\|Yⱼ` against `Y_k` and `YᵢYⱼ` against `Y_kY_l` are proved (`abs_pcov_triple_le`, `abs_pcov_quad_le`).
+- **Lemma B.1**: Supplement: tail bounds for `δ^∂_n(s; k)` in the network formation model.
+- **Lemma B.2**: Supplement: used for Lemma 3.1.
+
+### Definitions and assumptions, not formalized
+
+- **Definition 2.1**: Isometric embeddings of a network into a metric space.
+- **Condition NF**: The Erdős–Rényi-type network formation condition.
 - **Assumption 3.1**: Uniform `L^{1+ε}` moments: the hypothesis `MomentBound P Y p M` with `p = 1 + ε`.
 - **Assumption 3.2**: `n⁻¹ ∑_{s≥1} δ^∂(s) θ_s → 0`: the hypothesis `hA` of `lln`.
 - **Assumption 3.3**: `p > 4` moments: the hypothesis `MomentBound P Y p M` with `4 < p`.
 - **Assumption 3.4**: The CLT rate conditions: hypotheses `hk1`, `hk2`, `h1` of `clt`, which asks for `mₙ ≥ 1` instead of `mₙ → ∞`.
 - **Assumption 4.1**: HAC estimation (Section 4).
 - **Assumption 4.2**: HAC estimation (Section 4).
-- **Proposition 4.1**: HAC consistency.
-- **Proposition 4.2**: HAC with a kernel.
-- **Proposition 4.3**: HAC with a partially observed network.
 - **Definition A.1**: `(𝓕, 𝓖, ψ)`-dependence in general.
-- **Lemma A.1**: Preservation of general ψ-dependence under transformations.
 - **Assumption A.1**: General ψ-dependence assumption.
-- **Theorem A.1**: The general covariance inequality; only bounds of its type for single coordinates are proved, with their own constants (`abs_pcov_pair_le`, `abs_pcov_far_le`).
-- **Theorem A.2**: The covariance inequality with truncated domains; only bounds of its type for `\|Yᵢ\|Yⱼ` against `Y_k` and `YᵢYⱼ` against `Y_kY_l` are proved (`abs_pcov_triple_le`, `abs_pcov_quad_le`).
-- **Lemma B.1**: Supplement: tail bounds for `δ^∂_n(s; k)` in the network formation model.
-- **Lemma B.2**: Supplement: used for Lemma 3.1.
+
+### Quoted from other papers
+
+- **Proposition 2.2**: Conditional strong mixing gives ψ-dependence (via Prakasa Rao's covariance inequality).
+- **Proposition 2.5**: Positively or negatively associated processes.
 
 ## Build and checks
 

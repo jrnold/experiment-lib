@@ -1,22 +1,20 @@
 /-
-Cortez, Eichhorn & Yu (arXiv:2205.14552v4), Appendix A: Lemma `lem:crazy_bound` with explicit
-constants.
+Cortez, Eichhorn & Yu (arXiv:2205.14552v4), Appendix A: Lemma `lem:crazy_bound` with constant 1.
 
 Write `q k n b = C(k, b)/C(n, b)`, the paper's bracket `[k/n]^b = ∏_{i<b} (k − i)/(n − i)`
 (`q_eq_bracket`). It is the probability that a fixed `b`-set is treated under complete
 randomization with `k` of `n` treated.
 
-* `q_succ`: `q k n (b + 1) = q k n b · (k − b)/(n − b)`, the recursion behind both bounds.
-* `crazy_bound_sum`, `crazy_bound`, `crazy_bound_O` (**Lemma `lem:crazy_bound`**): for
-  `a + b ≤ k ≤ n`,
-  `0 ≤ 1 − [(k − a)/(n − a)]^b/[k/n]^b ≤ Σ_{i<b} a/(k − i) ≤ ab/(k − b + 1)`,
-  and `≤ 2ab/k` once `2b ≤ k + 2`. This is the paper's `O(ab/(pn))` with `k = pn` and
-  constant 2. The proof is by induction on `b`; each new factor changes the ratio by at most
-  `a/(k − b)`. It does not use the paper's binomial expansion, which needs `ab/(pn)` small.
+* `choose_le_choose_sub_add`: `C(k, b + 1) ≤ C(k − a, b + 1) + a C(k − 1, b)`. Among the
+  `(b + 1)`-subsets of `k` points, those that meet a fixed `a`-set number at most
+  `a C(k − 1, b)`. This union bound replaces the paper's binomial expansion.
+* `q_sub_le`: `[(k − a)/(n − a)]^b ≤ [k/n]^b`, by induction on `b`.
+* `crazy_bound` (**Lemma `lem:crazy_bound`**): for `a, b ≤ k ≤ n` and `a + b ≤ n`, with `k > 0`,
+  `|[(k − a)/(n − a)]^b/[k/n]^b − 1| ≤ ab/k`. With `k = pn` this is the paper's `O(ab/(pn))`,
+  with constant 1 and uniformly in `a` and `b`. `crazy_bound_bracket` is the same bound in the
+  paper's bracket notation.
 * `scaled_crazy_bound` (the form the covariance needs): for `a ≤ k ≤ n` and `a + b ≤ n`,
-  `0 ≤ [k/n]^b − [(k − a)/(n − a)]^b ≤ Σ_{i<b} a/(n − i) ≤ ab/(n − b + 1)`.
-  This is the lemma multiplied by `[k/n]^b ≤ 1`, but proved directly, so it needs no
-  `a + b ≤ k` and its denominator is `n`, not `k`.
+  `0 ≤ [k/n]^b − [(k − a)/(n − a)]^b ≤ ab/n`. The denominator is `n`, not `k`.
 -/
 module
 
@@ -72,184 +70,150 @@ lemma q_succ (k : ℕ) {n b : ℕ} (hb : b < n) :
         rw [hk, hn]
     _ = _ := by ring
 
-/-- **Lemma `lem:crazy_bound`, sum form.** For [`a + b ≤ k ≤ n`](hyp:hab,hkn), [`[k/n]^b > 0`
-and `0 ≤ 1 − [(k − a)/(n − a)]^b/[k/n]^b ≤ Σ_{i<b} a/(k − i)`](goal). -/
-theorem crazy_bound_sum {k n a : ℕ} (hkn : k ≤ n) :
-    ∀ b, a + b ≤ k → 0 < q k n b ∧ 0 ≤ 1 - q (k - a) (n - a) b / q k n b ∧
-      1 - q (k - a) (n - a) b / q k n b ≤ ∑ i ∈ range b, (a : ℝ) / ((k : ℝ) - i) := by
+/-- **The union bound.** [`C(k, b + 1) ≤ C(k − a, b + 1) + a C(k − 1, b)`](goal): at most
+`a C(k − 1, b)` of the `(b + 1)`-subsets of `k` points meet a given `a`-set. -/
+lemma choose_le_choose_sub_add (k b : ℕ) :
+    ∀ a, k.choose (b + 1) ≤ (k - a).choose (b + 1) + a * (k - 1).choose b := by
+  intro a
+  induction a with
+  | zero => simp
+  | succ a ih =>
+    refine ih.trans ?_
+    have hstep : (k - a).choose (b + 1) ≤ (k - (a + 1)).choose (b + 1) + (k - 1).choose b := by
+      rcases Nat.eq_zero_or_pos (k - a) with h | h
+      · rw [h]; simp
+      · obtain ⟨m, hm⟩ : ∃ m, k - a = m + 1 := ⟨k - a - 1, by omega⟩
+        rw [hm, show k - (a + 1) = m by omega, Nat.choose_succ_succ']
+        have := Nat.choose_le_choose b (show m ≤ k - 1 by omega)
+        omega
+    calc (k - a).choose (b + 1) + a * (k - 1).choose b
+        ≤ (k - (a + 1)).choose (b + 1) + (k - 1).choose b + a * (k - 1).choose b := by omega
+      _ = _ := by ring
+
+/-- [`k C(k − 1, b) = (b + 1) C(k, b + 1)`](goal) for [`k > 0`](hyp:hk), over the reals. -/
+lemma cast_mul_choose_pred {k : ℕ} (hk : 0 < k) (b : ℕ) :
+    (k : ℝ) * ((k - 1).choose b : ℝ) = ((b : ℝ) + 1) * (k.choose (b + 1) : ℝ) := by
+  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
+  have h : (m + 1) * m.choose b = (m + 1).choose (b + 1) * (b + 1) :=
+    Nat.add_one_mul_choose_eq m b
+  rw [Nat.add_sub_cancel]
+  have h' : ((m + 1 : ℕ) : ℝ) * (m.choose b : ℝ)
+      = ((m + 1).choose (b + 1) : ℝ) * ((b : ℝ) + 1) := by
+    exact_mod_cast h
+  rw [h', mul_comm]
+
+/-- [`[(k − a)/(n − a)]^b ≤ [k/n]^b`](goal) for [`a ≤ k ≤ n`](hyp:hak,hkn) and `a + b ≤ n`:
+treating the units of one set makes a disjoint set less likely to be treated. -/
+lemma q_sub_le {k n a : ℕ} (hak : a ≤ k) (hkn : k ≤ n) :
+    ∀ b, a + b ≤ n → q (k - a) (n - a) b ≤ q k n b := by
   intro b
   induction b with
   | zero => intro _; simp
   | succ b ih =>
     intro hb
-    obtain ⟨hu, ih0, ih1⟩ := ih (by omega)
-    have hbn : b < n := by omega
-    have hbna : b < n - a := by omega
-    refine ⟨q_pos (by omega) hkn, ?_⟩
-    rw [q_succ k hbn, q_succ (k - a) hbna, Finset.sum_range_succ, mul_div_mul_comm]
-    set u := q k n b
-    set v := q (k - a) (n - a) b
-    have ek : ((k - b : ℕ) : ℝ) = (k : ℝ) - b := by rw [Nat.cast_sub (by omega)]
-    have en : ((n - b : ℕ) : ℝ) = (n : ℝ) - b := by rw [Nat.cast_sub (by omega)]
-    have eka : ((k - a - b : ℕ) : ℝ) = (k : ℝ) - a - b := by
-      rw [show k - a - b = k - (a + b) by omega, Nat.cast_sub (by omega)]; push_cast; ring
-    have ena : ((n - a - b : ℕ) : ℝ) = (n : ℝ) - a - b := by
-      rw [show n - a - b = n - (a + b) by omega, Nat.cast_sub (by omega)]; push_cast; ring
-    rw [ek, en, eka, ena]
-    have hkb : (0 : ℝ) < (k : ℝ) - b := by
-      have : ((b + 1 : ℕ) : ℝ) ≤ k := by exact_mod_cast (by omega : b + 1 ≤ k)
-      push_cast at this; linarith
-    have hnab : (0 : ℝ) < (n : ℝ) - a - b := by
-      have : ((a + b + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast (by omega : a + b + 1 ≤ n)
-      push_cast at this; linarith
-    have hnb : (0 : ℝ) < (n : ℝ) - b := by
-      have ha : (0 : ℝ) ≤ a := Nat.cast_nonneg a
-      linarith
-    have hkn' : (k : ℝ) ≤ n := by exact_mod_cast hkn
-    have hab' : (a : ℝ) + b + 1 ≤ k := by exact_mod_cast hb
-    have ha : (0 : ℝ) ≤ a := Nat.cast_nonneg a
-    set R := v / u
-    set ρ := ((k : ℝ) - a - b) / ((n : ℝ) - a - b) / (((k : ℝ) - b) / ((n : ℝ) - b))
-    have hρ : 1 - ρ = a * (n - k) / ((k - b) * (n - a - b)) := by
-      simp only [ρ]
-      field_simp
-      ring
-    have hρ0 : 0 ≤ 1 - ρ := by rw [hρ]; apply div_nonneg <;> nlinarith
-    have hρ1 : 1 - ρ ≤ a / ((k : ℝ) - b) := by
-      rw [hρ, div_le_div_iff₀ (by positivity) hkb]
-      have : (n : ℝ) - k ≤ n - a - b := by linarith
-      nlinarith [mul_le_mul_of_nonneg_left this ha, mul_pos hkb hkb]
-    have hR0 : 0 ≤ R := div_nonneg (q_nonneg _ _ _) hu.le
-    have hR1 : R ≤ 1 := by linarith
-    have e : 1 - R * ρ = (1 - R) + R * (1 - ρ) := by ring
-    rw [e]
-    constructor
-    · nlinarith [mul_nonneg hR0 hρ0]
-    · nlinarith [mul_le_mul hR1 hρ1 hρ0 zero_le_one]
+    rw [q_succ k (show b < n by omega), q_succ (k - a) (show b < n - a by omega)]
+    refine mul_le_mul (ih (by omega)) ?_ (by positivity) (q_nonneg _ _ _)
+    have hd1 : (0 : ℝ) < ((n - a - b : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < n - a - b)
+    have hd2 : (0 : ℝ) < ((n - b : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < n - b)
+    rw [div_le_div_iff₀ hd1 hd2]
+    by_cases h : a + b ≤ k
+    · obtain ⟨u, rfl⟩ : ∃ u, k = a + b + u := ⟨k - (a + b), by omega⟩
+      obtain ⟨w, rfl⟩ : ∃ w, n = a + b + u + w := ⟨n - (a + b + u), by omega⟩
+      rw [show a + b + u - a - b = u by omega, show a + b + u + w - b = a + u + w by omega,
+        show a + b + u - b = a + u by omega, show a + b + u + w - a - b = u + w by omega]
+      push_cast
+      nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) a) (Nat.cast_nonneg (α := ℝ) w)]
+    · rw [show k - a - b = 0 by omega]
+      simp only [Nat.cast_zero, zero_mul]
+      positivity
 
-/-- **Lemma `lem:crazy_bound`, explicit constant.** For [`a + b ≤ k ≤ n`](hyp:hab,hkn),
-[`|[(k − a)/(n − a)]^b/[k/n]^b − 1| ≤ ab/(k − b + 1)`](goal). -/
-theorem crazy_bound {k n a b : ℕ} (hkn : k ≤ n) (hab : a + b ≤ k) :
-    |q (k - a) (n - a) b / q k n b - 1| ≤ (a * b : ℝ) / ((k : ℝ) - b + 1) := by
-  obtain ⟨_, h0, h1⟩ := crazy_bound_sum hkn b hab
-  rw [abs_sub_comm, abs_of_nonneg h0]
-  refine h1.trans ?_
-  have hkb : (0 : ℝ) < (k : ℝ) - b + 1 := by
-    have : (b : ℝ) ≤ k := by exact_mod_cast (by omega : b ≤ k)
-    linarith
-  calc ∑ i ∈ range b, (a : ℝ) / ((k : ℝ) - i) ≤ ∑ _i ∈ range b, (a : ℝ) / ((k : ℝ) - b + 1) := by
-        refine Finset.sum_le_sum fun i hi => ?_
-        have hi' : i + 1 ≤ b := Finset.mem_range.mp hi
-        have : (i : ℝ) + 1 ≤ b := by exact_mod_cast hi'
-        exact div_le_div_of_nonneg_left (Nat.cast_nonneg a) hkb (by linarith)
-    _ = (a * b : ℝ) / ((k : ℝ) - b + 1) := by
-        rw [Finset.sum_const, card_range, nsmul_eq_mul]; ring
-
-/-- **Lemma `lem:crazy_bound`, the paper's `O(ab/(pn))`.** For [`a + b ≤ k ≤ n`](hyp:hab,hkn)
-with [`k > 0`](hyp:hk) and [`2b ≤ k + 2`](hyp:h2b),
-[`|[(k − a)/(n − a)]^b/[k/n]^b − 1| ≤ 2ab/k`](goal). With `k = pn` this is `O(ab/(pn))` with
-constant 2. -/
-theorem crazy_bound_O {k n a b : ℕ} (hkn : k ≤ n) (hab : a + b ≤ k) (hk : 0 < k)
-    (h2b : 2 * b ≤ k + 2) :
-    |q (k - a) (n - a) b / q k n b - 1| ≤ 2 * (a * b : ℝ) / k := by
-  refine (crazy_bound hkn hab).trans ?_
+/-- **Lemma `lem:crazy_bound`, with constant 1.** For [`a ≤ k`, `b ≤ k ≤ n`](hyp:hak,hbk,hkn),
+[`a + b ≤ n`](hyp:hab) and [`k > 0`](hyp:hk), [`|[(k − a)/(n − a)]^b/[k/n]^b − 1| ≤ ab/k`](goal).
+With `k = pn` this is the paper's `O(ab/(pn))`, uniformly in `a` and `b`. -/
+theorem crazy_bound {k n a b : ℕ} (hk : 0 < k) (hak : a ≤ k) (hbk : b ≤ k) (hkn : k ≤ n)
+    (hab : a + b ≤ n) :
+    |q (k - a) (n - a) b / q k n b - 1| ≤ (a * b : ℝ) / k := by
+  have hq := q_pos hbk hkn
+  have h0 : q (k - a) (n - a) b / q k n b ≤ 1 := (div_le_one hq).mpr (q_sub_le hak hkn b hab)
+  rw [abs_sub_comm, abs_of_nonneg (by linarith)]
+  rcases b with _ | b
+  · simp
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  have h2b' : 2 * (b : ℝ) ≤ k + 2 := by exact_mod_cast h2b
-  have hkb : (0 : ℝ) < (k : ℝ) - b + 1 := by
-    have : (b : ℝ) ≤ k := by exact_mod_cast (by omega : b ≤ k)
-    linarith
-  rw [div_le_div_iff₀ hkb hk']
-  have hab0 : (0 : ℝ) ≤ a * b := by positivity
-  nlinarith
+  have hCk : (0 : ℝ) < k.choose (b + 1) := by exact_mod_cast Nat.choose_pos hbk
+  have hCn : (0 : ℝ) < n.choose (b + 1) := by exact_mod_cast Nat.choose_pos (hbk.trans hkn)
+  have hCnab : (0 : ℝ) < (n - a).choose (b + 1) := by
+    exact_mod_cast Nat.choose_pos (show b + 1 ≤ n - a by omega)
+  have hmono : ((n - a).choose (b + 1) : ℝ) ≤ n.choose (b + 1) := by
+    exact_mod_cast Nat.choose_le_choose (b + 1) (Nat.sub_le n a)
+  -- the ratio is at least `C(k − a, b)/C(k, b)`
+  have h1 : ((k - a).choose (b + 1) : ℝ) / k.choose (b + 1)
+      ≤ q (k - a) (n - a) (b + 1) / q k n (b + 1) := by
+    unfold q
+    rw [div_div_div_eq, div_le_div_iff₀ hCk (mul_pos hCnab hCk)]
+    have hnn : (0 : ℝ) ≤ ((k - a).choose (b + 1) : ℝ) * k.choose (b + 1) := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left hmono hnn]
+  have hU : (k.choose (b + 1) : ℝ) ≤ (k - a).choose (b + 1) + a * (k - 1).choose b := by
+    exact_mod_cast choose_le_choose_sub_add k b a
+  have hP := cast_mul_choose_pred hk b
+  have h2 : 1 - ((k - a).choose (b + 1) : ℝ) / k.choose (b + 1)
+      ≤ (a : ℝ) * ((b + 1 : ℕ) : ℝ) / k := by
+    rw [one_sub_div hCk.ne', div_le_div_iff₀ hCk hk']
+    push_cast
+    have ha : (0 : ℝ) ≤ a := Nat.cast_nonneg a
+    calc ((k.choose (b + 1) : ℝ) - (k - a).choose (b + 1)) * k
+        ≤ (a * (k - 1).choose b) * k := by
+          refine mul_le_mul_of_nonneg_right ?_ hk'.le
+          linarith
+      _ = a * (k * (k - 1).choose b) := by ring
+      _ = a * ((b : ℝ) + 1) * k.choose (b + 1) := by rw [hP]; ring
+  linarith
 
-/-- **Lemma `lem:crazy_bound`, bracket form.** In the paper's notation, with `k = pn` and
-[`a + b ≤ k ≤ n`](hyp:hab,hkn), [`|[(k − a)/(n − a)]^b/[k/n]^b − 1| ≤ ab/(k − b + 1)`](goal),
-where `[x/y]^b = ∏_{i<b} (x − i)/(y − i)`. -/
-theorem crazy_bound_bracket {k n a b : ℕ} (hkn : k ≤ n) (hab : a + b ≤ k) :
+/-- **Lemma `lem:crazy_bound`, bracket form.** In the paper's notation, with `k = pn`,
+[`a ≤ k`, `b ≤ k ≤ n`](hyp:hak,hbk,hkn), [`a + b ≤ n`](hyp:hab) and [`k > 0`](hyp:hk),
+[`|[(k − a)/(n − a)]^b/[k/n]^b − 1| ≤ ab/k`](goal), where `[x/y]^b = ∏_{i<b} (x − i)/(y − i)`. -/
+theorem crazy_bound_bracket {k n a b : ℕ} (hk : 0 < k) (hak : a ≤ k) (hbk : b ≤ k) (hkn : k ≤ n)
+    (hab : a + b ≤ n) :
     |(desc ((k : ℝ) - a) b / desc ((n : ℝ) - a) b) / (desc k b / desc n b) - 1|
-      ≤ (a * b : ℝ) / ((k : ℝ) - b + 1) := by
-  have h := crazy_bound (a := a) (b := b) hkn hab
-  rw [q_eq_bracket, q_eq_bracket, Nat.cast_sub (by omega : a ≤ k),
-    Nat.cast_sub (by omega : a ≤ n)] at h
+      ≤ (a * b : ℝ) / k := by
+  have h := crazy_bound hk hak hbk hkn hab
+  rw [q_eq_bracket, q_eq_bracket, Nat.cast_sub hak, Nat.cast_sub (hak.trans hkn)] at h
   exact h
 
-/-- **Scaled Lemma `lem:crazy_bound`, sum form.** For [`a ≤ k ≤ n`](hyp:hak,hkn) and
-[`a + b ≤ n`](hyp), [`0 ≤ [k/n]^b − [(k − a)/(n − a)]^b ≤ Σ_{i<b} a/(n − i)`](goal). -/
-theorem scaled_crazy_bound_sum {k n a : ℕ} (hak : a ≤ k) (hkn : k ≤ n) :
-    ∀ b, a + b ≤ n → 0 ≤ q k n b - q (k - a) (n - a) b ∧
-      q k n b - q (k - a) (n - a) b ≤ ∑ i ∈ range b, (a : ℝ) / ((n : ℝ) - i) := by
-  intro b
-  induction b with
-  | zero => intro _; simp
-  | succ b ih =>
-    intro hb
-    obtain ⟨ih0, ih1⟩ := ih (by omega)
-    have hbn : b < n := by omega
-    have hbna : b < n - a := by omega
-    rw [q_succ k hbn, q_succ (k - a) hbna, Finset.sum_range_succ]
-    set u := q k n b
-    set v := q (k - a) (n - a) b
-    set x := ((k - b : ℕ) : ℝ) / ((n - b : ℕ) : ℝ) with hx
-    set y := ((k - a - b : ℕ) : ℝ) / ((n - a - b : ℕ) : ℝ) with hy
-    have hx0 : 0 ≤ x := by positivity
-    have hx1 : x ≤ 1 :=
-      div_le_one_of_le₀ (by exact_mod_cast (by omega : k - b ≤ n - b)) (by positivity)
-    have hv0 : 0 ≤ v := q_nonneg _ _ _
-    have hv1 : v ≤ 1 := q_le_one (by omega) _
-    have hnb : (0 : ℝ) < (n : ℝ) - b := by
-      have : (b : ℝ) < n := by exact_mod_cast hbn
-      linarith
-    have hterm0 : (0 : ℝ) ≤ a / ((n : ℝ) - b) := div_nonneg (Nat.cast_nonneg a) hnb.le
-    by_cases hk : a + b ≤ k
-    · have ek : ((k - b : ℕ) : ℝ) = (k : ℝ) - b := by rw [Nat.cast_sub (by omega)]
-      have en : ((n - b : ℕ) : ℝ) = (n : ℝ) - b := by rw [Nat.cast_sub (by omega)]
-      have eka : ((k - a - b : ℕ) : ℝ) = (k : ℝ) - a - b := by
-        rw [show k - a - b = k - (a + b) by omega, Nat.cast_sub hk]; push_cast; ring
-      have ena : ((n - a - b : ℕ) : ℝ) = (n : ℝ) - a - b := by
-        rw [show n - a - b = n - (a + b) by omega, Nat.cast_sub (by omega)]; push_cast; ring
-      have hnab : (0 : ℝ) < (n : ℝ) - a - b := by
-        have : ((a + b + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast hb
-        push_cast at this; linarith
-      have ha : (0 : ℝ) ≤ a := Nat.cast_nonneg a
-      have hk' : (a : ℝ) + b ≤ k := by exact_mod_cast hk
-      have hkn' : (k : ℝ) ≤ n := by exact_mod_cast hkn
-      have hxy : x - y = a * (n - k) / ((n - b) * (n - a - b)) := by
-        rw [hx, hy, ek, en, eka, ena]
-        field_simp
-        ring
-      have hxy0 : 0 ≤ x - y := by rw [hxy]; apply div_nonneg <;> nlinarith
-      have hxy1 : x - y ≤ a / ((n : ℝ) - b) := by
-        rw [hxy, div_le_div_iff₀ (by positivity) hnb]
-        have : (n : ℝ) - k ≤ n - a - b := by linarith
-        nlinarith [mul_le_mul_of_nonneg_left this ha, mul_pos hnb hnb]
-      have e : u * x - v * y = (u - v) * x + v * (x - y) := by ring
-      rw [e]
-      constructor
-      · nlinarith [mul_nonneg ih0 hx0, mul_nonneg hv0 hxy0]
-      · nlinarith [mul_le_mul_of_nonneg_left hx1 ih0, mul_le_mul hv1 hxy1 hxy0 zero_le_one]
-    · have hv : v = 0 := q_eq_zero (by omega)
-      rw [hv] at ih0 ih1 ⊢
-      simp only [zero_mul, sub_zero] at ih0 ih1 ⊢
-      constructor
-      · positivity
-      · nlinarith [mul_le_mul_of_nonneg_left hx1 ih0]
-
 /-- **Scaled Lemma `lem:crazy_bound`.** For [`a ≤ k ≤ n`](hyp:hak,hkn) and [`a + b ≤ n`](hyp:hab),
-[`0 ≤ [k/n]^b − [(k − a)/(n − a)]^b ≤ ab/(n − b + 1)`](goal). -/
+[`0 ≤ [k/n]^b − [(k − a)/(n − a)]^b ≤ ab/n`](goal). -/
 theorem scaled_crazy_bound {k n a b : ℕ} (hak : a ≤ k) (hkn : k ≤ n) (hab : a + b ≤ n) :
     0 ≤ q k n b - q (k - a) (n - a) b ∧
-      q k n b - q (k - a) (n - a) b ≤ (a * b : ℝ) / ((n : ℝ) - b + 1) := by
-  obtain ⟨h0, h1⟩ := scaled_crazy_bound_sum hak hkn b hab
-  refine ⟨h0, h1.trans ?_⟩
-  have hnb : (0 : ℝ) < (n : ℝ) - b + 1 := by
-    have : (b : ℝ) ≤ n := by exact_mod_cast (by omega : b ≤ n)
-    linarith
-  calc ∑ i ∈ range b, (a : ℝ) / ((n : ℝ) - i) ≤ ∑ _i ∈ range b, (a : ℝ) / ((n : ℝ) - b + 1) := by
-        refine Finset.sum_le_sum fun i hi => ?_
-        have hi' : i + 1 ≤ b := Finset.mem_range.mp hi
-        have : (i : ℝ) + 1 ≤ b := by exact_mod_cast hi'
-        exact div_le_div_of_nonneg_left (Nat.cast_nonneg a) hnb (by linarith)
-    _ = (a * b : ℝ) / ((n : ℝ) - b + 1) := by
-        rw [Finset.sum_const, card_range, nsmul_eq_mul]; ring
+      q k n b - q (k - a) (n - a) b ≤ (a * b : ℝ) / n := by
+  refine ⟨sub_nonneg.mpr (q_sub_le hak hkn b hab), ?_⟩
+  rcases b with _ | b
+  · simp
+  have hn : 0 < n := by omega
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hCn : (0 : ℝ) < n.choose (b + 1) := by
+    exact_mod_cast Nat.choose_pos (show b + 1 ≤ n by omega)
+  have hCnab : (0 : ℝ) < (n - a).choose (b + 1) := by
+    exact_mod_cast Nat.choose_pos (show b + 1 ≤ n - a by omega)
+  have hmono : ((n - a).choose (b + 1) : ℝ) ≤ n.choose (b + 1) := by
+    exact_mod_cast Nat.choose_le_choose (b + 1) (Nat.sub_le n a)
+  have h1 : ((k - a).choose (b + 1) : ℝ) / n.choose (b + 1) ≤ q (k - a) (n - a) (b + 1) :=
+    div_le_div_of_nonneg_left (by positivity) hCnab hmono
+  have hU : (k.choose (b + 1) : ℝ) ≤ (k - a).choose (b + 1) + a * (k - 1).choose b := by
+    exact_mod_cast choose_le_choose_sub_add k b a
+  have hkn1 : ((k - 1).choose b : ℝ) ≤ (n - 1).choose b := by
+    exact_mod_cast Nat.choose_le_choose b (show k - 1 ≤ n - 1 by omega)
+  have hP := cast_mul_choose_pred hn b
+  have ha : (0 : ℝ) ≤ a := Nat.cast_nonneg a
+  have h2 : (k.choose (b + 1) : ℝ) / n.choose (b + 1)
+      - ((k - a).choose (b + 1) : ℝ) / n.choose (b + 1) ≤ (a : ℝ) * ((b + 1 : ℕ) : ℝ) / n := by
+    rw [← sub_div, div_le_div_iff₀ hCn hn']
+    push_cast
+    calc ((k.choose (b + 1) : ℝ) - (k - a).choose (b + 1)) * n
+        ≤ (a * (n - 1).choose b) * n := by
+          refine mul_le_mul_of_nonneg_right ?_ hn'.le
+          linarith [mul_le_mul_of_nonneg_left hkn1 ha]
+      _ = a * (n * (n - 1).choose b) := by ring
+      _ = a * ((b : ℝ) + 1) * n.choose (b + 1) := by rw [hP]; ring
+  have h3 : q k n (b + 1) = (k.choose (b + 1) : ℝ) / n.choose (b + 1) := rfl
+  linarith
 
 end CortezEichhornYu

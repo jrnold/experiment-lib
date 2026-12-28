@@ -11,9 +11,9 @@ Eq. (3) is the case `m₀ = 0`: `E(μ | Δ) = τ/(v + τ) ⋅ Δ`.
 Two consequences used in the proof check:
 * the Gaussian-prior correction `Δ − E(μ | Δ) = v/(τ + v) ⋅ Δ` is unbounded in `Δ`, the contrast
   §3.2 draws with the Laplace prior's bounded correction;
-* the §4.3 step "because of log-concavity, `E(μ | Δ, H₁) ≤ Δ` for positive `Δ`" needs the
-  alternative to be centred at zero: the log-concave prior `Normal(2, 1)` with `v = 1`, `Δ = 1`
-  gives `E(μ | Δ) = 3/2 > Δ`.
+* the §4.3 step "because of log-concavity, `E(μ | Δ, H₁) ≤ Δ` for positive `Δ`" does not follow from
+  log-concavity: the log-concave prior `Normal(2, 1)` with `v = 1`, `Δ = 1` gives
+  `E(μ | Δ) = 3/2 > Δ`.
 -/
 module
 

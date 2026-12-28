@@ -45,9 +45,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `DengLi.Paper.witness_thm_3_3_regular` (Theorem 3.3): Theorem 3.3 on a regular graph with constant interaction: `σ̄ I = I_in = 2`.
 - `DengLi.Paper.witness_remark_3_3` (Remark after Theorem 3.3): The remark after Theorem 3.3: the absolute bias when clusters are enrolled is at most the `27/5` when users are.
 
-### Not formalized
+### Can't be formalized: no precise claim
 
 - **Sample variance for inference**: The paper uses the sample variances of `Y_i` and `D_i` for inference and reports that they are reasonably accurate in simulations, but gives no formula or variance result to formalize.
+
+### No claim to formalize
+
 - **Simulations and applications** (remark): Simulations and applications. In Table 1 the first two columns do not add up to the third (`2.893%` against `0.621%`), so the columns are on different scales that the paper does not define.
 
 ## Build and checks

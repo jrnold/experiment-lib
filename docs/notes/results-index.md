@@ -92,6 +92,8 @@ One object per `Paper.lean` with a `paper_metadata`, sorted by `key`.
 | `source` | string | How the paper was read for the proof check: `latex`, `pdfText` (a PDF's text layer), `ocr` (OCR of a scan) or `unrecorded` (no "Read from:" line yet; JRN-714). |
 | `review` | string | `rederivation` if the step-9 re-derivation review ran and its fixes are applied, else `unrecorded` (JRN-714). |
 | `verdictCounts` | object | Number of distinct labels per verdict, over `results` and `notFormalized` together, e.g. `{"asStated": 17, "corrected": 7}`. A label tagged on several declarations counts once. Verdicts with no labels are absent. |
+| `claimCounts` | object | The same, over labels with scope `claim` only: the results that could be formalized. |
+| `scopeCounts` | object | Number of distinct labels per scope. |
 | `results` | object[] | The `paper_result` tags, in file order (see below). |
 | `witnesses` | object[] | The `paper_witness` tags, in file order. |
 | `notFormalized` | object[] | The `paper_not_formalized` entries, in file order. |
@@ -107,6 +109,7 @@ attribute enforces. Group by `label` to show one row per numbered result.
 | `label` | string | The paper's own label: `Theorem 4.2`, `Lemma B.5`, `Remark after Theorem 4`, `§5.1 zero-covariance rule`. |
 | `verdict` | string | One of the verdicts below. |
 | `severity` | string | One of the severities below; `none` if there is no finding. |
+| `scope` | string | One of the scopes below; `claim` unless the tag says otherwise. |
 | `decl` | string | The tagged declaration, usually an alias such as `ExperimentLib.Harshaw.Paper.thm_4_3`. |
 | `target` | string | The declaration the alias points to (the end of an alias chain); `decl` itself if it is not an alias. It may lie in the vendored Causalean (indexed in `modules` like `ExperimentLib`) or in Mathlib or PaperLib, which have no entry in `modules`. |
 | `doc` | string or null | Docstring of `decl`: the one-line finding. |
@@ -136,6 +139,7 @@ Results with no Lean declaration.
 | `label` | string | The paper's label, or a section (`§8 simulations`). |
 | `verdict` | string | Always `notFormalized`. |
 | `severity` | string | Usually `none`; set when a finding was checked outside Lean (for example in Python). |
+| `scope` | string | One of the scopes below. `claim` means not yet formalized. |
 | `reason` | string | Why it is not formalized (the doc comment). |
 | `file`, `line` | string, int | Where the entry is written in `Paper.lean`. |
 
@@ -182,6 +186,22 @@ What the formalization establishes about the printed result.
 | `partialProof` | Only part of the result is proved. |
 | `specialization` | Covered by an existing theorem that specializes to it. |
 | `notFormalized` | No Lean proof. |
+
+## Scopes
+
+A tag's optional `(scope := …)`, after the severity, says what kind of item the label names. Only
+`claim`, the default, counts toward the share of results formalized, on both sides of the fraction.
+
+| Scope | Meaning |
+|---|---|
+| `claim` | A precise mathematical claim of the paper. **A claim that is hard, false as printed, or needs tools Lean lacks is still a `claim`.** |
+| `definition` | A definition, assumption, model, estimator, or algorithm with no claim of its own. |
+| `cited` | A result the paper quotes from elsewhere without proving it. |
+| `numerical` | A table of numbers or a computed value. A table of formulas or claims is a `claim`. |
+| `noClaim` | A simulation, case study, discussion, or pointer. |
+| `imprecise` | An assertion too vague to state as a theorem: a heuristic, or an approximation with no error bound or limit. |
+
+If in doubt, use `claim`: leaving an item out makes the coverage look better.
 
 ## Severities
 
