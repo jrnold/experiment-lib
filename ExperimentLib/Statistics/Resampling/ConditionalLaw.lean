@@ -59,12 +59,16 @@ theorem CondLawTendsto.congr {T' : ∀ t, Ω → S t → E} (hT : ∀ᶠ t in at
 theorem condLawTendsto_iff_tendstoInLawInProbability :
     CondLawTendsto P Q T ν ↔
       TauCeti.TendstoInLawInProbability P (fun t ω => (Q t).map (T t ω)) ν := by
-  refine ⟨fun h ε hε => ?_, fun h ε hε => ?_⟩
-  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h ε hε)
-      (fun _ => bot_le) fun _ => measure_mono fun _ hω => le_of_lt hω
-  · obtain ⟨δ, hδ0, hδ⟩ := exists_between hε
+  rw [TauCeti.tendstoInLawInProbability_def]
+  constructor
+  · intro h ε hε
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h ε hε)
+      (fun _ => zero_le) fun t => measure_mono fun ω (hω : ε < _) => show ε ≤ _ from hω.le
+  · intro h ε hε
+    obtain ⟨δ, hδ0, hδ⟩ := exists_between hε
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h δ hδ0)
-      (fun _ => bot_le) fun _ => measure_mono fun _ hω => lt_of_lt_of_le hδ hω
+      (fun _ => zero_le) fun t => measure_mono fun ω (hω : ε ≤ _) =>
+        show δ < _ from hδ.trans_le hω
 
 variable [PolishSpace E] [BorelSpace E]
 
