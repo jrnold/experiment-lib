@@ -469,7 +469,7 @@ the displayed terms (they are at most `(4 + 1/n)/(1 - n⁻²) · u ≤ 5u` for `
 `α ≤ n⁻²` with `n ≥ 2` forces `n ≥ 7`), but the display omits that term. Chao and Strawderman
 (1972) was not opened; the identity the paper quotes from it is a theorem in PaperLib. Severity
 minor (a proof step; the lemma and Theorem 5 hold). Verdict `asStated`: the Lean proof
-(`abs_truncBinE_inv_sub_le_sharp`) keeps the two terms together, shows `-2u ≤ D ≤ (3 + 1/n) u`,
+(`abs_truncBinE_inv_sub_le_sharp`) keeps the two terms together, shows `|D| ≤ (3 + 1/n) u`,
 and gets the constant `14/3`, from which the printed 5 follows.
 
 ### 6. Typos (nit)
@@ -630,9 +630,9 @@ Mathlib `Finset.card_filter_powersetCard_subset`, `Finset.card_powersetCard`,
 
 ## Statement grades
 
-Written on 2026-12-28 by an independent fresh-context grader, except the entries for
-`theorem_4_counterexample`, `lemma_4`, `lemma_4_sharp`, `theorem_5`, and `theorem_5_var`, which
-are the prover's own and still need an independent reader.
+Written on 2026-12-28 by an independent fresh-context grader. The entries for
+`theorem_4_counterexample`, `lemma_4`, `lemma_4_sharp`, `theorem_5`, and `theorem_5_var` were
+written by the prover and confirmed by a second independent reader on the same day.
 
 ```yaml
 - alias: lemma_1_mean
@@ -894,7 +894,7 @@ and the counterexample sentence of Theorem 4, which are the prover's.
     `1/k = 1/(k+1) + 1/(k(k+1))` gives a binomial sum that PaperLib evaluates exactly
     (`binomial_sum_div_add_one`) and a remainder `T` with `0 ≤ T ≤ 3u`, from
     `1/(k(k+1)) ≤ 3/((k+1)(k+2))` and `binomial_sum_div_add_one_add_two`. Collecting terms
-    (`lemma4_arith`) gives `-2u ≤ D ≤ (3 + 1/n)u`, and `1 - α ≥ 1 - n⁻²` with `n ≥ 2` turns this
+    (`lemma4_arith`) gives `|D| ≤ (3 + 1/n)u`, and `1 - α ≥ 1 - n⁻²` with `n ≥ 2` turns this
     into the constant `14/3`, hence 5. The paper instead bounds two terms separately, and its
     bound `pⁿ/((1-α)n)` on the second is false because it drops `1/(n(n+1)p)`.
 - label: "Theorem 5"

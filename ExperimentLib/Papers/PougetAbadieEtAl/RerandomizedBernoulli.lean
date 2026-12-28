@@ -14,7 +14,7 @@ the number of treated units that it needs.
 The number treated `η` is `Binomial(n, p)` conditioned on `1 ≤ η ≤ n - 1`. The printed proof of
 Lemma 4 bounds its second term, `|E{1/(1+X)}/(1-α) - 1/(np)|`, by `pⁿ/((1-α)n)`, which is false.
 Here both terms are kept together: with `D = (1-α)(E(1/η) - 1/(np))` and `u = (np)⁻²`, the
-binomial absorption identities give `-2u ≤ D ≤ (3 + 1/n)u`, hence the constant `14/3`.
+binomial absorption identities give `|D| ≤ (3 + 1/n)u`, hence the constant `14/3`.
 
 ## Main definitions
 

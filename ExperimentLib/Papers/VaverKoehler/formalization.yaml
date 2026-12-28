@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.VaverKoehler"
+  description: "Lean 4 formalization of Google Inc. technical report (2011), part of the experiment-lib library (ExperimentLib/Papers/VaverKoehler). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Measuring Ad Effectiveness Using Geo Experiments"
+    authors:
+      - "Jon Vaver"
+      - "Jim Koehler"
+    id: "VaverKoehler"
+    type: "other"
+    relationship: "formalizes"
+    license: "LicenseRef-AllRightsReserved"
+    author_endorsement: "not-contacted"
+    year: 2011
+    source_category: "other"
+    venue: "Google Inc. technical report (2011)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

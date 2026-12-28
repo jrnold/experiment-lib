@@ -474,7 +474,8 @@ The missed region can span several cells (Python mirror). For `x = (-13, -10, 4,
 the first swap is at `15/16`, and the only root, `-1/6`, lies between them. The printed algorithm
 outputs nothing.
 
-Seeding `Θ₁` with the initial `a/b` and `Θ₂` with `-∞` fixes the algorithm: on 400 random
+Seeding `Θ₁` with the initial `a/b` and `Θ₂` with `-∞`,
+   and skipping candidates with `b = 0`, fixes the algorithm: on 400 random
 instances (less those with tied crossing points) the fixed version returns exactly the
 brute-force roots, and the printed version misses roots on some of them. The fix is checked in
 Python, not in Lean. The rightmost cell is handled, through the `∞` appended to `Θ₂`.
@@ -576,7 +577,7 @@ See the summary. Not formalized: Section 5.2's t approximation is asymptotic and
 | Equation (5.5) | `Σ_{i∈I} X_i ≠ 0` | the division | not stated (Finding 3) |
 | Equation (5.4), no choice | `1 ≤ n - 2m ≤ 2` | the case the finding is about | allowed by the paper (`n - 2m ≥ 1`) |
 | Algorithm 1 | the pairs are given in increasing order of `x_i` | step (i) | stated (step (i)) |
-| Algorithm 1 | a candidate `a/b` with `b = 0` is read as 0 | the division | not stated; no effect on the example, where `b` is 1, 3, and 2 |
+| Algorithm 1 | a candidate `a/b` with `b = 0` is read as 0 | the division | not stated; no effect on the example, where `b` is 1, 3, and 2. On other data this can make the Lean algorithm report 0 although 0 is not a root (`x = (-41, -35, 0)`, `y = (-11, 45, 9)`, `m = 1`); the Python mirror skips such candidates |
 | Equations (5.1) to (5.5), Theorem 1 | `2m < n` | at least one untrimmed term | stated (`n - 2m ≥ 1`); in Theorem 1 implied by its hypothesis |
 | Lemma 2 | `x_i < x_j` | the direction of the inequality | stated (the `x_i` are sorted strictly) |
 | Section 7 | `r ≠ 0`, `Σ S_g^{(C)} ≠ 0`, `Σ z_g (1 + 0.25 (-1)^g) ≠ 0` | the divisions | implied (`z_g > 0`, `r > 0`) |
@@ -670,8 +671,7 @@ release, `2026-12-28-chen-au-2022-trimmed.txt` (`trimmed.?mean`, `trimmedMean`, 
 Back-translated from the Lean alone (step 9), then compared with the Paper outline; `tm_m` is the
 trimmed mean. The entries for `eq_5_5_of_ne`, `eq_5_4_no_choice`,
 `eq_5_4_three_roots_counterexample`, `algorithm_1_counterexample`, and `algorithm_1_output_ge`
-were written on 2026-12-28 by the agent that changed those statements, and need an independent
-reader.
+were written on 2026-12-28 by the agent that changed those statements, and checked by an independent reader the same day.
 
 ```yaml
 - alias: lemma_1_alias
@@ -771,9 +771,11 @@ reader.
     Let 2m < n and n - 2m at most 2, and v in R^n with tm_m(v) = 0. Then D(v) = 0, where D(v) is (n - 2m)^{-1} times the sum over kept ranks k of |v_(k) + v_(n-1-k)|. So for residuals v = y - theta x, D is 0 at every root theta.
 - alias: eq_5_4_three_roots_counterexample
   label: Equation (5.5)
-  grade: counterexample
+  grade: side result
   back_translation: |
     For x = (4,6,-18), y = (-7,25,22), m = 1: the trimmed mean of x is nonzero; tm_1(y - theta x) = 0 if and only if theta is -7/4, -11/9 or 25/6; and D(theta) = 0 at every root. So the minimizer of D over the roots is not unique.
+    Each of these roots still satisfies (5.5); what fails is the choice among them by (5.4).
+
 - alias: eq_5_5_counterexample
   label: Equation (5.5)
   grade: counterexample
@@ -940,7 +942,7 @@ reader.
   cannot choose a root when `n - 2m ≤ 2`, that the region Algorithm 1 misses is larger than the
   leftmost cell, and that an interval of roots does not need a pair with `X_i = Y_i = 0`, and a
   separate back-translation graded the Lean statements. Their findings are applied above. The
-  statements added in response have not yet had an independent reader (see "Statement grades").
+  statements added in response were checked by an independent reader the same day (see "Statement grades").
 
 ## Upstream results used
 

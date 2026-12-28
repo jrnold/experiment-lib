@@ -237,8 +237,9 @@ alias prop2_tendsto_alpha := SaintJacquesSorensonChenXu.prop2_tendsto_alpha
 /-! ### §5: recipient-side relabelling -/
 
 /-- No level claim is stated or proved in §5. If treated members message everyone and controls no
-one, no message depends on its recipient's arm, yet at `p = 1/2` the recipient-side test on mean
-messages received rejects with probability `1 - 2/2^n` at any level from `1/(2^n - 2)` up. -/
+one, no message depends on its recipient's arm, yet at `p = 1/2` the one-sided recipient-side test
+on mean messages received rejects with probability `1 - 2/2^n` at any level from `1/(2^n - 2)` up.
+-/
 @[paper_result "§5 network-consistent permutation tests" (verdict := notFormalized)
   (severity := remark)]
 alias sec5_rejection_prob := SaintJacquesSorensonChenXu.sec5_rejection_prob

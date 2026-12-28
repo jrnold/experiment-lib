@@ -40,8 +40,9 @@ arithmetic of the worked example in Section 4.3. What is off:
    cooldown) `T Q_T ≥ 5/8` is not small. The section's qualitative conclusion, that the interval
    widens over the cooldown period, holds for large `T`, or when `x̄_T` stays fixed, but not in
    general while `x̄_T` moves (Finding 1).
-2. **Section 9.7, TBR-OR** (moderate, verified in Lean for the slope formula as we recall it
-   from Fuller 1987, which was not consulted). The paper says that orthogonal regression is
+2. **Section 9.7, TBR-OR** (moderate, verified in Lean; the slope formula was
+   checked by deriving it as the errors-in-variables maximum likelihood estimator, and Fuller 1987
+   was not consulted). The paper says that orthogonal regression is
    extremely unstable without seasonality because its slope "has the point estimate of the
    correlation between y and x in the denominator". The paper estimates the variance ratio by
    `Var(y)/Var(x)`, and with that choice the correlation cancels: the slope is
@@ -350,7 +351,7 @@ results:
     readings:
       - choice: "the estimator of beta"
         reading: "(s_yy - d s_xx + ((s_yy - d s_xx)^2 + 4 d s_xy^2)^{1/2})/(2 s_xy), with d the ratio of the error variances of y and x"
-        evidence: "the standard Deming slope; Fuller (1987) was not consulted"
+        evidence: "the maximum likelihood slope of the errors-in-variables model with known ratio d, derived in review; Fuller (1987) was not consulted"
       - choice: "the ratio d"
         reading: "d = s_yy/s_xx"
         evidence: "'We estimate this ratio using the empirical point estimate of the ratio Var(y)/Var(x)'"
@@ -523,8 +524,9 @@ cancels, so the size of the slope is the ratio of standard deviations whatever t
 What is unstable is the sign, which flips when `s_xy` crosses 0. The least-squares slope, by
 contrast, is the correlation times that ratio and shrinks to 0. So the paper's advice, not to use
 TBR-OR when the correlation is near zero, stands, but its reason does not. Graded moderate: the
-stated mechanism is wrong; the conclusion survives. The slope formula is from memory; Fuller
-(1987) was not consulted.
+stated mechanism is wrong; the conclusion survives. The slope formula is the
+errors-in-variables maximum likelihood estimator with `d` the ratio of the error variance of `y` to
+that of `x` (derived and checked numerically in review); Fuller (1987) was not consulted.
 
 ### 3. Section 9.6: a larger treatment group does not lower uncertainty (minor)
 
@@ -759,7 +761,7 @@ Logs: `~/data/experiment-lib/logs/upstream-search/2026-12-15-kerman-wang-vaver-2
 Back-translated from the Lean alone (step 9), then compared with the Paper outline. The entries for
 `sec_4_2_scale`, `sec_5_1_cv`, `sec_5_1_variance`, `sec_9_6_treatment_larger`,
 `sec_9_6_treatment_cost`, `sec_9_7_slope`, and `sec_9_7_slope_abs` were written on 2026-12-28 by the
-agent that added or changed those statements, and need an independent reader.
+agent that added or changed those statements, and were checked by an independent reader the same day.
 
 ```yaml
 - alias: eq_1_design
@@ -1196,7 +1198,7 @@ agent that added or changed those statements, and need an independent reader.
   in Section 9.7, the last sentence of Section 9.6, the unqualified conclusion of Finding 1, the
   dropped quantile in Section 9.3, and the fixed `Δ_resp` in Section 4.2, and a separate
   back-translation graded the Lean statements. Their findings are applied above. The statements
-  added in response have not yet had an independent reader (see "Statement grades").
+  added in response were checked by an independent reader the same day (see "Statement grades").
 
 ## Upstream results used
 

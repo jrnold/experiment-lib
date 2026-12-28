@@ -682,7 +682,8 @@ with the scope `definition`, so they don't count toward the share of claims form
 - **Equation (5)** (asymptotic unbiasedness of the ratio of means under SUTVA): background, an
   asymptotic statement about a ratio estimator that the paper neither proves nor uses.
 - **§5 network-consistent permutation tests**: a description of an algorithm and of which null
-  each permutation tests, with no statement about level or coverage to prove. The tag names a
+  each permutation tests, with no precise statement about level or
+coverage. It counts as a claim because it says which null each permutation tests. The tag names a
   substitute, the recipient-side example above (`sec5_rejection_prob`, `sec5_level_fails`).
 - **§7 empirical results**: empirical (scope `noClaim`).
 
@@ -834,7 +835,7 @@ Proposition 1's factor `(1 + 2pu)/(1 + u)`.
     With p not 0 or 1, al^2 < 1, C != 0, the four-class contrast above is zero if and only if q1 = q2.
 - alias: eq13_perfect_affinity
   label: "Equation (13)"
-  grade: matched
+  grade: regularity
   back_translation: |
     Let messages M_ij(z) depend on the whole assignment in any way, subject to: M_ij(z) = m_ij whenever i != j and at least one of i, j is in control; M_ij(z) is at least m_ij whenever i != j and both are treated; and M_ij(z) exceeds m_ij for at least one such pair and assignment. Under Bernoulli(p), 0 < p < 1:
     ((1-p)/p) E M_TC < ((1-p)^2/p^2) E M_TT, and ((1-p)/p) E M_TC = ((1-p)/p) E M_CT = E M_CC.
@@ -1166,8 +1167,8 @@ Proposition 1's factor `(1 + 2pu)/(1 + u)`.
   Equation (21), the affinity contrast, and the §5 relabelling examples.
 - Review (step 9): a re-derivation review and a back-translation review were done on 2026-12-28 and
   their fixes applied. The grades of `eq10_placebo`, `eq10_value`, `eq13_perfect_affinity`,
-  `prop1_total_lift`, `sec5_rejection_prob`, and `sec5_level_fails` were written by the agent that
-  wrote or restated those theorems and need an independent reader.
+  `prop1_total_lift`, `sec5_rejection_prob`, and `sec5_level_fails` were written by the agent that wrote or restated
+those theorems and checked by an independent reader on 2026-12-28.
 
 ## Upstream results used
 

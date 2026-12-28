@@ -19,7 +19,8 @@ covariance (`abs_demingSlope_varRatio`); only its sign is unstable when the corr
 
 ## Main definitions
 
-* `demingSlope`: the Deming slope (Fuller 1987, Equation 1.3.7).
+* `demingSlope`: the Deming slope, which the paper cites as Fuller 1987, Equation 1.3.7 (not
+  consulted).
 
 ## Main results
 
