@@ -87,7 +87,7 @@ settings:
     random: "the items theta^1, ..., theta^t"
     fixed: "b, v, s"
     law: "i.i.d. draws from s, asymptotics as t tends to infinity"
-    results: ["Definition 2", "Definition 4", "Definition 6", "Definition 7", "Equation (5)", "Equation (8)", "Section 4.1 (limit distribution of FPPE)", "Claim 3", "Theorem 9", "Theorem 5", "Section 4.4 (optimal differencing step)"]
+    results: ["Definition 2", "Definition 4", "Definition 6", "Definition 7", "Equation (5)", "Equation (8)", "Section 4.1 (limit distribution of FPPE)", "Section 4.1 (buyers with leftover budget)", "Claim 3", "Theorem 9", "Theorem 5", "Section 4.4 (optimal differencing step)"]
   bootstrap:
     random: "the items and, independently, the weights W; bootstrap laws are conditional on the items"
     fixed: "b, v, s, the sequences eps_t, delta_t, eta_t, and kappa"
@@ -330,6 +330,17 @@ results:
       - choice: "what is claimed"
         reading: "sqrt t (beta^gamma - beta*) converges in distribution to h(G), G centered normal with covariance Cov[grad F(., beta*)]"
         evidence: "Equation (7) defines J_FPPE as that limit"
+  - label: "Section 4.1 (buyers with leftover budget)"
+    kind: "result"
+    source: "own"
+    statement: |
+      Another feature of $\cJ_\FPPE$ is that the limit distribution of $\sqrt{t}(\betagam_i - 1)$ is degenerate (a point mass at zero) if $i\in I_{=>}$. This also implies $\betagami - 1 = o_p(\frac{1}{\sqrt t})$ if $i \in I_{=>}$.
+    inherits: ["Definition 3", "Assumption 2"]
+    depends_on: ["Section 4.1 (limit distribution of FPPE)"]
+    readings:
+      - choice: "the index set"
+        reading: "the buyers with beta*_i = 1 and positive leftover budget"
+        evidence: "the definition of I_{=>} in Section 4.1"
   - label: "Section 4.1 (support of the limit)"
     kind: "result"
     source: "own"
@@ -895,7 +906,9 @@ squared error 0.00066 at `t = 10⁴` and `η = t^(-0.4)`, where `η⁴ + 1/(tη�
 when `η → 0` and `√t η → ∞`. This is weaker than what the step `t^(-1/5)` needs. When `tη³ → ∞`, which
 that step satisfies, also `√(tη) (Ĥ − Ȟ) → 0`, so `Ĥ − 𝓗 = O_p(η² + 1/√(tη))`. The proof replaces the
 uniform Claim 2 with convexity: at scale `1/√t` the four terms are convex in the direction, and
-pointwise mean square bounds become uniform on balls.
+pointwise mean square bounds become uniform on balls. The condition `tη³ → ∞` is sufficient and not
+known to be necessary. Only items near a tie contribute to `Ĥ − Ȟ`, which suggests that `√t η → ∞` is
+enough, but this is not proved here.
 
 *Theorem 5 is refuted for `Ĥ` itself.* If `tη³ → ∞` and `√t η³ → 0`, for example `η = t^(-1/4)`, then
 `(Ĥ − 𝓗) / (η² + 1/(√t η)) → 0` in probability in every market with a `C⁴` objective, because
@@ -1128,7 +1141,7 @@ Rows marked "in Lean" are hypotheses of the statements; the others are not used 
 | Example 4 | `w ≥ 0`, `Var w > 0` | Definition 5 (2) and (4) | in Lean; implied by the setting |
 | Equation (24), sum form | the law of `G` gives probability 0 to hyperplanes | ties are counted twice | in Lean; omitted by the paper |
 | Theorem 5, corrected | `H` is `C⁴` near `β*` | "regularity conditions" of the statement, spelled out in Theorem 9 | in Lean |
-| Theorem 5, corrected | `tη³ → ∞` | makes `Ĥ − Ȟ` of smaller order than `1/√(tη)`; true at `t^(-1/5)`. Sufficient for the proof, not claimed to be necessary | in Lean; added by the correction |
+| Theorem 5, corrected | `tη³ → ∞` | makes `Ĥ − Ȟ` of smaller order than `1/√(tη)`; true at `t^(-1/5)`. It is sufficient and not known to be necessary; `√t η → ∞` alone may be enough | in Lean; added by the correction |
 | Theorem 5, refutation in general | `tη³ → ∞` and `√t η³ → 0` | the printed rate is then dominated by its second term, which is too large | in Lean; the step `t^(-1/4)` satisfies it |
 | Claim 4 at the Fisher multipliers | `β^γ` is measurable for large `t` | as in Theorem 8 | in Lean; regularity |
 | Equation (5) | the sampled multipliers are measurable | the sampled market can lack an equilibrium on a small event | in Lean; regularity |
@@ -1205,6 +1218,7 @@ Added after the reviews:
 - `Papers/LiaoKroerBootstrap/NumericalBootstrap.lean`: Theorems 3.1 and 7, with a witness.
   `LocalClaims.lean` now has Claims 1 and 2 uniformly over directions, and Claim 3 without a condition
   on `t ε_t²`.
+- `Papers/LiaoKroerBootstrap/Unpaced.lean`: Section 4.1, buyers with leftover budget.
 - `Papers/LiaoKroerBootstrap/FeasibleSteps.lean`: Theorem 5 and Section 4.4 refuted for `Ĥ`.
 - `ExchangeableBootstrap.lean`: Theorem 1 with an approximate `β^γ`. `Lagrangian.lean`: Claim 4 at the
   pacing and Fisher multipliers, with the numerical Hessian.
@@ -1467,7 +1481,7 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 - label: "Theorem 5"
   sketch: |
-    The printed rate is an upper bound but not the exact order. The repair (`feasible_hessian_rate_pacing` and `_fisher`) splits the error of `Ĥ` into the deterministic bias, of order `e²` by Taylor's theorem, the fluctuation at `β*`, of order `1/√(te)` from the second-moment bound near ties, and the effect of estimating `β*`, which is of smaller order when `t e³ → ∞` (sufficient for this proof, not claimed to be necessary). The printed rate has `1/(√t e)` in place of `1/√(te)`, so the ratio of the two rates is at most `√t e³ + √e`; when this tends to zero, the error of `Ĥ` divided by the printed rate tends to zero in probability in every smooth market (`feasible_printed_rate_pacing` and `_fisher`). In the market with values `1` and `2u`, the step `t^(-1/4)` meets the conditions of the theorem and gives the counterexample. The printed argument inherits the missed cancellation of Theorem 9.
+    The printed rate is an upper bound but not the exact order. The repair (`feasible_hessian_rate_pacing` and `_fisher`) splits the error of `Ĥ` into the deterministic bias, of order `e²` by Taylor's theorem, the fluctuation at `β*`, of order `1/√(te)` from the second-moment bound near ties, and the effect of estimating `β*`, which is of smaller order when `t e³ → ∞` (sufficient for this proof, and not known to be necessary). The printed rate has `1/(√t e)` in place of `1/√(te)`, so the ratio of the two rates is at most `√t e³ + √e`; when this tends to zero, the error of `Ĥ` divided by the printed rate tends to zero in probability in every smooth market (`feasible_printed_rate_pacing` and `_fisher`). In the market with values `1` and `2u`, the step `t^(-1/4)` meets the conditions of the theorem and gives the counterexample. The printed argument inherits the missed cancellation of Theorem 9.
 
 - label: "Section 4.4 (optimal differencing step)"
   sketch: |
@@ -1492,6 +1506,10 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 - label: "Section 4.1 (limit distribution of FPPE)"
   sketch: |
     Buyers with budget left over have multiplier exactly one with probability tending to one. In the local coordinates the sample dual objective is a quadratic `G_t·h + h'Hh/2` plus `o_p(1)` at bounded random `h`, and the constraint set becomes a sign cone, so the rescaled estimation error is within `o_p(1)` of `coneArgmin` at `G_t` (`IsLimitFPPE.tendstoInMeasure_sub_coneArgmin`). The central limit theorem for `G_t` and continuity of `coneArgmin` finish the proof.
+
+- label: "Section 4.1 (buyers with leftover budget)"
+  sketch: |
+    The sampled mean utility of the buyer converges in probability to its limit, which is below the budget. In a pacing equilibrium of the sample a buyer with leftover budget has multiplier exactly one, so the sampled multiplier equals one with probability tending to one (`IsLimitFPPE.tendsto_prob_unpaced`, from the companion paper). On that event `β^γ_i - 1` is zero, whatever it is multiplied by, which gives `o_p(1/√t)` and the point mass. The coordinate of `J_FPPE` is zero because the cone of the limit program fixes it at zero.
 
 - label: "Theorem 1"
   sketch: |
@@ -1548,7 +1566,7 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 ## Verification
 
-- **Lean.** `axcheck.sh LiaoKroerBootstrap` passes: 114 aliases, none vacuous, no witness missing.
+- **Lean.** `axcheck.sh LiaoKroerBootstrap` passes: 118 aliases, none vacuous, no witness missing.
 - **Mirror test.** `tests/test_exact_liao_kroer_bootstrap.py` (40 tests, mostly exact fractions).
 - **Exact checks.** `proof_check.py`: all checks pass. They cover findings 1, 2, 5 to 10, the sign
   slip and the Lipschitz constant in finding 11, the ties in Equation (24), the constants in Examples
@@ -1559,7 +1577,7 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 - **By hand only.** The CDF remark, the two-point limit in finding 2, and the repair of Lemma 1.
 - **Independent review.** Two reviews of commit 89da365: a re-derivation from the source, and a
   back-translation of the Lean statements. Both found no major or moderate problem. The aliases added
-  or changed afterwards (Theorems 1, 3.1, 5, and 7, Claims 1, 2, and 4, and Section 4.4) are not yet
+  or changed afterwards (Theorems 1, 3.1, 5, and 7, Claims 1 to 4, Definition 5, and Sections 4.1 and 4.4) are not yet
   reviewed.
 
 ## Upstream results used

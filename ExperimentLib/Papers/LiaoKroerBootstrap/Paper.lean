@@ -17,6 +17,7 @@ public import ExperimentLib.Papers.LiaoKroerBootstrap.LocalClaims
 public import ExperimentLib.Papers.LiaoKroerBootstrap.NumericalBootstrap
 public import ExperimentLib.Papers.LiaoKroerBootstrap.OneBuyerBootstrap
 public import ExperimentLib.Papers.LiaoKroerBootstrap.SpikeWeights
+public import ExperimentLib.Papers.LiaoKroerBootstrap.Unpaced
 
 @[expose] public section
 
@@ -404,6 +405,23 @@ alias sec_4_1_limit := IsLimitFPPE.tendstoInDistribution_coneArgmin
 /-- One degenerate buyer, with limit `min(-Z, 0)` for `Z ~ N(0, 1/3)`. -/
 @[paper_witness "Section 4.1 (limit distribution of FPPE)"]
 alias witness_sec_4_1 := oneBuyer_constrainedLimit_witness
+
+/-- For a buyer with `β*ᵢ = 1` and leftover budget, `β^γᵢ - 1 = o_p(1/√t)`, and in fact at every
+rate. So the limit distribution of `√t (β^γᵢ - 1)` is a point mass at zero. -/
+@[paper_result "Section 4.1 (buyers with leftover budget)" (verdict := asStated)]
+alias sec_4_1_unpaced := tendstoInMeasure_unpaced
+
+/-- The reason: the sampled multiplier is exactly one with probability tending to one. -/
+@[paper_result "Section 4.1 (buyers with leftover budget)" (verdict := asStated)]
+alias sec_4_1_unpaced_exact := IsLimitFPPE.tendsto_prob_unpaced
+
+/-- The coordinate of `J_FPPE` for such a buyer is zero almost surely. -/
+@[paper_result "Section 4.1 (buyers with leftover budget)" (verdict := asStated)]
+alias sec_4_1_unpaced_limit := limitLawFPPE_unpaced
+
+/-- One buyer with mean value one and budget two. -/
+@[paper_witness "Section 4.1 (buyers with leftover budget)"]
+alias witness_sec_4_1_unpaced := oneBuyer_unpaced_witness
 
 /-- Given the data, `√t (β^b - β^γ)` converges to `c · J_LFM` for exchangeable weights whose moment
 of order `2 + ε` is bounded over `t`. Definition 5 does not state the uniformity. -/
