@@ -329,3 +329,36 @@ def test_claim_3_with_half():
         for k in range(-10, 11):
             d = e * k / 10
             assert abs(d - math.log1p(d) - d * d / 2) <= e**3
+
+
+def test_bias_of_the_recommended_step():
+    # Section 4.4: the bias of the second difference divided by e^2 tends to -125/128
+    for e in (F(1, 10), F(1, 100), F(1, 1000)):
+        ratio = (moments(e)[0] + F(5, 8)) / e**2
+        assert ratio == -F(5, 8) / (F(16, 25) - e**2)
+        assert abs(ratio + F(125, 128)) <= 2 * e**2
+
+
+def test_printed_rate_of_theorem_5():
+    # root mean squared error at t^(-1/4) against the printed e^2 + 1 / (sqrt t e)
+    ratios = []
+    for k in (8, 12, 16):
+        t, e = 10**k, F(1, 10 ** (k // 4))
+        ratios.append(math.sqrt(mse(t, e)) / float(e**2 + 1 / (F(10 ** (k // 2)) * e)))
+    assert ratios == sorted(ratios, reverse=True) and ratios[-1] < 0.02
+
+
+def test_theorem_7_lipschitz_constant():
+    # one buyer with budget 10 and value 0 or 10: the slope at beta* / 2 exceeds vbar + 2 sqrt n
+    mean = F(1, 10) * 0 + F(9, 10) * 10
+    beta = 10 / mean
+    assert 0 - 10 / (beta / 2) == -18
+    assert 18 > 10 + 2
+
+
+def test_numerical_weights_can_be_negative():
+    # 1 + e sqrt t (W - 1) averages one and is negative at W = 0 once e sqrt t > 1
+    scale, weights = 2, (2, 0)
+    numerical = [1 + scale * (w - 1) for w in weights]
+    assert sum(numerical) == len(weights)
+    assert min(numerical) < 0

@@ -24,7 +24,8 @@ a confidence region that needs no assumption on degenerate buyers.
 
 ## Main results
 
-* `condLawTendsto_process` (Claim 4).
+* `condLawTendsto_process` (Claim 4), with `process_pacing` and `process_fisher` for the equilibrium
+  multipliers.
 * `tendstoInDistribution_lagrangianStat`, `condLawTendsto_bootStat`, `quadValue_dominates`,
   `quadValue_top` (Theorem 10).
 * `coverage_confRegion` (Theorem 6), and `coverage_confRegion_numerical`.
@@ -538,6 +539,53 @@ theorem condLawTendsto_bootStat (he : Tendsto e atTop (𝓝 0)) :
 end Bootstrap
 
 /-! ### Coverage -/
+
+section Equilibrium
+
+variable {ι Θ Ω : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] [MeasurableSpace Θ]
+  [MeasurableSpace Ω] {μ : Measure Θ} {P : Measure Ω} {v : ι → Θ → ℝ} {V : ℝ} {b β : ι → ℝ}
+  {x : ι → Θ → ℝ} {θ : ℕ → Ω → Θ} {β' : ℕ → Ω → ι → ℝ} {x' : (t : ℕ) → Ω → ι → Fin t → ℝ}
+  {Q : ∀ t : ℕ, Measure (Fin t → ℝ)} [∀ t, IsProbabilityMeasure (Q t)] {c p : ℝ}
+  {g : ∀ t : ℕ, Ω → Fin t → ι → ℝ} {e η : ℕ → ℝ}
+  (hθ : IsIIDSample P μ θ) (hv : IsBoundedValuation v V) (hb : ∀ i, 0 < b i)
+  (hc : ContDiffAt ℝ 2 (meanTopBid μ v) β)
+  (hg : IsSubgradientArray P v θ β' g) (hgm : ∀ᶠ t in atTop, AEMeasurable (g t) P)
+  (hQ : IsExchangeableWeights Q c) (hQp : HasUniformWeightMoment Q p) (hp : 2 < p)
+  (het : Tendsto (fun t : ℕ => √(t : ℝ) * e t) atTop atTop)
+  (hη : Tendsto η atTop (𝓝 0)) (hη0 : ∀ᶠ t in atTop, 0 < η t)
+  (hηt : Tendsto (fun t : ℕ => √(t : ℝ) * η t) atTop atTop)
+
+include hθ hv hb hc hg hgm hQ hQp hp het hη hη0 hηt
+
+/-- **Claim 4 at the pacing multipliers.** With [`β^γ` the multipliers of the sampled pacing
+equilibria](hyp:h') and the Hessian estimated by the numerical differences `Ĥ` at `β^γ`, [the
+process `X_t` converges, conditionally on the data, in `C(K, ℝ)`](goal). -/
+theorem process_pacing (h : IsLimitFPPE μ v b β x) (h' : IsPacingSequence P v b θ β' x')
+    (K : TopologicalSpace.Compacts (ι → ℝ)) :
+    CondLawTendsto P Q (fun t ω W => processPath K
+        (hessianHat v b (firstItems (θ · ω) t) (β' t ω) (η t)) (bootGrad b (β' t ω) (g t ω) W)
+          ((e t)⁻¹ • (β - β' t ω)))
+      ((multivariateGaussian 0 (c ^ 2 • limitWinCov μ v β)).map fun g : EuclideanSpace ℝ ι =>
+        processPath K (hessianMatrix μ v b β) (WithLp.ofLp g) 0) :=
+  condLawTendsto_process hθ hv (h.beta_pos hb) hc (h.boundedInProbability hθ hv hb h')
+    ((eventually_ne_atTop 0).mono fun _ ht => h'.aemeasurable hθ hv hb ht) hg hgm hQ hQp hp
+    (h.tendstoInMeasure_hessianHat hθ hv hb hc h' hη hη0 hηt) het K
+
+/-- **Claim 4 at the Fisher multipliers.** With [`β^γ` the multipliers of the sampled Fisher market
+equilibria](hyp:h') and the Hessian estimated by the numerical differences `Ĥ` at `β^γ`, [the
+process `X_t` converges, conditionally on the data, in `C(K, ℝ)`](goal). -/
+theorem process_fisher (h : IsLimitLFM μ v b β x) (h' : IsFisherSequence P v b θ β' x')
+    (hβm : ∀ᶠ t in atTop, AEMeasurable (β' t) P) (K : TopologicalSpace.Compacts (ι → ℝ)) :
+    CondLawTendsto P Q (fun t ω W => processPath K
+        (hessianHat v b (firstItems (θ · ω) t) (β' t ω) (η t)) (bootGrad b (β' t ω) (g t ω) W)
+          ((e t)⁻¹ • (β - β' t ω)))
+      ((multivariateGaussian 0 (c ^ 2 • limitWinCov μ v β)).map fun g : EuclideanSpace ℝ ι =>
+        processPath K (hessianMatrix μ v b β) (WithLp.ofLp g) 0) :=
+  condLawTendsto_process hθ hv h.beta_pos hc (h.boundedInProbability hθ hv hb h') hβm hg hgm hQ hQp
+    hp (tendstoInMeasure_hessianHat hθ hv h.beta_pos hc (h.boundedInProbability hθ hv hb h') hη hη0
+      hηt) het K
+
+end Equilibrium
 
 section Coverage
 

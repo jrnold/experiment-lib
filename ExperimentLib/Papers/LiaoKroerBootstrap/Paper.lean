@@ -9,10 +9,12 @@ public import ExperimentLib.Economics.Market.ObservedFisher
 public import ExperimentLib.Meta.ResultsIndex
 public import ExperimentLib.Papers.LiaoKroerBootstrap.EpiConvergence
 public import ExperimentLib.Papers.LiaoKroerBootstrap.ExchangeableBootstrap
+public import ExperimentLib.Papers.LiaoKroerBootstrap.FeasibleSteps
 public import ExperimentLib.Papers.LiaoKroerBootstrap.HessianTheorem
 public import ExperimentLib.Papers.LiaoKroerBootstrap.LagrangianWitness
 public import ExperimentLib.Papers.LiaoKroerBootstrap.LimitExamples
 public import ExperimentLib.Papers.LiaoKroerBootstrap.LocalClaims
+public import ExperimentLib.Papers.LiaoKroerBootstrap.NumericalBootstrap
 public import ExperimentLib.Papers.LiaoKroerBootstrap.OneBuyerBootstrap
 public import ExperimentLib.Papers.LiaoKroerBootstrap.SpikeWeights
 
@@ -160,20 +162,21 @@ alias sec_2_3 := posDef_hessian
 /-! ### Bootstrap weights -/
 
 /-- Definition 5, conditions (1), (2), and (4), for the laws of the weight vectors. -/
-@[paper_result "Definition 5" (verdict := asStated) (severity := minor) (scope := definition)]
+@[paper_result "Definition 5" (verdict := corrected) (severity := minor) (scope := definition)]
 alias def_5 := IsExchangeableWeights
 
-/-- Definition 5, condition (3), read uniformly in the sample size. -/
-@[paper_result "Definition 5" (verdict := asStated) (severity := minor) (scope := definition)]
+/-- Definition 5, condition (3), corrected: the moment of order above two is bounded uniformly in
+the sample size. The printed condition only asks that it be finite. -/
+@[paper_result "Definition 5" (verdict := corrected) (severity := minor) (scope := definition)]
 alias def_5_moment := HasUniformWeightMoment
 
 /-- The reading matters: these weights meet the other conditions and have finite moments of every
 order for each sample size. -/
-@[paper_result "Definition 5" (verdict := asStated) (severity := minor) (scope := definition)]
+@[paper_result "Definition 5" (verdict := corrected) (severity := minor) (scope := definition)]
 alias def_5_spike := isExchangeableWeights_spike
 
 /-- But no moment of order above two is bounded over the sample size. -/
-@[paper_result "Definition 5" (verdict := asStated) (severity := minor) (scope := definition)]
+@[paper_result "Definition 5" (verdict := corrected) (severity := minor) (scope := definition)]
 alias def_5_spike_moment := not_hasUniformWeightMoment_spike
 
 /-- Example 2: multinomial weights, with `c² = 1` and bounded third moments. -/
@@ -270,9 +273,10 @@ alias eq_24_tie := sum_candidates_tie
 
 /-! ### The numerical Hessian -/
 
-/-- Theorem 9: the printed rate `η⁴ + 1/(t η²)` for the mean squared error of `Ȟ` fails for the step
-`t^(-1/4)`. The market has atomless supply, mean values one, budgets that sum to one, both buyers
-paced, and a smooth objective. -/
+/-- Theorem 9: the printed rate `η⁴ + 1/(t η²)` for the mean squared error of `Ȟ` is true as an
+upper bound, but not as the exact order: at the step `t^(-1/4)` the error is of smaller order. The
+market has atomless supply, mean values one, budgets that sum to one, both buyers paced, and a
+smooth objective. -/
 @[paper_result "Theorem 9" (verdict := corrected) (severity := moderate)]
 alias thm_9_counterexample := stepMarket_printed_rate_fails
 
@@ -293,9 +297,20 @@ alias thm_9_feasible := feasible_sub_oracle_pacing
 @[paper_result "Theorem 9" (verdict := corrected) (severity := moderate)]
 alias thm_9_feasible_fisher := feasible_sub_oracle_fisher
 
-/-- Theorem 5: the printed rate fails, as in Theorem 9. -/
+/-- Theorem 5: the printed rate `η² + 1/(√t η)` for `Ĥ - 𝓗` is true as an upper bound, but not as
+the exact order. At the step `t^(-1/4)` the error is of smaller order in probability, for the
+equilibrium multipliers of the samples of a market with atomless supply and normalized values and
+budgets. -/
 @[paper_result "Theorem 5" (verdict := corrected) (severity := moderate)]
-alias thm_5_counterexample := stepMarket_printed_rate_fails
+alias thm_5_counterexample := stepMarket_feasible_printed_rate_fails
+
+/-- The same holds in every smooth pacing market when `t η³ → ∞` and `√t η³ → 0`. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := moderate)]
+alias thm_5_printed_rate := feasible_printed_rate_pacing
+
+/-- And in every smooth Fisher market. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := moderate)]
+alias thm_5_printed_rate_fisher := feasible_printed_rate_fisher
 
 /-- Theorem 5 corrected, in the pacing market: `Ĥ - 𝓗 = O_P(η² + 1/√(t η))` when `t η³ → ∞`. -/
 @[paper_result "Theorem 5" (verdict := corrected) (severity := moderate)]
@@ -305,17 +320,28 @@ alias thm_5 := feasible_hessian_rate_pacing
 @[paper_result "Theorem 5" (verdict := corrected) (severity := moderate)]
 alias thm_5_fisher := feasible_hessian_rate_fisher
 
-/-- Section 4.4: the step `t^(-1/6)` is not optimal; `t^(-1/5)` has a mean squared error of smaller
-order for `Ȟ`. -/
+/-- Section 4.4: the step `t^(-1/6)` is not optimal for `Ĥ`. In the example the error of `Ĥ` is of
+exact order `t^(-1/3)` in probability at `t^(-1/6)`, and of smaller order at `t^(-1/5)`. The printed
+order is true as an upper bound at `t^(-1/6)`. -/
 @[paper_result "Section 4.4 (optimal differencing step)" (verdict := corrected)
   (severity := moderate)]
-alias sec_4_4_counterexample := stepMarket_ratio_tendsto_zero
+alias sec_4_4_counterexample := stepMarket_feasible_step
+
+/-- For the oracle estimate `Ȟ` the mean squared error at `t^(-1/5)` is of smaller order than at
+`t^(-1/6)`. -/
+@[paper_result "Section 4.4 (optimal differencing step)" (verdict := corrected)
+  (severity := moderate)]
+alias sec_4_4_oracle := stepMarket_ratio_tendsto_zero
 
 /-- In the example no step has a mean squared error for `Ȟ` below order `t^(-4/5)`, the order at
 `t^(-1/5)`. -/
 @[paper_result "Section 4.4 (optimal differencing step)" (verdict := corrected)
   (severity := moderate)]
 alias sec_4_4 := stepMarket_mse_lower_bound
+
+/-- The counterexamples for `Ĥ` apply to equilibria of the sampled step markets. -/
+@[paper_witness "Theorem 5" "Section 4.4 (optimal differencing step)"]
+alias witness_feasible_step := stepMarket_feasible_witness
 
 /-- The market of the counterexamples has independent samples. -/
 @[paper_witness "Theorem 9" "Section 4.4 (optimal differencing step)"]
@@ -336,7 +362,8 @@ alias def_8 := EpiTendstoInProbability
 @[paper_witness "Definition 8"]
 alias witness_def_8 := epiTendsto_movingDip
 
-/-- Definition 9, by the chain of inequalities. -/
+/-- Definition 9. The paper gives two forms and calls them equivalent; they differ. The form by the
+chain of inequalities is taken as the definition. -/
 @[paper_result "Definition 9" (verdict := corrected) (severity := minor) (scope := definition)]
 alias def_9 := EpiTendstoInDistribution
 
@@ -383,6 +410,11 @@ of order `2 + ε` is bounded over `t`. Definition 5 does not state the uniformit
 @[paper_result "Theorem 1" (verdict := conditional) (severity := minor)]
 alias thm_1 := exchangeable_bootstrap
 
+/-- The same limit when `β^γ` minimizes the sample objective only up to `o_P(1/t)`, as the remark
+after the theorem allows. -/
+@[paper_result "Theorem 1" (verdict := conditional) (severity := minor)]
+alias thm_1_approximate := exchangeable_bootstrap_approx
+
 /-- One buyer with values `2 u` and multinomial weights satisfy the hypotheses. -/
 @[paper_witness "Theorem 1"]
 alias witness_thm_1 := oneBuyer_exchangeable_witness
@@ -414,22 +446,22 @@ alias sec_4_2_no_conditional_limit := not_condLawTendsto
 @[paper_witness "Theorem 2" "Section 4.2 (limits in the one-buyer example)"]
 alias one_buyer_bootstrap_witness := oneBuyer_bootstrap_witness
 
-/-- The bound for `P_t - P` at each fixed direction. The paper's bound is uniform over compact sets.
--/
-@[paper_result "Claim 1" (verdict := partialProof)]
+/-- The bound for `P_t - P`, uniformly over bounded sets of directions, for the absolute value of
+the difference. -/
+@[paper_result "Claim 1" (verdict := asStated)]
 alias claim_1_data := claim_1_sample
 
-/-- The bound for `P^b - P_t` at each fixed direction. -/
-@[paper_result "Claim 1" (verdict := partialProof)]
+/-- The bound for `P^b - P_t`, uniformly over bounded sets of directions. -/
+@[paper_result "Claim 1" (verdict := asStated)]
 alias claim_1_weights := claim_1_bootstrap
 
-/-- The bound for `P_t - P` along two deterministic sequences of directions that approach each
-other. The paper's bound is uniform over such pairs. -/
-@[paper_result "Claim 2" (verdict := partialProof)]
+/-- The bound for `P_t - P`, uniformly over pairs of directions in a bounded set whose distance
+tends to zero. -/
+@[paper_result "Claim 2" (verdict := asStated)]
 alias claim_2_data := claim_2_sample
 
-/-- The bound for `P^b - P_t` along two such sequences. -/
-@[paper_result "Claim 2" (verdict := partialProof)]
+/-- The bound for `P^b - P_t`, uniformly over such pairs. -/
+@[paper_result "Claim 2" (verdict := asStated)]
 alias claim_2_weights := claim_2_bootstrap
 
 /-- Two competing buyers and multinomial weights satisfy the hypotheses. -/
@@ -441,11 +473,19 @@ compact `K`, for a consistent Hessian estimate. -/
 @[paper_result "Claim 4" (verdict := asStated)]
 alias claim_4 := condLawTendsto_process
 
-/-- Not formalized. Weights `1 + ε_t √t (W - 1)` are eventually negative where `W = 0`, so the
-objective is not convex, and pointwise limits do not control its minimizer. The proof needs Claims 1
-and 2 uniformly over directions, which takes a maximal inequality for the remainders of the maximum.
--/
-paper_not_formalized "Theorem 3.1"
+/-- At the multipliers of the sampled pacing equilibria, with the numerical Hessian. -/
+@[paper_result "Claim 4" (verdict := asStated)]
+alias claim_4_pacing := process_pacing
+
+/-- At the multipliers of the sampled Fisher equilibria, with the numerical Hessian. -/
+@[paper_result "Claim 4" (verdict := asStated)]
+alias claim_4_fisher := process_fisher
+
+/-- Given the data, `(β^b - β^γ) / ε_t` converges to `J_FPPE` for the numerical bootstrap. The
+weights `1 + ε_t √t (W - 1)` can be negative, so the objective need not be convex; the proof uses a
+maximal inequality uniform over directions instead. Approximate minimizers are allowed. -/
+@[paper_result "Theorem 3.1" (verdict := asStated)]
+alias thm_3_1 := numerical_pacing
 
 /-- Given the data, `(β^b - β^γ) / ε_t` converges to `J_FPPE` when all buyers exhaust their budgets,
 for any consistent Hessian estimate. -/
@@ -482,9 +522,13 @@ alias thm_6 := coverage_confRegion
 @[paper_result "Theorem 6" (verdict := asStated)]
 alias thm_6_numerical := coverage_confRegion_numerical
 
-/-- Not formalized, for the reason given at Theorem 3.1: the objective is not convex, so the proof
-needs Claims 1 and 2 uniformly over directions. -/
-paper_not_formalized "Theorem 7"
+/-- The numerical bootstrap is consistent in a linear Fisher market, again without convexity. -/
+@[paper_result "Theorem 7" (verdict := asStated)]
+alias thm_7 := numerical_fisher
+
+/-- One buyer with multinomial weights, in a pacing and in a Fisher market. -/
+@[paper_witness "Theorem 3.1" "Theorem 7"]
+alias witness_numerical := oneBuyer_numerical_witness
 
 /-- The proximal bootstrap is consistent in a linear Fisher market if the Hessian estimate is
 consistent, which the statement omits. -/

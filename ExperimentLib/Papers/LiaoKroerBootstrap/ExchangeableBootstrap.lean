@@ -21,7 +21,8 @@ same linear expansion, and the bootstrap is consistent.
 ## Main results
 
 * `tendstoInMeasure_weighted_sub_coneArgmin`: the expansion of the bootstrap multipliers.
-* `exchangeable_bootstrap` (Theorem 1).
+* `exchangeable_bootstrap` (Theorem 1) and `exchangeable_bootstrap_approx`, for an approximate
+  equilibrium.
 * `oneBuyer_exchangeable_witness`: Theorem 1 applies to a market with one buyer and multinomial
   weights.
 
@@ -64,6 +65,17 @@ def SolvesWeighted (P : Measure Ω) (Q : ∀ t : ℕ, Measure (Fin t → ℝ))
           weightedDual (q.2 t) (sampleValue v (firstItems (θ · q.1) t)) b y + r t q.1 (q.2 t))})
       atTop (𝓝 0)
 
+/-- The multipliers `β'` [minimize the dual objective of the sampled market over positive
+multipliers up to an error `r` with `t r → 0` in probability, with probability tending to
+one](goal). -/
+def SolvesSample (P : Measure Ω) (v : ι → Θ → ℝ) (θ : ℕ → Ω → Θ) (b : ι → ℝ)
+    (β' : ℕ → Ω → ι → ℝ) : Prop :=
+  ∃ r : ℕ → Ω → ℝ, TendstoInMeasure P (fun (t : ℕ) ω => (t : ℝ) * r t ω) atTop (fun _ => 0) ∧
+    Tendsto (fun t => P {ω | ¬ ((∀ i, 0 < β' t ω i) ∧ ∀ y : ι → ℝ, (∀ i, 0 < y i) →
+      dualObjective (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) b (β' t ω) ≤
+        dualObjective (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) b y + r t ω)})
+      atTop (𝓝 0)
+
 /-- [Boundedness in probability under the law of the data](hyp:h) gives [boundedness under the joint
 law of data and weights](goal). -/
 theorem boundedInProbability_jointLaw_fst {E : Type*} [NormedAddCommGroup E]
@@ -101,6 +113,105 @@ theorem tendstoInMeasure_fisher_add (h' : IsFisherSequence P v b θ β' x') :
   simp only
   rw [scaledGrad_eq_sum ht, Matrix.mulVec_smul, Matrix.mulVec_sum]
   simp only [influence, Matrix.projInv_univ, sum_neg_distrib, smul_neg, sub_neg_eq_add]
+
+/-- [The expansion of the equilibrium multipliers holds for approximate minimizers](goal) of the
+sampled dual objective, [with an error `o_p(1/t)`](hyp:hsol'). -/
+theorem tendstoInMeasure_approx_fisher_add (hsol' : SolvesSample P v θ b β') :
+    TendstoInMeasure P (fun (t : ℕ) ω => √(t : ℝ) • (β' t ω - β) + (hessianMatrix μ v b β)⁻¹ *ᵥ
+      scaledGrad μ v β (firstItems (θ · ω) t)) atTop fun _ => 0 := by
+  have := hθ.isProbabilityMeasure
+  have := hθ.isProbabilityMeasure'
+  have hβ := h.beta_pos
+  have hH := matrixPosDef_hessianMatrix hv hb hβ hc
+  have hJ : ∀ i ∈ (Set.univ : Set ι), ∫ ξ, topBidGrad β (v · ξ) i ∂μ = b i / β i := fun i _ => by
+    rw [(h.isMeanSubgradient hv hβ).integral_topBidGrad hv hβ hc, h.utility_eq_div i]
+  obtain ⟨r, hr, hr1⟩ := hsol'
+  have hG := boundedInProbability_scaledGrad (β := β) hθ hv
+  -- the local objective, as a market with unit weights
+  have hloc : ∀ᶠ t : ℕ in atTop, ∀ (ω : Ω) (z : ι → ℝ),
+      weightedLocal v b β (fun _ => 1) (firstItems (θ · ω) t) z =
+        localDual (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) b β (√(t : ℝ))⁻¹ z +
+          scaledGrad μ v β (firstItems (θ · ω) t) ⬝ᵥ z := by
+    filter_upwards [eventually_gt_atTop 0] with t ht ω z
+    have h1 := dualObjective_sample_eq hJ ht (firstItems (θ · ω) t) (z := z)
+      fun i hi => absurd trivial hi
+    have h2 : (t : ℝ) * ((√(t : ℝ))⁻¹) ^ 2 = 1 := by
+      rw [inv_pow, Real.sq_sqrt (Nat.cast_nonneg t),
+        mul_inv_cancel₀ (Nat.cast_ne_zero.mpr ht.ne')]
+    rw [weightedLocal, weightedDual_one, weightedDual_one, h1, add_sub_cancel_left, ← mul_assoc, h2,
+      one_mul]
+    rfl
+  have h1 : Tendsto (fun t : ℕ => (√(t : ℝ))⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp tendsto_sqrt_natCast_atTop
+  have h2 : ∀ᶠ t : ℕ in atTop, 0 < (√(t : ℝ))⁻¹ := (eventually_gt_atTop 0).mono fun t ht =>
+    inv_pos.mpr (Real.sqrt_pos.mpr (Nat.cast_pos.mpr ht))
+  have h3 : ∀ᶠ t : ℕ in atTop, (1 : ℝ) ≤ t * ((√(t : ℝ))⁻¹) ^ 2 :=
+    (eventually_gt_atTop 0).mono fun t ht => by
+      rw [inv_pow, Real.sq_sqrt (Nat.cast_nonneg t),
+        mul_inv_cancel₀ (Nat.cast_ne_zero.mpr ht.ne')]
+  have hZ : ∀ z : ℕ → Ω → ι → ℝ, BoundedInProbability P z →
+      TendstoInMeasure P (fun t ω => weightedLocal v b β (fun _ => 1) (firstItems (θ · ω) t)
+        (z t ω) - coneQuad (hessianMatrix μ v b β) (scaledGrad μ v β (firstItems (θ · ω) t))
+          (z t ω)) atTop fun _ => 0 := fun z hz => by
+    refine (tendstoInMeasure_localDual_eval (b := b) hθ hv hβ hc h1 h2 one_pos h3 hz).congr' ?_
+      .rfl
+    filter_upwards [hloc] with t ht
+    refine .of_forall fun ω => ?_
+    beta_reduce
+    rw [ht, coneQuad, dualHessian_eq_dotProduct]
+    ring
+  have e1 : ∀ᶠ t : ℕ in atTop, ∀ y : ι → ℝ,
+      β + (√(t : ℝ))⁻¹ • √(t : ℝ) • (y - β) = y := by
+    filter_upwards [eventually_gt_atTop 0] with t ht y
+    rw [smul_smul, inv_mul_cancel₀ (Real.sqrt_pos.mpr (Nat.cast_pos.mpr ht)).ne', one_smul,
+      add_sub_cancel]
+  have hy : BoundedInProbability P fun t ω => √(t : ℝ) • (β' t ω - β) := by
+    refine boundedInProbability_of_expansion hH hG hZ (r := fun (t : ℕ) ω => |(t : ℝ) * r t ω|)
+      ?_ ?_
+    · have := tendstoInMeasure_comp hr (g := fun y => |y|) (by fun_prop)
+      simpa using this
+    · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hr1
+        (.of_forall fun _ => zero_le) ?_
+      filter_upwards [e1] with t ht
+      refine measure_mono fun ω hω h4 => hω ?_
+      refine fun s hs hs1 => weightedLocal_smul_le (fun _ => zero_le_one) hb hβ _
+        (by rw [ht]; exact h4.1) ?_ s hs hs1
+      have h5 := mul_le_mul_of_nonneg_left (h4.2 β hβ) (Nat.cast_nonneg (α := ℝ) t)
+      rw [weightedLocal, ht, mul_sub, weightedDual_one, weightedDual_one]
+      linarith
+  have hA := hG.comp_continuous (continuous_coneArgmin hH ∅ ∅)
+  have hpos : Tendsto (fun t : ℕ => P {ω | ¬ ∀ i, 0 < (β + (√(t : ℝ))⁻¹ •
+      coneArgmin (hessianMatrix μ v b β) ∅ ∅ (scaledGrad μ v β (firstItems (θ · ω) t))) i}) atTop
+      (𝓝 0) := by
+    obtain ⟨i₀, -, hi₀⟩ := exists_min_image univ β univ_nonempty
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+      (tendstoInMeasure_iff_dist.mp (hA.tendstoInMeasure_smul h1) (β i₀) (hβ i₀))
+      (fun _ => zero_le) fun t => measure_mono fun ω hω => ?_
+    rw [Set.mem_ofPred_eq] at hω ⊢
+    by_contra hcon
+    rw [not_le, dist_zero_right] at hcon
+    refine hω fun i => ?_
+    have h4 := (abs_lt.mp ((norm_le_pi_norm _ i).trans_lt hcon)).1
+    have h5 := hi₀ i (mem_univ i)
+    simp only [Pi.smul_apply, smul_eq_mul, Pi.add_apply] at h4 ⊢
+    linarith
+  have key := tendstoInMeasure_sub_coneArgmin_of_expansion hH (hZ _ hy) (hZ _ hA) hr ?_
+  · refine key.congr_left fun t => .of_forall fun ω => ?_
+    simp only [coneArgmin_empty_empty hH, sub_neg_eq_add]
+  have h4 := hr1.add hpos
+  rw [add_zero] at h4
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h4
+    (.of_forall fun _ => zero_le) ?_
+  filter_upwards [e1] with t ht
+  refine (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
+  by_contra hcon
+  simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at hcon
+  obtain ⟨⟨-, k2⟩, k3⟩ := hcon
+  refine hω ⟨⟨fun i hi => absurd hi (Set.notMem_empty i), fun i hi =>
+    absurd hi (Set.notMem_empty i)⟩, ?_⟩
+  have k5 := mul_le_mul_of_nonneg_left (k2 _ k3) (Nat.cast_nonneg (α := ℝ) t)
+  simp only [weightedLocal, ht, weightedDual_one]
+  linarith
 
 variable [∀ t, IsProbabilityMeasure (Q t)] (hQ : IsExchangeableWeights Q c)
   (hQp : HasUniformWeightMoment Q p) (hp : 2 < p)
@@ -200,12 +311,12 @@ theorem tendstoInMeasure_weighted_sub_coneArgmin (hsol : SolvesWeighted P Q v θ
   simp only [weightedLocal, ht]
   linarith
 
-/-- **Theorem 1.** In a linear Fisher market with [a smooth objective](hyp:hc), let [`β^γ` be the
-equilibrium multipliers of the sampled markets](hyp:h'), and let [`β^b` minimize the dual objective
-of the market with exchangeable weights](hyp:hQ,hsol), up to an error `o(1/t)`. Then [`√t (β^b -
-β^γ)` converges, conditionally on the data, to `c · J_LFM`](goal). The [moment of order above two of
-the weights is bounded over `t`](hyp:hQp,hp), and [`β^b` is measurable in the weights](hyp:hbm). -/
-theorem exchangeable_bootstrap (h' : IsFisherSequence P v b θ β' x')
+/-- **Theorem 1 from the expansion of the multipliers.** The conclusion of Theorem 1 holds for [any
+multipliers `β'` with the linear expansion of the equilibrium multipliers](hyp:hexp): [`√t (β^b -
+β')` converges, conditionally on the data, to `c · J_LFM`](goal). -/
+theorem exchangeable_bootstrap_of_expansion (hexp : TendstoInMeasure P (fun (t : ℕ) ω =>
+      √(t : ℝ) • (β' t ω - β) + (hessianMatrix μ v b β)⁻¹ *ᵥ
+        scaledGrad μ v β (firstItems (θ · ω) t)) atTop fun _ => 0)
     (hbm : ∀ t, ∀ᵐ ω ∂P, AEMeasurable (βb t ω) (Q t)) (hsol : SolvesWeighted P Q v θ b βb) :
     CondLawTendsto P Q (fun t ω W => √(t : ℝ) • (βb t ω W - β' t ω))
       ((limitLawLFM μ v b β).map fun h => c • h) := by
@@ -227,12 +338,34 @@ theorem exchangeable_bootstrap (h' : IsFisherSequence P v b θ β' x')
   · have h1 : AEMeasurable (fun W => βb t ω W - β' t ω) (Q t) := hω.sub aemeasurable_const
     exact h1.const_smul √(t : ℝ)
   have h1 := tendstoInMeasure_weighted_sub_coneArgmin hθ hv hb h hc hQ hQp hp hsol
-  have h2 := tendstoInMeasure_jointLaw_fst (Q := Q) (tendstoInMeasure_fisher_add hθ hv hb h hc h')
+  have h2 := tendstoInMeasure_jointLaw_fst (Q := Q) hexp
   have h3 := h1.sub h2
   rw [show (fun _ : Ω × (∀ t : ℕ, Fin t → ℝ) => (0 : ι → ℝ) - 0) = fun _ => 0 by simp] at h3
   refine h3.congr_left fun t => .of_forall fun q => ?_
   simp only [coneArgmin_empty_empty hH, weightedGrad, firstItems, Matrix.mulVec_add, smul_sub]
   abel
+
+/-- **Theorem 1.** In a linear Fisher market with [a smooth objective](hyp:hc), let [`β^γ` be the
+equilibrium multipliers of the sampled markets](hyp:h'), and let [`β^b` minimize the dual objective
+of the market with exchangeable weights](hyp:hQ,hsol), up to an error `o(1/t)`. Then [`√t (β^b -
+β^γ)` converges, conditionally on the data, to `c · J_LFM`](goal). The [moment of order above two of
+the weights is bounded over `t`](hyp:hQp,hp), and [`β^b` is measurable in the weights](hyp:hbm). -/
+theorem exchangeable_bootstrap (h' : IsFisherSequence P v b θ β' x')
+    (hbm : ∀ t, ∀ᵐ ω ∂P, AEMeasurable (βb t ω) (Q t)) (hsol : SolvesWeighted P Q v θ b βb) :
+    CondLawTendsto P Q (fun t ω W => √(t : ℝ) • (βb t ω W - β' t ω))
+      ((limitLawLFM μ v b β).map fun h => c • h) := by
+  exact exchangeable_bootstrap_of_expansion hθ hv hb h hc hQ hQp hp
+    (tendstoInMeasure_fisher_add hθ hv hb h hc h') hbm hsol
+
+/-- **Theorem 1 for an approximate equilibrium.** The conclusion of Theorem 1 holds when [`β^γ`
+only minimizes the dual objective of the sampled market up to an error `o_p(1/t)`](hyp:hsol'), as
+the paper remarks after the theorem. -/
+theorem exchangeable_bootstrap_approx (hsol' : SolvesSample P v θ b β')
+    (hbm : ∀ t, ∀ᵐ ω ∂P, AEMeasurable (βb t ω) (Q t)) (hsol : SolvesWeighted P Q v θ b βb) :
+    CondLawTendsto P Q (fun t ω W => √(t : ℝ) • (βb t ω W - β' t ω))
+      ((limitLawLFM μ v b β).map fun h => c • h) :=
+  exchangeable_bootstrap_of_expansion hθ hv hb h hc hQ hQp hp
+    (tendstoInMeasure_approx_fisher_add hθ hv hb h hc hsol') hbm hsol
 
 end Bootstrap
 
