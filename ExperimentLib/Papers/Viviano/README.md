@@ -58,9 +58,8 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Viviano.Paper.lemma_B_1_witness` (Lemma B.1): Lemma B.1 has a model (two isolated units).
 - `Viviano.Paper.thm_C_1_witness` (Theorem C.1): Theorem C.1 applies to disjoint edges with two kinds of units.
 
-### Not formalized
+### Not yet formalized
 
-- **Algorithm 1**: The semidefinite relaxation with K-means rounding is a heuristic; its guarantee is Theorem 3.4.
 - **Lemma B.4** (nit): The central limit step for general bounded variables with a dependency graph. The part Theorem 4.1 needs is proved for `τ̂` at finite `n` (`thm_4_1_kolmogorov`, `thm_4_1_miss`); the lemma for general `Xᵢ` is not stated. Read and found correct.
 - **Lemma B.7**: `χ` is Lipschitz with a constant that depends on `α`. The paper uses it for Theorem 4.2, which Lean proves from the positive homogeneity of `χ` instead. Read and found correct.
 - **Theorem C.2** (remark): Worst-case MSE of trimming estimators, up to the constant `4/19`. Read and found correct; the sharp constant is at most `1/4` (an explicit sequence, by computation).
@@ -68,10 +67,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Theorem C.4** (remark): The conservative variance estimator and the interval built on it. Read and found correct: v5’s estimator is positive, while v4’s could be negative.
 - **Theorem C.5** (nit): Worst-case MSE of the standardized difference in means. Read and found correct; the convention for an empty arm (estimate `0`) appears only in the proof.
 
+### Definitions and assumptions, not formalized
+
+- **Algorithm 1**: The semidefinite relaxation with K-means rounding is a heuristic; its guarantee is Theorem 3.4.
+
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.Viviano.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.ProductBlock`, `Causalean.Experimentation.DesignBased.ProductVariance`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.ProductMeasure`, `ExperimentLib.Core.Design.MixtureDesign`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.GraphExamples`, `ExperimentLib.Probability.RinottError`, `ExperimentLib.Results.BiasAwarePower`, `ExperimentLib.Results.CPM`, `ExperimentLib.Results.LinearExposure`, `ExperimentLib.Results.Variance`, `ExperimentLib.Statistics.DesignBased.FlipBounds`.
+- Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_hu_li_wager.py`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_viviano.py`.
 <!-- END GENERATED -->
 

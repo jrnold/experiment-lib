@@ -13,8 +13,8 @@ and tagged with a verdict saying what the formalization established about the pr
 Finding errors in papers is a by-product: the general results each paper needs go into a reusable
 base of theorems that later papers build on.
 
-The library covers 90 papers and 1,607 of their results that could be formalized. 1,281 of these
-(80%) are formalized: 817 are proved as stated, and 322 are shown false as printed (279 of them
+The library covers 90 papers and 1,607 of their results that could be formalized. 1,283 of these
+(80%) are formalized: 822 are proved as stated, and 320 are shown false as printed (277 of them
 with a corrected statement proved). The rest are proved under extra hypotheses, in part, or as
 special cases.
 
