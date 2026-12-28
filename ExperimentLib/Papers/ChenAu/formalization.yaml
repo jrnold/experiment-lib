@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.ChenAu"
+  description: "Lean 4 formalization of arXiv:1908.02922v3, part of the experiment-lib library (ExperimentLib/Papers/ChenAu). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Robust causal inference for incremental return on ad spend with randomized paired geo experiments"
+    authors:
+      - "Aiyou Chen"
+      - "Timothy C. Au"
+    id: "arxiv:1908.02922"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-NC-SA-4.0"
+    license_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2019
+    url: "https://arxiv.org/abs/1908.02922"
+    source_category: "arxiv"
+    arxiv: "1908.02922"
+    arxiv_version: "v3"
+    venue: "The Annals of Applied Statistics 16(1), 2022"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
