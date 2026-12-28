@@ -60,6 +60,10 @@ NO_OPEN_LICENSE = {
     "Biometrika Trust copyright (no open licence)": "LicenseRef-AllRightsReserved",
     "SSRN, all rights reserved (no open licence)": "LicenseRef-AllRightsReserved",
     "International Biometric Society copyright (no open licence)": "LicenseRef-AllRightsReserved",
+    'Google Inc., "Confidential and Proprietary" footer (no open licence)':
+        "LicenseRef-AllRightsReserved",
+    "none stated (Google Research publication 45950; no open licence)":
+        "LicenseRef-AllRightsReserved",
     "Oxford University Press for the Society for Political Methodology, all rights reserved "
     "(no open licence)": "LicenseRef-AllRightsReserved",
 }

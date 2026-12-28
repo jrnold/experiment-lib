@@ -33,7 +33,7 @@ and open PRs there. Raw results: `~/data/experiment-lib/paper-licenses.txt`.
 
 | Paper | arXiv | License | Module | Reviewed | Notes |
 |---|---|---|---|---|---|
-| Viviano, Lei, Imbens, Karrer, Schrijvers & Shi, causal clustering | 2310.14983 | CC0 1.0 | `Papers/Viviano/` | yes (`viviano-proof-check.md`, JRN-625) | Complete through Theorem 5.3, the heterogeneous theorem and B.1 (finite support); CC0 |
+| Viviano, Lei, Imbens, Karrer, Schrijvers & Shi, causal clustering | 2310.14983 | CC0 1.0 | `Papers/Viviano/` | yes (`viviano-proof-check.md`, JRN-625) | Not contributing (decided 2026-12-23). Kept in this repo, formalized to v5 |
 | Jiang & Wang, mixed estimators | 2309.00141 | CC BY 4.0 | `Papers/JiangWang/` | yes (`jiang-wang-proof-check.md`) | Includes a CLT; depends on our dependency-graph CLT wrapper and `MixedDesign` |
 | Su & Yan, two-sided marketplace design | 2606.08923 | CC BY 4.0 | `Papers/SuYan/` | yes (`su-yan-proof-check.md`) | |
 | Deng & Li, dyadic experiments | 2402.12653 | CC BY 4.0 | `Papers/DengLi/` | yes (`deng-li-proof-check.md`) | Needs `Core/Dyadic/` moved into the package |
@@ -66,8 +66,8 @@ Ranking:
    but the B-series must be extracted with it.
 2. **Weinstein & Nevo.** Featured discussion paper in a major journal, and real gaps. Check the
    published version and rejoinder (doi:10.1093/biomtc/ujag023, ujag028) first.
-3. **Viviano et al.** Highly cited, prominent authors, CC0 (no attribution headers). A clean check
-   of an influential paper; a confirmation is worth less than a correction.
+3. **Viviano et al.** Not contributing (decided 2026-12-23; formal-papers-2023#12 was closed). The
+   formalization stays in this repo.
 4. **Missault et al.** Low reach so far, but practitioner-facing (Amazon, Imbens), several real
    errors, and the cheapest to extract. A good first PR to learn the process.
 5. **Jiang & Wang.** Strongest corrections, modest reach, highest extraction cost.
@@ -132,7 +132,7 @@ Each would need restating on Mathlib measures (via `MeasureBridge`) rather than 
 ## Next steps
 
 1. Confirm the Google CLA is signed for the GitHub account that will open PRs.
-2. Viviano et al. is the low-risk first PR (finished, JRN-625). Weinstein & Nevo is reviewed (JRN-624) but
+2. Viviano et al. is not being contributed (2026-12-23). Weinstein & Nevo is reviewed (JRN-624) but
    waits on the published version and rejoinder. For each: scaffold with `doctor.py scaffold`, move the
    needed `Core/` pieces into the package, and run the gates.
 3. Then Jiang & Wang.

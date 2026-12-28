@@ -98,6 +98,7 @@ globs = [
   "ExperimentLib.Papers.SuDuan.+",
   "ExperimentLib.Papers.SuYan.+",
   "ExperimentLib.Papers.SaintJacquesVarshneySimpsonXu.+",
+  "ExperimentLib.Papers.SaintJacquesSorensonChenXu.+",
   "ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.+",
   "ExperimentLib.Papers.UganderKarrerBackstromKleinberg.+",
   "ExperimentLib.Papers.UganderYin.+",
@@ -145,6 +146,7 @@ globs = [
   "ExperimentLib.Papers.LiuMaoKang.+",
   "ExperimentLib.Papers.LiuHuZhang.+",
   "ExperimentLib.Papers.BrightDelarueLobel.+",
+  "ExperimentLib.Papers.BrennanMirrokniPougetAbadie.+",
   "ExperimentLib.Papers.LiaoKroer.+",
   "ExperimentLib.Papers.LiaoKroerBootstrap.+",
   "ExperimentLib.Papers.LiaoKroerInference.+",
@@ -167,6 +169,10 @@ globs = [
   "ExperimentLib.Papers.Lin2013.+",
   "ExperimentLib.Papers.AtheyEcklesImbens.+",
   "ExperimentLib.Papers.MorganRubin.+",
+  "ExperimentLib.Papers.VaverKoehler.+",
+  "ExperimentLib.Papers.KermanWangVaver.+",
+  "ExperimentLib.Papers.ChenAu.+",
+  "ExperimentLib.Papers.PougetAbadieEtAl.+",
   "ExperimentLib.Papers.Nickerson2005.+",
 ]
 

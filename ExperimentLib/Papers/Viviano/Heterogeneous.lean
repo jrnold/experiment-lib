@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,8 +11,8 @@ Source paper attribution (adapted work):
 END ATTRIBUTION -/
 /-
 Viviano et al., Theorem `thm:worst_case_heterogeneous` (§ "Relaxing the ex-ante symmetry",
-line 2394; proof in Appendix `proof:heterogeneity`, lines 2830–2865), under Assumption
-`ass:exposure_restriction_heterogeneous` (line 2378): unit-specific ranges `[ψ_{Li}, ψ_{Ri}]` and
+v4 line 2394; proof in Appendix `proof:heterogeneity`, v4 lines 2830–2865), under Assumption
+`ass:exposure_restriction_heterogeneous` (v4 line 2378): unit-specific ranges `[ψ_{Li}, ψ_{Ri}]` and
 spillover weights `αᵢ ∈ [α̲, 1]`, with `φ̄ ≤ minᵢ (ψ_{Ri} − ψ_{Li})`.
 
 Notation: `ψ̄ᵢ = 2 max(|ψ_{Li}|, |ψ_{Ri}|)` (`psiBarI`), the leading term
@@ -27,12 +27,13 @@ cut share `b_{n,α} = (1/n) ∑ᵢ αᵢ cutᵢ/|Nᵢ|` (`bnAlpha`).
   of at most `φ̄(ψ̄ᵢ + ψ̄ⱼ)` (`abs_cov_summand_sub_het_le`), so only the sum of the `ψ̄ᵢ` enters.
 * **The paper's relative form** (`het_rel`, `het_asymptotic`): with cluster sizes at most `γ̄ n/K`
   and `(1/n)∑ ψ̄ᵢ ≥ ψ̲ > 0`, bias, variance and MSE hold together for one attaining outcome, with
-  relative error `κ = 40γ̄·locRate/ψ̲`, which is `O(ε)` under Assumption 3.
+  relative error `κ = 40γ̄·locRate/ψ̲`, which is `O(ε)` under v4's Assumption 3.
 * **The sign hypothesis is needed** (`mixed_sign_counterexample`): with `|ψ_{R1}| > |ψ_{L1}|` but
   `|ψ_{L2}| > |ψ_{R2}|` in one cluster, and no spillovers (`φ̄ = 0`, so the `O(ε)` remainder is 0),
   every outcome has `Var τ̂ ≤ 1` while `L = 4`.
 
-The paper's proof cites "the proof of Lemma 3.2" (line 2842) for the covariance error. That proof
+The paper's proof cites "the proof of v4's Lemma 3.2" (v4 line 2842) for the covariance error. That
+proof
 uses one bound on all outcomes, while here only the average of the `ψ̄ᵢ` is bounded; the count
 above fills the step, so no uniform bound on the ranges is needed. The paper's upper bound on the
 average, `maxᵢ αᵢ = 1`, and `α̲ > 0` are not used.
@@ -256,7 +257,7 @@ theorem biasHalf_hetOutcome (ψR : U → ℝ) (φ : ℝ) (α : U → ℝ) :
 
 /-! ### The leading term -/
 
-/-- Every outcome in the class has [`V₀ ≤ L`](goal) (line 2846). -/
+/-- Every outcome in the class has [`V₀ ≤ L`](goal) (v4 line 2846). -/
 theorem mainVar_le_hetLead {ψL ψR : U → ℝ} {φ : ℝ} {α : U → ℝ} {μ : U → (U → Bool) → ℝ}
     (hμ : InClassHet G ψL ψR φ α μ) : mainVar clus μ ≤ hetLead clus ψL ψR := by
   set s : U → ℝ := fun i => μ i (fun _ => true) + μ i (fun _ => false)
@@ -292,7 +293,7 @@ lemma sum_clusterTotal (s : U → ℝ) : ∑ c, clusterTotal clus s c = ∑ i, s
   exact Finset.sum_fiberwise univ clus _
 
 /-- For the paper's construction with [`|ψ_{Li}| ≤ ψ_{Ri}`](hyp:hsign) and [cluster sizes at most
-`M`](hyp:hM), [`V₀ ≥ L − 2φ̄ M (∑ᵢ ψ̄ᵢ)/n²`](goal) (lines 2848 to 2853; the paper's `ᾱ` is 1, and
+`M`](hyp:hM), [`V₀ ≥ L − 2φ̄ M (∑ᵢ ψ̄ᵢ)/n²`](goal) (v4 lines 2848 to 2853; the paper's `ᾱ` is 1, and
 its `M` is `γ̄ n/K`). -/
 theorem mainVar_hetOutcome_ge {ψL ψR : U → ℝ} {φ M : ℝ} {α : U → ℝ}
     (hsign : ∀ i, |ψL i| ≤ ψR i) (hφ0 : 0 ≤ φ) (hφ : ∀ i, φ ≤ ψR i - ψL i)
@@ -344,7 +345,7 @@ theorem mainVar_hetOutcome_ge {ψL ψR : U → ℝ} {φ M : ℝ} {α : U → ℝ
 /-! ### Variance, finite sample -/
 
 omit [Fintype U] in
-/-- **Lemma B.2 with unit-specific scales.** For [outcomes in the heterogeneous class](hyp:hμ)
+/-- **v4's Lemma B.2 with unit-specific scales.** For [outcomes in the heterogeneous class](hyp:hμ)
 with [`φ̄ ≥ 0`](hyp:hφ0) and [`0 ≤ αᵢ ≤ 1`](hyp:hα), [the covariance of two summands is within
 `φ̄(ψ̄ᵢ + ψ̄ⱼ)/2 + φ̄²` of its no-spillover value](goal). -/
 theorem abs_cov_summand_sub_het_le {ψL ψR : U → ℝ} {φ : ℝ} {α : U → ℝ}
@@ -563,7 +564,7 @@ noncomputable def hetMSE (G : Graph U) (clus : U → C) (ψL ψR α : U → ℝ)
 
 omit [DecidableEq U] in
 /-- [`(∑ᵢ ψ̄ᵢ)² ≤ n ∑ₖ (∑_{i∈k} ψ̄ᵢ)²`](goal), i.e. `n L` is at least the squared average of the
-`ψ̄ᵢ`. It replaces the paper's Cauchy–Schwarz step over the `K` clusters (line 2861) when `n ≤
+`ψ̄ᵢ`. It replaces the paper's Cauchy–Schwarz step over the `K` clusters (v4 line 2861) when `n ≤
 N_max²`. -/
 theorem hetLead_ge_card (ψL ψR : U → ℝ) :
     (∑ i, psiBarI ψL ψR i) ^ 2 ≤ (Fintype.card U : ℝ) *
@@ -650,7 +651,7 @@ theorem exists_dep_bound {ψL ψR : U → ℝ} {φ γ low : ℝ} (hφ0 : 0 ≤ �
 [unit ranges `ψ_{Li} < ψ_{Ri}`](hyp:hψ) satisfying [the paper's sign condition](hyp:hsign),
 [`0 ≤ φ̄ ≤ ψ_{Ri} − ψ_{Li}`](hyp:hφ0,hφ), [`0 ≤ αᵢ ≤ 1`](hyp:hα), [a nonempty population](hyp:hU),
 [a nonempty set of `K` cluster labels](hyp:hC), [cluster sizes at most `γ̄ n/K`](hyp:hsize)
-(Assumption 4), [`(1/n) ∑ ψ̄ᵢ ≥ ψ̲ > 0`](hyp:hlow0,hlow) and [`λ ≥ 0`](hyp:hlam): with
+(Assumption 3), [`(1/n) ∑ ψ̄ᵢ ≥ ψ̲ > 0`](hyp:hlow0,hlow) and [`λ ≥ 0`](hyp:hlam): with
 `κ = 40γ̄·locRate/ψ̲`, [every outcome has `|bias| ≤ φ̄ b_{n,α}`, `Var τ̂ ≤ L(1 + κ)` and
 `Var τ̂ + λ bias² ≤ B*_α (1 + κ)`, and one outcome has `|bias| = φ̄ b_{n,α}`, `Var τ̂ ≥ L(1 − κ)`
 and `Var τ̂ + λ bias² ≥ B*_α (1 − κ)`](goal). The paper's MSE is `λ = 1`. No bound on the
@@ -712,11 +713,12 @@ variable {U C : ℕ → Type*} [∀ n, Fintype (U n)] [∀ n, DecidableEq (U n)]
 /-- **Theorem `thm:worst_case_heterogeneous`, asymptotic form.** Along [a sequence of graphs and
 clusterings](hyp:G,clus) with [unit ranges](hyp:ψL,ψR), [weights](hyp:α) and [spillover
 bounds](hyp:φ) satisfying the finite hypotheses of `het_rel` at every `n` with constants
-[`γ̄` and `ψ̲`](hyp:hsize,hlow0,hlow), suppose [Assumption 3, `locRate ≤ ε + η` eventually for every
+[`γ̄` and `ψ̲`](hyp:hsize,hlow0,hlow), suppose [v4's Assumption 3, `locRate ≤ ε + η` eventually for
+every
 `η > 0`](hyp:hloc). Then [for every `η > 0`, eventually, with `κ = 40γ̄(ε + η)/ψ̲`: every outcome
 has `|bias| ≤ φ̄ b_{n,α}`, `Var τ̂ ≤ L(1 + κ)` and `Var τ̂ + λ bias² ≤ B*_α (1 + κ)`, and one
 outcome has `|bias| = φ̄ b_{n,α}`, `Var τ̂ ≥ L(1 − κ)` and `Var τ̂ + λ bias² ≥ B*_α (1 − κ)`](goal):
-the paper's `(1 + O(ε))`, with an `o(1)` because Assumption 3 is a limsup. -/
+the paper's `(1 + O(ε))`, with an `o(1)` because v4's Assumption 3 is a limsup. -/
 theorem het_asymptotic (G : ∀ n, Graph (U n)) (clus : ∀ n, U n → C n)
     (ψL ψR α : ∀ n, U n → ℝ) (φ : ℕ → ℝ) {lam γ low ε : ℝ}
     (hψ : ∀ n i, ψL n i < ψR n i)
@@ -772,12 +774,12 @@ end Sequence
 
 /-! ### The sign hypothesis is needed -/
 
-/-- **Mixed signs break the theorem.** Two units without edges in one cluster, unit 0 with
+/-- **Why the sign condition is there.** Two units without edges in one cluster, unit 0 with
 range `[0, 1]` (`|ψ_R| ≥ |ψ_L|`) and unit 1 with range `[−1, 0]` (`|ψ_L| ≥ |ψ_R|`), `α ≡ 1` and
-no spillovers (`φ̄ = 0`, so the theorem's `O(ε)` remainder is 0): [every outcome in the class has
-`Var τ̂ ≤ 1`, while the theorem's leading term is `L = 4`](goal). The paper's upper bound `V ≤ L`
-still holds; the attainment fails because the two units cannot both reach `ψ̄ᵢ/2` with the same
-sign. -/
+no spillovers (`φ̄ = 0`): [every outcome in the class has `Var τ̂ ≤ 1`, while the theorem's leading
+term is `L = 4`](goal). The paper's upper bound `V ≤ L` still holds; the attainment fails because
+the two units cannot both reach `ψ̄ᵢ/2` with the same sign. This is one instance with `K = 1`, not a
+sequence, so it does not by itself refute an asymptotic statement. -/
 theorem mixed_sign_counterexample :
     let G : Graph (Fin 2) := ⟨fun _ => ∅, by simp, by simp⟩
     let ψL : Fin 2 → ℝ := ![0, -1]
