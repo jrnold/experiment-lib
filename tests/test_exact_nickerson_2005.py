@@ -59,9 +59,11 @@ def test_propositions_1_and_2():
             continue
         better = var_tot(a * x, F(n), F(t + m, n)) < var_tot(a, F(n), F(t, n))
         assert better == (x**2 > F(t * (n - t), (t + m) * (n - t - m)))
-    # The literal reading of Proposition 1: a decline of 1/2 is below sqrt(1/2), yet worse.
-    assert (1 - F(1, 2)) ** 2 <= F(100, 200)
-    assert var_tot(F(1, 2), F(200), F(1, 2)) > var_tot(F(1), F(100), F(1, 2))
+    # As printed, a drop of 1/2 exceeds both thresholds, yet the variance falls.
+    assert F(1, 2) ** 2 > F(100, 1000)
+    assert var_tot(F(1, 2), F(1000), F(1, 2)) < var_tot(F(1), F(100), F(1, 2))
+    assert F(1, 2) ** 2 > F(5 * 95, 50 * 50)
+    assert var_tot(F(1, 2), F(100), F(1, 2)) < var_tot(F(1), F(100), F(1, 20))
 
 
 def test_footnote_11():
@@ -127,22 +129,61 @@ def test_known_rate_is_unbiased():
         assert sum(itt for itt, _ in draws) / len(draws) / rate == tot
 
 
-def test_formula_5_ignores_the_estimated_rate():
-    """The delta-method variance of (4) uses `Var(Y - delta D)` in the treatment group.
+def moments(law, f):
+    """Variance of `f(y, d)` under a list of (probability, y, d)."""
+    mean = sum(w * f(y, d) for w, y, d in law)
+    return sum(w * (f(y, d) - mean) ** 2 for w, y, d in law)
 
-    One subject in two takes the treatment, untreated outcomes are 0, and treatment moves takers to 1, so
-    `Y = D` in the treatment group and the ratio is exactly 1 whenever anyone is treated. Formula
-    (5) with the known rate still reports a positive treatment-group variance.
-    """
-    a = F(1, 2)
-    treated = [(F(1, 2), F(1), 1), (F(1, 2), F(0), 0)]  # (probability, Y, D)
 
-    def variance(f):
-        mean = sum(w * f(y, d) for w, y, d in treated)
-        return sum(w * (f(y, d) - mean) ** 2 for w, y, d in treated)
+def delta_method(law1, law0, n, t):
+    """First-order variance of (4) with an estimated rate and nobody treated in the control group."""
+    a = sum(w * d for w, _, d in law1)
+    tot = (sum(w * y for w, y, _ in law1) - sum(w * y for w, y, _ in law0)) / a
+    v1, v0 = moments(law1, lambda y, d: y - tot * d), moments(law0, lambda y, d: y)
+    return (v1 / (n * t) + v0 / (n * (1 - t))) / a**2
 
-    assert variance(lambda y, d: y) / a**2 == 1
-    assert variance(lambda y, d: y - 1 * d) == 0
+
+def test_formula_5_with_an_estimated_rate():
+    n, t = F(1000), F(2, 5)
+    # A constant effect: formula (5) is right to first order, with the untreated variance.
+    for effect, rate, base1, base0 in itertools.product([F(-2), F(3)], GRID, [F(0), F(4)], [F(1)]):
+        law1 = [(rate, base1 + effect, 1), (1 - rate, base0, 0)]
+        law0 = [(rate, base1, 0), (1 - rate, base0, 0)]
+        s2 = moments(law0, lambda y, d: y)
+        assert delta_method(law1, law0, n, t) == var_tot(rate, n, t, s2)
+    # Varying effects: takers have untreated outcomes 0 and 2 and treated outcomes 2 and 0, so the
+    # outcome variance is 1/2 in both groups and the average effect is 0. Formula (5) is right.
+    q = F(1, 4)
+    law0 = [(q, F(0), 0), (q, F(2), 0), (2 * q, F(1), 0)]
+    law1 = [(q, F(2), 1), (q, F(0), 1), (2 * q, F(1), 0)]
+    assert delta_method(law1, law0, n, t) == var_tot(F(1, 2), n, t, F(1, 2))
+    # Takers go from 0 to 1, or stay at 1, and the rest are at 0 or 1: the outcome variance is 1/4
+    # at an untreated mean of 1/2, and formula (5) no longer matches with either group's variance.
+    law0 = [(q, F(0), 0), (q, F(1), 0), (q, F(0), 0), (q, F(1), 0)]
+    law1 = [(q, F(1), 1), (q, F(1), 1), (q, F(0), 0), (q, F(1), 0)]
+    exact = delta_method(law1, law0, n, t)
+    assert all(exact != var_tot(F(1, 2), n, t, moments(m, lambda y, d: y)) for m in (law1, law0))
+
+
+def completer_draws(n, n1, comply):
+    for s in designs(n, n1):
+        treated = [i for i in s if comply[i]]
+        placebo = [i for i in range(n) if i not in s and comply[i]]
+        if treated and placebo:
+            yield treated, placebo
+
+
+def test_placebo_comparison_is_unbiased_given_two_nonempty_groups():
+    comply = [1, 0, 1, 1, 0, 0, 1]
+    y0 = [F(k) for k in (3, -1, 4, 1, -5, 9, 2)]
+    y1 = [F(k) for k in (5, 6, 5, -3, 8, 9, 7)]
+    tot = sum((a - b) * c for a, b, c in zip(y1, y0, comply, strict=True)) / F(sum(comply))
+    for n1 in range(1, 7):
+        est = [
+            sum(y1[i] for i in tr) / F(len(tr)) - sum(y0[i] for i in pl) / F(len(pl))
+            for tr, pl in completer_draws(7, n1, comply)
+        ]
+        assert sum(est) / len(est) == tot
 
 
 @pytest.mark.parametrize(

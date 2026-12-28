@@ -184,14 +184,14 @@ theorem varTOT_add_subjects_lt_iff {n X : ℝ} (hσ : 0 < σ2) (hA : 0 < A) (hN 
     show (A * X) ^ 2 * (N + n) * T * (1 - T) = A ^ 2 * T * (1 - T) * (X ^ 2 * (N + n)) by ring,
     mul_lt_mul_iff_right₀ hk]
 
-/-- Read as a drop *of* the threshold instead of a drop *to* it, Proposition 1 fails. Doubling
-100 subjects while the rate halves is a decline of `1/2`, less than `√(100/200) ≈ 0.71`, yet
-the variance rises. -/
+/-- Read literally, Proposition 1 says that power improves only when the *drop* in the application
+rate is at most `√(N/(N+n))`. That fails: going from 100 to 1000 subjects while the rate halves is
+a drop of `1/2`, more than `√(1/10) ≈ 0.32`, and yet the variance falls. -/
 theorem prop1_literal_counterexample :
-    1 - (1 / 2 : ℝ) ≤ √(100 / (100 + 100)) ∧
-      varTOT 1 1 100 (1 / 2) < varTOT 1 (1 * (1 / 2)) (100 + 100) (1 / 2) := by
+    √(100 / (100 + 900)) < 1 - (1 / 2 : ℝ) ∧
+      varTOT 1 (1 * (1 / 2)) (100 + 900) (1 / 2) < varTOT 1 1 100 (1 / 2) := by
   constructor
-  · exact Real.le_sqrt_of_sq_le (by norm_num)
+  · rw [Real.sqrt_lt' (by norm_num)]; norm_num
   · norm_num [varTOT]
 
 /-- Equation (A2): the variance after `n` of `N` subjects move from the control group to the
@@ -223,6 +223,16 @@ theorem varTOT_shift_subjects_lt_iff {X t n : ℝ} (hσ : 0 < σ2) (hA : 0 < A) 
   rw [e1, e2, div_lt_div_iff_denom hσ (by positivity) (by positivity), Real.sqrt_lt' hX,
     div_lt_iff₀ (by positivity), mul_lt_mul_iff_right₀ hk]
 
+/-- Proposition 2 read literally fails in the same way. Moving 45 of 100 subjects into a treatment
+group of 5 while the rate halves is a drop of `1/2`, more than the threshold `√0.19 ≈ 0.44`, and
+yet the variance falls. -/
+theorem prop2_literal_counterexample :
+    √(5 * (100 - 5) / ((5 + 45) * (100 - 5 - 45))) < 1 - (1 / 2 : ℝ) ∧
+      varShift 1 1 (1 / 2) 100 5 45 < varTOT 1 1 100 (5 / 100) := by
+  constructor
+  · rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  · norm_num [varTOT, varShift]
+
 /-! ### Shortfalls: the remarks after equations (6) to (8) -/
 
 /-- After equation (6): the standard protocol's variance rises as `P` falls. -/
@@ -252,7 +262,7 @@ theorem varR_lt_full_of_half_lt (hσ : 0 < σ2) (hA : 0 < A) (hN : 0 < N) (hT : 
   exact abs_pos.mpr (by linarith)
 
 /-- After equation (7), repaired: the rolling protocol's variance rises as `P` falls as long as
-at most half the subjects are treated. -/
+treatment has been attempted for at most half the subjects (`P' T ≤ 1/2`). -/
 theorem varR_lt_of_lt {P' : ℝ} (hσ : 0 < σ2) (hP : 0 < P) (hA : 0 < A) (hN : 0 < N)
     (hT0 : 0 < T) (hP' : P' * T ≤ 1 / 2) (h : P < P') :
     varR σ2 P' A N T < varR σ2 P A N T := by
@@ -363,8 +373,8 @@ theorem varC_lt_of_rate_lt_share (hσ : 0 < σ2) (hA : 0 < A) (hN : 0 < N) (hT0 
     varC_lt_varR_iff hσ one_pos le_rfl hA hN hT0 hT1]
   exact ⟨by linarith, h, by nlinarith⟩
 
-/-- `A < T` is not enough against the rolling protocol when `P < 1`: with `T = 1/2`, `A = 2/5`,
-and `P = 3/10`, the rolling protocol has less variance. -/
+/-- `A < T` can fail to be enough against the rolling protocol when `P < 1`: with `T = 1/2`,
+`A = 2/5`, and `P = 3/10`, the rolling protocol has less variance. -/
 theorem rate_lt_share_not_enough :
     (2 / 5 : ℝ) < 1 / 2 ∧
       varR 1 (3 / 10) (2 / 5) 1000 (1 / 2) < varC 1 (3 / 10) (2 / 5 * 1000 * (1 / 2)) (1 / 2) := by
@@ -389,7 +399,8 @@ theorem varC_eq_varTOT_iff (hσ : 0 < σ2) (hA : 0 < A) (hN : 0 < N) (hT0 : 0 < 
 
 /-- If "treated" excluded placebo contacts, so that the two designs shared the number `A N T`
 receiving the *treatment* (`Nc = A N`), the placebo-controlled protocol would win at every
-application rate below 1, with no condition on `T`. -/
+application rate below 1, with no condition on `T`. Stated for a protocol carried out in full
+(`P = 1`). -/
 theorem varC_lt_varTOT_of_equal_treatment (hσ : 0 < σ2) (hA : 0 < A) (hA1 : A < 1) (hN : 0 < N)
     (hT0 : 0 < T) (hT1 : T < 1) : varC σ2 1 (A * N) T < varTOT σ2 A N T := by
   have h1T : 0 < 1 - T := by linarith

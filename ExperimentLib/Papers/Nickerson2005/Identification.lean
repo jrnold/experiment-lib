@@ -6,14 +6,17 @@ the intent-to-treat (ITT) difference by the application rate, and by comparing s
 complete the treatment with subjects who complete a placebo.
 
 The ITT part is design-based: `N` subjects with fixed outcomes, `n₁` of them drawn into the
-treatment group by complete randomization. The placebo part draws a subject from a population,
-with an assignment independent of the subject's potential outcomes and completion.
+treatment group by complete randomization. The placebo part has the same design-based version, and
+a population version, in which a subject is drawn with an assignment independent of their potential
+outcomes and completion, that also gives the bias when the assumptions fail.
 
 ## Main definitions
 
 * `assignedOutcome`, `appRate`, `tot`: the outcome when assigned to treatment, the application
   rate, and the effect on the treated.
 * `ratioEst`: equation (4), the ITT difference divided by the treated group's application rate.
+* `completerEst`, `completerDraws`: the difference in sample means between the two groups of
+  completers, and the assignments that leave neither group empty.
 * `placeboContrast`: the difference in mean outcome between those who complete the treatment and
   those who complete the placebo.
 
@@ -22,6 +25,8 @@ with an assignment independent of the subject's potential outcomes and completio
 * `E_itt`: equation (2), the ITT difference is unbiased for the effect of assignment.
 * `ratioEst_biased`: equation (4) is not unbiased.
 * `E_itt_div_appRate`: with the population application rate as denominator it is.
+* `mean_completerEst`: the difference in sample means between completers is unbiased for the TOT,
+  given that neither group is empty.
 * `placeboContrast_eq`: the placebo contrast is the TOT plus a composition term minus the
   placebo's own effect.
 * `placeboContrast_eq_tot`: under the paper's three assumptions it is the TOT.
@@ -131,6 +136,106 @@ theorem ratioEst_biased :
       Fin.sum_univ_three]
   · simp [tot, exY]
 
+/-! ### The placebo comparison in a sample -/
+
+/-- The difference in mean outcome between subjects who complete the treatment (`S ∩ C`) and
+subjects who complete the placebo (`C \ S`), when `S` is assigned to treatment, everyone else to
+the placebo, and the subjects in `C` complete whichever regime they are assigned. -/
+noncomputable def completerEst (C : Finset U) (Y1 YP : U → ℝ) (S : Finset U) : ℝ :=
+  (∑ i ∈ S ∩ C, Y1 i) / ((S ∩ C).card : ℝ) - (∑ i ∈ C \ S, YP i) / ((C \ S).card : ℝ)
+
+/-- The assignments of `n₁` subjects to treatment that leave at least one completer in each group.
+Under complete randomization they are equally likely, so an average over them is an expectation
+given that `completerEst` is defined. -/
+def completerDraws (n₁ : ℕ) (C : Finset U) : Finset (Finset U) :=
+  {S ∈ univ.powersetCard n₁ | (S ∩ C).Nonempty ∧ (C \ S).Nonempty}
+
+omit [Fintype U] in
+/-- If a family of draws `𝒮` is unchanged by swapping two members of `C`, and `G S ⊆ C` is a
+nonempty group that follows the swap, then the mean of `Y` over `G S` averages to its mean over
+`C`. -/
+private lemma sum_mean_eq_of_swap {C : Finset U} {𝒮 : Finset (Finset U)}
+    {G : Finset U → Finset U} (hGC : ∀ S, G S ⊆ C) (hne : ∀ S ∈ 𝒮, (G S).Nonempty)
+    (hmem : ∀ i ∈ C, ∀ j ∈ C, ∀ S ∈ 𝒮, S.map (Equiv.swap i j).toEmbedding ∈ 𝒮)
+    (hG : ∀ i ∈ C, ∀ j ∈ C, ∀ S,
+      G (S.map (Equiv.swap i j).toEmbedding) = (G S).map (Equiv.swap i j).toEmbedding)
+    (hC : C.Nonempty) (Y : U → ℝ) :
+    ∑ S ∈ 𝒮, (∑ i ∈ G S, Y i) / ((G S).card : ℝ) =
+      𝒮.card * ((∑ i ∈ C, Y i) / (C.card : ℝ)) := by
+  set w : U → ℝ := fun i ↦ ∑ S ∈ 𝒮, if i ∈ G S then 1 / ((G S).card : ℝ) else 0 with hw
+  have key : ∀ Z : U → ℝ,
+      ∑ S ∈ 𝒮, (∑ i ∈ G S, Z i) / ((G S).card : ℝ) = ∑ i ∈ C, w i * Z i := by
+    intro Z
+    simp only [hw, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun S _ ↦ ?_
+    rw [Finset.sum_div, ← Finset.sum_subset (hGC S) fun i _ hi ↦ by simp [hi]]
+    exact Finset.sum_congr rfl fun i hi ↦ by simp [hi, div_eq_inv_mul]
+  have hconst : ∀ i ∈ C, ∀ j ∈ C, w i = w j := by
+    intro i hi j hj
+    refine Finset.sum_nbij' (fun S ↦ S.map (Equiv.swap i j).toEmbedding)
+      (fun S ↦ S.map (Equiv.swap i j).toEmbedding) (hmem i hi j hj) (hmem i hi j hj) ?_ ?_ ?_
+    · intro S _; ext x; simp [Finset.mem_map_equiv]
+    · intro S _; ext x; simp [Finset.mem_map_equiv]
+    · intro S _
+      simp [hG i hi j hj, Finset.mem_map_equiv]
+  obtain ⟨k, hk⟩ := hC
+  have hone := key fun _ ↦ 1
+  have hleft : ∑ S ∈ 𝒮, (∑ _i ∈ G S, (1 : ℝ)) / ((G S).card : ℝ) = 𝒮.card := by
+    rw [Finset.sum_congr rfl fun S hS ↦ ?_, Finset.sum_const, nsmul_eq_mul, mul_one]
+    have : ((G S).card : ℝ) ≠ 0 := by exact_mod_cast (hne S hS).card_pos.ne'
+    simp [this]
+  have hwk : ∀ Z : U → ℝ, ∑ i ∈ C, w i * Z i = w k * ∑ i ∈ C, Z i := fun Z ↦ by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i hi ↦ by rw [hconst i hi k hk]
+  have hCne : (C.card : ℝ) ≠ 0 := by exact_mod_cast (Finset.card_pos.mpr ⟨k, hk⟩).ne'
+  rw [hleft, hwk] at hone
+  rw [key, hwk, hone]
+  simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
+  field_simp
+
+/-- **Section 6, in a sample.** Suppose the same subjects `C` would complete the treatment and the
+placebo (assumptions 1 and 3), and the placebo does not affect their outcomes (assumption 2).
+Then the difference in mean outcome between the two groups of completers is unbiased for the
+effect on completers, given that neither group is empty. -/
+theorem mean_completerEst (n₁ : ℕ) (C : Finset U) (Y1 Y0 YP : U → ℝ)
+    (hplacebo : ∀ i ∈ C, YP i = Y0 i) (hne : (completerDraws n₁ C).Nonempty) :
+    (∑ S ∈ completerDraws n₁ C, completerEst C Y1 YP S) / ((completerDraws n₁ C).card : ℝ) =
+      (∑ i ∈ C, (Y1 i - Y0 i)) / (C.card : ℝ) := by
+  have hC : C.Nonempty := by
+    obtain ⟨S, hS⟩ := hne
+    exact (Finset.mem_filter.mp hS).2.1.mono Finset.inter_subset_right
+  have hfix : ∀ i ∈ C, ∀ j ∈ C, C.map (Equiv.swap i j).toEmbedding = C := by
+    intro i hi j hj
+    ext x
+    rw [Finset.mem_map_equiv, Equiv.symm_swap]
+    rcases eq_or_ne x i with rfl | hxi
+    · simp [hi, hj]
+    rcases eq_or_ne x j with rfl | hxj
+    · simp [hi, hj]
+    · rw [Equiv.swap_apply_of_ne_of_ne hxi hxj]
+  have hinter : ∀ i ∈ C, ∀ j ∈ C, ∀ S : Finset U, S.map (Equiv.swap i j).toEmbedding ∩ C =
+      (S ∩ C).map (Equiv.swap i j).toEmbedding := fun i hi j hj S ↦ by
+    rw [Finset.map_inter, hfix i hi j hj]
+  have hsdiff : ∀ i ∈ C, ∀ j ∈ C, ∀ S : Finset U, C \ S.map (Equiv.swap i j).toEmbedding =
+      (C \ S).map (Equiv.swap i j).toEmbedding := fun i hi j hj S ↦ by
+    rw [Finset.map_sdiff, hfix i hi j hj]
+  have hmem : ∀ i ∈ C, ∀ j ∈ C, ∀ S ∈ completerDraws n₁ C,
+      S.map (Equiv.swap i j).toEmbedding ∈ completerDraws n₁ C := by
+    intro i hi j hj S hS
+    simp only [completerDraws, Finset.mem_filter, Finset.mem_powersetCard_univ] at hS ⊢
+    rw [hinter i hi j hj, hsdiff i hi j hj, Finset.card_map, Finset.map_nonempty,
+      Finset.map_nonempty]
+    exact hS
+  have h1 := sum_mean_eq_of_swap (G := fun S ↦ S ∩ C) (fun S ↦ Finset.inter_subset_right)
+    (fun S hS ↦ (Finset.mem_filter.mp hS).2.1) hmem hinter hC Y1
+  have h0 := sum_mean_eq_of_swap (G := fun S ↦ C \ S) (fun S ↦ Finset.sdiff_subset)
+    (fun S hS ↦ (Finset.mem_filter.mp hS).2.2) hmem hsdiff hC YP
+  have hcard : ((completerDraws n₁ C).card : ℝ) ≠ 0 := by exact_mod_cast hne.card_pos.ne'
+  simp only [completerEst, Finset.sum_sub_distrib]
+  rw [h1, h0, Finset.sum_congr rfl hplacebo]
+  field_simp
+
 end Design
 
 /-! ### The placebo comparison -/
@@ -215,8 +320,7 @@ theorem placeboContrast_eq_tot [IsProbabilityMeasure μ] {Z CT CP : Ω → Bool}
   simp
 
 /-- Why the same people must complete both regimes. When neither regime has any effect, the
-contrast is the gap in untreated outcomes between the two groups of completers, which equal
-completion rates alone do not make zero. -/
+contrast is the gap in mean untreated outcomes between the two groups of completers. -/
 theorem placeboContrast_composition [IsProbabilityMeasure μ] {Z CT CP : Ω → Bool} {Y0 : Ω → ℝ}
     (hZ : Measurable Z) (hCT : Measurable CT) (hCP : Measurable CP) (hY0 : Measurable Y0)
     (hY0i : Integrable Y0 μ) (hind : IndepFun Z (fun ω ↦ (Y0 ω, CT ω, CP ω)) μ)

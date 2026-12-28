@@ -3,10 +3,10 @@ Index of Nickerson, "Scalable Protocols Offer Efficient Design for Field Experim
 Analysis 13(3):233-252, 2005), by equation and proposition.
 `docs/notes/nickerson-2005-proof-check.md` gives the verdicts.
 
-Settings: complete randomization of a fixed population for equations (2) and (4), and a subject
-drawn from a population for the placebo comparison (`Identification.lean`); independent samples
-with a common variance for equation (5), and algebra on the variance formulas for everything else
-(`Variance.lean`).
+Settings: complete randomization of a fixed population for equations (2) and (4) and the placebo
+comparison, and a subject drawn from a population for that comparison's bias
+(`Identification.lean`); independent samples with a common variance for equation (5), and algebra
+on the variance formulas for everything else (`Variance.lean`).
 
 Not formalized: the group-mean model of equations (1) and (3), and the reported numbers (Table 1,
 Figures 1 to 3, and the power figures of Section 7), which `tests/test_exact_nickerson_2005.py`
@@ -41,6 +41,7 @@ open ExperimentLib.ResultsIndex
   note := "docs/notes/nickerson-2005-proof-check.md"
   folders := ["ExperimentLib/Papers/Nickerson2005"]
   source := .pdfText
+  review := .rederivation
 
 /-! ### Section 2: the estimators -/
 
@@ -68,8 +69,10 @@ alias eq_4_repaired := E_itt_div_appRate
 alias fn_7 := E_treated_rate
 
 /-- Equation (5): the variance is `σ² / (A² N T (1 - T))` when the application rate `A` is known.
-The paper's estimator divides by an estimated rate, which the formula ignores. -/
-@[paper_result "Equation (5)" (verdict := conditional) (severity := minor)]
+The paper's estimator divides by an estimated rate. The formula then holds in large samples if the
+effect is the same for everyone treated, nobody in the control group is treated, and `σ²` is the
+untreated outcome variance. -/
+@[paper_result "Equation (5)" (verdict := conditional) (severity := nit)]
 alias eq_5 := variance_diffMeans_div
 
 /-- Section 2, first conclusion from equation (5): the variance increases as `N` decreases. -/
@@ -93,19 +96,24 @@ alias fn_11_treatment := varTOT_add_treated_lt
 @[paper_result "Footnote 11" (verdict := asStated)]
 alias fn_11_control := varTOT_add_control_lt
 
-/-- Proposition 1 holds as an equivalence when "decline by more than `√(N/(N+n))`" means that the
-rate is *multiplied* by less than that factor, as the proof has it. -/
-@[paper_result "Proposition 1" (verdict := asStated) (severity := minor)]
+/-- Proposition 1, repaired: more subjects lower the variance exactly when the application rate is
+*multiplied* by more than `√(N/(N+n))`, which is what the appendix proves. -/
+@[paper_result "Proposition 1" (verdict := corrected) (severity := minor)]
 alias prop_1 := varTOT_add_subjects_lt_iff
 
-/-- Proposition 1 read literally, as a drop *of* that proportion, is false: doubling 100 subjects
-while the rate halves raises the variance. -/
-@[paper_result "Proposition 1" (verdict := asStated) (severity := minor)]
+/-- Proposition 1 as printed, with `√(N/(N+n))` as the largest *drop* that can still improve power,
+is false: going from 100 to 1000 subjects while the rate halves lowers the variance. -/
+@[paper_result "Proposition 1" (verdict := corrected) (severity := minor)]
 alias prop_1_literal := prop1_literal_counterexample
 
-/-- Proposition 2 holds as an equivalence, with the same reading of "declines by" as
-Proposition 1. -/
-@[paper_result "Proposition 2" (verdict := asStated) (severity := minor)]
+/-- Proposition 2 as printed fails in the same way: moving 45 of 100 subjects into a treatment group
+of 5 while the rate halves lowers the variance, though the drop exceeds the threshold. -/
+@[paper_result "Proposition 2" (verdict := corrected) (severity := minor)]
+alias prop_2_literal := prop2_literal_counterexample
+
+/-- Proposition 2, repaired: the shift lowers the variance exactly when the application rate is
+multiplied by more than the printed threshold. -/
+@[paper_result "Proposition 2" (verdict := corrected) (severity := minor)]
 alias prop_2 := varTOT_shift_subjects_lt_iff
 
 /-! ### Sections 3 to 5: the standard, rolling, and matched protocols -/
@@ -133,16 +141,17 @@ alias eq_8_remark := varM_lt_of_lt
 /-- Remark after equation (7): the rolling protocol's variance is said to rise as `P` falls. It
 does not when more than half the subjects are assigned to treatment: stopping at `P = 1/(2T)`
 gives a smaller variance than finishing. -/
-@[paper_result "Equation (7), remark" (verdict := corrected) (severity := moderate)]
+@[paper_result "Equation (7), remark" (verdict := corrected) (severity := minor)]
 alias eq_7_remark_counterexample := varR_lt_full_of_half_lt
 
-/-- Remark after equation (7), repaired: the variance rises as `P` falls while the share actually
-treated is at most one half. -/
-@[paper_result "Equation (7), remark" (verdict := corrected) (severity := moderate)]
+/-- Remark after equation (7), repaired: the variance rises as `P` falls while treatment has been
+attempted for at most half the subjects (`P T ≤ 1/2`). -/
+@[paper_result "Equation (7), remark" (verdict := corrected) (severity := minor)]
 alias eq_7_remark_repaired := varR_lt_of_lt
 
 /-- Proposition 3: for `0 < P < 1` the rolling protocol has less variance than the standard one.
-The printed proof checks only the limits `T → 0` and `T → 1`; the Lean compares directly. -/
+The printed proof checks only the limits `T → 0` and `T → 1`; the Lean goes through
+Proposition 4. -/
 @[paper_result "Proposition 3" (verdict := asStated) (severity := nit)]
 alias prop_3 := varR_lt_varS
 
@@ -157,17 +166,23 @@ alias prop_4_rolling := varR_lt_varM
 /-! ### Section 6: the placebo-controlled protocol -/
 
 /-- Section 6: if the same subjects complete either regime and the placebo has no effect, the
-placebo comparison is the effect on the treated. -/
+difference in mean outcome between the two groups of completers is unbiased for the effect on the
+treated, given that neither group is empty. -/
 @[paper_result "Section 6, unbiasedness" (verdict := asStated)]
-alias sec_6_unbiased := placeboContrast_eq_tot
+alias sec_6_unbiased := mean_completerEst
+
+/-- Section 6, in the population: under the same assumptions the difference between the completers'
+mean outcomes equals the effect on the treated. -/
+@[paper_result "Section 6, unbiasedness" (verdict := asStated)]
+alias sec_6_population := placeboContrast_eq_tot
 
 /-- Section 6, without the assumptions: the bias is the difference in untreated outcomes between
 the two groups of completers, minus the placebo's own effect. -/
 @[paper_result "Section 6, unbiasedness" (verdict := asStated)]
 alias sec_6_bias := placeboContrast_eq
 
-/-- Section 6: when nothing has an effect, the contrast is the difference between the two groups
-of completers, so equal completion rates alone are not enough. -/
+/-- Section 6: when nothing has an effect, the contrast is the difference in mean untreated outcomes
+between the two groups of completers. -/
 @[paper_result "Section 6, unbiasedness" (verdict := asStated)]
 alias sec_6_composition := placeboContrast_composition
 
@@ -185,13 +200,13 @@ alias prop_5 := exists_threshold_varC_lt
 @[paper_result "Proposition 5" (verdict := asStated) (severity := nit)]
 alias prop_5_appendix := varC_lt_of_rate_lt_share
 
-/-- Proposition 5: the appendix's condition `A < T` is not enough against the rolling protocol
-when `P < 1`, a restriction the proof leaves unsaid. -/
+/-- Proposition 5: the appendix's condition `A < T` can fail against the rolling protocol when
+`P < 1`, as at `T = 1/2`, `A = 2/5`, and `P = 3/10`. -/
 @[paper_result "Proposition 5" (verdict := asStated) (severity := nit)]
 alias prop_5_shortfall := rate_lt_share_not_enough
 
 /-- Proposition 5: if "treated" left out placebo contacts, the placebo-controlled protocol would
-beat the standard one at every application rate below 1. -/
+beat the standard one at every application rate below 1 (stated for `P = 1`). -/
 @[paper_result "Proposition 5" (verdict := asStated) (severity := nit)]
 alias prop_5_other_reading := varC_lt_varTOT_of_equal_treatment
 
