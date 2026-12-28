@@ -64,6 +64,8 @@ NO_OPEN_LICENSE = {
         "LicenseRef-AllRightsReserved",
     "none stated (Google Research publication 45950; no open licence)":
         "LicenseRef-AllRightsReserved",
+    "Oxford University Press for the Society for Political Methodology, all rights reserved "
+    "(no open licence)": "LicenseRef-AllRightsReserved",
 }
 VERDICT = {
     "asStated": "As stated",

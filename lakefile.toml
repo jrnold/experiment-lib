@@ -173,6 +173,7 @@ globs = [
   "ExperimentLib.Papers.KermanWangVaver.+",
   "ExperimentLib.Papers.ChenAu.+",
   "ExperimentLib.Papers.PougetAbadieEtAl.+",
+  "ExperimentLib.Papers.Nickerson2005.+",
 ]
 
 # Results index (docs/index.json; see docs/notes/results-index.md). `LibraryIndexCore` is vendored
