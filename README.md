@@ -110,7 +110,8 @@ Dependencies: Mathlib, [PaperLib](https://github.com/google-deepmind/formal-pape
 their `v4.37.0` releases; cslib-frontier, which only `scripts/find-upstream.py` uses;
 [Statlib](https://github.com/stat-lib/statlib), [LML](https://github.com/LeanMachineLearning/LML)
 and [LMLExplore](https://github.com/LeanMachineLearning/LMLExplore) at commits written for
-`v4.37.0-rc1`, since none has a `v4.37.0` release yet; and the vendored Causalean subset in
+`v4.37.0-rc1`, since none has a `v4.37.0` release yet (LMLExplore's e-value modules don't build
+on `v4.37.0`, so it is for searching, not importing); and the vendored Causalean subset in
 `vendor/Causalean/`. TauCeti is required directly because LMLExplore tracks its main branch, which
 moves to later Lean versions. Don't fetch PaperLib's full prebuilt cache (about 49,000 modules):
 lake builds only the PaperLib modules a file imports.)
