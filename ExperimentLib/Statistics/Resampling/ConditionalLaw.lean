@@ -3,6 +3,7 @@ module
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.MeasureTheory.Integral.Prod
 public import TauCeti.MeasureTheory.Measure.BoundedLipschitzDist
+public import TauCeti.Probability.RandomLaw.TendstoInLaw
 
 /-!
 # Convergence of conditional laws in probability
@@ -14,7 +15,9 @@ law and `ν` tends to zero in probability.
 
 ## Main definitions
 
-* `CondLawTendsto P Q T ν`: the conditional laws of `T` converge to `ν` in probability.
+* `CondLawTendsto P Q T ν`: the conditional laws of `T` converge to `ν` in probability. It is
+  TauCeti's `TendstoInLawInProbability` for the image laws
+  (`condLawTendsto_iff_tendstoInLawInProbability`).
 
 ## Main results
 
@@ -50,6 +53,18 @@ def CondLawTendsto (P : Measure Ω) (Q : ∀ t, Measure (S t)) (T : ∀ t, Ω �
 theorem CondLawTendsto.congr {T' : ∀ t, Ω → S t → E} (hT : ∀ᶠ t in atTop, T t = T' t)
     (h : CondLawTendsto P Q T ν) : CondLawTendsto P Q T' ν := fun ε hε =>
   (h ε hε).congr' (hT.mono fun t ht => by rw [ht])
+
+/-- [Conditional convergence is TauCeti's conditional convergence in law](goal) for the random laws
+`(Q t).map (T t ω)`. The definitions differ only in `ε ≤` against `ε <`. -/
+theorem condLawTendsto_iff_tendstoInLawInProbability :
+    CondLawTendsto P Q T ν ↔
+      TauCeti.TendstoInLawInProbability P (fun t ω => (Q t).map (T t ω)) ν := by
+  refine ⟨fun h ε hε => ?_, fun h ε hε => ?_⟩
+  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h ε hε)
+      (fun _ => bot_le) fun _ => measure_mono fun _ hω => le_of_lt hω
+  · obtain ⟨δ, hδ0, hδ⟩ := exists_between hε
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h δ hδ0)
+      (fun _ => bot_le) fun _ => measure_mono fun _ hω => lt_of_lt_of_le hδ hω
 
 variable [PolishSpace E] [BorelSpace E]
 

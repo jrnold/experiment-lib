@@ -457,6 +457,28 @@ theorem stepMarket_mse_lower_bound (hθ : IsIIDSample P unitSupply θ) {t : ℕ}
     calc s ^ 4 * (t * e) ≤ s ^ 4 * (t * s) := by gcongr
       _ = 1 := by rw [← hs5]; ring
 
+/-- **The step `t^(-1/5)` attains the order `t^(-4/5)`.** [For large samples the mean squared error
+at that step is at most a constant times `t^(-4/5)`](goal). With `stepMarket_mse_lower_bound`, no
+step has an error of smaller order. -/
+theorem stepMarket_mse_optimal_step (hθ : IsIIDSample P unitSupply θ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ t : ℕ in atTop,
+      stepError P θ t ((t : ℝ) ^ (-(1 / 5) : ℝ)) ≤ C * (t : ℝ) ^ (-(4 / 5) : ℝ) := by
+  obtain ⟨c, C, r, hc, hC, hr, h⟩ := stepMarket_mse_bounds hθ
+  have hz : Tendsto (fun t : ℕ => (t : ℝ) ^ (-(1 / 5) : ℝ)) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
+  refine ⟨2 * C, by positivity, ?_⟩
+  filter_upwards [hz.eventually_le_const hr, eventually_ne_atTop 0] with t h1 h2
+  have ht0 : (0 : ℝ) < t := Nat.cast_pos.mpr (Nat.pos_of_ne_zero h2)
+  refine (h t h2 _ (Real.rpow_pos_of_pos ht0 _) h1).2.trans (le_of_eq ?_)
+  have h3 : ((t : ℝ) ^ (-(1 / 5) : ℝ)) ^ 4 = (t : ℝ) ^ (-(4 / 5) : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul ht0.le]; norm_num
+  have h4 : (t : ℝ) * (t : ℝ) ^ (-(1 / 5) : ℝ) = (t : ℝ) ^ (4 / 5 : ℝ) := by
+    calc (t : ℝ) * (t : ℝ) ^ (-(1 / 5) : ℝ)
+        = (t : ℝ) ^ (1 : ℝ) * (t : ℝ) ^ (-(1 / 5) : ℝ) := by rw [Real.rpow_one]
+      _ = (t : ℝ) ^ (4 / 5 : ℝ) := by rw [← Real.rpow_add ht0]; norm_num
+  rw [h3, h4, one_div, ← Real.rpow_neg ht0.le]
+  ring
+
 /-- **The recommended step is too long.** [The mean squared error with the step `t^(-1/5)`, divided
 by that with the step `t^(-1/6)`, tends to zero](goal). -/
 theorem stepMarket_ratio_tendsto_zero (hθ : IsIIDSample P unitSupply θ) :

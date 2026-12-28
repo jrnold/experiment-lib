@@ -8,8 +8,8 @@ to confirm the printed numbering from the `.aux` file. Licence: CC BY 4.0.
 Read from: LaTeX source
 
 Status: the formalization is done, except for Definition 10 (see "What is not formalized, and why").
-Two independent reviews of commit 89da365 found no drift; their fixes are in, and the statements
-added since then have not been reviewed. A finding is checked in Lean only where it names a Lean
+Independent reviews of commit 89da365 and of the later additions found no drift and no major or
+moderate problem; their fixes are in. A finding is checked in Lean only where it names a Lean
 theorem. Elsewhere "verified" means derived by hand and, where a script is named, confirmed by it.
 The scripts are in `~/data/experiment-lib/papers/2402.02303/checks/`: `proof_check.py` (exact
 arithmetic, sympy and `Fraction`) and `simulate.py` (Monte Carlo, output in `simulate.out`).
@@ -826,6 +826,9 @@ results:
       - choice: "hypotheses"
         reading: "eps_t to 0, eps_t sqrt t to infinity, and the Hessian estimate consistent"
         evidence: "those of Theorem 4, where the claim is stated"
+      - choice: "the mode of convergence"
+        reading: "conditional on the data, in probability; the unconditional limit follows by averaging bounded Lipschitz test functions and is not a separate Lean statement"
+        evidence: "the second arrow is printed in parentheses"
   - label: "Theorem 10"
     kind: "result"
     source: "own"
@@ -906,9 +909,10 @@ squared error 0.00066 at `t = 10⁴` and `η = t^(-0.4)`, where `η⁴ + 1/(tη�
 when `η → 0` and `√t η → ∞`. This is weaker than what the step `t^(-1/5)` needs. When `tη³ → ∞`, which
 that step satisfies, also `√(tη) (Ĥ − Ȟ) → 0`, so `Ĥ − 𝓗 = O_p(η² + 1/√(tη))`. The proof replaces the
 uniform Claim 2 with convexity: at scale `1/√t` the four terms are convex in the direction, and
-pointwise mean square bounds become uniform on balls. The condition `tη³ → ∞` is sufficient and not
-known to be necessary. Only items near a tie contribute to `Ĥ − Ȟ`, which suggests that `√t η → ∞` is
-enough, but this is not proved here.
+pointwise mean square bounds become uniform on balls. The condition `tη³ → ∞` is sufficient but not
+necessary. Only items near a tie contribute to `Ĥ − Ȟ`, and a maximal inequality with
+their envelope shows, by hand only, that `√t η → ∞` is enough when `H` is `C³`; Lean has only the
+version with `tη³ → ∞`.
 
 *Theorem 5 is refuted for `Ĥ` itself.* If `tη³ → ∞` and `√t η³ → 0`, for example `η = t^(-1/4)`, then
 `(Ĥ − 𝓗) / (η² + 1/(√t η)) → 0` in probability in every market with a `C⁴` objective, because
@@ -1124,7 +1128,7 @@ Rows marked "in Lean" are hypotheses of the statements; the others are not used 
 | Theorems 3.2, 4, 6, 8, and 10, Claim 4 | the subgradients at `β^γ` are measurable functions of the data | any selection is allowed; `firstWinnerGrad` is one | in Lean; regularity |
 | Theorem 8 | `β^γ` is measurable for large `t` | the sampled Fisher market can lack an equilibrium on a small event | in Lean; regularity |
 | Theorem 1, approximate form | `β^γ` minimizes the sample objective up to `o_p(1/t)` | the remark after the theorem, with `1/n` read as `1/t` | in Lean; weaker than an exact equilibrium |
-| Theorems 3.1 and 7 | `β^b` minimizes the numerical objective up to `o_p(ε_t²)` with probability tending to 1 | the objective is not convex, and a minimizer can fail to exist for a fixed sample | in Lean; weaker than the paper's exact minimizer |
+| Theorems 3.1 and 7 | `β^b` minimizes the numerical objective up to `o_p(ε_t²)` with probability tending to 1 | the objective is not convex, and on the orthant (Theorem 7) a minimizer can fail to exist for a fixed sample | in Lean; weaker than the paper's exact minimizer |
 | Theorems 3.1 and 7 | given the data, `β^b` is measurable in the weights | the conditional law must exist | in Lean; regularity |
 | Theorems 3.1 and 7, for general exchangeable weights | `sup_t E[W_{t,1}^p] < ∞` for some `p > 2` | finding 2 | in Lean; true for the paper's multinomial weights |
 | Theorem 1 | `sup_t E[W_{t,1}^p] < ∞` for some `p > 2` | finding 2 | in Lean; omitted by the paper |
@@ -1137,11 +1141,15 @@ Rows marked "in Lean" are hypotheses of the statements; the others are not used 
 | Section 4.2, for general exchangeable weights | moments of an order above two, bounded over `t` | finding 2 | in Lean; true for multinomial weights |
 | Theorem 2, Section 4.2 | `β^γ` and `β^b` solve programs (6) and (12) for every sample | the solutions exist and are unique (`isBoxMin_sample`, `isBoxMin_weighted`) | in Lean; stated in the paper |
 | Theorem 8 | the Hessian estimate converges in probability to `H` | finding 6 | in Lean; stated elsewhere in the paper |
+| Theorem 8, numerical form | `η_t → 0` and `√t η_t → ∞` for the differencing step | make the numerical Hessian estimate consistent | in Lean; stated in the paper for Theorem 5 |
+| Theorem 6, for general exchangeable weights | the weights have limit variance `c = 1` | otherwise the bootstrap law has the wrong scale | in Lean; true for multinomial weights |
+| Theorem 10, dominance | `H` is positive definite | implied by positive budgets | in Lean; implied by the setting |
+| Claim 4, for a general estimator | `√t (β^γ − β*) = O_p(1)` | the claim is about directions at scale `1/√t` | in Lean; proved for the sampled equilibria |
 | Theorem 6 | `Cov ∇F(·, β*) ≠ 0` could replace the condition on the CDF | remark 12 | by hand only; Lean keeps the paper's condition |
 | Example 4 | `w ≥ 0`, `Var w > 0` | Definition 5 (2) and (4) | in Lean; implied by the setting |
 | Equation (24), sum form | the law of `G` gives probability 0 to hyperplanes | ties are counted twice | in Lean; omitted by the paper |
 | Theorem 5, corrected | `H` is `C⁴` near `β*` | "regularity conditions" of the statement, spelled out in Theorem 9 | in Lean |
-| Theorem 5, corrected | `tη³ → ∞` | makes `Ĥ − Ȟ` of smaller order than `1/√(tη)`; true at `t^(-1/5)`. It is sufficient and not known to be necessary; `√t η → ∞` alone may be enough | in Lean; added by the correction |
+| Theorem 5, corrected | `tη³ → ∞` | makes `Ĥ − Ȟ` of smaller order than `1/√(tη)`; true at `t^(-1/5)`. It is sufficient but not necessary: by hand, `√t η → ∞` is enough | in Lean; added by the correction |
 | Theorem 5, refutation in general | `tη³ → ∞` and `√t η³ → 0` | the printed rate is then dominated by its second term, which is too large | in Lean; the step `t^(-1/4)` satisfies it |
 | Claim 4 at the Fisher multipliers | `β^γ` is measurable for large `t` | as in Theorem 8 | in Lean; regularity |
 | Equation (5) | the sampled multipliers are measurable | the sampled market can lack an equilibrium on a small event | in Lean; regularity |
@@ -1317,9 +1325,13 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
   `MeasureTheory/Function/ConvergenceInMeasure/Slutsky.lean`, and PaperLib
   `Probability/CentralLimitTheorem/StableSlutsky.lean` for stable convergence), and
   quenched-to-annealed limits for almost sure convergence in PaperLib
-  `Probability/FunctionalLimit/PathSlutsky.lean`. None is for conditional laws that converge in
-  probability, the paper's mode (terms `Slutsky`, `conditional (law|distribution)s? given`, log
-  `condslutsky`; titles and docstrings read). Hence `ConditionalSlutsky.lean`.
+  `Probability/FunctionalLimit/PathSlutsky.lean`. The paper's mode itself is
+  in TauCeti `Probability/RandomLaw/TendstoInLaw.lean` (`TendstoInLawInProbability`), with
+  Kolmogorov forms in `RandomLaw/KolmogorovDist.lean`; `CondLawTendsto` is the same notion for the
+  image laws `(Q t).map (T t ω)` (`condLawTendsto_iff_tendstoInLawInProbability`). TauCeti has no
+  Slutsky lemma, continuous mapping theorem, or joint limit for it (terms `Slutsky`, `conditional
+  (law|distribution)s? given`, logs `condslutsky` and `rederivation2b`). Hence
+  `ConditionalSlutsky.lean`.
 - *Stochastic equicontinuity, uniformly over the class (Claims 1 and 2):* no library has it for
   exchangeable weights or for a class that shrinks with `t`. The pieces are there, and are now used:
   PaperLib `Probability/EmpiricalProcess/DudleyContinuity.lean`
@@ -1339,6 +1351,10 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
   - `L2Bracketing.lean` (`integral_sSup_abs_normalizedWeightedProcess_le_of_compact_lipschitz`):
     chaining for `t^(-1/2) ∑ ξ_τ g_y(x_τ)` with fixed points `x_τ` and independent sub-Gaussian
     multipliers `ξ_τ`. Here the points are random and the weights are exchangeable, not independent.
+  - cslib-frontier `MachineLearning/Rademacher/Dudley.lean`
+    (`empiricalRademacherComplexity_lipschitz_ball_le_of_pointwise`,
+    `lipschitz_ball_generalization_bound`): classes that are Lipschitz in a finite-dimensional
+    parameter, but only with equal weights, and the population bound needs a finite item space.
   - `Chaining.lean`: a Dudley bound in expectation over finite sets.
   - Causalean `Stat/EmpiricalProcess/Equicontinuity/Modulus.lean`: the class-level property is a
     hypothesis (`AsymptoticEquicont`), and `empProcVec_isLittleOp_of_L2` is pointwise.
@@ -1373,11 +1389,912 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 ## Statement grades
 
 ```yaml
-- alias: "<alias name, as in Paper.lean>"
-  label: "<its paper_result label>"
-  grade: "<a grade from the Grades table in docs/proof-check-guide.md>"
+- alias: "def_1"
+  label: "Definition 1"
+  grade: "matched"
   back_translation: |
-    <the Lean statement in plain mathematics, every definition unfolded>
+    Definition. For a finite set of buyers, a measure $\mu$ on items, values $v_i$, and budgets
+    $B_i$, $(x, p)$ is an equilibrium when $p$ is $\mu$-integrable and nonnegative a.e.; each
+    $x_i$ is a.e. strongly measurable and nonnegative with $\sum_i x_i \le 1$ a.e.; each $x_i$ is
+    an essentially bounded nonnegative bundle with $\int p x_i\, d\mu \le B_i$ and $\int v_i z\,
+    d\mu \le \int v_i x_i\, d\mu$ for every essentially bounded nonnegative bundle $z$ with $\int
+    p z\, d\mu \le B_i$ (no cap $z \le 1$); and $\int p (1 - \sum_i x_i)\, d\mu = 0$.
+
+- alias: "def_1_iff"
+  label: "Definition 1"
+  grade: "side result"
+  back_translation: |
+    Let $\mu$ be finite, $v_i$ measurable with values in $[0, V]$, $\int v_i\, d\mu > 0$, and $b_i
+    > 0$. Then $(x, p)$ is an equilibrium by demands (the definition of the first alias) if and
+    only if there is $\beta$ with all $\beta_i > 0$ such that $x$ is priced at $\beta$: each $x_i$
+    is a.e. strongly measurable, $x_i \ge 0$ a.e., $x_i(\theta) > 0$ implies $\beta_i v_i(\theta)
+    = \max_k \beta_k v_k(\theta)$ a.e., $\sum_i x_i \le 1$ a.e., and $\sum_i x_i = 1$ a.e. where
+    $\max_k \beta_k v_k > 0$, each buyer spends exactly $\int x_i \max_k \beta_k v_k\, d\mu =
+    b_i$, and $p = \max_k \beta_k v_k$ a.e.
+
+- alias: "def_1_exists"
+  label: "Definition 1"
+  grade: "side result"
+  back_translation: |
+    For finite $\mu$, $v_i$ measurable with values in $[0, V]$, $\int v_i\, d\mu > 0$, and $b_i >
+    0$, there exist $\beta$ and $x$ such that all $\beta_i > 0$, $x$ is priced at $\beta$: each
+    $x_i$ is a.e. strongly measurable, $x_i \ge 0$ a.e., $x_i(\theta) > 0$ implies $\beta_i
+    v_i(\theta) = \max_k \beta_k v_k(\theta)$ a.e., $\sum_i x_i \le 1$ a.e., and $\sum_i x_i = 1$
+    a.e. where $\max_k \beta_k v_k > 0$, and each buyer spends $\int x_i \max_k \beta_k v_k\, d\mu
+    = b_i$.
+
+- alias: "def_2"
+  label: "Definition 2"
+  grade: "matched"
+  back_translation: |
+    Definition. For finitely many buyers and items $j$, budgets $b$, values $v_{ij}$, and supply
+    $\sigma$ per item, $(x, p)$ is an observed linear Fisher equilibrium when $p_j \ge 0$, $x_{ij}
+    \ge 0$, $\sum_i x_{ij} \le 1$, $\sum_j p_j (1 - \sum_i x_{ij}) = 0$, $\sigma \sum_j x_{ij} p_j
+    \le b_i$, and $\sum_j z_j v_{ij} \le \sum_j x_{ij} v_{ij}$ for every $z \ge 0$ (no cap) with
+    $\sigma \sum_j z_j p_j \le b_i$. The paper's case is $\sigma = 1/t$.
+
+- alias: "def_2_iff"
+  label: "Definition 2"
+  grade: "side result"
+  back_translation: |
+    Let $\sigma > 0$, $b_i > 0$, $v_{ij} \in [0, V]$, and let every buyer have some item with
+    $v_{ij} > 0$. Then $(x, p)$ is an observed linear Fisher equilibrium if and only if there is
+    $\beta > 0$ such that, for $\mu = \sigma$ times counting measure, $x$ is priced at $\beta$:
+    each $x_i$ is a.e. strongly measurable, $x_i \ge 0$ a.e., $x_i(\theta) > 0$ implies $\beta_i
+    v_i(\theta) = \max_k \beta_k v_k(\theta)$ a.e., $\sum_i x_i \le 1$ a.e., and $\sum_i x_i = 1$
+    a.e. where $\max_k \beta_k v_k > 0$, each buyer spends exactly $b_i$, and $p_j = \max_i
+    \beta_i v_{ij}$ for every $j$. The right side is the first-order (multiplier) form, not the
+    demand form of Definition 1.
+
+- alias: "def_3"
+  label: "Definition 3"
+  grade: "matched"
+  back_translation: |
+    Definition. $(\beta, x)$ is a first-price pacing equilibrium of $(\mu, v, b)$ when $x$ is
+    priced at $\beta$: each $x_i$ is a.e. strongly measurable, $x_i \ge 0$ a.e., $x_i(\theta) > 0$
+    implies $\beta_i v_i(\theta) = \max_k \beta_k v_k(\theta)$ a.e., $\sum_i x_i \le 1$ a.e., and
+    $\sum_i x_i = 1$ a.e. where $\max_k \beta_k v_k > 0$; $0 \le \beta_i \le 1$; the spend $\int
+    x_i \max_k \beta_k v_k\, d\mu$ is at most $b_i$; and spend strictly below $b_i$ implies
+    $\beta_i = 1$. The price is $\max_k \beta_k v_k(\theta)$.
+
+- alias: "def_3_exists"
+  label: "Definition 3"
+  grade: "side result"
+  back_translation: |
+    For finite $\mu$, $v_i$ measurable with values in $[0, V]$, and $b_i > 0$, there exist $\beta$
+    and $x$ forming a first-price pacing equilibrium.
+
+- alias: "def_3_unique"
+  label: "Definition 3"
+  grade: "side result"
+  back_translation: |
+    For finite $\mu$, $v_i$ measurable with values in $[0, V]$, and $b_i > 0$: if $(\beta, x)$ and
+    $(\beta', x')$ are both first-price pacing equilibria then $\beta' = \beta$.
+
+- alias: "def_4"
+  label: "Definition 4"
+  grade: "matched"
+  back_translation: |
+    Definition. For finitely many buyers and items, $(\beta, p, x)$ is an observed pacing
+    equilibrium at supply $\sigma$ per item when $0 \le \beta_i \le 1$, $0 \le x_{ij} \le 1$, $p_j
+    = \max_i \beta_i v_{ij}$, $x_{ij} > 0$ implies $\beta_i v_{ij} = p_j$, $\sigma \sum_j x_{ij}
+    p_j \le b_i$, $\sum_i x_{ij} \le 1$, $\sigma \sum_j x_{ij} p_j < b_i$ implies $\beta_i = 1$,
+    and $p_j > 0$ implies $\sum_i x_{ij} = 1$.
+
+- alias: "def_4_iff"
+  label: "Definition 4"
+  grade: "side result"
+  back_translation: |
+    For $\sigma > 0$: $(\beta, p, x)$ is an observed pacing equilibrium if and only if $(\beta,
+    x)$ is a first-price pacing equilibrium of the market whose supply is $\sigma$ times counting
+    measure on the items, and $p_j = \max_i \beta_i v_{ij}$.
+
+- alias: "def_6_printed"
+  label: "Definition 6"
+  grade: "matched"
+  back_translation: |
+    Definition (the printed one). $(x, p)$ with $p_j \ge 0$, $x_{ij} \ge 0$, $\sum_i x_{ij} \le
+    1$, $\sum_j p_j (1 - \sum_i x_{ij}) = 0$, $\sigma \sum_j x_{ij} p_j \le b_i$, and $\sum_j z_j
+    v_{ij} \le \sum_j x_{ij} v_{ij}$ for every $z$ with $0 \le z_j \le 1$ and $\sigma \sum_j z_j
+    p_j \le b_i$.
+
+- alias: "def_6_counterexample"
+  label: "Definition 6"
+  grade: "counterexample"
+  back_translation: |
+    Two buyers with budgets $1/2$, two items with $\sigma = 1/2$, values $(1, 0)$ and $(1, 1)$.
+    Both $x^1 = ((1,0),(0,1))$ at prices $(1,1)$ and $x^2 = ((2/3, 0), (1/3, 1))$ at prices $(3/2,
+    1/2)$ satisfy the capped definition. The ratios $b_i / (\sigma \sum_j x_{ij} v_{ij})$ are
+    $(1,1)$ and $(3/2, 3/4)$. The sample dual objective at $(1,1)$ is strictly smaller than at
+    $(3/2, 3/4)$, and $(x^2, (3/2, 1/2))$ is not an equilibrium without the cap. So only the
+    second equilibrium is shown to fail Equation (4); the statement says nothing against the
+    first, which does minimize the dual objective (checked by hand).
+
+- alias: "def_6"
+  label: "Definition 6"
+  grade: "repair"
+  back_translation: |
+    Definition. The capped definition with the cap removed from the competing bundles: $p \ge 0$,
+    $x \ge 0$, $\sum_i x_{ij} \le 1$, $\sum_j p_j (1 - \sum_i x_{ij}) = 0$, $\sigma \sum_j x_{ij}
+    p_j \le b_i$, and $x_i$ is best for $v_i$ among all $z \ge 0$ with $\sigma \sum_j z_j p_j \le
+    b_i$. The same object as the Definition 2 alias.
+
+- alias: "def_7"
+  label: "Definition 7"
+  grade: "matched"
+  back_translation: |
+    Definition. $(\beta, p, x)$ with $0 \le \beta_i \le 1$, $0 \le x_{ij} \le 1$, $p_j = \max_i
+    \beta_i v_{ij}$, only highest bidders receive an item, $\sigma \sum_j x_{ij} p_j \le b_i$,
+    $\sum_i x_{ij} \le 1$, a buyer spending strictly less than $b_i$ has $\beta_i = 1$, and every
+    item with positive price is fully allocated.
+
+- alias: "assumption_1"
+  label: "Assumption 1"
+  grade: "matched"
+  back_translation: |
+    Definition. For given $(\mu, v, b, \beta, x)$: every buyer with $\beta_i = 1$ has $b_i - \int
+    x_i \max_k \beta_k v_k\, d\mu > 0$.
+
+- alias: "assumption_2"
+  label: "Assumption 2"
+  grade: "matched"
+  back_translation: |
+    Definition. $H(\beta) = \int \max_i \beta_i v_i\, d\mu - \sum_i b_i \log \beta_i$ is twice
+    continuously differentiable at $\beta$ (on a neighborhood of $\beta$ in $\mathbb R^n$).
+
+- alias: "assumption_2_iff"
+  label: "Assumption 2"
+  grade: "side result"
+  back_translation: |
+    If all $\beta_i > 0$, then $H$ is $C^2$ at $\beta$ if and only if $\beta \mapsto \int \max_i
+    \beta_i v_i\, d\mu$ is $C^2$ at $\beta$.
+
+- alias: "eq_4"
+  label: "Equation (4)"
+  grade: "matched"
+  back_translation: |
+    Let $\mu$ be finite, $v_i$ measurable with values in $[0, V]$, $b_i > 0$, and $(\beta, x)$ a
+    linear Fisher equilibrium in first-order form ($\beta > 0$, $x$ priced at $\beta$, each buyer
+    spends exactly $b_i$). Then $H(\beta) \le H(y)$ for every $y > 0$, where $H(\beta) = \int
+    \max_i \beta_i v_i\, d\mu - \sum_i b_i \log \beta_i$.
+
+- alias: "eq_4_unique"
+  label: "Equation (4)"
+  grade: "matched"
+  back_translation: |
+    Under the same hypotheses, any $y > 0$ with $H(y) \le H(\beta)$ equals $\beta$.
+
+- alias: "eq_6"
+  label: "Equation (6)"
+  grade: "matched"
+  back_translation: |
+    Let $\mu$ be finite, $v_i$ measurable with values in $[0, V]$, $b_i > 0$, $(\beta, x)$ a
+    first-price pacing equilibrium, and $y_i \in (0, 1]$. Then $\sum_i b_i (y_i/\beta_i - 1 -
+    \log(y_i/\beta_i)) \le H(y) - H(\beta)$. The left side is nonnegative, so $\beta$ minimizes
+    $H$ over $(0,1]^n$.
+
+- alias: "eq_6_unique"
+  label: "Equation (6)"
+  grade: "matched"
+  back_translation: |
+    Under the same hypotheses, any $y \in (0,1]^n$ with $H(y) \le H(\beta)$ equals $\beta$.
+
+- alias: "eq_5"
+  label: "Equation (5)"
+  grade: "regularity"
+  back_translation: |
+    Let the items $\theta_\tau$ be i.i.d. $\mu$, $v$ measurable in $[0,V]$, $b > 0$, $(\beta, x)$
+    a limit linear Fisher equilibrium, and $\int \max_i \beta_i v_i\, d\mu$ $C^2$ at $\beta$. Let
+    $(\beta^t, x^t)$ satisfy, with probability tending to one, the equilibrium conditions of the
+    market of the first $t$ items with supply $1/t$ each, and let $\beta^t$ be a.e. measurable for
+    every $t \ne 0$. Then $\sqrt t (\beta^t - \beta)$ converges in distribution to $N(0, E[D
+    D^\top])$, where $D(\xi) = -\mathcal H^{-1} (g(\xi) - E g)$, $\mathcal H$ is the matrix of
+    second derivatives of $H$ at $\beta$, and $g_i(\xi) = v_i(\xi)$ if $i$ strictly outbids all
+    others at $\beta$ and $0$ otherwise. The printed sandwich form follows from the next alias.
+    The added condition is measurability of $\beta^t$.
+
+- alias: "eq_5_variance"
+  label: "Equation (5)"
+  grade: "side result"
+  back_translation: |
+    For finite $\mu$, $v$ measurable in $[0,V]$, $\beta > 0$, and $\int \max_i \beta_i v_i\, d\mu$
+    $C^2$ at $\beta$: $E[D D^\top] = \mathcal H^{-1} \Omega \mathcal H^{-1}$, with $D$ over all
+    buyers as above and $\Omega_{ik} = \int (g_i - E g_i)(g_k - E g_k)\, d\mu$.
+
+- alias: "eq_8"
+  label: "Equation (8)"
+  grade: "matched"
+  back_translation: |
+    Let items be i.i.d. $\mu$, $v$ measurable in $[0,V]$, $b > 0$, $(\beta, x)$ a limit pacing
+    equilibrium, $\int \max_i \beta_i v_i\, d\mu$ $C^2$ at $\beta$, every buyer with $\beta_i = 1$
+    with positive leftover budget, and for every $t \ne 0$ almost surely $(\beta^t, x^t)$ a pacing
+    equilibrium of the first $t$ items with supply $1/t$. Then $\sqrt t (\beta^t - \beta)$
+    converges in distribution to $N(0, E[D D^\top])$, where $D = -A (g - E g)$, $g$ is the
+    winner's value gradient, $J = \{i : \beta_i < 1\}$, $P$ is the diagonal projection on $J$, and
+    $A = (P \mathcal H P + I - P)^{-1} - (I - P)$, which equals $(P \mathcal H P)^+$ here because
+    $\mathcal H$ is positive definite.
+
+- alias: "eq_8_variance"
+  label: "Equation (8)"
+  grade: "side result"
+  back_translation: |
+    For finite $\mu$, bounded measurable nonnegative $v$, $\beta > 0$, $C^2$ mean highest bid, and
+    any set $J$ of buyers: $E[D D^\top] = A \Omega A$ with $A = (P \mathcal H P + I - P)^{-1} - (I
+    - P)$, $P$ the projection on $J$, and $\Omega$ the covariance of $g$. The statement is in
+    terms of $A$, not of a Moore-Penrose inverse.
+
+- alias: "sec_2_3"
+  label: "Section 2.3 (Hessian positive definite)"
+  grade: "matched"
+  back_translation: |
+    For finite $\mu$, $v$ measurable in $[0,V]$, $b > 0$, any $\beta > 0$ at which $H$ is $C^2$:
+    the matrix of second derivatives of $H$ at $\beta$ is positive definite.
+
+- alias: "def_5"
+  label: "Definition 5"
+  grade: "repair"
+  back_translation: |
+    Definition. A sequence of laws $Q_t$ is an exchangeable weight scheme with constant $c$ when
+    for every $t$, $Q_t$ is a probability law on $\mathbb R^t$, invariant under every permutation
+    of coordinates, with $W_\tau \ge 0$ and $\sum_\tau W_\tau = t$ a.s.; $t^{-1}\sum_\tau (W_\tau
+    - 1)^2 \to c^2$ in probability; and $c > 0$. These are conditions (1), (2), and (4); condition
+    (3) is the next alias.
+
+- alias: "def_5_moment"
+  label: "Definition 5"
+  grade: "repair"
+  back_translation: |
+    Definition. For an exponent $p$: there is a constant $C$ with $E_{Q_t}|W_\tau|^p \le C$ for
+    all $t$ and all $\tau \le t$. The exponent is a free parameter; the corrected condition (3) is
+    this for some $p > 2$, which users of the definition supply.
+
+- alias: "def_5_spike"
+  label: "Definition 5"
+  grade: "side result"
+  back_translation: |
+    For $c > 0$, let the weights be a uniformly random ordering of one weight $1 + c\sqrt t$ and
+    $t - 1$ weights $1 - c\sqrt t/(t-1)$ when $t \ge 2$ and $c\sqrt t \le t - 1$, and all ones
+    otherwise. They are an exchangeable weight scheme with constant $c$, and for every $p > 0$,
+    $t$, and $\tau$, $E|W_\tau|^p$ is finite.
+
+- alias: "def_5_spike_moment"
+  label: "Definition 5"
+  grade: "side result"
+  back_translation: |
+    For the same weights with $c > 0$ and any $p > 2$, there is no bound on $E|W_\tau|^p$ that is
+    uniform in $t$ and $\tau$.
+
+- alias: "example_2"
+  label: "Example 2"
+  grade: "matched"
+  back_translation: |
+    The counts of each of $t$ items in $t$ uniform draws with replacement form an exchangeable
+    weight scheme with $c = 1$, and their third moments are bounded uniformly in $t$.
+
+- alias: "example_3"
+  label: "Example 3"
+  grade: "matched"
+  back_translation: |
+    For $0 < \alpha < 1$, the uniformly random ordering of the vector with $t - \lfloor \alpha t
+    \rfloor$ entries $t/(t - \lfloor \alpha t \rfloor)$ and $\lfloor \alpha t \rfloor$ zeros is an
+    exchangeable weight scheme with $c = \sqrt{\alpha/(1-\alpha)}$, and moments of every positive
+    order are bounded uniformly in $t$.
+
+- alias: "example_4"
+  label: "Example 4"
+  grade: "regularity"
+  back_translation: |
+    Let $\rho$ be a probability law on $\mathbb R$ with $w \ge 0$ a.s., $E|w|^{2+\varepsilon} <
+    \infty$ for some $\varepsilon > 0$, and $\operatorname{Var} w > 0$. Draw $w_1, \dots, w_t$
+    i.i.d. $\rho$ and set $W_\tau = w_\tau/\bar w$, or $W \equiv 1$ if $\sum w_\sigma = 0$. These
+    form an exchangeable weight scheme with $c^2 = \operatorname{Var} w/(E w)^2$, with
+    $(2+\varepsilon)$-moments bounded uniformly in $t$. Nonconstancy is forced by $c^2 > 0$;
+    nonnegativity is forced by $W \ge 0$ up to the sign flip $w \to -w$, which leaves $W$
+    unchanged.
+
+- alias: "eq_10"
+  label: "Equation (10)"
+  grade: "matched"
+  back_translation: |
+    For positive definite $H$, sets $A, B$ of coordinates, and any $g$, the vector $h(g)$ (a
+    chosen minimizer) lies in the cone $\{h : h_i = 0 \ (i \in A), h_i \le 0 \ (i \in B)\}$ and
+    minimizes $g^\top h + \tfrac12 h^\top H h$ over it.
+
+- alias: "eq_10_unique"
+  label: "Equation (10)"
+  grade: "side result"
+  back_translation: |
+    For positive definite $H$, two minimizers of that program over that cone are equal.
+
+- alias: "eq_10_norm"
+  label: "Equation (10)"
+  grade: "matched"
+  back_translation: |
+    For positive definite $H$ and all $g, h$: $g^\top h + \tfrac12 h^\top H h = \tfrac12 \|h +
+    H^{-1} g\|_H^2 - \tfrac12 g^\top H^{-1} g$.
+
+- alias: "eq_10_continuous"
+  label: "Equation (10)"
+  grade: "matched"
+  back_translation: |
+    For positive definite $H$ and any $A, B$, the map $g \mapsto h(g)$ is continuous.
+
+- alias: "eq_10_homogeneous"
+  label: "Equation (10)"
+  grade: "matched"
+  back_translation: |
+    For positive definite $H$, any $s > 0$ and $g$: $h(sg) = s h(g)$.
+
+- alias: "eq_10_linear"
+  label: "Equation (10)"
+  grade: "matched"
+  back_translation: |
+    For positive definite $H$ and $B$ empty: $h(g) = -(P H P)^+ g$, with $P$ the diagonal
+    projection on the complement of $A$ and $^+$ the Moore-Penrose inverse.
+
+- alias: "sec_4_1_support"
+  label: "Section 4.1 (support of the limit)"
+  grade: "repair"
+  back_translation: |
+    For finite $\mu$, $v$ measurable in $[0,V]$, $b > 0$, and a pacing equilibrium $(\beta, x)$:
+    the support of $N(0, \Omega)$, with $\Omega$ the covariance of the winner's value gradient at
+    $\beta$, is contained in the set of $g$ with $g_i = 0$ for every buyer $i$ whose spend is
+    zero. Only the inclusion is claimed.
+
+- alias: "sec_4_1_support_counterexample"
+  label: "Section 4.1 (support of the limit)"
+  grade: "counterexample"
+  back_translation: |
+    Two buyers, supply uniform on $[0,1]$, buyer 1 values $u < 1/2$ at $2$ and others at $0$,
+    buyer 2 the reverse, budgets $(1/2,1/2)$. The supply is atomless, mean values are $1$, $\beta
+    = (1/2,1/2)$ with each buyer taking its half is a pacing equilibrium, both assumptions hold,
+    both buyers spend a nonzero amount, $\Omega = ((1,-1),(-1,1))$, the support of $N(0,\Omega)$
+    lies in $g_1 + g_2 = 0$, and it differs from the printed set, which is all of $\mathbb R^2$.
+
+- alias: "example_1"
+  label: "Example 1"
+  grade: "matched"
+  back_translation: |
+    $H$ positive definite, $A$ empty, $B = \{a\}$. Let $D_i = \sqrt{(H^{-1})_{ii}}$, $\rho =
+    D^{-1} H^{-1} D^{-1}$, and $Z = -D^{-1} H^{-1} g$. If $Z_a < 0$ then $h(g) = -H^{-1} g$; if
+    $Z_a \ge 0$ then $h(g)_a = 0$ and $h(g)_i = D_i (Z_i - \rho_{ai} Z_a)$ for $i \ne a$.
+
+- alias: "example_5"
+  label: "Example 5"
+  grade: "matched"
+  back_translation: |
+    $H$ positive definite, $B$ empty, any $A$. Then $h(g)$ vanishes on $A$, its restriction to the
+    complement is $-(H_{A^c A^c})^{-1} g_{A^c}$, and $h(g) = -(P H P)^+ g$ with $P$ the projection
+    on $A^c$.
+
+- alias: "example_6"
+  label: "Example 6"
+  grade: "matched"
+  back_translation: |
+    $H$ positive definite, $A$ empty, $B = \{a, c\}$ with $a \ne c$; $D, \rho, Z$ as in Example 1.
+    If $Z_a < 0$ and $Z_c < 0$, $h(g) = -H^{-1} g$. If $Z_a \ge 0$ and $Z_c - \rho_{ac} Z_a < 0$,
+    then $h_a = 0$ and $h_i = D_i (Z_i - \rho_{ai} Z_a)$ otherwise. Symmetrically with $a$ and $c$
+    exchanged. In all remaining cases $h_a = h_c = 0$ and the other coordinates are
+    $-(H_{II})^{-1} g_I$, $I$ the complement of $\{a,c\}$.
+
+- alias: "eq_24"
+  label: "Equation (24)"
+  grade: "matched"
+  back_translation: |
+    $H$ positive definite, finite sets $A, B$. For $J \subseteq B$ let $\Gamma$ select the rows in
+    $A \cup J$, $P_J = I - H^{-1}\Gamma^\top (\Gamma H^{-1}\Gamma^\top)^{-1} \Gamma$, $h_J = -P_J
+    H^{-1} g$, and $Q_J = (h_J + H^{-1}g)^\top H (h_J + H^{-1}g)$. Call $J$ best if $h_J \le 0$ on
+    $B$ and $Q_J \le Q_K$ for every $K \subseteq B$ with $h_K \le 0$ on $B$. Then a best $J$
+    exists, and every best $J$ has $h(g) = -P_J H^{-1} g$.
+
+- alias: "eq_24_value"
+  label: "Equation (24)"
+  grade: "matched"
+  back_translation: |
+    For positive definite $H$, any set $S$ of rows, and $g$, with $w = H^{-1} g$: $Q_S = w^\top
+    \Gamma^\top (\Gamma H^{-1} \Gamma^\top)^{-1} \Gamma w$ and $Q_S = ((I - P_S) w)^\top H (I -
+    P_S) w$.
+
+- alias: "eq_24_sum"
+  label: "Equation (24)"
+  grade: "extra hypothesis"
+  back_translation: |
+    $H$ positive definite, $A$ and $B$ disjoint, and $\nu$ a measure on $\mathbb R^n$ with $\nu\{g
+    : c^\top g = 0\} = 0$ for every $c \ne 0$. Then for $\nu$-a.e. $g$, $h(g) = \sum_{J \subseteq
+    B} -\mathbf 1\{J \text{ best}\}\, P_{A \cup J} H^{-1} g$. The condition on the law of $g$ is
+    not in the paper.
+
+- alias: "eq_24_tie"
+  label: "Equation (24)"
+  grade: "side result"
+  back_translation: |
+    With $H = I_2$, $A$ empty, $B = \{1\}$ (the first coordinate), and $g = (0,1)$: $h(g) =
+    (0,-1)$ while the sum over best $J$ equals $(0,-2)$.
+
+- alias: "thm_9_counterexample"
+  label: "Theorem 9"
+  grade: "counterexample"
+  back_translation: |
+    For i.i.d. uniform items in the two-buyer step market (values $1$ and $2\max(0,\min(1,u))$,
+    budgets $(2/5,3/5)$, $\beta = (4/5,4/5)$), let $M(t,\eta) = E[(\check H_{12}(t,\eta) -
+    \mathcal H_{12})^2]$, where $\check H$ is the central second difference with step $\eta$ of
+    the sample dual objective at $\beta$. With $\eta_t = t^{-1/4}$: $\eta_t \to 0$, $\sqrt t\,
+    \eta_t \to \infty$, and $M(t,\eta_t)/(\eta_t^4 + 1/(t\eta_t^2)) \to 0$. That $\beta$ is the
+    equilibrium and that $H$ is $C^4$ there are separate lemmas, not part of this statement.
+
+- alias: "thm_9_exact"
+  label: "Theorem 9"
+  grade: "repair"
+  back_translation: |
+    Same market and $M(t,\eta)$: there are $c, C, r > 0$ such that for all $t \ne 0$ and $0 < \eta
+    \le r$, $c (\eta^4 + 1/(t\eta)) \le M(t,\eta) \le C (\eta^4 + 1/(t\eta))$. Entry $(1,2)$ only.
+
+- alias: "thm_9"
+  label: "Theorem 9"
+  grade: "repair"
+  back_translation: |
+    For i.i.d. items from $\mu$, $v$ measurable in $[0,V]$, any $\beta > 0$ with $\int \max_i
+    \beta_i v_i\, d\mu$ $C^4$ at $\beta$, and each $i, k$: there are $C \ge 0$, $r > 0$ with
+    $E[(\check H_{ik} - \mathcal H_{ik})^2] \le C (\eta^4 + 1/(t\eta))$ for all $t \ne 0$ and $0 <
+    \eta \le r$.
+
+- alias: "thm_9_feasible"
+  label: "Theorem 9"
+  grade: "matched"
+  back_translation: |
+    Items i.i.d., $v$ bounded measurable nonnegative, $b > 0$, $(\beta, x)$ a limit pacing
+    equilibrium, $(\beta^t, x^t)$ sampled pacing equilibria a.s. for each $t \ne 0$, $\int \max_i
+    \beta_i v_i\, d\mu$ $C^3$ at $\beta$, $\eta_t \to 0$, $\eta_t > 0$ eventually, and $\sqrt t\,
+    \eta_t \to \infty$. Then $\sqrt t\, \eta_t (\hat H_{ik} - \check H_{ik}) \to 0$ in
+    probability, where $\hat H$ and $\check H$ are the second differences of the sample dual
+    objective at $\beta^t$ and at $\beta$. This is stronger than the printed first display and
+    needs less smoothness.
+
+- alias: "thm_9_feasible_fisher"
+  label: "Theorem 9"
+  grade: "matched"
+  back_translation: |
+    The same conclusion for the linear Fisher market: $(\beta, x)$ the limit Fisher equilibrium
+    and $(\beta^t, x^t)$ satisfying the sampled equilibrium conditions with probability tending to
+    one, under the same smoothness and step conditions: $\sqrt t\, \eta_t (\hat H_{ik} - \check
+    H_{ik}) \to 0$ in probability.
+
+- alias: "thm_5_counterexample"
+  label: "Theorem 5"
+  grade: "counterexample"
+  back_translation: |
+    In the two-buyer step market with i.i.d. uniform items, take any sampled pacing equilibria and
+    any sampled Fisher equilibria, and $\eta_t = t^{-1/4}$. Then $\eta_t \to 0$, $\sqrt t\, \eta_t
+    \to \infty$, and for every $i, k$, $(\hat H_{ik} - \mathcal H_{ik})/(\eta_t^2 + 1/(\sqrt t\,
+    \eta_t)) \to 0$ in probability, at both the pacing and the Fisher multipliers $\beta^t$.
+
+- alias: "thm_5_printed_rate"
+  label: "Theorem 5"
+  grade: "counterexample"
+  back_translation: |
+    Shared notation for these entries. Items $\theta_1, \theta_2, \dots$ are i.i.d. from $\mu$. Each of
+    finitely many buyers $i$ has a measurable valuation with $0 \le v_i \le V$ and a budget $b_i > 0$.
+    $H(\beta) = E \max_i \beta_i v_i(\theta) - \sum_i b_i \log \beta_i$ and $H_t$ is the same with the
+    average over the first $t$ items. $\beta$ is the limit multiplier: of a limit FPPE (some allocation
+    gives items only to highest bidders, supply at most 1 and equal to 1 where the top bid is
+    positive, $0 \le \beta \le 1$, spend at most $b_i$, and spend below $b_i$ only if $\beta_i = 1$) or
+    of a limit Fisher market (LFM: the same allocation rules, $\beta > 0$, every budget spent).
+    $\beta^\gamma_t$ is a sampled multiplier: for FPPE it is, for every $t \ne 0$, almost surely an FPPE
+    of the market of the first $t$ items; for Fisher it is an LFM of that market with probability
+    tending to 1. $\mathcal H$ is the matrix of second derivatives of the population dual objective at
+    $\beta$. $\hat H_{ik}(x, e)$ is the four-point second difference of $H_t$ at $x$ in coordinates
+    $i, k$ with step $e$, divided by $4e^2$; $\hat H = \hat H(\beta^\gamma_t, e_t)$ and
+    $\check H = \hat H(\beta, e_t)$.
+
+    This entry. FPPE case. Assume the expected highest bid is $C^4$ near $\beta$, $e_t \to 0$,
+    $e_t > 0$ eventually, $t e_t^3 \to \infty$, and $\sqrt t e_t^3 \to 0$. Then for every $i, k$,
+    $(e_t^2 + 1/(\sqrt t e_t))^{-1} (\hat H_{ik} - \mathcal H_{ik}) \to 0$ in probability.
+
+- alias: "thm_5_printed_rate_fisher"
+  label: "Theorem 5"
+  grade: "counterexample"
+  back_translation: |
+    Fisher case of the previous entry: the same hypotheses with $\beta$ an LFM and $\beta^\gamma_t$ the
+    sampled Fisher multipliers. For every $i, k$,
+    $(e_t^2 + 1/(\sqrt t e_t))^{-1} (\hat H_{ik} - \mathcal H_{ik}) \to 0$ in probability.
+
+- alias: "thm_5"
+  label: "Theorem 5"
+  grade: "repair"
+  back_translation: |
+    FPPE case. Assume the expected highest bid is $C^4$ near $\beta$, $e_t \to 0$, $e_t > 0$
+    eventually, and $t e_t^3 \to \infty$. Then for every $i, k$, the sequence
+    $(e_t^2 + 1/\sqrt{t e_t})^{-1} (\hat H_{ik} - \mathcal H_{ik})$ is bounded in probability, where
+    $\hat H$ is evaluated at the sampled pacing multipliers.
+
+- alias: "thm_5_fisher"
+  label: "Theorem 5"
+  grade: "repair"
+  back_translation: |
+    Fisher case of the previous entry: the same hypotheses with an LFM and sampled Fisher multipliers.
+    $(e_t^2 + 1/\sqrt{t e_t})^{-1} (\hat H_{ik} - \mathcal H_{ik})$ is bounded in probability for every
+    $i, k$.
+
+- alias: "sec_4_4_counterexample"
+  label: "Section 4.4 (optimal differencing step)"
+  grade: "counterexample"
+  back_translation: |
+    The step market has two buyers, one item coordinate $u$ uniform on $[0,1]$, values $1$ and $2u$
+    (clamped to $[0,2]$), budgets $2/5$ and $3/5$, and limit multipliers $\beta^* = (4/5, 4/5)$. For any
+    sampled pacing sequence and any sampled Fisher sequence in this market, and for both:
+    $t^{1/3} (\hat H_{12}(\beta^\gamma_t, t^{-1/6}) - \mathcal H_{12}) \to -125/128$ in probability, and
+    $t^{1/3} (\hat H_{ik}(\beta^\gamma_t, t^{-1/5}) - \mathcal H_{ik}) \to 0$ in probability for all
+    $i, k$.
+
+- alias: "sec_4_4_oracle"
+  label: "Section 4.4 (optimal differencing step)"
+  grade: "counterexample"
+  back_translation: |
+    In the step market, let $\check H_{12}(e)$ be the second difference of $H_t$ at the true $\beta^*$
+    with step $e$. The ratio of $E(\check H_{12}(t^{-1/5}) - \mathcal H_{12})^2$ to
+    $E(\check H_{12}(t^{-1/6}) - \mathcal H_{12})^2$ tends to 0.
+
+- alias: "sec_4_4"
+  label: "Section 4.4 (optimal differencing step)"
+  grade: "repair"
+  back_translation: |
+    In the step market, for every $t \ne 0$ and every $0 < e \le 1/20$,
+    $E(\check H_{12}(e) - \mathcal H_{12})^2 \ge t^{-4/5} / 60$, where $\check H_{12}(e)$ is the second
+    difference at the true $\beta^*$. This is a lower bound only, for the cross entry of the oracle
+    estimate only.
+
+- alias: "def_8"
+  label: "Definition 8"
+  grade: "matched"
+  back_translation: |
+    For random extended-real functions $Z_t$ and $Z$ on $R^n$ and a probability $P$: for every
+    $\varepsilon > 0$, $P(d(Z_t, Z) > \varepsilon) \to 0$, where $d$ is the Attouch-Wets distance of the
+    epigraphs $\{(x, a) : f(x) \le a\}$ in $R^{n+1}$ with the Euclidean norm,
+    $d(f, g) = \int_0^\infty \sup_{\|p\| \le \rho} |d(p, \mathrm{epi} f) - d(p, \mathrm{epi} g)|
+    e^{-\rho} d\rho$. The distance to an empty epigraph is 0 by convention.
+
+- alias: "def_9"
+  label: "Definition 9"
+  grade: "repair"
+  back_translation: |
+    $Z_t \to Z$ in epi-distribution, on a common probability space, means: for every $k$, all boxes
+    $R_1, \dots, R_k$ with lower corners strictly below upper corners in every coordinate, and all reals
+    $a_j$,
+    $P(\inf_{R_j} Z > a_j \ \forall j) \le \liminf P(\inf_{R_j} Z_t > a_j \ \forall j)$ and
+    $\limsup P(\inf_{R_j^o} Z_t \ge a_j \ \forall j) \le P(\inf_{R_j^o} Z \ge a_j \ \forall j)$.
+    This is the displayed chain of inequalities; its middle inequality is not written because it holds
+    for every $t$ (the open box is inside the closed one).
+
+- alias: "def_9_counterexample"
+  label: "Definition 9"
+  grade: "counterexample"
+  back_translation: |
+    For any probability, the deterministic moving dip $Z_t(x) = \min(1, t |x - 1/t|)$ and the limit
+    $Z = 1 - 1_{\{x = 0\}}$ satisfy: $Z_t \to Z$ in probability in the epi-distance, $Z_t \to Z$ in the
+    chain-of-inequalities sense of the previous entry, and it is false that for all finite families of
+    closed boxes the vector of infima of $Z_t$ converges in distribution to the vector of infima of
+    $Z$.
+
+- alias: "lemma_1_counterexample"
+  label: "Lemma 1"
+  grade: "counterexample"
+  back_translation: |
+    On the real line with $Z = 1 - 1_{\{x = 0\}}$ and $Y_t(x) = \min(1, t |x - 1/t|)$: both limits and
+    terms are proper lower semicontinuous functions with values in $[0, 1]$; $Y_t \to Z$ in probability
+    in the epi-distance; the constant sequence $Z$ converges to $Z$ in epi-distribution; and
+    $Z + Y_t$ does not converge in epi-distribution to $Z + Z$.
+
+- alias: "claim_3_counterexample"
+  label: "Claim 3"
+  grade: "counterexample"
+  back_translation: |
+    One buyer with value 1 and budget 1, uniform supply on $[0,1]$, and any $e_t > 0$ with $e_t \to 0$
+    and $\sqrt t e_t \to \infty$. The supply is atomless with mean value 1, $\beta = 1$ is a limit FPPE
+    and LFM, and the objective is smooth. For every item sequence,
+    $[H_t(1 + e_t) - H_t(1) - e_t (\text{average gradient} - b) - e_t^2 \mathcal H] /
+    (e_t/\sqrt t + e_t^2) \to -1/2$, with coefficient 1 (not $1/2$) on the quadratic term.
+
+- alias: "claim_3_corrected"
+  label: "Claim 3"
+  grade: "repair"
+  back_translation: |
+    Items i.i.d., bounded values, any $\beta > 0$ (budgets arbitrary), expected highest bid $C^2$ near
+    $\beta$, $e_t > 0$, $e_t \to 0$, a bounded set $K$ of directions, and $\delta > 0$. Let $D$ be the
+    sample average of the winner's-value gradient at $\beta$ minus $b_i/\beta_i$. The probability that
+    some $h \in K$ has
+    $|H_t(\beta + e_t h) - H_t(\beta) - e_t h^T D - \tfrac12 e_t^2 h^T \mathcal H h| \ge
+    \delta (e_t/\sqrt t + e_t^2)$ tends to 0.
+
+- alias: "sec_4_1_limit"
+  label: "Section 4.1 (limit distribution of FPPE)"
+  grade: "matched"
+  back_translation: |
+    Items i.i.d., bounded values, $b > 0$, $\beta$ a limit FPPE, expected highest bid $C^2$ near
+    $\beta$, and $\beta^\gamma_t$ a sampled pacing sequence. Then
+    $\sqrt t (\beta^\gamma_t - \beta)$ converges in distribution to the minimizer of
+    $G^T h + \tfrac12 h^T \mathcal H h$ over the cone $h_i = 0$ for unpaced buyers with leftover budget
+    and $h_i \le 0$ for buyers with $\beta_i = 1$ and no leftover, where $G \sim N(0, \Omega)$ and
+    $\Omega$ is the covariance of the winner's-value gradient at $\beta$.
+
+- alias: "sec_4_1_unpaced"
+  label: "Section 4.1 (buyers with leftover budget)"
+  grade: "matched"
+  back_translation: |
+    Under the hypotheses of the limit distribution entry, for a buyer $i$ with $\beta_i = 1$ and
+    positive leftover budget, and for any real sequence $a_t$,
+    $a_t (\beta^\gamma_{t,i} - 1) \to 0$ in probability.
+
+- alias: "sec_4_1_unpaced_exact"
+  label: "Section 4.1 (buyers with leftover budget)"
+  grade: "matched"
+  back_translation: |
+    Under the same hypotheses and for the same buyer, $P(\beta^\gamma_{t,i} \ne 1) \to 0$.
+
+- alias: "sec_4_1_unpaced_limit"
+  label: "Section 4.1 (buyers with leftover budget)"
+  grade: "matched"
+  back_translation: |
+    For a finite supply, bounded values, $b > 0$, a limit FPPE with $C^2$ expected highest bid, and a
+    buyer $i$ with $\beta_i = 1$ and positive leftover: under the cone-constrained Gaussian limit law of
+    FPPE, the coordinate $y_i$ equals 0 almost surely.
+
+- alias: "thm_1"
+  label: "Theorem 1"
+  grade: "extra hypothesis"
+  back_translation: |
+    Items i.i.d., bounded values, $b > 0$, $\beta$ an LFM with $C^2$ expected highest bid, and
+    $\beta^\gamma_t$ a sampled Fisher sequence. The weights $W$ in $R^t$ are drawn independently of the
+    items from laws $Q_t$ that are exchangeable, nonnegative, sum to $t$, satisfy
+    $t^{-1} \sum (W_\tau - 1)^2 \to c^2$ in probability with $c > 0$, and have
+    $E |W_\tau|^p \le C$ uniformly in $t, \tau$ for some $p > 2$. $\beta^b_t$ is measurable in $W$ and,
+    with probability tending to 1, is positive and within $r_t = o_p(1/t)$ of the minimum over the
+    positive orthant of the weighted dual $t^{-1} \sum W_\tau \max_i \beta_i v_i - \sum b_i \log
+    \beta_i$. Then, conditionally on the items (bounded Lipschitz distance to the limit tends to 0 in
+    probability), the law of $\sqrt t (\beta^b_t - \beta^\gamma_t)$ converges to that of $c h$ with
+    $h \sim N(0, E[DD^T]) = N(0, \mathcal H^{-1} \Omega \mathcal H^{-1})$.
+
+- alias: "thm_1_approximate"
+  label: "Theorem 1"
+  grade: "extra hypothesis"
+  back_translation: |
+    The previous entry with $\beta^\gamma_t$ only required to be positive and within $o_p(1/t)$ of the
+    minimum of the unweighted sample dual, with probability tending to 1, instead of an exact sampled
+    Fisher equilibrium. Same conclusion, same uniform moment bound on the weights.
+
+- alias: "thm_2"
+  label: "Theorem 2"
+  grade: "extra hypothesis"
+  back_translation: |
+    One buyer with budget 1 and value $w(\theta)$, $w$ measurable with $|w| \le V$ (nonnegativity not
+    assumed), $E w = 1$, and $\mathrm{Var}(w) > 0$, items i.i.d. $\beta^\gamma_t$ and $\beta^b_t$ are, for
+    every $t$, data, and weight vector, minimizers over $(0, 1]$ of the sample and weighted duals. Then
+    $\sqrt t (\beta^\gamma_t - 1)$ converges in distribution to $\min(Z, 0)$ with
+    $Z \sim N(0, \mathrm{Var}\, w)$, and with multinomial weights it is false that the conditional law of
+    $\sqrt t (\beta^b_t - \beta^\gamma_t)$ converges in probability to the law of $\min(Z, 0)$.
+
+- alias: "sec_4_2_sample"
+  label: "Section 4.2 (limits in the one-buyer example)"
+  grade: "matched"
+  back_translation: |
+    Same one-buyer setting without the variance assumption: $\sqrt t (\beta^\gamma_t - 1)$ converges in
+    distribution to $\min(Z, 0)$, $Z \sim N(0, \mathrm{Var}\, w)$.
+
+- alias: "sec_4_2_joint"
+  label: "Section 4.2 (limits in the one-buyer example)"
+  grade: "repair"
+  back_translation: |
+    Same setting, exchangeable weights with scale $c$ and a uniform moment of order $p > 2$. Under the
+    joint law of items and weights, the pair
+    $(\sqrt t (1 - \bar v_t), \sqrt t (\beta^b_t - \beta^\gamma_t))$ converges in distribution to
+    $(Z_1, \min(Z_1 + Z_2, 0) - \min(Z_1, 0))$ with independent $Z_1 \sim N(0, \sigma^2)$ and
+    $Z_2 \sim N(0, c^2 \sigma^2)$, $\sigma^2 = \mathrm{Var}\, w$. This is an unconditional limit.
+
+- alias: "sec_4_2_no_conditional_limit"
+  label: "Section 4.2 (limits in the one-buyer example)"
+  grade: "counterexample"
+  back_translation: |
+    Same setting with $\mathrm{Var}\, w \ne 0$ and $c \ne 0$: for no probability measure $\nu$ does the
+    conditional law of $\sqrt t (\beta^b_t - \beta^\gamma_t)$ converge in probability to $\nu$.
+
+- alias: "claim_1_data"
+  label: "Claim 1"
+  grade: "matched"
+  back_translation: |
+    Items i.i.d., bounded values, any $\beta$ at which almost every item with a nonzero value vector has
+    no tie for the highest bid, $e_t > 0$, $e_t \to 0$, $K$ bounded, $\delta > 0$. With $F$ the maximum
+    bid part of the objective, the outer probability that some $h \in K$ has
+    $|(P_t - P)[F(\beta + e_t h) - F(\beta)] - e_t h^T (\text{sample gradient} - E \text{ gradient})|
+    \ge \delta e_t / \sqrt t$ tends to 0.
+
+- alias: "claim_1_weights"
+  label: "Claim 1"
+  grade: "matched"
+  back_translation: |
+    The bootstrap version, under the joint law of items and exchangeable weights (no moment condition):
+    the probability that some $h \in K$ has
+    $|(P^b_t - P_t)[F(\beta + e_t h) - F(\beta)] - e_t h^T t^{-1} \sum (W_\tau - 1) \nabla F(\theta_\tau,
+    \beta)| \ge \delta e_t / \sqrt t$ tends to 0.
+
+- alias: "claim_2_data"
+  label: "Claim 2"
+  grade: "matched"
+  back_translation: |
+    Items i.i.d., bounded values, any $\beta$, $e_t > 0$ eventually, $K$ bounded, $r_t \to 0$,
+    $\delta > 0$. With $\Delta_t(y) = H_t(y) - H(y)$, the probability that some $h, s \in K$ with
+    $\|h - s\| \le r_t$ have $|\Delta_t(\beta + e_t h) - \Delta_t(\beta + e_t s)| \ge
+    \delta e_t / \sqrt t$ tends to 0.
+
+- alias: "claim_2_weights"
+  label: "Claim 2"
+  grade: "matched"
+  back_translation: |
+    The same with $\Delta_t$ replaced by the weighted objective minus $H_t$, under the joint law of
+    items and exchangeable weights.
+
+- alias: "claim_4"
+  label: "Claim 4"
+  grade: "regularity"
+  back_translation: |
+    Items i.i.d., bounded values, any $\beta > 0$ with $C^2$ expected highest bid. $\beta^\gamma_t$ is any
+    estimator with $\sqrt t (\beta^\gamma_t - \beta) = O_p(1)$, measurable for large $t$, $g$ is a
+    measurable array of subgradients of $y \mapsto \max_i y_i v_i(\theta_\tau)$ at $\beta^\gamma_t$, the
+    weights are exchangeable with scale $c$ and a uniform moment of order $p > 2$,
+    $M_t \to \mathcal H$ in probability, $\sqrt t e_t \to \infty$, and $K$ is compact. Let $G^b$ be
+    $\sqrt t$ times the weighted minus unweighted average of $g_{t\tau} - b/\beta^\gamma_t$, and
+    $X_t(h) = (G^b)^T z + \tfrac12 z^T M_t z$ with $z = h + (\beta - \beta^\gamma_t)/e_t$. Then, as a random
+    element of $C(K)$ with the sup norm, the conditional law of $X_t$ converges to the law of
+    $h \mapsto G^T h + \tfrac12 h^T \mathcal H h$, $G \sim N(0, c^2 \Omega)$.
+
+- alias: "claim_4_pacing"
+  label: "Claim 4"
+  grade: "regularity"
+  back_translation: |
+    The previous entry for a limit FPPE with $b > 0$ and a sampled pacing sequence, with $M_t$ the
+    numerical Hessian $\hat H(\beta^\gamma_t, \eta_t)$, $\eta_t > 0$, $\eta_t \to 0$,
+    $\sqrt t \eta_t \to \infty$, and also $\sqrt t e_t \to \infty$. Same conclusion.
+
+- alias: "claim_4_fisher"
+  label: "Claim 4"
+  grade: "regularity"
+  back_translation: |
+    The same for an LFM and sampled Fisher multipliers that are measurable for large $t$.
+
+- alias: "thm_3_1"
+  label: "Theorem 3.1"
+  grade: "regularity"
+  back_translation: |
+    Items i.i.d., bounded values, $b > 0$, a limit FPPE with $C^2$ expected highest bid in which every
+    buyer's leftover budget is 0, and a sampled pacing sequence. Exchangeable weights with scale $c$ and
+    a uniform moment of order $p > 2$, $e_t \to 0$, $\sqrt t e_t \to \infty$. $\beta^b_t$ is measurable
+    in the weights and, with probability tending to 1, lies in $(0,1]^n$ within $o_p(e_t^2)$ of the
+    minimum there of the dual with item weights $1 + e_t \sqrt t (W_\tau - 1)$. Then the conditional law
+    of $(\beta^b_t - \beta^\gamma_t)/e_t$ converges to the law of $c$ times a draw from the FPPE limit
+    law (the cone-constrained Gaussian minimizer).
+
+- alias: "thm_3_2"
+  label: "Theorem 3.2"
+  grade: "regularity"
+  back_translation: |
+    Same FPPE setting with all leftovers 0, measurable subgradients at $\beta^\gamma_t$, and
+    $M_t \to \mathcal H$ in probability. $\beta^b_t$ is measurable in the weights and, with probability
+    tending to 1, lies in $[0,1]^n$ within $o_p(e_t^2)$ of the minimum over $[0,1]^n$ of
+    $e_t (G^b)^T (y - \beta^\gamma_t) + \tfrac12 (y - \beta^\gamma_t)^T M_t (y - \beta^\gamma_t)$. Then the
+    conditional law of $(\beta^b_t - \beta^\gamma_t)/e_t$ converges to $c$ times the FPPE limit law.
+
+- alias: "thm_3_2_numerical"
+  label: "Theorem 3.2"
+  grade: "side result"
+  back_translation: |
+    The previous entry with $M_t = \hat H(\beta^\gamma_t, \eta_t)$, $\eta_t > 0$, $\eta_t \to 0$,
+    $\sqrt t \eta_t \to \infty$.
+
+- alias: "thm_4"
+  label: "Theorem 4"
+  grade: "regularity"
+  back_translation: |
+    FPPE setting with strict complementary slackness ($\beta_i = 1$ implies positive leftover),
+    measurable subgradients, $M_t \to \mathcal H$, $e_t \to 0$, $\sqrt t e_t \to \infty$, and thresholds
+    $w_t \to 0$ with $w_t > 0$ eventually (no rate on $\sqrt t w_t$). $\beta^b_t$ approximately solves,
+    to $o_p(e_t^2)$, the proximal program over
+    $\{y \in [0,1]^n : y_i = 1 \text{ whenever } \beta^\gamma_{t,i} > 1 - w_t\}$. Then the conditional law of
+    $(\beta^b_t - \beta^\gamma_t)/e_t$ converges to $c$ times the FPPE limit law.
+
+- alias: "thm_4_numerical"
+  label: "Theorem 4"
+  grade: "side result"
+  back_translation: |
+    The previous entry with the numerical Hessian, $\eta_t \to 0$, $\sqrt t \eta_t \to \infty$.
+
+- alias: "thm_6"
+  label: "Theorem 6"
+  grade: "regularity"
+  back_translation: |
+    Items i.i.d., bounded values, $b > 0$, limit FPPE $\beta^*$ with leftover $\delta^*$, $C^2$ expected
+    highest bid, a sampled pacing sequence, measurable subgradients, exchangeable weights with $c = 1$
+    and a uniform moment of order $p > 2$, $e_t \to 0$, $\sqrt t e_t \to \infty$,
+    $M_t \to \mathcal H$, $\kappa \in [0, \infty]$, and $\alpha \in (0,1)$. Let
+    $L_t(y, \delta) = H_t(y) - \sum \delta_i (1 - y_i)$,
+    $T_t(\beta, \delta) = -\inf \{t (L_t(y, \delta) - L_t(\beta, \delta)) : y > 0,
+    \|\sqrt t (y - \beta)\| \le \kappa\}$,
+    $T^b_t = -\inf_{y \ge 0} [e_t (G^b)^T (y - \beta^\gamma_t) + \tfrac12 \|y - \beta^\gamma_t\|^2_{M_t}]/e_t^2$,
+    and $T^\infty = -\inf_{\|h\| \le \kappa} (G^T h + \tfrac12 h^T \mathcal H h)$,
+    $G \sim N(0, \Omega)$. If the CDF of $T^\infty$ is continuous at its $(1-\alpha)$-quantile, then
+    $\liminf P((\beta^*, \delta^*) \in C_t(q_t)) \ge 1 - \alpha$, where $q_t$ is the $(1-\alpha)$-quantile
+    of $T^b_t$ given the data and $C_t(q)$ is the set of $(\beta, \delta)$ with $T_t \le q$,
+    $\sum (1 - \beta_i) \delta_i = 0$, $0 \le \beta \le 1$, and $0 \le \delta \le b$.
+
+- alias: "thm_6_numerical"
+  label: "Theorem 6"
+  grade: "side result"
+  back_translation: |
+    The previous entry with $M_t = \hat H(\beta^\gamma_t, \eta_t)$, $\eta_t \to 0$,
+    $\sqrt t \eta_t \to \infty$.
+
+- alias: "thm_7"
+  label: "Theorem 7"
+  grade: "regularity"
+  back_translation: |
+    Items i.i.d., bounded values, $b > 0$, an LFM with $C^2$ expected highest bid, a sampled Fisher
+    sequence, exchangeable weights with scale $c$ and a uniform moment of order $p > 2$, $e_t \to 0$,
+    $\sqrt t e_t \to \infty$. $\beta^b_t$, measurable in the weights, minimizes to $o_p(e_t^2)$ over the
+    positive orthant the dual with weights $1 + e_t \sqrt t (W_\tau - 1)$, with probability tending to 1.
+    Then the conditional law of $(\beta^b_t - \beta^\gamma_t)/e_t$ converges to $c$ times the LFM limit
+    law $N(0, \mathcal H^{-1} \Omega \mathcal H^{-1})$.
+
+- alias: "thm_8"
+  label: "Theorem 8"
+  grade: "extra hypothesis"
+  back_translation: |
+    LFM setting with a sampled Fisher sequence whose multipliers are measurable for large $t$,
+    measurable subgradients, exchangeable weights with scale $c$ and uniform moment, $e_t \to 0$,
+    $\sqrt t e_t \to \infty$, and $M_t \to \mathcal H$ in probability. $\beta^b_t$ solves, to
+    $o_p(e_t^2)$ over the nonnegative orthant, the proximal program. Then the conditional law of
+    $(\beta^b_t - \beta^\gamma_t)/e_t$ converges to $c$ times the LFM limit law.
+
+- alias: "thm_8_numerical"
+  label: "Theorem 8"
+  grade: "extra hypothesis"
+  back_translation: |
+    The previous entry with $M_t = \hat H(\beta^\gamma_t, \eta_t)$, adding the step conditions
+    $\eta_t > 0$, $\eta_t \to 0$, $\sqrt t \eta_t \to \infty$.
+
+- alias: "thm_10_bootstrap"
+  label: "Theorem 10"
+  grade: "regularity"
+  back_translation: |
+    Items i.i.d., bounded values, $b > 0$, any $\beta > 0$ (not necessarily an equilibrium) with $C^2$
+    expected highest bid, $\beta^\gamma_t$ with $\sqrt t (\beta^\gamma_t - \beta) = O_p(1)$, measurability,
+    measurable subgradients, exchangeable weights with scale $c$ and uniform moment,
+    $M_t \to \mathcal H$, $e_t \to 0$, $\sqrt t e_t \to \infty$. The conditional law of $T^b_t$ converges to
+    the law of $-\inf_{h \in R^n} (G^T h + \tfrac12 h^T \mathcal H h)$, $G \sim N(0, c^2 \Omega)$.
+
+- alias: "thm_10_statistic"
+  label: "Theorem 10"
+  grade: "matched"
+  back_translation: |
+    Items i.i.d., bounded values, $b > 0$, a limit FPPE $(\beta^*, \delta^*)$ with $C^2$ expected highest
+    bid, and $\kappa \in [0, \infty]$: $T_t(\beta^*, \delta^*)$ converges in distribution to
+    $-\inf_{\|h\| \le \kappa} (G^T h + \tfrac12 h^T \mathcal H h)$, $G \sim N(0, \Omega)$.
+
+- alias: "thm_10_dominance"
+  label: "Theorem 10"
+  grade: "regularity"
+  back_translation: |
+    For a positive definite matrix $H$, any covariance matrix $\Gamma$, any $\kappa$, and any real $y$,
+    $P(y < -\inf_{\|h\| \le \kappa} (G^T h + \tfrac12 h^T H h)) \le
+    P(y < -\inf_{h \in R^n} (G^T h + \tfrac12 h^T H h))$ for $G \sim N(0, \Gamma)$.
+
+- alias: "thm_10_equality"
+  label: "Theorem 10"
+  grade: "matched"
+  back_translation: |
+    For $\kappa = \infty$ the value over the ball equals the value over $R^n$.
+
+- alias: "sec_4_4_attained"
+  label: "Section 4.4 (optimal differencing step)"
+  grade: "repair"
+  back_translation: |
+    In the two-buyer market with values $1$ and $2u$, $u$ uniform on $[0,1]$, and independent samples, there is a constant $C > 0$ such that for all large $t$ the mean squared error of the cross entry of $\check{\mathcal H}$, computed at $\beta^*$ with the step $\eta = t^{-1/5}$, is at most $C\,t^{-4/5}$.
 ```
 
 ## Proof sketches
@@ -1481,11 +2398,11 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 - label: "Theorem 5"
   sketch: |
-    The printed rate is an upper bound but not the exact order. The repair (`feasible_hessian_rate_pacing` and `_fisher`) splits the error of `Ĥ` into the deterministic bias, of order `e²` by Taylor's theorem, the fluctuation at `β*`, of order `1/√(te)` from the second-moment bound near ties, and the effect of estimating `β*`, which is of smaller order when `t e³ → ∞` (sufficient for this proof, and not known to be necessary). The printed rate has `1/(√t e)` in place of `1/√(te)`, so the ratio of the two rates is at most `√t e³ + √e`; when this tends to zero, the error of `Ĥ` divided by the printed rate tends to zero in probability in every smooth market (`feasible_printed_rate_pacing` and `_fisher`). In the market with values `1` and `2u`, the step `t^(-1/4)` meets the conditions of the theorem and gives the counterexample. The printed argument inherits the missed cancellation of Theorem 9.
+    The printed rate is an upper bound but not the exact order. The repair (`feasible_hessian_rate_pacing` and `_fisher`) splits the error of `Ĥ` into the deterministic bias, of order `e²` by Taylor's theorem, the fluctuation at `β*`, of order `1/√(te)` from the second-moment bound near ties, and the effect of estimating `β*`, which is of smaller order when `t e³ → ∞` (sufficient for this proof; by hand, `√t e → ∞` is enough). The printed rate has `1/(√t e)` in place of `1/√(te)`, so the ratio of the two rates is at most `√t e³ + √e`; when this tends to zero, the error of `Ĥ` divided by the printed rate tends to zero in probability in every smooth market (`feasible_printed_rate_pacing` and `_fisher`). In the market with values `1` and `2u`, the step `t^(-1/4)` meets the conditions of the theorem and gives the counterexample. The printed argument inherits the missed cancellation of Theorem 9.
 
 - label: "Section 4.4 (optimal differencing step)"
   sketch: |
-    In the two-buyer market the cross difference of the objective minus the Hessian entry is `-(5/8)e²/(16/25 - e²)`. The noise of `Ȟ` divided by `e²` has mean square at most `1/(t e⁵)`, and `Ĥ - Ȟ` divided by `e²` also vanishes when `t e⁵ → ∞`, so at the recommended `e = t^(-1/6)` the error of `Ĥ` times `t^(1/3)` tends to `-125/128` in probability (`stepMarket_feasible_bias`). At `t^(-1/5)` the corrected Theorem 5 gives `O_p(t^(-2/5))`, which is of smaller order. For `Ȟ` more is proved: the lower bound `(e⁴ + 1/(te))/60` on the mean squared error holds for every `t` and every small `e`, and splitting on whether `e` exceeds `t^(-1/5)` shows that no step beats order `t^(-4/5)`.
+    In the two-buyer market the cross difference of the objective minus the Hessian entry is `-(5/8)e²/(16/25 - e²)`. The noise of `Ȟ` divided by `e²` has mean square at most `1/(t e⁵)`, and `Ĥ - Ȟ` divided by `e²` also vanishes when `t e⁵ → ∞`, so at the recommended `e = t^(-1/6)` the error of `Ĥ` times `t^(1/3)` tends to `-125/128` in probability (`stepMarket_feasible_bias`). At `t^(-1/5)` the corrected Theorem 5 gives `O_p(t^(-2/5))`, which is of smaller order. For `Ȟ` more is proved: the lower bound `(e⁴ + 1/(te))/60` on the mean squared error holds for every `t` and every small `e`, and splitting on whether `e` exceeds `t^(-1/5)` shows that no step beats order `t^(-4/5)`. The upper bound of Theorem 9 at `e = t^(-1/5)` shows that this step attains it (`stepMarket_mse_optimal_step`).
 
 - label: "Definition 8"
   sketch: |
@@ -1493,7 +2410,7 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 - label: "Definition 9"
   sketch: |
-    The Lean definition keeps the two outer inequalities of the displayed chain, for the infima over finitely many open and closed rectangles. `definition_9_counterexample` shows that the moving dip converges in probability and satisfies these inequalities but that the probability for the infima over rectangles does not converge to that of the limit, so the middle of the printed chain fails.
+    The Lean definition keeps the two outer inequalities of the displayed chain, for the infima over finitely many open and closed rectangles. `definition_9_counterexample` shows that the moving dip converges in probability and satisfies these inequalities but that its infima over closed rectangles do not converge in distribution to those of the limit, which is the other printed form of the definition. The middle inequality of the chain always holds, because each open rectangle lies in the closed one.
 
 - label: "Lemma 1"
   sketch: |
@@ -1521,11 +2438,11 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 - label: "Section 4.2 (limits in the one-buyer example)"
   sketch: |
-    The closed form of the one-buyer multiplier and the central limit theorem give the limit `min(Z, 0)` of the sample error, and the multinomial bootstrap central limit theorem gives the joint limit with the bootstrap error. The printed conditional limit given `Z₁` cannot hold in probability: `not_condLawTendsto` rules out convergence of the conditional law to the law of `min(Z, 0)`, since the bootstrap error stays dependent on the data.
+    The closed form of the one-buyer multiplier and the central limit theorem give the limit `min(Z, 0)` of the sample error, and the multinomial bootstrap central limit theorem gives the joint limit with the bootstrap error. The printed conditional limit given `Z₁` cannot hold in probability: `not_condLawTendsto` rules out convergence of the conditional law, in probability, to any fixed law, and so to that of `min(Z, 0)`, since the bootstrap error stays dependent on the data.
 
 - label: "Claim 1"
   sketch: |
-    The remainder `F(β + e h) - F(β) - e ∇F·h` divided by `e` is Lipschitz in `h` with a constant that does not depend on `e`, and it vanishes at items without a tie at `β` once `e` is small, so its second moment tends to zero at each `h`. Given the weights, the centred sum has sub-Gaussian increments by Hoeffding's lemma, and Dudley's theorem makes it equicontinuous in probability; a finite net then turns the pointwise bound into one over a bounded set. For the bootstrap the weights are fixed first, and the sum of their squared deviations is bounded in probability by Definition 5.
+    The remainder `F(β + e h) - F(β) - e ∇F·h` divided by `e` is Lipschitz in `h` with a constant that does not depend on `e`, and it vanishes at items without a tie at `β` once `e` is small, so its second moment tends to zero at each `h`. Given the weights, the centred sum has sub-Gaussian increments by Hoeffding's lemma, and Dudley's theorem makes it equicontinuous in probability; a finite net then turns the pointwise bound into one over a bounded set. For the bootstrap the weights are fixed first, and the average of their squared deviations from one is bounded in probability by Definition 5.
 
 - label: "Claim 2"
   sketch: |
@@ -1575,10 +2492,11 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 - **Simulation.** `simulate.py`: the mean squared error of the feasible Hessian estimate for `t` up to
   `10⁵`, and the conditional bootstrap laws of Theorem 2.
 - **By hand only.** The CDF remark, the two-point limit in finding 2, and the repair of Lemma 1.
-- **Independent review.** Two reviews of commit 89da365: a re-derivation from the source, and a
-  back-translation of the Lean statements. Both found no major or moderate problem. The aliases added
-  or changed afterwards (Theorems 1, 3.1, 5, and 7, Claims 1 to 4, Definition 5, and Sections 4.1 and 4.4) are not yet
-  reviewed.
+- **Independent review.** Two re-derivations from the source, of commit 89da365 and of the later
+  additions (Theorems 1, 3.1, 5, and 7, Claims 1 to 4, Definition 5, and Sections 4.1 and 4.4), and
+  a back-translation of every tagged statement. None found a major or moderate problem. Two later
+  additions had no second reader: `sec_4_4_attained`, a corollary of `thm_9_exact`, and
+  `condLawTendsto_iff_tendstoInLawInProbability`.
 
 ## Upstream results used
 

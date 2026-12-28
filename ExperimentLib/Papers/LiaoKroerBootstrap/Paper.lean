@@ -40,6 +40,7 @@ open ExperimentLib.Statistics.Resampling
   note := "docs/notes/liao-kroer-bootstrap-proof-check.md"
   folders := ["ExperimentLib/Papers/LiaoKroerBootstrap"]
   source := .latex
+  review := .rederivation
 
 /-! ### Setting -/
 
@@ -60,7 +61,7 @@ alias def_1_exists := exists_isLimitLFM
 @[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2 := IsObservedLFM
 
-/-- It is Definition 1 for the empirical supply. -/
+/-- It is the first-order form of Definition 1 (`IsLimitLFM`) for the empirical supply. -/
 @[paper_result "Definition 2" (verdict := asStated) (scope := definition)]
 alias def_2_iff := isObservedLFM_iff_isLimitLFM
 
@@ -89,7 +90,8 @@ alias def_4_iff := isObservedFPPE_iff_isLimitFPPE
 alias def_6_printed := IsCappedLFM
 
 /-- With the cap the equilibrium is not the one of Definition 2: in one market of two buyers and two
-items there are two capped equilibria, with different utilities, and neither solves Equation (4). -/
+items there are two capped equilibria, with different utilities, and the second does not solve
+Equation (4). -/
 @[paper_result "Definition 6" (verdict := corrected) (severity := minor) (scope := definition)]
 alias def_6_counterexample := cappedLFM_counterexample
 
@@ -131,8 +133,8 @@ alias eq_6 := IsLimitFPPE.dualObjective_sub_ge
 @[paper_result "Equation (6)" (verdict := asStated) (scope := cited)]
 alias eq_6_unique := IsLimitFPPE.eq_of_dualObjective_le
 
-/-- Equation (5): `√t (β^γ - β*) ⇒ N(0, 𝓗⁻¹ Ω 𝓗⁻¹)` with the printed covariance, for sampled
-multipliers that are measurable. -/
+/-- Equation (5): `√t (β^γ - β*)` has a centered normal limit, for sampled multipliers that are
+measurable. `eq_5_variance` puts its covariance in the printed form. -/
 @[paper_result "Equation (5)" (verdict := asStated) (scope := cited)]
 alias eq_5 := IsLimitLFM.tendstoInDistribution_multipliers
 
@@ -148,7 +150,7 @@ alias witness_eq_5 := oneBuyer_limit_witness
 @[paper_result "Equation (8)" (verdict := asStated) (scope := cited)]
 alias eq_8 := IsLimitFPPE.tendstoInDistribution_pacing
 
-/-- Its covariance is `(P 𝓗 P)⁺ Ω (P 𝓗 P)⁺`. -/
+/-- Its covariance is `(P 𝓗 P)⁺ Ω (P 𝓗 P)⁺`, with `(P 𝓗 P)⁺` written as `projInv`. -/
 @[paper_result "Equation (8)" (verdict := asStated) (scope := cited)]
 alias eq_8_variance := multiplierVar_eq
 
@@ -275,9 +277,9 @@ alias eq_24_tie := sum_candidates_tie
 /-! ### The numerical Hessian -/
 
 /-- Theorem 9: the printed rate `η⁴ + 1/(t η²)` for the mean squared error of `Ȟ` is true as an
-upper bound, but not as the exact order: at the step `t^(-1/4)` the error is of smaller order. The
-market has atomless supply, mean values one, budgets that sum to one, both buyers paced, and a
-smooth objective. -/
+upper bound, but not as the exact order: at the step `t^(-1/4)` the error is of smaller order.
+Separate lemmas show that the market has atomless supply, mean values one, budgets that sum to one,
+both buyers paced, and a smooth objective. -/
 @[paper_result "Theorem 9" (verdict := corrected) (severity := moderate)]
 alias thm_9_counterexample := stepMarket_printed_rate_fails
 
@@ -339,6 +341,11 @@ alias sec_4_4_oracle := stepMarket_ratio_tendsto_zero
 @[paper_result "Section 4.4 (optimal differencing step)" (verdict := corrected)
   (severity := moderate)]
 alias sec_4_4 := stepMarket_mse_lower_bound
+
+/-- The step `t^(-1/5)` attains that order in the example. -/
+@[paper_result "Section 4.4 (optimal differencing step)" (verdict := corrected)
+  (severity := moderate)]
+alias sec_4_4_attained := stepMarket_mse_optimal_step
 
 /-- The counterexamples for `Ĥ` apply to equilibria of the sampled step markets. -/
 @[paper_witness "Theorem 5" "Section 4.4 (optimal differencing step)"]
