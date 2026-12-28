@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon-auto.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>ExperimentLib library browser</title>
+<meta name="claude:search" content="A browser for every declaration in a Lean 4 library of formalized statistics and causal-inference papers: theorems, definitions and structures with their full statements and docstrings, a module tree, search, and kind filters. A second view lists every tagged paper result across all papers with its verdict and severity, filterable and linked to its Lean statement. Like a documentation index or API reference.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0f1b3d);--ink:light-dark(#0b1f4b,#e8edf8);--mute:light-dark(#56627e,#9aa6c4);
+--rule:light-dark(#d9deea,#22305a);--band:#0b1f4b;--acc:#e0115f;--code:light-dark(#eef1f8,#0a1430);
+--asStated:light-dark(#2f6fd6,#6ea2ff);--corrected:#e0115f;--falseCounterexample:light-dark(#8b0f3c,#ff6b9a);--conditional:light-dark(#0f8f8a,#3fd0c6);
+--partialProof:light-dark(#7a5bd1,#a990ff);--specialization:light-dark(#5a7a2e,#9bc15e);--notFormalized:light-dark(#b9c1d4,#3a4670)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+code,.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.88em}
+code{background:var(--code);padding:0 .25em;border-radius:3px;overflow-wrap:anywhere}
+pre{overflow:auto;background:var(--code);padding:10px 12px;border-radius:6px;margin:8px 0 0;font:13.5px/1.5 "Red Hat Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:14em}
+pre.full{max-height:none}
+.band{background:var(--band);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,52px)/1.05 "Red Hat Display",sans-serif;margin:0 0 10px}
+h2{font:700 clamp(22px,3vw,30px)/1.1 "Red Hat Display",sans-serif;margin:0 0 8px}
+.lede{max-width:70ch;color:#c9d3ec;margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:8px 36px;margin:20px 0 16px}
+.fig b{display:block;font:700 clamp(26px,4vw,38px)/1 "Red Hat Display",sans-serif}
+.fig span{color:#c9d3ec;font-size:14px}
+#q{width:100%;font:16px "Red Hat Text",sans-serif;padding:11px 14px;border-radius:6px;border:1px solid #33457a;background:#0f1b3d;color:#fff;min-height:44px}
+#q:focus{outline:2px solid #ff4f8f;outline-offset:1px}
+nav{display:flex;gap:4px;margin-top:16px}
+nav a{padding:10px 16px;min-height:44px;color:#c9d3ec;text-decoration:none;font-weight:500;border-radius:6px 6px 0 0}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible{outline:2px solid #ff4f8f}
+main{padding:22px max(5vw,16px) 64px}
+.cols{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.tree{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:14px;max-height:80vh;overflow:auto;position:sticky;top:12px}
+@media(max-width:860px){.tree{position:static;max-height:50vh}}
+.tree details{margin-left:10px}.tree>details{margin-left:0}
+.tree summary{cursor:pointer;padding:2px 0}
+.tree a{text-decoration:none;display:inline-block;padding:2px 0}
+.tree a:hover{text-decoration:underline}
+.tree a.on{color:var(--acc);font-weight:700}
+.tree .c{color:var(--mute);font-size:12px;margin-left:4px}
+.tree .leaf{margin-left:24px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.filters button,.more{font:500 14px "Red Hat Text",sans-serif;min-height:40px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--c,var(--mute));background:var(--panel);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--c,var(--ink));color:#fff;border-color:var(--c,var(--ink))}
+.filters button:focus-visible,.more:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select{font:15px "Red Hat Text",sans-serif;min-height:40px;padding:4px 8px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);max-width:100%}
+.where{color:var(--mute);font-size:15px;margin:0 0 12px}
+.where a{color:var(--ink)}
+.hit{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px 14px;margin:0 0 10px}
+.nm{font:500 15px "Red Hat Mono",monospace;overflow-wrap:anywhere}
+.kind{font-size:13px;color:var(--mute);margin-left:8px}
+.src{font-size:13px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.doc{margin:6px 0 0;font-size:15px;max-width:90ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-block;font-size:13px;font-weight:500;padding:1px 8px;border-radius:99px;white-space:nowrap;border:1.5px solid var(--c);color:var(--ink)}
+.chip.f{background:var(--c);color:#fff;border-color:var(--c)}
+.chip a{text-decoration:none}
+.sev{font-size:13px;color:var(--mute);white-space:nowrap}
+.sev.major,.sev.moderate{color:var(--acc);font-weight:700}
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th{text-align:left;font:500 13px "Red Hat Text",sans-serif;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
+.scroll{overflow-x:auto}
+td .nm{font-size:13.5px}
+.status{color:var(--mute);margin:14px 0}
+.more{display:block;margin:14px auto}
+.bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;max-width:420px;margin-top:8px}.bar i{display:block;height:100%;background:var(--acc)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+.caveat{background:#ffffff1a;border-left:3px solid #ffb347;padding:8px 12px;margin:12px 0;max-width:80ch;font-size:14px}.caveat a{color:#fff}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>ExperimentLib library browser</h1>
+<p class="lede">Every declaration in the library, with its statement, docstring and dependencies, and every result tagged in a formalized paper. Browse by module, filter by kind or verdict, or search names, docstrings and statements.</p>
+<p class="caveat"><strong>Work in progress.</strong> These formalizations were written with AI assistance. Lean has checked every proof, but whether each Lean statement says what the paper says has been reviewed independently only for papers without the <em>Unchecked</em> mark. Treat the findings about papers as provisional, and read the paper's proof-check note before relying on one. Source: <a href="https://github.com/jrnold/experiment-lib">github.com/jrnold/experiment-lib</a>.</p>
+<div class="figs" id="figs"></div>
+<input id="q" type="search" placeholder="Search names, docstrings and statements (all words must match)" aria-label="Search" autocomplete="off">
+<nav><a href="#" id="tabD">Declarations</a><a href="#r" id="tabR">Paper results</a></nav>
+</div></header>
+<main><div class="wrap" id="view"><p class="status" id="load">Loading the index…</p><div class="bar"><i id="prog" style="width:0"></i></div></div></main>
+<script>
+{
+const V=['asStated','corrected','falseCounterexample','conditional','partialProof','specialization','notFormalized'];
+const VN={asStated:'As stated',corrected:'Corrected',falseCounterexample:'False',conditional:'Conditional',partialProof:'Partial',specialization:'Specialization',notFormalized:'Not formalized'};
+const SEV=['major','moderate','minor','nit','remark','none'];
+const KINDS=['theorem','def','structure','inductive','instance','opaque'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\[([^\]]+)\]\((?:goal|hyp:[^)]*|[^)\s]*)\)/g,'$1').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+const col=v=>`var(--${v})`;
+const short=n=>n.replace(/^ExperimentLib\./,'');
+const auth=a=>a.length>2?a[0].split(' ').pop()+' et al.':a.map(x=>x.split(' ').pop()).join(' & ');
+const view=document.getElementById('view'),q=document.getElementById('q');
+let P,D,src,tagged=new Map(),R=[],byName=new Map(),modCount=new Map();
+const st={kinds:new Set(),mod:'',tagOnly:false,shown:50,verd:new Set(),sev:new Set(),paper:'',rshown:200};
+const gh=(file,line)=>src?`${src.repo}/blob/${src.commit}/${src.prefix}${file}${line?'#L'+line:''}`:'#';
+
+async function getJSON(url,label,share,base){
+  const r=await fetch(url);if(!r.ok)throw new Error(url);const rd=r.body.getReader(),ch=[];let n=0;
+  const msg=document.getElementById('load'),bar=document.getElementById('prog');
+  for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;
+    if(msg)msg.textContent=`Loading ${label}… ${(n/1e6).toFixed(1)} MB`;if(bar)bar.style.width=Math.min(100,base+share*n/(label==='declarations'?9.5e6:1.6e6))+'%'}
+  return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));
+}
+
+function index(){
+  for(const p of P.papers){
+    const all=[...p.results.map(r=>({...r})),...p.notFormalized.map(r=>({...r,verdict:'notFormalized'}))];
+    for(const r of all){r.p=p;R.push(r);
+      for(const n of new Set([r.decl,r.target].filter(Boolean))){if(!tagged.has(n))tagged.set(n,[]);tagged.get(n).push(r)}}}
+  D=D.map((d,i)=>({i,name:d[0],kind:d[1],mod:d[2],line:d[3],stmt:d[4]||'',doc:d[5]||'',deps:d[6]||[]}));
+  for(const d of D)d.rev=[];for(const d of D)for(const j of d.deps)if(D[j])D[j].rev.push(d.i);
+  for(const d of D){d.hay=(d.name+'\n'+d.doc+'\n'+d.stmt).toLowerCase();d.nl=d.name.toLowerCase();
+    if(!byName.has(d.name))byName.set(d.name,d);
+    const parts=d.mod.split('.');for(let i=1;i<=parts.length;i++){const k=parts.slice(0,i).join('.');modCount.set(k,(modCount.get(k)||0)+1)}}
+  const mods=new Set(D.map(d=>d.mod));
+  document.getElementById('figs').innerHTML=[[D.length,'declarations'],[D.filter(d=>d.kind==='theorem').length,'theorems'],[mods.size,'modules'],[R.length,'paper results'],[P.papers.length,'papers']]
+    .map(([n,l])=>`<div class="fig"><b>${n.toLocaleString()}</b><span>${l}</span></div>`).join('');
+  tree=buildTree([...mods].sort());
+}
+
+let tree='';
+function buildTree(mods){
+  const root={};for(const m of mods){let n=root;for(const p of m.split('.')){n[p]=n[p]||{};n=n[p]}}
+  const rec=(n,pre,depth)=>Object.keys(n).sort().map(k=>{const full=pre?pre+'.'+k:k,kids=Object.keys(n[k]).length,c=`<span class="c">${(modCount.get(full)||0).toLocaleString()}</span>`;
+    const a=`<a href="#m=${encodeURIComponent(full)}" data-m="${esc(full)}">${esc(k)}</a>${c}`;
+    return kids?`<details${depth<1?' open':''}><summary>${a}</summary>${rec(n[k],full,depth+1)}</details>`:`<div class="leaf">${a}</div>`}).join('');
+  return `<a href="#" data-m="">All modules</a><span class="c">${D.length.toLocaleString()}</span>`+rec(root,'',0);
+}
+
+const words=()=>q.value.toLowerCase().split(/\s+/).filter(Boolean);
+const tagChips=n=>(tagged.get(n)||[]).map(r=>`<span class="chip${r.verdict==='notFormalized'?'':' f'}" style="--c:${col(r.verdict)}" title="${esc(r.p.title)}">${esc(auth(r.p.authors))}: ${esc(r.label)}</span>`).join('');
+const srcLink=d=>{const f=P.moduleFiles[d.mod];return f?`<a href="${gh(f,d.line)}">source</a>`:''};
+
+function declCard(d,full){
+  const doc=full||d.doc.length<700?d.doc:d.doc.slice(0,700)+'…';
+  return `<div class="hit"><a class="nm" href="#d=${encodeURIComponent(d.name)}">${esc(short(d.name))}</a><span class="kind">${esc(d.kind)}</span>
+  <div class="src"><a href="#m=${encodeURIComponent(d.mod)}">${esc(d.mod)}</a> · ${srcLink(d)}</div>
+  ${tagged.has(d.name)?`<div class="tags">${tagChips(d.name)}</div>`:''}
+  ${doc?`<div class="doc">${md(doc)}</div>`:''}<pre${full?' class="full"':''}>${esc(d.stmt)}</pre></div>`;
+}
+
+function declsView(){
+  const w=words(),pre=st.mod;
+  let base=D.filter(d=>(!pre||d.mod===pre||d.mod.startsWith(pre+'.'))&&(!st.tagOnly||tagged.has(d.name))&&w.every(t=>d.hay.includes(t)));
+  if(w.length)base.sort((a,b)=>(w.every(t=>b.nl.includes(t))-w.every(t=>a.nl.includes(t))));
+  const kc={};for(const d of base)kc[d.kind]=(kc[d.kind]||0)+1;
+  const xs=st.kinds.size?base.filter(d=>st.kinds.has(d.kind)):base;
+  const crumbs=pre?pre.split('.').map((p,i,a)=>`<a href="#m=${encodeURIComponent(a.slice(0,i+1).join('.'))}">${esc(p)}</a>`).join('.'):'all modules';
+  view.innerHTML=`<div class="cols"><aside class="tree" aria-label="Modules">${tree}</aside><section>
+  <p class="where">${xs.length.toLocaleString()} declarations in ${crumbs}${w.length?` matching “${esc(q.value.trim())}”`:''}${pre?' · <a href="#">clear</a>':''}</p>
+  <div class="filters">${KINDS.filter(k=>kc[k]).map(k=>`<button type="button" data-k="${k}" aria-pressed="${st.kinds.has(k)}">${k} ${kc[k].toLocaleString()}</button>`).join('')}
+  <button type="button" id="tagOnly" style="--c:var(--acc)" aria-pressed="${st.tagOnly}">Tagged paper results only</button></div>
+  ${xs.slice(0,st.shown).map(d=>declCard(d)).join('')||'<p class="status">No declarations match.</p>'}
+  ${xs.length>st.shown?`<button type="button" class="more" id="more">Show ${Math.min(50,xs.length-st.shown)} more of ${(xs.length-st.shown).toLocaleString()}</button>`:''}</section></div>`;
+  const on=view.querySelector(`.tree a[data-m="${CSS.escape(pre)}"]`);if(on){on.classList.add('on');let p=on.parentElement;while(p&&p!==view){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement}}
+  view.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;st.kinds.has(k)?st.kinds.delete(k):st.kinds.add(k);st.shown=50;declsView()});
+  document.getElementById('tagOnly').onclick=()=>{st.tagOnly=!st.tagOnly;st.shown=50;declsView()};
+  const m=document.getElementById('more');if(m)m.onclick=()=>{st.shown+=50;const y=scrollY;declsView();scrollTo(0,y)};
+}
+
+function declView(name){
+  const d=byName.get(name);
+  if(!d){view.innerHTML=`<p class="status">No declaration named <code>${esc(name)}</code> in the index. <a href="#">All declarations</a></p>`;return}
+  const rs=tagged.get(name)||[];
+  const link=j=>`<a class="nm" href="#d=${encodeURIComponent(D[j].name)}">${esc(short(D[j].name))}</a>`;
+  const list=(xs,cap)=>xs.length?`<p class="doc">${xs.slice(0,cap).map(link).join(', ')}${xs.length>cap?` <details style="display:inline"><summary style="display:inline;cursor:pointer">and ${xs.length-cap} more</summary>${xs.slice(cap).map(link).join(', ')}</details>`:''}</p>`:'<p class="status">None in this library or Causalean.</p>';
+  const deps=`<h2 style="margin-top:22px">Uses ${d.deps.length}</h2><p class="src">Declarations of this library and Causalean that its statement or proof mentions (Mathlib and PaperLib are not listed).</p>${list(d.deps,40)}<h2 style="margin-top:22px">Used by ${d.rev.length}</h2>${list(d.rev,40)}`;
+  view.innerHTML=`<p class="where"><a href="#">Declarations</a> › <a href="#m=${encodeURIComponent(d.mod)}">${esc(d.mod)}</a></p>${declCard(d,true)}${deps}
+  ${rs.length?`<h2>Paper results</h2><div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Result</th><th>Verdict</th><th>Severity</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(auth(r.p.authors))}<div class="src">${esc(r.p.title)}</div></td><td>${esc(r.label)}${r.decl!==name?`<div class="src">via <a href="#d=${encodeURIComponent(r.decl)}">${esc(short(r.decl))}</a></div>`:''}</td><td><span class="chip f" style="--c:${col(r.verdict)}">${VN[r.verdict]||esc(r.verdict)}</span></td><td><span class="sev ${esc(r.severity)}">${r.severity==='none'?'':esc(r.severity)}</span></td></tr>`).join('')}</tbody></table></div>`:''}`;
+  scrollTo(0,0);
+}
+
+function resultsView(){
+  const w=words();
+  const hay=r=>(r.label+' '+(r.decl||'')+' '+(r.target||'')+' '+(r.doc||'')+' '+r.p.title+' '+r.p.authors.join(' ')).toLowerCase();
+  const base=R.filter(r=>(!st.paper||r.p.key===st.paper)&&w.every(t=>hay(r).includes(t)));
+  const vc={},sc={};for(const r of base){vc[r.verdict]=(vc[r.verdict]||0)+1}
+  const xs0=st.verd.size?base.filter(r=>st.verd.has(r.verdict)):base;for(const r of xs0)sc[r.severity]=(sc[r.severity]||0)+1;
+  const xs=st.sev.size?xs0.filter(r=>st.sev.has(r.severity)):xs0;
+  const papers=[...P.papers].sort((a,b)=>auth(a.authors).localeCompare(auth(b.authors)));
+  view.innerHTML=`<p class="where">${xs.length.toLocaleString()} paper results${w.length?` matching “${esc(q.value.trim())}”`:''}. A result tagged on several declarations appears once per declaration.</p>
+  <div class="filters"><select id="paperSel" aria-label="Paper"><option value="">All ${P.papers.length} papers</option>${papers.map(p=>`<option value="${esc(p.key)}"${p.key===st.paper?' selected':''}>${esc(auth(p.authors))}: ${esc(p.title.slice(0,60))}</option>`).join('')}</select></div>
+  <div class="filters">${V.filter(v=>vc[v]).map(v=>`<button type="button" data-v="${v}" style="--c:${col(v)}" aria-pressed="${st.verd.has(v)}">${VN[v]} ${vc[v].toLocaleString()}</button>`).join('')}</div>
+  <div class="filters">${SEV.filter(s=>sc[s]&&s!=='none').map(s=>`<button type="button" data-s="${s}" aria-pressed="${st.sev.has(s)}">${s} ${sc[s].toLocaleString()}</button>`).join('')}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Result</th><th>Verdict</th><th>Severity</th><th>Lean declaration</th></tr></thead><tbody>
+  ${xs.slice(0,st.rshown).map(r=>{const n=r.target||r.decl;return `<tr><td>${esc(auth(r.p.authors))}</td><td>${esc(r.label)}</td><td><span class="chip${r.verdict==='notFormalized'?'':' f'}" style="--c:${col(r.verdict)}">${VN[r.verdict]||esc(r.verdict)}</span></td><td><span class="sev ${esc(r.severity)}">${r.severity==='none'?'':esc(r.severity)}</span></td><td>${n?`<a class="nm" href="#d=${encodeURIComponent(n)}">${esc(short(n))}</a>`:`<span class="src">${md((r.doc||'').slice(0,200))}</span>`}</td></tr>`}).join('')}</tbody></table></div>
+  ${xs.length>st.rshown?`<button type="button" class="more" id="more">Show ${Math.min(200,xs.length-st.rshown)} more of ${(xs.length-st.rshown).toLocaleString()}</button>`:''}`;
+  view.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;st.verd.has(v)?st.verd.delete(v):st.verd.add(v);st.rshown=200;resultsView()});
+  view.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=b.dataset.s;st.sev.has(s)?st.sev.delete(s):st.sev.add(s);st.rshown=200;resultsView()});
+  document.getElementById('paperSel').onchange=e=>{st.paper=e.target.value;st.rshown=200;resultsView()};
+  const m=document.getElementById('more');if(m)m.onclick=()=>{st.rshown+=200;const y=scrollY;resultsView();scrollTo(0,y)};
+}
+
+function route(){
+  if(!D)return;const h=decodeURIComponent(location.hash.slice(1));
+  const res=h==='r';document.getElementById('tabR').setAttribute('aria-current',res?'page':'false');document.getElementById('tabD').setAttribute('aria-current',res?'false':'page');
+  if(res)return resultsView();
+  if(h.startsWith('d='))return declView(h.slice(2));
+  st.mod=h.startsWith('m=')?h.slice(2):'';st.shown=50;declsView();
+}
+let tq;q.addEventListener('input',()=>{clearTimeout(tq);tq=setTimeout(()=>{st.shown=50;st.rshown=200;const h=location.hash;if(h.startsWith('#d='))location.hash='';else if(h==='#r')resultsView();else declsView()},160)});
+addEventListener('hashchange',route);
+
+(async()=>{try{P=await getJSON('papers.json','papers',15,0);src=P.source;D=await getJSON('decls.json','declarations',85,15);index();route()}
+  catch(e){view.innerHTML='<p class="status">Could not load the index files (papers.json, decls.json).</p>'}})();
+}
+</script>
+</body>
+</html>
