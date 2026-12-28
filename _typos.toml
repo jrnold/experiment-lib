@@ -29,6 +29,8 @@ extend-ignore-re = [
   "\\bboostrap\\b",
   # The same, for Liao & Kroer (arXiv:2406.15522)
   "\\bapproxiamtion\\b",
+  # The same, for Liao & Kroer (arXiv:2402.02303)
+  "Exchangable bootstrap weights",
   # LaTeX labels in verbatim quotes: Papadogeorgou et al. (arXiv:2507.20231), Lu et al.
   # (arXiv:2501.09844)
   "bias_yhat",

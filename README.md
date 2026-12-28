@@ -13,12 +13,12 @@ and tagged with a verdict saying what the formalization established about the pr
 Finding errors in papers is a by-product: the general results each paper needs go into a reusable
 base of theorems that later papers build on.
 
-The library covers 89 papers and 1,578 of their results that could be formalized. 1,252 of these
-(79%) are formalized: 799 are proved as stated, and 315 are shown false as printed (273 of them
+The library covers 90 papers and 1,607 of their results that could be formalized. 1,281 of these
+(80%) are formalized: 817 are proved as stated, and 322 are shown false as printed (279 of them
 with a corrected statement proved). The rest are proved under extra hypotheses, in part, or as
 special cases.
 
-Not counted: 469 definitions and assumptions (298 of them formalized), 96 results quoted from other
+Not counted: 481 definitions and assumptions (309 of them formalized), 101 results quoted from other
 papers, 50 tables of numbers and computed values, and 96 items with no precise claim to prove. A
 claim that is hard to formalize still counts ([scopes](#scopes)).
 
@@ -39,8 +39,8 @@ Read this before relying on anything here.
   has not crept in.
 - **Not every formalization has been double-checked yet.** The process ends with two independent
   reviews: a re-derivation of the main findings from the paper, and a back-translation of every
-  Lean statement into plain mathematics graded against the paper. So far 89 of the 89 papers have
-  the re-derivation review and 89 have the statement-by-statement grades. The results page marks
+  Lean statement into plain mathematics graded against the paper. So far 90 of the 90 papers have
+  the re-derivation review and 90 have the statement-by-statement grades. The results page marks
   the papers without the re-derivation review *Unchecked*.
 - **Findings about papers are provisional.** A verdict such as "corrected" or "false as printed"
   has not been checked by the papers' authors or peer-reviewed. Read the paper's proof-check note
