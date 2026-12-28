@@ -7,8 +7,9 @@ to confirm the printed numbering from the `.aux` file. Licence: CC BY 4.0.
 
 Read from: LaTeX source
 
-Status: reading stage only. No Lean has been written, and nothing below is checked in Lean.
-"Verified" means derived by hand and, where a script is named, confirmed by it. The scripts are
+Status: part A of the formalization is done (see "What is formalized"); parts B to D are not
+started. A finding is checked in Lean only where it names a Lean theorem. Elsewhere "verified" means
+derived by hand and, where a script is named, confirmed by it. The scripts are
 in `~/data/experiment-lib/papers/2402.02303/checks/`: `proof_check.py` (exact arithmetic, sympy and
 `Fraction`) and `simulate.py` (Monte Carlo, output in `simulate.out`).
 
@@ -29,11 +30,12 @@ size it recommends. Findings, most severe first:
 1. **Moderate (Theorems 5 and 9, Section 4.4).** The variance of the finite-difference Hessian is
    `O(1/(tη))`, not `Θ(1/(tη²))`. The proof bounds the second moment of a four-point difference from
    its separate terms and misses that their leading parts cancel. With a nonzero bias term and
-   competing buyers the best step is `η ≍ t^(-1/5)`, not `t^(-1/6)`. Verified by hand, exactly on a
-   two-buyer market, and by simulation of the feasible estimator.
+   competing buyers the best step is `η ≍ t^(-1/5)`, not `t^(-1/6)`. Checked in Lean: the bound in
+   general, for the estimator at `β^γ` as well, and the exact order in a two-buyer market.
 2. **Minor (Definition 5, Theorem 1).** Condition (3) asks for a finite moment of `W_1`, with no
    uniformity in `t`. Weights with one heavy draw satisfy the printed definition and give a
-   two-point conditional limit instead of a normal one. Verified exactly.
+   two-point conditional limit instead of a normal one. Checked in Lean that the weights satisfy
+   the definition and that their moments are not bounded in `t`; the limit is verified by hand.
 3. **Minor (Theorem 2, proof).** The proof shows that the bootstrap law fails to converge along a
    data-dependent subsequence, almost surely. Consistency is defined in probability, which this
    does not refute. The theorem is true; the central limit theorem and Chebyshev give a shorter
@@ -42,24 +44,25 @@ size it recommends. Findings, most severe first:
    unconditional limit. The conditional law has no fixed limit, so the claim is false with the
    paper's own meaning of the arrow. Verified by hand; the simulation shows the dependence.
 5. **Minor (Claim 3).** The quadratic term lacks its factor 1/2, which makes the printed claim
-   false. The proof and Theorem 10 use the right one. Verified exactly.
+   false. The proof and Theorem 10 use the right one. Checked in Lean.
 6. **Minor (Theorem 8).** The hypothesis that the Hessian estimate is consistent is missing from
    the statement. With a fixed differencing step the limit variance is wrong. Verified exactly.
 7. **Minor (Definition 6).** The formal definition of a finite Fisher market caps each buyer's
    demand at the supply. With the cap, equilibrium multipliers are not unique and need not solve the
-   program (4). Verified exactly on two buyers and two items.
+   program (4). Checked in Lean on two buyers and two items.
 8. **Minor (Lemma 1, Definition 9).** Epi-convergence is not preserved by sums, so the "Slutsky"
    lemma is false as stated, even for deterministic functions. No proof in the paper cites it. The
-   two conditions in Definition 9 are not equivalent. Verified exactly.
+   two conditions in Definition 9 are not equivalent. Checked in Lean.
 9. **Minor (Theorems 3.1 and 7, proof).** The numerical bootstrap puts negative weights on items
    once `ε_t √t > 1`, so its objective is not convex and is not an Eisenberg-Gale program. The
    consistency step argues from convexity. Verified exactly on two items; the theorem itself I
    believe, given Claims 1 and 2.
 10. **Nit (Section 4.1).** The support of the normal law can be smaller than stated: its covariance
-    can be singular although every buyer wins something. Verified exactly.
+    can be singular although every buyer wins something. Checked in Lean.
 11. **Nit (proofs).** Several slips that don't change a result, listed under finding 11.
 12. **Remarks.** The continuity condition in Theorem 6 holds automatically unless
-    `∇F(·, β*)` is almost surely constant. Equation (24) counts tied programs twice.
+    `∇F(·, β*)` is almost surely constant (by hand). Equation (24) counts tied programs twice
+    (checked in Lean).
 
 Not checked: the cited sources themselves (Hong and Li 2020, cited as `li2020numerical`; Li 2023;
 Shapiro 1989; Præstgaard and Wellner 1993; Wellner and Zhan 1996; Liao and Kroer 2023). See
@@ -874,18 +877,33 @@ bias term vanishes, for example when buyers `k` and `l` never compete and `Ȟ_kl
 upper bounds, the printed rates are true. Balancing `η⁴` with `1/(tη)` gives `η ≍ t^(-1/5)` and mean
 squared error `t^(-4/5)`; the recommended `t^(-1/6)` gives `t^(-2/3)`.
 
-*Witness.* Two buyers, `v = (1, U)`, `U` uniform on `[0, 2]`, budgets `(1/2, 3/4)`. Near `(1,1)`,
-`E f = β_2 + β_1²/(4β_2)`, so `β* = (1,1)` and `H` is smooth. Exactly, `E d = −2η²/(1−η²)` and
-`E[d²] = 8η³/(3(1−η²))`. The mean squared error is `η⁴/4 + 1/(6tη)` to leading order. The simulation
-computes the feasible `Ĥ_12` at `β^γ` and agrees: at `t = 10⁴` and `η = t^(-0.4)` the mean
-squared error is 0.00066 against 0.00066 predicted, where `η⁴ + 1/(tη²)` is 0.158.
+*Witness.* Two buyers, `v = (1, 2u)` for the item `u`, uniform on `[0, 1]`, budgets `(2/5, 3/5)`.
+The supply has no atoms, mean values are 1, and budgets sum to 1. Near `β* = (4/5, 4/5)`,
+`E f = β_2 + β_1²/(4β_2)`, so the dual objective is smooth, and both buyers are paced. The mean
+squared error lies between `(η⁴ + 1/(tη))/60` and a constant times `η⁴ + 1/(tη)` for every `t` and
+small `η`. At `η = t^(-1/4)`, which the theorem allows, its ratio to the printed rate tends to 0. The
+ratio of the error at `t^(-1/5)` to that at `t^(-1/6)` tends to 0, and no step beats order `t^(-4/5)`.
+(`simulate.py` uses budgets `(1/2, 3/4)` and `β* = (1, 1)`; there the feasible `Ĥ_12` has mean
+squared error 0.00066 at `t = 10⁴` and `η = t^(-0.4)`, where `η⁴ + 1/(tη²)` is 0.158.)
+
+*The estimator at `β^γ`.* The first display of Theorem 9 holds: `√t η (Ĥ − Ȟ) → 0` in probability
+when `η → 0` and `√t η → ∞`. This is weaker than what the step `t^(-1/5)` needs. When `tη³ → ∞`, which
+that step satisfies, also `√(tη) (Ĥ − Ȟ) → 0`, so `Ĥ − 𝓗 = O_p(η² + 1/√(tη))`. The proof replaces the
+uniform Claim 2 with convexity: at scale `1/√t` the four terms are convex in the direction, and
+pointwise mean square bounds become uniform on balls.
+
+*Agreement with Liao and Kroer (2406.15522).* That paper uses the same estimator and claims only
+consistency for `η → 0` and `√t η → ∞`; `Economics/Market/NumericalHessian.lean` proves that. It
+states no rate and no optimal step, so nothing there conflicts with this finding.
 
 *Severity.* Moderate rather than major: the bootstrap theorems only need `Ĥ` consistent, and
 `t^(-1/6)` is consistent. A reader choosing a step from Section 4.4 gets a slower rate. (The
 experiments of Appendix B.2 use `t^(-0.4)`, which is not the printed advice either.)
 
-*Checked in.* `proof_check.py` part 1 (exact moments, the sign and size of `d` on 20,000 random
-items, the exponent) and `simulate.py` part (a).
+*Checked in.* Lean: `stepMarket_mse_bounds`, `stepMarket_printed_rate_fails`,
+`stepMarket_ratio_tendsto_zero`, `stepMarket_mse_lower_bound`, `oracle_hessian_mse`,
+`feasible_sub_oracle_pacing`, `feasible_hessian_rate_pacing`, and the last two for the Fisher market.
+Also `proof_check.py` part 1 and `simulate.py` part (a).
 
 ### 2. The moment condition on the weights must be uniform in `t` (minor)
 
@@ -900,7 +918,8 @@ law of `√t(β^{ex} − β^γ)` tends to the uniform law on `{−c/2, c/2}`. Th
 Here `E[W_1^{2+ε}]` grows like `t^(ε/2)`.
 
 *Repair.* Ask for `sup_t E[W_{t,1}^{2+ε}] < ∞`. This is the natural reading for weights that change
-with `t`, so it is recorded as a reading, and the witness goes in as a side result. Part 2 of
+with `t`, so it is recorded as a reading. Lean: `isExchangeableWeights_spike` and
+`not_hasUniformWeightMoment_spike`; the two-point limit is not in Lean yet. Part 2 of
 `proof_check.py`.
 
 ### 3. Theorem 2 is true, but the proof refutes the wrong mode of convergence (minor)
@@ -937,8 +956,8 @@ the conditional mean of a test function moving with `z` (`v` exponential, `t = 2
 
 With one buyer, `v = 1`, `b = 1`, `F = β − log β`, and `β* = 1`, the left side of Claim 3 is
 deterministic: `ε h − log(1 + ε h) − ε² h² = −ε² h²/2 + O(ε³)`, which is not `o(ε²)`. With the factor
-the claim holds. The proof's remainder `r_{2,F}` has the factor, and Theorem 10 uses the right
-expansion.
+the claim should hold (not in Lean yet). The proof's remainder `r_{2,F}` has the factor, and Theorem 10 uses the right
+expansion. Lean: `tendsto_localError_printed`.
 
 ### 6. Theorem 8 omits consistency of the Hessian estimate (minor)
 
@@ -950,12 +969,13 @@ off by the factor `1.151⁻²`. Add the hypothesis.
 ### 7. The formal definition of a finite Fisher market (minor)
 
 Definition 6 restricts demand to `0 ≤ x_i^τ ≤ 1`. Definition 1 has no such cap and says so. With the
-cap, take two items with `σ = 1`, budgets `(1, 1)`, values `(1, 0)` and `(1, 1)`. Prices `(1, 1)` give
+cap, take two items with `σ = 1/2`, budgets `(1/2, 1/2)`, values `(1, 0)` and `(1, 1)`. Prices `(1, 1)` give
 `β = (1, 1)`. Prices `(3/2, 1/2)`, with the first item split 2/3 and 1/3, are also an equilibrium,
 with `β = (3/2, 3/4)`. So `β^γ` is not determined, and Equation (4) fails for the second. The informal
 Definition 2 is the right one. This is the "supply-aware" equilibrium of Kroer et al.;
 `Economics/Market/Fisher.lean` has both notions (`IsEquilibrium` with the cap, `IsWalrasian`
-without). The price vector is also printed in `R^n_+` instead of `R^t_+`.
+without). The price vector is also printed in `R^n_+` instead of `R^t_+`. Lean:
+`cappedLFM_counterexample`.
 
 ### 8. Lemma 1 and Definition 9 (minor)
 
@@ -969,7 +989,8 @@ in mind (a locally uniform limit plus the indicator of a set) satisfies this.
 *Definition 9.* For the deterministic `Z_t(x) = min{1, t|x − 1/t|}` with limit `Z` as above, take
 the rectangle `[−1, 0]`. There `inf Z_t = 1` for all `t` and `inf Z = 0`, so the first condition
 fails, although `Z_t` epi-converges and the second condition holds. The first condition is
-strictly stronger. No theorem of the paper uses either.
+strictly stronger. No theorem of the paper uses either. Lean: `lemma_1_counterexample` and
+`definition_9_counterexample`, with the paper's metric. The repair of Lemma 1 is by hand only.
 
 ### 9. The numerical bootstrap objective is not convex (minor)
 
@@ -988,9 +1009,10 @@ consistency.
 
 ### 10. The support of the limiting normal (nit)
 
-With values `(1, 0)` or `(0, 1)`, each with probability 1/2, both buyers win and Assumption 2 holds,
-but the covariance of `∇F` is `(1/4)[[1, −1], [−1, 1]]` and `G` lives on a line. Only the inclusion of
-the support in `{g : g_i = 0 if i wins nothing}` is true. Nothing uses the equality.
+With values `(2, 0)` on half of the items and `(0, 2)` on the other half, both buyers win and
+Assumption 2 holds, but the covariance of `∇F` is `[[1, −1], [−1, 1]]` and `G` lives on a line. Only the inclusion of
+the support in `{g : g_i = 0 if i wins nothing}` is true. Nothing uses the equality. Lean:
+`IsLimitFPPE.support_subset` and `support_counterexample`.
 
 ### 11. Slips in proofs (nit)
 
@@ -1021,9 +1043,12 @@ the support in `{g : g_i = 0 if i wins nothing}` is true. Nothing uses the equal
   almost surely. This answers part of the paper's "Future Directions". Verified by hand.
 - **Equation (24)** sums over all optimal candidate programs. If two feasible candidates tie, their
   solutions are equal and the sum doubles it: `H = I`, `I_== = {1}`, `G = (0, 1)` gives `(0, −2)` for
-  `(0, −1)`. The set of ties is null when `G` has a density.
-- **Example 4** needs nonnegative, nonconstant weights with positive mean, which Definition 5
-  implies.
+  `(0, −1)`. The set of ties is null when the law of `G` gives probability zero to hyperplanes. The
+  paper doesn't state this, and finding 10 shows that the covariance can be singular, so the sum form
+  is `conditional`. The argmin form holds for every `G`.
+- **Example 4** needs nonnegative, nonconstant weights, which Definition 5 implies. If `w` can be 0,
+  all `t` draws are 0 with positive probability and `w / w̄` is undefined; the Lean version sets the
+  weights to 1 there.
 
 ## Unsettled
 
@@ -1033,13 +1058,11 @@ the support in `{g : g_i = 0 if i wins nothing}` is true. Nothing uses the equal
 - Claims 1 and 2 in their uniform form: I verified the pointwise version (a variance bound) and that
   the envelope has the right second moment, which with a maximal inequality for this class gives the
   uniform version. I did not verify the entropy condition; the paper cites Liao and Kroer (2023).
-- Whether Theorem 9's bound for `Ĥ − Ȟ`, `o_p(1/√(tη²))`, can be sharpened to `o_p(1/√(tη))`, which is
-  what the optimal step for `Ĥ` needs. The simulation is consistent with it.
 - Coverage in Theorem 6 when `Cov ∇F(·, β*) = 0`, which its hypothesis excludes.
 
 ## Assumption ledger
 
-Planned; each row is to be confirmed when the statement is drafted.
+Rows marked "in Lean" are hypotheses of the current statements; the others are planned.
 
 | Result | Hypothesis | Why it is needed | Status |
 |---|---|---|---|
@@ -1052,54 +1075,35 @@ Planned; each row is to be confirmed when the statement is drafted.
 | Theorems 3.2, 4, 6, 8, 10 | the Hessian estimate is symmetric | true of the estimator; the quadratic form only sees the symmetric part | regularity |
 | Theorems 3.1 and 7, if attempted | the uniform equicontinuity of Claims 1 and 2 | cited from Liao and Kroer (2023) | cited, needs a witness |
 | Theorem 6 | `Cov ∇F(·, β*) ≠ 0` replaces the condition on the CDF, as a second version | remark 12 | sharpening |
-| Example 4 | `w ≥ 0`, `E w > 0`, `Var w > 0` | Definition 5 (2) and (4) | implied by the setting |
+| Example 4 | `w ≥ 0`, `Var w > 0` | Definition 5 (2) and (4) | in Lean; implied by the setting |
+| Equation (24), sum form | the law of `G` gives probability 0 to hyperplanes | ties are counted twice | in Lean; omitted by the paper |
+| Theorem 5, corrected | `H` is `C⁴` near `β*` | "regularity conditions" of the statement, spelled out in Theorem 9 | in Lean |
+| Theorem 5, corrected | `tη³ → ∞` | makes `Ĥ − Ȟ` of smaller order than `1/√(tη)`; true at `t^(-1/5)` | in Lean; added by the correction |
+| Equation (5) | the sampled multipliers are measurable | the sampled market can lack an equilibrium on a small event | in Lean; regularity |
 
 ## What is formalized
 
-Nothing yet. The plan is below.
+The companion paper by the same authors (arXiv:2406.15522) is in this library. Its markets have a
+finite measure of items as supply, so the population and the sample are the same definitions at two
+measures. Definitions 1 to 4 and 7, Equations (4), (5), (6), and (8) are reused from
+`Economics/Market/`. New in part A:
 
-### Setting
+- `Economics/Market/HessianEstimate.lean`, `HessianRate.lean`: the variance bound for the second
+  difference, and the rate at estimated multipliers. `SequenceExistence.lean`: equilibria of all
+  sampled markets can be selected.
+- `Statistics/Asymptotics/SecondDifference.lean`, `ConvexProcess.lean`: the bias, and pointwise to
+  uniform convergence for convex processes.
+- `Statistics/Resampling/ExchangeableWeights.lean`, `IndependentWeights.lean`: Definition 5 and
+  Examples 2 to 4.
+- `Optimization/ConeQuadratic.lean`: Equation (10).
+- `Papers/LiaoKroerBootstrap/`: `Setting.lean` (assumptions, Definition 6, Claim 3, the support),
+  `HessianExample.lean` and `HessianTheorem.lean` (finding 1), `LimitExamples.lean` (Examples 1, 5,
+  and 6, and Equation (24)), `SpikeWeights.lean`, and `EpiConvergence.lean`.
 
-Work with a probability space `(Θ, P)` of items (the measure `s dθ`), so that finite and continuous
-markets are both covered and no density is needed. New definitions, in
-`Economics/Market/ItemSpace.lean`:
+`Economics/Market/OneBuyer.lean` holds lemmas on one buyer moved from the folder of 2406.15522, and
+the selection of pacing equilibria there now calls `SequenceExistence.lean`.
 
-- `egLoss v b θ β = max_i β_i v_i(θ) − Σ b_i log β_i`, the population objective `∫ egLoss dP`, and the
-  weighted sample objective `(1/t) Σ w_τ egLoss(θ^τ, β)`. For finitely many items these unfold to
-  `egObjective` of `Economics/Market/EisenbergGale.lean`.
-- `egGrad`, a measurable selection of the subgradient (the lowest-index winner).
-- `CondWeakInProb`: `boundedLipschitzDist` between the conditional law and the limit tends to 0 in
-  measure. TauCeti's distance is over functions with `|f| ≤ 1` and Lipschitz constant 1, which is
-  the paper's class exactly.
-
-### Statements in order
-
-**A. Exact, finite results (no asymptotics). Do these first.**
-
-1. `fourPointDiff_max_nonpos`, `abs_fourPointDiff_max_le`, `secondDiff_max_nonneg`: the sign and size
-   of the four-point difference of a maximum. Then `variance_fourPoint_le`: the bound
-   `Var(Ȟ_kl) ≤ v̄|Δ|/(2tη)` for every `t` and `η`. Subject folder
-   (`Economics/Market/HessianEstimate.lean`).
-2. The two-buyer uniform market: `E d`, `E d²`, and the mean squared error in closed form; the
-   printed `Θ(1/(tη²))` fails at `η = t^(-1/4)`; the exponent −1/5. **Theorem 9** and **Theorem 5**:
-   `corrected`, moderate. **Section 4.4**: `corrected`, moderate.
-3. **Equation (10)**: existence and uniqueness of the projection, positive homogeneity, continuity,
-   and the pseudo-inverse form. `asStated`.
-4. **Example 5**, **Example 1**, **Example 6**, **Equation (24)**: pointwise in `G`, from the
-   optimality conditions. `asStated` for the examples; Equation (24) `asStated` in the argmin form,
-   with the sum form off ties (`remark`), or `corrected` if the sum is taken for every `G`.
-5. **Lemma 1**: `falseCounterexample`, or `corrected` with the locally uniform repair. State it with
-   PaperLib's or TauCeti's `EpiTendsto` for the deterministic counterexample. **Definition 9**: the
-   two conditions differ (side result).
-6. **Definition 6**: the two equilibria, using `Fisher.IsEquilibrium`. **Definitions 1 to 4 and 7**
-   and the finite cases of **Equations (4) and (6)** from `Fisher.lean` and `EisenbergGale.lean`.
-7. **Section 2.3**: the Hessian is positive definite (the Hessian of a convex function plus
-   `diag(b_i/β_i²)`). `asStated`.
-8. **Examples 2 to 4** (weights). Example 2 by the exact mean `1 − 1/t` and the variance of the number
-   of coinciding pairs; Example 3 by the identity `h/(t−h)`; Example 4 by the law of large numbers.
-   `asStated`; the moment condition for Example 4 is the harder part.
-9. **Claim 3**, printed form: the deterministic counterexample.
-10. **Section 4.1 (support)**: the inclusion, and the singular covariance. `corrected`, nit.
+### Plan for the rest
 
 **B. The one-buyer example.**
 
@@ -1118,7 +1122,8 @@ markets are both covered and no density is needed. New definitions, in
 14. `cone_eq_box_locally`: within any radius `R`, `([0,1]^n − β*)/ε` equals the cone of Equation (10)
     without strongly active constraints, for small `ε`. For strongly active constraints: if
     `√t δ*_i` exceeds the multiplier bound, the minimizer of the tilted quadratic has `h_i = 0`.
-15. `eg_quadratic_expansion`, pointwise in `h`: `t P_t(F(β*+h/√t) − F(β*)) − √t P_t D·h → hᵀHh/2` in
+15. (`tendstoInMeasure_localDual_eval` in `Economics/Market/DualExpansion.lean` has much of this.)
+    `eg_quadratic_expansion`, pointwise in `h`: `t P_t(F(β*+h/√t) − F(β*)) − √t P_t D·h → hᵀHh/2` in
     probability. It needs only the variance `t E[r²]` of the remainder, which tends to 0 by
     dominated convergence. PaperLib's convexity lemma makes it uniform on balls. No empirical
     process theory is used. The logarithm needs a convex extension to all of `R^n`, because the
@@ -1136,8 +1141,8 @@ markets are both covered and no density is needed. New definitions, in
 
 **D. The theorems.**
 
-18. **Section 4.1 (limit distribution)**, **Equation (5)**, **Equation (8)** from 13 to 15. Cited
-    results that become provable; `asStated` if they go through.
+18. **Section 4.1 (limit distribution)** from 13 to 15, without strict slackness. Equations (5) and (8)
+    are already in `Economics/Market/MarketCLT.lean`.
 19. **Claim 4** from 16 and the bootstrap CLT; then **Theorem 8** (`conditional`, minor: the added
     hypothesis of finding 6), **Theorem 3.2** and **Theorem 4** (`asStated`). In these the objective is
     exactly quadratic, so 13 and 14 suffice.
@@ -1151,40 +1156,13 @@ markets are both covered and no density is needed. New definitions, in
 23. **Theorems 3.1 and 7**: last, and only with the uniform equicontinuity as a cited hypothesis
     (`conditional`), or `notFormalized`.
 
-### Expected verdict for each label
+### Verdicts
 
-| Label | Verdict | Severity |
-|---|---|---|
-| Definitions 1, 2, 3, 4, 5, 7; Assumptions 1, 2 | `asStated` (Definition 5 with the uniform reading) | none; Definition 5 minor |
-| Definition 6 | `corrected` | minor |
-| Definition 8 | `asStated`, or left out | none |
-| Definition 9 | `corrected` | minor |
-| Definition 10 | `notFormalized` (definition, "certain measurability conditions") | none |
-| Equations (4), (6) | `partialProof` (finitely many items) | none |
-| Equation (5), Equation (8), Section 4.1 (limit distribution) | `asStated`; else `notFormalized`, quoted | none |
-| Section 2.3, Equation (10), Examples 1, 2, 3, 5 | `asStated` | none |
-| Example 4 | `asStated` | remark |
-| Example 6 | `asStated` | nit |
-| Equation (24) | `corrected` or `asStated` | remark |
-| Section 4.1 (support) | `corrected` | nit |
-| Theorem 1 | `asStated` | minor |
-| Theorem 2 | `asStated` | minor |
-| Section 4.2 | `corrected` | minor |
-| Theorems 3.1, 7 | `conditional` or `notFormalized` | minor |
-| Theorems 3.2, 4 | `asStated` | none; nit |
-| Theorem 8 | `conditional` | minor |
-| Theorems 5, 9; Section 4.4 | `corrected` | moderate |
-| Theorems 6, 10 | `asStated` | remark; none |
-| Lemma 1 | `corrected` or `falseCounterexample` | minor |
-| Claims 1, 2 | `partialProof` | none |
-| Claim 3 | `corrected` | minor |
-| Claim 4 | `asStated` | nit |
-
-The natural stopping point, if time is short, is after part B: it has every finding except 2, 6, and
-9. Part D rests on 13 to 16 and is where the work is.
-
-Before writing Lean, rebase this branch on `origin/main`: `Economics/Market/Fisher.lean` was merged
-there in #70 and is not in this worktree.
+`Paper.lean` has the verdicts of part A. Expected for the rest: Theorem 1 `conditional` or
+`asStated` with the uniform reading (minor), Theorem 2 `conditional` (minor), Section 4.2
+`corrected` (minor), Theorems 3.2 and 4 `asStated`, Theorem 8 `conditional` (minor), Theorems 6 and
+10 `asStated`, Claims 1 and 2 `partialProof` (pointwise), Claim 3 `corrected` (minor; now
+`falseCounterexample`), Claim 4 `asStated`, and Theorems 3.1 and 7 `conditional` or not formalized.
 
 ## What is not formalized, and why
 
@@ -1195,17 +1173,22 @@ Planned exclusions, with the reasons to go in `Paper.lean`:
   inequality for the class of remainders, which upstream has only in parts.
 - **Definition 10**, because its measurability conditions are not specified and no theorem here
   needs weak epi-convergence.
-- **Continuum versions of Equations (4) and (6).** Equilibrium existence and duality for a
-  continuum of items is the content of the cited papers. The asymptotic results only use `β*` as the
-  minimizer of `H`.
-- **Hessian estimation at `β^γ`** (the part of Theorem 9 on `Ĥ − Ȟ`), which also needs the uniform
-  Claim 2.
+- **Repair of Lemma 1** (by hand, finding 8).
 - The experiments (numbers only).
 
 ## Upstream search
 
 Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-kroer-bootstrap-`:
 `boot`, `epi`, `clt`, `fd`, and `perm`. Run from the main checkout, which has all libraries.
+
+**Present in this library, from the companion paper** (used)
+
+- *Markets, equilibria, duality:* `Economics/Market/LimitMarket.lean` (`IsLimitLFM`, `IsLimitFPPE`),
+  `Continuum/`, and `ObservedFisher.lean`; for general item spaces.
+- *Limit laws of `β^γ`:* `IsLimitLFM.tendstoInDistribution_multipliers` and
+  `IsLimitFPPE.tendstoInDistribution_pacing`, `Economics/Market/MarketCLT.lean`.
+- *Consistency of the numerical Hessian:* `IsLimitFPPE.tendstoInMeasure_hessianHat`,
+  `Economics/Market/VarianceEstimation.lean`. No rate, hence `HessianRate.lean`.
 
 **Present** (statements read)
 
@@ -1302,6 +1285,8 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 ## Verification
 
+- **Lean (part A).** `axcheck.sh LiaoKroerBootstrap` passes. Not yet reviewed independently.
+- **Mirror test.** `tests/test_exact_liao_kroer_bootstrap.py` (29 tests, mostly exact fractions).
 - **Exact checks.** `proof_check.py`: all checks pass. They cover findings 1, 2, 5 to 10, the sign
   slip and the Lipschitz constant in finding 11, the ties in Equation (24), the constants in Examples
   2 and 3, and Examples 1 and 6 against an exact enumeration of active sets on 400 random integer
