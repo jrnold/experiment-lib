@@ -60,6 +60,8 @@ NO_OPEN_LICENSE = {
     "Biometrika Trust copyright (no open licence)": "LicenseRef-AllRightsReserved",
     "SSRN, all rights reserved (no open licence)": "LicenseRef-AllRightsReserved",
     "International Biometric Society copyright (no open licence)": "LicenseRef-AllRightsReserved",
+    "Oxford University Press for the Society for Political Methodology, all rights reserved "
+    "(no open licence)": "LicenseRef-AllRightsReserved",
 }
 VERDICT = {
     "asStated": "As stated",

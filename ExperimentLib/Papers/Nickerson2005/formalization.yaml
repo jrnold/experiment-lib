@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "ExperimentLib.Papers.Nickerson2005"
+  description: "Lean 4 formalization of doi:10.1093/pan/mpi015, part of the experiment-lib library (ExperimentLib/Papers/Nickerson2005). Verdicts per result are in Paper.lean and README.md."
+  authors:
+    - "Jeff Arnold"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Scalable Protocols Offer Efficient Design for Field Experiments"
+    authors:
+      - "David W. Nickerson"
+    id: "doi:10.1093/pan/mpi015"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-AllRightsReserved"
+    author_endorsement: "not-contacted"
+    year: 2005
+    url: "https://doi.org/10.1093/pan/mpi015"
+    source_category: "journals"
+    doi: "10.1093/pan/mpi015"
+    venue: "Political Analysis 13(3):233-252 (2005)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Claude Opus"
+        - "Claude Sonnet"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
