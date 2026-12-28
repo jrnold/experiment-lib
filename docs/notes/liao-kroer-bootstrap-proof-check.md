@@ -1117,40 +1117,37 @@ New in part B:
 - `Economics/Market/WeightedSample.lean`: the dual objective with weighted items.
 - `Papers/LiaoKroerBootstrap/OneBuyerBootstrap.lean`: Theorem 2 and Section 4.2.
 
+New in part C (general tools, no paper labels yet):
+
+- `Statistics/Resampling/ConditionalSlutsky.lean`: `jointLaw`, one probability space for the data
+  and the weights of every sample size; Slutsky's lemma, continuous mappings, and tightness for
+  conditional laws in probability.
+- `Statistics/Resampling/ExchangeableVariance.lean`: given the data, a bootstrap sum has second
+  moment at most `2 E(W_1 − 1)²` times the average of the squared terms.
+- `Optimization/ConeStability.lean`: near-minimizers of a perturbed quadratic program over a set
+  that is locally close to a sign cone. It covers the box, the estimated cone of Theorem 4, and the
+  orthant.
+- `Statistics/Resampling/ProximalBootstrap.lean`: the conditional limit of a quadratic program with
+  estimated data, allowing approximate minimizers.
+- `Statistics/Asymptotics/QuadraticArgmin.lean`: minimizers of objectives with a quadratic expansion
+  at random points. No uniform convergence is assumed.
+- `Economics/Market/BootstrapGradient.lean`: the conditional limit of `G^b` for any subgradients at
+  `β^γ`. `WeightedExpansion.lean`: the quadratic expansion of the bootstrap objective.
+
 ### Plan for the rest
 
-Parts A and B, and item 17, are done. The numbers are those of the original plan.
+Parts A to C, and item 17, are done. The numbers are those of the original plan.
 
-**C. General tools (subject folders).**
-
-13. `argmin_stable`: let `Q(h) = gᵀh + hᵀHh/2` with least eigenvalue `λ > 0`, `C` closed convex, and
-    `ĥ` its minimizer on `C`. If `Z` is convex on `C` and `|Z − Q| ≤ ε` on the points of `C` within `η`
-    of `ĥ`, with `2ε < λη²/2`, then every minimizer of `Z` on `C` is within `η` of `ĥ`. This replaces
-    epi-convergence throughout. `Statistics/MEstimation/ConstrainedArgmin.lean`.
-14. `cone_eq_box_locally`: within any radius `R`, `([0,1]^n − β*)/ε` equals the cone of Equation (10)
-    without strongly active constraints, for small `ε`. For strongly active constraints: if
-    `√t δ*_i` exceeds the multiplier bound, the minimizer of the tilted quadratic has `h_i = 0`.
-15. (`tendstoInMeasure_localDual_eval` in `Economics/Market/DualExpansion.lean` has much of this.)
-    `eg_quadratic_expansion`, pointwise in `h`: `t P_t(F(β*+h/√t) − F(β*)) − √t P_t D·h → hᵀHh/2` in
-    probability. It needs only the variance `t E[r²]` of the remainder, which tends to 0 by
-    dominated convergence. PaperLib's convexity lemma makes it uniform on balls. No empirical
-    process theory is used. The logarithm needs a convex extension to all of `R^n`, because the
-    upstream lemma asks for convexity on the whole space.
-16. `condVariance_subgradient`: given the data, `√t(P^b − P_t)(D(β^γ) − D(β*))` has conditional second
-    moment at most `P_t|D(β^γ) − D(β*)|²`, which tends to 0 in probability because ties have
-    probability 0. This elementary step replaces the paper's appeal to Lemma 4.1 of Wellner and
-    Zhan, since `β^γ` is fixed given the data.
 **D. The theorems.**
 
-18. **Section 4.1 (limit distribution)** from 13 to 15, without strict slackness. Equations (5) and (8)
+18. **Section 4.1 (limit distribution)** from `QuadraticArgmin.lean`, without strict slackness. Equations (5) and (8)
     are already in `Economics/Market/MarketCLT.lean`.
-19. **Claim 4** from 16 and the bootstrap CLT; then **Theorem 8** (`conditional`, minor: the added
+19. **Claim 4** from `condLawTendsto_bootGrad`; then **Theorem 8** (`conditional`, minor: the added
     hypothesis of finding 6), **Theorem 3.2** and **Theorem 4** (`asStated`). In these the objective is
-    exactly quadratic, so 13 and 14 suffice.
+    exactly quadratic, so `condLawTendsto_coneArgmin` suffices.
 20. **Theorem 10** and **Theorem 6**. The second needs lower semicontinuity of quantiles under
     conditional weak convergence. `asStated`, with the version without the CDF condition beside it.
-21. **Theorem 1**: the convexity route of 15 for the weighted objective (weights are nonnegative),
-    with `IsExchangeableWeights.tendsto_integral_multivariate`. `asStated` under the uniform reading, severity minor, and the witness of finding 2 as a
+21. **Theorem 1**: `tendstoInMeasure_weightedLocal_eval` and `boundedInProbability_of_expansion`. `asStated` under the uniform reading, severity minor, and the witness of finding 2 as a
     side result.
 22. **Claims 1 to 3**: pointwise in `h`, `partialProof`; **Claim 3** with the factor 1/2 can be uniform
     at scale `ε²` by convexity, `corrected`.
@@ -1179,7 +1176,7 @@ Planned exclusions, with the reasons to go in `Paper.lean`:
 ## Upstream search
 
 Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-kroer-bootstrap-`:
-`boot`, `epi`, `clt`, `fd`, and `perm`. Run from the main checkout, which has all libraries.
+`boot`, `epi`, `clt`, `fd`, `perm`, and `condslutsky`. Run from the main checkout, which has all libraries.
 
 **Present in this library, from the companion paper** (used)
 
@@ -1237,7 +1234,16 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
   functions.
 - *Continuity of the argmin:* Berge's theorem in PaperLib `Topology/Semicontinuity/BergeMaximum.lean`
   (title only read). It treats a parametric problem, not a sequence of random programs.
-  `argmin_stable` is elementary and quantitative.
+  `exists_norm_sub_coneArgmin_le` is elementary and quantitative. PaperLib
+  `Probability/MonteCarlo/SampleAverageConvergence.lean` has argmin stability on finite decision
+  sets only (log `condslutsky`).
+- *Slutsky's lemma for conditional laws:* many unconditional versions (for example TauCeti
+  `MeasureTheory/Function/ConvergenceInMeasure/Slutsky.lean`, and PaperLib
+  `Probability/CentralLimitTheorem/StableSlutsky.lean` for stable convergence), and
+  quenched-to-annealed limits for almost sure convergence in PaperLib
+  `Probability/FunctionalLimit/PathSlutsky.lean`. None is for conditional laws that converge in
+  probability, the paper's mode (terms `Slutsky`, `conditional (law|distribution)s? given`, log
+  `condslutsky`; titles and docstrings read). Hence `ConditionalSlutsky.lean`.
 - *Stochastic equicontinuity:* Causalean `Stat/EmpiricalProcess/Equicontinuity/Modulus.lean` takes
   the class-level property as a hypothesis (`AsymptoticEquicont`). Its `empProcVec_isLittleOp_of_L2`
   is the pointwise version. PaperLib `Probability/EmpiricalProcess/Chaining.lean` has a Dudley
@@ -1286,7 +1292,7 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 ## Verification
 
-- **Lean (parts A and B).** `axcheck.sh LiaoKroerBootstrap` passes.
+- **Lean (parts A to C).** `axcheck.sh LiaoKroerBootstrap` passes.
 - **Mirror test.** `tests/test_exact_liao_kroer_bootstrap.py` (32 tests, mostly exact fractions).
 - **Exact checks.** `proof_check.py`: all checks pass. They cover findings 1, 2, 5 to 10, the sign
   slip and the Lipschitz constant in finding 11, the ties in Equation (24), the constants in Examples
@@ -1304,5 +1310,7 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
   bootstrap CLT covers multinomial resampling only; the exchangeable theorem includes that case, so
   it is not used.
 - PaperLib `convex_tendstoInMeasure_uniform_on_closedBall`, for `tendsto_prob_convex_ball`.
+- TauCeti `tendstoInProbability_pi_iff` and continuous mappings, through
+  `Statistics/Asymptotics/AsymptoticallyLinear.lean`.
 - TauCeti `boundedLipschitzDist` and its equivalence with weak convergence, for `CondLawTendsto`.
 - Mathlib `tendstoInDistribution_inv_sqrt_mul_sum_sub`, the central limit theorem, for Section 4.2.

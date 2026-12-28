@@ -1,5 +1,6 @@
 module
 
+public import ExperimentLib.Economics.Market.BootstrapGradient
 public import ExperimentLib.Economics.Market.MarketCovariance
 public import ExperimentLib.Economics.Market.ObservedFisher
 public import ExperimentLib.Economics.Market.OneBuyer
@@ -275,23 +276,6 @@ theorem IsLimitFPPE.topBidGrad_eq_zero [IsFiniteMeasure μ] (hv : IsBoundedValua
     rw [h7, one_mul] at h8
     exact htop.ne' h8
   · rfl
-
-omit [Nonempty ι] in
-/-- [The covariance of the gradient of the highest bid is positive semidefinite](goal). -/
-theorem posSemidef_limitWinCov [IsFiniteMeasure μ] (hv : IsBoundedValuation v V) (β : ι → ℝ) :
-    (limitWinCov μ v β).PosSemidef := by
-  classical
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (by
-    ext i k; simp only [limitWinCov, Matrix.conjTranspose_apply, Matrix.of_apply, star_trivial]
-    exact integral_congr_ae (.of_forall fun ξ => mul_comm _ _)) fun z => ?_
-  have h1 := integral_dotProduct_mul_dotProduct (ν := μ)
-    (fun i k => integrable_centered_mul (β := β) hv i k) z z
-  have h2 : star z ⬝ᵥ limitWinCov μ v β *ᵥ z = bilin (limitWinCov μ v β) z z := by
-    simp only [bilin, dotProduct, Matrix.mulVec, mul_sum, star_trivial]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun k _ => by ring
-  have h3 : bilin (limitWinCov μ v β) z z = _ := h1.symm
-  rw [h2, h3]
-  exact integral_nonneg fun ξ => mul_self_nonneg _
 
 /-- **Section 4.1, support of the limit (the inclusion).** In [a pacing equilibrium](hyp:h), [the
 support of the normal law with the covariance of the gradient lies in the set of `g` with `g i = 0`
