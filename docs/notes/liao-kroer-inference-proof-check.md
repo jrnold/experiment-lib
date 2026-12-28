@@ -18,8 +18,9 @@ Status: all stages of the plan below are done. Every numbered result that the pl
 formalized, including the central limit theorems, the variance estimators, and the A/B test; the
 minimax theorems and a few side results are not (see "What is not formalized"). Findings 1 to 9
 and 11 have Lean counterexamples (for finding 4, Theorem 2 only); every other finding is checked
-by hand, in Python, or both, as each says. No independent review yet. The main text numbers definitions,
-assumptions, lemmas, theorems, and corollaries separately; the e-companion restarts each with
+by hand, in Python, or both, as each says. Two independent reviews (a re-derivation and a
+back-translation of every statement) were done and their corrections applied. The main text
+numbers definitions, assumptions, lemmas, theorems, and corollaries separately; the e-companion restarts each with
 the prefix EC. The remarks EC.1 to EC.5 are numbered here in order of appearance.
 
 ## Summary
@@ -2651,10 +2652,612 @@ results, and the two-buyer uniform market in "Verification" serves Theorem 10.
 
 ## Statement grades
 
-Not yet written: this block is for the back-translation review.
+<!--
+Written by the step-9 back-translation reviewer, who reads only the Lean (docs/proof-check-guide.md,
+section 2). One entry per paper_result alias. scripts/check-grades.py checks this block.
+-->
 
 ```yaml
-[]
+- alias: dual_objective
+  label: Section 2 (standing setup)
+  grade: matched
+  back_translation: |
+    Shared notation for all entries: n ≥ 1 buyers, items in a measure space (Theta, mu), values v_i, budgets b_i, f_beta(theta) = max_i beta_i v_i(theta), fbar(beta) = int f_beta dmu, H(beta) = fbar(beta) - sum_i b_i log beta_i; 'bounded values' means each v_i measurable with 0 ≤ v_i ≤ V everywhere; H_t and 'the sampled market' are the same objects for the supply (1/t) times counting measure on the first t items. The alias: H(beta) as above, for any measure and any b, beta.
+- alias: def_1
+  label: Definition 1
+  grade: matched
+  back_translation: |
+    (x, p) is an equilibrium iff p is mu-integrable and a.e. nonnegative; x_i are a.e. strongly measurable, nonnegative, with sum_i x_i ≤ 1 a.e.; each x_i is a nonnegative essentially bounded bundle with int p x_i ≤ B_i that maximizes int v_i z over all such affordable bundles z (no supply cap); and int p (1 - sum_i x_i) = 0.
+- alias: def_1_iff
+  label: Definition 1
+  grade: side result
+  back_translation: |
+    On a finite measure space with bounded values, int v_i greater than 0 and b_i greater than 0: (x, p) is an equilibrium by demands iff for some beta greater than 0, x allocates a.e. at most one unit only to maximizers of beta_i v_i, all of every item with positive top bid, each buyer spends exactly b_i at prices f_beta, and p = f_beta a.e.
+- alias: def_1_exists
+  label: Definition 1
+  grade: side result
+  back_translation: |
+    On a finite measure space with bounded values, positive means and positive budgets, a Fisher equilibrium in first-order-condition form (beta, x) exists.
+- alias: def_2
+  label: Definition 2
+  grade: matched
+  back_translation: |
+    For finitely many items j with supply sigma each: p_j ≥ 0, x_ij ≥ 0, sum_i x_ij ≤ 1, sum_j p_j (1 - sum_i x_ij) = 0, sigma sum_j x_ij p_j ≤ b_i, and x_i maximizes sum_j z_j v_ij over z ≥ 0 with sigma sum_j z_j p_j ≤ b_i. One price per item (the reading recorded for the printed R^n_{++}).
+- alias: def_2_iff
+  label: Definition 2
+  grade: side result
+  back_translation: |
+    For sigma greater than 0, b greater than 0, bounded values with every buyer valuing some item: (x, p) is a finite Fisher equilibrium iff for some beta, (beta, x) is a first-order-condition equilibrium of the supply sigma times counting measure and p_j = max_i beta_i v_ij.
+- alias: def_3
+  label: Definition 3
+  grade: matched
+  back_translation: |
+    (beta, x) is a pacing equilibrium iff x_i are measurable, a.e. x_i ≥ 0, x_i greater than 0 only if i attains f_beta, sum_i x_i ≤ 1 with equality where f_beta greater than 0; 0 ≤ beta_i ≤ 1; spend int x_i f_beta ≤ b_i; and spend less than b_i forces beta_i = 1. The price is f_beta.
+- alias: def_3_exists
+  label: Definition 3
+  grade: side result
+  back_translation: |
+    On a finite measure space with bounded values and b greater than 0, a pacing equilibrium exists.
+- alias: def_3_unique
+  label: Definition 3
+  grade: side result
+  back_translation: |
+    With bounded values and b greater than 0, two pacing equilibria of the same market have the same multipliers.
+- alias: def_4
+  label: Definition 4
+  grade: matched
+  back_translation: |
+    Finite pacing equilibrium: beta in [0,1]^n, x_ij in [0,1], p_j = max_i beta_i v_ij, x_ij greater than 0 only for a highest bidder, sigma sum_j x_ij p_j ≤ b_i, sum_i x_ij ≤ 1, spend less than b_i forces beta_i = 1, and p_j greater than 0 forces sum_i x_ij = 1.
+- alias: def_4_iff
+  label: Definition 4
+  grade: side result
+  back_translation: |
+    For sigma greater than 0, (beta, p, x) is a finite pacing equilibrium iff (beta, x) is a pacing equilibrium of sigma times counting measure and p_j = max_i beta_i v_ij.
+- alias: assumption_1
+  label: Assumption 1
+  grade: matched
+  back_translation: |
+    fbar is twice continuously differentiable at beta (hence in a neighborhood).
+- alias: assumption_2
+  label: Assumption 2
+  grade: matched
+  back_translation: |
+    For every i with beta_i = 1, the leftover b_i - int x_i f_beta is positive.
+- alias: normalization
+  label: Normalization (E-Companion B)
+  grade: matched
+  back_translation: |
+    b_i greater than 0, sum_i b_i = 1, and int v_i dmu = 1 for all i.
+- alias: normalization_box
+  label: Normalization (E-Companion B)
+  grade: side result
+  back_translation: |
+    Probability supply, bounded values, sum_i b_i = 1, int v_i in [1/2, 2], (beta, x) a Fisher equilibrium: then b_i/2 ≤ beta_i ≤ 2 for all i.
+- alias: eq_17
+  label: Equation (17)
+  grade: matched
+  back_translation: |
+    For b greater than 0 and a pacing equilibrium (beta, x): int x_i v_i + (b_i - int x_i f_beta) = b_i / beta_i.
+- alias: lemma_1
+  label: Lemma 1
+  grade: matched
+  back_translation: |
+    Finite supply measure, bounded values, b greater than 0, (beta, x) a pacing equilibrium, H twice continuously differentiable at beta: the gradient of H at beta is -delta (delta_i the leftover budget), grad H is differentiable at beta, and the Hessian applied to beta is (b_i/beta_i)_i.
+- alias: thm_15_counterexample
+  label: Theorem 15
+  grade: counterexample
+  back_translation: |
+    Items [0,1] with Lebesgue supply (no atoms), three buyers with constant values (2,1,1), any b, beta = (1,1,1): H is differentiable at beta, the bid gap is positive for every item, and on every item two distinct buyers (the second and third) bid the same. So (i) and (ii) hold and (iii) as printed fails.
+- alias: thm_15_counterexample_worthless
+  label: Theorem 15
+  grade: counterexample
+  back_translation: |
+    Items [0,1] with Lebesgue supply; items above 1/2 are worth (2,1) to two buyers, the others 0 to both, so both mean values are positive. For any b: H is differentiable at beta = (1,1) and the bid gap is 0 on a set of measure 1/2. So (i) holds and (ii) fails.
+- alias: thm_15
+  label: Theorem 15
+  grade: repair
+  back_translation: |
+    Finite supply, bounded values, beta greater than 0, and a.e. some buyer has positive value: equivalent are (i) H differentiable at beta; (ii) bid gap (top bid minus second bid, second bid 0 if n = 1) positive a.e.; (iii) a.e. no two distinct buyers both attain the top bid. Under (ii), a.e. f_beta is differentiable in beta with gradient (v_i 1{i strictly highest})_i and the gradient of fbar at beta is its integral. Any b.
+- alias: thm_16_counterexample
+  label: Theorem 16
+  grade: counterexample
+  back_translation: |
+    Items (k,u) in N x [0,1] with supply (mass 2^-(k+1) on k) times Lebesgue, which has no atoms; buyer values 1 + 1/(k+1) and 1; any b, beta = (1,1): int 1/bidgap is finite, H is not differentiable on any neighborhood of beta, and H is not C^1 at beta. Refutes condition (i) under the reading 'C^2 near beta'. The item space is not literally a subset of R^D, but is measure-isomorphic to [0,1] with a step-function value (not stated in Lean). Parts (ii) and (iii) are untouched.
+- alias: thm_EC_1
+  label: Theorem EC.1
+  grade: matched
+  back_translation: |
+    Finite supply, bounded values, beta greater than 0, H differentiable at all points near beta, and the lower integral of 1/bidgap(beta,.) finite (bidgap 0 counts as infinity): grad fbar is differentiable at beta with derivative 0, and grad H is differentiable at beta with derivative diag(b_i / beta_i^2). Any b, beta need not be an equilibrium.
+- alias: example_EC_1
+  label: Example EC.1
+  grade: matched
+  back_translation: |
+    Finite supply, values a.e. in a finite set S of vectors, bid gap at beta positive a.e.: there is eps greater than 0 with bidgap ≥ eps a.e., and int 1/bidgap is finite.
+- alias: example_EC_2_counterexample
+  label: Example EC.2
+  grade: counterexample
+  back_translation: |
+    Values are the coordinates of a point with density 2 on the two triangles {0≤v1, 2v1≤v2≤1} and {0≤v2, 2v2≤v1≤1}. At beta = (1,4), fbar = 7/4, while the printed first branch equals 11.
+- alias: example_EC_2
+  label: Example EC.2
+  grade: repair
+  back_translation: |
+    Same supply: for a ≥ 0, b greater than 0, 2a ≤ b, fbar(a,b) = (5/12) b + a^2/(3b).
+- alias: example_EC_2_third
+  label: Example EC.2
+  grade: repair
+  back_translation: |
+    Same supply: for a greater than 0, b ≥ 0, 2b ≤ a, fbar(a,b) = (5/12) a + b^2/(3a), the corrected third region. Agrees with (a+b)/3 at a = 2b.
+- alias: example_EC_2_middle
+  label: Example EC.2
+  grade: matched
+  back_translation: |
+    Same supply: for a, b ≥ 0 with a ≤ 2b and b ≤ 2a, fbar(a,b) = (a+b)/3, the printed middle branch (on the closed region).
+- alias: example_EC_2_hessian
+  label: Example EC.2
+  grade: repair
+  back_translation: |
+    Same supply: for a greater than 0 and 2a less than b, near (a,b) the partial derivatives of fbar are 2a/(3b) and 5/12 - a^2/(3b^2); their partial derivatives at (a,b) are 2/(3b), -2a/(3b^2) and 2a^2/(3b^3). The example's further claims (where the gap integral is finite, non-differentiability on the ray b = 2a) are not stated.
+- alias: lemma_EC_1_counterexample
+  label: Lemma EC.1
+  grade: counterexample
+  back_translation: |
+    Items uniform on the unit square, values of two buyers are the coordinates (vbar = 1). H is differentiable at every positive beta for every b, so beta = (2,1) and beta' = (1,2) lie in a neighborhood on which H is differentiable. There is a set of items of positive measure on which ||beta' - beta||_inf ≤ bidgap(beta,theta)/vbar, and the unique subgradients of f(theta,.) at beta and beta' differ. Refutes the first bullet; the second bullet is untouched.
+- alias: lemma_EC_1_constant
+  label: Lemma EC.1
+  grade: repair
+  back_translation: |
+    Values w in [0,V]^n: if 2 V ||beta' - beta||_inf less than bidgap(beta,w), every subgradient of b → max_i b_i w_i at beta' equals the vector (w_i 1{i strictly highest at beta})_i.
+- alias: lemma_EC_1_lipschitz
+  label: Lemma EC.1
+  grade: matched
+  back_translation: |
+    Values w in [0,V]^n and bidgap(beta,w) greater than 0: for any subgradients g at beta and g' at beta', ||g' - g||_2 ≤ 6 V^2 (1/bidgap(beta,w)) ||beta' - beta||_2.
+- alias: sec_B_1_value
+  label: Section B.1 (scale invariance of LFM)
+  grade: matched
+  back_translation: |
+    If (beta, x) is a Fisher equilibrium (first-order form) and alpha_i greater than 0, then (beta/alpha, x) is one for values alpha_i v_i, and the prices are unchanged.
+- alias: sec_B_1_budget_supply
+  label: Section B.1 (scale invariance of LFM)
+  grade: matched
+  back_translation: |
+    If (beta, x) is a Fisher equilibrium and a1, a2 greater than 0, then ((a1/a2) beta, x) is one for budgets a1 b and supply a2 mu, with prices (a1/a2) times the old ones.
+- alias: sec_B_1_value_observed
+  label: Section B.1 (scale invariance of LFM)
+  grade: matched
+  back_translation: |
+    A finite Fisher equilibrium (x, p) stays one when each v_i is multiplied by alpha_i greater than 0.
+- alias: sec_B_1_budget_supply_observed
+  label: Section B.1 (scale invariance of LFM)
+  grade: matched
+  back_translation: |
+    A finite Fisher equilibrium (x, p) for (b, v, sigma) gives (x, (a1/a2) p) for (a1 b, v, a2 sigma), a1, a2 greater than 0.
+- alias: sec_E_1
+  label: Section E.1 (scale invariance of FPPE)
+  grade: matched
+  back_translation: |
+    For alpha greater than 0: (beta, x) is a pacing equilibrium of (alpha mu, v, alpha b) iff it is one of (mu, v, b).
+- alias: sec_E_1_observed
+  label: Section E.1 (scale invariance of FPPE)
+  grade: matched
+  back_translation: |
+    A finite pacing equilibrium (beta, p, x) for (b, v, sigma) is one for (alpha b, v, alpha sigma), alpha greater than 0.
+- alias: lemma_EC_5_lipschitz
+  label: Lemma EC.5
+  grade: matched
+  back_translation: |
+    Probability supply (including empirical), bounded values, b greater than 0, beta, beta' in the box prod [b_i/2, 2]: |H(beta') - H(beta)| ≤ (2n + V) ||beta' - beta||_inf. No normalization.
+- alias: lemma_EC_5_lipschitz_l2
+  label: Lemma EC.5
+  grade: matched
+  back_translation: |
+    Same hypotheses: |H(beta') - H(beta)| ≤ (V + 2 sqrt n) ||beta' - beta||_2.
+- alias: lemma_EC_5_strongly_convex
+  label: Lemma EC.5
+  grade: matched
+  back_translation: |
+    Finite supply, bounded values, 0 less than c ≤ b_i: H is strongly convex on the box with modulus c/4 in the sup norm.
+- alias: claim_EC_1
+  label: Claim EC.1
+  grade: matched
+  back_translation: |
+    Probability supplies mu, mu' with bounded values, H and H' their dual objectives, b greater than 0, beta the Fisher multipliers of mu, L = 2n + V, X subset S subset box, every point of S within nu (sup norm) of X, beta in X. If the (delta + L nu)-minimizers of H' on X are (eps - L nu)-minimizers of H on X, then the delta-minimizers of H' on S are eps-minimizers of H on S.
+- alias: claim_EC_2
+  label: Claim EC.2
+  grade: matched
+  back_translation: |
+    Same H, H', b greater than 0, beta any point of the box, S = {y in box : H(y) ≤ H(beta) + a}, delta ≥ 0, 0 ≤ eps less than a. If the delta-minimizers of H' on S are eps-minimizers of H on S, then the delta-minimizers of H' on the box are delta-minimizers of H' on S.
+- alias: sec_4_4_counterexample
+  label: Section 4.4 (budget-split design)
+  grade: counterexample
+  back_translation: |
+    One buyer, all values 1, 0 less than pi less than 1, pi ≠ 1/2, any positive t1, t0, m: the arm with budget pi/2 and supply pi/t1 has revenue (supply times sum of prices, in every equilibrium) pi/2, the arm with (1-pi)/2 and (1-pi)/t0 has (1-pi)/2, the global market with budget 1/2 and supply 1/m has 1/2; so the difference of arm revenues is not the zero effect.
+- alias: sec_4_4_counterexample_half
+  label: Section 4.4 (budget-split design)
+  grade: counterexample
+  back_translation: |
+    One buyer with budget 1/2, pi = 1/2, treated values 1, control values 1/4: arm revenues are 1/4 and 1/8, global revenues 1/2 and 1/4; the arm difference 1/8 is half the effect 1/4.
+- alias: sec_4_4
+  label: Section 4.4 (budget-split design)
+  grade: side result
+  back_translation: |
+    Idealized arms: each arm holds the fraction pi (or 1-pi) of every item of a fixed finite list (values scaled by the share, budgets by the share). Then arm multipliers equal those of the unsplit markets and REV1/pi - REV0/(1-pi) equals the difference of the unsplit revenues. No randomization of items.
+- alias: sec_4_4_limits
+  label: Section 4.4 (budget-split design)
+  grade: repair
+  back_translation: |
+    Budget split sample: for each arm w an i.i.d. item stream with law s (the two streams independent), i.i.d. Bernoulli(pi) assignments independent of the items, arm w using the first N_w(t) items of its stream, N_w(t) the number assigned to w among the first t. Bounded values, b greater than 0, limit pacing equilibria in both markets. Almost surely, for any multipliers and prices that are eventually pacing equilibria with budgets share_w b and supply share_w/N_w(t): with R_w(t) = (share_w/N_w) sum of prices, R_1 - R_0 → pi REV1 - (1-pi) REV0 and R_1/pi - R_0/(1-pi) → REV1 - REV0.
+- alias: thm_2_counterexample
+  label: Theorem 2
+  grade: counterexample
+  back_translation: |
+    For every K ≥ 0 there is c greater than 0 with: one buyer, budget 1, values c or 2c with probability 1/2, V = 2c, t = 1 satisfies t ≥ 2V^2 log(4/(1/2)), and for every equilibrium of the population and of every one-item sample, |NSW_sample - NSW*| exceeds K V (sqrt(log((1+V))) + sqrt(log 2)). So the printed bound fails surely without normalization. Two-atom supply.
+- alias: thm_2
+  label: Theorem 2
+  grade: repair
+  back_translation: |
+    i.i.d. items from a probability supply, normalized market (sum b = 1, E v_i = 1), bounded values, Fisher multipliers exist, t ≥ 1, 0 less than eta less than 1, t ≥ 2V^2 log(4n/eta): with (outer) probability at least 1 - eta, the sampled market has an equilibrium and every one has |NSW_t - NSW*| ≤ 8 V (sqrt(n log((n+V) t)) + sqrt(log(1/eta))) / sqrt t, NSW = sum b_i log u_i.
+- alias: thm_2_explicit
+  label: Theorem 2
+  grade: repair
+  back_translation: |
+    Same hypotheses with any eta greater than 0: with probability at least 1 - eta, existence and for every sample equilibrium |NSW_t - NSW*| ≤ 2/sqrt t + V sqrt(2 (log(4/eta) + n log(1 + 2 sqrt t (2n + V))) / t).
+- alias: thm_3
+  label: Theorem 3
+  grade: repair
+  back_translation: |
+    Normalized market, bounded values, i.i.d. sample of size t ≥ 1, 0 less than c ≤ b_i, eps greater than 0, 0 ≤ delta ≤ eps/2, 0 less than alpha ≤ 1, t ≥ 512 V^2 min(1/(c eps), 1/eps^2) (n log(16(2n+V)/(eps-delta)) + log(1/alpha)): with (outer) probability ≥ 1 - alpha, every point of the box that is a delta-minimizer of H_t over the positive orthant is an eps-minimizer of H over the positive orthant (and in the box).
+- alias: cor_1_counterexample
+  label: Corollary 1
+  grade: counterexample
+  back_translation: |
+    One buyer, budget 1, values 2 - 10^-4 or 10^-4 with probability 1/2 (normalized, V = 2, beta* = 1). For every K ≥ 0, with eps = 1000, delta = 0, alpha = 1/10, b = 1 the printed sample-size condition with constant K holds at t = 1 (its bracket log(64/1000) + log 10 is negative), yet the probability that the one-item sample has an equilibrium with H(beta_t) ≤ H(beta*) + 1000 is at most 1/2, and that of |beta_t - beta*| ≤ sqrt(8000) is at most 1/2 (claimed ≥ 4/5). The failure uses a tolerance so large that the printed condition is vacuous.
+- alias: cor_1
+  label: Corollary 1
+  grade: repair
+  back_translation: |
+    Normalized market, bounded values, i.i.d. sample of size t ≥ 1, 0 less than c ≤ b_i, eps greater than 0, 0 less than alpha ≤ 1, t ≥ the Theorem 3 bound with delta = 0 and constant 512, and t ≥ 2V^2 log(2n/alpha): with (outer) probability ≥ 1 - 2 alpha, the sample has an equilibrium and every one has H(beta_t) ≤ H(beta*) + eps, |beta_t - beta*|_2 ≤ sqrt(8 eps/c), |u_t - u*|_2 ≤ (4/c) sqrt(8 eps/c).
+- alias: cor_2_counterexample
+  label: Corollary 2
+  grade: counterexample
+  back_translation: |
+    One buyer, budget 1, values 2 - 10^-4 or 10^-4 with probability 1/2 (normalized, V = 2, beta* = 1). For every K ≥ 0, with eps = 1000, delta = 0, alpha = 1/10, b = 1 the printed sample-size condition with constant K holds at t = 1 (its bracket log(64/1000) + log 10 is negative), yet the probability that the one-item sample has an equilibrium with H(beta_t) ≤ H(beta*) + 1000 is at most 1/2, and that of |beta_t - beta*| ≤ sqrt(8000) is at most 1/2 (claimed ≥ 4/5). The failure uses a tolerance so large that the printed condition is vacuous.
+- alias: cor_2
+  label: Corollary 2
+  grade: repair
+  back_translation: |
+    Normalized market, bounded values, i.i.d. sample of size t ≥ 1, 0 less than c ≤ b_i, eps greater than 0, 0 less than alpha ≤ 1, t ≥ the Theorem 3 bound with delta = 0 and constant 512, and t ≥ 2V^2 log(2n/alpha): with (outer) probability ≥ 1 - 2 alpha, the sample has an equilibrium and every one has H(beta_t) ≤ H(beta*) + eps, |beta_t - beta*|_2 ≤ sqrt(8 eps/c), |u_t - u*|_2 ≤ (4/c) sqrt(8 eps/c).
+- alias: sec_3_3_bias
+  label: Section 3.3 (negative bias of NSW)
+  grade: regularity
+  back_translation: |
+    Probability supply, bounded values, b greater than 0, Fisher equilibrium in the limit. Let F be an integrable function of t ≥ 1 i.i.d. items that a.s. equals sum b_i log u_i of an equilibrium of the sample (so a.s. one exists). Then E F ≤ NSW*.
+- alias: sec_3_3_monotone
+  label: Section 3.3 (negative bias of NSW)
+  grade: regularity
+  back_translation: |
+    With F and F' such integrable sample NSW functions for t and t+1 items: E F ≤ E F'.
+- alias: thm_9_counterexample
+  label: Theorem 9
+  grade: counterexample
+  back_translation: |
+    For odd t and every C there is B ≥ 1: one buyer with value 0 or 1 (probability 1/2) and budget B has beta = 1 in the limit and in every sample, and for every sample |REV_t - REV*| greater than C * 1 * sqrt 1 * (1 + 2 (1/2) 1 + 1) / (B sqrt t). This refutes a constant uniform over markets (B depends on C); it does not contradict an O_p statement for one fixed market.
+- alias: thm_9_beta_dominated
+  label: Theorem 9
+  grade: repair
+  back_translation: |
+    i.i.d. sample of size t ≥ 1, bounded values, 0 less than c ≤ b_i, limit pacing equilibrium beta: there is an integrable G ≥ 0 with E G ≤ V^2/(c^2 t) such that a.s. every sample pacing equilibrium beta_t has |beta_t - beta|_2^2 ≤ G.
+- alias: thm_9_revenue_dominated
+  label: Theorem 9
+  grade: repair
+  back_translation: |
+    Same hypotheses: an integrable G ≥ 0 with E G ≤ 2V^2 (V^2/c^2 + 1)/t bounds (REV_t - REV*)^2 for every sample equilibrium, a.s.
+- alias: thm_9_beta
+  label: Theorem 9
+  grade: repair
+  back_translation: |
+    Same hypotheses, beta_t(omega) any a.s. sample equilibrium multipliers: the lower integral of |beta_t - beta|_2^2 is at most V^2/(c^2 t).
+- alias: thm_9_revenue
+  label: Theorem 9
+  grade: repair
+  back_translation: |
+    Same: the lower integral of (REV_t - REV*)^2 is at most 2V^2 (V^2/c^2 + 1)/t.
+- alias: lemma_EC_4_i
+  label: Lemma EC.4
+  grade: matched
+  back_translation: |
+    Normalized market, bounded values, t ≥ 1 i.i.d. items, eta greater than 0, t ≥ 2V^2 log(2n/eta): P(all sample mean values in [1/2,2]) ≥ 1 - eta, and on that event the sample has a Fisher equilibrium and all its multipliers lie in the box.
+- alias: lemma_EC_4_ii
+  label: Lemma EC.4
+  grade: matched
+  back_translation: |
+    Normalized market, i.i.d. sequence: a.s. for all large t the first-t-items market has an equilibrium and all its multipliers lie in the box.
+- alias: thm_1
+  label: Theorem 1
+  grade: matched
+  back_translation: |
+    Probability supply, i.i.d. items, bounded values, any positive budgets, (beta, x) a limit Fisher equilibrium (so every mean value is positive); no normalization of budgets or values. A.s.: equilibria of the first-t markets exist for all large t, and along every sequence that is eventually an equilibrium, beta_t → beta, u_t,i → u_i, sum b_i log u_t,i → sum b_i log u_i.
+- alias: thm_1_approximate
+  label: Theorem 1
+  grade: matched
+  back_translation: |
+    Probability supply, i.i.d. items, bounded values, any positive budgets, (beta, x) a limit Fisher equilibrium (so every mean value is positive); no normalization of budgets or values. A.s.: for all T_k → infinity, e_k → eps, and y_k eventually an e_k-minimizer of H_{T_k} over the positive orthant with y_k → z: z is an eps-minimizer of H over the positive orthant, and z = beta if eps = 0.
+- alias: thm_EC_4
+  label: Theorem EC.4
+  grade: matched
+  back_translation: |
+    Same statement as thm_1 (no normalization): a.s. existence of sample equilibria for large t and convergence of multipliers, utilities and log Nash welfare.
+- alias: thm_EC_4_iii
+  label: Theorem EC.4
+  grade: matched
+  back_translation: |
+    Same statement as thm_1_approximate (no normalization): cluster points of e_k-optimal sample solutions (e_k → eps) are eps-optimal for H, and equal beta when eps = 0.
+- alias: thm_8
+  label: Theorem 8
+  grade: matched
+  back_translation: |
+    Bounded values, b greater than 0, i.i.d. items, limit pacing equilibrium beta. A.s.: along any T → infinity and any multipliers that are eventually pacing equilibria of the first-T market, beta' → beta and average price → int f_beta.
+- alias: lemma_EC_6
+  label: Lemma EC.6
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, beta greater than 0, H differentiable at beta, beta_t → beta in probability, g_t^tau any a.s. subgradient of max_i b_i v_i(theta^tau) at beta_t. Then (1/t) sum_tau g_i → E[grad_i f(beta)] and (1/t) sum g_i g_k → E[grad_i grad_k] in probability, grad_i = v_i 1{i strictly highest}.
+- alias: thm_4
+  label: Theorem 4
+  grade: regularity
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit Fisher equilibrium, (beta_t, x_t) an equilibrium of the t-sample with probability → 1, NSW_t a.e. measurable for t ≥ 1: sqrt t (NSW_t - NSW*) → N(0, Var_s f_beta) in distribution. No smoothness.
+- alias: thm_5_beta
+  label: Theorem 5
+  grade: regularity
+  back_translation: |
+    Same sampling, fbar C^2 at beta, beta_t a.e. measurable: sqrt t (beta_t - beta) → N(0, E[D D']) with D = -Hess H(beta)^-1 (grad f - E grad f).
+- alias: thm_5_utility
+  label: Theorem 5
+  grade: regularity
+  back_translation: |
+    Same, sample utilities a.e. measurable: sqrt t (u_t - u) → N(0, diag(b/beta^2) E[DD'] diag(b/beta^2)).
+- alias: thm_5_covariance
+  label: Theorem 5
+  grade: matched
+  back_translation: |
+    Finite supply, bounded values, beta greater than 0, fbar C^2 at beta: E[DD'] = Hess H^-1 Cov(grad f_beta) Hess H^-1.
+- alias: thm_7_variance
+  label: Theorem 7
+  grade: side result
+  back_translation: |
+    i.i.d. items, bounded values, any multiplier estimates beta_t → beta in probability: the sample variance of the t prices max_i beta_t,i v_i(theta^tau) (divisor t) → Var_s f_beta in probability. A proof step: consistency of beta_t is a hypothesis, and thm_7_variance_equilibrium proves the claim for equilibrium prices in full.
+- alias: thm_7_variance_equilibrium
+  label: Theorem 7
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, (beta, x) the limit Fisher equilibrium, and (beta_t, x_t) equilibria of the sampled markets: the sample variance (divisor t) of the t equilibrium prices max_i beta_t,i v_i(theta^tau) → Var_s max_i beta_i v_i in probability.
+- alias: thm_7
+  label: Theorem 7
+  grade: extra hypothesis
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit Fisher equilibrium (beta, x), equilibria of the sampled markets, NSW_t a.e. measurable for t ≥ 1, alpha less than 1, Phi(z) = 1 - alpha/2, and Var_s max_i beta_i v_i greater than 0: P(NSW* in NSW_t +- z sigma_t/sqrt t) → 1 - alpha, sigma_t^2 the sample variance of equilibrium prices. The added hypothesis the paper's setting does not entail is the positive variance; measurability is a side condition.
+- alias: thm_10_beta_expansion
+  label: Theorem 10
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. sqrt t (beta_t - beta) - t^-1/2 sum_{tau less than t} D(theta^tau) → 0 in probability, D(theta) = -K (grad f_beta(theta) - E grad f_beta), K = (P Hess P + I - P)^-1 - (I - P), P = diag 1{beta_i less than 1}.
+- alias: thm_10_revenue_expansion
+  label: Theorem 10
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. sqrt t (REV_t - REV*) - t^-1/2 sum D_REV(theta^tau) → 0 in probability, D_REV = f_beta - E f_beta + (E grad f_beta)' D; REV_t is the average sample price. D(theta) = -K (grad f_beta(theta) - E grad f_beta), K = (P Hess P + I - P)^-1 - (I - P), P = diag 1{beta_i less than 1}.
+- alias: thm_10_beta
+  label: Theorem 10
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. sqrt t (beta_t - beta) → N(0, E[DD']). D(theta) = -K (grad f_beta(theta) - E grad f_beta), K = (P Hess P + I - P)^-1 - (I - P), P = diag 1{beta_i less than 1}.
+- alias: thm_10_revenue
+  label: Theorem 10
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. sqrt t (REV_t - REV*) → N(0, E[D_REV^2]). D(theta) = -K (grad f_beta(theta) - E grad f_beta), K = (P Hess P + I - P)^-1 - (I - P), P = diag 1{beta_i less than 1}.
+- alias: thm_10_covariance
+  label: Theorem 10
+  grade: matched
+  back_translation: |
+    Finite supply, bounded values, beta greater than 0, fbar C^2 at beta, any set J of buyers: E[D_J D_J'] = K Cov(grad f_beta) K with K = (P_J Hess H P_J + I - P_J)^-1 - (I - P_J), which is (P Hess P)^+ when the J block of the Hessian is invertible (b greater than 0).
+- alias: cor_3
+  label: Corollary 3
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. For any eps_t → 0 with eps_t ≥ 0 eventually: P({i : beta_t,i less than 1 - eps_t} ≠ {i : beta_i less than 1}) → 0. No sqrt t eps_t condition.
+- alias: cor_EC_1_utility
+  label: Corollary EC.1
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. sqrt t (b/beta_t - b/beta) → N(0, diag(b/beta^2) E[DD'] diag(b/beta^2)). D(theta) = -K (grad f_beta(theta) - E grad f_beta), K = (P Hess P + I - P)^-1 - (I - P), P = diag 1{beta_i less than 1}.
+- alias: cor_EC_1_leftover
+  label: Corollary EC.1
+  grade: regularity
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. If the sample leftover vectors are a.e. measurable: sqrt t (delta_t - delta) → N(0, A Cov(grad f_beta) A'), A = I - Hess K. D(theta) = -K (grad f_beta(theta) - E grad f_beta), K = (P Hess P + I - P)^-1 - (I - P), P = diag 1{beta_i less than 1}.
+- alias: cor_EC_1_nsw
+  label: Corollary EC.1
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. sqrt t (sum b log(b/beta_t) - sum b log(b/beta)) → N(0, c' E[DD'] c), c_i = b_i/beta_i. D(theta) = -K (grad f_beta(theta) - E grad f_beta), K = (P Hess P + I - P)^-1 - (I - P), P = diag 1{beta_i less than 1}.
+- alias: lemma_EC_23_unpaced
+  label: Lemma EC.23
+  grade: matched
+  back_translation: |
+    Sampling and pacing hypotheses as in Theorem 10 with C^2 but the positive-leftover condition only for buyer i: if beta_i = 1 and delta_i greater than 0 then P(beta_t,i ≠ 1) → 0.
+- alias: lemma_EC_23_leftover
+  label: Lemma EC.23
+  grade: matched
+  back_translation: |
+    Same sampling, no smoothness: if beta_i less than 1 then P(sample leftover of i ≠ 0) → 0.
+- alias: eq_22_25_paced
+  label: Equations (22) to (25) (plug-in estimators)
+  grade: matched
+  back_translation: |
+    The estimated paced set {i : beta_i less than 1 - eps}.
+- alias: eq_22_25_hessian
+  label: Equations (22) to (25) (plug-in estimators)
+  grade: matched
+  back_translation: |
+    H^_ik = [H_t(y+eps e_i+eps e_k) - H_t(y+eps e_i-eps e_k) - H_t(y-eps e_i+eps e_k) + H_t(y-eps e_i-eps e_k)]/(4 eps^2).
+- alias: eq_22_25_pinv
+  label: Equations (22) to (25) (plug-in estimators)
+  grade: matched
+  back_translation: |
+    The Moore-Penrose inverse of P^ H^ P^, P^ = diag 1{y_i less than 1 - eps2}, H^ with step eps1.
+- alias: eq_22_25_beta
+  label: Equations (22) to (25) (plug-in estimators)
+  grade: matched
+  back_translation: |
+    (1/t) sum_tau D^_tau D^_tau', D^_tau = -K (mu_tau - mubar), mu_tau,i = x_i,tau v_i(theta^tau), for any matrix K (to be taken as the pseudo-inverse) and allocation x.
+- alias: eq_22_25_beta_sandwich
+  label: Equations (22) to (25) (plug-in estimators)
+  grade: matched
+  back_translation: |
+    With K the pseudo-inverse above, the estimator equals K Omega^ K, Omega^ the sample covariance (divisor t) of mu_tau.
+- alias: eq_22_25_revenue
+  label: Equations (22) to (25) (plug-in estimators)
+  grade: matched
+  back_translation: |
+    (1/t) sum (p_tau - average price + mubar' D^_tau)^2, p_tau = max_i beta_i v_i(theta^tau).
+- alias: lemma_EC_13
+  label: Lemma EC.13
+  grade: regularity
+  back_translation: |
+    Finite probability, random criteria psi_t, phi differentiable near beta0 with gradient differentiable at beta0, sqrt t (betahat - beta0) = O_p(1), each psi_t(omega) Lipschitz on a fixed ball around beta0 (added side condition), and for every delta_t → 0 positive and eta greater than 0 the probability that some beta within delta_t of beta0, where psi_t is differentiable, has ||grad(psi_t - phi)(beta) - grad(psi_t - phi)(beta0)|| greater than eta (t^-1/2 + ||beta - beta0||) tends to 0; eps_t → 0, eventually greater than 0, sqrt t eps_t → infinity. Then the central second differences of psi_t at betahat → Hess phi(beta0) entrywise in probability. No limit law or nonsingularity assumed.
+- alias: lemma_EC_13_market
+  label: Lemma EC.13
+  grade: side result
+  back_translation: |
+    Pacing sampling, b greater than 0, fbar C^2, eps_t → 0 positive with sqrt t eps_t → infinity: the numerical Hessian of H_t at beta_t → Hess H(beta) in probability.
+- alias: thm_12_beta
+  label: Theorem 12
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. With eps1 → 0 positive, sqrt t eps1 → infinity, eps2 → 0 nonnegative: the plug-in covariance (sample allocations x_t) → E[DD'] entrywise in probability. D(theta) = -K (grad f_beta(theta) - E grad f_beta), K = (P Hess P + I - P)^-1 - (I - P), P = diag 1{beta_i less than 1}.
+- alias: thm_12_revenue
+  label: Theorem 12
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. Same rates: the plug-in revenue variance → E[D_REV^2] in probability.
+- alias: eq_26_counterexample
+  label: Equation (26)
+  grade: counterexample
+  back_translation: |
+    One buyer, budget 1/2, values 3/2 or 1/2 (probability 1/2), paced with beta = 1/2: there are 0 less than alpha less than 1, q with P(chi^2_1 ≤ q) = 1 - alpha and c ≠ 1 - alpha, and sample equilibria, such that P(1/2 in beta_t + (q/sqrt t) Sigma^^(1/2) B) → c while with radius sqrt q/sqrt t it → 1 - alpha. Two-atom supply.
+- alias: eq_26_printed
+  label: Equation (26)
+  grade: counterexample
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. If moreover every buyer is paced, E[DD'] is nonsingular, the plug-in rates hold, alpha less than 1 and P(chi^2_n ≤ q) = 1 - alpha: P(beta in beta_t + (q/sqrt t) Sigma^^(1/2) B) → P(chi^2_n ≤ q^2), which differs from 1 - alpha when q ≠ 1.
+- alias: eq_26_beta
+  label: Equation (26)
+  grade: repair
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. If E[DD'] + I - P is invertible, some buyer is paced, the plug-in rates hold, alpha less than 1 and P(chi^2_k ≤ q) = 1 - alpha with k the number paced: P(beta in beta_t + (sqrt q/sqrt t) Sigma^^(1/2) B) → 1 - alpha, B the unit ball.
+- alias: eq_26_revenue
+  label: Equation (26)
+  grade: repair
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. If E[D_REV^2] greater than 0, vhat_t is any consistent estimator of it (hypothesis), alpha less than 1, Phi(z) = 1 - alpha/2: P(REV* in REV_t +- z sqrt(vhat_t/t)) → 1 - alpha. The plug-in estimator is not substituted here.
+- alias: eq_26_revenue_plugin
+  label: Equation (26)
+  grade: repair
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. If E[D_REV^2] greater than 0, eps1 → 0 positive, sqrt t eps1 → infinity, eps2 → 0 nonnegative, alpha less than 1, Phi(z) = 1 - alpha/2: P(REV* in REV_t +- z sigma^_REV/sqrt t) → 1 - alpha, sigma^2_REV the plug-in estimator of Equation (25) from the sample multipliers and allocations. The added condition is the nondegeneracy E[D_REV^2] greater than 0.
+- alias: sec_4_3_1_price
+  label: Section 4.3.1 (Hessian-free estimators)
+  grade: matched
+  back_translation: |
+    For a set J (paced): the top bid if some buyer outside J attains it, else 0.
+- alias: sec_4_3_1_revenue
+  label: Section 4.3.1 (Hessian-free estimators)
+  grade: matched
+  back_translation: |
+    Sample variance (divisor t) of those truncated prices over the t items.
+- alias: sec_4_3_1_beta
+  label: Section 4.3.1 (Hessian-free estimators)
+  grade: matched
+  back_translation: |
+    P_J diag(beta^2/b) Omega^ diag(beta^2/b) P_J.
+- alias: thm_13_beta
+  label: Theorem 13
+  grade: matched
+  back_translation: |
+    Finite supply, bounded values, b greater than 0, beta greater than 0, fbar C^2 at beta, int 1/bidgap finite, any J: E[D_J D_J'] = P_J diag(beta^2/b) Cov(grad f_beta) diag(beta^2/b) P_J.
+- alias: thm_13_revenue
+  label: Theorem 13
+  grade: matched
+  back_translation: |
+    Limit pacing equilibrium, probability supply, b greater than 0, C^2, int 1/bidgap finite: E[D_REV^2] = Var(truncated price at beta with J the paced set).
+- alias: thm_13_revenue_consistent
+  label: Theorem 13
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. With eps_t → 0 nonnegative: the truncated-price sample variance with estimated paced set → Var(truncated price) in probability (no gap condition, no sqrt t eps condition).
+- alias: thm_13_beta_consistent
+  label: Theorem 13
+  grade: matched
+  back_translation: |
+    i.i.d. items, bounded values, b greater than 0, limit pacing equilibrium beta, fbar C^2 at beta, every buyer with beta_i = 1 has positive leftover, and for each t ≥ 1 a.s. (beta_t, x_t) is a pacing equilibrium of the first-t market. With eps_t → 0 nonnegative: the Hessian-free covariance with estimated set → P diag(beta^2/b) Cov(grad f) diag(beta^2/b) P in probability.
+- alias: thm_14_counterexample
+  label: Theorem 14
+  grade: counterexample
+  back_translation: |
+    One buyer with budget 2, control value 1/2, treated value 1/2 or 3/2 (probability 1/2 each), pi = 1/2 (SMO and SCS hold): for every such sample outcome, sqrt t (R_1 - R_0 - (REV1 - REV0)) with R_w = (share_w/N_w) sum of prices is not bounded in probability and converges to no N(0, sigma^2).
+- alias: thm_14_printed
+  label: Theorem 14
+  grade: counterexample
+  back_translation: |
+    Budget-split sample as in Section 4.4 (two independent i.i.d. streams, arm sizes N_w(t) from Bernoulli(pi) assignments), bounded values, b greater than 0, limit pacing equilibria, C^2 and positive leftover for unpaced buyers in both markets, and for every w, t a.s. when N_w greater than 0 the arm quantities form a finite pacing equilibrium with budgets share_w b and supply share_w/N_w. If pi REV1 - (1-pi) REV0 ≠ REV1 - REV0, then sqrt t (R_1 - R_0 - tau) is not bounded in probability.
+- alias: thm_14
+  label: Theorem 14
+  grade: repair
+  back_translation: |
+    Budget-split sample as in Section 4.4 (two independent i.i.d. streams, arm sizes N_w(t) from Bernoulli(pi) assignments), bounded values, b greater than 0, limit pacing equilibria, C^2 and positive leftover for unpaced buyers in both markets, and for every w, t a.s. when N_w greater than 0 the arm quantities form a finite pacing equilibrium with budgets share_w b and supply share_w/N_w. sqrt t (R_1/pi - R_0/(1-pi) - tau) → N(0, sigma^2(1)/pi + sigma^2(0)/(1-pi)), sigma^2(w) = E[D_REV(w)^2].
+- alias: eq_29_printed
+  label: Equation (29)
+  grade: side result
+  back_translation: |
+    Budget-split sample as in Section 4.4 (two independent i.i.d. streams, arm sizes N_w(t) from Bernoulli(pi) assignments), bounded values, b greater than 0, limit pacing equilibria, C^2 and positive leftover for unpaced buyers in both markets, and for every w, t a.s. when N_w greater than 0 the arm quantities form a finite pacing equilibrium with budgets share_w b and supply share_w/N_w. With plug-in variances, z greater than 0 and sigma^2(1)/pi + sigma^2(0)/(1-pi) greater than 0: the interval centred at the CORRECTED estimator R_1/pi - R_0/(1-pi) with half width z (v1/pi + v0/(1-pi)) (no square root, no 1/sqrt t) covers tau with probability → 1. The printed interval, centred at R_1 - R_0, is not the object of this statement.
+- alias: eq_29_printed_center
+  label: Equation (29)
+  grade: counterexample
+  back_translation: |
+    Budget-split sample as in Section 4.4 (two independent i.i.d. streams, arm sizes N_w(t) from Bernoulli(pi) assignments), bounded values, b greater than 0, limit pacing equilibria, C^2 and positive leftover for unpaced buyers in both markets, and for every w, t a.s. when N_w greater than 0 the arm quantities form a finite pacing equilibrium with budgets share_w b and supply share_w/N_w. With the plug-in variances, any real z: let tau = REV1 - REV0, bias = |pi REV1 - (1-pi) REV0 - tau|, h = z (sigma^2(1)/pi + sigma^2(0)/(1-pi)). The interval exactly as printed, R_1 - R_0 +- z (v1/pi + v0/(1-pi)), covers tau with probability → 1 if bias less than h and → 0 if bias greater than h, so not 1 - alpha. The case bias = h is not covered. The statement is general; eq_29_counterexample applies it to a market.
+- alias: eq_29_counterexample
+  label: Equation (29)
+  grade: counterexample
+  back_translation: |
+    One buyer with budget 2, control value 1/2 on every item, treated value 1/2 or 3/2 (probability 1/2 each), pi = 1/2, plug-in variances with steps (n+1)^{-1/4}, any equilibria of the arms (they exist): the interval exactly as printed, R_1 - R_0 +- z (v1/pi + v0/(1-pi)), covers the effect 1/2 with probability → 1 if z greater than 1/2 and → 0 if z less than 1/2, so not 1 - alpha except possibly at z = 1/2, which is not covered. The item space is a coin flip (two atoms), whereas the paper's supply is atomless; an atomless step-function version has the same value law (not stated in Lean).
+- alias: eq_29
+  label: Equation (29)
+  grade: repair
+  back_translation: |
+    Budget-split sample as in Section 4.4 (two independent i.i.d. streams, arm sizes N_w(t) from Bernoulli(pi) assignments), bounded values, b greater than 0, limit pacing equilibria, C^2 and positive leftover for unpaced buyers in both markets, and for every w, t a.s. when N_w greater than 0 the arm quantities form a finite pacing equilibrium with budgets share_w b and supply share_w/N_w. Plug-in rates, positive limiting variance, alpha less than 1, Phi(z) = 1 - alpha/2: the interval R_1/pi - R_0/(1-pi) +- z sqrt((v1/pi + v0/(1-pi))/t) covers tau with probability → 1 - alpha.
+- alias: eq_29_variance
+  label: Equation (29)
+  grade: side result
+  back_translation: |
+    Budget-split sample as in Section 4.4 (two independent i.i.d. streams, arm sizes N_w(t) from Bernoulli(pi) assignments), bounded values, b greater than 0, limit pacing equilibria, C^2 and positive leftover for unpaced buyers in both markets, and for every w, t a.s. when N_w greater than 0 the arm quantities form a finite pacing equilibrium with budgets share_w b and supply share_w/N_w. With smoothing parameters indexed by the arm size: the plug-in revenue variance computed in arm w → sigma^2(w) in probability.
+- alias: lemma_EC_24_arm
+  label: Lemma EC.24
+  grade: matched
+  back_translation: |
+    Budget-split sample as in Section 4.4 (two independent i.i.d. streams, Bernoulli(pi) assignments). For one arm w: values bounded, b greater than 0, (beta_w, x_w) the limit pacing equilibrium, fbar_w C^2 at beta_w, positive leftover for every unpaced buyer, and for every t a.s. when N_w(t) greater than 0 the arm quantities form a finite pacing equilibrium with budgets share_w b and supply share_w/N_w. Then sqrt t (beta_t(w) - beta_w - N_w^-1 sum_{tau less than N_w} D_w(theta_w^tau)) → 0 in probability. Nothing is assumed about the other arm's values or equilibria.
+- alias: lemma_EC_24_floor
+  label: Lemma EC.24
+  grade: matched
+  back_translation: |
+    Budget-split sample, bounded values, any b and beta: sqrt t times the difference between the linear approximation at N_w(t) items and at floor(share_w t) items → 0 in probability.
+- alias: lemma_EC_25
+  label: Lemma EC.25
+  grade: matched
+  back_translation: |
+    Probability space, X_n → a constant a in probability (metric-space valued), 0 less than p ≤ 1, T_t ~ Bin(t, p) independent of the whole sequence X: X_{T_t} → a in probability.
 ```
 
 ## Proof sketches
@@ -2755,7 +3358,7 @@ Written by the re-derivation review; updated where the Lean statements changed a
   sketch: |
     Take items uniform on the unit square, each buyer's value being one coordinate, so H is
     differentiable at every positive β. Between β = (2, 1) and β' = (1, 2) the winner changes on a
-    set of items of positive measure whose distance is at most bidgap/v̄, so the first bullet
+    set of items of positive measure on which ‖β' - β‖_∞ ≤ bidgap/v̄, so the first bullet
     fails as printed. Within distance less than bidgap/(2v̄) the winner at β stays the only winner
     (`bid_lt_of_dist_lt`), so every subgradient there equals `topBidGrad` at β. The second bullet
     follows from the sharper bound of 4v̄²/bidgap on the ℓ1 distance between subgradients, split
@@ -2953,9 +3556,9 @@ Written by the re-derivation review; updated where the Lean statements changed a
     For an estimator with a normal limit and a consistent covariance estimate supported on the
     paced coordinates, t (β^γ - β)' (Σ̂ + I - P)^-1 (β^γ - β) tends to chi-squared with k degrees
     of freedom, k the number of paced buyers (`map_quadForm_multivariateGaussian` from TauCeti),
-    so the region with radius r/√t has coverage P(χ²_k ≤ r²). The printed radius q therefore gives
-    P(χ²_k ≤ q²), which differs from 1 - α unless q = 1, as a one-buyer paced market shows. The
-    repair takes r = √q and needs k ≥ 1 and Σ nonsingular on the paced buyers; the revenue
+    so the region with radius r/√t has coverage P(χ²_k ≤ r²). With every buyer paced, the printed
+    radius q (the χ²_n quantile) gives P(χ²_n ≤ q²), which differs from 1 - α unless q = 1, as a
+    one-buyer market shows. The repair takes r = √q with q the χ²_k quantile, and needs k ≥ 1 and Σ nonsingular on the paced buyers; the revenue
     interval is the studentized interval with σ²_REV > 0, proved for any consistent variance
     estimator and then for the paper's plug-in by Theorem 12.
 - label: "Section 4.3.1 (Hessian-free estimators)"
@@ -3025,7 +3628,10 @@ Written by the re-derivation review; updated where the Lean statements changed a
 - Section 6 (experiments) was read for the formulas it uses, not checked.
 - `tests/test_exact_liao_kroer_inference.py`: exact arithmetic for the formalized counterexamples,
   and small checks of the variances and intervals in findings 1 to 3.
-- No independent review yet.
+- Two independent reviews on 2026-12-27. The re-derivation agreed with findings 1 to 13 and removed
+  one unfounded suspicion about Theorems 6 and 11. The back-translation graded every tagged
+  statement; its changes are in the Lean (Lemma EC.24 for one arm, composed plug-in statements,
+  counterexamples with atomless supplies, and the printed Equation (29) interval).
 
 ## Upstream results used
 
