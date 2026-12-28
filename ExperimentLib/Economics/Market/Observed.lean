@@ -3,50 +3,49 @@ module
 public import ExperimentLib.Economics.Market.EisenbergGale
 
 /-!
-# Liao and Kroer (2023): the observed FPPE with the supply kept separate, and Lemma 5
+# The observed first-price pacing equilibrium with the supply kept separate
 
-`ExperimentLib.Economics.IsFPPE` folds each item's supply into the values, which hides what
-Lemma 5 says about prices. This file states Definition 3 with the supply per item `σ` and the
-price `p` as separate arguments, shows that it is the folded definition, and settles both displays
-of Lemma 5 for the observed market.
+`ExperimentLib.Economics.IsFPPE` folds each item's supply into the values, which hides how prices
+and revenue scale with the supply. This file states the observed (finite) FPPE with the supply per
+item `σ` and the price `p` as separate arguments, shows that it is the folded definition, and
+proves how it scales in budgets, values, and supply.
 
-PaperLib has the same definition, `GameTheory.IsFiniteFPPE`
-(`PaperLib/Optimization/GameTheory/PacingEquilibrium/Basic.lean`), with a budget-and-supply
-scaling theorem but no value scaling. That module is not in this repo's build cache, so it is not
-imported.
+Older PaperLib releases had the same definition, `GameTheory.IsFiniteFPPE`, with a
+budget-and-supply scaling theorem but no value scaling. The pinned release does not have it.
 
 ## Main definitions
 
-* `IsObservedFPPE`: Definition 3, with `v` read for the misprinted `x` in the first-price condition.
+* `IsObservedFPPE`: the observed FPPE of budgets `b`, values `v`, and supply `σ` per item.
 
 ## Main results
 
 * `isObservedFPPE_iff`: for `σ > 0` and positive budgets it is `IsFPPE` at values `σ v`.
-* `isObservedFPPE_scale_budget_value`: the first display of Lemma 5.
-* `isObservedFPPE_scale_value_supply`: the second display of Lemma 5, with the price corrected to
-  `α p`.
-* `not_isObservedFPPE_scale_value_supply_printed`: the printed price `p` fails when `α ≠ 1` and
-  some price is nonzero.
+* `isObservedFPPE_scale_budget_value`: scaling budgets and values by `α` scales prices by `α`.
+* `isObservedFPPE_scale_value_supply`: scaling values by `α` and supply by `1/α` scales prices by
+  `α`.
+* `not_isObservedFPPE_scale_value_supply_printed`: the prices do change when `α ≠ 1` and some price
+  is nonzero.
 
 ## References
 
+* [conitzer2022pacing] Conitzer et al., "Pacing Equilibrium in First Price Auction Markets"
+  (Management Science 2022): the definition.
 * [liao2023statistical] Liao and Kroer, "Statistical Inference and A/B Testing for First-Price
-  Pacing Equilibria" (ICML 2023).
+  Pacing Equilibria" (ICML 2023): Definition 3 and Lemma 5.
 -/
 
 open Finset
 
 @[expose] public section
 
-namespace ExperimentLib.LiaoKroer
-
-open ExperimentLib.Economics
+namespace ExperimentLib.Economics
 
 variable {ι J : Type*} [Fintype ι] [Nonempty ι] [Fintype J]
 
-/-- [`(β, p, x)` is an observed FPPE](goal) (Definition 3) of the finite item set `J` with
+/-- [`(β, p, x)` is an observed FPPE](goal) of the finite item set `J` with
 [budgets `b`](hyp:b), [values `v`](hyp:v) and [supply `σ` per item](hyp:σ). The price `p j` is per
-unit of supply. The paper prints `x` for `v` on the right of the first-price condition. -/
+unit of supply. (Definition 3 of Liao and Kroer 2023, which prints `x` for `v` on the right of the
+first-price condition.) -/
 structure IsObservedFPPE (b : ι → ℝ) (v : ι → J → ℝ) (σ : ℝ) (β : ι → ℝ) (p : J → ℝ)
     (x : ι → J → ℝ) : Prop where
   beta_nonneg : ∀ i, 0 ≤ β i
@@ -153,15 +152,16 @@ theorem IsObservedFPPE.scale {α c : ℝ} (hα : 0 < α) (hc : 0 < c)
         exact h.beta_eq_one i (lt_of_mul_lt_mul_left hlt hcα.le)
       x_sum_eq := fun j hp => h.x_sum_eq j (pos_of_mul_pos_right hp hα.le) }
 
-/-- **Lemma 5, first display (observed market).** For [`α > 0`](hyp:hα) and [an observed FPPE
-`(β, p, x)` of `(b, v, σ)`](hyp:h), [`(β, α p, x)` is an observed FPPE of
-`(α b, α v, σ)`](goal). -/
+/-- **Scaling budgets and values (Liao and Kroer 2023, Lemma 5, first display).** For
+[`α > 0`](hyp:hα) and [an observed FPPE `(β, p, x)` of `(b, v, σ)`](hyp:h), [`(β, α p, x)` is an
+observed FPPE of `(α b, α v, σ)`](goal). -/
 theorem isObservedFPPE_scale_budget_value {α : ℝ} (hα : 0 < α)
     (h : IsObservedFPPE b v σ β p x) :
     IsObservedFPPE (fun i => α * b i) (fun i j => α * v i j) σ β (fun j => α * p j) x := by
   simpa only [one_mul] using h.scale hα one_pos
 
-/-- **Lemma 5, second display (observed market), with the price corrected.** For
+/-- **Scaling values and supply (Liao and Kroer 2023, Lemma 5, second display, with the price
+corrected).** For
 [`α > 0`](hyp:hα) and [an observed FPPE `(β, p, x)` of `(b, v, σ)`](hyp:h), [`(β, α p, x)` is an
 observed FPPE of `(b, α v, σ/α)`](goal). The paper prints the price as `p`. -/
 theorem isObservedFPPE_scale_value_supply {α : ℝ} (hα : 0 < α)
@@ -170,7 +170,8 @@ theorem isObservedFPPE_scale_value_supply {α : ℝ} (hα : 0 < α)
   have h' := h.scale hα (one_div_pos.mpr hα)
   simpa only [one_div_mul_cancel hα.ne', one_mul] using h'
 
-/-- **The printed second display of Lemma 5 fails.** For [`α > 0`](hyp:hα), [`α ≠ 1`](hyp:hα1) and
+/-- **The prices change when values and supply are rescaled** (Lemma 5 of Liao and Kroer 2023 prints
+them as unchanged). For [`α > 0`](hyp:hα), [`α ≠ 1`](hyp:hα1) and
 [an observed FPPE](hyp:h) with [a nonzero price](hyp:hp), [`(β, p, x)` is not an observed FPPE of
 `(b, α v, σ/α)`](goal): the first price there is `α p`. -/
 theorem not_isObservedFPPE_scale_value_supply_printed {α : ℝ} (hα : 0 < α) (hα1 : α ≠ 1)
@@ -181,4 +182,4 @@ theorem not_isObservedFPPE_scale_value_supply_printed {α : ℝ} (hα : 0 < α) 
   rw [auctionPrice_scale hα.le, ← h.price_eq j] at e
   exact hα1 (mul_right_cancel₀ hp (by linarith))
 
-end ExperimentLib.LiaoKroer
+end ExperimentLib.Economics

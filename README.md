@@ -13,13 +13,13 @@ and tagged with a verdict saying what the formalization established about the pr
 Finding errors in papers is a by-product: the general results each paper needs go into a reusable
 base of theorems that later papers build on.
 
-The library covers 87 papers and 1,492 of their results that could be formalized. 1,174 of these
-(79%) are formalized: 738 are proved as stated, and 299 are shown false as printed (258 of them
+The library covers 88 papers and 1,538 of their results that could be formalized. 1,212 of these
+(79%) are formalized: 763 are proved as stated, and 311 are shown false as printed (269 of them
 with a corrected statement proved). The rest are proved under extra hypotheses, in part, or as
 special cases.
 
-Not counted: 448 definitions and assumptions (282 of them formalized), 75 results quoted from other
-papers, 49 tables of numbers and computed values, and 92 items with no precise claim to prove. A
+Not counted: 464 definitions and assumptions (293 of them formalized), 92 results quoted from other
+papers, 49 tables of numbers and computed values, and 96 items with no precise claim to prove. A
 claim that is hard to formalize still counts ([scopes](#scopes)).
 
 **Browse the results:** <https://jrnold.github.io/experiment-lib/>. The page lists every paper
@@ -39,8 +39,8 @@ Read this before relying on anything here.
   has not crept in.
 - **Not every formalization has been double-checked yet.** The process ends with two independent
   reviews: a re-derivation of the main findings from the paper, and a back-translation of every
-  Lean statement into plain mathematics graded against the paper. So far 87 of the 87 papers have
-  the re-derivation review and 87 have the statement-by-statement grades. The results page marks
+  Lean statement into plain mathematics graded against the paper. So far 88 of the 88 papers have
+  the re-derivation review and 88 have the statement-by-statement grades. The results page marks
   the papers without the re-derivation review *Unchecked*.
 - **Findings about papers are provisional.** A verdict such as "corrected" or "false as printed"
   has not been checked by the papers' authors or peer-reviewed. Read the paper's proof-check note

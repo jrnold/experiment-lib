@@ -176,13 +176,13 @@ theorem delta_interval_coverage (hμ : ∫ ω, X 0 ω ∂P ≠ 0) (z s : ℝ)
     (tendstoInMeasure_of_tendsto_ae (fun n => (hBm n).aestronglyMeasurable) hBc)
     (fun n => (hBm n).aemeasurable)
   simp only [add_zero] at hT
-  have h := tendsto_measure_abs_le (z := z) (Real.sqrt_pos.mpr hv0) hT
+  have h := Statistics.Asymptotics.tendsto_measure_abs_le (z := z) (Real.sqrt_pos.mpr hv0) hT
     (fun n => (hVm n).sqrt.aemeasurable)
     (tendstoInMeasure_of_tendsto_ae (fun n => (hVm n).sqrt.aestronglyMeasurable) hVc)
   -- the events agree when `X̄ₙ ≠ 0`
   have hbad := (tendstoInMeasure_iff_norm.mp (tendstoInMeasure_of_tendsto_ae
     (fun n => (hsmm hXm n).aestronglyMeasurable) hmX)) |μx| (abs_pos.mpr hμ)
-  refine tendsto_measure_of_agree h hbad ?_
+  refine Statistics.Asymptotics.tendsto_measure_of_agree h hbad ?_
   filter_upwards [eventually_gt_atTop 0] with n hn ω hω
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hsq := Real.sqrt_pos.mpr hn'
@@ -218,7 +218,8 @@ theorem eq4_interval_coverage (hμ : ∫ ω, X 0 ω ∂P ≠ 0) (z : ℝ)
   have hbad := (tendstoInMeasure_iff_norm.mp (tendstoInMeasure_of_tendsto_ae
     (fun n => ((Finset.measurable_fun_sum _ fun k _ => hXm k).div_const _).aestronglyMeasurable)
       hmX)) |∫ ω, X 0 ω ∂P| (abs_pos.mpr hμ)
-  refine tendsto_measure_of_agree h hbad (Eventually.of_forall fun n ω hω => ?_)
+  refine Statistics.Asymptotics.tendsto_measure_of_agree h hbad
+    (Eventually.of_forall fun n ω hω => ?_)
   have hx : smean X n ω ≠ 0 := fun h0 => hω (by
     change _ ≤ ‖smean X n ω - _‖
     simp [h0])

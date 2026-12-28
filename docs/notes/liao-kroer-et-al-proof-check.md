@@ -64,7 +64,7 @@ settings:
 results:
   - label: "Definition 1"
     kind: "definition"
-    source: "cited: gao2022infinite, conitzer2022pacing"
+    source: "cited: gao2021infinite, conitzer2022pacing"
     statement: |
       A limit FPPE, denoted as $\FPPE(\bm b , \bm v,s, \Theta)$, is the unique tuple
       $({\boldsymbol \beta}, p(\cd)) \in [0,1]^n \times L^1_+ (\Theta)$ such that there exist an
@@ -170,7 +170,7 @@ results:
         evidence: "Section 2 defines E[g] = int g s d theta; Section 3 integrates F against s_alpha in the same way"
   - label: "Equation (3)"
     kind: "result"
-    source: "cited: chen2007note, conitzer2022pacing, gao2022infinite"
+    source: "cited: chen2007note, conitzer2022pacing, gao2021infinite"
     statement: |
       \betast = \argmin_{{\boldsymbol \beta} \in (0, 1]^{n}} H({\boldsymbol \beta}) \;.
       The pacing multiplier vector $\betast$ is the unique solution to \cref{eq:pop_deg}.

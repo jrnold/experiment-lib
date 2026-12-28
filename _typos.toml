@@ -27,6 +27,8 @@ extend-ignore-re = [
   "assignment probabilites",
   # The same, for Schultzberg & Ankargren (arXiv:2202.10992)
   "\\bboostrap\\b",
+  # The same, for Liao & Kroer (arXiv:2406.15522)
+  "\\bapproxiamtion\\b",
   # LaTeX labels in verbatim quotes: Papadogeorgou et al. (arXiv:2507.20231), Lu et al.
   # (arXiv:2501.09844)
   "bias_yhat",
