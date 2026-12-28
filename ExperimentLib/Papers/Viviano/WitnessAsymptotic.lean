@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,13 +10,14 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-Vacuity sweep for the asymptotic forms of Viviano et al.'s Lemma 3.2 and Theorem 3.3
+Vacuity sweep for the asymptotic forms of Viviano et al.'s v4 Lemma 3.2 and v4's Theorem 3.3
 (`worstVar_asymptotic`, `worstMSE_asymptotic`).
 
 The model: `n + 1` units with no edges, each its own cluster, outcome range `[0, 1]`,
-spillover bound `φ̄ₙ = 1/(n + 1) > 0` and `ε = 0`. Then `N_max = 1`, so Assumption 3's rate is
+spillover bound `φ̄ₙ = 1/(n + 1) > 0` and `ε = 0`. Then `N_max = 1`, so the v4 Assumption 3's rate
+is
 `φ̄ₙ min(n + 1, 1) = 1/(n + 1) → 0`, and every hypothesis holds, including the limsup form of
-Assumption 3.
+v4's Assumption 3.
 -/
 module
 
@@ -46,7 +47,7 @@ lemma locRate_isoGraph (n : ℕ) :
   unfold locRate
   rw [h, mul_one]
 
-/-- Assumption 3 holds with `ε = 0`. -/
+/-- v4's Assumption 3 holds with `ε = 0`. -/
 lemma isoGraph_loc :
     ∀ η > 0, ∀ᶠ n in atTop, locRate (isoGraph n) (1 / ((n : ℝ) + 1)) ≤ 0 + η := by
   intro η hη
@@ -59,7 +60,7 @@ lemma phi_nonneg (n : ℕ) : 0 ≤ 1 / ((n : ℝ) + 1) := by positivity
 lemma phi_le (n : ℕ) : 1 / ((n : ℝ) + 1) ≤ 1 - 0 := by
   rw [div_le_iff₀ (by positivity)]; have : (0 : ℝ) ≤ n := n.cast_nonneg; linarith
 
-/-- **`worstVar_asymptotic` (Lemma 3.2) is not vacuous.** -/
+/-- **`worstVar_asymptotic` (v4's Lemma 3.2) is not vacuous.** -/
 theorem worstVar_asymptotic_witness :
     ∀ η > 0, ∀ᶠ n in atTop,
       (∀ μ, InClass (isoGraph n) 0 1 (1 / ((n : ℝ) + 1)) μ →
@@ -75,7 +76,7 @@ theorem worstVar_asymptotic_witness :
     (fun _ => id) (fun n => 1 / ((n : ℝ) + 1)) (by norm_num) phi_nonneg phi_le
     (fun n => by rw [Fintype.card_fin]; exact Nat.succ_pos n) isoGraph_loc
 
-/-- **`worstMSE_asymptotic` (Theorem 3.3) is not vacuous** (`λ = 1`). -/
+/-- **`worstMSE_asymptotic` (v4's Theorem 3.3) is not vacuous** (`λ = 1`). -/
 theorem worstMSE_asymptotic_witness :
     ∀ η > 0, ∀ᶠ n in atTop,
       (∀ μ, InClass (isoGraph n) 0 1 (1 / ((n : ℝ) + 1)) μ →

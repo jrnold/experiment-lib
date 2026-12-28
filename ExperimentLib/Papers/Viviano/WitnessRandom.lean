@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ with `φ̄ₙ = 1/(100(n + 1))`. So `Yᵢ(d) ∈ {0, 1}`, `E[Yᵢ(d)] = 1/2` if 
 -/
 module
 
-public import ExperimentLib.Papers.Viviano.RandomOutcomes
+public import ExperimentLib.Papers.Viviano.GeneralOutcomes
 public import ExperimentLib.Papers.Viviano.WitnessEdges
 
 @[expose] public section
@@ -212,5 +212,36 @@ theorem random_asymptotic_witness :
     rw [div_lt_iff₀ hη] at hN
     rw [div_le_iff₀ (by positivity)]
     nlinarith
+
+lemma locRate_phiN_tendsto : Tendsto (fun n => locRate (edgeGraph n) (phiN n)) atTop (nhds 0) := by
+  have h : ∀ n, locRate (edgeGraph n) (phiN n) = 1 / 100 * (1 / ((n : ℝ) + 1)) := fun n => by
+    rw [locRate_edge]
+    unfold phiN
+    rw [one_div_mul_one_div]
+  simp only [h]
+  simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (1 / 100 : ℝ)
+
+/-- **Witness for the worst case over all outcome laws.** On the one-edge graphs with
+`φ̄ₙ = 1/(100(n + 1))`, `g = id`, and outcomes in `[0, 1/2]`, the ratio of the worst-case mean
+squared error over every outcome law to the paper's target tends to `1`. -/
+theorem randWorst_tendsto_witness :
+    Tendsto (fun n => randWorst (edgeGraph n) (id : EU n → EU n) 0 (1 / 2) (phiN n) 0 id 1
+      / (randTarget (id : EU n → EU n) 0 (1 / 2) id
+        + 1 * phiN n ^ 2 * (edgeGraph n).bn id ^ 2)) atTop (nhds 1) := by
+  obtain ⟨hψ, hsign, hgmax, _, hLip⟩ := bern_hyps
+  exact randWorst_tendsto (U := fun n => EU n) (C := fun n => EU n) (fun n => edgeGraph n)
+    (fun n => id) phiN (fun _ => 0) hψ hsign phiN_nonneg
+    (fun n => by have := phiN_le n; linarith) (fun _ => le_rfl) hgmax
+    (fun x h0 h1 => by simp only [id]; nlinarith) hLip (by norm_num) card_EU_pos (by norm_num)
+    locRate_phiN_tendsto tendsto_const_nhds
+
+/-- The worst-case bias over all outcome laws on one edge is `φ̄ = 1/100`. -/
+theorem randWorstBias_witness :
+    randWorstBias (edgeGraph 0) (id : EU 0 → EU 0) 0 (1 / 2) (phiN 0) 0 id = 1 / 100 := by
+  obtain ⟨hψ, hsign, hgmax, _, hLip⟩ := bern_hyps
+  rw [randWorstBias_eq (edgeGraph 0) (id : EU 0 → EU 0) hψ hsign (phiN_nonneg 0)
+    (by have := phiN_le 0; linarith) le_rfl hgmax
+    (fun x h0 h1 => by simp only [id]; nlinarith) hLip (by norm_num) (card_EU_pos 0), bn_edge]
+  norm_num [phiN]
 
 end ExperimentLib.Viviano.WitnessRandom

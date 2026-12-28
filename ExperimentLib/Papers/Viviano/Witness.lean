@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -24,7 +24,8 @@ The model is M14's single edge `pairGraph` on two units, so every unit has a nei
   (`rule_of_thumb_band_witness`).
 * Lemma B.1 (`cov_summand_eq_zero_witness`): two units with no edge, each its own cluster, have
   disjoint cluster sets.
-* Lemma B.2 and Lemma 3.2 / Theorem 3.3 in finite-sample form (`abs_cov_summand_sub_le_witness`,
+* v4's Lemma B.2 and v4's Lemma 3.2 / v4's Theorem 3.3 in finite-sample form
+(`abs_cov_summand_sub_le_witness`,
   `abs_var_sub_mainVar_le_witness`, `worstVar_bounds_witness`, `worstMSE_bounds_witness`): M14's
   outcomes on the single edge are in the class with `ψ_L = −1`, `ψ_R = 1`, `φ̄ = 2 = ψ_R − ψ_L`.
   The asymptotic forms are instantiated in `WitnessAsymptotic.lean`.
@@ -103,7 +104,7 @@ theorem cov_summand_eq_zero_witness :
   ExperimentLib.Viviano.cov_summand_eq_zero isoPair id (fun _ _ _ _ => rfl) 0 1
     (by decide)
 
-/-- **`abs_cov_summand_sub_le` (Lemma B.2) is not vacuous** on the single edge. -/
+/-- **`abs_cov_summand_sub_le` (v4's Lemma B.2) is not vacuous** on the single edge. -/
 theorem abs_cov_summand_sub_le_witness :
     |(design (C := Fin 2) (1 / 2) (by norm_num) (by norm_num)).Cov
         (ExperimentLib.Viviano.summand (id : Fin 2 → Fin 2) pairOutcome 0)
@@ -115,7 +116,7 @@ theorem abs_cov_summand_sub_le_witness :
   ExperimentLib.Viviano.abs_cov_summand_sub_le pairGraph id (by norm_num)
     pairOutcome_inClass 0 1
 
-/-- **`abs_var_sub_mainVar_le` (the decomposition of Lemma 3.2) is not vacuous** on the single
+/-- **`abs_var_sub_mainVar_le` (the decomposition of v4's Lemma 3.2) is not vacuous** on the single
 edge. -/
 theorem abs_var_sub_mainVar_le_witness :
     |ExperimentLib.Viviano.varHalf (id : Fin 2 → Fin 2) pairOutcome
@@ -126,7 +127,7 @@ theorem abs_var_sub_mainVar_le_witness :
   ExperimentLib.Viviano.abs_var_sub_mainVar_le pairGraph id (by norm_num)
     pairOutcome_inClass
 
-/-- **`worstVar_bounds` (Lemma 3.2, finite sample) is not vacuous**: single edge, singleton
+/-- **`worstVar_bounds` (v4's Lemma 3.2, finite sample) is not vacuous**: single edge, singleton
 clusters, `ψ_L = −1`, `ψ_R = 1`, `φ̄ = 2`. -/
 theorem worstVar_bounds_witness :
     (∀ μ, InClass pairGraph (-1) 1 2 μ →
@@ -145,7 +146,8 @@ theorem worstVar_bounds_witness :
   ExperimentLib.Viviano.worstVar_bounds pairGraph id (by norm_num) (by norm_num)
     (by norm_num) (by decide)
 
-/-- **`worstMSE_bounds` (Theorem 3.3, finite sample) is not vacuous**: as above with `λ = 1`. -/
+/-- **`worstMSE_bounds` (v4's Theorem 3.3, finite sample) is not vacuous**: as above with `λ = 1`.
+-/
 theorem worstMSE_bounds_witness :
     (∀ μ, InClass pairGraph (-1) 1 2 μ →
       ExperimentLib.Viviano.varHalf (id : Fin 2 → Fin 2) μ

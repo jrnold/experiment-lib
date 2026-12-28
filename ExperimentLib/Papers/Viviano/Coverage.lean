@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,8 +10,8 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-Viviano et al., Theorem 5.1 (coverage of the bias-aware CI `[τ̂ ± χ(b̄ₙ, σ̄ₙ)]`) and its proof's
-Lemma `thm:CBA_CLT` (lines 2094–2184).
+Viviano et al., Theorem 4.1 (coverage of the bias-aware CI `[τ̂ ± χ(b̄ₙ, σ̄ₙ)]`) and its proof's
+Lemma `thm:CBA_CLT` (v4 lines 2094–2184).
 
 Finite-sample pieces, for any finite design:
 * `miss_le_chebyshev`: `P(|X − τ| > χ(b̄, σ̄)) ≤ Var X/(q_{1−α}σ̄)²` (the paper's eq.
@@ -23,22 +23,21 @@ For the Horvitz–Thompson estimator at `p = 1/2`:
 * `card_depPair_le`: unit `i` is dependent on at most `(d + 1)²·s` units, where `d` bounds the
   degree and `s` the cluster sizes (the paper's eq. `eq:mi`, `mᵢ ≤ 4γ̄N²n/K`).
 * `kolmogorov_tauHat`: Rinott's bound for `(τ̂ − Eτ̂)/sd(τ̂)` on the dependency graph
-  `Saturation.blockDepGraph` of the summands `Yᵢ(2Dᵢ − 1)` with block sets `Cᵢ`. **Line 2162.**
+  `Saturation.blockDepGraph` of the summands `Yᵢ(2Dᵢ − 1)` with block sets `Cᵢ`. **v4 line 2162.**
   A dependency graph needs each set of summands to be independent of the *whole* set of summands
   not adjacent to it, not only pairwise independence. `blockDepGraph`'s `indep` field proves that
   joint statement: summands whose cluster sets miss each other read disjoint sets of independent
   cluster coins.
 
-The asymptotic theorem `coverage_liminf` is Theorem 5.1. Two hypotheses are explicit here:
-* `K_n → ∞` (`hK`). The paper's proof uses it without listing it, but it is implied by the stated
-  rate: under the clamp `N_max ≥ 1`, `N_max⁸/K_n → 0` forces `K_n → ∞` once `K_n > 0`. `hK` is
-  redundant except in the degenerate case `K_n = 0`, which Lean's `x/0 = 0` lets through the
-  rate hypothesis.
-* `α < 1/2`. Theorem 5.1's statement gives no range for `α`; the `α ≤ 0.5` comes from Lemma
-  `lem:upper_lower_bound` (line 2204), which the proof invokes. The Chebyshev step also divides by
+The asymptotic theorem `coverage_liminf` is Theorem 4.1 of v5 (Theorem 5.1 of v4).
+* `K_n → ∞`, which the paper's proof uses without listing it, is derived: with `N_max ≥ 1` the
+  stated rate `N_max⁸/K_n → 0` forces it.
+* `α < 1/2`. v4's statement gives no range for `α` (v5's does); the `α ≤ 0.5` comes from Lemma
+  `lem:upper_lower_bound` (v4 line 2204), which the proof invokes. The Chebyshev step also divides
+  by
   `q_{1−α}`, which is `0` at `α = 1/2`. The restriction is needed: the theorem is false for
   `1/2 < α < 1` and, by a separate construction, at `α = 1/2`
-  (`docs/notes/viviano-proof-check.md`, finding A; both by hand and exact computation, not in Lean).
+  (`docs/notes/viviano-v4.md`, v4 finding A; both by hand and exact computation, not in Lean).
 -/
 module
 
@@ -160,7 +159,7 @@ lemma card_pos_of_sd_pos (μ : U → (U → Bool) → ℝ)
 of `(τ̂ − Eτ̂)/ν` is within `rinottErr k n (4Ψ/(nν))` of `Φ` at every `s`](goal), where
 `Ψ = max(|ψ_L|, |ψ_R|)`. The dependency graph is `Saturation.blockDepGraph` on the summands
 `Yᵢ(2Dᵢ − 1)` with block sets `Cᵢ`; its independence is joint over non-adjacent sets
-(line 2162). -/
+(v4 line 2162). -/
 theorem kolmogorov_tauHat {ψL ψR φ : ℝ} {μ : U → (U → Bool) → ℝ} (hμ : InClass G ψL ψR φ μ)
     (hν : 0 < Real.sqrt ((design (C := C) (1 / 2) (by norm_num) (by norm_num)).Var
       (tauHat (1 / 2) clus μ)))
@@ -348,25 +347,23 @@ lemma pow_mul_pow_le {r w A B : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ A) (hw0 : 0 ≤
   mul_le_mul (pow_le_pow_left₀ hr0 hr i) (pow_le_pow_left₀ hw0 hw j) (by positivity)
     (pow_nonneg (hr0.trans hr) i)
 
-/-- **Theorem 5.1 (bias-aware CI coverage).** Along a sequence of [graphs](hyp:G),
-[clusterings](hyp:clus) and [outcomes in the paper's class](hyp:hμ) (Assumptions 1, 2, 4, at
+/-- **Theorem 4.1 (bias-aware CI coverage).** Along a sequence of graphs on nonempty populations,
+clusterings and outcomes in the paper's class (Assumptions 1, 2, 4, at
 `p = 1/2`), suppose
-* [cluster sizes are at most `γ̄ n/K_n` with `γ̄ ≥ 0`](hyp:hγ,hsize), `K_n` the number of clusters
-  (Assumption 4);
-* [`K_n → ∞`](hyp:hK) (used but not listed in the paper; implied by `hdeg` whenever `K_n > 0`,
-  so redundant except in the degenerate case `K_n = 0`);
-* [`N_{n,max} = o(K_n^{1/8})`, written `N_{n,max}⁸/K_n → 0`](hyp:hdeg);
-* [`b̄ₙ ≥ |τₙ − Eτ̂ₙ|`](hyp:hb), [`σ̄ₙ ≥ sd(τ̂ₙ)`](hyp:hσ), and [`σ̄ₙ² ≥ η/K_n` eventually for
-  some `η > 0`](hyp:hη0,hη) (the paper's `σ̄ₙ² ≥ (η + o(1))/K_n`);
-* [`0 < α < 1/2`](hyp:hα0,hα) (this proof route needs the strict bound; see the file header).
+* cluster sizes are at most `γ̄ n/K_n` with `γ̄ ≥ 0`, `K_n` the number of clusters
+  (Assumption 3);
+* `N_{n,max} = o(K_n^{1/8})`, written `N_{n,max}⁸/K_n → 0`;
+* `b̄ₙ ≥ |τₙ − Eτ̂ₙ|`, `σ̄ₙ ≥ sd(τ̂ₙ)`, and `σ̄ₙ² ≥ η/K_n` eventually for
+  some `η > 0` (the paper's `σ̄ₙ² ≥ (η + o(1))/K_n`);
+* `0 < α < 1/2` (this proof route needs the strict bound; see the file header).
 
-Then [for every `δ > 0`, eventually `P(τₙ ∈ [τ̂ₙ ± χ(b̄ₙ, σ̄ₙ)]) ≥ 1 − α − δ`](goal): the
+Then for every `δ > 0`, eventually `P(τₙ ∈ [τ̂ₙ ± χ(b̄ₙ, σ̄ₙ)]) ≥ 1 − α − δ`: the
 liminf of the coverage is at least `1 − α`. -/
-theorem coverage_liminf (G : ∀ n, Graph (U n)) (clus : ∀ n, U n → C n) {ψL ψR : ℝ}
+theorem coverage_liminf [∀ n, Nonempty (U n)] (G : ∀ n, Graph (U n))
+    (clus : ∀ n, U n → C n) {ψL ψR : ℝ}
     (φ : ℕ → ℝ) (μ : ∀ n, U n → (U n → Bool) → ℝ) (hμ : ∀ n, InClass (G n) ψL ψR (φ n) (μ n))
     {γ : ℝ} (hγ : 0 ≤ γ) (hsize : ∀ n c, (clusterSize (clus n) c : ℝ)
       ≤ γ * Fintype.card (U n) / Fintype.card (C n))
-    (hK : Tendsto (fun n => (Fintype.card (C n) : ℝ)) atTop atTop)
     (hdeg : Tendsto (fun n => (nMax (G n) : ℝ) ^ 8 / Fintype.card (C n)) atTop (𝓝 0))
     (b σ : ℕ → ℝ)
     (hb : ∀ n, |(design (C := C n) (1 / 2) (by norm_num) (by norm_num)).E
@@ -394,6 +391,18 @@ theorem coverage_liminf (G : ∀ n, Graph (U n)) (clus : ∀ n, U n → C n) {ψ
     simp only [Δ]; exact_mod_cast le_max_left _ _
   have hK0 : ∀ n, 0 ≤ K n := fun n => Nat.cast_nonneg _
   have hN0 : ∀ n, 0 ≤ Nn n := fun n => Nat.cast_nonneg _
+  have hNpos : ∀ n, 0 < Nn n := fun n => by simp only [Nn]; exact_mod_cast Fintype.card_pos
+  have hKpos : ∀ n, 0 < K n := fun n => by
+    have : Nonempty (C n) := ⟨clus n (Classical.arbitrary (U n))⟩
+    simp only [K]; exact_mod_cast Fintype.card_pos
+  -- the rate `N_max⁸/K_n → 0` with `N_max ≥ 1` forces `K_n → ∞`
+  have hK : Tendsto K atTop atTop := by
+    have hinv : Tendsto (fun n => (K n)⁻¹) atTop (𝓝[>] 0) := by
+      refine tendsto_nhdsWithin_iff.mpr ⟨squeeze_zero (fun n => (inv_pos.mpr (hKpos n)).le)
+        (fun n => ?_) hdeg, Eventually.of_forall fun n => inv_pos.mpr (hKpos n)⟩
+      rw [inv_eq_one_div]
+      exact div_le_div_of_nonneg_right (one_le_pow₀ (hΔ1 n)) (hKpos n).le
+    exact hinv.inv_tendsto_nhdsGT_zero.congr fun n => inv_inv _
   -- the neighborhood bound `kₙ = min((d + 1)²·⌊γ̄n/K⌋, n)`
   set sN : ℕ → ℕ := fun n => ⌊γ * Nn n / K n⌋₊
   set kN : ℕ → ℕ := fun n => min ((nMax (G n) + 1) ^ 2 * sN n) (Fintype.card (U n))
@@ -415,11 +424,10 @@ theorem coverage_liminf (G : ∀ n, Graph (U n)) (clus : ∀ n, U n → C n) {ψ
     have hk1 : k n ≤ (Δ n + 1) ^ 2 * sN n := by
       simp only [k, Δ]; exact_mod_cast min_le_left _ _
     have h2 : (Δ n + 1) ^ 2 ≤ 4 * Δ n ^ 2 := by nlinarith [hΔ1 n]
-    rcases (hK0 n).lt_or_eq with hKp | hKz
-    · calc k n * K n ≤ (Δ n + 1) ^ 2 * sN n * K n := by gcongr
-        _ ≤ 4 * Δ n ^ 2 * (γ * Nn n / K n) * K n := by gcongr
-        _ = 4 * γ * Δ n ^ 2 * Nn n := by field_simp
-    · rw [← hKz, mul_zero]; have := hΔ1 n; positivity
+    have hKp := hKpos n
+    calc k n * K n ≤ (Δ n + 1) ^ 2 * sN n * K n := by gcongr
+      _ ≤ 4 * Δ n ^ 2 * (γ * Nn n / K n) * K n := by gcongr
+      _ = 4 * γ * Δ n ^ 2 * Nn n := by field_simp
   -- the comparison bound `B̃ₙ = 4Ψ/(n a |σ̄ₙ|)`
   set Bt : ℕ → ℝ := fun n => 4 * Ψ / (Nn n * a * |σ n|)
   have hBt0 : ∀ n, 0 ≤ Bt n := fun n => by have := hN0 n; positivity
@@ -441,47 +449,43 @@ theorem coverage_liminf (G : ∀ n, Graph (U n)) (clus : ∀ n, U n → C n) {ψ
     refine squeeze_zero' (Eventually.of_forall fun n => by
       have := hk0 n; have := hN0 n; have := hBt0 n; positivity) ?_ hlim
     filter_upwards [hgood] with n ⟨hKp, hσn⟩
-    rcases (hN0 n).lt_or_eq with hNp | hNz
-    · obtain ⟨hr, hw, hσ2⟩ := hrw n hKp hσn hNp
-      have heq : k n ^ 3 * Nn n * Bt n ^ 4
-          = 256 * Ψ ^ 4 / a ^ 4 * ((k n / Nn n) ^ 3 * (1 / σ n ^ 2) ^ 2) := by
-        simp only [Bt]
-        have hs0 : |σ n| ≠ 0 := abs_ne_zero.mpr (fun h => by simp [h] at hσ2)
-        rw [← sq_abs (σ n)]
-        field_simp
-        ring
-      rw [heq, mul_assoc (256 * Ψ ^ 4 / a ^ 4)]
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      refine (pow_mul_pow_le (div_nonneg (hk0 n) hNp.le) hr (by positivity) hw 3 2).trans ?_
-      have h68 : Δ n ^ 6 ≤ Δ n ^ 8 := pow_le_pow_right₀ (hΔ1 n) (by norm_num)
-      simp only [ρ]
-      rw [show (4 * γ * Δ n ^ 2 / K n) ^ 3 * (K n / η) ^ 2
-          = (4 * γ) ^ 3 / η ^ 2 * (Δ n ^ 6 / K n) by field_simp]
-      gcongr
-    · simp only [Bt, ← hNz, zero_mul, div_zero]
-      simp only [ρ]; ring_nf; positivity
+    have hNp := hNpos n
+    obtain ⟨hr, hw, hσ2⟩ := hrw n hKp hσn hNp
+    have heq : k n ^ 3 * Nn n * Bt n ^ 4
+        = 256 * Ψ ^ 4 / a ^ 4 * ((k n / Nn n) ^ 3 * (1 / σ n ^ 2) ^ 2) := by
+      simp only [Bt]
+      have hs0 : |σ n| ≠ 0 := abs_ne_zero.mpr (fun h => by simp [h] at hσ2)
+      rw [← sq_abs (σ n)]
+      field_simp
+      ring
+    rw [heq, mul_assoc (256 * Ψ ^ 4 / a ^ 4)]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    refine (pow_mul_pow_le (div_nonneg (hk0 n) hNp.le) hr (by positivity) hw 3 2).trans ?_
+    have h68 : Δ n ^ 6 ≤ Δ n ^ 8 := pow_le_pow_right₀ (hΔ1 n) (by norm_num)
+    simp only [ρ]
+    rw [show (4 * γ * Δ n ^ 2 / K n) ^ 3 * (K n / η) ^ 2
+        = (4 * γ) ^ 3 / η ^ 2 * (Δ n ^ 6 / K n) by field_simp]
+    gcongr
   have hT2sq : Tendsto (fun n => (k n ^ 2 * Nn n * Bt n ^ 3) ^ 2) atTop (𝓝 0) := by
     have hlim : Tendsto (fun n => 4096 * Ψ ^ 6 / a ^ 6 * ((4 * γ) ^ 4 / η ^ 3) * ρ n) atTop
         (𝓝 0) := by simpa using hdeg.const_mul (4096 * Ψ ^ 6 / a ^ 6 * ((4 * γ) ^ 4 / η ^ 3))
     refine squeeze_zero' (Eventually.of_forall fun n => sq_nonneg _) ?_ hlim
     filter_upwards [hgood] with n ⟨hKp, hσn⟩
-    rcases (hN0 n).lt_or_eq with hNp | hNz
-    · obtain ⟨hr, hw, hσ2⟩ := hrw n hKp hσn hNp
-      have heq : (k n ^ 2 * Nn n * Bt n ^ 3) ^ 2
-          = 4096 * Ψ ^ 6 / a ^ 6 * ((k n / Nn n) ^ 4 * (1 / σ n ^ 2) ^ 3) := by
-        simp only [Bt]
-        have hs0 : |σ n| ≠ 0 := abs_ne_zero.mpr (fun h => by simp [h] at hσ2)
-        rw [← sq_abs (σ n)]
-        field_simp
-        ring
-      rw [heq, mul_assoc (4096 * Ψ ^ 6 / a ^ 6)]
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      refine (pow_mul_pow_le (div_nonneg (hk0 n) hNp.le) hr (by positivity) hw 4 3).trans ?_
-      simp only [ρ]
-      rw [show (4 * γ * Δ n ^ 2 / K n) ^ 4 * (K n / η) ^ 3
-          = (4 * γ) ^ 4 / η ^ 3 * (Δ n ^ 8 / K n) by field_simp]
-    · simp only [Bt, ← hNz, zero_mul, div_zero]
-      simp only [ρ]; ring_nf; positivity
+    have hNp := hNpos n
+    obtain ⟨hr, hw, hσ2⟩ := hrw n hKp hσn hNp
+    have heq : (k n ^ 2 * Nn n * Bt n ^ 3) ^ 2
+        = 4096 * Ψ ^ 6 / a ^ 6 * ((k n / Nn n) ^ 4 * (1 / σ n ^ 2) ^ 3) := by
+      simp only [Bt]
+      have hs0 : |σ n| ≠ 0 := abs_ne_zero.mpr (fun h => by simp [h] at hσ2)
+      rw [← sq_abs (σ n)]
+      field_simp
+      ring
+    rw [heq, mul_assoc (4096 * Ψ ^ 6 / a ^ 6)]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    refine (pow_mul_pow_le (div_nonneg (hk0 n) hNp.le) hr (by positivity) hw 4 3).trans ?_
+    simp only [ρ]
+    rw [show (4 * γ * Δ n ^ 2 / K n) ^ 4 * (K n / η) ^ 3
+        = (4 * γ) ^ 4 / η ^ 3 * (Δ n ^ 8 / K n) by field_simp]
   have hT2 : Tendsto (fun n => k n ^ 2 * Nn n * Bt n ^ 3) atTop (𝓝 0) :=
     Causalean.Mathlib.Probability.SteinMethod.tendsto_zero_of_pow_tendsto_zero (p := 2)
       (by norm_num) (fun n => by have := hk0 n; have := hN0 n; have := hBt0 n; positivity) hT2sq

@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,7 +10,7 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-M7: the trace identities behind Viviano et al.'s Theorem 4.1 (trace-optimization program).
+M7: the trace identities behind Viviano et al.'s Theorem 3.3 (trace-optimization program).
 
 With `M` the 0/1 membership matrix (`M_ik = [c(i) = k]`), `J = 11ᵀ` and `L = V⁻¹A`
 (`V = diag(|N_i|)` with clamped degrees):
@@ -19,7 +19,7 @@ With `M` the 0/1 membership matrix (`M_ik = [c(i) = k]`), `J = 11ᵀ` and `L = V
 - `(1/n) Tr(Lᵀ(J − MMᵀ)) = b_n`;
 - `[[t, z], [z, 1]] ⪰ 0 ↔ z² ≤ t`.
 
-Together these give the core of Theorem 4.1: for a fixed clustering, the smallest value of
+Together these give the core of Theorem 3.3: for a fixed clustering, the smallest value of
 `(ξ/n²) Tr(J MMᵀ) + t` over the feasible `(z, t)` is `R_n = (ξ/n²) ∑_k n_k² + b_n²`
 (eq. (9)), attained at `z = b_n`, `t = b_n²`.
 -/
@@ -142,7 +142,7 @@ theorem posSemidef_two_iff (t z : ℝ) : (!![t, z; z, 1] : Matrix (Fin 2) (Fin 2
     · rw [hquad]
       nlinarith [sq_nonneg (x 1 + z * x 0), sq_nonneg (x 0)]
 
-/-- **Theorem 4.1, for a fixed clustering.** Every `(z, t)` satisfying the program's
+/-- **Theorem 3.3, for a fixed clustering.** Every `(z, t)` satisfying the program's
 constraints has objective `(ξ/n²) Tr(11ᵀMMᵀ) + t ≥ R_n` for [any variance weight](hyp:ξ),
 and `z = b_n`, `t = b_n²` is feasible and attains `R_n`. -/
 theorem sdp_program_value (ξ : ℝ) :

@@ -2,7 +2,7 @@
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Viviano, Lihua Lei, Guido Imbens,
    Brian Karrer, Okke Schrijvers and Liang Shi, "Causal clustering: design of cluster
-   experiments under network interference", arXiv:2310.14983 (v4),
+   experiments under network interference", arXiv:2310.14983 (v5),
    https://arxiv.org/abs/2310.14983. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -10,7 +10,7 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/Viviano/README.md.
 END ATTRIBUTION -/
 /-
-Viviano et al., Theorem 5.3 (regret endpoints, §5.2, proof in Appendix "Proof of Theorem
+Viviano et al., Theorem 4.3 (regret endpoints, §5.2, proof in Appendix "Proof of Theorem
 5.3"), with the corrected calibration `ξ = (λφ̄²/ψ̄)⁻¹`.
 
 The design objective is `R_n(C; ξ) = ξ ∑_k n_k²/n² + b_n(C)²` (eq. 9, `sdpR`), affine in `ξ`.
@@ -27,7 +27,7 @@ one is quasi-convex.
   worst regret is `max(ratio at ξ_lo, a_C / min_j a_j)`, the second term being the limit of
   the ratio as `ξ → ∞` (`regretRatio_tendsto_atTop`, `worstRegret_Ici_eq`).
 * The calibration. `worstMSE_eq_mul_sdpR`: `B*(C) = λφ̄² R_n(C; ψ̄/(λφ̄²))` when `λφ̄² > 0`, so
-  `ξ = ψ̄/(λφ̄²)`, not the `λφ̄²/ψ̄` printed at line 1082; the step at line 731 divides by
+  `ξ = ψ̄/(λφ̄²)`, not the `λφ̄²/ψ̄` printed at v4 line 1082; the step at v4 line 731 divides by
   `λφ̄² > 0` (it does not multiply by `ψ̄`). At `φ̄ = 0`, `B* = ψ̄ ∑ n_k²/n²`
   (`worstMSE_zero`), which is the `ξ → ∞` slope term. Under the literal reading the interval
   `[x_lo, x_hi]` of `x = λφ̄²/ψ̄` is `[1/x_hi, 1/x_lo]` in `ξ`, so its endpoints swap
@@ -145,7 +145,7 @@ theorem regretRatio_le_max {lo hi ξ : ℝ} (hpos : ∀ j, 0 < affObj a c j lo �
       _ = (hi - lo) * (M * oracleObj a c ξ) := by ring
   exact le_of_mul_le_mul_left key hd
 
-/-- **Theorem 5.3, endpoint formula.** For [`ξ_lo ≤ ξ_hi`](hyp:hle) with [every member's
+/-- **Theorem 4.3, endpoint formula.** For [`ξ_lo ≤ ξ_hi`](hyp:hle) with [every member's
 objective positive at both endpoints](hyp:hpos), [the worst regret of member `i` over
 `[ξ_lo, ξ_hi]` is the larger of its two endpoint regrets](goal). -/
 theorem worstRegret_eq {lo hi : ℝ} (hle : lo ≤ hi)
@@ -158,7 +158,7 @@ theorem worstRegret_eq {lo hi : ℝ} (hle : lo ≤ hi)
   · rintro _ ⟨ξ, hξ, rfl⟩
     exact regretRatio_le_max a c hpos hξ i
 
-/-- **Theorem 5.3 (argmin claim).** Under the hypotheses of `worstRegret_eq`, [a member
+/-- **Theorem 4.3 (argmin claim).** Under the hypotheses of `worstRegret_eq`, [a member
 minimizes the worst regret over `[ξ_lo, ξ_hi]` iff it minimizes the larger of its two endpoint
 regrets](goal). -/
 theorem regret_argmin_iff {lo hi : ℝ} (hle : lo ≤ hi)
@@ -169,7 +169,7 @@ theorem regret_argmin_iff {lo hi : ℝ} (hle : lo ≤ hi)
   simp only [worstRegret_eq a c hle hpos]
 
 /-- **The literal `ξ` swaps the endpoints.** If the interval is given in the literal parameter
-`x = λφ̄²/ψ̄` (line 1082), as [`[x_lo, x_hi]` with `x_lo > 0`](hyp:hlo,hx), the corrected
+`x = λφ̄²/ψ̄` (v4 line 1082), as [`[x_lo, x_hi]` with `x_lo > 0`](hyp:hlo,hx), the corrected
 `ξ = 1/x` ranges over `[1/x_hi, 1/x_lo]`. With [every objective positive there](hyp:hpos),
 [the regret at `ξ = 1/x` is at most the larger endpoint regret, the literal lower endpoint
 `x_lo` giving the corrected upper endpoint `1/x_lo`](goal). -/
@@ -260,7 +260,7 @@ theorem regretRatio_le_max_Ici {lo ξ : ℝ} (hlo : 0 < lo) (ha : ∀ j, 0 < a j
   rw [this, h']
   nlinarith [mul_le_mul_of_nonneg_left h2 hd]
 
-/-- **Theorem 5.3 with `ξ̄ = ∞`.** For [`ξ_lo > 0`](hyp:hlo), [positive slopes](hyp:ha) and
+/-- **Theorem 4.3 with `ξ̄ = ∞`.** For [`ξ_lo > 0`](hyp:hlo), [positive slopes](hyp:ha) and
 [nonnegative intercepts](hyp:hc), [the worst regret of member `i` over `[ξ_lo, ∞)` is
 `max(A_{ξ_lo}(C), a_C / min_j a_j)`](goal); the second term is the limit of the ratio at
 `ξ = ∞` (`φ̄ = 0`), not a value attained at a finite `ξ`. -/
@@ -292,7 +292,7 @@ lemma sdpR_eq_affine (G : Graph U) (clus : U → C) (ξ : ℝ) :
         + G.bn clus ^ 2 := by
   unfold sdpR; ring
 
-/-- **The corrected calibration** (lines 731 and 1082). For [`λφ̄² > 0`](hyp:hL), [the
+/-- **The corrected calibration** (v4 lines 731 and 1082). For [`λφ̄² > 0`](hyp:hL), [the
 surrogate MSE `B* = ψ̄ ∑ n_k²/n² + λφ̄² b_n²` equals `λφ̄²·R_n(C; ξ)` with
 `ξ = ψ̄/(λφ̄²) = (λφ̄²/ψ̄)⁻¹`](goal): the minimizers agree after dividing by `λφ̄²`. -/
 theorem worstMSE_eq_mul_sdpR (G : Graph U) (clus : U → C) (ψ L : ℝ) (hL : 0 < L) :
@@ -301,7 +301,7 @@ theorem worstMSE_eq_mul_sdpR (G : Graph U) (clus : U → C) (ψ L : ℝ) (hL : 0
   field_simp
 
 /-- **No spillovers (`φ̄ = 0`, `ξ = ∞`).** With [no bias weight](goal) the surrogate is
-`ψ̄ ∑ n_k²/n²`, the `ξ`-slope of `R_n`: the `ξ → ∞` endpoint of Theorem 5.3. -/
+`ψ̄ ∑ n_k²/n²`, the `ξ`-slope of `R_n`: the `ξ → ∞` endpoint of Theorem 4.3. -/
 theorem worstMSE_zero (G : Graph U) (clus : U → C) (ψ : ℝ) :
     worstMSE G clus ψ 0
       = ψ * ((∑ c, (clusterSize clus c : ℝ) ^ 2) / (Fintype.card U : ℝ) ^ 2) := by
@@ -324,7 +324,7 @@ in `R_n(C; ξ)`. -/
 noncomputable def sizeSlope (clus : U → C) : ℝ :=
   (∑ c, (clusterSize clus c : ℝ) ^ 2) / (Fintype.card U : ℝ) ^ 2
 
-/-- **Theorem 5.3 for the design objective.** For [a graph](hyp:G), [a finite nonempty family
+/-- **Theorem 4.3 for the design objective.** For [a graph](hyp:G), [a finite nonempty family
 of clusterings](hyp:cl) of [a nonempty population](hyp:hU) and [`0 < ξ_lo ≤ ξ_hi`](hyp:hlo,hle),
 with `R_n(C; ξ) = ξ ∑ n_k²/n² + b_n(C)²` (slope `sizeSlope`, intercept `b_n²`) and the oracle
 `R*(ξ)` the minimum over the family, [`R_n` is this affine objective, and a clustering

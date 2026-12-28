@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "ExperimentLib.Papers.Viviano"
-  description: "Lean 4 formalization of arXiv:2310.14983v4, part of the experiment-lib library (ExperimentLib/Papers/Viviano). Verdicts per result are in Paper.lean and README.md."
+  description: "Lean 4 formalization of arXiv:2310.14983v5, part of the experiment-lib library (ExperimentLib/Papers/Viviano). Verdicts per result are in Paper.lean and README.md."
   authors:
     - "Jeff Arnold"
   license: "Apache-2.0"
@@ -28,7 +28,7 @@ sources:
     url: "https://arxiv.org/abs/2310.14983"
     source_category: "arxiv"
     arxiv: "2310.14983"
-    arxiv_version: "v4"
+    arxiv_version: "v5"
 
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-papers"
