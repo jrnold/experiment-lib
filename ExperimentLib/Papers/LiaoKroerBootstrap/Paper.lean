@@ -10,6 +10,7 @@ public import ExperimentLib.Meta.ResultsIndex
 public import ExperimentLib.Papers.LiaoKroerBootstrap.EpiConvergence
 public import ExperimentLib.Papers.LiaoKroerBootstrap.HessianTheorem
 public import ExperimentLib.Papers.LiaoKroerBootstrap.LimitExamples
+public import ExperimentLib.Papers.LiaoKroerBootstrap.OneBuyerBootstrap
 public import ExperimentLib.Papers.LiaoKroerBootstrap.SpikeWeights
 
 @[expose] public section
@@ -369,12 +370,32 @@ paper_not_formalized "Section 4.1 (limit distribution of FPPE)" (scope := cited)
 weights. -/
 paper_not_formalized "Theorem 1"
 
-/-- Not yet formalized. Planned from the central limit theorem and the exact conditional variance.
--/
-paper_not_formalized "Theorem 2"
+/-- For one buyer with budget `1`, mean value `1`, and a value that is not constant (which the paper
+does not state), the conditional law of `√t (β^b - β^γ)` does not converge to the limit law of
+`√t (β^γ - β*)`. The paper's proof shows only that it fails to converge along a fixed data
+sequence. -/
+@[paper_result "Theorem 2" (verdict := conditional) (severity := minor)]
+alias thm_2 := multinomial_bootstrap_fails
 
-/-- Not yet formalized. The claim about the conditional law is false; see the note, finding 4. -/
-paper_not_formalized "Section 4.2 (limits in the one-buyer example)"
+/-- The first display: `√t (β^γ - β*)` converges to `min(Z₁, 0)`. -/
+@[paper_result "Section 4.2 (limits in the one-buyer example)" (verdict := corrected)
+  (severity := minor)]
+alias sec_4_2_sample := tendstoInDistribution_multiplier
+
+/-- The second display holds for the joint law of data and weights, jointly with `√t (1 - v̄)`. -/
+@[paper_result "Section 4.2 (limits in the one-buyer example)" (verdict := corrected)
+  (severity := minor)]
+alias sec_4_2_joint := tendstoInDistribution_joint
+
+/-- As a statement about conditional laws, which is what the paper's arrow means, the second display
+is false: the conditional laws converge to no fixed law. -/
+@[paper_result "Section 4.2 (limits in the one-buyer example)" (verdict := corrected)
+  (severity := minor)]
+alias sec_4_2_no_conditional_limit := not_condLawTendsto
+
+/-- Values `2 u` with uniform `u` and multinomial weights satisfy the hypotheses. -/
+@[paper_witness "Theorem 2" "Section 4.2 (limits in the one-buyer example)"]
+alias one_buyer_bootstrap_witness := oneBuyer_bootstrap_witness
 
 /-- Not yet formalized. The uniform statement needs a maximal inequality for the remainders of the
 maximum. -/

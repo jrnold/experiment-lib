@@ -7,8 +7,8 @@ to confirm the printed numbering from the `.aux` file. Licence: CC BY 4.0.
 
 Read from: LaTeX source
 
-Status: part A of the formalization is done (see "What is formalized"); parts B to D are not
-started. A finding is checked in Lean only where it names a Lean theorem. Elsewhere "verified" means
+Status: parts A and B of the formalization are done (see "What is formalized"); parts C and D are
+not started. A finding is checked in Lean only where it names a Lean theorem. Elsewhere "verified" means
 derived by hand and, where a script is named, confirmed by it. The scripts are
 in `~/data/experiment-lib/papers/2402.02303/checks/`: `proof_check.py` (exact arithmetic, sympy and
 `Fraction`) and `simulate.py` (Monte Carlo, output in `simulate.out`).
@@ -38,11 +38,11 @@ size it recommends. Findings, most severe first:
    the definition and that their moments are not bounded in `t`; the limit is verified by hand.
 3. **Minor (Theorem 2, proof).** The proof shows that the bootstrap law fails to converge along a
    data-dependent subsequence, almost surely. Consistency is defined in probability, which this
-   does not refute. The theorem is true; the central limit theorem and Chebyshev give a shorter
-   proof. It also needs `Var(v_1) > 0`. Verified by hand.
+   does not refute. The theorem is true and has a shorter proof: the data and the bootstrap
+   statistic have a joint limit that is not a product. It also needs `Var(v_1) > 0`. Checked in Lean.
 4. **Minor (Section 4.2).** The displayed conditional limit `min{Z_1+Z_2, 0} − min{Z_1, 0}` is the
    unconditional limit. The conditional law has no fixed limit, so the claim is false with the
-   paper's own meaning of the arrow. Verified by hand; the simulation shows the dependence.
+   paper's own meaning of the arrow. Checked in Lean, with the joint limit that replaces it.
 5. **Minor (Claim 3).** The quadratic term lacks its factor 1/2, which makes the printed claim
    false. The proof and Theorem 10 use the right one. Checked in Lean.
 6. **Minor (Theorem 8).** The hypothesis that the Hessian estimate is consistent is missing from
@@ -930,12 +930,14 @@ on the data, with `√t_k (1 − v̄^{t_k}) ≥ c`, along which the bootstrap la
 consistency as convergence of the bounded Lipschitz distance to 0 in probability, and a sequence
 can tend to 0 in probability while failing to do so along random subsequences almost surely.
 
-*Repair, which also drops the iterated logarithm and the conditional limit theorem.* Let `σ² > 0`
-and `z = √t(1 − v̄^t)`. If `z ≥ c > 0`, then `β^γ = 1`, and `β^b < 1` only if
-`√t(v̄^{t,b} − v̄^t) > z`. By Chebyshev its conditional probability is at most `σ̂²/c²`. With the test
-function `x ↦ max(−1, min(x, 0))`, the bootstrap mean is at least `−2σ²/c²` when `σ̂² ≤ 2σ²`, and the
-target mean is a fixed `−a < 0`. Choose `c` with `2σ²/c² ≤ a/2`. The distance is then at least `a/2`
-on an event whose probability tends to `P(Z ≥ c) > 0`.
+*Repair, which also drops the iterated logarithm.* Let `z_t = √t(1 − v̄^t)` and let `T_t` be
+`√t(β^b − β^γ)`. If the conditional law of `T_t` converged in probability to a fixed law `ν`, then
+`(z_t, T_t)` would converge to `N(0, σ²) ⊗ ν`. But the pair converges to `(Z_1, D)` with
+`D = min{Z_1+Z_2, 0} − min{Z_1, 0}`. On `Z_1 > 0` we have `D ≤ 0`, so `ν(0, ∞) = 0`. On `Z_1 < 0 < Z_2` we
+have `D > 0`, and this event has positive probability: a contradiction. So the conditional laws have
+no limit at all, which proves both Theorem 2 and finding 4. Lean: `multinomial_bootstrap_fails`,
+`not_condLawTendsto` (all exchangeable weights with a uniform moment bound), and the witness
+`oneBuyer_bootstrap_witness`.
 
 If `Var(v_1) = 0`, all quantities are 0 and the bootstrap is consistent. That is a degenerate case:
 it goes in the ledger.
@@ -950,7 +952,8 @@ of `min{z + Z_2, 0} − min{z, 0}`, with `z = √t(1 − v̄^t)` fixed by the da
 for large positive `z`, near `N(0, σ²)` for large negative `z`. Both events keep positive
 probability, so no fixed law is a conditional limit in probability. The correct statement is joint:
 `√t(1 − v̄^t)` and `√t(v̄^t − v̄^{t,b})` converge to independent normals. `simulate.py` part (b) shows
-the conditional mean of a test function moving with `z` (`v` exponential, `t = 2000`).
+the conditional mean of a test function moving with `z` (`v` exponential, `t = 2000`). Lean:
+`tendstoInDistribution_joint` and `not_condLawTendsto`.
 
 ### 5. The factor 1/2 in Claim 3 (minor)
 
@@ -1070,7 +1073,9 @@ Rows marked "in Lean" are hypotheses of the current statements; the others are p
 | LFM results | `β*` is a minimizer with positive coordinates | a buyer who values nothing has no minimizer | implied by the setting |
 | results on `β^γ`, `β^b` | the estimators are measurable minimizers on events of probability tending to 1 | sample programs can lack a minimizer | regularity |
 | Theorem 1 | `sup_t E[W_{t,1}^{2+ε}] < ∞` | finding 2 | omitted by the paper (reading) |
-| Theorem 2 | `Var(v_1) > 0` | otherwise both laws are the point mass at 0 | degenerate case |
+| Theorem 2, Section 4.2 (no conditional limit) | `Var(v_1) > 0` | otherwise both laws are the point mass at 0 | in Lean; degenerate case |
+| Section 4.2, for general exchangeable weights | moments of an order above two, bounded over `t` | finding 2 | in Lean; true for multinomial weights |
+| Theorem 2, Section 4.2 | `β^γ` and `β^b` solve programs (6) and (12) for every sample | the solutions exist and are unique (`isBoxMin_sample`, `isBoxMin_weighted`) | in Lean; stated in the paper |
 | Theorem 8 | the Hessian estimate converges in probability to `H` | finding 6 | stated elsewhere in the paper |
 | Theorems 3.2, 4, 6, 8, 10 | the Hessian estimate is symmetric | true of the estimator; the quadratic form only sees the symmetric part | regularity |
 | Theorems 3.1 and 7, if attempted | the uniform equicontinuity of Claims 1 and 2 | cited from Liao and Kroer (2023) | cited, needs a witness |
@@ -1103,15 +1108,18 @@ measures. Definitions 1 to 4 and 7, Equations (4), (5), (6), and (8) are reused 
 `Economics/Market/OneBuyer.lean` holds lemmas on one buyer moved from the folder of 2406.15522, and
 the selection of pacing equilibria there now calls `SequenceExistence.lean`.
 
+New in part B:
+
+- `Statistics/Resampling/ConditionalLaw.lean`: `CondLawTendsto`, the paper's consistency (bounded
+  Lipschitz distance to zero in probability), and the joint limit that it implies.
+- `Statistics/Resampling/PermutationCLT.lean`, `ExchangeableCLT.lean`: the conditional central limit
+  theorem for exchangeable weights and bounded data, scalar and multivariate.
+- `Economics/Market/WeightedSample.lean`: the dual objective with weighted items.
+- `Papers/LiaoKroerBootstrap/OneBuyerBootstrap.lean`: Theorem 2 and Section 4.2.
+
 ### Plan for the rest
 
-**B. The one-buyer example.**
-
-11. **Theorem 2** by the argument in finding 3: the central limit theorem for `v̄^t`, the exact
-    conditional variance of the bootstrap mean, and a test function. `asStated` with the degenerate
-    case in the ledger. No conditional limit theorem is needed.
-12. **Section 4.2**: the first limit, the joint limit of `(√t(1−v̄^t), √t(v̄^t−v̄^{t,b}))` from
-    PaperLib's bootstrap CLT, and the failure of the conditional claim. `corrected`, minor.
+Parts A and B, and item 17, are done. The numbers are those of the original plan.
 
 **C. General tools (subject folders).**
 
@@ -1132,13 +1140,6 @@ the selection of pacing equilibria there now calls `SequenceExistence.lean`.
     moment at most `P_t|D(β^γ) − D(β*)|²`, which tends to 0 in probability because ties have
     probability 0. This elementary step replaces the paper's appeal to Lemma 4.1 of Wellner and
     Zhan, since `β^γ` is fixed given the data.
-17. `exchangeable_clt`: for bounded items, uniformly bounded `(2+ε)` moments, and
-    `(1/t)Σ(W−1)² → c²`, the weighted mean converges conditionally to `N(0, c²Σ)`. Route: an
-    exchangeable vector has the law of its random permutation, and PaperLib's
-    `bolthausen_combinatorial_clt_gaussianReal` bounds the distance by a constant times
-    `t^(-1/2) · mean|W−1|³ · mean|x|³`. The moment bound makes this `O_p(t^(-3ε/(2(2+ε))))` for
-    `ε ≤ 1`. Then Cramér-Wold.
-
 **D. The theorems.**
 
 18. **Section 4.1 (limit distribution)** from 13 to 15, without strict slackness. Equations (5) and (8)
@@ -1149,7 +1150,7 @@ the selection of pacing equilibria there now calls `SequenceExistence.lean`.
 20. **Theorem 10** and **Theorem 6**. The second needs lower semicontinuity of quantiles under
     conditional weak convergence. `asStated`, with the version without the CDF condition beside it.
 21. **Theorem 1**: the convexity route of 15 for the weighted objective (weights are nonnegative),
-    with 17. `asStated` under the uniform reading, severity minor, and the witness of finding 2 as a
+    with `IsExchangeableWeights.tendsto_integral_multivariate`. `asStated` under the uniform reading, severity minor, and the witness of finding 2 as a
     side result.
 22. **Claims 1 to 3**: pointwise in `h`, `partialProof`; **Claim 3** with the factor 1/2 can be uniform
     at scale `ε²` by convexity, `corrected`.
@@ -1158,9 +1159,8 @@ the selection of pacing equilibria there now calls `SequenceExistence.lean`.
 
 ### Verdicts
 
-`Paper.lean` has the verdicts of part A. Expected for the rest: Theorem 1 `conditional` or
-`asStated` with the uniform reading (minor), Theorem 2 `conditional` (minor), Section 4.2
-`corrected` (minor), Theorems 3.2 and 4 `asStated`, Theorem 8 `conditional` (minor), Theorems 6 and
+`Paper.lean` has the verdicts of parts A and B. Expected for the rest: Theorem 1 `conditional` or
+`asStated` with the uniform reading (minor), Theorems 3.2 and 4 `asStated`, Theorem 8 `conditional` (minor), Theorems 6 and
 10 `asStated`, Claims 1 and 2 `partialProof` (pointwise), Claim 3 `corrected` (minor; now
 `falseCounterexample`), Claim 4 `asStated`, and Theorems 3.1 and 7 `conditional` or not formalized.
 
@@ -1253,7 +1253,8 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 - *Exchangeable bootstrap (Præstgaard and Wellner):* terms `Pr(ae|æ)stgaard`, `exchangeable`,
   `conditional (central limit|CLT)`, log `boot`. No match for the first; the others are arrays,
-  e-values, sampling, martingale tails, and CLTs in this repo's paper folders. Derivable from the combinatorial CLT (plan, item 17).
+  e-values, sampling, martingale tails, and CLTs in this repo's paper folders. Now proved
+  from the combinatorial CLT in `Statistics/Resampling/ExchangeableCLT.lean`.
 - *Numerical and proximal bootstrap:* terms `numerical bootstrap`, `proximal bootstrap`, no match in
   any library, log `boot`.
 - *Asymptotics of constrained stochastic programs (Shapiro, Geyer):* terms `Shapiro`, `Geyer`,
@@ -1285,19 +1286,23 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 ## Verification
 
-- **Lean (part A).** `axcheck.sh LiaoKroerBootstrap` passes. Not yet reviewed independently.
-- **Mirror test.** `tests/test_exact_liao_kroer_bootstrap.py` (29 tests, mostly exact fractions).
+- **Lean (parts A and B).** `axcheck.sh LiaoKroerBootstrap` passes.
+- **Mirror test.** `tests/test_exact_liao_kroer_bootstrap.py` (32 tests, mostly exact fractions).
 - **Exact checks.** `proof_check.py`: all checks pass. They cover findings 1, 2, 5 to 10, the sign
   slip and the Lipschitz constant in finding 11, the ties in Equation (24), the constants in Examples
   2 and 3, and Examples 1 and 6 against an exact enumeration of active sets on 400 random integer
   instances with all four cases of Example 6 hit.
 - **Simulation.** `simulate.py`: the mean squared error of the feasible Hessian estimate for `t` up to
   `10⁵`, and the conditional bootstrap laws of Theorem 2.
-- **By hand only.** Findings 3 and 4, the general variance bound in finding 1 (its two pointwise
-  inequalities are also checked at random), the consistency repair in finding 9, the CDF remark,
-  Theorems 3.2, 4, 6, 8, and 10, and the rate in plan item 17.
-- **Lean, axiom check, mirror test, independent review.** Not yet run.
+- **By hand only.** The consistency repair in finding 9, the CDF remark,
+  and Theorems 1, 3.2, 4, 6, 8, and 10.
+- **Independent review.** Not yet done.
 
 ## Upstream results used
 
-None yet; see "Upstream search" for those the plan relies on.
+- PaperLib `bolthausen_combinatorial_clt_gaussianReal`, for `tendsto_permAverage`. PaperLib's
+  bootstrap CLT covers multinomial resampling only; the exchangeable theorem includes that case, so
+  it is not used.
+- PaperLib `convex_tendstoInMeasure_uniform_on_closedBall`, for `tendsto_prob_convex_ball`.
+- TauCeti `boundedLipschitzDist` and its equivalence with weak convergence, for `CondLawTendsto`.
+- Mathlib `tendstoInDistribution_inv_sqrt_mul_sum_sub`, the central limit theorem, for Section 4.2.

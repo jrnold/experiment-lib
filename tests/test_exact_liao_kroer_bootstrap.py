@@ -244,3 +244,36 @@ def test_support_covariance():
     grads = [(2, 0), (0, 2)]
     cov = [[F(sum(g[i] * g[j] for g in grads), 2) - 1 for j in range(2)] for i in range(2)]
     assert cov == [[1, -1], [-1, 1]]
+
+
+def multiplier(mean):
+    return 1 / max(F(1), mean)
+
+
+def test_one_buyer_multiplier_minimizes_dual():
+    for mean in (F(-1, 2), F(0), F(1, 2), F(1), F(5, 4), F(3)):
+        best = multiplier(mean)
+        value = float(best * mean) - math.log(best)
+        assert 0 < best <= 1
+        for k in range(1, 401):
+            y = F(k, 400)
+            assert value <= float(y * mean) - math.log(y) + 1e-12
+
+
+def test_one_buyer_scaled_error():
+    # r (min(1, 1/m) - 1) = min(z, 0) / max(1, 1 - z / r) with z = r (1 - m)
+    for r in (F(1, 2), F(3), F(20)):
+        for k in range(-20, 41):
+            m = F(k, 8)
+            z = r * (1 - m)
+            assert r * (multiplier(m) - 1) == min(z, F(0)) / max(F(1), 1 - z / r)
+
+
+def test_joint_limit_is_not_a_product():
+    grid = [F(k, 4) for k in range(-12, 13)]
+    for z1, z2 in itertools.product(grid, grid):
+        d = min(z1 + z2, F(0)) - min(z1, F(0))
+        if z1 > 0:
+            assert d <= 0
+        if z1 < 0 < z2:
+            assert d > 0
