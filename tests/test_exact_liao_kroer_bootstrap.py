@@ -277,3 +277,55 @@ def test_joint_limit_is_not_a_product():
             assert d <= 0
         if z1 < 0 < z2:
             assert d > 0
+
+
+def ball_value(h, g, kappa):
+    """Minus the minimum of g y + h y^2 / 2 over |y| <= kappa (None for the whole line)."""
+    y = -g / h
+    if kappa is not None:
+        y = max(-kappa, min(kappa, y))
+    return -(g * y + h * y * y / 2)
+
+
+def test_theorem_10_dominance():
+    for h in (F(1, 2), F(1), F(3)):
+        for k in range(-20, 21):
+            g = F(k, 4)
+            free = ball_value(h, g, None)
+            assert free == g * g / (2 * h)
+            values = [ball_value(h, g, kappa) for kappa in (F(1, 4), F(1), F(5))]
+            assert 0 <= values[0] <= values[1] <= values[2] <= free
+
+
+def test_theorem_10_lagrangian_is_centered():
+    # with b / beta - delta the mean gradient, the linear term is the centered gradient
+    values, beta, budget = [F(1, 2), F(5, 4), F(3, 4)], F(1), F(2)
+    mean_gradient, t = F(1), len(values)
+    delta = budget / beta - mean_gradient  # leftover budget at beta = 1
+
+    def linear_part(d):
+        # t (L_t(beta + d, delta) - L_t(beta, delta)) without the curvature of the logarithm
+        return sum(v * d for v in values) - t * budget * d / beta + t * delta * d
+
+    for d in (F(1, 10), F(-2, 7)):
+        assert linear_part(d) == d * sum(v - mean_gradient for v in values)
+
+
+def test_theorem_1_weighted_multiplier():
+    # one buyer with budget 1: the weighted dual y m - log y is minimized at 1 / m
+    values = [F(1, 2), F(3, 2), F(2)]
+    for w in ([1, 1, 1], [3, 0, 0], [0, 1, 2]):
+        m = sum(F(a) * v for a, v in zip(w, values, strict=True)) / 3
+        best = float(1 / m)
+        value = best * float(m) - math.log(best)
+        for k in range(1, 400):
+            y = k / 50
+            assert value <= y * float(m) - math.log(y) + 1e-12
+
+
+def test_claim_3_with_half():
+    # e h - log(1 + e h) - (e h)^2 / 2 is O(e^3), uniformly over |h| <= 1
+    for e in (1e-1, 1e-2, 1e-3):
+        for k in range(-10, 11):
+            d = e * k / 10
+            assert abs(d - math.log1p(d) - d * d / 2) <= e**3

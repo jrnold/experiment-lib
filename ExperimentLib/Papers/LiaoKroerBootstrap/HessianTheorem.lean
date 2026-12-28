@@ -1,5 +1,6 @@
 module
 
+public import ExperimentLib.Economics.Market.ConstrainedLimit
 public import ExperimentLib.Economics.Market.MarketCLT
 public import ExperimentLib.Economics.Market.SequenceExistence
 public import ExperimentLib.Papers.LiaoKroerBootstrap.Setting
@@ -110,14 +111,8 @@ theorem feasible_hessian_rate_fisher (hθ : IsIIDSample P μ θ) (hv : IsBounded
 values](hyp:hv) and [positive budgets](hyp:hb), [the Hessian of the dual objective is positive
 definite](goal). -/
 theorem posDef_hessian [IsFiniteMeasure μ] (hv : IsBoundedValuation v V) (hb : ∀ i, 0 < b i)
-    (hβ : ∀ i, 0 < β i) (hc : SmoothDual μ v b β) : (hessianMatrix μ v b β).PosDef := by
-  have hc' := (smoothDual_iff hβ).mp hc
-  refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ fun z hz => ?_
-  · ext i k
-    simp only [Matrix.conjTranspose_apply, star_trivial, hessianMatrix, Matrix.of_apply]
-    exact dualHessian_symm hβ hc' _ _
-  · rw [star_trivial]
-    exact posDef_hessianMatrix hv hb hβ hc' hz
+    (hβ : ∀ i, 0 < β i) (hc : SmoothDual μ v b β) : (hessianMatrix μ v b β).PosDef :=
+  matrixPosDef_hessianMatrix hv hb hβ ((smoothDual_iff hβ).mp hc)
 
 end General
 

@@ -90,16 +90,8 @@ theorem tendstoInMeasure_sub_coneArgmin {Ω' : Type*} [MeasurableSpace Ω'] {R :
 
 variable [DecidableEq ι] {Γ : Matrix ι ι ℝ}
 
-/-- **The proximal bootstrap.** Let [the bootstrap gradients `G` converge, given the data, to a
-centered normal law, in probability](hyp:hG), [the Hessian estimates converge in
-probability](hyp:hM) to [a positive definite `H`](hyp:hH), and [the scaled constraint sets be close
-to the cone `{h : h i = 0 on A, h i ≤ 0 on B}` on every ball, with probability tending to
-one](hyp:hC). If [`T` minimizes `G · h + (1/2) h · M h` over the constraint set up to an error `r`,
-with probability tending to one](hyp:hT), and [the error tends to zero in probability](hyp:hr), then
-[the conditional laws of `T` converge in probability to the law of the minimizer of the limiting
-program over the cone](goal). [Both statistics are measurable in the data and the
-weights](hyp:hGm,hTm). -/
-theorem condLawTendsto_coneArgmin [IsProbabilityMeasure P] [∀ t, IsProbabilityMeasure (Q t)]
+private theorem condLawTendsto_coneArgmin_aux [IsProbabilityMeasure P]
+    [∀ t, IsProbabilityMeasure (Q t)]
     {H : Matrix ι ι ℝ} (hH : H.PosDef) {A B : Set ι} {G : ∀ t, Ω → S t → ι → ℝ}
     (hG : CondLawTendsto P Q (fun t ω W => (WithLp.toLp 2 (G t ω W) : EuclideanSpace ℝ ι))
       (multivariateGaussian 0 Γ))
@@ -126,7 +118,7 @@ theorem condLawTendsto_coneArgmin [IsProbabilityMeasure P] [∀ t, IsProbability
     (continuous_coneArgmin hH A B).comp (PiLp.continuous_ofLp 2 _)
   have hGb : BoundedInProbability (jointLaw P Q) fun t q => G t q.1 (q.2 t) := by
     intro δ hδ
-    obtain ⟨K, hK, h1⟩ := hG.boundedInProbability hGm' δ hδ
+    obtain ⟨K, hK, h1⟩ := hG.boundedInProbability (.of_forall hGm') δ hδ
     refine ⟨K, hK, h1.mono fun t ht => (measure_mono fun q hq => ?_).trans ht⟩
     rw [Set.mem_ofPred_eq] at hq ⊢
     refine hq.trans_le ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun i => ?_)
@@ -139,5 +131,50 @@ theorem condLawTendsto_coneArgmin [IsProbabilityMeasure P] [∀ t, IsProbability
     (fun i k => tendstoInMeasure_jointLaw_fst (hM i k)) (fun ρ δ hδ => ?_) hr hT
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hC ρ δ hδ)
     (fun _ => zero_le) fun t => jointLaw_fst_le {ω | ¬ IsNearCone (C t ω) A B ρ δ}
+
+/-- **The proximal bootstrap.** Let [the bootstrap gradients `G` converge, given the data, to a
+centered normal law, in probability](hyp:hG), [the Hessian estimates converge in
+probability](hyp:hM) to [a positive definite `H`](hyp:hH), and [the scaled constraint sets be close
+to the cone `{h : h i = 0 on A, h i ≤ 0 on B}` on every ball, with probability tending to
+one](hyp:hC). If [`T` minimizes `G · h + (1/2) h · M h` over the constraint set up to an error `r`,
+with probability tending to one](hyp:hT), and [the error tends to zero in probability](hyp:hr), then
+[the conditional laws of `T` converge in probability to the law of the minimizer of the limiting
+program over the cone](goal). [Both statistics are measurable in the data and the
+weights](hyp:hGm,hTm). -/
+theorem condLawTendsto_coneArgmin [IsProbabilityMeasure P] [∀ t, IsProbabilityMeasure (Q t)]
+    {H : Matrix ι ι ℝ} (hH : H.PosDef) {A B : Set ι} {G : ∀ t, Ω → S t → ι → ℝ}
+    (hG : CondLawTendsto P Q (fun t ω W => (WithLp.toLp 2 (G t ω W) : EuclideanSpace ℝ ι))
+      (multivariateGaussian 0 Γ))
+    (hGm : ∀ᶠ t in atTop, AEMeasurable (Function.uncurry (G t)) (P.prod (Q t)))
+    {M : ℕ → Ω → Matrix ι ι ℝ}
+    (hM : ∀ i k, TendstoInMeasure P (fun t ω => M t ω i k) atTop fun _ => H i k)
+    {C : ℕ → Ω → Set (ι → ℝ)}
+    (hC : ∀ ρ, ∀ δ > 0, Tendsto (fun t => P {ω | ¬ IsNearCone (C t ω) A B ρ δ}) atTop (𝓝 0))
+    {r : ∀ t, Ω → S t → ℝ}
+    (hr : TendstoInMeasure (jointLaw P Q) (fun t q => r t q.1 (q.2 t)) atTop fun _ => 0)
+    {T : ∀ t, Ω → S t → ι → ℝ}
+    (hTm : ∀ᶠ t in atTop, ∀ᵐ ω ∂P, AEMeasurable (T t ω) (Q t))
+    (hT : Tendsto (fun t => jointLaw P Q {q | ¬ IsApproxMinOn (coneQuad (M t q.1)
+      (G t q.1 (q.2 t))) (C t q.1) (r t q.1 (q.2 t)) (T t q.1 (q.2 t))}) atTop (𝓝 0)) :
+    CondLawTendsto P Q T
+      ((multivariateGaussian 0 Γ).map fun g => coneArgmin H A B (WithLp.ofLp g)) := by
+  classical
+  obtain ⟨n, hn⟩ := eventually_atTop.mp (hGm.and hTm)
+  let G' : ∀ t, Ω → S t → ι → ℝ := fun t => if n ≤ t then G t else 0
+  let T' : ∀ t, Ω → S t → ι → ℝ := fun t => if n ≤ t then T t else 0
+  have hG' : ∀ t, n ≤ t → G' t = G t := fun t ht => ite_eq_left ht
+  have hT' : ∀ t, n ≤ t → T' t = T t := fun t ht => ite_eq_left ht
+  have hev := eventually_ge_atTop (α := ℕ) n
+  refine CondLawTendsto.congr (T := T') (hev.mono fun t ht => hT' t ht)
+    (condLawTendsto_coneArgmin_aux hH (G := G') (hG.congr (hev.mono fun t ht => ?_))
+      (fun t => ?_) hM hC hr (fun t => ?_) (hT.congr' (hev.mono fun t ht => ?_)))
+  · rw [hG' t ht]
+  · by_cases ht : n ≤ t
+    · rw [hG' t ht]; exact (hn t ht).1
+    · simp only [G', ite_eq_right ht]; exact aemeasurable_const
+  · by_cases ht : n ≤ t
+    · rw [hT' t ht]; exact (hn t ht).2
+    · simp only [T', ite_eq_right ht]; exact .of_forall fun _ => aemeasurable_const
+  · beta_reduce; rw [hG' t ht, hT' t ht]
 
 end ExperimentLib.Statistics.Resampling

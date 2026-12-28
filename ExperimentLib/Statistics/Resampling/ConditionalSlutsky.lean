@@ -297,10 +297,7 @@ theorem tendstoInMeasure_jointLaw_fst {F : Type*} [PseudoMetricSpace F] [IsProba
     (fun _ => zero_le) fun t => ?_
   exact jointLaw_fst_le (P := P) (Q := Q) {ω | ε ≤ dist (X t ω) a}
 
-/-- **Conditional limits are tight.** Let [the statistic be measurable](hyp:hT). If [its conditional
-laws converge to `ν` in probability](hyp:h), then [it is bounded in probability under the joint law
-of data and weights](goal). -/
-theorem CondLawTendsto.boundedInProbability [MeasurableSpace E] [PolishSpace E] [BorelSpace E]
+private theorem boundedInProbability_aux [MeasurableSpace E] [PolishSpace E] [BorelSpace E]
     [IsProbabilityMeasure P] [∀ t, IsProbabilityMeasure (Q t)] {ν : Measure E}
     [IsProbabilityMeasure ν] {T : ∀ t, Ω → S t → E} (h : CondLawTendsto P Q T ν)
     (hT : ∀ t, AEMeasurable (Function.uncurry (T t)) (P.prod (Q t))) :
@@ -338,6 +335,28 @@ theorem CondLawTendsto.boundedInProbability [MeasurableSpace E] [PolishSpace E] 
     (ENNReal.add_halves _)
   rw [Set.mem_ofPred_eq] at hω ⊢
   exact hω.le
+
+/-- **Conditional limits are tight.** Let [the statistic be measurable](hyp:hT). If [its conditional
+laws converge to `ν` in probability](hyp:h), then [it is bounded in probability under the joint law
+of data and weights](goal). -/
+theorem CondLawTendsto.boundedInProbability [MeasurableSpace E] [PolishSpace E] [BorelSpace E]
+    [IsProbabilityMeasure P] [∀ t, IsProbabilityMeasure (Q t)] {ν : Measure E}
+    [IsProbabilityMeasure ν] {T : ∀ t, Ω → S t → E} (h : CondLawTendsto P Q T ν)
+    (hT : ∀ᶠ t in atTop, AEMeasurable (Function.uncurry (T t)) (P.prod (Q t))) :
+    BoundedInProbability (jointLaw P Q) fun t q => T t q.1 (q.2 t) := by
+  classical
+  obtain ⟨n, hn⟩ := eventually_atTop.mp hT
+  have h1 : ∀ t, n ≤ t → (if n ≤ t then T t else 0) = T t := fun t ht => ite_eq_left ht
+  have h2 := boundedInProbability_aux (T := fun t => if n ≤ t then T t else 0)
+    (h.congr ((eventually_ge_atTop n).mono fun t ht => (h1 t ht).symm)) fun t => by
+      by_cases ht : n ≤ t
+      · rw [h1 t ht]; exact hn t ht
+      · simp only [ite_eq_right ht]; exact aemeasurable_const
+  intro δ hδ
+  obtain ⟨K, hK, h3⟩ := h2 δ hδ
+  refine ⟨K, hK, ?_⟩
+  filter_upwards [h3, eventually_ge_atTop n] with t h4 ht
+  rwa [h1 t ht] at h4
 
 end Remainder
 

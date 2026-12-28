@@ -46,6 +46,11 @@ def CondLawTendsto (P : Measure Ω) (Q : ∀ t, Measure (S t)) (T : ∀ t, Ω �
   ∀ ε : ℝ≥0∞, 0 < ε →
     Tendsto (fun t => P {ω | ε ≤ boundedLipschitzDist ((Q t).map (T t ω)) ν}) atTop (𝓝 0)
 
+/-- [Conditional convergence](hyp:h) [depends only on the statistics for large `t`](goal). -/
+theorem CondLawTendsto.congr {T' : ∀ t, Ω → S t → E} (hT : ∀ᶠ t in atTop, T t = T' t)
+    (h : CondLawTendsto P Q T ν) : CondLawTendsto P Q T' ν := fun ε hε =>
+  (h ε hε).congr' (hT.mono fun t ht => by rw [ht])
+
 variable [PolishSpace E] [BorelSpace E]
 
 /-- [A bounded Lipschitz ball contains a finite intersection of conditions on means of bounded

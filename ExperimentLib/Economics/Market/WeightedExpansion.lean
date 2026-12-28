@@ -285,12 +285,12 @@ theorem weightedLocal_eq (hv : IsBoundedValuation v V) {t : ℕ} (ht : 0 < t) (w
   ring
 
 omit [MeasurableSpace Θ] in
-/-- The weighted dual objective [does not increase from `β` to a point where it is at most `r / t`
-larger](goal), along the segment that joins them. The point is written as `β + y / √t`. -/
-theorem weightedLocal_smul_le {t : ℕ} {w : Fin t → ℝ} (hw : ∀ τ, 0 ≤ w τ) (hb : ∀ i, 0 < b i)
+/-- **Convexity along segments.** For [nonnegative weights](hyp:hw) and [a point with positive
+multipliers](hyp:hy), [the local objective at `a y` is at most `a` times its value at `y`](goal). -/
+theorem weightedLocal_smul_le_mul {t : ℕ} {w : Fin t → ℝ} (hw : ∀ τ, 0 ≤ w τ) (hb : ∀ i, 0 < b i)
     (hβ : ∀ i, 0 < β i) (s : Fin t → Θ) {y : ι → ℝ} (hy : ∀ i, 0 < (β + (√(t : ℝ))⁻¹ • y) i)
-    {r : ℝ} (h : weightedLocal v b β w s y ≤ r) (a : ℝ) (ha : 0 ≤ a) (ha1 : a ≤ 1) :
-    weightedLocal v b β w s (a • y) ≤ |r| := by
+    (a : ℝ) (ha : 0 ≤ a) (ha1 : a ≤ 1) :
+    weightedLocal v b β w s (a • y) ≤ a * weightedLocal v b β w s y := by
   set β' := β + (√(t : ℝ))⁻¹ • y with hβ'
   have e1 : β + (√(t : ℝ))⁻¹ • a • y = (1 - a) • β + a • β' := by
     ext i; simp only [hβ', Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
@@ -312,14 +312,22 @@ theorem weightedLocal_smul_le {t : ℕ} {w : Fin t → ℝ} (hw : ∀ τ, 0 ≤ 
     have := mul_le_mul_of_nonneg_left this (hb i).le
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at this ⊢
     linarith
-  have h3 : weightedLocal v b β w s (a • y) ≤ a * weightedLocal v b β w s y := by
-    simp only [weightedLocal, e1, ← hβ']
-    rw [mul_left_comm]
-    refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg t)
-    have h4 := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr (Nat.cast_nonneg (α := ℝ) t))
-    simp only [weightedDual]
-    linarith
-  calc _ ≤ a * r := h3.trans (mul_le_mul_of_nonneg_left h ha)
+  simp only [weightedLocal, e1, ← hβ']
+  rw [mul_left_comm]
+  refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg t)
+  have h4 := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr (Nat.cast_nonneg (α := ℝ) t))
+  simp only [weightedDual]
+  linarith
+
+omit [MeasurableSpace Θ] in
+/-- The weighted dual objective [does not increase from `β` to a point where it is at most `r / t`
+larger](goal), along the segment that joins them. The point is written as `β + y / √t`. -/
+theorem weightedLocal_smul_le {t : ℕ} {w : Fin t → ℝ} (hw : ∀ τ, 0 ≤ w τ) (hb : ∀ i, 0 < b i)
+    (hβ : ∀ i, 0 < β i) (s : Fin t → Θ) {y : ι → ℝ} (hy : ∀ i, 0 < (β + (√(t : ℝ))⁻¹ • y) i)
+    {r : ℝ} (h : weightedLocal v b β w s y ≤ r) (a : ℝ) (ha : 0 ≤ a) (ha1 : a ≤ 1) :
+    weightedLocal v b β w s (a • y) ≤ |r| := by
+  calc _ ≤ a * r := (weightedLocal_smul_le_mul hw hb hβ s hy a ha ha1).trans
+        (mul_le_mul_of_nonneg_left h ha)
     _ ≤ a * |r| := mul_le_mul_of_nonneg_left (le_abs_self r) ha
     _ ≤ |r| := mul_le_of_le_one_left (abs_nonneg r) ha1
 

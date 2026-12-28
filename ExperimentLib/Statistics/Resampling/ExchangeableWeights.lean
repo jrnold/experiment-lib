@@ -104,6 +104,10 @@ draws with replacement. -/
 noncomputable def multinomialWeights (t : ℕ) : Measure (Fin t → ℝ) :=
   TauCeti.Probability.empiricalMeasureOfFintype fun (k : Fin t → Fin t) j => (resampleCount k j : ℝ)
 
+instance isProbabilityMeasure_multinomialWeights (t : ℕ) :
+    IsProbabilityMeasure (multinomialWeights t) := by
+  unfold multinomialWeights; infer_instance
+
 /-- [An average over all resamples can redraw one of the draws](goal). -/
 theorem sum_resample_update {t : ℕ} (m : Fin t) (g : (Fin t → Fin t) → ℝ) :
     ∑ k, ∑ a, g (Function.update k m a) = t * ∑ k, g k := by
@@ -359,7 +363,7 @@ theorem isExchangeableWeights_multinomial :
     IsExchangeableWeights multinomialWeights 1 ∧ HasUniformWeightMoment multinomialWeights 3 := by
   refine ⟨⟨fun t => ?_, fun t σ => ?_, fun t => ?_, fun t => ?_, fun ε hε => ?_, one_pos⟩,
     hasUniformWeightMoment_multinomial⟩
-  · unfold multinomialWeights; infer_instance
+  · infer_instance
   · refine map_empirical_comp_perm _ σ (Equiv.arrowCongr (Equiv.refl _) σ.symm) fun k => ?_
     funext j
     simp only [Function.comp_apply, resampleCount_def, Equiv.arrowCongr_apply, Equiv.coe_refl,

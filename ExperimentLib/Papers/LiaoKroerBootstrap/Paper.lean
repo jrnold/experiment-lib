@@ -8,8 +8,11 @@ module
 public import ExperimentLib.Economics.Market.ObservedFisher
 public import ExperimentLib.Meta.ResultsIndex
 public import ExperimentLib.Papers.LiaoKroerBootstrap.EpiConvergence
+public import ExperimentLib.Papers.LiaoKroerBootstrap.ExchangeableBootstrap
 public import ExperimentLib.Papers.LiaoKroerBootstrap.HessianTheorem
+public import ExperimentLib.Papers.LiaoKroerBootstrap.LagrangianWitness
 public import ExperimentLib.Papers.LiaoKroerBootstrap.LimitExamples
+public import ExperimentLib.Papers.LiaoKroerBootstrap.LocalClaims
 public import ExperimentLib.Papers.LiaoKroerBootstrap.OneBuyerBootstrap
 public import ExperimentLib.Papers.LiaoKroerBootstrap.SpikeWeights
 
@@ -359,16 +362,30 @@ paper_not_formalized "Definition 10" (scope := definition)
 
 /-- Claim 3 as printed lacks the factor `1/2` on the quadratic term: with one buyer the error
 divided by `ε_t²` tends to `-1/2`. -/
-@[paper_result "Claim 3" (verdict := falseCounterexample) (severity := minor)]
+@[paper_result "Claim 3" (verdict := corrected) (severity := minor)]
 alias claim_3_counterexample := tendsto_localError_printed
 
-/-- Not yet formalized. Planned from the local expansion of the dual objective and the stability of
-the minimizer of a quadratic over a cone. -/
-paper_not_formalized "Section 4.1 (limit distribution of FPPE)" (scope := cited)
+/-- With the factor `1/2` the claim holds, uniformly over bounded sets of directions. -/
+@[paper_result "Claim 3" (verdict := corrected) (severity := minor)]
+alias claim_3_corrected := claim_3_uniform
 
-/-- Not yet formalized. Needs the conditional limit law of the weighted gradient for exchangeable
-weights. -/
-paper_not_formalized "Theorem 1"
+/-- `√t (β^γ - β*)` converges to the solution of the quadratic program over the cone, at a normal
+gradient. Buyers may be degenerate. -/
+@[paper_result "Section 4.1 (limit distribution of FPPE)" (verdict := asStated) (scope := cited)]
+alias sec_4_1_limit := IsLimitFPPE.tendstoInDistribution_coneArgmin
+
+/-- One degenerate buyer, with limit `min(-Z, 0)` for `Z ~ N(0, 1/3)`. -/
+@[paper_witness "Section 4.1 (limit distribution of FPPE)"]
+alias witness_sec_4_1 := oneBuyer_constrainedLimit_witness
+
+/-- Given the data, `√t (β^b - β^γ)` converges to `c · J_LFM` for exchangeable weights whose moment
+of order `2 + ε` is bounded over `t`. Definition 5 does not state the uniformity. -/
+@[paper_result "Theorem 1" (verdict := conditional) (severity := minor)]
+alias thm_1 := exchangeable_bootstrap
+
+/-- One buyer with values `2 u` and multinomial weights satisfy the hypotheses. -/
+@[paper_witness "Theorem 1"]
+alias witness_thm_1 := oneBuyer_exchangeable_witness
 
 /-- For one buyer with budget `1`, mean value `1`, and a value that is not constant (which the paper
 does not state), the conditional law of `√t (β^b - β^γ)` does not converge to the limit law of
@@ -397,39 +414,110 @@ alias sec_4_2_no_conditional_limit := not_condLawTendsto
 @[paper_witness "Theorem 2" "Section 4.2 (limits in the one-buyer example)"]
 alias one_buyer_bootstrap_witness := oneBuyer_bootstrap_witness
 
-/-- Not yet formalized. The uniform statement needs a maximal inequality for the remainders of the
-maximum. -/
-paper_not_formalized "Claim 1"
-
-/-- Not yet formalized. The uniform statement needs a maximal inequality for the increments of the
-maximum. -/
-paper_not_formalized "Claim 2"
-
-/-- Not yet formalized. Needs the bootstrap limit law of the gradient at the estimated multipliers.
+/-- The bound for `P_t - P` at each fixed direction. The paper's bound is uniform over compact sets.
 -/
-paper_not_formalized "Claim 4"
+@[paper_result "Claim 1" (verdict := partialProof)]
+alias claim_1_data := claim_1_sample
 
-/-- Not yet formalized. The objective is not convex, so the proof needs Claims 1 and 2 uniformly. -/
+/-- The bound for `P^b - P_t` at each fixed direction. -/
+@[paper_result "Claim 1" (verdict := partialProof)]
+alias claim_1_weights := claim_1_bootstrap
+
+/-- The bound for `P_t - P` along two deterministic sequences of directions that approach each
+other. The paper's bound is uniform over such pairs. -/
+@[paper_result "Claim 2" (verdict := partialProof)]
+alias claim_2_data := claim_2_sample
+
+/-- The bound for `P^b - P_t` along two such sequences. -/
+@[paper_result "Claim 2" (verdict := partialProof)]
+alias claim_2_weights := claim_2_bootstrap
+
+/-- Two competing buyers and multinomial weights satisfy the hypotheses. -/
+@[paper_witness "Claim 1" "Claim 2" "Claim 3"]
+alias witness_local_claims := localClaims_witness
+
+/-- Given the data, the process `X_t` converges in `C(K, ℝ)` with the supremum norm, for every
+compact `K`, for a consistent Hessian estimate. -/
+@[paper_result "Claim 4" (verdict := asStated)]
+alias claim_4 := condLawTendsto_process
+
+/-- Not formalized. Weights `1 + ε_t √t (W - 1)` are eventually negative where `W = 0`, so the
+objective is not convex, and pointwise limits do not control its minimizer. The proof needs Claims 1
+and 2 uniformly over directions, which takes a maximal inequality for the remainders of the maximum.
+-/
 paper_not_formalized "Theorem 3.1"
 
-/-- Not yet formalized. Needs Claim 4. -/
-paper_not_formalized "Theorem 3.2"
+/-- Given the data, `(β^b - β^γ) / ε_t` converges to `J_FPPE` when all buyers exhaust their budgets,
+for any consistent Hessian estimate. -/
+@[paper_result "Theorem 3.2" (verdict := asStated)]
+alias thm_3_2 := proximal_exhausted
 
-/-- Not yet formalized. Needs Claim 4. -/
-paper_not_formalized "Theorem 4"
+/-- The paper's numerical Hessian is consistent for `η_t → 0` and `√t η_t → ∞`. -/
+@[paper_result "Theorem 3.2" (verdict := asStated)]
+alias thm_3_2_numerical := proximal_exhausted_numerical
 
-/-- Not yet formalized. Needs Theorem 10. -/
-paper_not_formalized "Theorem 6"
+/-- One degenerate buyer, where the multinomial bootstrap fails. -/
+@[paper_witness "Theorem 3.2"]
+alias witness_thm_3_2 := oneBuyer_proximal_exhausted_witness
 
-/-- Not yet formalized. The objective is not convex, so the proof needs Claims 1 and 2 uniformly. -/
+/-- The same limit without degenerate buyers, with the constraints of the buyers estimated to be
+unpaced. -/
+@[paper_result "Theorem 4" (verdict := asStated)]
+alias thm_4 := proximal_reduced
+
+/-- With the paper's numerical Hessian. -/
+@[paper_result "Theorem 4" (verdict := asStated)]
+alias thm_4_numerical := proximal_reduced_numerical
+
+/-- One paced buyer with budget `1/2`. -/
+@[paper_witness "Theorem 4"]
+alias witness_thm_4 := oneBuyer_proximal_reduced_witness
+
+/-- The confidence region has limiting coverage at least `1 - α`, for a consistent Hessian estimate
+and a distribution function of the limit that is continuous at the quantile. -/
+@[paper_result "Theorem 6" (verdict := asStated)]
+alias thm_6 := coverage_confRegion
+
+/-- With the paper's numerical Hessian. -/
+@[paper_result "Theorem 6" (verdict := asStated)]
+alias thm_6_numerical := coverage_confRegion_numerical
+
+/-- Not formalized, for the reason given at Theorem 3.1: the objective is not convex, so the proof
+needs Claims 1 and 2 uniformly over directions. -/
 paper_not_formalized "Theorem 7"
 
-/-- Not yet formalized. Needs Claim 4. The statement omits the consistency of the Hessian estimate.
--/
-paper_not_formalized "Theorem 8"
+/-- The proximal bootstrap is consistent in a linear Fisher market if the Hessian estimate is
+consistent, which the statement omits. -/
+@[paper_result "Theorem 8" (verdict := conditional) (severity := minor)]
+alias thm_8 := proximal_fisher
 
-/-- Not yet formalized. Needs Claims 3 and 4. -/
-paper_not_formalized "Theorem 10"
+/-- The added hypothesis holds for the numerical Hessian with `η_t → 0` and `√t η_t → ∞`. -/
+@[paper_result "Theorem 8" (verdict := conditional) (severity := minor)]
+alias thm_8_numerical := proximal_fisher_numerical
+
+/-- One buyer with values `2 u` and multinomial weights. -/
+@[paper_witness "Theorem 8"]
+alias witness_thm_8 := oneBuyer_proximal_fisher_witness
+
+/-- Given the data, `T^b` converges to the value of the quadratic program over the whole space. -/
+@[paper_result "Theorem 10" (verdict := asStated)]
+alias thm_10_bootstrap := condLawTendsto_bootStat
+
+/-- `T^γ(β*, δ*)` converges to its value over the ball of radius `κ`. -/
+@[paper_result "Theorem 10" (verdict := asStated)]
+alias thm_10_statistic := tendstoInDistribution_lagrangianStat
+
+/-- The second limit is stochastically smaller. -/
+@[paper_result "Theorem 10" (verdict := asStated)]
+alias thm_10_dominance := quadValue_dominates
+
+/-- The two limits agree for `κ = ∞`. -/
+@[paper_result "Theorem 10" (verdict := asStated)]
+alias thm_10_equality := quadValue_top
+
+/-- One degenerate buyer, with `T^∞` the law of `Z² / 2` for `Z ~ N(0, 1/3)`. -/
+@[paper_witness "Claim 4" "Theorem 6" "Theorem 10"]
+alias witness_lagrangian := oneBuyer_lagrangian_witness
 
 end Paper
 end LiaoKroerBootstrap

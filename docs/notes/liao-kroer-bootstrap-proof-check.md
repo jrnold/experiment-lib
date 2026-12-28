@@ -7,8 +7,8 @@ to confirm the printed numbering from the `.aux` file. Licence: CC BY 4.0.
 
 Read from: LaTeX source
 
-Status: parts A and B of the formalization are done (see "What is formalized"); parts C and D are
-not started. A finding is checked in Lean only where it names a Lean theorem. Elsewhere "verified" means
+Status: the formalization is done, except for Theorems 3.1 and 7 and Definition 10 (see "What is not
+formalized, and why"); the independent reviews are not. A finding is checked in Lean only where it names a Lean theorem. Elsewhere "verified" means
 derived by hand and, where a script is named, confirmed by it. The scripts are
 in `~/data/experiment-lib/papers/2402.02303/checks/`: `proof_check.py` (exact arithmetic, sympy and
 `Fraction`) and `simulate.py` (Monte Carlo, output in `simulate.out`).
@@ -18,11 +18,11 @@ in `~/data/experiment-lib/papers/2402.02303/checks/`: `proof_check.py` (exact ar
 The bootstrap consistency theorems (Theorems 1, 3, 4, 7, and 8), the coverage theorem (Theorem 6),
 and the closed forms of the limit law (Examples 1, 5, and 6) are right once three hypotheses are
 read or added: a moment bound on the weights that is uniform in `t` (Theorem 1), a consistent
-Hessian estimate (Theorem 8), and a nonconstant value (Theorem 2). I rederived the proximal
-theorems, Theorem 4, and Theorem 6 in full, taking the root-t limit of `β^γ` as given. For Theorem
-1 I derived the limit for multinomial weights and, given a uniform moment bound, for exchangeable
-weights. For the numerical bootstrap (Theorems 3.1 and 7) I checked the local expansion, but took
-the uniform equicontinuity (Claims 1 and 2) from the cited work.
+Hessian estimate (Theorem 8), and a nonconstant value (Theorem 2). Theorems 1, 2, 3.2, 4, 6, 8, and
+10 are proved in Lean with these hypotheses, for exact or approximate minimizers. The numerical
+bootstrap (Theorems 3.1 and 7) is not: I checked its local expansion by hand, but took the uniform
+equicontinuity (Claims 1 and 2) from the cited work. Claims 1 and 2 are in Lean only at fixed or
+deterministic directions.
 
 The main error is in the Hessian-estimation theorem: its variance rate is wrong, and so is the step
 size it recommends. Findings, most severe first:
@@ -44,7 +44,7 @@ size it recommends. Findings, most severe first:
    unconditional limit. The conditional law has no fixed limit, so the claim is false with the
    paper's own meaning of the arrow. Checked in Lean, with the joint limit that replaces it.
 5. **Minor (Claim 3).** The quadratic term lacks its factor 1/2, which makes the printed claim
-   false. The proof and Theorem 10 use the right one. Checked in Lean.
+   false. The proof and Theorem 10 use the right one. Checked in Lean, with the corrected claim.
 6. **Minor (Theorem 8).** The hypothesis that the Hessian estimate is consistent is missing from
    the statement. With a fixed differencing step the limit variance is wrong. Verified exactly.
 7. **Minor (Definition 6).** The formal definition of a finite Fisher market caps each buyer's
@@ -919,7 +919,7 @@ Here `E[W_1^{2+ε}]` grows like `t^(ε/2)`.
 
 *Repair.* Ask for `sup_t E[W_{t,1}^{2+ε}] < ∞`. This is the natural reading for weights that change
 with `t`, so it is recorded as a reading. Lean: `isExchangeableWeights_spike` and
-`not_hasUniformWeightMoment_spike`; the two-point limit is not in Lean yet. Part 2 of
+`not_hasUniformWeightMoment_spike`; the two-point limit is not in Lean. Part 2 of
 `proof_check.py`.
 
 ### 3. Theorem 2 is true, but the proof refutes the wrong mode of convergence (minor)
@@ -959,8 +959,9 @@ the conditional mean of a test function moving with `z` (`v` exponential, `t = 2
 
 With one buyer, `v = 1`, `b = 1`, `F = β − log β`, and `β* = 1`, the left side of Claim 3 is
 deterministic: `ε h − log(1 + ε h) − ε² h² = −ε² h²/2 + O(ε³)`, which is not `o(ε²)`. With the factor
-the claim should hold (not in Lean yet). The proof's remainder `r_{2,F}` has the factor, and Theorem 10 uses the right
-expansion. Lean: `tendsto_localError_printed`.
+the claim holds, uniformly over bounded sets of directions, when `t ε_t²` is bounded away from 0. The
+proof's remainder `r_{2,F}` has the factor, and Theorem 10 uses the right expansion. Lean:
+`tendsto_localError_printed` and `claim_3_uniform`.
 
 ### 6. Theorem 8 omits consistency of the Hessian estimate (minor)
 
@@ -1065,21 +1066,29 @@ the support in `{g : g_i = 0 if i wins nothing}` is true. Nothing uses the equal
 
 ## Assumption ledger
 
-Rows marked "in Lean" are hypotheses of the current statements; the others are planned.
+Rows marked "in Lean" are hypotheses of the statements; the others are not used there.
 
 | Result | Hypothesis | Why it is needed | Status |
 |---|---|---|---|
 | all | `b_i > 0`; values measurable, nonnegative, and bounded; items i.i.d. from `P` | the objective is finite and strictly convex | stated in the paper |
 | LFM results | `β*` is a minimizer with positive coordinates | a buyer who values nothing has no minimizer | implied by the setting |
-| results on `β^γ`, `β^b` | the estimators are measurable minimizers on events of probability tending to 1 | sample programs can lack a minimizer | regularity |
-| Theorem 1 | `sup_t E[W_{t,1}^{2+ε}] < ∞` | finding 2 | omitted by the paper (reading) |
+| Theorem 1 | `β^b` minimizes the weighted dual up to `o_p(1/t)` with probability tending to 1 | a buyer can lose every item of positive value in the resample, so a minimizer need not exist | in Lean; weaker than the paper's exact minimizer |
+| Theorems 3.2, 4, and 8 | `β^b` solves the proximal program up to `o_p(ε_t²)` with probability tending to 1 | same form; exact solutions qualify | in Lean; weaker than the paper's exact minimizer |
+| Theorems 1, 3.2, 4, and 8 | given the data, `β^b` is measurable in the weights | the conditional law must exist | in Lean; regularity |
+| Theorems 3.2, 4, 6, 8, and 10, Claim 4 | the subgradients at `β^γ` are measurable functions of the data | any selection is allowed; `firstWinnerGrad` is one | in Lean; regularity |
+| Theorem 8 | `β^γ` is measurable for large `t` | the sampled Fisher market can lack an equilibrium on a small event | in Lean; regularity |
+| Theorem 1 | `sup_t E[W_{t,1}^p] < ∞` for some `p > 2` | finding 2 | in Lean; omitted by the paper |
+| Theorems 3.2, 4, 6, 8, and 10, for general exchangeable weights | the same moment bound | finding 2 | in Lean; true for the paper's multinomial weights |
+| Theorem 4 | the threshold is positive for large `t`, in place of `√t δ_t → c` in `(0, ∞]` | implied by the paper's condition | in Lean; weaker than the paper's |
+| Theorems 6 and 10 | the infimum in `T^γ` is over the ball intersected with positive multipliers, and is 0 by convention where unbounded below | the objective has `log β_i`; the second case has vanishing probability | in Lean; reading |
+| Theorem 6 | `c^b` is the left quantile of the conditional law, and `C^γ` carries the constraints on `(β, δ)` | they hold exactly at `(β*, δ*)` | in Lean; reading |
+| Claims 1 and 2 | the direction is fixed, or the pair is deterministic | a uniform version needs a maximal inequality | in Lean; weaker than the claims |
+| Claim 3, corrected | `t ε_t²` is bounded away from 0 | the error is compared with `ε_t²` | in Lean; implied by `√t ε_t → ∞` |
 | Theorem 2, Section 4.2 (no conditional limit) | `Var(v_1) > 0` | otherwise both laws are the point mass at 0 | in Lean; degenerate case |
 | Section 4.2, for general exchangeable weights | moments of an order above two, bounded over `t` | finding 2 | in Lean; true for multinomial weights |
 | Theorem 2, Section 4.2 | `β^γ` and `β^b` solve programs (6) and (12) for every sample | the solutions exist and are unique (`isBoxMin_sample`, `isBoxMin_weighted`) | in Lean; stated in the paper |
-| Theorem 8 | the Hessian estimate converges in probability to `H` | finding 6 | stated elsewhere in the paper |
-| Theorems 3.2, 4, 6, 8, 10 | the Hessian estimate is symmetric | true of the estimator; the quadratic form only sees the symmetric part | regularity |
-| Theorems 3.1 and 7, if attempted | the uniform equicontinuity of Claims 1 and 2 | cited from Liao and Kroer (2023) | cited, needs a witness |
-| Theorem 6 | `Cov ∇F(·, β*) ≠ 0` replaces the condition on the CDF, as a second version | remark 12 | sharpening |
+| Theorem 8 | the Hessian estimate converges in probability to `H` | finding 6 | in Lean; stated elsewhere in the paper |
+| Theorem 6 | `Cov ∇F(·, β*) ≠ 0` could replace the condition on the CDF | remark 12 | by hand only; Lean keeps the paper's condition |
 | Example 4 | `w ≥ 0`, `Var w > 0` | Definition 5 (2) and (4) | in Lean; implied by the setting |
 | Equation (24), sum form | the law of `G` gives probability 0 to hyperplanes | ties are counted twice | in Lean; omitted by the paper |
 | Theorem 5, corrected | `H` is `C⁴` near `β*` | "regularity conditions" of the statement, spelled out in Theorem 9 | in Lean |
@@ -1117,7 +1126,7 @@ New in part B:
 - `Economics/Market/WeightedSample.lean`: the dual objective with weighted items.
 - `Papers/LiaoKroerBootstrap/OneBuyerBootstrap.lean`: Theorem 2 and Section 4.2.
 
-New in part C (general tools, no paper labels yet):
+New in part C (general tools):
 
 - `Statistics/Resampling/ConditionalSlutsky.lean`: `jointLaw`, one probability space for the data
   and the weights of every sample size; Slutsky's lemma, continuous mappings, and tightness for
@@ -1134,40 +1143,42 @@ New in part C (general tools, no paper labels yet):
 - `Economics/Market/BootstrapGradient.lean`: the conditional limit of `G^b` for any subgradients at
   `β^γ`. `WeightedExpansion.lean`: the quadratic expansion of the bootstrap objective.
 
-### Plan for the rest
+New in part D:
 
-Parts A to C, and item 17, are done. The numbers are those of the original plan.
+- `Economics/Market/ConstrainedLimit.lean`: Section 4.1, the limit of `β^γ` with degenerate buyers.
+- `Statistics/Asymptotics/QuadraticValue.lean`: the value of a quadratic program over a convex set,
+  and of objectives with a quadratic expansion.
+- `Statistics/Resampling/QuantileCoverage.lean`: coverage when the threshold is the quantile of a
+  conditional law whose limit dominates that of the statistic.
+- `Papers/LiaoKroerBootstrap/Proximal.lean`: Theorems 3.2, 4, and 8. `Lagrangian.lean`: Claim 4 and
+  Theorems 6 and 10. `ExchangeableBootstrap.lean`: Theorem 1. `LocalClaims.lean`: Claims 1 to 3.
+  `ProximalWitness.lean` and `LagrangianWitness.lean`: witnesses in a market with one buyer, all
+  with limits of positive variance.
 
-**D. The theorems.**
+The theorems for multinomial weights are proved for exchangeable weights, with the constant `c`.
+Theorems 3.2, 4, 6, and 8 are stated for any consistent Hessian estimate, and again for the paper's
+numerical estimate, whose consistency is then proved and not assumed.
 
-18. **Section 4.1 (limit distribution)** from `QuadraticArgmin.lean`, without strict slackness. Equations (5) and (8)
-    are already in `Economics/Market/MarketCLT.lean`.
-19. **Claim 4** from `condLawTendsto_bootGrad`; then **Theorem 8** (`conditional`, minor: the added
-    hypothesis of finding 6), **Theorem 3.2** and **Theorem 4** (`asStated`). In these the objective is
-    exactly quadratic, so `condLawTendsto_coneArgmin` suffices.
-20. **Theorem 10** and **Theorem 6**. The second needs lower semicontinuity of quantiles under
-    conditional weak convergence. `asStated`, with the version without the CDF condition beside it.
-21. **Theorem 1**: `tendstoInMeasure_weightedLocal_eval` and `boundedInProbability_of_expansion`. `asStated` under the uniform reading, severity minor, and the witness of finding 2 as a
-    side result.
-22. **Claims 1 to 3**: pointwise in `h`, `partialProof`; **Claim 3** with the factor 1/2 can be uniform
-    at scale `ε²` by convexity, `corrected`.
-23. **Theorems 3.1 and 7**: last, and only with the uniform equicontinuity as a cited hypothesis
-    (`conditional`), or `notFormalized`.
+In `Economics/Market/VarianceEstimation.lean`, from the companion paper, the consistency proof of the
+numerical Hessian is now a general lemma for multipliers within `O_p(1/√t)` of the limit. The FPPE
+statement there is unchanged. The Fisher case is used in Theorem 8.
 
 ### Verdicts
 
-`Paper.lean` has the verdicts of parts A and B. Expected for the rest: Theorem 1 `conditional` or
-`asStated` with the uniform reading (minor), Theorems 3.2 and 4 `asStated`, Theorem 8 `conditional` (minor), Theorems 6 and
-10 `asStated`, Claims 1 and 2 `partialProof` (pointwise), Claim 3 `corrected` (minor; now
-`falseCounterexample`), Claim 4 `asStated`, and Theorems 3.1 and 7 `conditional` or not formalized.
+`Paper.lean` has them. For the theorems and claims: Theorem 1 `conditional` (minor, finding 2),
+Theorem 2 `conditional` (minor), Theorems 3.2, 4, 6, and 10 and Claim 4 `asStated`, Theorems 5 and 9
+`corrected`, Theorem 8 `conditional` (minor, finding 6), Claims 1 and 2 `partialProof`, Claim 3
+`corrected` (minor), and Theorems 3.1 and 7 not formalized.
 
 ## What is not formalized, and why
 
-Planned exclusions, with the reasons to go in `Paper.lean`:
-
-- **Theorems 3.1 and 7 (numerical bootstrap).** The objective is not convex, so the convexity route
-  is closed, and Claims 1 and 2 are needed uniformly at scale `ε_t/√t`. That takes a maximal
-  inequality for the class of remainders, which upstream has only in parts.
+- **Theorems 3.1 and 7 (numerical bootstrap).** The weights `1 + ε_t √t (W − 1)` are eventually
+  negative where `W = 0`, so the objective is not convex (finding 9), and pointwise limits don't
+  control its minimizer. The proof needs Claims 1 and 2 uniformly at scale `ε_t/√t`. That takes a
+  maximal inequality for the class of remainders, which upstream has only in parts ("Stochastic
+  equicontinuity" below).
+- **Claims 1 and 2 uniformly over directions**, for the same reason. The convexity argument used for
+  Theorem 1 works only at the scale `1/√t`, where the mean remainder is as small as its fluctuations.
 - **Definition 10**, because its measurability conditions are not specified and no theorem here
   needs weak epi-convergence.
 - **Repair of Lemma 1** (by hand, finding 8).
@@ -1176,7 +1187,7 @@ Planned exclusions, with the reasons to go in `Paper.lean`:
 ## Upstream search
 
 Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-kroer-bootstrap-`:
-`boot`, `epi`, `clt`, `fd`, `perm`, and `condslutsky`. Run from the main checkout, which has all libraries.
+`boot`, `epi`, `clt`, `fd`, `perm`, `condslutsky`, and `quantile`. Run from the main checkout, which has all libraries.
 
 **Present in this library, from the companion paper** (used)
 
@@ -1251,7 +1262,13 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
   `Modulus.lean` mentions.
 - *Quantiles under weak convergence:* TauCeti `Probability/Quantile.lean`
   (`tendsto_quantile_of_continuousWithinAt`) gives convergence at continuity points. Theorem 6 needs
-  only the lower bound, without continuity, for conditional laws.
+  only the lower bound, without continuity, for conditional laws. Its `Measure.quantile` is used.
+- *Coverage of bootstrap quantiles:* PaperLib `Statistics/Resampling/BootstrapPercentile.lean`
+  (`tendsto_coverage_bootstrap_percentile_Icc`) for smooth functions of means, resampled with
+  replacement, with a normal limit; and exact Gaussian cases in
+  `Probability/Cdf/QuantileConvergence.lean`. Neither allows two different limits (terms `bootstrap
+  (quantile|coverage|confidence)`, `liminf.*coverage`, log `quantile`). Hence
+  `QuantileCoverage.lean`.
 - *Eisenberg-Gale and pacing equilibria:* `ExperimentLib/Economics/Market/` and cslib-frontier
   `GameTheory/Market/EisenbergGale.lean`, for finitely many items.
 
@@ -1292,16 +1309,16 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 
 ## Verification
 
-- **Lean (parts A to C).** `axcheck.sh LiaoKroerBootstrap` passes.
-- **Mirror test.** `tests/test_exact_liao_kroer_bootstrap.py` (32 tests, mostly exact fractions).
+- **Lean.** `axcheck.sh LiaoKroerBootstrap` passes: 104 aliases, none vacuous, no witness missing.
+- **Mirror test.** `tests/test_exact_liao_kroer_bootstrap.py` (36 tests, mostly exact fractions).
 - **Exact checks.** `proof_check.py`: all checks pass. They cover findings 1, 2, 5 to 10, the sign
   slip and the Lipschitz constant in finding 11, the ties in Equation (24), the constants in Examples
   2 and 3, and Examples 1 and 6 against an exact enumeration of active sets on 400 random integer
   instances with all four cases of Example 6 hit.
 - **Simulation.** `simulate.py`: the mean squared error of the feasible Hessian estimate for `t` up to
   `10⁵`, and the conditional bootstrap laws of Theorem 2.
-- **By hand only.** The consistency repair in finding 9, the CDF remark,
-  and Theorems 1, 3.2, 4, 6, 8, and 10.
+- **By hand only.** The consistency repair in finding 9, the CDF remark, the two-point limit in
+  finding 2, and the repair of Lemma 1.
 - **Independent review.** Not yet done.
 
 ## Upstream results used
@@ -1312,5 +1329,6 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, prefix `2026-12-27-liao-k
 - PaperLib `convex_tendstoInMeasure_uniform_on_closedBall`, for `tendsto_prob_convex_ball`.
 - TauCeti `tendstoInProbability_pi_iff` and continuous mappings, through
   `Statistics/Asymptotics/AsymptoticallyLinear.lean`.
+- TauCeti `Measure.quantile` and `lt_quantile_iff`, for Theorem 6.
 - TauCeti `boundedLipschitzDist` and its equivalence with weak convergence, for `CondLawTendsto`.
 - Mathlib `tendstoInDistribution_inv_sqrt_mul_sum_sub`, the central limit theorem, for Section 4.2.
