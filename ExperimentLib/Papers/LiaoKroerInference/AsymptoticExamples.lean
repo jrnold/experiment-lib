@@ -15,6 +15,7 @@ public import ExperimentLib.Economics.Market.BudgetSplitVariance
 public import ExperimentLib.Economics.Market.HessianFree
 public import ExperimentLib.Economics.Market.MarketCovariance
 public import ExperimentLib.Economics.Market.MultiplierRegion
+public import ExperimentLib.Economics.Market.SequenceExistence
 public import ExperimentLib.Papers.LiaoKroerInference.Consistency
 public import ExperimentLib.Papers.LiaoKroerInference.SampleExamples
 public import TauCeti.Probability.Distributions.Gaussian.Quantile
@@ -109,16 +110,8 @@ theorem cdf_quantile_stdNormal :
 /-- [Equilibria of all sampled markets can be selected](goal). -/
 theorem exists_isPacingSequence {ι Θ : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace Θ]
     {v : ι → Θ → ℝ} {V : ℝ} (hv : IsBoundedValuation v V) {b : ι → ℝ} (hb : ∀ i, 0 < b i)
-    (P : Measure (ℕ → Θ)) : ∃ β' x', IsPacingSequence P v b (fun τ s => s τ) β' x' := by
-  have key : ∀ (t : ℕ) (s : ℕ → Θ), ∃ q : (ι → ℝ) × (ι → Fin t → ℝ), t ≠ 0 →
-      IsLimitFPPE (sampleSupply t) (sampleValue v (firstItems s t)) b q.1 q.2 := fun t s => by
-    by_cases ht : t = 0
-    · exact ⟨(0, 0), fun h => absurd ht h⟩
-    · have : NeZero t := ⟨ht⟩
-      obtain ⟨y, z, h⟩ := exists_isLimitFPPE (μ := sampleSupply t) (hv.sample (firstItems s t)) hb
-      exact ⟨(y, z), fun _ => h⟩
-  choose q hq using key
-  exact ⟨fun t s => (q t s).1, fun t s => (q t s).2, fun t ht => .of_forall fun s => hq t s ht⟩
+    (P : Measure (ℕ → Θ)) : ∃ β' x', IsPacingSequence P v b (fun τ s => s τ) β' x' :=
+  exists_isPacingSequence_of hv hb P _
 
 /-- The step `(t + 1)^{-1/4}` satisfies [the rate conditions](goal). -/
 noncomputable def quarterStep (t : ℕ) : ℝ := (√√((t : ℝ) + 1))⁻¹

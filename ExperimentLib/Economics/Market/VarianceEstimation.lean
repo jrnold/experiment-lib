@@ -294,6 +294,40 @@ theorem tendstoInMeasure_bilin {M : ℕ → Ω → Matrix ι ι ℝ} {M₀ : Mat
   exact tendstoInMeasure_comp h1 (g := fun p : (ℝ × ℝ) × ℝ => p.1.1 * p.1.2 * p.2)
     (by fun_prop : Continuous fun p : (ℝ × ℝ) × ℝ => p.1.1 * p.1.2 * p.2).continuousAt
 
+/-- **Numerical Hessians are consistent.** Let [items be independent draws](hyp:hθ), [the mean
+highest bid be `C²` at `β > 0`](hyp:hβ,hc), and [`√t (β^γ - β)` be bounded in probability](hyp:hbd).
+If [the step satisfies `ε t → 0`, `ε t > 0`, and `√t ε t → ∞`](hyp:hε,hε0,hεt), then [the numerical
+Hessian of the sampled dual objective at `β^γ` converges to `𝓗`](goal). -/
+theorem tendstoInMeasure_hessianHat [DecidableEq ι] (hθ : IsIIDSample P μ θ)
+    (hv : IsBoundedValuation v V) (hβ : ∀ i, 0 < β i) (hc : ContDiffAt ℝ 2 (meanTopBid μ v) β)
+    (hbd : BoundedInProbability P fun (t : ℕ) ω => √(t : ℝ) • (β' t ω - β)) {ε : ℕ → ℝ}
+    (hε : Tendsto ε atTop (𝓝 0)) (hε0 : ∀ᶠ t in atTop, 0 < ε t)
+    (hεt : Tendsto (fun t : ℕ => √(t : ℝ) * ε t) atTop atTop) (i k : ι) :
+    TendstoInMeasure P (fun t ω => hessianHat v b (firstItems (θ · ω) t) (β' t ω) (ε t) i k) atTop
+      fun _ => hessianMatrix μ v b β i k := by
+  have := hθ.isProbabilityMeasure
+  have hce : ∀ᶠ t : ℕ in atTop, (1 : ℝ) ≤ t * ε t ^ 2 := by
+    filter_upwards [hεt.eventually_ge_atTop 1] with t ht
+    have h1 := pow_le_pow_left₀ zero_le_one ht 2
+    rwa [one_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg t)] at h1
+  let l : (t : ℕ) → Ω → (ι → ℝ) →ₗ[ℝ] ℝ := fun t ω => (dotCLM fun j =>
+    (∫ ξ, topBidGrad β (sampleValue v (firstItems (θ · ω) t) · ξ) j ∂(sampleSupply t)) -
+      b j / β j).toLinearMap
+  have hψ : ∀ y : ℕ → Ω → ι → ℝ, BoundedInProbability P y → TendstoInMeasure P (fun t ω =>
+      (ε t ^ 2)⁻¹ * (dualObjective (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) b
+        (β + ε t • y t ω) - dualObjective (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) b
+          β - l t ω (ε t • y t ω)) - 2⁻¹ * dualHessian μ v b β (y t ω) (y t ω)) atTop
+      fun _ => 0 := fun y hy => by
+    refine (tendstoInMeasure_localDual_eval (b := b) hθ hv hβ hc hε hε0 one_pos hce
+      hy).congr_left fun t => .of_forall fun ω => ?_
+    have e : l t ω (ε t • y t ω) = ∑ i, ((∫ ξ, topBidGrad β
+        (sampleValue v (firstItems (θ · ω) t) · ξ) i ∂(sampleSupply t)) - b i / β i) *
+          (ε t * y t ω i) := dotCLM_apply _ _
+    simp only [localDual, e]
+  have key := tendstoInMeasure_secondDifference (dualHessian_symm hβ hc) hε0 hεt
+    hbd hψ i k
+  simpa only [hessianHat, hessianMatrix, Matrix.of_apply] using key
+
 section Consistency
 
 variable (hθ : IsIIDSample P μ θ) (hv : IsBoundedValuation v V) (hb : ∀ i, 0 < b i)
@@ -365,30 +399,9 @@ theorem IsLimitFPPE.tendstoInMeasure_hessianHat [DecidableEq ι] {ε : ℕ → �
     (hε : Tendsto ε atTop (𝓝 0)) (hε0 : ∀ᶠ t in atTop, 0 < ε t)
     (hεt : Tendsto (fun t : ℕ => √(t : ℝ) * ε t) atTop atTop) (i k : ι) :
     TendstoInMeasure P (fun t ω => hessianHat v b (firstItems (θ · ω) t) (β' t ω) (ε t) i k) atTop
-      fun _ => hessianMatrix μ v b β i k := by
-  have := hθ.isProbabilityMeasure
-  have hβ := h.beta_pos hb
-  have hce : ∀ᶠ t : ℕ in atTop, (1 : ℝ) ≤ t * ε t ^ 2 := by
-    filter_upwards [hεt.eventually_ge_atTop 1] with t ht
-    have h1 := pow_le_pow_left₀ zero_le_one ht 2
-    rwa [one_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg t)] at h1
-  let l : (t : ℕ) → Ω → (ι → ℝ) →ₗ[ℝ] ℝ := fun t ω => (dotCLM fun j =>
-    (∫ ξ, topBidGrad β (sampleValue v (firstItems (θ · ω) t) · ξ) j ∂(sampleSupply t)) -
-      b j / β j).toLinearMap
-  have hψ : ∀ y : ℕ → Ω → ι → ℝ, BoundedInProbability P y → TendstoInMeasure P (fun t ω =>
-      (ε t ^ 2)⁻¹ * (dualObjective (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) b
-        (β + ε t • y t ω) - dualObjective (sampleSupply t) (sampleValue v (firstItems (θ · ω) t)) b
-          β - l t ω (ε t • y t ω)) - 2⁻¹ * dualHessian μ v b β (y t ω) (y t ω)) atTop
-      fun _ => 0 := fun y hy => by
-    refine (tendstoInMeasure_localDual_eval (b := b) hθ hv hβ hc hε hε0 one_pos hce
-      hy).congr_left fun t => .of_forall fun ω => ?_
-    have e : l t ω (ε t • y t ω) = ∑ i, ((∫ ξ, topBidGrad β
-        (sampleValue v (firstItems (θ · ω) t) · ξ) i ∂(sampleSupply t)) - b i / β i) *
-          (ε t * y t ω i) := dotCLM_apply _ _
-    simp only [localDual, e]
-  have key := tendstoInMeasure_secondDifference (dualHessian_symm hβ hc) hε0 hεt
-    (h.boundedInProbability hθ hv hb h') hψ i k
-  simpa only [hessianHat, hessianMatrix, Matrix.of_apply] using key
+      fun _ => hessianMatrix μ v b β i k :=
+  Economics.tendstoInMeasure_hessianHat hθ hv (h.beta_pos hb) hc
+    (h.boundedInProbability hθ hv hb h') hε hε0 hεt i k
 
 end Consistency
 

@@ -73,13 +73,13 @@ Surveys behind these decisions (in `~/data/experiment-lib/`):
    `jamesStein_mse_lt_ml`; Shekhar–Howard Theorem 4.2 in general from TauCeti
    `wassersteinEDist_one_eq_iSup`; Bright Corollary 2's M/2 bound by a direct proof. Avoid
    PaperLib's KMT (it rests on an axiom).
-3. **Lean v4.37 and Statlib/LMLExplore (JRN-690).** Branch `network-interference-lean-v437` has the dependency bump only. Merge this
-   branch into it, then fix the build: the first build failed in 117 modules, rooted in three
-   PaperLib files (`SteinMethod/LocalDependence`, `KolmogorovMaximal/OneSeries`,
-   `Cdf/LatticeOscillation`) and a few of ours (log:
-   `~/data/experiment-lib/v437-upgrade/build1.log`). PaperLib has no v4.37 tag yet;
-   it is compiled from source for the modules we import. Then use Statlib/LMLExplore's
-   e-process, test-martingale and confidence-sequence API where it replaces local definitions.
+3. **Lean v4.37 and Statlib/LMLExplore (JRN-690). Done**, with one change of plan. The upgrade and
+   the dependencies landed in #51. LMLExplore's pinned commit does not build on v4.37.0
+   (`docs/notes/upstream-map.md`, section 3), and no commit of it targets that release, so its
+   definitions can't replace ours yet. The confidence-sequence bridge goes to PaperLib instead
+   (`Papers/JohariKoomenPekelisWalsh/ConfSeq.lean`). Revisit LMLExplore's `IsPProcess` and
+   `IsConfSeq` at the next Lean upgrade; drafts of those bridges, never compiled, are in
+   `~/data/experiment-lib/drafts/jrn-690-lmlexplore/`.
 4. **Paper-numbered names elsewhere.** About 500 declarations outside `Paper.lean` in some 40
    paper folders still have names like `lemma3` or `thm_2_part`. Rename them to Mathlib style,
    folder by folder, with deprecated aliases (follow-up to JRN-687).
