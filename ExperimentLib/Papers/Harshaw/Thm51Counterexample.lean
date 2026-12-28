@@ -14,19 +14,19 @@ END ATTRIBUTION -/
 B8: Thm 5.1 with §5.1's zero rule.
 
 §5.1 defines the variance estimator with `Rᵢⱼ = 0` whenever `Cov(xᵢ, xⱼ) = 0`, and Thm 5.1 claims
-it is unbiased under Assumption 5 (every `det Σᵢⱼ > 0`) and linear responses, for any design.
+it is unbiased under Assumption 4 (every `det Σᵢⱼ > 0`) and linear responses, for any design.
 
 - `varHatZ`, `E_varHatZ_sub`: the zero-rule estimator's exact bias is
   `−(1/n²) ∑_{Cov(xᵢ,xⱼ)=0} Cov(τ̂ᵢ, τ̂ⱼ)`, for any design.
 - `varHatZ_unbiased_cluster`: under an independent cluster design with `0 < p < 1` the bias is
   zero (by `Cov_tauI_zero`), so Thm 5.1 holds there.
 - `varHatZ_biased_of_uncorrelated`: **Thm 5.1 is false for general designs, even under Assumption
-  5.** Complete randomization of 2 of 4 diversion units, `w₀ = (0, 0, ¼, ¾)`, `w₁ = (0, ½, ¼, ¼)`,
-  `y = x`. Assumption 5 holds for every pair (`detDiag > 0`, `detSigma > 0`) and
+  4.** Complete randomization of 2 of 4 diversion units, `w₀ = (0, 0, ¼, ¾)`, `w₁ = (0, ½, ¼, ¼)`,
+  `y = x`. Assumption 4 holds for every pair (`detDiag > 0`, `detSigma > 0`) and
   `Cov(x₀, x₁) = 0`, but `Cov(τ̂₀, τ̂₁) = −1/2`, so `E[V̂] − Var(τ̂) = 1/4`.
 
 `ZeroCov.zero_cov_rule_fails` refutes only the sentence in §5.1: its `x₁ = z₃` is binary, so
-`det Σ₁₁ = 0` and Assumption 5 fails there. The example here satisfies Assumption 5 and uses a
+`det Σ₁₁ = 0` and Assumption 4 fails there. The example here satisfies Assumption 4 and uses a
 standard design, so it refutes Thm 5.1 itself.
 -/
 module
@@ -176,14 +176,14 @@ lemma V1 : cr.Var (G.x 1) = 1 / 24 := by enum
 /-- The exposures are uncorrelated. -/
 theorem cov_x : cr.Cov (G.x 0) (G.x 1) = 0 := by enum
 
-/-- **Assumption 5 holds on the diagonal.** -/
+/-- **Assumption 4 holds on the diagonal.** -/
 theorem detDiag_pos (i : Fin 2) : 0 < detDiag cr G.x i := by
   have h0 : 0 < detDiag cr G.x 0 := by enum
   have h1 : 0 < detDiag cr G.x 1 := by enum
   fin_cases i
   exacts [h0, h1]
 
-/-- **Assumption 5 holds off the diagonal.** -/
+/-- **Assumption 4 holds off the diagonal.** -/
 theorem detSigma_pos (i j : Fin 2) (hij : i ≠ j) : 0 < detSigma cr G.x i j := by
   have h01 : 0 < detSigma cr G.x 0 1 := by enum
   have h10 : 0 < detSigma cr G.x 1 0 := by enum
@@ -230,8 +230,8 @@ lemma solves (i j : Fin 2) : Solves cr G.x i j (ca i j) (cb i j) (cc i j) := by
   · simp only [ca, cb, cc, if_neg h]
     exact solves_of_det cr G.x i j (detSigma_pos i j h).ne'
 
-/-- **Thm 5.1 is false for general designs, even under Assumption 5.** Under complete
-randomization of 2 of 4 diversion units, Assumption 5 holds for every pair, the exposures of the
+/-- **Thm 5.1 is false for general designs, even under Assumption 4.** Under complete
+randomization of 2 of 4 diversion units, Assumption 4 holds for every pair, the exposures of the
 two outcome units are uncorrelated, and the §5.1 estimator (zero rule, exact coefficients) has
 `E[V̂] − Var(τ̂) = 1/4`. -/
 theorem varHatZ_biased_of_uncorrelated :

@@ -1,7 +1,7 @@
 /-
 Li & Wager (arXiv:2007.13302v6), Lemma 2 (`lemm:direct`) and Theorem 4 (`theo:directCLT`) for the
-Horvitz–Thompson and Hájek estimators of the direct effect, design-based and conditional on the
-graph. See `docs/notes/li-wager-proof-check.md`.
+Horvitz–Thompson estimator of the direct effect, design-based and conditional on the graph. The
+Hájek halves are not formalized. See `docs/notes/li-wager-proof-check.md`.
 
 The paper's randomness is the graph (a graphon, Assumptions 2 and 4), the outcome functions and the
 assignment. Here the graph and the outcome functions are a fixed sequence and only the
@@ -184,10 +184,12 @@ theorem Pr_htEst_remainder_ge_le (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G :
 a hypothesis.** Fix `π ∈ (0, 1)` and a deterministic sequence of graphs `Gₙ` on `n` units with
 outcome functions in `ℱ` (`C ≥ 0`). Suppose `nρₙ → ∞` with `ρₙ > 0`, and eventually
 `∑ᵢ Nᵢ⁴ ≤ C′n⁵ρₙ⁴` and `minᵢ Nᵢ ≥ c′nρₙ` (what the graphon model gives with high probability
-under the paper's conditions `G_lower_bound` and `rate_of_rhon_large` and a fourth graphon moment),
-and that the variance of the linear term converges, `π(1 − π)(1/n)∑ᵢ(Rᵢ + Qᵢ)² → V`. Then, under
-Bernoulli(`π`) assignment only, `√n(τ̂ᴴᵀ − τ̄_DIR) → N(0, V)` in distribution. The paper's
-`V = π(1 − π)E[(Rᵢ + Qᵢ)²]` with the graphon `Qᵢ` is the identification that is not formalized. -/
+under `G_lower_bound`, `rate_of_rhon_large` and a fourth graphon moment; the paper assumes only
+the first two moments), and that the variance of the linear term converges,
+`π(1 − π)(1/n)∑ᵢ(Rᵢ + Qᵢ)² → V`. Then, under Bernoulli(`π`) assignment only,
+`√n(τ̂ᴴᵀ − τ̄_DIR) → N(0, V)` in distribution. The paper's
+`V = π(1 − π)E[(Rᵢ + Qᵢ)²]` with the graphon `Qᵢ` is the identification that is not formalized:
+the paper proves the convergence, here it is assumed. -/
 theorem htEst_clt_of_tendsto_var (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) (G : ∀ n, Graph (Fin n))
     (f f' f'' : ∀ n, Fin n → Bool → ℝ → ℝ) (C : ℝ) (hC : 0 ≤ C)
     (hF : ∀ n i w, ClassF C (f n i w) (f' n i w) (f'' n i w))

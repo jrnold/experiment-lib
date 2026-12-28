@@ -25,18 +25,19 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Theorem 2.1 | As stated | minor | `HamBojinovLindon.Paper.thm_2_1_unbiased`, `HamBojinovLindon.Paper.thm_2_1_average`, `HamBojinovLindon.Paper.thm_2_1_sigma`, `HamBojinovLindon.Paper.thm_2_1_variance`, `HamBojinovLindon.Paper.thm_2_1_gap`, `HamBojinovLindon.Paper.thm_2_1_bound`, `HamBojinovLindon.Paper.thm_2_1_appB_slip`, `HamBojinovLindon.Paper.thm_2_1_amgm` |
 | Assumption 2.2 | Corrected | minor | `HamBojinovLindon.Paper.assumption_2_2`, `HamBojinovLindon.Paper.assumption_2_2_sup`, `HamBojinovLindon.Paper.assumption_2_2_limsup_C1`, `HamBojinovLindon.Paper.assumption_2_2_limsup_3_2` |
 | Lemma 3.1 | Specialization |  | `HamBojinovLindon.Paper.lemma_3_1` |
-| Equation (13) | As stated | nit | `HamBojinovLindon.Paper.eq_13` |
-| Theorem 3.2 | Corrected | moderate | `HamBojinovLindon.Paper.thm_3_2`, `HamBojinovLindon.Paper.thm_3_2_lower`, `HamBojinovLindon.Paper.thm_3_2_mirror_counterexample`, `HamBojinovLindon.Paper.thm_3_2_mirror_core`, `HamBojinovLindon.Paper.thm_3_2_limsup`, `HamBojinovLindon.Paper.thm_3_2_supermartingale`, `HamBojinovLindon.Paper.thm_3_2_mixture_eq`, `HamBojinovLindon.Paper.thm_3_2_fubini`, `HamBojinovLindon.Paper.thm_3_2_density`, `HamBojinovLindon.Paper.thm_3_2_kummer`, `HamBojinovLindon.Paper.thm_3_2_antitone` |
+| Equation (13) | Corrected | minor | `HamBojinovLindon.Paper.eq_13`, `HamBojinovLindon.Paper.eq_13_limsup` |
+| Theorem 3.2 | Corrected | major | `HamBojinovLindon.Paper.thm_3_2`, `HamBojinovLindon.Paper.thm_3_2_interval`, `HamBojinovLindon.Paper.thm_3_2_lower`, `HamBojinovLindon.Paper.thm_3_2_literal_vacuous`, `HamBojinovLindon.Paper.thm_3_2_mirror_counterexample`, `HamBojinovLindon.Paper.thm_3_2_mirror_core`, `HamBojinovLindon.Paper.thm_3_2_limsup`, `HamBojinovLindon.Paper.thm_3_2_supermartingale`, `HamBojinovLindon.Paper.thm_3_2_mixture_eq`, `HamBojinovLindon.Paper.thm_3_2_fubini`, `HamBojinovLindon.Paper.thm_3_2_density`, `HamBojinovLindon.Paper.thm_3_2_formula`, `HamBojinovLindon.Paper.thm_3_2_kummer`, `HamBojinovLindon.Paper.thm_3_2_antitone` |
 | Theorem C.1 | Corrected | minor | `HamBojinovLindon.Paper.thm_C1`, `HamBojinovLindon.Paper.thm_C1_sum`, `HamBojinovLindon.Paper.thm_C1_upper`, `HamBojinovLindon.Paper.thm_C1_limsup`, `HamBojinovLindon.Paper.thm_C1_fan`, `HamBojinovLindon.Paper.thm_C1_fan_step` |
 | Equation (7) | As stated |  | `HamBojinovLindon.Paper.eq_7` |
 | Theorem 4.1 | Not formalized | moderate | `HamBojinovLindon.Paper.thm_4_1_step_1`, `HamBojinovLindon.Paper.thm_4_1_boundary`, `HamBojinovLindon.Paper.thm_4_1_step_3_repair`, `HamBojinovLindon.Paper.thm_4_1_step_3_rate` |
-| Equation (14) | As stated |  | `HamBojinovLindon.Paper.eq_14` |
+| Equation (14) | As stated |  | `HamBojinovLindon.Paper.eq_14_coverage`, `HamBojinovLindon.Paper.eq_14`, `HamBojinovLindon.Paper.eq_14_martingale` |
+| Equation (15) | False (counterexample) | minor | `HamBojinovLindon.Paper.eq_15_counterexample` |
 | Theorem 4.3 | Not formalized | moderate | `HamBojinovLindon.Paper.thm_4_3_coupled`, `HamBojinovLindon.Paper.thm_4_3_independent`, `HamBojinovLindon.Paper.thm_4_3_positivity`, `HamBojinovLindon.Paper.thm_4_3_mean` |
 | Equation (9) | As stated |  | `HamBojinovLindon.Paper.eq_9` |
 | Equation (10) | As stated |  | `HamBojinovLindon.Paper.eq_10` |
 | Equation (12) | As stated |  | `HamBojinovLindon.Paper.eq_12` |
-| Theorem 5.1 | Not formalized |  | `HamBojinovLindon.Paper.thm_5_1_unbiased`, `HamBojinovLindon.Paper.thm_5_1_effect` |
-| Appendix F | Corrected | minor | `HamBojinovLindon.Paper.app_F_deriv`, `HamBojinovLindon.Paper.app_F_critical`, `HamBojinovLindon.Paper.app_F_printed`, `HamBojinovLindon.Paper.app_F_printed_witness` |
+| Theorem 5.1 | Not formalized | minor | `HamBojinovLindon.Paper.thm_5_1_unbiased`, `HamBojinovLindon.Paper.thm_5_1_effect`, `HamBojinovLindon.Paper.thm_5_1_post_treatment`, `HamBojinovLindon.Paper.thm_5_1_post_treatment_bias` |
+| Appendix F | Corrected | minor | `HamBojinovLindon.Paper.app_F_deriv`, `HamBojinovLindon.Paper.app_F_lambertW`, `HamBojinovLindon.Paper.app_F_critical`, `HamBojinovLindon.Paper.app_F_printed`, `HamBojinovLindon.Paper.app_F_printed_witness` |
 
 ### Non-vacuity witnesses
 
@@ -46,6 +47,9 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `HamBojinovLindon.Paper.witness_p_ge_applied` (Assumption 2.1): Assumption 2.1 (lower half) holds for the fair-coin design with `Y(1) ≡ 1`, `Y(0) ≡ 0`. The witness applies the alias itself: `SeqDesign.p_ge` is a structure projection, which the results index does not record as a dependency.
 - `HamBojinovLindon.Paper.witness_condExp_tauHat_applied` (Theorem 2.1): The hypotheses of `SeqDesign.condExp_tauHat` are satisfiable.
 - `HamBojinovLindon.Paper.witness_measure_exists_VFun_ge_or_neg_le_applied` (Theorem 3.2): The hypotheses of `SeqDesign.measure_exists_VFun_ge_or_neg_le` are satisfiable.
+- `HamBojinovLindon.Paper.witness_measure_gammaMix_interval_applied` (Theorem 3.2): The hypotheses of `SeqDesign.measure_gammaMix_interval` are satisfiable.
+- `HamBojinovLindon.Paper.witness_fanProc_supermartingale_applied` (Equation (13)): The hypotheses of `SeqDesign.fanProc_supermartingale` are satisfiable.
+- `HamBojinovLindon.Paper.witness_gauss_mixture_coverage_applied` (Equation (14)): The hypotheses of `gauss_mixture_coverage` hold for i.i.d. standard Gaussians on `ℕ → ℝ`.
 - `HamBojinovLindon.Paper.witness_shift_tauHat_applied` (Equation (9)): The hypotheses of `SeqDesign.shift_tauHat` are satisfiable.
 - `HamBojinovLindon.Paper.witness_shift_sigmaHatSq_applied` (Equation (10)): The hypotheses of `SeqDesign.shift_sigmaHatSq` are satisfiable.
 - `HamBojinovLindon.Paper.witness_condVar_proxy_le_applied` (Equation (12)): The hypotheses of `SeqDesign.condVar_proxy_le` are satisfiable.
@@ -55,13 +59,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Equation (1)**: The coverage of a single confidence interval: a definition.
 - **Equation (2)**: The validity of a confidence sequence, `P(∃ t, μ_t ∉ V_t) ≤ α`: a definition. The formal results state this second form directly.
 - **Equation (11)**: The nonlinear outcome model of the Section 6 simulation.
-- **Equation (15)**: Strassen's strong approximation (cited), a step of Theorem 4.1's proof. It is printed with the bound `σ_{j\|j−1}` where the theorem gives the true conditional standard deviation; the text after it notes that the bound only widens the sequence.
-- **Equation (16)**: A step of Theorem 4.1's proof: eqs. (14) and (15) combined.
+- **Equation (16)**: A step of Theorem 4.1's proof: eqs. (14) and (15) combined. It inherits eq. (15), which is false as printed.
 - **Equation (17)**: A step of Theorem 4.1's proof: the sequence with the true average variance `σ̄²_t`.
 - **Definition 4.1** (remark): Asymptotic confidence sequences (Waudby-Smith et al. 2021): a coupled exact sequence whose width ratio tends to `1` almost surely. Weak: with bounded outcomes any width that eventually dominates the martingale law of the iterated logarithm qualifies at every `α`.
 - **Equation (6)**: Part of Definition 4.1.
 - **Assumption 4.1** (nit): An almost-sure growth condition on `S̃_t`. Of the sufficient conditions stated after it, `S̃_t/t → σ*²` needs `σ*² > 0`.
-- **Example 4.1** (remark): Simulation. Its i.i.d. Gaussian outcomes violate Assumption 2.2 (their `limsup` is infinite).
+- **Example 4.1** (nit): Simulation. `Y_t` is introduced as a 0/1 engagement indicator but simulated as `N(25, 10²)`; i.i.d. Gaussian outcomes also violate Assumption 2.2 (their `limsup` is infinite).
 - **Definition 4.2** (nit): A definition. The text says Theorem 3.2 formalizes a growing `N`; Lemma 4.2 does.
 - **Lemma 4.2**: Theorem 4.1 with units in place of time; asymptotic. The reduction is right and inherits Theorem 4.1's proof.
 - **Assumption 4.2**: No interference across units.
@@ -70,7 +73,7 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - **Equation (8)**: The panel estimand, the unit average of contemporaneous effects.
 - **Assumption 5.1**: Assumption 4.1 for the proxy outcomes, plus a bound on the proxies.
 - **Assumption 5.2**: Assumption 4.4 for the proxy outcomes.
-- **Theorem 5.2** (moderate): Theorem 4.3 with proxy outcomes; asymptotic, with the same stacking gap. Its rate omits the `1/n` that Theorem 4.3 has.
+- **Theorem 5.2** (moderate): Theorem 4.3 with proxy outcomes; asymptotic, with the same stacking gap, and with the post-treatment covariate problem of Theorem 5.1. Its rate omits the `1/n` that Theorem 4.3 has.
 - **Example 5.1** (nit): Simulation. The caption of Figure 3 says the effect diminishes to zero, but `μ = 20` is fixed.
 - **Example A.1** (remark): Simulation. The propensity `Ȳ_1/(Ȳ_1 + Ȳ_0)` with Gaussian rewards can leave `(0, 1)` and the rewards are unbounded, so Assumptions 2.1 and 2.2 can fail.
 - **Example C.1** (nit): Simulation. The effect is stated as `0.10`, the running mean as "roughly −0.1", and the conclusion as a negative effect.
@@ -84,34 +87,43 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ## Formalization Notes
 
 The design-based core holds. Theorem 2.1 is exact, and with the outcome bound imposed at every time
-the Fan supermartingale, Theorem C.1, and the lower half of Theorem 3.2 hold as non-asymptotic,
-time-uniform statements under the randomization alone. Fan, Grama, and Liu's inequality is proved
-in Lean, so no cited inequality enters as a hypothesis. The printed statements and formal versions
-differ in the places below. The full argument is in
+the Fan supermartingale (eq. (13)), Theorem C.1, and the lower half of Theorem 3.2, under its
+intended reading, hold as non-asymptotic, time-uniform statements under the randomization alone.
+Fan, Grama, and Liu's inequality is proved in Lean, so no cited inequality enters as a hypothesis.
+The printed statements and formal versions differ in the places below. The full argument is in
 [`docs/notes/ham-bojinov-lindon-proof-check.md`](../../../docs/notes/ham-bojinov-lindon-proof-check.md).
 
-- **Theorem 3.2's printed confidence limits** (moderate) are not a valid sequence. `L_t` is
-  printed as the infimum of a down-set, which is `-infinity`, and the mirror `tau -> 1 - tau` is a
-  trick for `[0, 1]`-valued data. Under the evident reading the upper limit misses the truth with
-  probability one in a design meeting every assumption (`thm_3_2_mirror_counterexample`). Running
-  the lower construction on negated outcomes gives a valid upper limit, proved in Lean
-  (`measure_exists_VFun_ge_or_neg_le`, `measure_exists_VFun_ge_le`).
+- **Theorem 3.2's printed confidence limits** (major). `L_t` is printed as the infimum of a
+  down-set, which is `-infinity`, so the literal interval is the whole line and covers trivially
+  (`thm_3_2_literal_vacuous`). Under the intended reading, the infimum of the values not rejected,
+  the printed mirror `tau -> 1 - tau` gives an upper limit that misses the truth on every path in a
+  design meeting every assumption (`thm_3_2_mirror_counterexample`). Running the lower construction
+  on negated outcomes gives a valid interval, proved in Lean (`thm_3_2`, `thm_3_2_interval`).
 - **Theorem 4.3's stacking** (moderate) needs within-period independence, which Assumptions 4.2 to
   4.4 do not give. With one coin assigning two units, `Var(tau1 + tau2) = 16 > 8` and positivity
   fails in the stacked filtration (`thm_4_3_coupled`, `thm_4_3_independent`, `thm_4_3_positivity`).
   Theorem 5.2 inherits the gap. The consequence for the asymptotic claim is a hand argument.
 - **Theorem 4.1's Step 3** (moderate) proves absolute, not relative, consistency of the variance
-  estimate. The repair is proved: by a Lai–Wei growth bound from PaperLib, `S_t − S̃_t = O((1 +
-  S̃_t)^{3/4})` almost surely, so the estimate is relatively consistent wherever `S̃_t → ∞`
+  estimate. The repair is proved: by a Lai–Wei growth bound, `S_t − S̃_t = O((1 + S̃_t)^{3/4})`
+  almost surely, so the estimate is relatively consistent wherever `S̃_t → ∞`
   (`thm_4_1_step_3_repair`, `thm_4_1_step_3_rate`).
-- **Assumption 2.2's `limsup` bound** (minor) is too weak for the exact Theorems 3.2 and C.1: one
-  large early outcome makes both miss with probability `1/2 > alpha` (`assumption_2_2_limsup_3_2`,
-  `assumption_2_2_limsup_C1`).
+- **Assumption 2.2's `limsup` bound** (minor) is too weak for the exact results: one large early
+  outcome makes Theorem C.1 and the corrected Theorem 3.2 miss with probability at least `1/2`
+  (`assumption_2_2_limsup_3_2`, `assumption_2_2_limsup_C1`), and eq. (13)'s process is then not a
+  supermartingale (`eq_13_limsup`).
+- **Eq. (15)** (minor), a step in the proof of Theorem 4.1, is false as printed: it scales the
+  Gaussians by a variance bound instead of the true conditional variance (`eq_15_counterexample`).
+  Theorem 4.1 is not refuted.
+- **Section 5.1's covariates** (minor) may respond to earlier treatment, yet all of them are
+  conditioned on. Positivity can then fail (`thm_5_1_post_treatment`). Theorem 5.1 assumes
+  positivity and is not refuted.
 - **Appendix F** (minor) prints `e` for `e^-1`, so the printed `eta` is about 0.85 times the optimal
-  one at `alpha = 0.05` (`app_F_printed_witness`). Validity does not depend on `eta`.
+  one at `alpha = 0.05` (`app_F_printed_witness`). The corrected Lambert W formula is proved to be
+  the unique minimizer (`app_F_lambertW`). Validity does not depend on `eta`.
 - **Appendix B** (minor) misapplies AM-GM, which gives a different bound than `sigma^2`
   (`thm_2_1_appB_slip`). Theorem 2.1 is true (`thm_2_1_amgm`).
 
 Not formalized: Theorem 4.1, Lemma 4.2, and Theorems 4.3, 5.1, and 5.2 as asymptotic statements,
-which need Strassen's 1967 strong approximation, which neither Mathlib nor PaperLib has. Their exact
-steps are proved, and Lemma 3.1 is formalized as a specialization.
+which need Strassen's 1967 strong approximation, not found in any library searched. Their exact
+steps are proved, including the time-uniform coverage of the Gaussian mixture in eq. (14)
+(`eq_14_coverage`), and Lemma 3.1 is formalized as a specialization.

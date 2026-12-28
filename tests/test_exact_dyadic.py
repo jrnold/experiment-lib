@@ -713,6 +713,34 @@ def test_same_sign_is_not_enough_past_two_thirds():
     assert (br, bs) == (F(-1, 5), F(3, 5))
 
 
+def test_subset_experiment_can_be_unbiased():
+    """``remarkPair_enrollSum_unbiased``: the text after Theorem 3.2 says the sum is biased when
+    ``p < 1`` and ``I != 0``; at ``e pi = 1/2`` it is not."""
+    for Y in (const_effects(2, F(-95, 100), F(1), F(1)), const_effects(3, 0, 0, 1)):
+        assert inter(Y) == 1
+        assert enroll_biases(Y, F(4, 5), F(5, 8))[1] == 0
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_self_pair_condition(seed):
+    """Not in Lean: with self-pairs at ``pi = 1/2`` the received contrast has bias ``-(B + I/2)``
+    and the sum the mean self effect, with interactions present."""
+    rng = random.Random(1050 + seed)
+    n = 3
+    Y, h, D = random_outcome(n, rng), [HALF] * n, bern([HALF] * n)
+    s = [(F(rng.randint(-9, 9)), F(rng.randint(-9, 9))) for _ in range(n)]
+    mean_self = sum(s1 - s0 for s0, s1 in s) / n
+
+    def own(z):
+        return contrast([s[i][z[i]] for i in range(n)], h, h, z)
+
+    er = E(D, lambda z: recv_ht(Y, h, h, z) + own(z))
+    es = E(D, lambda z: sent_ht(Y, h, h, z) + own(z))
+    t = tau(Y) + mean_self
+    assert er - t == -(mean_pairs(Y, lambda i, j: beta(Y, i, j)) + inter(Y) / 2)
+    assert er + es - t == mean_self
+
+
 def test_self_pair_remark_is_false():
     """``dl_selfPair_bias_half``, ``selfPair_counterexample``: with self-pairs the sum's bias at
     1/2 is the mean self effect (as the paper says), which is not always an improvement on the
@@ -804,10 +832,10 @@ def test_theorem3_stated_bias_disagrees_with_stated_expectation():
 
 def test_theorem3_counterexample():
     """``dl_theorem3_counterexample``: 4 users, 2 clusters of 2, the interaction within clusters and
-    main effects on every ordered pair, ``pi = 1/2``, ``e = 1/5``. Every pair is a contact under any
-    reading, ``sigma_bar = 1/3``, the true bias is 0 and the paper's is -8/15. The literal
-    display, which counts ``i`` itself among its cluster-mates, gives ``sigma_bar = 2/3`` and
-    -4/15."""
+    main effects on every ordered pair, ``pi = 1/2``, ``e = 1/5``. Every pair is a contact, since
+    the paper sets ``z_ij = 0`` off the edge set, ``sigma_bar = 1/3``, the true bias is 0 and the
+    paper's is -8/15. The literal display, which counts ``i`` itself among its cluster-mates, gives
+    ``sigma_bar = 2/3`` and -4/15."""
     clus = [0, 0, 1, 1]
     Y = linear_outcome(
         4,
@@ -826,6 +854,41 @@ def test_theorem3_counterexample():
     assert stated_bias(sigma, e, pi, inter(Y)) == F(-8, 15)
     assert stated_expectation_bias(sigma, e, pi, inter(Y)) == F(-8, 15)
     assert stated_bias(F(2, 3), e, pi, inter(Y)) == F(-4, 15)
+
+
+def test_props_3_5_and_3_6_counterexample():
+    """``statedRecvSentCluster_counterexample``: in the instance above both contrasts have mean 7/2
+    and Propositions 3.5 and 3.6 print 97/30."""
+    clus, e, pi, s = [0, 0, 1, 1], F(1, 5), HALF, F(1, 3)
+    one = lambda i, j: 1  # noqa: E731
+    Y = linear_outcome(4, one, one, one, lambda i, j: int(clus[i] == clus[j]))
+    DV = by_cluster(bern([e] * 2), clus)
+    for est, main in ((enroll_recv, gamma), (enroll_sent, beta)):
+        mean = enrolled_expectation(DV, pi, lambda v, w, est=est: est(Y, v, w, e, pi))
+        total = mean_pairs(Y, lambda i, j, main=main: main(Y, i, j))
+        assert mean == F(7, 2)
+        assert total + (s * pi + (1 - s) * e * pi) * inter(Y) == F(97, 30)
+
+
+def test_theorem3_everyone_enrolled():
+    """Not in Lean: at ``e = 1`` the true bias is Theorem 3.1's, not Theorem 3.3's printed one."""
+    zeros = lambda i, j: 0  # noqa: E731
+    Y = linear_outcome(4, zeros, zeros, zeros, lambda i, j: 1)
+    pi = F(3, 10)
+    assert cluster_bias(Y, [0, 0, 1, 1], F(1), pi)[1] == -(1 - 2 * pi) * inter(Y) == F(-6, 5)
+    assert stated_bias(F(1, 3), F(1), pi, inter(Y)) == F(-4, 5)
+
+
+def test_theorem3_regular_expectation():
+    """``E_enrollSum_eq_statedExpCluster_of_regular``: on the 4-cycle with a constant interaction
+    the printed expectation holds with ``sigma_bar = 1/2`` away from ``pi = 1/2``, and the
+    printed bias does not."""
+    zeros = lambda i, j: 0  # noqa: E731
+    Y = linear_outcome(4, zeros, zeros, zeros, lambda i, j: 3 * int((i - j) % 4 in (1, 3)))
+    for e, pi in ((F(1, 5), F(1, 4)), (F(2, 3), F(4, 5))):
+        true = cluster_bias(Y, [0, 0, 1, 1], e, pi)[1]
+        assert true == stated_expectation_bias(HALF, e, pi, inter(Y))
+        assert true != stated_bias(HALF, e, pi, inter(Y))
 
 
 def test_theorem3_constant_interaction():
@@ -870,6 +933,51 @@ def test_cluster_enrollment_can_raise_absolute_bias():
         Y = linear_outcome(4, zeros, zeros, zeros, lambda i, j: rng.randint(0, 3))
         pi = F(rng.randint(1, 5), 10)
         assert abs(cluster_bias(Y, clus, e, pi)[1]) <= abs(enroll_biases(Y, e, pi)[1])
+
+
+def test_cluster_enrollment_needs_pi_at_most_half():
+    """Not in Lean: one-signed interaction, all inside clusters, ``e = 1/10``, ``pi = 19/20``."""
+    clus, zeros = [0, 0, 1, 1], lambda i, j: 0
+    Y = linear_outcome(4, zeros, zeros, zeros, lambda i, j: int(clus[i] == clus[j]))
+    e, pi = F(1, 10), F(19, 20)
+    assert abs(enroll_biases(Y, e, pi)[1]) == F(81, 100)
+    assert abs(cluster_bias(Y, clus, e, pi)[1]) == F(9, 10)
+
+
+def enrolled_moments(DV, Y, e, pi):
+    """Mean and variance of the sum estimator."""
+
+    def est(v, w):
+        return enroll_recv(Y, v, w, e, pi) + enroll_sent(Y, v, w, e, pi)
+
+    m = enrolled_expectation(DV, pi, est)
+    return m, enrolled_expectation(DV, pi, lambda v, w: (est(v, w) - m) ** 2)
+
+
+def test_two_stage_enrollment_can_raise_the_variance():
+    """``two_stage_variance_counterexample`` (``e = 1/5``; ``e = 1/2`` is not in Lean): with
+    ``Y_ij = z_j`` both designs are unbiased and enrolling clusters has the larger variance. With
+    outcomes that do not depend on treatment the variances are equal."""
+    zeros, one = lambda i, j: 0, lambda i, j: 1
+    Y = linear_outcome(4, zeros, zeros, one, zeros)
+    null = linear_outcome(4, one, zeros, zeros, zeros)
+    assert tau(Y) == 3
+    for e, users, clusters in ((F(1, 5), F(273, 10), F(93, 2)), (HALF, F(57, 4), F(39, 2))):
+        DU, DC = bern([e] * 4), by_cluster(bern([e] * 2), [0, 0, 1, 1])
+        assert enrolled_moments(DU, Y, e, HALF) == (3, users)
+        assert enrolled_moments(DC, Y, e, HALF) == (3, clusters)
+        assert enrolled_moments(DU, null, e, HALF) == enrolled_moments(DC, null, e, HALF)
+
+
+def test_table_1_columns_do_not_add_up():
+    """Table 1 of 2402.12653 (percentages as printed): eq. (13) makes the third estimate the sum of
+    the first two, and a standard deviation of a sum is at least the difference of the two."""
+    for t1, h1, t2, h2, t, h in (
+        ("-0.605", "0.255", "3.498", "1.198", "0.621", "0.5"),
+        ("-0.712", "0.349", "3.381", "1.171", "0.678", "0.5"),
+    ):
+        assert F(t1) + F(t2) > 3 * F(t)
+        assert F(h2) - F(h1) > F(h)
 
 
 # ---------------------------------------------------------------------------------------------

@@ -9,19 +9,22 @@ the printed statement is false or needs a hypothesis, the alias names the counte
 Asymptotics (JRN-670): `LiMiaoRate.lean` (Theorems 2(ii) and 3 for `τ̂_HT` under Bernoulli
 assignment, with explicit constants), `LiMiaoCLT.lean` (Theorem 4 for `τ̂_HT`), and
 `LiMiaoVarianceLimits.lean` (Theorems 5 and 6 reduced by Chebyshev to the variance of the variance
-estimator). Witnesses: `WitnessAsymptotic.lean` (Theorems 2(ii) to 4) and `WitnessMatching.lean`
-(the limits of Theorems 5 and 6 at the corrected scale). The printed scale of Theorem 5 and the
-printed limit of Theorem 6 are wrong; the counterexamples are checked in
+estimator), and `LiMiaoVarianceBound.lean` (that variance bounded by degrees, and Theorems 5 and 6
+at the scale `n/max_b d₂(b)` under the paper's assumptions, with an observed zero counted as no
+interaction). `LiMiaoCounterexamples.lean` shows
+that Theorem 5's printed scale, Theorem 6's printed limit, and the claim of Section 4 on
+nonnegative effects are false. Witnesses: `WitnessAsymptotic.lean` (Theorems 2(ii) to 4) and
+`WitnessMatching.lean` (the corrected limits). Exact mirror:
 `tests/test_exact_li_miao_asymptotic.py`.
 
 Not formalized:
-* The Hájek estimator (its rates and CLT), complete randomization in Theorem 2(ii) (the library
-  has no variance under that design), the degree bounds on `Var(σ̂²)` and `Var(σ̂²(Δ))` behind
-  Theorems 5 and 6, and the cluster-randomization results of the supplement.
-* The variance under complete randomization and the relative-difference estimators of the
-  application.
-* The claim in Section 2 that the unit-level contrasts are inconsistent (v1) or have
-  non-vanishing bias (v2) along sequences of outcomes.
+* The Hájek estimator of eq. (5) (its rates and CLT), complete randomization in Theorems 2(ii) and
+  3 (the library has no variance of a pair statistic under that design), and the
+  cluster-randomization results of the supplement.
+* The large-sample properties of the estimator with unit outcomes (Section 7), and the
+  relative-difference estimators of the application.
+* The claim in Section 2 that the unit-level contrasts are inconsistent or have non-vanishing bias
+  along sequences of outcomes (both versions).
 * Simulations and applications; v2's revised supplement (not read).
 -/
 module
@@ -30,6 +33,8 @@ public import ExperimentLib.Papers.LiMiao.LiMiaoDyadic
 public import ExperimentLib.Papers.LiMiao.LiMiaoRate
 public import ExperimentLib.Papers.LiMiao.LiMiaoCLT
 public import ExperimentLib.Papers.LiMiao.LiMiaoVarianceLimits
+public import ExperimentLib.Papers.LiMiao.LiMiaoVarianceBound
+public import ExperimentLib.Papers.LiMiao.LiMiaoCounterexamples
 public import ExperimentLib.Papers.LiMiao.WitnessAsymptotic
 public import ExperimentLib.Papers.LiMiao.WitnessMatching
 public import ExperimentLib.Papers.LiMiao.WitnessDyadic
@@ -55,6 +60,8 @@ open ExperimentLib.ResultsIndex
   license := "arXiv-1.0"
   formalPapers := .ineligible
   linear := ["JRN-594", "JRN-670"]
+  source := .latex
+  review := .rederivation
   note := "docs/notes/dyadic-proof-check.md"
   folders := ["ExperimentLib/Papers/LiMiao", "ExperimentLib/Core/Dyadic"]
 
@@ -62,24 +69,34 @@ open ExperimentLib.ResultsIndex
 
 /-- Theorem 1(i) under independent assignment with at least two units: no weights make the
 received-only or the sent-only contrast unbiased for every pair outcome. -/
-@[paper_result "Theorem 1(i)" (verdict := conditional) (severity := minor)]
+@[paper_result "Theorem 1(i)" (verdict := conditional) (severity := remark)]
 alias thm_1_i := Dyadic.not_exists_recvHT_sentHT_unbiased
-/-- Theorem 1(i): the one exception among designs with positive treatment probabilities, where
-everyone or no one is treated. -/
-@[paper_result "Theorem 1(i)" (verdict := conditional) (severity := minor)]
+/-- Theorem 1(i) for any design with treatment probabilities in `(0, 1)`: weights that make the
+received-only contrast unbiased exist iff no pair is ever split between the arms. -/
+@[paper_result "Theorem 1(i)" (verdict := conditional) (severity := remark)]
+alias thm_1_i_recv_iff := Dyadic.recvHT_exists_weights_iff
+/-- Theorem 1(i): the same for the sent-only contrast. -/
+@[paper_result "Theorem 1(i)" (verdict := conditional) (severity := remark)]
+alias thm_1_i_sent_iff := Dyadic.sentHT_exists_weights_iff
+/-- Theorem 1(i): a design with positive treatment probabilities where the claim fails. Everyone is
+treated with probability `p` and no one otherwise, and the weights `p` and `1 − p` are unbiased. -/
+@[paper_result "Theorem 1(i)" (verdict := conditional) (severity := remark)]
 alias thm_1_i_one_arm := Dyadic.recvHT_sentHT_unbiased_oneArm
 /-- Theorem 1(ii) under independent assignment with at least three units: the contrast on
 received plus sent is unbiased for all outcomes iff `p_i = a_i = b_i = 1/2`. -/
-@[paper_result "Theorem 1(ii)" (verdict := conditional) (severity := moderate)]
+@[paper_result "Theorem 1(ii)" (verdict := corrected) (severity := moderate)]
 alias thm_1_ii := Dyadic.sumHT_unbiased_iff_half
-/-- Theorem 1(ii) with two units: the exact set of solutions. -/
-@[paper_result "Theorem 1(ii)" (verdict := conditional) (severity := moderate)]
+/-- Theorem 1(ii) with two units: the exact set of solutions. The paper's weights are in `(0, 1)`;
+Lean also admits a zero weight, read as `1/0 = 0`. -/
+@[paper_result "Theorem 1(ii)" (verdict := corrected) (severity := moderate)]
 alias thm_1_ii_two_iff := Dyadic.sumHT_unbiased_iff_two
-/-- Theorem 1(ii) with two units: `p = (0.3, 0.7)` and all weights `0.42` is unbiased. -/
-@[paper_result "Theorem 1(ii)" (verdict := conditional) (severity := moderate)]
+/-- Theorem 1(ii) with two units: there is an unbiased contrast with `p₁ ≠ 1/2`. The proof takes
+`p = (0.3, 0.7)` and all weights `0.42`. -/
+@[paper_result "Theorem 1(ii)" (verdict := corrected) (severity := moderate)]
 alias thm_1_ii_two_units := Dyadic.exists_sumHT_unbiased_two_ne_half
-/-- Theorem 1(ii) fails for dependent designs (complete randomization of half the units). -/
-@[paper_result "Theorem 1(ii)" (verdict := conditional) (severity := moderate)]
+/-- Theorem 1(ii) fails for a dependent design. Under complete randomization of half the units,
+weights `1/2` have mean `τ (n − 2)/(n − 1)` and weights `(n − 2)/(2(n − 1))` are unbiased. -/
+@[paper_result "Theorem 1(ii)" (verdict := corrected) (severity := moderate)]
 alias thm_1_ii_dependent := Dyadic.sumHT_unbiased_iff_fails_crUnits
 
 /-! ### Theorem 2 and Section 7 -/
@@ -115,8 +132,9 @@ alias thm_4 := Dyadic.pairHTb_clt
 @[paper_result "Theorem 4" (verdict := partialProof)]
 alias thm_4_cube := Dyadic.pairHTb_clt_of_cube_rate
 
-/-- Section 7: the estimator with unit outcomes `Y_ii(z_i)` is unbiased. -/
-@[paper_result "Section 7, unit outcomes" (verdict := asStated)]
+/-- Section 7: the estimator with unit outcomes `Y_ii(z_i)` is unbiased. The paper claims
+large-sample properties, which are not proved. -/
+@[paper_result "Section 7, unit outcomes" (verdict := partialProof)]
 alias sec_7_unit_outcomes := Dyadic.lm_mixHT
 
 /-! ### Section 4: variance -/
@@ -131,19 +149,27 @@ alias thm_5 := Dyadic.E_varHat_sub_var_eq
 /-- Theorem 5, Chebyshev form: `Pr(|s (σ̂² − σ² − bias)| ≥ ε) ≤ s² Var(σ̂²)/ε²` for any scale. -/
 @[paper_result "Theorem 5" (verdict := corrected) (severity := moderate)]
 alias thm_5_chebyshev := Dyadic.Pr_varHat_dev_ge_le
-/-- Theorem 5 along a sequence: convergence in probability at any scale `sₙ` with
-`sₙ² Var(σ̂²) → 0`. The printed scale `max_b n/d₂(b)` fails (Python counterexample). Per v1's
-proof (its variance bound is not formalized), `n/max_b d₂(b)` meets the hypothesis under
-Assumption 5; a perfect matching witnesses it at that scale. -/
+/-- Theorem 5, the degree bound behind the limit:
+`Var(σ̂²) ≤ (128 K⁴/(c⁸ n³)) ∑_b (2 d_∞(b))² d₂(b)`. -/
 @[paper_result "Theorem 5" (verdict := corrected) (severity := moderate)]
-alias thm_5_tendsto := Dyadic.tendsto_Pr_varHat_dev_ge
+alias thm_5_var := Dyadic.var_varHat_le
+/-- Theorem 5 at the corrected scale: under the paper's assumptions, with degrees that count
+partners with a nonzero outcome,
+`(n/max_b d₂(b)) (σ̂² − σ² − bias) → 0` in probability. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := moderate)]
+alias thm_5_tendsto := Dyadic.tendsto_Pr_varHat_dev_ge_of_balance
+/-- Theorem 5 at the printed scale `max_b n/d₂(b)` is false: a perfect matching with few control
+outcomes meets every assumption, and the error does not tend to `0` in probability. -/
+@[paper_result "Theorem 5" (verdict := corrected) (severity := moderate)]
+alias thm_5_counterexample := Witness.Dyadic.varHat_printed_scale_counterexample
 /-- Theorem 6 in expectation at every `n`, with the paper's degrees. -/
 @[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
 alias thm_6 := Dyadic.var_pairHTb_le_E_varHatAdj
 /-- Theorem 6: `σ̂²(Δ)` is conservative in expectation under a weaker condition on `Δ`. -/
 @[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
 alias thm_6_conservative := Dyadic.varHatAdj_conservative
-/-- Theorem 6: with zero control outcomes, `Δ = 0` is enough. -/
+/-- Theorem 6: when each pair's two control outcomes sum to zero, `Δ = 0` is enough in
+expectation. -/
 @[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
 alias thm_6_zero := Dyadic.varHatAdj_zero_conservative
 /-- Theorem 6, v1 supplement: the claimed lower bound `n⁻² ∑ T_ij²` on the excess is off by a
@@ -153,16 +179,33 @@ alias thm_6_supplement_counterexample := Dyadic.supplement_lower_bound_counterex
 /-- Theorem 6, Chebyshev form: `Pr(σ̂²(Δ) ≤ σ² − ε) ≤ Var(σ̂²(Δ))/ε²`. -/
 @[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
 alias thm_6_chebyshev := Dyadic.Pr_varHatAdj_le_var_sub_le
-/-- Theorem 6 as v1's proof shows it: `Pr(sₙ (σ̂²(Δ) − σ²) ≤ −ε) → 0` when
-`sₙ² Var(σ̂²(Δ)) → 0`. The printed `Pr(σ̂²(Δ) ≥ σ²) → 1` is false (Python counterexample: the
-complete graph with constant outcomes, limit about `0.39`). -/
+/-- Theorem 6 corrected: under the paper's assumptions, with degrees that count partners with a
+nonzero outcome, and any `Δₙ ≥ max_b d_∞(b)`,
+`Pr((n/max_b d₂(b)) (σ̂²(Δₙ) − σ²) ≤ −ε) → 0`: conservative up to `o_p(max_b d₂(b)/n)`. No upper
+bound on `Δₙ` is needed. -/
 @[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
-alias thm_6_tendsto := Dyadic.tendsto_Pr_varHatAdj_le_var_sub
+alias thm_6_tendsto := Dyadic.tendsto_Pr_varHatAdj_le_var_sub_of_balance
+/-- Theorem 6 as printed is false: on the complete graph with constant outcomes and `Δ = d_∞`,
+`Pr(σ̂²(Δ) ≥ σ²) → 2 (1 − Φ(√3/2)) ≈ 0.386`. -/
+@[paper_result "Theorem 6" (verdict := corrected) (severity := moderate)]
+alias thm_6_counterexample := Witness.Dyadic.varHatAdj_conservative_counterexample
+/-- Section 4: with nonnegative effects `σ̂²` is not "asymptotically conservative" in the sense of
+Theorem 6. On the complete graph with constant outcomes, `Pr(σ̂² ≥ σ²) → 2 (1 − Φ(1)) ≈ 0.317`. -/
+@[paper_result "Section 4, σ̂² not conservative" (verdict := corrected) (severity := moderate)]
+alias sec_4_nonneg_counterexample := Witness.Dyadic.varHat_nonneg_conservative_counterexample
+/-- Section 4 corrected: with nonnegative effects,
+`Pr((n/max_b d₂(b)) (σ̂² − σ²) ≤ −ε) → 0` under the assumptions of Theorem 5. -/
+@[paper_result "Section 4, σ̂² not conservative" (verdict := corrected) (severity := moderate)]
+alias sec_4_nonneg_tendsto := Dyadic.tendsto_Pr_varHat_le_var_sub_of_nonneg
+/-- Section 4 corrected: with nonnegative effects `σ̂²` is conservative in expectation at every
+`n`. -/
+@[paper_result "Section 4, σ̂² not conservative" (verdict := corrected) (severity := moderate)]
+alias sec_4_nonneg := Dyadic.varHat_conservative_of_nonneg
 /-- Section 4: `σ̂²` is not guaranteed to be conservative; `E σ̂² = 0` with variance `1/4`. -/
-@[paper_result "Section 4, σ̂² not conservative" (verdict := asStated)]
+@[paper_result "Section 4, σ̂² not conservative" (verdict := corrected) (severity := moderate)]
 alias sec_4_anticonservative := Dyadic.varHat_anticonservative_witness
 /-- Section 4: `σ̂²` can be negative. -/
-@[paper_result "Section 4, σ̂² not conservative" (verdict := asStated)]
+@[paper_result "Section 4, σ̂² not conservative" (verdict := corrected) (severity := moderate)]
 alias sec_4_negative := Dyadic.varHat_negative_witness
 /-- Section 4: the plug-in maximum degree has `E d̂_∞` at least the sum of a unit's two degrees. -/
 @[paper_result "Section 4, plug-in degree" (verdict := asStated)]
@@ -217,25 +260,27 @@ alias witness_Pr_pairHTb_dev_ge_le_sqDeg_applied :=
 (`d_∞³/(n² σ³) = 1/(64 √n)`), so the CLT holds. -/
 @[paper_witness "Theorem 4"]
 alias witness_thm_4 := Witness.Dyadic.witness_pairHTb_clt
-/-- Theorem 5 at the corrected scale `n/max_b d₂(b)`: on a perfect matching with `p = 1/2`,
-`N² Var(σ̂²) → 0`, so `tendsto_Pr_varHat_dev_ge` applies. -/
+/-- Theorem 5 at the corrected scale: a perfect matching with outcome `1` and `p = 1/2` meets every
+hypothesis. -/
 @[paper_witness "Theorem 5"]
 alias witness_thm_5_tendsto := Witness.Dyadic.witness_tendsto_Pr_varHat_dev_ge
-/-- Theorem 6 at the corrected scale with `Δ = d_∞ = 1`: on the same matching,
-`N² Var(σ̂²(1)) → 0`, so `tendsto_Pr_varHatAdj_le_var_sub` applies. -/
+/-- Theorem 6 at the corrected scale: the same matching with `Δ = d_∞ = 1`. -/
 @[paper_witness "Theorem 6"]
 alias witness_thm_6_tendsto := Witness.Dyadic.witness_tendsto_Pr_varHatAdj
+/-- Section 4, nonnegative effects: the same matching, where every effect is `0`. -/
+@[paper_witness "Section 4, σ̂² not conservative"]
+alias witness_sec_4_nonneg := Witness.Dyadic.witness_tendsto_Pr_varHat_of_nonneg
 
 /-! ### Not formalized -/
 
-/-- The unit-level contrasts are inconsistent (v1) or have non-vanishing bias (v2) along sequences
-of outcomes. -/
+/-- The unit-level contrasts are inconsistent or have non-vanishing bias along sequences of outcomes
+(claimed in both versions). -/
 paper_not_formalized "Section 2, inconsistency of the unit-level contrasts"
 
-/-- The Hájek estimator of the application. -/
+/-- The Hájek estimator, eq. (5): its rates and CLT. -/
 paper_not_formalized "Hájek estimator"
 
-/-- The variance under complete randomization. -/
+/-- The bound on the variance of `τ̂_HT` under complete randomization (v1's proof of Theorem 2). -/
 paper_not_formalized "Variance under complete randomization"
 
 /-- The relative-difference estimators of the application. -/

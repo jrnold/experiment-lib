@@ -2,9 +2,10 @@
 Park & Wager (arXiv:2603.25032v2): what cut-norm convergence does not give.
 
 * `gap_witness`, `gap_sequence`: deleting the `n − 1` edges at one vertex of `Kₙ` keeps cut-norm
-  convergence (Lemma 4 applies) but breaks Condition 3(b), which Theorem 1 needs.
-* `halfGraph_first`: the half graph of §3.1.2 and §5 has a vertex of degree 1, so it violates
-  Condition 3(b); `graphonMatrix_half`: it is Lemma 2's construction.
+  convergence (Lemma 4 applies) but breaks Condition 3(b), which Theorem 1 assumes.
+* `halfGraph_first`: the half graph of §3.1.2 and §5 has a vertex of degree 1
+  (`not_minDeg_halfGraph` in `DegreeProfile.lean` concludes that Condition 3(b) fails);
+  `graphonMatrix_half`: it is Lemma 2's construction.
 -/
 module
 
@@ -152,8 +153,7 @@ def halfGraph (n : ℕ) : Graph (Fin n) where
   symm i j := by simp [eq_comm, Nat.add_comm (i : ℕ)]
   irrefl i := by simp
 
-/-- **The half graph violates Condition 3(b).** With `n ≥ 2` units, unit `1` has exactly one
-neighbor (unit `n`), so `minᵢ dᵢ = 1`, not `Ω(n)`. -/
+/-- With `n + 2` units, unit `1` of the half graph has exactly one neighbor, the last unit. -/
 theorem halfGraph_first (n : ℕ) : ((halfGraph (n + 2)).N 0).card = 1 := by
   rw [Finset.card_eq_one]
   refine ⟨Fin.last (n + 1), ?_⟩

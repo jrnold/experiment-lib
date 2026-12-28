@@ -15,8 +15,9 @@ a CLT when `K²/n → 0`. It is false without a lower bound on the variance of t
   growing-degree Rinott bound `stein_cdf_clt_of_depGraph_growing`. Irregular neighbourhoods (Lemma
   2) are covered.
 
-`c5_ball_two` records that `|B₂(i)| = 5 > K² = 4` on the 5-cycle when `K` counts ties; the bound
-`(K + 1)²` (`card_ball_le`) is right with the paper's `A_ii = 1` convention.
+The paper's bound `|D_i| ≤ K²` is right, because its `Kᵢ` counts the unit (`A_ii = 1`): it is
+`card_ball_le` with `K = Δ + 1`. On the 5-cycle `|B₂(i)| = 5 ≤ 9` (`c5_ball_two`), though `5 > 4`,
+the square of the number of ties.
 -/
 module
 
@@ -144,8 +145,8 @@ lemma var_sum_telescopeU (n : ℕ) :
 [bounded](hyp:abs_telescopeU_le), [mean zero](hyp:E_telescopeU) and [functions of the signs in
 closed neighbourhoods](hyp:telescopeU_dep) of i.i.d. signs, hence have the lemma's dependency
 neighbourhoods. Yet [the standardized sum is the single sign `ξ₀` for every `n`: its variance is `1`
-and `P(∑ U/sd ≤ −1/2) = 1/2` for every `n`](goal), so it does not converge to `N(0, 1)` (a planned
-`OgburnCLT.not_tendsto_cdf_telescope` would make this formal). The proof's claim
+and `P(∑ U/sd ≤ −1/2) = 1/2` for every `n`](goal), so it does not converge to `N(0, 1)`
+(`not_tendsto_cdf_telescope`). The proof's claim
 `var(∑ Uᵢ) ≍ ∑ R(i, j)` "by bounded fourth moments" is the missing hypothesis. -/
 theorem telescope_clt_counterexample (n : ℕ) :
     (∀ w, ∑ k, telescopeU n k w = sgn (w 0)) ∧
@@ -269,12 +270,12 @@ space](hyp:μ,U) with [a dependency graph](hyp:D) whose [neighbourhoods have at 
 members](hyp:hdeg), [bounded by `M`](hyp:hbound) and [mean zero](hyp:hmean). Add the hypothesis
 the paper is missing, [a variance floor `E(∑ Uᵢ)² ≥ c·n` with `c > 0`](hyp:hc,hvar), and let
 [`mₙ⁴/n → 0`](hyp:hrate). Then [the CDF of `∑ Uᵢ/√E(∑ Uᵢ)²` converges to `Φ` at every
-point](goal). With friends-of-friends neighbourhoods, `mₙ ≤ (K + 1)²` (`card_ball_le`) and the
-growth condition is `(K + 1)⁸/n → 0`; with the radius-four neighbourhoods that (A3b) needs,
-`mₙ ≤ (K + 1)⁴` and it is `(K + 1)¹⁶/n → 0`. The paper's
-`K²/n → 0` follows its Stein bound only when `Var(∑ Uᵢ) ≍ ∑ᵢ|D_i|`, a stronger floor; the
-library's Rinott bound gives the weaker rate stated here. Irregular degrees (Lemma 2) are covered,
-since only `maxᵢ|D_i| ≤ mₙ` enters. -/
+point](goal). With friends-of-friends neighbourhoods and the paper's `K`, which
+counts the unit, `mₙ ≤ K²` (`card_ball_le`) and the growth condition is `K⁸/n → 0`; with the
+radius-four neighbourhoods that (A3b) needs, `mₙ ≤ K⁴` and it is `K¹⁶/n → 0`. The library's Rinott
+bound gives this rate. By hand, `K²/n → 0` suffices under the stronger floor `Var(∑ Uᵢ) ≥ c n mₙ`,
+from the Wasserstein bound `w1_stdNormal_of_dependencyGraph_fourthMoment`. Irregular
+degrees (Lemma 2) are covered, since only `maxᵢ|D_i| ≤ mₙ` enters. -/
 theorem tendsto_cdf_depSum_of_var_floor {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (μ : ∀ n, Measure (Ω n))
     [∀ n, IsProbabilityMeasure (μ n)] {ι : ℕ → Type*} [∀ n, Fintype (ι n)]

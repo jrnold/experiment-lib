@@ -13,18 +13,21 @@ END ATTRIBUTION -/
 Index of Deng, Li, Zhang, Wang & Chen, "Unbiased estimation for total treatment effect under
 interference using aggregated dyadic data" (arXiv:2402.12653v1), by the paper's numbering. Each
 numbered result and the remarks with Lean content have an alias pointing to the Lean result that
-formalizes it, in `DengLiDyadic.lean` here or in `Core/Dyadic/` (paper-independent). Where the
+formalizes it, in `DengLiDyadic.lean` or `Power.lean` here or in `Core/Dyadic/`
+(paper-independent). Where the
 printed statement is wrong, the alias names the counterexample and the repair.
-`docs/notes/deng-li-proof-check.md` ("paper A") gives the verdicts.
+`docs/notes/deng-li-proof-check.md` gives the verdicts.
 
 Not formalized:
-* Paper A's statement that two-stage enrollment costs no statistical power, and its use of the
-  sample variance for inference (it gives no variance result).
+* The use of the sample variance for inference (Discussion); the paper gives no formula.
+* The order `O(|E|/n)` of the bias in the remark after Theorem 3.2, and the "minimum of 30%"
+  reduction in the remark after Theorem 3.3 (note, "Not formalized or not checked").
 * The simulations and applications.
 -/
 module
 
 public import ExperimentLib.Papers.DengLi.DengLiDyadic
+public import ExperimentLib.Papers.DengLi.Power
 public import ExperimentLib.Papers.DengLi.Witness
 public import ExperimentLib.Papers.DengLi.WitnessApplied
 public import ExperimentLib.Meta.ResultsIndex
@@ -49,8 +52,10 @@ open ExperimentLib.ResultsIndex
   linear := ["JRN-594"]
   note := "docs/notes/deng-li-proof-check.md"
   folders := ["ExperimentLib/Papers/DengLi", "ExperimentLib/Core/Dyadic"]
+  source := .latex
+  review := .rederivation
 
-/-! ### §3.1: the full population -/
+/-! ### §§3.1 to 3.3: the model and the full population -/
 
 /-- Eq. (7): every pair outcome has the printed linear form, so the model is the pair restriction
 and nothing more. -/
@@ -71,7 +76,7 @@ alias thm_3_1_half := Dyadic.E_sumHT_bdc_half
 
 /-! ### §3.3: self-pairs -/
 
-/-- §3.3: with self-pairs the sum's bias at any `π` is the self effect times `(2π − 1)`. -/
+/-- §3.3: with self-pairs the sum's bias at any `π` is `(2π − 1) I` plus the mean self effect. -/
 @[paper_result "Section 3.3, self-pair bias" (verdict := asStated)]
 alias sec_3_3_self_bias := Dyadic.dl_selfPair_bias
 /-- §3.3: with self-pairs the sum's bias at `1/2` is the mean self effect. -/
@@ -83,13 +88,15 @@ the received contrast against `1` for the sum). -/
   (severity := minor)]
 alias sec_3_3_self_counterexample := Dyadic.selfPair_counterexample
 
-/-! ### §3.2: users enrolled with probability `e` -/
+/-! ### §3.4: users enrolled with probability `e` -/
 
-/-- Proposition 3.3: the mean of the received contrast under independent enrollment. -/
-@[paper_result "Proposition 3.3" (verdict := asStated)]
+/-- Proposition 3.3: the mean of the received contrast under independent enrollment. The printed
+proof has `E(V_i W_i W_j) = p²π` for `p²π²`. -/
+@[paper_result "Proposition 3.3" (verdict := asStated) (severity := nit)]
 alias prop_3_3 := Dyadic.E_enrollRecv_userEnroll
-/-- Proposition 3.4: the mean of the sent contrast under independent enrollment. -/
-@[paper_result "Proposition 3.4" (verdict := asStated)]
+/-- Proposition 3.4: the mean of the sent contrast under independent enrollment. The printed proof
+has `V_i(1 − W_j)` for `V_i(1 − W_i)` in the control sum. -/
+@[paper_result "Proposition 3.4" (verdict := asStated) (severity := nit)]
 alias prop_3_4 := Dyadic.E_enrollSent_userEnroll
 /-- Theorem 3.2: the bias of the sum is `−(1 − 2eπ) I`. -/
 @[paper_result "Theorem 3.2" (verdict := asStated)]
@@ -97,6 +104,10 @@ alias thm_3_2 := Dyadic.E_enrollSum_sub_tauP_userEnroll
 /-- Theorem 3.2: `E τ̂(e, π) = (1/n) ∑_{i≠j} (β_ij + γ_ij + 2eπ ζ_ij)`. -/
 @[paper_result "Theorem 3.2" (verdict := asStated)]
 alias thm_3_2_expectation := Dyadic.E_enrollSum_userEnroll
+/-- The remark after Theorem 3.2: the sum need not be biased when `e < 1` and `I ≠ 0`; it is
+unbiased at `e = 4/5`, `π = 5/8`, where `eπ = 1/2`. -/
+@[paper_result "Remark after Theorem 3.2" (verdict := corrected) (severity := moderate)]
+alias remark_3_2_unbiased := Dyadic.remarkPair_enrollSum_unbiased
 /-- The remark after Theorem 3.2: the difference of the two biases has the opposite sign to the
 printed one. -/
 @[paper_result "Remark after Theorem 3.2" (verdict := corrected) (severity := moderate)]
@@ -112,17 +123,21 @@ alias remark_3_2_iff := Dyadic.abs_bias_sum_le_iff
 /-- The remark after Theorem 3.2, repaired: a sufficient condition (`B I ≥ 0` and `eπ ≤ 2/3`). -/
 @[paper_result "Remark after Theorem 3.2" (verdict := corrected) (severity := moderate)]
 alias remark_3_2_same_sign := Dyadic.abs_bias_sum_le_of_same_sign
-/-- The remark after Theorem 3.2: past `eπ = 2/3` the sum can be worse even without sender
-effects. -/
+/-- The remark after Theorem 3.2: past `eπ = 2/3` the sum is worse when the sender effects sum
+to zero and the interactions do not. -/
 @[paper_result "Remark after Theorem 3.2" (verdict := corrected) (severity := moderate)]
 alias remark_3_2_large_share := Dyadic.abs_bias_sum_gt_of_large_share
 
-/-! ### §3.3: whole clusters enrolled -/
+/-! ### §3.5: whole clusters enrolled -/
 
 /-- Propositions 3.5 and 3.6, corrected: the means of the received and sent contrasts when whole
 clusters are enrolled. -/
 @[paper_result "Propositions 3.5 and 3.6" (verdict := corrected) (severity := moderate)]
 alias prop_3_5_3_6 := Dyadic.E_enrollRecv_and_enrollSent_unitDesign
+/-- Propositions 3.5 and 3.6: counterexample on four users in two clusters (both means are `7/2`,
+printed `97/30`). -/
+@[paper_result "Propositions 3.5 and 3.6" (verdict := corrected) (severity := moderate)]
+alias prop_3_5_3_6_counterexample := Dyadic.statedRecvSentCluster_counterexample
 /-- Theorem 3.3: the printed bias and the printed expectation contradict each other unless
 `π = 1/2`, `σ̄ = 0` or `I = 0`. -/
 @[paper_result "Theorem 3.3" (verdict := corrected) (severity := major)]
@@ -131,33 +146,47 @@ alias thm_3_3_internal := Dyadic.statedExpCluster_sub_eq_statedBias_iff
 @[paper_result "Theorem 3.3" (verdict := corrected) (severity := major)]
 alias thm_3_3 := Dyadic.E_enrollSum_sub_tauP_unitDesign
 /-- Theorem 3.3, corrected: the printed expectation holds with the share `I_in/I` of the
-interaction inside clusters in place of `σ̄`. -/
+interaction inside clusters in place of `σ̄`, if `I ≠ 0`. The ratio can leave `[0, 1]` when the
+interactions have mixed signs. -/
 @[paper_result "Theorem 3.3" (verdict := corrected) (severity := major)]
 alias thm_3_3_share := Dyadic.E_enrollSum_eq_statedExpCluster_share
-/-- Theorem 3.3: the printed expectation is right iff `σ I = I_in`. -/
+/-- Theorem 3.3: for `e < 1`, the printed expectation with share `σ` is right iff `σ I = I_in`. -/
 @[paper_result "Theorem 3.3" (verdict := corrected) (severity := major)]
 alias thm_3_3_iff := Dyadic.E_enrollSum_eq_statedExpCluster_iff
-/-- Theorem 3.3: the printed expectation holds for a constant interaction on a regular graph. -/
+/-- Theorem 3.3: `σ̄ I = I_in` when every contact has the same interaction and every user the same
+number of contacts. -/
 @[paper_result "Theorem 3.3" (verdict := corrected) (severity := major)]
 alias thm_3_3_regular := Dyadic.sigmaBar_mul_inter_of_regular
+/-- Theorem 3.3: the printed expectation holds with `σ̄` itself when every contact has the same
+interaction and every user the same number of contacts. -/
+@[paper_result "Theorem 3.3" (verdict := corrected) (severity := major)]
+alias thm_3_3_regular_expectation := Dyadic.E_enrollSum_eq_statedExpCluster_of_regular
 /-- Theorem 3.3: counterexample on four users in two clusters (true bias `0`, printed
 `−8/15`). -/
 @[paper_result "Theorem 3.3" (verdict := corrected) (severity := major)]
 alias thm_3_3_counterexample := Dyadic.statedBiasCluster_counterexample
-/-- Theorem 3.3: on the path cut in the middle a constant interaction is not enough either. -/
+/-- Theorem 3.3: on the path cut in the middle a constant interaction is not enough either (true
+bias `−2/5`, printed `−3/10`). -/
 @[paper_result "Theorem 3.3" (verdict := corrected) (severity := major)]
 alias thm_3_3_path_counterexample := Dyadic.path_counterexample
 /-- The remark after Theorem 3.3: enrolling clusters moves the mean by `2π(1 − e) I_in`. -/
 @[paper_result "Remark after Theorem 3.3" (verdict := corrected) (severity := moderate)]
 alias remark_3_3_gain := Dyadic.cluster_enrollment_gain
-/-- The remark after Theorem 3.3, repaired: enrolling clusters lowers the absolute bias when the
-two parts of the interaction have one sign and `π ≤ 1/2`. -/
+/-- The remark after Theorem 3.3, repaired: enrolling clusters does not raise the absolute bias when
+the two parts of the interaction have one sign and `π ≤ 1/2`. -/
 @[paper_result "Remark after Theorem 3.3" (verdict := corrected) (severity := moderate)]
 alias remark_3_3_abs_bias := Dyadic.cluster_enrollment_abs_bias_le
 /-- The remark after Theorem 3.3: not in general; interaction `1` inside clusters and `−1/2`
 across gives `I = 0`, so enrolling users is unbiased and enrolling clusters has bias `4/5`. -/
 @[paper_result "Remark after Theorem 3.3" (verdict := corrected) (severity := moderate)]
 alias remark_3_3_counterexample := Dyadic.cluster_enrollment_counterexample
+/-- After Theorem 3.3, "without sacrificing any statistical power": with `Y_ij = W_j`, `e = 1/5` and
+`π = 1/2`, both designs are unbiased for `τ = 3` and the variance is `273/10` when users are
+enrolled and `93/2` when clusters are. This compares variances at one outcome table, not the power
+of a test. -/
+@[paper_result "Statistical power of two-stage enrollment" (verdict := falseCounterexample)
+  (severity := moderate)]
+alias two_stage_power_counterexample := Dyadic.two_stage_variance_counterexample
 
 /-! ### Non-vacuity -/
 
@@ -182,18 +211,21 @@ alias witness_thm_3_3 := Witness.Dyadic.dl_theorem3_witness
 /-- Theorem 3.3 on a regular graph with constant interaction: `σ̄ I = I_in = 2`. -/
 @[paper_witness "Theorem 3.3"]
 alias witness_thm_3_3_regular := Witness.Dyadic.sigmaBar_regular_witness
-/-- The remark after Theorem 3.3: enrolling clusters has the smaller absolute bias. -/
+/-- The remark after Theorem 3.3: the absolute bias when clusters are enrolled is at
+most the `27/5` when users are. -/
 @[paper_witness "Remark after Theorem 3.3"]
 alias witness_remark_3_3 := Witness.Dyadic.cluster_enrollment_witness
 
 /-! ### Not formalized -/
 
-/-- The statement that two-stage enrollment costs no statistical power, and the use of the sample
-variance for inference; the paper gives no variance result. -/
-paper_not_formalized "Statistical power of two-stage enrollment"
+/-- The paper uses the sample variances of `Y_i` and `D_i` for inference and reports that they are
+reasonably accurate in simulations, but gives no formula or variance result to formalize. -/
+paper_not_formalized "Sample variance for inference"
 
-/-- Simulations and applications. -/
-paper_not_formalized "Simulations and applications"
+/-- Simulations and applications. In Table 1 the first two columns do not add up to the third
+(`2.893%` against `0.621%`), so the columns are on different scales that the paper does not
+define. -/
+paper_not_formalized "Simulations and applications" (severity := remark)
 
 end Paper
 end DengLi

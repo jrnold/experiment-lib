@@ -25,43 +25,59 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Eq. (7) | As stated |  | `TMB.Paper.eq_7` |
 | Eq. (9) | As stated |  | `TMB.Paper.eq_9` |
 | Proposition 1 | Corrected | minor | `TMB.Paper.prop_1`, `TMB.Paper.prop_1_signed`, `TMB.Paper.prop_1_counterexample` |
-| Proposition 2 | False (counterexample) | moderate | `TMB.Paper.prop_2_counterexample` |
-| Proposition 3 | False (counterexample) | moderate | `TMB.Paper.prop_3_counterexample` |
-| Proposition 4 | False (counterexample) | minor | `TMB.Paper.prop_4_counterexample` |
+| Proposition 2 | Corrected | moderate | `TMB.Paper.prop_2_counterexample`, `TMB.Paper.prop_2_corrected`, `TMB.Paper.prop_2_of_bracket_ne_zero` |
+| Proposition 3 | Corrected | moderate | `TMB.Paper.prop_3_counterexample`, `TMB.Paper.prop_3_corrected`, `TMB.Paper.prop_3_corrected_of_half_le`, `TMB.Paper.prop_3_factor_two`, `TMB.Paper.prop_3_not_approx` |
+| Proposition 4 | Corrected | moderate | `TMB.Paper.prop_4_counterexample`, `TMB.Paper.prop_4_variance_counterexample`, `TMB.Paper.prop_4_corrected`, `TMB.Paper.prop_4_display` |
 | Assumption 1 | As stated |  | `TMB.Paper.assumption_1` |
 | Assumption 2 | As stated |  | `TMB.Paper.assumption_2` |
 | Assumption 3 | As stated |  | `TMB.Paper.assumption_3` |
-| Theorem 1 | Partial | moderate | `TMB.Paper.thm_1_union_bound`, `TMB.Paper.thm_1_union_bound_strict`, `TMB.Paper.thm_1_step_3`, `TMB.Paper.thm_1_step_4_fails` |
-| Corollary 1 | Partial | moderate | `TMB.Paper.cor_1_union_bound`, `TMB.Paper.cor_1_bias`, `TMB.Paper.cor_1_sq_bias`, `TMB.Paper.cor_1_triangle` |
+| Theorem 1 | Partial | moderate | `TMB.Paper.thm_1_union_bound`, `TMB.Paper.thm_1_union_bound_strict`, `TMB.Paper.thm_1_step_3`, `TMB.Paper.thm_1_step_4_fails`, `TMB.Paper.thm_1_unit`, `TMB.Paper.thm_1_cluster` |
+| Corollary 1 | Partial | moderate | `TMB.Paper.cor_1_union_bound`, `TMB.Paper.cor_1_bias`, `TMB.Paper.cor_1_sq_bias`, `TMB.Paper.cor_1_triangle`, `TMB.Paper.cor_1_unit`, `TMB.Paper.cor_1_cluster` |
+| Proposition 5 | Partial | remark | `TMB.Paper.prop_5_finite`, `TMB.Paper.prop_5_range` |
 
 ### Non-vacuity witnesses
 
+- `TMB.Paper.witness_prop2_order_applied` (Proposition 2): The order in `n` of Proposition 2 applied on the cycle at `h = 1/2`, `α = 1`, `β = γ = 0`.
+- `TMB.Paper.witness_prop4_display_applied` (Proposition 4): The display of Proposition 4 applied at `d = 2`, `p = h = 1/2`, `β = 1`, `γ = 0`.
 - `TMB.Paper.witness_boundedFirstOrder_applied` (Assumption 3): Assumption 3 holds for the empty graphs on `Fin (n + 1)`: every closed neighborhood has size `1`.
-
-### Not formalized
-
-- **Proposition 5** (remark): Proposition 5 is not formalized: its function classes and "double prediction" are not defined, the proof is a Donsker sketch for dependent data, and with a finite `H` the supremum is over an empty set once `δ` is below the spacing of `H`.
+- `TMB.Paper.thm_1_unit_applied` (Theorem 1): Theorem 1 applied to two units joined by an edge, so its hypotheses can hold together.
+- `TMB.Paper.thm_1_cluster_applied` (Theorem 1): The cluster-level form of Theorem 1 applied to the same instance, each unit its own cluster.
+- `TMB.Paper.cor_1_unit_applied` (Corollary 1): Corollary 1 applied to two units joined by an edge, with `δ = 0`, so its hypotheses can hold together.
+- `TMB.Paper.cor_1_cluster_applied` (Corollary 1): The cluster-level form of Corollary 1 applied to the same instance, each unit its own cluster.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `ExperimentLib.Core.Exposure.Exposure`, `ExperimentLib.Statistics.DesignBased.FairCoinCount`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.InProb`, `ExperimentLib.Core.Exposure.Exposure`, `ExperimentLib.Statistics.DesignBased.FairCoinCount`, `ExperimentLib.Statistics.DesignBased.LocalAverages`, `ExperimentLib.Statistics.DesignBased.Variance`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_thiyageswaran_mccormick_brennan.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
 - **Proposition 1** (corrected, minor): the printed "absolute bias" is the signed bias; the
   absolute bias is `|gamma| (1 - rho_l)`.
-- **Propositions 2, 3, and 4 are false as stated.** Proposition 2 (moderate): the variance is
-  positive where the printed bound is 0, and it is not proportional to the bound in general.
-  Proposition 3 (moderate): on a 6-cycle the bias is `-gamma/3`, not `-gamma`; the general exact
-  bias is checked by enumeration. Proposition 4 (minor): the display fails at `h = 0`.
-- **Theorem 1 and Corollary 1** (partial proofs, moderate). Theorem 1's step 4 reduces the bias
-  error to the slope error, which fails because the estimated bias carries a random HT weight;
-  Corollary 1's proof drops a variance difference. Their deterministic steps and union bounds
-  are proved.
-- Proposition 5 is not formalized (undefined function classes, Donsker sketch for dependent
-  data).
+- **Propositions 2, 3, and 4** (corrected, moderate) are false as stated, and corrected forms are
+  proved for every `k`. With `d = 2k`, `h = l/d`, and `B = |alpha| + |beta| + |gamma|`:
+  - Proposition 2: the variance is positive where the printed bound is 0; it is at most
+    `4 (d + 1)^2 B^2 / (n p^(dh))`.
+  - Proposition 3: for `h >= 1/2` the bias is exactly
+    `-gamma (1 - h)(d (1 - h) + 1)/(d + 1)`, at most half the printed `2 gamma (h - 1)` in absolute
+    value.
+  - Proposition 4: the printed variance omits `alpha`, and its display fails at `h = 0`; the
+    variance is at most `4 (2d + 1) B^2 / (n p^2)`.
+- **Theorem 1 and Corollary 1** (partial, moderate). Both inequalities are proved, for unit and
+  cluster randomization, with events `>= Delta/2` in place of `> Delta/2`. The constant `c` may
+  depend on `d_max` (or `s_max`), so the printed dependence of the rate on the degree is not
+  established, and the cluster forms assume clusters of bounded size, which the paper does not
+  state. The printed proof has a gap (step 4 reduces the bias error to the slope error, and
+  Corollary 1 drops a variance difference); the Lean proof uses McDiarmid's inequality instead of
+  the cited concentration theorems.
+- **Proposition 5** (partial, remark) is proved only for a finite set of thresholds, where the
+  supremum is over an empty set for small `delta`.
+- **Cluster randomization** (moderate, checked by enumeration, not in Lean): the slope `gamma*` also
+  absorbs part of the direct effect. The paper's remark that the estimator is optimal with high
+  probability when the outcome is linear in the exposure can then fail. With 13 clusters of three on
+  a cycle and `Y = 0.4 - z + e`, the rule picks the worse of `h = 1/2` and `h = 1` with probability
+  0.93. No numbered result is contradicted.
 
 Details, the assumption ledger, and the upstream search are in
 `docs/notes/thiyageswaran-mccormick-brennan-proof-check.md`.

@@ -17,31 +17,39 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Eq. 1 | As stated |  | `Ogburn.Paper.eq_1` |
+| Eq. 1 | As stated |  | `Ogburn.Paper.eq_1`, `Ogburn.Paper.eq_1_from_a6` |
 | (A6) | As stated |  | `Ogburn.Paper.a6` |
-| (A1) | As stated |  | `Ogburn.Paper.a1`, `Ogburn.Paper.a1_needed` |
-| (A2a) | As stated |  | `Ogburn.Paper.a2a` |
-| (A2b) | Corrected | minor | `Ogburn.Paper.a2bPrinted`, `Ogburn.Paper.a2b_printed_false`, `Ogburn.Paper.a2bPairwise`, `Ogburn.Paper.a2b_ball_two`, `Ogburn.Paper.a2b_pairwise_false`, `Ogburn.Paper.a2b_pairwise_not_clt` |
-| (A3b) | Corrected | moderate | `Ogburn.Paper.a3b_joint`, `Ogburn.Paper.a3b_radius`, `Ogburn.Paper.a3b_printed_false`, `Ogburn.Paper.a3b_pairwise_not_clt` |
-| (A4) | As stated |  | `Ogburn.Paper.a4` |
-| (A5) | As stated |  | `Ogburn.Paper.a5`, `Ogburn.Paper.a5_nbhd` |
-| (A7) | As stated |  | `Ogburn.Paper.a7` |
-| Eq. 2 | Corrected | minor | `Ogburn.Paper.eq_2`, `Ogburn.Paper.eq_2_false` |
-| Eq. 3 | Corrected | minor | `Ogburn.Paper.eq_3`, `Ogburn.Paper.eq_3_unit`, `Ogburn.Paper.eq_3_sem`, `Ogburn.Paper.eq_3_pooled`, `Ogburn.Paper.eq_3_mreg`, `Ogburn.Paper.eq_3_false`, `Ogburn.Paper.eq_3_unit_ok` |
-| Eq. 5 | As stated |  | `Ogburn.Paper.eq_5`, `Ogburn.Paper.eq_5_dr_h`, `Ogburn.Paper.eq_5_dr_m`, `Ogburn.Paper.eq_5_causal` |
+| (A1) | As stated |  | `Ogburn.Paper.a1`, `Ogburn.Paper.a1_block`, `Ogburn.Paper.a1_needed` |
+| (A2a) | As stated |  | `Ogburn.Paper.a2a`, `Ogburn.Paper.a2a_homogeneous` |
+| (A2b) | Corrected | minor | `Ogburn.Paper.a2bPrinted`, `Ogburn.Paper.a2b_printed_false`, `Ogburn.Paper.a2bJoint`, `Ogburn.Paper.a2bPairwise`, `Ogburn.Paper.a2b_joint_pairwise`, `Ogburn.Paper.a2b_ball_two`, `Ogburn.Paper.a2b_pairwise_false`, `Ogburn.Paper.a2b_pairwise_not_clt` |
+| (A3a) | As stated |  | `Ogburn.Paper.a3a` |
+| (A3b) | Corrected | moderate | `Ogburn.Paper.a3bJoint`, `Ogburn.Paper.a3b_printed_false`, `Ogburn.Paper.a3b_radius_four`, `Ogburn.Paper.a3b_radius`, `Ogburn.Paper.a3b_joint_example`, `Ogburn.Paper.a3b_pairwise_not_clt` |
+| (A4) | As stated |  | `Ogburn.Paper.a4`, `Ogburn.Paper.a4_dep_graph` |
+| (A5) | As stated |  | `Ogburn.Paper.a5`, `Ogburn.Paper.a5_dep_graph`, `Ogburn.Paper.a5_nbhd` |
+| (A7) | As stated |  | `Ogburn.Paper.a7`, `Ogburn.Paper.a7_support` |
+| Eq. 2 | Corrected | minor | `Ogburn.Paper.eq_2`, `Ogburn.Paper.eq_2_pooled`, `Ogburn.Paper.eq_2_false` |
+| Eq. 3 | Corrected | minor | `Ogburn.Paper.eq_3`, `Ogburn.Paper.eq_3_unit`, `Ogburn.Paper.eq_3_sem`, `Ogburn.Paper.eq_3_pooled`, `Ogburn.Paper.eq_3_mreg`, `Ogburn.Paper.eq_3_false`, `Ogburn.Paper.eq_3_false_two_units`, `Ogburn.Paper.eq_3_unit_ok` |
+| Eq. 5 | Partial |  | `Ogburn.Paper.eq_5`, `Ogburn.Paper.eq_5_dr_h`, `Ogburn.Paper.eq_5_dr_m`, `Ogburn.Paper.eq_5_causal` |
 | §3.3, TMLE step 1 | Corrected | minor | `Ogburn.Paper.tmleStep1Printed`, `Ogburn.Paper.tmle_step_1_false`, `Ogburn.Paper.tmle_step_1` |
-| §3.3, TMLE steps 3–5 | As stated | remark | `Ogburn.Paper.tmle_steps_unique`, `Ogburn.Paper.tmle_steps_max`, `Ogburn.Paper.tmle_steps_eif`, `Ogburn.Paper.tmle_steps_one_step` |
-| §3.4: rate of convergence | Partial | remark | `Ogburn.Paper.rate_lower`, `Ogburn.Paper.rate_var`, `Ogburn.Paper.rate_upper` |
+| §3.3, TMLE steps 3–5 | Partial | remark | `Ogburn.Paper.tmle_steps_unique`, `Ogburn.Paper.tmle_steps_max`, `Ogburn.Paper.tmle_steps_eif`, `Ogburn.Paper.tmle_steps_one_step` |
+| Theorem 1 | False (counterexample) | major | `Ogburn.Paper.theorem_1_false`, `Ogburn.Paper.theorem_1_no_limit`, `Ogburn.Paper.theorem_1_far`, `Ogburn.Paper.theorem_1_conditions` |
+| §3.4: rate of convergence | False (counterexample) | moderate | `Ogburn.Paper.rate_equal_degree_false`, `Ogburn.Paper.rate_lower`, `Ogburn.Paper.rate_var`, `Ogburn.Paper.rate_upper` |
 | Lemma 1 | Corrected | moderate | `Ogburn.Paper.lemma_1_false`, `Ogburn.Paper.lemma_1_false_finite`, `Ogburn.Paper.lemma_1` |
-| Lemma 1, dependency-neighbourhood size | Corrected | nit | `Ogburn.Paper.lemma_1_nbhd`, `Ogburn.Paper.lemma_1_nbhd_cycle` |
+| Lemma 1, dependency-neighbourhood size | As stated |  | `Ogburn.Paper.lemma_1_nbhd` |
 | Lemma 2 | Corrected | moderate | `Ogburn.Paper.lemma_2`, `Ogburn.Paper.lemma_2_false` |
-| Appendix: variance estimation | Corrected | moderate | `Ogburn.Paper.app_var`, `Ogburn.Paper.app_var_radius`, `Ogburn.Paper.app_var_latent` |
-| Eq. 6 | As stated |  | `Ogburn.Paper.eq6` |
-| §4.1 | Corrected | minor | `Ogburn.Paper.sec_4_1`, `Ogburn.Paper.sec41Dynamic`, `Ogburn.Paper.sec_4_1_false` |
-| §4.3 | As stated |  | `Ogburn.Paper.sec43`, `Ogburn.Paper.sec43Random` |
+| §3.5: plug-in variance | False (counterexample) | moderate | `Ogburn.Paper.plug_in_false` |
+| Appendix: variance estimation | Corrected | moderate | `Ogburn.Paper.app_var_false`, `Ogburn.Paper.app_var_four`, `Ogburn.Paper.app_var`, `Ogburn.Paper.app_var_law`, `Ogburn.Paper.app_var_radius`, `Ogburn.Paper.app_var_latent` |
+| Eq. 6 | As stated |  | `Ogburn.Paper.eq6`, `Ogburn.Paper.eq6Treatments` |
+| §4.1 | Corrected | minor | `Ogburn.Paper.sec_4_1`, `Ogburn.Paper.sec_4_1_pooled`, `Ogburn.Paper.sec_4_1_false`, `Ogburn.Paper.sec41Dynamic`, `Ogburn.Paper.sec41Stochastic` |
+| §4.3 | As stated |  | `Ogburn.Paper.sec43`, `Ogburn.Paper.sec43Covariate`, `Ogburn.Paper.sec43Random` |
 
 ### Non-vacuity witnesses
 
+- `Ogburn.Paper.witness_a1` ((A1)): (A1) holds for the errors of the Theorem 1 example.
+- `Ogburn.Paper.witness_a2b_joint` ((A2b)): The joint form of (A2b) holds for its outcome errors.
+- `Ogburn.Paper.witness_a3b_joint` ((A3b)): The joint form of (A3b) holds for its covariate errors, which are dependent across units.
+- `Ogburn.Paper.witness_a7` ((A7)): (A7) holds in that example.
+- `Ogburn.Paper.witness_eq_2` (Eq. 2): Eq. (2) with a common `m` applies to that example.
 - `Ogburn.Paper.witness_eq_3` (Eq. 3): The identification hypotheses hold together with latent dependence inside each block.
 - `Ogburn.Paper.witness_eq_3_pooled` (Eq. 3): `gFormula_pooled` applied to the witness.
 - `Ogburn.Paper.witness_tmle` (§3.3, TMLE steps 3–5): The TMLE fluctuation has a unique root for a non-degenerate sample.
@@ -53,15 +61,13 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 ### Not formalized
 
-- **(A3a)**: (A3a) is a condition on the joint law of `C` (identically distributed covariates); it enters only the asymptotics, which are not formalized.
-- **Eq. 4**: Eq. (4): the likelihood factorization; not formalized (the finite-law SEM factorizes by construction).
-- **Theorem 1** (moderate): Theorem 1: not formalized; its proof rests on Lemmas 2–4 and on dependency neighbourhoods of radius two. The radius is four under (A3) or dynamic and stochastic interventions, Lemma 1 lacks a variance floor, and Lemmas 3 and 4 conflate conditional and marginal normalizations. `tendsto_cdf_depSum_of_var_floor` is the CLT the repair would use.
+- **Eq. 4**: Eq. (4): the likelihood factorization; not formalized (the finite-law model factorizes by construction).
 - **Lemma 3** (moderate): Lemma 3: conditional CLT given `C` to a marginal CLT. Not formalized: the proof writes `P(Z ≤ x) = ∫ P(Z' ≤ x \| C)` with the conditional standardization in place of the marginal one, which gives a scale mixture of normals unless `σ(C)/σ → 1` in probability.
 - **Lemma 4** (moderate): Lemma 4: sum of three asymptotically normal processes. Not formalized: the same normalization gap as Lemma 3, and `Φ(x₂)` is printed for `Φ(x₁)`.
 - **Eq. 7**: Eq. (7): Stein's bound for dependency neighbourhoods, cited from Ross (2011); the library's Rinott-type bound is used instead in `tendsto_cdf_depSum_of_var_floor`.
 - **Eq. 8** (moderate): Eq. (8): the ratio to show in the proof of Theorem 1; depends on Lemma 3's normalization.
-- **§3.5**: §3.5: the i.i.d. and parametric bootstrap variance estimators; not formalized. Its `{C_I} ⊥ {C_J}` is the joint form of (A3b) (`pairwise_not_clt`).
-- **Appendix: regularity conditions**: Appendix, regularity conditions (bounded `h̄`, rates for the nuisance estimators); the asymptotics they serve are not formalized.
+- **§3.5**: §3.5, the rest: the parametric bootstrap and the options under latent dependence; not formalized. Its `{C_I} ⊥ {C_J}` is the joint form of (A3b) (`FarIndep`).
+- **Appendix: regularity conditions**: Appendix, regularity conditions (bounded `h̄*/h̄`, entropy, rates for the nuisance estimators); the asymptotics they serve are not formalized.
 - **§4.2**: §4.2: peer effects as contrasts of interventions on alters' treatments; not formalized beyond the intervention types.
 - **§4.4**: §4.4: targeting hubs; a substantive discussion, not formalized.
 
@@ -73,42 +79,38 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The identification theory and the efficient influence function hold up as stated. The asymptotic
-theory needs the repairs below. Each point comes with a Lean counterexample and, where one exists,
-the repair that the formalization proves. Theorem 1 itself is not formalized; with the repairs it
-would need (A2b) and (A3b) in joint form, neighborhoods of radius four, a variance floor, and a
-regularity condition for Lemma 3. The full argument is in
-[`docs/notes/ogburn-proof-check.md`](../../../docs/notes/ogburn-proof-check.md).
+Theorem 1 is false as stated under the latent-dependence assumptions (A2) and (A3). The identification
+results hold up, with one repair, and so does the mean-zero and double-robustness algebra of the
+influence function in eq. (5). The full argument, and what rests on Lean, exact computation,
+simulation, or hand derivation, is in
+[`docs/notes/ogburn-proof-check.md`](../../../docs/notes/ogburn-proof-check.md). In the paper and here,
+`K` counts the unit itself.
 
-- **Lemma 1** needs a variance floor. On the cycle with `n + 3` units (`K = 2`), take i.i.d. signs
-  `ξ_k` and `U_k = ξ_k − ξ_{k+1} + 1{k = 0}ξ_0`. Each `U_k` is bounded by `3`, has mean zero, and
-  depends on two adjacent signs, but the sum telescopes to `ξ_0`, so
-  `P(∑U/√Var ≤ −1/2) = 1/2` for every `n`, while `Φ(−1/2) < 1/2`. With `E(∑ U)² ≥ c·n` added,
-  Lean proves the CLT from the library's dependency-graph Rinott bound, with growth condition
-  `mₙ⁴/n → 0` for neighborhood size `mₙ`. Lemma 2 inherits the gap. The paper's `K²/n` would
-  need a stronger floor and a sharper Stein bound.
-- **Dependency radius.** Under (A3b), covariates two ties apart may share a latent trait, so the
-  influence-function components of units four ties apart can be correlated. On the path
-  `0 – 1 – 2 – 3 – 4` with `C₃ = C₁` and `Wᵢ = ∑_{l ∈ N[i]} C_l`, `Cov(W₀, W₄) = 1/4`, though
-  `4 ∉ B₂(0)`. The neighborhoods have up to `(K + 1)⁴` members, and the growth condition becomes
-  `(K + 1)¹⁶/n → 0`. The appendix variance estimator sums pairs within two ties only, so it omits
-  these covariances. Under (A5) with a static intervention, radius two is right. Under the
-  stochastic interventions of §4, the radius is four even with i.i.d. covariates, which matters for
-  anyone extending Theorem 1 there.
-- **Lemmas 3 and 4** move from a conditional CLT given `C` to a marginal one by integrating
-  with two different normalizations. Unless `σ_nX(C)/σ_nX → 1` in probability, the integral is a
-  scale mixture of normals; with `σ(C) ∈ {1, 3}` equally likely, the mixture CDF at `1/2` differs
-  from `Φ(1/2)` by more than `0.01`. The repair is that condition as a hypothesis. Lemma 4 prints
-  `Φ(x₂)` where `Φ(x₁)` is meant. These are not formalized, since the library has no conditional
-  CLT.
-- **(A2b) and (A3b)** are pairwise conditions, which do not give dependency neighborhoods:
-  products of fair signs over nonempty subsets are pairwise independent, identically distributed,
-  bounded, and mean zero, yet their sum has no CLT. The formal version states both assumptions for
-  sets of units more than two ties apart, as §3.5's `{C_I} ⊥ {C_J}` suggests. As printed, `∃!`
-  is read as `∄`; on a graph with no ties the printed condition is vacuous.
-- **TMLE step 1** prints `V*ᵢ` where eq. (5) has `Vᵢ`. Read literally, the weight loses double
-  robustness: with one unit, `V` a fair coin, `V* ≡ 1`, `Y = V`, and `m' ≡ 1`, the estimating
-  function has mean `0` with eq. (5)'s weight and `−1` with the literal one.
-- Small points: `|Dᵢ| ≤ K²` should be `(K + 1)²` (on the 5-cycle, `|B₂(i)| = 5 > 4`); the TMLE
-  root needs `∑ Hᵢ Yᵢ > 0` and `∑ Hᵢ(1 − Yᵢ) > 0`; and in §3.4, `n/K² ≤ C_n` is proved while
-  `C_n ≤ n` is uninformative without the variance floor.
+- **Theorem 1.** On a rook's graph with leaves, whose core shares one covariate bit, every listed
+  assumption holds and `K²/n → 0`, but the estimator tends to `1/4 + U/2` with `U` a fair coin while
+  `ψₙ → 1/2`. No scaling `Cₙ ≥ n/K²` gives a normal limit. Lean covers the first-order estimator with the
+  true nuisance functions; that the TMLE's fluctuation is `O_p(n^{-1/2})` is by hand. Under (A4) and
+  (A5) with a static intervention nothing refutes the theorem, and with dynamic or stochastic
+  interventions it is undecided. No repaired version is proved.
+- **Lemma 1** needs a variance floor. On the cycle with `n + 3` units the summands
+  `U_k = ξ_k − ξ_{k+1} + 1{k = 0}ξ_0` telescope to `ξ_0`, one sign, so the sum has no normal limit. With
+  `E(∑ U)² ≥ c·n` added, Lean proves the CLT when `mₙ⁴/n → 0` for neighborhood size `mₙ`. Lemma 2
+  inherits the gap.
+- **Dependency radius.** Under (A3b), influence-function components of units four ties apart can be
+  correlated, so the appendix variance, which sums pairs within two ties, omits part of the
+  variance: `47/4` against `53/4` on a path of five units. Summing pairs within four ties is exact
+  under the joint form of (A3b).
+- **§3.5's plug-in variance** with `ψ̂` for `ψₙ` is inconsistent when unit means differ, even with
+  independent errors and known nuisances. The appendix's form, which centres each unit, is not
+  affected.
+- **§3.4's rate for equal degrees**, `√(n/K²)`, is false: on disjoint cliques with i.i.d. outcomes the
+  rate is `√n`.
+- **Lemmas 3 and 4** (not formalized) integrate a conditional CLT with the wrong normalization and
+  need `σ_nX(C)/σ_nX → 1` in probability.
+- **(A2b) and (A3b)** are pairwise and print `∃!` for `∄`. The proof needs whole sets of units more
+  than two ties apart to be independent.
+- **TMLE step 1** prints `V*ᵢ` where eq. (5) has `Vᵢ`; read literally, the weight loses double
+  robustness.
+- **Eqs. (2), (3) and §4.1** use one regression `m`, although `f_Y` may depend on the degree. With
+  three units the formula can give `2` where the estimand is `7/3`. Unit-specific regressions, or equal
+  outcome means across units, repair it.

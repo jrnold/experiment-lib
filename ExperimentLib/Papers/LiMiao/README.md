@@ -17,17 +17,17 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 | Source Result | Verdict | Finding | Lean Declaration |
 | :--- | :--- | :--- | :--- |
-| Theorem 1(i) | Conditional | minor | `LiMiao.Paper.thm_1_i`, `LiMiao.Paper.thm_1_i_one_arm` |
-| Theorem 1(ii) | Conditional | moderate | `LiMiao.Paper.thm_1_ii`, `LiMiao.Paper.thm_1_ii_two_iff`, `LiMiao.Paper.thm_1_ii_two_units`, `LiMiao.Paper.thm_1_ii_dependent` |
+| Theorem 1(i) | Conditional | remark | `LiMiao.Paper.thm_1_i`, `LiMiao.Paper.thm_1_i_recv_iff`, `LiMiao.Paper.thm_1_i_sent_iff`, `LiMiao.Paper.thm_1_i_one_arm` |
+| Theorem 1(ii) | Corrected | moderate | `LiMiao.Paper.thm_1_ii`, `LiMiao.Paper.thm_1_ii_two_iff`, `LiMiao.Paper.thm_1_ii_two_units`, `LiMiao.Paper.thm_1_ii_dependent` |
 | Theorem 2(i) | As stated |  | `LiMiao.Paper.thm_2_i_bernoulli`, `LiMiao.Paper.thm_2_i_complete` |
 | Theorem 2(ii) | Partial | minor | `LiMiao.Paper.thm_2_ii_var`, `LiMiao.Paper.thm_2_ii_var_rate`, `LiMiao.Paper.thm_2_ii` |
 | Theorem 3 | Partial | nit | `LiMiao.Paper.thm_3_var`, `LiMiao.Paper.thm_3` |
 | Theorem 4 | Partial |  | `LiMiao.Paper.thm_4`, `LiMiao.Paper.thm_4_cube` |
-| Section 7, unit outcomes | As stated |  | `LiMiao.Paper.sec_7_unit_outcomes` |
+| Section 7, unit outcomes | Partial |  | `LiMiao.Paper.sec_7_unit_outcomes` |
 | Equation (6) | As stated | nit | `LiMiao.Paper.eq_6` |
-| Theorem 5 | Corrected | moderate | `LiMiao.Paper.thm_5`, `LiMiao.Paper.thm_5_chebyshev`, `LiMiao.Paper.thm_5_tendsto` |
-| Theorem 6 | Corrected | moderate | `LiMiao.Paper.thm_6`, `LiMiao.Paper.thm_6_conservative`, `LiMiao.Paper.thm_6_zero`, `LiMiao.Paper.thm_6_supplement_counterexample`, `LiMiao.Paper.thm_6_chebyshev`, `LiMiao.Paper.thm_6_tendsto` |
-| Section 4, σ̂² not conservative | As stated |  | `LiMiao.Paper.sec_4_anticonservative`, `LiMiao.Paper.sec_4_negative` |
+| Theorem 5 | Corrected | moderate | `LiMiao.Paper.thm_5`, `LiMiao.Paper.thm_5_chebyshev`, `LiMiao.Paper.thm_5_var`, `LiMiao.Paper.thm_5_tendsto`, `LiMiao.Paper.thm_5_counterexample` |
+| Theorem 6 | Corrected | moderate | `LiMiao.Paper.thm_6`, `LiMiao.Paper.thm_6_conservative`, `LiMiao.Paper.thm_6_zero`, `LiMiao.Paper.thm_6_supplement_counterexample`, `LiMiao.Paper.thm_6_chebyshev`, `LiMiao.Paper.thm_6_tendsto`, `LiMiao.Paper.thm_6_counterexample` |
+| Section 4, σ̂² not conservative | Corrected | moderate | `LiMiao.Paper.sec_4_nonneg_counterexample`, `LiMiao.Paper.sec_4_nonneg_tendsto`, `LiMiao.Paper.sec_4_nonneg`, `LiMiao.Paper.sec_4_anticonservative`, `LiMiao.Paper.sec_4_negative` |
 | Section 4, plug-in degree | As stated |  | `LiMiao.Paper.sec_4_dHat` |
 
 ### Non-vacuity witnesses
@@ -46,14 +46,15 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `LiMiao.Paper.witness_Pr_pairHTb_dev_ge_le_rateSq_applied` (Theorem 2(ii)): The hypotheses of `Dyadic.Pr_pairHTb_dev_ge_le_rateSq` are satisfiable.
 - `LiMiao.Paper.witness_Pr_pairHTb_dev_ge_le_sqDeg_applied` (Theorem 3): The hypotheses of `Dyadic.Pr_pairHTb_dev_ge_le_sqDeg` are satisfiable.
 - `LiMiao.Paper.witness_thm_4` (Theorem 4): Theorem 4: the complete graph with outcome `1` and `p = 1/2` meets every hypothesis (`d_∞³/(n² σ³) = 1/(64 √n)`), so the CLT holds.
-- `LiMiao.Paper.witness_thm_5_tendsto` (Theorem 5): Theorem 5 at the corrected scale `n/max_b d₂(b)`: on a perfect matching with `p = 1/2`, `N² Var(σ̂²) → 0`, so `tendsto_Pr_varHat_dev_ge` applies.
-- `LiMiao.Paper.witness_thm_6_tendsto` (Theorem 6): Theorem 6 at the corrected scale with `Δ = d_∞ = 1`: on the same matching, `N² Var(σ̂²(1)) → 0`, so `tendsto_Pr_varHatAdj_le_var_sub` applies.
+- `LiMiao.Paper.witness_thm_5_tendsto` (Theorem 5): Theorem 5 at the corrected scale: a perfect matching with outcome `1` and `p = 1/2` meets every hypothesis.
+- `LiMiao.Paper.witness_thm_6_tendsto` (Theorem 6): Theorem 6 at the corrected scale: the same matching with `Δ = d_∞ = 1`.
+- `LiMiao.Paper.witness_sec_4_nonneg` (Section 4, σ̂² not conservative): Section 4, nonnegative effects: the same matching, where every effect is `0`.
 
 ### Not formalized
 
-- **Section 2, inconsistency of the unit-level contrasts**: The unit-level contrasts are inconsistent (v1) or have non-vanishing bias (v2) along sequences of outcomes.
-- **Hájek estimator**: The Hájek estimator of the application.
-- **Variance under complete randomization**: The variance under complete randomization.
+- **Section 2, inconsistency of the unit-level contrasts**: The unit-level contrasts are inconsistent or have non-vanishing bias along sequences of outcomes (claimed in both versions).
+- **Hájek estimator**: The Hájek estimator, eq. (5): its rates and CLT.
+- **Variance under complete randomization**: The bound on the variance of `τ̂_HT` under complete randomization (v1's proof of Theorem 2).
 - **Relative-difference estimators**: The relative-difference estimators of the application.
 - **Supplement S.1, cluster randomization**: Cluster randomization (supplement S.1).
 - **Simulations and applications**: Simulations and applications.
@@ -62,37 +63,45 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 - Build: `lake build ExperimentLib.Papers.LiMiao.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
 - Source folders outside this one: `ExperimentLib/Core/Dyadic`.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.ProductMeasure`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.Probability.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.GrowingDegreeCLT`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.Risk`, `Causalean.Stat.FiniteDesign.Chebyshev`, `Causalean.Stat.FiniteDesign.MeasureBridge`, `Causalean.Stat.FiniteDesign.ProductMeasure`, `ExperimentLib.Core.Probability.GrowingDegreeCLT`, `ExperimentLib.Core.Probability.Hoeffding`, `ExperimentLib.Statistics.DesignBased.GrowingDegreeCLT`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_dyadic.py`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_li_miao_asymptotic.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-The estimator's unbiasedness, the variance formula, and the central limit theorem hold as stated
-for Bernoulli assignment. The points below are places where the printed statements and the formal
-versions differ. Each one comes with a Lean or Python counterexample and, where one exists, the
-repair that the formalization proves. The full argument is in
-[`docs/notes/dyadic-proof-check.md`](../../../docs/notes/dyadic-proof-check.md), which also covers
-Deng & Li.
+The estimator's unbiasedness and the variance formula hold as stated for Bernoulli assignment, and
+the rates and the central limit theorem hold for `τ̂_HT` under that design. The points below are
+places where the printed statements and the formal versions differ. The full argument is in
+[`docs/notes/dyadic-proof-check.md`](../../../docs/notes/dyadic-proof-check.md); the companion paper
+by Deng & Li is in [`docs/notes/deng-li-proof-check.md`](../../../docs/notes/deng-li-proof-check.md).
 
-- **Theorem 1(ii)** holds for independent assignment with `n ≥ 3`, which is the paper's setting.
-  The "if and only if" fails with two units and for dependent designs, in both directions, and so
-  does the sentence after it (`sumHT_unbiased_iff_two`, `sumHT_unbiased_iff_fails_crUnits`).
 - **Theorem 5** scales the limit by `max_b n/d₂(b)`. At that scale the statement is false
-  (a counterexample is checked in Python), and it holds at `n/max_b d₂(b)`, given the paper's
-  variance bound (`Pr_varHat_dev_ge_le`). The exact bias of `σ̂²` holds at every `n`
-  (`E_varHat_sub_var_eq`). The v1 supplement also drops the factor `1/2` on `T_ij²`.
-- **Theorem 6** states `Pr(σ̂²(Δ) ≥ σ²) → 1`, which is false: the limit is `0.386` on the
-  complete graph. The proof gives `Pr(s_n(σ̂²(Δ) − σ²) ≤ −ε) → 0`, that is, conservativeness up
-  to `o_p(d₂/n)`. Conservativeness in expectation holds at every `n`, with a weaker condition on
-  `Δ` (`var_pairHTb_le_E_varHatAdj`). The v1 supplement's lower bound on the excess, `n⁻² ∑ T_ij²`,
-  is off by a factor of 2 (`supplement_lower_bound_counterexample`).
-- **Theorem 1(i)** is stated for every design with positive treatment probabilities. It holds for
-  independent assignment, with one degenerate exception among all designs: everyone or no one is
-  treated (`recvHT_sentHT_unbiased_oneArm`).
-- **Theorem 2(ii)** is proved for `τ̂_HT` under Bernoulli assignment. The Hájek part of the proof
-  uses `Var(n̂₁) = ∑ q_i` for `∑ q_i/p_i`, which matters when `P₁ → 0` and needs `n P₁ → ∞`. The
-  Hájek estimator and complete randomization are not formalized. Theorems 3 and 4 are likewise
-  proved for `τ̂_HT` under Bernoulli assignment.
-- Small typos: the last product in equation (6) belongs inside the sum over `k`, and the proof of
-  Theorem 3 has `max{d₁, d₂^{1/2}}` where it needs `max{d₁^{1/2}, d₂^{1/2}}`.
+  (`varHat_printed_scale_counterexample`). It holds at `n/max_b d₂(b)` under the paper's assumptions,
+  with the interaction graph taken as the support of the outcomes
+  (`tendsto_Pr_varHat_dev_ge_of_balance`), from a bound on `Var(σ̂²)` by degrees
+  (`var_varHat_le`). The exact bias of `σ̂²` holds at every `n` (`E_varHat_sub_var_eq`).
+- **Theorem 6** states `Pr(σ̂²(Δ) ≥ σ²) → 1`, which is false: the limit is about `0.386` on the
+  complete graph (`varHatAdj_conservative_counterexample`). `σ̂²(Δ)` is conservative up to
+  `o_p(max_b d₂(b)/n)` (`tendsto_Pr_varHatAdj_le_var_sub_of_balance`) and in expectation at every `n`,
+  with a weaker condition on `Δ` (`varHatAdj_conservative`). The proof in v1 also uses an upper
+  bound on `Δ` that the theorem does not state; monotonicity in `Δ` makes it unnecessary.
+- **Section 4** says that nonnegative effects make `σ̂²` asymptotically conservative. In the sense of
+  Theorem 6 this is false: the limit is about `0.317` on the complete graph
+  (`varHat_nonneg_conservative_counterexample`). It holds in expectation
+  (`varHat_conservative_of_nonneg`) and up to `o_p(max_b d₂(b)/n)`.
+- **Theorem 1(ii)** holds for independent assignment with `n ≥ 3`. The "if and only if" fails with
+  two units and for dependent designs, in both directions, and so does the sentence after it
+  (`sumHT_unbiased_iff_two`, `sumHT_unbiased_iff_fails_crUnits`).
+- **Theorem 1(i)** is stated for every design with positive treatment probabilities. It holds exactly
+  when some pair is split between the arms with positive probability (`recvHT_exists_weights_iff`),
+  so it fails only in the degenerate design that treats everyone or no one.
+- **Theorems 2(ii), 3, and 4** are proved for `τ̂_HT` under Bernoulli assignment. The Hájek estimator
+  and complete randomization are not formalized. In v1's proof of Theorem 2(ii), the Hájek part uses
+  `Var(n̂₁) = ∑ q_i` for `∑ q_i/p_i`, which matters when `P₁ → 0`. A gap in v1's Hájek argument for
+  Theorem 4 is suspected, not verified.
+- **Section 7**: only the unbiasedness of the estimator with unit outcomes is proved, not its
+  large-sample properties.
+- Slips in the text or proofs: the last product in equation (6) belongs inside the sum over `k`, the
+  v1 supplement drops the factor `1/2` on `T_ij²` and so doubles its lower bound on the excess in
+  Theorem 6 (`supplement_lower_bound_counterexample`), and the proof of Theorem 3 has
+  `max{d₁, d₂^{1/2}}` where it needs `max{d₁^{1/2}, d₂^{1/2}}`.

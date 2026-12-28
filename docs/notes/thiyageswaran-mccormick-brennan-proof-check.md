@@ -17,18 +17,17 @@ The paper proposes choosing the exposure threshold `h` of a Horvitz-Thompson (HT
 minimizing an estimated mean squared error. Its formal content is four closed-form toy results on
 `k`-th power cycle graphs (Propositions 1 to 4), a concentration bound for the selected threshold
 (Theorem 1, Corollary 1), and an equicontinuity claim (Proposition 5). The exact toy bias of
-Proposition 1 holds, up to its sign, and the first, union-bound inequality of Theorem 1 holds. The
-other three toy formulas are false as printed, and the proofs of Theorem 1 and Corollary 1 have
-gaps that the printed arguments do not close.
+Proposition 1 holds, up to its sign. The other three toy formulas are false as printed; corrected
+forms are proved for every `k`. The printed proofs of Theorem 1 and Corollary 1 have gaps, but both
+inequalities of each hold, by a different argument, with a constant `c` that may depend on the
+degree bound (and, for cluster randomization, with clusters of bounded size).
 
 1. **Proposition 3 is false (moderate).** Under cluster randomization with clusters of `2k + 1`
    consecutive units, the bias at `h = l/d ≥ 1/2` is exactly
    `−γ(1 − h)(d(1 − h) + 1)/(d + 1)`, independent of `n`, not "approximately `2γ(h − 1)`". The
    printed value is at least twice the true bias in absolute value for every `k` and every
-   `h ∈ [1/2, 1)`. At `k = 1`, `h = 1/2` the bias is `−γ/3` against the printed `−γ`. Verified in
-   Lean at `k = 1` with two clusters. The general formula is verified by exact enumeration only
-   (mirror test for `k ≤ 3` with two or three clusters, and the step-9 review at `k = 1, 2`), not
-   in Lean.
+   `h ∈ [1/2, 1)`. At `k = 1`, `h = 1/2` the bias is `−γ/3` against the printed `−γ`. Proved in
+   Lean for every `k ≥ 1`, `m ≥ 2` clusters and `l ≤ 2k`, with the counterexample at `k = 1`.
 2. **Proposition 2 is false (moderate).** The printed variance order
    `O((1/(n p^{dh}))[(α + β + γdh)² + (α + β + γd(1 − h))² − 2γh(1 − h)d])` has a bracket that
    vanishes (or is negative) at admissible parameters: at `k = 1`, `h = 1/2`, `α = 0`, `β = −1`,
@@ -38,31 +37,43 @@ gaps that the printed arguments do not close.
    `(α, β, γ) = (0, 1, 0)` and `(0, 0, 1)` the exact `n Var` is the same while the brackets are
    `2` and `1`, and at `(1, 0, 0)` the bracket is `2` with a different `n Var` (mirror test
    only). The mirror test also shows that `n Var` is constant in `n` once `n ≥ 4k + 2`.
-3. **Proposition 4's display is false at an edge (minor).** It equates
+   Corrected bound, proved in Lean: `Var ≤ 4(d + 1)²(|α| + |β| + |γ|)²/(n p^{dh})`. The printed
+   order in `n` holds for fixed parameters whenever the bracket is not zero, in absolute value.
+3. **Proposition 4's formula omits `α`, and its display fails at an edge (moderate).** At
+   `β = γ = 0` the printed expression is zero while the variance is positive for every `α ≠ 0`,
+   so the variance is not proportional to it (proved in Lean for every `k ≥ 1`, `m ≥ 2` and
+   `h = l/(2k)`). Corrected bound, proved in Lean:
+   `Var ≤ 4(2d + 1)(|α| + |β| + |γ|)²/(n p²)`, linear in the degree. The display equates
    `(1/(np²))(3d + 1 − 2dh)[(β + γh)² + (γ(1 − h))²]` with `Θ(β²h²/(np^{2h}))`. For fixed
-   `h > 0` and `β ≠ 0` both sides are `Θ(1/n)` and the equality holds trivially; it fails at
+   `0 < h ≤ 1` and `β ≠ 0` both sides are `Θ(1/n)` and the equality holds trivially (proved in
+   Lean), unless `h = 1` and `γ = −β`; it fails at
    `h = 0` (admissible), where the left side is a positive multiple of `1/n` and the right side is
    `0`, and at `β = 0`, `γ ≠ 0`. Verified in Lean at `h = 0`; this refutes the display's
-   arithmetic, not a design variance. The proportionality claim fails too: for `k = 1` with three
+   arithmetic, not a design variance. The proportionality claim also fails at `α = 0`: for `k = 1` with three
    clusters the exact `n Var` is the same at `h = 0` and `h = 1/2` while the left side differs
    (mirror test only).
-4. **Theorem 1's proof does not prove the bound (moderate, verified).** The proof passes from
+4. **Theorem 1 holds, but not by the printed proof (moderate, verified).** The proof passes from
    `(b̂ − b*)² > x` to `(γ̂_n − γ*_n)² > x`, but `b̂ = γ̂_n W(Z)` carries a random HT weight
    `W(Z)` and `b* = γ*_n w*` a deterministic one, so the events are not nested: with `β = 0` the
    regression slope is exact and the second event is empty, while the first has probability one (mirror test,
    7-cycle), also when `b*` is replaced by the true HT bias `γ* E W(Z)`. The appendix's `b*` and `v*` are also not the bias and
    variance of `τ̂_h`: `b*` averages `1 − x` uniformly over the possible exposure values instead
    of weighting by their probabilities, and `v*` replaces the random `Y_i` on the exposure event by
-   an average outcome (both differ from the exact values in the mirror test). The final bound has
-   unspecified constants `c`, `C` and rests on two cited concentration results whose hypotheses
-   are asserted rather than checked, so it is neither proved nor refuted here.
+   an average outcome (both differ from the exact values in the mirror test). The printed
+   proof also rests on two cited concentration results whose hypotheses are asserted rather than
+   checked. Lean proves both inequalities, with the non-strict events of item 7, for unit and
+   cluster randomization by another route: McDiarmid's inequality for `W(Z)` and for the averages
+   in `γ̂_n`, and `O(1/n)` bounds on `v̂` and `v*`. The constant `c` may depend on `d_max` (or
+   `s_max`), so the printed dependence of the rate on the degree is not established, and the
+   cluster form assumes clusters of at most `κ` units.
 5. **Corollary 1's proof drops the variance difference (moderate, verified).** Its first line
    writes `|M*_n(h) − M**_n(h)| = |b*_n(h)² − b**_n(h)²|`, which assumes that the variance under
    the best linear fit equals the true variance. For a nonlinear `f` they differ. The rest of the
    arithmetic (`|b*² − b**²| ≤ (b* − b**)² + 2U*|b* − b**|` and the triangle inequality) is right
    and is proved in Lean, as is the corollary's first inequality with `≥ Δ/2` around `M**`. The
    Lean triangle step takes `|M* − M**| ≤ δ̃` as a hypothesis, which the paper gets only by
-   dropping the variance difference.
+   dropping the variance difference. The corollary's two inequalities are proved in Lean by the
+   route of item 4, which bounds `v̂ − v**` directly by `O(1/n)`.
 6. **Proposition 1 calls a signed bias "absolute" (minor).** The printed value
    `γ[∑_{r ≥ l}(r/k − 1)C(2k, r)/∑_{r ≥ l} C(2k, r) − 1]` is the signed bias `E τ̂_h − τ`, which
    is negative for `γ > 0` and `l < 2k`. The absolute bias is `|γ|(1 − ratio)`. Proved in Lean
@@ -74,10 +85,18 @@ gaps that the printed arguments do not close.
    under the hypothesis that `|M̂_n(h) − M*_n(h)| = Δ_n/2` has probability zero; both are proved
    in Lean. `Δ_n` must also be read as a minimum over `h ≠ h'` (as printed it includes `h = h'`
    and is `0`).
+8. **Under cluster randomization the rule can fail for a linear model (moderate).** The regression
+   of §3 is of the outcome on the exposure alone, and clustering correlates `z_i` with `e_i`, so
+   `γ*` absorbs part of the direct effect. On the cycle with clusters of three and
+   `Y_i = α + βz_i + γe_i`, `γ* = γ + β`. The remark after Corollary 1, that the estimator is
+   optimal with high probability when `f(x) = γx`, then fails: at `α = 0.4`, `β = −1`, `γ = 1` with
+   13 clusters, the rule picks the non-optimal of `h = 1/2` and `h = 1` with probability `0.93`.
+   Verified by enumeration (mirror test), not in Lean. No numbered result is contradicted.
 
-Proposition 5 is not formalized: its function classes and "double prediction" are not defined,
-its proof is a sketch through Donsker conditions for dependent data, and with a finite `H` the
-supremum is over an empty set once `δ` is below the spacing of `H`, so the claim is vacuous.
+Proposition 5 is proved only for a finite `H`, the paper's setting in §4, where it is trivial: the
+supremum is over an empty set once `δ` is below the spacing of `H`, and the empty supremum is read
+as `0`. Its function classes and "double prediction" are not defined, and its proof, a sketch
+through Donsker conditions for dependent data, is not formalized.
 
 ## Paper outline
 
@@ -355,7 +374,7 @@ symbols:
   - name: "h"
     meaning: "the treated threshold; the control threshold is 1 - h (Section 1.2)"
   - name: "b^*, v^*, b^{**}"
-    meaning: "bias and variance under the best linear fit (b*, v*), and the true bias (b**); Appendix A.6 writes b* with uniform averages over the possible exposures X_i, which is not the HT bias (finding 4)"
+    meaning: "bias and variance under the best linear fit (b*, v*), and the true bias (b**); Appendix A.4 writes b* with uniform averages over the possible exposures X_i, which is not the HT bias (finding 4)"
 ```
 
 ## Findings
@@ -383,10 +402,13 @@ illustrative claim whose value is off by a factor of at least two.
 
 Checked: Lean `prop3_counterexample` (`k = 1`, two clusters, `n = 6`, `h = 1/2`: bias `−γ/3`,
 printed `−γ`; the second conjunct only says the two differ, and the factor-three gap in the first
-carries the finding, since "approximately" has no tolerance); mirror test
+carries the finding, since "approximately" has no tolerance); Lean `clusterCycleBias_eq` (every
+`k ≥ 1`, `m ≥ 2`, `l ≤ 2k`: the bias is `−γ t(t + 1)/(2k(2k + 1))` with `t = min(k, 2k − l)`),
+`clusterCycleBias_eq_of_half_le` (the display above), `two_mul_abs_clusterCycleBias_le` (the factor
+of two), and `prop3_not_approx` (the printed value is off by at least `|γ|(1 − h)` for every
+number of clusters); mirror test
 `test_prop3_exact_bias` (`k ≤ 3`, two or three clusters, every `l ≥ k`) and
-`test_prop3_printed_at_least_twice`. The general formula is verified by exact enumeration only,
-not in Lean; the step-9 review re-derived it independently (`k = 1` with two and three clusters,
+`test_prop3_printed_at_least_twice`, `test_cluster_general_forms`. The step-9 review re-derived it independently (`k = 1` with two and three clusters,
 `k = 2` with three clusters).
 
 ### 2. Proposition 2: the variance order has a bracket that can vanish (moderate)
@@ -413,30 +435,46 @@ and the stronger evidence is the proportionality failure at generic parameters: 
 `h = 1/2`, `n = 9`, `(α, β, γ) = (0, 1, 0)` and `(0, 0, 1)` give the same `n Var = 31/9` with
 brackets `2` and `1`, and `(1, 0, 0)` gives bracket `2` with `n Var = 104/9`.
 
-Checked: Lean `prop2_counterexample`; mirror test `test_prop2_counterexample`,
+Repair: `Var τ̂_h ≤ 4(d + 1)²(|α| + |β| + |γ|)²/(n p^{dh})` for every `k ≥ 1`, `n ≥ d + 1` and
+`l ≤ d`. Each exposure event has probability at least `p^{dh + 1}`, so each HT term has second
+moment at most a multiple of `1/p^{dh}`, and a term is correlated with at most `(d + 1)²` others.
+The factor `1/(n p^{dh})` is the paper's; the bracket is not recovered.
+
+Checked: Lean `prop2_counterexample`, `cycleVar_le`, `cycleVar_isBigO_prop2Bound`; mirror test
+`test_prop2_corrected_bound`, `test_prop2_counterexample`,
 `test_prop2_n_var_constant`, `test_prop2_not_proportional`, `test_prop2_not_proportional_generic`
 (the generic-parameter failure is in the mirror test only).
 
-### 3. Proposition 4: the `Θ` equality fails at `h = 0` (minor)
+### 3. Proposition 4: the formula omits `α`, and the `Θ` equality fails at `h = 0` (moderate)
 
-`h = 0` is admissible (`h = l/d`, `l = 0, …, d`). There the left side is
+The printed variance does not involve `α`. At `β = γ = 0` it is zero for every `n`, `d`, `p` and
+`h`, while `τ̂_h` is `α` times a non-constant statistic, so its variance is positive for `α ≠ 0`
+(Lean `prop4_variance_counterexample`, every `k ≥ 1`, `m ≥ 2`, `l ≤ 2k`). Repair (Lean
+`clusterCycleVar_le`): `Var τ̂_h ≤ 4(2d + 1)(|α| + |β| + |γ|)²/(n p²)`, since each unit reads at most
+two cluster coins and each coin is read by at most `2d + 1` units. This is linear in the degree, as
+the paper says after the proposition.
+
+The display is a separate claim. `h = 0` is admissible (`h = l/d`, `l = 0, …, d`). There the left side is
 `(3d + 1)(β² + γ²)/(np²)`, positive unless `β = γ = 0`, and the right side `β²h²/(np^{2h})` is
 `0`. A positive multiple of `1/n` is not `Θ(0)`. The same happens at `h = 1/2` with `β = 0`,
 `γ ≠ 0`. For fixed `h > 0` and `β ≠ 0` both sides are `Θ(1/n)` and the equality holds trivially,
 so the Lean counterexample is an edge case of an illustrative display, and it refutes the
-display's arithmetic, not a statement about a design variance. The proportionality claim fails
-too: for `k = 1` with three clusters the exact `n Var` is the same at `h = 0` and `h = 1/2`
+display's arithmetic, not a statement about a design variance. The proportionality claim also
+fails at `α = 0`: for `k = 1` with three clusters the exact `n Var` is the same at `h = 0` and `h = 1/2`
 (`3`, `10/3`, `37/3` for `(β, γ) = (1, 0), (0, 1), (1, 1)`), while the left side differs (`7`
-against `5`, `7` against `5/2`, `14` against `25/2`, in units of `1/(np²)`). Severity minor,
-lowered from moderate at step 9: the refuted part is an edge case of an illustrative display.
+against `5`, `7` against `5/2`, `14` against `25/2`, in units of `1/(np²)`). Step 9
+of the first check graded this minor, when only the edge case of the display was refuted in Lean. It
+is moderate since the backport of the general results: the variance formula itself is wrong for
+every `α ≠ 0` with `β = γ = 0`, the same kind of error as in Proposition 2.
 
-Checked: Lean `prop4_counterexample`; mirror test `test_prop4_theta_fails_at_h0`,
+Checked: Lean `prop4_counterexample`, `prop4_variance_counterexample`, `clusterCycleVar_le`,
+`prop4_display_isTheta`; mirror test `test_cluster_general_forms`, `test_prop4_theta_fails_at_h0`,
 `test_prop4_not_proportional`, `test_prop4_same_variance_at_h0_and_half` (the last two in the
 mirror test only).
 
 ### 4. Theorem 1: the proof's reduction to the regression slope is invalid (moderate)
 
-The proof's chain is (Appendix A.7):
+The proof's chain is (Appendix A.5):
 
 1. `P{ĥ ≠ h*} ≤ ∑_h P{|M̂(h) − M*(h)| > Δ_n/2}` (union bound; see finding 7);
 2. `≤ D(P{|b̂² − b*²| > Δ_n/4} + P{|v̂ − v*| > Δ_n/4})` (correct);
@@ -448,7 +486,7 @@ The proof's chain is (Appendix A.7):
 
 Step 4 would need `b̂ − b* = (γ̂_n − γ*_n)·w` with `|w| ≤ 1`. But
 `b̂ = γ̂_n W(Z)` with `W(Z) = (1/n)∑_i [(1 − e_i)1{A_i}/π_i^1 + e_i 1{B_i}/π_i^0]`, a random HT
-sum, while (Appendix A.6) `b* = γ*_n w*` with a deterministic `w*`. So
+sum, while (Appendix A.4) `b* = γ*_n w*` with a deterministic `w*`. So
 `b̂ − b* = (γ̂_n − γ*_n)W(Z) + γ*_n(W(Z) − w*)`, and the second term is not controlled. With
 `β = 0` the outcomes are exactly `α + γe_i`, the least-squares slope of `Y` on `e` equals `γ`
 whenever the exposures vary, and `{(γ̂_n − γ*_n)² > x}` is empty, but
@@ -472,10 +510,26 @@ the linear fit weights them by `P(e_i = x | A_i)`; these differ (mirror test
 term and a product of squares `y_i(h^+)² y_j(h^-)²` in the last), and step (a) of the variance
 bound is printed as an equality with a dangling `+`.
 
-The second inequality of Theorem 1 has unspecified constants and rests on two cited theorems whose
-hypotheses (blocking for `γ̂`, Fourier conditions for `v̂`) are asserted to hold, not checked; it
-is not formalized, and nothing here shows it false. Severity moderate: the main theorem's proof
-does not establish it, but its conclusion is not refuted.
+The two cited theorems have hypotheses (blocking for `γ̂`, Fourier conditions for `v̂`) that are
+asserted to hold, not checked.
+
+The conclusion holds by another argument (Lean `theorem1_unit`, `theorem1_cluster`). Each of
+`W(Z)` and the averages of `e_i`, `Y_i`, `e_i²`, `e_i Y_i` is an average of bounded statistics
+that read boundedly many independent coins, so McDiarmid's inequality bounds its deviation. The
+exposure's variance, pooled over the units and the design, is bounded away from zero, so `b̂ = γ̂_n W(Z)` is
+close to `b*` when those averages are close to their means. For the variance, `v̂` and `v*` are both
+`O(1/n)` for every assignment, so no concentration result is needed. What the Lean does not
+establish:
+
+- the constant `c` may depend on `p`, `α`, `g`, `f`, the residual bound, and `d_max` (or `s_max`
+  and the cluster-size bound), so the printed dependence of the rate on `d_max` or `s_max` is not
+  shown;
+- the first inequality is with `≥ Δ/2` (finding 7);
+- the cluster form assumes clusters of at most `κ` units, which the paper does not state.
+
+The third term of the maximum is not needed: the bound holds with the first two terms, so it holds
+for all values of `C`, `A_{n,2}` and `M_{n,2}`. Severity moderate: the main theorem's proof does not
+establish it, but its conclusion survives in this form.
 
 ### 5. Corollary 1: the proof drops the variance difference (moderate)
 
@@ -492,11 +546,14 @@ difference, so the Lean does not certify it. The corollary's first inequality
 `P{ĥ ≠ h**} ≤ ∑_h P{|M̂ − M**| ≥ Δ/2}` is proved with the non-strict event, as for Theorem 1
 (Lean `cor1_selection_error_le`).
 
-Two further points from the step-9 review, not settled here. The final display's second term
+Two further points from the step-9 review, about the printed proof. The final display's second term
 has `Δ²/(16U)² − δ̃`; substituting `Δ/2 − δ̃` for `Δ/2` in Theorem 1 gives `(Δ/2 − δ̃)²`-type terms
 instead, so that term does not follow by substitution (the first term's `Δ/8 − δ̃` is a valid
 weakening). And the union bound for `ĥ` against `h**` needs the gap of `M**`, while Theorem 1's
-concentration is centered at `M*`. The statement also
+concentration is centered at `M*`. Lean `corollary1_unit` and `corollary1_cluster` prove both of
+the corollary's inequalities with the printed `δ̃` in each exponent, `Δ` the gap of `M**`, and the
+constants read as in finding 4. The Lean bounds `v̂ − v**` directly by `O(1/n)`, so `v*` does not
+enter. The statement also
 writes `ĥ_n^{**}` for `h_n^{**}` (nit), and mixes `Δ` and `Δ_n`. Severity moderate.
 
 ### 6. Proposition 1: a signed bias called absolute (minor)
@@ -518,10 +575,34 @@ with `≥ Δ_n/2`, and with `> Δ_n/2` when the boundary events have probability
 read over `h ≠ h'`. The text's remark that `Δ_n ≥ min_{h,h'} |b*_n(h) − b*_n(h')|` does not
 follow either, since `M* = b*² + v*`. Severity remark.
 
+### 8. Cluster randomization: the rule can fail for a linear model (moderate)
+
+`γ̂` and `γ*` regress the outcome on the exposure alone (§3). Under unit randomization `z_i` and
+`e_i` are independent, so for a linear model `γ* = γ`. Under cluster randomization they are
+correlated. On the 6-cycle with two clusters of three, `Cov(z_i, e_i) = Var(e_i) = 1/6` over the
+design and the units, so `Y_i = α + βz_i + γe_i` has `γ* = γ + β`. The outcomes behind `M*`,
+`α + βz_i + γ*e_i`, then count `β` twice: they are not the least-squares fit of the outcome on
+`(z_i, e_i)`, and `M*` differs from the true mean squared error although the model is linear.
+
+The paper says after Corollary 1 that if `f(x) = γx` on `[0, 1]`, then "with high probability for
+large n, our estimator is optimal", and the corollary covers cluster designs. This fails when
+`γ + β = 0`. Then `γ*` is `0`, so the estimated bias is near `0`, while the true bias at `h = 1/2`
+is `−γ/3` for every number of clusters (finding 1) and is `0` at `h = 1`. The rule compares
+variances only, and prefers `h = 1/2`. At `α = 0.4`, `β = −1`, `γ = 1`, `k = 1` and
+`H = {1/2, 1}`, with 13 clusters the true mean squared errors are `0.169` and `0.137`, and `M̂`
+picks `h = 1/2` with probability `0.93` (`0.91` with 10 clusters). The argument for large `n` is a
+sketch; the finite cases are enumerated.
+
+This does not contradict Theorem 1, which is about `M*`, or Corollary 1, whose `δ` must be at least
+`|β|` here. It limits what both say about cluster designs. Regressing on `z_i` and `e_i` together
+would remove this source of error. Severity moderate: a stated consequence of the main result is
+wrong for one of the two designs. Checked: mirror tests `test_cluster_slope_absorbs_direct_effect`
+and `test_cluster_rule_picks_non_optimal_threshold` (the second in floating point); not in Lean.
+
 ### Other slips (nit)
 
 `γ* := argmin_γ E[Y − γe]` has no square; Proposition 5 writes `− M̂^b(h*) − M^b(h*)` for
-`− (M̂^b(h*) − M^b(h*))`; the variance estimator's `π_ij^{10}` has `e_i` where `e_j` is meant.
+`− (M̂^b(h*) − M^b(h*))`; the variance estimator's `π_ij^{10}`, `π_ij^{11}`, `π_ij^{01}`, and `π_ij^{00}` have `e_i` where `e_j` is meant.
 
 ## Assumption ledger
 
@@ -537,6 +618,16 @@ follow either, since `M* = b*² + v*`. Severity remark.
 | Corollary 1 (`abs_bias_sub_le`) | a nonempty population (`[Nonempty U]`) | the bound `4δ` needs `δ ≥ 0`, which an empty population does not give | implied (`n ≥ 1`) |
 | Corollary 1 (`cor1_selection_error_le`) | `Δ ≤ M**(h) − M**(h**)` for `h ≠ h**` | the gap of the true criterion | stated (`Δ`, read over `h ≠ h'`) |
 | Corollary 1 (deterministic steps) | `|b**| ≤ U*`, `|M* − M**| ≤ δ̃` | the proof's inputs | stated (`U*`), and the second is the proof's unproved first line (finding 5) |
+| Propositions 2 to 4 (general forms) | `k ≥ 1`; `n ≥ 2k + 1`, or `n = m(2k + 1)` with `m ≥ 2` | the power cycle and its blocks | implied by the setting (outline readings) |
+| Proposition 2 (`cycleVar_isBigO_prop2Bound`) | the bracket is not zero | the printed bound is `0` otherwise | omitted by the paper (finding 2) |
+| Proposition 4 (`prop4_display_isTheta`) | `0 < h ≤ 1`, `β ≠ 0`, and not both `h = 1` and `γ = −β` | one side is `0` otherwise | omitted by the paper (finding 3) |
+| Theorem 1, Corollary 1 (full bounds) | `0 < p < 1`, residuals bounded by `E₀`, degrees between `1` and `d_max` | bounded HT terms | stated (Assumptions 1 and 3, Eq. (1)); a neighbor for every unit is implied |
+| Theorem 1, Corollary 1 (full bounds) | `h ≤ 1` for `h ∈ H`, and `|H| ≥ 2` | the exposure events have positive probability; the gap is a minimum over pairs | implied (`h ∈ [0, 1]`, `Δ_n` over `h ≠ h'`) |
+| Theorem 1, Corollary 1 (full bounds) | `c` may depend on `p, α, g, f, E₀` and `d_max` (or `s_max`, `κ`) | the proof's constants grow with the locality of the design | weaker than printed: the rate's dependence on `d_max`, `s_max` is not established (finding 4) |
+| Theorem 1, Corollary 1 (full bounds) | `γ̂ = 0` when the exposure does not vary across units | the least-squares slope is undefined there | a convention for a case the paper leaves open |
+| Theorem 1, Corollary 1 (cluster forms) | clusters of at most `κ` units | a coin is read by its whole cluster | added; the paper bounds only the edges between clusters |
+| Theorem 1, Corollary 1 (cluster forms) | `s_max` is at least the number of edges from any one cluster to all others, plus one | bounds the coins a unit reads | a reading of "maximum number (plus one) of edges between clusters" |
+| Proposition 5 | `H` finite, `sup ∅ = 0` | the range of the supremum is then empty | `H` finite is stated in §4; the value of the empty supremum is a convention |
 
 ## What is formalized
 
@@ -563,7 +654,19 @@ Folder `ExperimentLib/Papers/ThiyageswaranMcCormickBrennan/`, namespace `Experim
   Corollary 1's first inequality with `≥ Δ/2` around `M**` (`cor1_selection_error_le`), and its
   deterministic steps (`abs_bias_sub_le`, `abs_sq_sub_sq_le_deltaTilde`,
   `event_subset_of_close`, the last taking `|M* − M**| ≤ δ̃` as a hypothesis).
-- Subject folder: `ExperimentLib/Statistics/DesignBased/FairCoinCount.lean` (new) gives the
+- `LocalDesign.lean`: the estimators of §3 and Appendix A.1 under independent coins (`varEst`,
+  `slopeHat`, `slopeStar`, `biasHat`, `mseHat`), with `slopeStar_isMin`, and the coins each unit
+  reads (`reads`, `IsLocal`).
+- `VarianceBounds.lean`, `Concentration.lean`, `SelectionRate.lean`: `O(1/n)` bounds on the
+  variance and its estimator, the deviation of `b̂`, and the rate for `∑_h P{|M̂ − M*| ≥ Δ/2}`.
+- `Theorem1.lean`: Theorem 1 and Corollary 1 for unit and cluster randomization, with witnesses in
+  `WitnessTheorem1.lean` (two units joined by an edge, `Y_i = e_i`, `H = {0, 1}`; the witnesses
+  show that the hypotheses can hold together, and the bounds there are not informative).
+- `ClusterBias.lean`, `CycleVariance.lean`: the general forms of Propositions 2 to 4.
+- `Proposition5.lean`: Proposition 5 for a finite `H`.
+- Subject folder: `ExperimentLib/Statistics/DesignBased/LocalAverages.lean` (new) has the variance
+  and concentration of an average of statistics that each read a few independent coins.
+- Subject folder: `ExperimentLib/Statistics/DesignBased/FairCoinCount.lean` gives the
   law of `(zᵢ, #treated in S)` under the fair-coin Bernoulli design
   (`bernUniform_half_E_unit_count`), which Proposition 1 needs for every `k`.
   `Var_pos_of_ne` moved from `Papers/ZiglerPapadogeorgou/DesignCLT.lean` to
@@ -571,26 +674,26 @@ Folder `ExperimentLib/Papers/ThiyageswaranMcCormickBrennan/`, namespace `Experim
   its statement unchanged.
 
 Verdicts: Eqs. (1), (3), (4), (7), (9) and Assumptions 1 to 3 `asStated`; Proposition 1
-`corrected` (minor); Propositions 2 and 3 `falseCounterexample` (moderate); Proposition 4
-`falseCounterexample` (minor, lowered at step 9); Theorem 1 and
-Corollary 1 `partialProof` (moderate); Proposition 5 not formalized (remark).
+`corrected` (minor); Propositions 2, 3 and 4 `corrected` (moderate); Theorem 1 and
+Corollary 1 `partialProof` (moderate), because the printed dependence on `d_max` and `s_max` is not
+established; Proposition 5 `partialProof` (remark).
+
+These general results were first written for the paper's package in `google-deepmind/formal-papers-2024`
+(pull request 19) and ported here on 2026-12-23.
 
 ## What is not formalized, and why
 
-- **Proposition 3 in general.** The exact bias `−γ(1 − h)(d(1 − h) + 1)/(d + 1)` for every `k`
-  and every number of clusters is checked only in the mirror test (`k ≤ 3`, two or three
-  clusters). A counterexample at one instance refutes the printed claim, so the general formula
-  was not needed for the verdict.
-- **Proposition 2's and 4's exact variances.** The claims that `n Var` is constant once
-  `n ≥ 4k + 2` and is not proportional to the printed brackets are checked in the mirror test
-  only. The Lean counterexamples refute the displays without them.
-- **The concentration half of Theorem 1 and Corollary 1.** The bounds have unspecified constants
-  `c`, `C`, `c₁`, and rest on Ziemann et al. (2024, Theorem 3.1) for the least-squares slope
-  under mixing and Shen et al. (2020, Theorem 2.1) for the variance estimator, whose hypotheses
-  the paper asserts. Neither is upstream (see below). The appendix's `b*`, `v*` are not the bias
-  and variance of `τ̂_h` (finding 4; mirror test only).
-- **Proposition 5.** Its function classes and "double prediction" are not defined, the proof is a
-  Donsker sketch for dependent data, and the claim is vacuous for finite `H`.
+- **The rate's dependence on `d_max` and `s_max`** in Theorem 1 and Corollary 1. The constant `c`
+  may depend on them (finding 4), so the Lean says nothing about how the bound degrades with the
+  degree.
+- **The printed proof of Theorem 1**, through Ziemann et al. (2024, Theorem 3.1) and Shen et al.
+  (2020, Theorem 2.1). Neither is upstream, and the Lean proof does not need them.
+- **The exact variances behind Propositions 2 and 4.** That `n Var` is constant once
+  `n ≥ 4k + 2`, and that it is not proportional to the printed brackets at generic parameters, are
+  checked in the mirror test only.
+- **Proposition 5 beyond a finite `H`.** Its function classes and "double prediction" are not
+  defined, and the proof is a Donsker sketch for dependent data.
+- **Finding 8** is checked in the mirror test only.
 
 ## Upstream search
 
@@ -622,20 +725,41 @@ Logs in `~/data/experiment-lib/logs/upstream-search/`, files `2026-12-15-thiyage
   `argmin` followed by `consistent` or `consistency` (one regex), `model selection`, `union bound`, `selection consistency` (log
   `…-argmin.txt`); the hits are optimization and Bayes-estimator results, none bounds
   `P{argmin M̂ ≠ argmin M}`.
-- **Least-squares concentration under mixing (Ziemann et al. 2024): partial.** PaperLib has
+- **Least-squares concentration under mixing (Ziemann et al. 2024): partial, and not needed.** PaperLib has
   mixing coefficients and covariance inequalities (`Statistics/TimeSeries/Mixing.lean`,
   `MixingMoments.lean`, `Probability/Moments/SpatialMixing.lean`) but no least-squares
   concentration bound for dependent data; the `least squares` hits are numerical linear algebra
   and kriging. Terms `Ziemann`, `alpha.?mixing`, `learning with little mixing`,
-  `least squares`, `Bernstein` (log `…-concentration.txt`). Not used, since the concentration
-  half is not formalized.
+  `least squares`, `Bernstein` (log `…-concentration.txt`). Not used: the Lean proof bounds the
+  slope through McDiarmid's inequality.
 - **Variance-estimator concentration (Shen et al. 2020): absent.** Terms `Shen`, `Bernstein`
   (log `…-concentration.txt`); the `Shen` hits are other authors (Finsler geometry, Legendre
   bases, Gabor frames).
 - **Stochastic equicontinuity / Donsker for dependent data (Proposition 5): partial.**
   Causalean and PaperLib have stochastic-equicontinuity and bracketing files for i.i.d. empirical
   processes, not for network-dependent designs; terms `Donsker`, `bracketing`, `stochastic
-  equicontinuity` (log `…-concentration.txt`). Not used, since Proposition 5 is not formalized.
+  equicontinuity` (log `…-concentration.txt`). Not used: Proposition 5 is proved only for finite
+  `H`.
+
+Backport search (logs `2026-12-23-tmb-missing-proofs.txt` and `2026-12-23-tmb-backport.txt`; terms
+`McDiarmid`, `bounded.?differences`, `reads only`, `dependency degree`, `local statistics`,
+`product design`):
+
+- **McDiarmid's inequality: present** as PaperLib
+  `ProbabilityTheory.HasBoundedDifferences.measureReal_abs_sub_integral_ge_le`
+  (`Probability/Concentration/BoundedDifferences.lean`), for product measures. `mcdiarmid`
+  (`Statistics/DesignBased/LocalAverages.lean`) carries it to a finite product design through
+  Causalean `prodDesign_toMeasure_eq_pi`.
+- **Variance of a sum of local statistics: present** as `Var_sum_le_sum_card_mul_Var`
+  (`Statistics/DesignBased/DependencyVariance.lean`) with `Cov_eq_zero_of_disjoint`
+  (`Statistics/DesignBased/Locality.lean`); `Var_avg_le` combines them.
+- **Concentration of an average of statistics that each read a few coordinates: partial.** The
+  nearest is McDiarmid's inequality itself; `Pr_avg_dev_le` computes the difference constants from
+  the number of readers of each coordinate.
+- **A floor on the probability of a local event: partial.** `Pr_all`
+  (`Core/Model/InterventionSetsBernoulli.lean`) is exact for a common probability, and
+  `p_le_Pr_agree` (`Statistics/DesignBased/BlockIndependence.lean`) gives a weaker floor.
+  `pow_le_Pr_of_agree` allows unequal coins.
 
 Step-9 review search (log `~/data/experiment-lib/logs/upstream-search/2026-12-15-thiyageswaran-mccormick-brennan-review.txt`;
 terms Azuma, Bernstein, concentration, dependency graph, Janson, Chernoff, weak or local
@@ -716,12 +840,12 @@ source (arXiv:2405.15887v2).
   label: "Eq. (9)"
   grade: "matched"
   back_translation: |
-    For any criterion M : H → R on a type of candidates, h* is IsMSEOptimal iff M(h*) ≤ M(h)
-    for every h in H, i.e. h* is an argmin (any minimizer; ties allowed). The alias itself is
-    the argmin predicate for an arbitrary criterion, so it is more general than the paper's
-    h* := argmin_h MSE; the identification M = Bias^2 + Var is the separate definition mse
-    ((E tau_hat - tau)^2 + Var tau_hat), which is the paper's decomposition. The paper's
-    "argmin" as a single point is read as any minimizer (outline reading).
+    Fix a finite design D, a unit assignment a, a graph G, outcomes mu, a finite set H of real
+    thresholds, and a real hs. The predicate holds iff hs is in H and MSE(hs) ≤ MSE(h) for every
+    h in H, where MSE(h) = (E tau_hat_h - tau)^2 + Var(tau_hat_h), tau_hat_h is the estimator of
+    Eq. (7), and tau is the mean over units of mu_i(all treated) minus mu_i(none treated). Ties are
+    allowed (any minimizer). An exposure probability of zero makes its term 0 by x/0 = 0. This is
+    a definition; it asserts no existence or uniqueness.
 - alias: "prop_1"
   label: "Proposition 1"
   grade: "repair"
@@ -757,39 +881,101 @@ source (arXiv:2405.15887v2).
   label: "Proposition 2"
   grade: "counterexample"
   back_translation: |
-    On the k = 1 power cycle (d = 2) with n = m + 3 units, unit-level Bernoulli(1/2), h = 1/2,
-    alpha = 0, beta = -1, gamma = 2, p = 1/2: the sequence m → Var(tau_hat_h) (design variance)
-    is not O(.) of the sequence m → (1/(n p^{dh})) [(alpha+beta+gamma dh)^2 +
-    (alpha+beta+gamma d(1-h))^2 - 2 gamma h(1-h) d], as m → infinity. The displayed bound is
-    identically 0 at these parameters, while the variance is positive for every n ≥ 3 (the
-    all-treated assignment gives tau_hat > 0, the all-control one gives 0, and every assignment
-    has probability 2^-n). It refutes "Var = O(display)" and a fortiori "Var proportional to
-    the display" in the asymptotic-in-n reading of the outline; the paper states no regime.
+    Take the cycle (k = 1) on n = m + 3 nodes, independent fair coins, h = 1/2, and outcomes
+    Y_i = -z_i + 2 e_i. Then Var(tau_hat_h) is not O, as m tends to infinity, of the printed bound
+    (1/(n p^(dh))) [(a+b+g d h)^2 + (a+b+g d (1-h))^2 - 2 g h (1-h) d] with p = 1/2, d = 2. That
+    bound is identically zero here, so the claim is that the variance is not eventually zero.
+- alias: "prop_2_corrected"
+  label: "Proposition 2"
+  grade: "repair"
+  back_translation: |
+    For every k ≥ 1, n ≥ 2k+1, integer l in {0, ..., 2k}, and real alpha, beta, gamma: on the
+    k-th power of the n-cycle with independent fair coins, outcomes
+    Y_i = alpha + beta z_i + gamma e_i, and h = l/(2k),
+    Var(tau_hat_h) ≤ 4 (2k+1)^2 (|alpha|+|beta|+|gamma|)^2 / (n (1/2)^l).
+    The constant is explicit and (1/2)^l is p^(dh). This is an upper bound only, with the
+    printed bracket replaced by the squared sum of absolute coefficients.
+- alias: "prop_2_of_bracket_ne_zero"
+  label: "Proposition 2"
+  grade: "repair"
+  back_translation: |
+    Fix k ≥ 1, l ≤ 2k, h = l/(2k), and alpha, beta, gamma for which the printed bracket is not
+    zero. Along n = m + 2k + 1, Var(tau_hat_h) = O(printed bound) as m tends to infinity, in the
+    sense |Var| ≤ C |bound| for large m. The constant C may depend on k, l, and the coefficients,
+    so only the rate 1/n is asserted. The bracket may be negative (for instance k = 1, h = 1/2,
+    alpha = 0, beta = -2, gamma = 2 gives -1); the statement then compares with its absolute
+    value, which is not the printed claim read as an upper bound.
 - alias: "prop_3_counterexample"
   label: "Proposition 3"
   grade: "counterexample"
   back_translation: |
-    On the 6-cycle with k = 1, two clusters {0,1,2} and {3,4,5} each treated by an independent
-    fair coin (cluster size 2k + 1 = 3, units take their cluster's coin), h = 1/2 (in the
-    claimed range h ≥ 1/2), outcomes alpha + beta z_i + gamma e_i: the bias E tau_hat_h - tau
-    is -gamma/3, and for gamma ≠ 0 it differs from 2 gamma (h - 1) = -gamma. Two clusters on a
-    cycle is the smallest instance of the outline's reading (at least two clusters, consecutive
-    blocks). The Lean refutes equality and records the exact value; "approximately" has no
-    tolerance in the paper, so the factor-of-three gap in the first conjunct is what carries
-    the finding (the note's "ratio ≤ 1/2" reading). It is a single instance, not the
-    all-parameters statement of finding 1.
+    On the 6-node cycle (k = 1) with clusters {0,1,2} and {3,4,5}, each treated by an independent
+    fair coin, outcomes Y_i = alpha + beta z_i + gamma e_i, and h = 1/2, the bias
+    E tau_hat_h - tau equals -gamma/3 for all alpha, beta, gamma. If gamma is not zero this
+    differs from the printed 2 gamma (h - 1) = -gamma. The Lean proves inequality of the two
+    values; "approximately" has no formal tolerance, and the factor of three carries the point.
+- alias: "prop_3_corrected"
+  label: "Proposition 3"
+  grade: "repair"
+  back_translation: |
+    For every k ≥ 1, m ≥ 2 clusters of 2k+1 consecutive nodes of the k-th power cycle on
+    m(2k+1) nodes, independent fair cluster coins, outcomes Y_i = alpha + beta z_i + gamma e_i,
+    and h = l/(2k) with 0 ≤ l ≤ 2k: the bias E tau_hat_h - tau equals
+    -gamma t (t+1) / (2k (2k+1)) with t = min(k, 2k - l). It does not depend on m, alpha, or beta.
+- alias: "prop_3_corrected_of_half_le"
+  label: "Proposition 3"
+  grade: "repair"
+  back_translation: |
+    Same design and outcomes, with k ≤ l ≤ 2k, so h = l/d is in [1/2, 1] where d = 2k. The bias
+    equals -gamma (1-h) (d (1-h) + 1) / (d + 1), for every m ≥ 2.
+- alias: "prop_3_factor_two"
+  label: "Proposition 3"
+  grade: "side result"
+  back_translation: |
+    Same design and outcomes, k ≥ 1, m ≥ 2, k ≤ l ≤ 2k, h = l/(2k). Twice the absolute value
+    of the bias is at most |2 gamma (h - 1)|. At h = 1 or gamma = 0 both sides are zero.
+- alias: "prop_3_not_approx"
+  label: "Proposition 3"
+  grade: "counterexample"
+  back_translation: |
+    Fix k ≥ 1, k ≤ l < 2k (so h = l/(2k) is in [1/2, 1)), alpha, beta, and gamma not zero. Then
+    |gamma| (1-h) > 0, and for every number of clusters m ≥ 2 the printed value 2 gamma (h - 1)
+    differs from the bias by at least |gamma| (1-h). The lower bound is uniform in m for fixed k
+    and l. It rules out convergence of the bias to the printed value as the population grows.
 - alias: "prop_4_counterexample"
   label: "Proposition 4"
   grade: "counterexample"
   back_translation: |
-    Define L(n) = 1/(n p^2) (3d + 1 - 2dh)((beta + gamma h)^2 + (gamma(1-h))^2) and
-    R(n) = beta^2 h^2 / (n p^{2h}). At d = 2, p = 1/2, h = 0, beta = 1, gamma = 0: L(n) = 28/n,
-    R(n) = 0, and L is not Theta(R) as n → infinity (R is identically 0, L is positive). The
-    display is a statement about two explicit functions of n, so this is the paper's equality
-    "= Theta(...)" in the outline's reading (n → infinity, d, h, p, beta, gamma fixed). It
-    relies on h = 0 being admissible (h = l/d with l = 0). At h = 0 the Theta has beta^2 h^2 = 0
-    on the right, so a reader who excludes h = 0 would not be refuted; the note's finding 3
-    states this.
+    With d = 2, p = 1/2, h = 0, beta = 1, gamma = 0, the function of n
+    (1/(n p^2)) (3d+1-2dh) [(beta + gamma h)^2 + (gamma (1-h))^2], which is 28/n, is not Theta of
+    beta^2 h^2 / (n p^(2h)), which is identically zero, as n tends to infinity. This is a fact
+    about the two printed expressions; no design or variance appears in the statement.
+- alias: "prop_4_variance_counterexample"
+  label: "Proposition 4"
+  grade: "counterexample"
+  back_translation: |
+    For every k ≥ 1, m ≥ 2, l ≤ 2k, and alpha not zero: under the cluster design on the k-th
+    power cycle with m clusters of 2k+1 nodes, with constant outcomes Y_i = alpha (beta = gamma =
+    0) and h = l/(2k), Var(tau_hat_h) > 0. Also, for every real d, p, h and natural n, the left
+    side of the printed display at beta = gamma = 0 is zero. So no constant of proportionality can
+    turn the printed expression into the variance.
+- alias: "prop_4_corrected"
+  label: "Proposition 4"
+  grade: "repair"
+  back_translation: |
+    For every k ≥ 1, m ≥ 2, l ≤ 2k, h = l/(2k), and alpha, beta, gamma: with independent fair
+    cluster coins and n = m(2k+1),
+    Var(tau_hat_h) ≤ 4 (4k+1) (|alpha|+|beta|+|gamma|)^2 / (n (1/2)^2).
+    Here 4k+1 = 2d+1. It is an upper bound only; no matching lower bound or proportionality is
+    claimed.
+- alias: "prop_4_display"
+  label: "Proposition 4"
+  grade: "repair"
+  back_translation: |
+    For real d ≥ 0, p > 0, 0 < h ≤ 1, beta not zero, gamma arbitrary, except the case h = 1 and
+    gamma = -beta: the left side of the printed display is Theta of beta^2 h^2 / (n p^(2h)) as n
+    tends to infinity. Both sides are a nonzero constant times 1/n, so the statement says nothing
+    about dependence on d, p, h, beta, or gamma, and nothing about a variance.
 - alias: "assumption_1"
   label: "Assumption 1"
   grade: "matched"
@@ -841,7 +1027,7 @@ source (arXiv:2405.15887v2).
   back_translation: |
     For reals bhat, bstar, U > 0, Delta > 0 with |bstar| ≤ U: if |bhat^2 - bstar^2| > Delta/4
     then (bhat - bstar)^2 > Delta/8 or (bhat - bstar)^2 > Delta^2/(16U)^2. This is the
-    pointwise event inclusion behind the third inequality of the proof (A.7, step 3); it
+    pointwise event inclusion behind the third inequality of the proof (A.5, step 3); it
     holds, and U > 0 and Delta > 0 are implied by the paper's use (U_n bounded below,
     Delta_n > 0). A proof step, not a version of Theorem 1.
 - alias: "thm_1_step_4_fails"
@@ -854,6 +1040,38 @@ source (arXiv:2405.15887v2).
     proof's step 4 (bhat = gammahat W, b* = gamma* w); the probabilistic failure is by the
     mirror test, and the Lean only shows the deterministic implication is not available. A
     check on a proof step, not a version of Theorem 1.
+- alias: "thm_1_unit"
+  label: "Theorem 1"
+  grade: "weaker"
+  back_translation: |
+    Fix 0 < p < 1, an integer dmax ≥ 1, alpha, g, f with e → g(z) + f(e) of bounded variation on
+    [0,1] for each z, and E0. There is c > 0, depending only on these, such that the following
+    holds for every finite nonempty population, every graph with all degrees in [1, dmax], all
+    residuals with |eps_i| ≤ E0, every finite H of at least two thresholds h ≤ 1, all Delta > 0
+    and U > 0, under independent Bernoulli(p) unit assignment. Let gamma* be the slope of the
+    least squares fit with intercept of Y on e, pooled over units and the design. Let M*(h) be the
+    MSE of tau_hat_h for outcomes alpha + g(z_i) + gamma* e_i (no residual), b*(h) its bias, and
+    M_hat(h) = b_hat^2 + v_hat from the observed data (b_hat uses the sample slope, 0 if exposure
+    does not vary). Assume |b*(h)| ≤ U on H, distinct h, h' in H have |M*(h) - M*(h')| ≥ Delta,
+    hs in H minimizes M*, and hhat(z) in H minimizes M_hat for every z. Then for every Dc ≥ |H|
+    and all real C, A, M:
+    P(hhat != hs) ≤ sum over H of P(|M_hat(h) - M*(h)| ≥ Delta/2) ≤ 3 Dc max{
+    exp(1 - (Delta/8) n p(1-p)/(c dmax)), exp(1 - (Delta^2/(16U)^2) n p(1-p)/(c dmax)),
+    6 exp(- C n x / (sqrt A + sqrt(x M))) }, with x = Delta/4 - c dmax^2/n.
+    Square roots of negatives and division by zero are 0; this cannot lower the maximum of the
+    first two terms. Against the paper: events are ≥ rather than >, and c may depend on dmax.
+- alias: "thm_1_cluster"
+  label: "Theorem 1"
+  grade: "weaker"
+  back_translation: |
+    As thm_1_unit, with independent Bernoulli(p) coins on clusters. Fix also integers smax ≥ 1
+    and kappa. The constant c > 0 is chosen after p, smax, kappa, alpha, g, f, and E0, and before
+    the population, cluster set, graph, and cluster map. Every unit has a neighbor, every cluster
+    has at most kappa units, and for every cluster the number of (member, outside neighbor) pairs
+    plus one is at most smax. gamma*, M*, and b* are as before under the cluster design; gamma*
+    then also picks up the direct effect because z_i and e_i are correlated. The conclusion is the
+    same pair of inequalities with smax in place of dmax. The bound on cluster size is not in the
+    paper, and c may depend on smax and kappa.
 - alias: "cor_1_union_bound"
   label: "Corollary 1"
   grade: "weaker"
@@ -899,6 +1117,47 @@ source (arXiv:2405.15887v2).
     |M* - M**| ≤ deltatilde as a hypothesis, which the paper's proof derives from the bias
     bounds only by dropping the variance difference (finding 5), so the Lean does not
     certify that hypothesis. A proof step, not a version of Corollary 1.
+- alias: "cor_1_unit"
+  label: "Corollary 1"
+  grade: "weaker"
+  back_translation: |
+    Setting and order of quantifiers as in thm_1_unit (c depends on p, dmax, alpha, g, f, E0).
+    Let M**(h) be the true MSE of tau_hat_h and b** its true bias. Assume |b*(h)| ≤ U,
+    |b**(h)| ≤ Us, |f(e) - gamma* e| ≤ delta for all e in [0,1], distinct h, h' in H have
+    |M**(h) - M**(h')| ≥ Delta > 0, hs minimizes M**, and hhat minimizes M_hat. With
+    dt = 16 delta^2 + 8 delta Us, for Dc ≥ |H| and all C, A, M:
+    P(hhat != hs) ≤ sum over H of P(|M_hat(h) - M**(h)| ≥ Delta/2) ≤ 3 Dc max{
+    exp(1 - (Delta/8 - dt) n p(1-p)/(c dmax)),
+    exp(1 - (Delta^2/(16U)^2 - dt) n p(1-p)/(c dmax)),
+    6 exp(- C n x / (sqrt A + sqrt(x M))) }, with x = Delta/4 - c dmax^2/n - dt.
+    Delta is read as the gap of the true criterion. Events are ≥ rather than >, and c may depend
+    on dmax.
+- alias: "cor_1_cluster"
+  label: "Corollary 1"
+  grade: "weaker"
+  back_translation: |
+    As cor_1_unit under independent cluster coins, with the cluster hypotheses of thm_1_cluster
+    (every degree at least 1, cluster size at most kappa, outgoing edges of each cluster plus one
+    at most smax) and smax in place of dmax. The constant c may depend on smax and kappa. The
+    bound on cluster size is not in the paper.
+- alias: "prop_5_finite"
+  label: "Proposition 5"
+  grade: "weaker"
+  back_translation: |
+    Fix a finite design, a finite set H of thresholds, hs in H, a natural number n, and arbitrary
+    functions Mhat(omega, h) and M(h). Then, as delta decreases to 0,
+    E[ sup over h in H with delta/2 < |hs - h| < delta of
+    sqrt(n) (Mhat(h) - M(h) - Mhat(hs) - M(hs)) ] tends to 0.
+    For small delta the index set is empty and Lean reads the supremum as 0 (not minus
+    infinity), so the statement holds for any criteria and carries no rate information. The
+    design, n, and the criteria are fixed; there is no limit in n. The last term has the printed
+    sign, which is harmless here because the index set is empty.
+- alias: "prop_5_range"
+  label: "Proposition 5"
+  grade: "side result"
+  back_translation: |
+    For every finite set H of reals there is delta0 > 0 such that for all 0 < delta ≤ delta0 no
+    hs, h in H satisfy delta/2 < |hs - h| < delta.
 ```
 
 ## Proof sketches
@@ -966,89 +1225,111 @@ source (arXiv:2405.15887v2).
     `p^{2k}`) by working with the exact binomial law.
 - label: "Proposition 2"
   sketch: |
-    Counterexample at `k = 1`, `h = 1/2`, `α = 0`, `β = −1`, `γ = 2`, where the printed bracket is
-    `1 + 1 − 2 = 0` for every `n`, so `prop2Bound` is identically zero (`norm_num`) and
-    `isBigO_zero_right_iff` turns `Var = O(0)` into `Var = 0` eventually. Against that, the
-    all-treated assignment puts every unit in its treated event with outcome `α + β + γ = 1`, so
-    `τ̂_h = (1/n) ∑ 1/π_i^1 > 0`, and the all-control assignment puts every unit in its control
-    event with outcome `α = 0`, so `τ̂_h = 0`. Both have probability `2^{-n} > 0` and differ, so
-    `Var_pos_of_ne` (moved to `Statistics/DesignBased/Variance.lean`) gives `Var τ̂_h > 0` for
-    every `n ≥ 3` (`cycleVar_pos`). The printed proof says "considering the dominating terms"
-    and gives no route to the bound, so there is no step to compare; the Lean refutes the
-    statement at one parameter point.
+    Counterexample (`prop2_counterexample`): at `k = 1`, `h = 1/2`, `α = 0`, `β = −1`, `γ = 2` the
+    printed bracket is `1 + 1 − 2 = 0`, so `prop2Bound` is identically zero, while the all-treated
+    and all-control assignments give different values of `τ̂_h`, each with probability `2^(−n)`, so
+    `Var_pos_of_ne` gives a positive variance for every `n ≥ 3` (`cycleVar_pos`). Repair
+    (`cycleVar_le`): with `d = 2k`, `h = l/d`, and `B = |α| + |β| + |γ|`,
+    `Var τ̂_h ≤ 4(d + 1)² B² / (n p^(dh))` for `p = 1/2`. Each exposure event has probability at
+    least `p^(l+1)` because it suffices that the unit and `l` neighbors agree (`pow_le_cycle_prob`),
+    and the treated and control events are disjoint, so each unit's term has second moment at most
+    `4B² · 2^l` (`Var_htH_le_of_floor`). Each term shares a coin with at most `(d + 1)²` terms
+    (`card_not_disjoint_le`), and `Var_avg_le` sums these covariances. When the printed bracket is
+    not zero, this bound is a constant multiple of the printed one for fixed parameters, so the
+    printed order in `n` holds (`cycleVar_isBigO_prop2Bound`). The corrected bound does not recover
+    the paper's dependence on the parameters through the bracket.
 - label: "Proposition 3"
   sketch: |
-    Counterexample on the 6-cycle (`k = 1`) with clusters `{0, 1, 2}` and `{3, 4, 5}`, two
-    cluster coins, `h = 1/2`. `expo_cluster` (from `nbrCount_cluster`, by `decide`) gives
-    `e_i = (a + b)/2` for the boundary units `0, 2, 3, 5` and `e_i = a` or `b` for the interior
-    units `1, 4`. The interior units are unbiased. For a boundary unit both events hold for
-    either value of the other coin, with probability `1/2` each, so each conditional mean
-    averages `b ∈ {0, 1}` and the unit's bias is `−γ/2`. Averaging over six units gives
-    `−γ/3`, which `simp` and `norm_num` verify by summing the four coin pairs
-    (`prop3_counterexample`); the printed `2γ(h − 1) = −γ`. The note's general formula
-    `−γ(1 − h)(d(1 − h) + 1)/(d + 1)` is not proved in Lean. The printed proof's last line
-    `O(2γ(h − 2))` disagrees with its own statement.
+    Counterexample (`prop3_counterexample`): on the 6-cycle with two clusters of three at `h = 1/2`,
+    summing over the four coin pairs gives bias `−γ/3`, not `2γ(h − 1) = −γ`. In general a unit at
+    distance `r` from the center of its cluster has `2k − r` neighbors in its own cluster and `r` in
+    a single other cluster (`own_count`, `cluster_nbrs`), so its exposure is `((2k − r)a + rb)/(2k)`
+    for two independent fair coins `a` and `b` (`expo_cluster_cycle`). If `r ≤ 2k − l` the events
+    put no condition on `b` and the unit's bias is `−γr/(2k)`; otherwise they force `b = a` and the
+    unit is unbiased (`cluster_unit_term`, using `bias_outcome`). Summing `r` over one cluster
+    (`sum_centerDist`) gives the bias `−γt(t + 1)/(2k(2k + 1))` with `t = min(k, 2k − l)`, for every
+    `m ≥ 2` clusters (`clusterCycleBias_eq`). For `h ≥ 1/2` and `d = 2k` this is
+    `−γ(1 − h)(d(1 − h) + 1)/(d + 1)` (`clusterCycleBias_eq_of_half_le`). Hence the printed value is
+    at least twice the bias in absolute value (`two_mul_abs_clusterCycleBias_le`), and for `h < 1`
+    and `γ ≠ 0` they differ by at least `|γ|(1 − h)` for every `m` (`prop3_not_approx`).
 - label: "Proposition 4"
   sketch: |
-    Counterexample to the `Θ` equality of the display at `d = 2`, `p = 1/2`, `h = 0`, `β = 1`,
-    `γ = 0`. The right side `β² h² / (n p^{2h})` is identically `0` because of the factor `h²`,
-    and `isTheta_zero_right` says `f = Θ(0)` exactly when `f` is eventually `0`. The left side is
-    `(1/(n p²))(3d + 1 − 2dh)[(β + γh)² + (γ(1 − h))²] = 28/n > 0` for every `n > 0`
-    (`prop4_counterexample`). The statement refuted is the arithmetic of the display, not the
-    variance of a design: the claim that the variance is proportional to the left side is
-    checked only in the mirror test. The printed proof ("considering the dominating terms")
-    does not reach the `Θ` equality.
+    The printed formula has no `α`: at `β = γ = 0` it is zero, but the all-treated and all-control
+    assignments give `α` times a positive number and `−α` times a positive number, so the variance
+    is positive when `α ≠ 0` (`prop4_variance_counterexample`, by `Var_pos_of_ne`). Repair
+    (`clusterCycleVar_le`): a unit reads at most two cluster coins and each coin is read by at most
+    `2d + 1` units (`cluster_reads_card`, `cluster_readers_card`), so each exposure event has
+    probability at least `1/4` and each term shares a coin with at most `2(2d + 1)` terms. The
+    bounds `Var_htH_le_of_floor` and `Var_avg_le` then give
+    `Var τ̂_h ≤ 4(2d + 1)(|α| + |β| + |γ|)² / (n p²)` with `p = 1/2`. The printed equality with
+    `Θ(β²h²/(n p^(2h)))` fails at `h = 0`, `β = 1`, `γ = 0`, where the left side is `28/n` and the
+    right side is zero (`prop4_counterexample`). For `0 < h ≤ 1` and `β ≠ 0`, except `h = 1` with
+    `γ = −β`, both sides are nonzero constants times `1/n`, so the display holds as an order in `n`
+    with `d` fixed (`prop4_display_isTheta`), which says nothing about the dependence on `d`.
 - label: "Theorem 1"
   sketch: |
-    Only the deterministic parts are in Lean. First inequality (`selection_error_le`): if
-    `ĥ ≠ h*` and every `|M̂(h) − M*(h)| < Δ/2`, then `M̂(ĥ) > M*(ĥ) − Δ/2 ≥ M*(h*) + Δ/2 > M̂(h*)`,
-    contradicting that `ĥ` minimizes `M̂`; so some deviation is `≥ Δ/2`, the indicator of
-    `{ĥ ≠ h*}` is at most the sum of the indicators, and `E_mono` finishes. The printed strict `>`
-    needs the boundary events `|M̂ − M*| = Δ/2` to be null (`selection_error_le_strict`, split
-    `≥` into `>` plus `=`); a tie at exactly `Δ/2` is a counterexample otherwise. Step 3
-    (`bias_sq_event_subset`): write `b̂² − b*² = d(d + 2b*)` with `d = b̂ − b*` and
-    `|b*| ≤ U`, so `|b̂² − b*²| ≤ d² + 2U|d|`, which is `≤ Δ/4` when `d² ≤ Δ/8` and `|d| ≤ Δ/(16U)`.
-    Step 4 (`b̂ − b* = (γ̂ − γ*)·w`) is not a valid inclusion even for weights in `[0, 1]`
-    (`step_slope_counterexample`, a universally quantified real inequality); the actual failure
-    is in the mirror test: with `β = 0` on the 7-cycle `γ̂ = γ*` whenever the exposures vary,
-    while `b̂ = γ̂ W(Z)` has a random HT weight `W(Z)` and `b*` a fixed one. The concentration
-    bounds for `γ̂` and `v̂` (Ziemann et al., Shen et al.) are not formalized.
+    The first inequality is a union bound: if every `|M̂(h) − M*(h)| < Δ/2`, the minimizer of `M̂`
+    is `h*` (`selection_error_le`); the printed strict events need the ties to have probability zero
+    (`selection_error_le_strict`). Step 3 of the paper's proof is correct (`bias_sq_event_subset`),
+    but the pointwise inclusion behind step 4 fails (`step_slope_counterexample`), so the full bound
+    (`theorem1_unit`, `theorem1_cluster`) takes another route. The bias signal is `γ̂` times a
+    Horvitz-Thompson weight, a smooth function of five averages of statistics that each read few
+    coins, and the pooled variance of the exposure over units and design is at least `q^s/2` with
+    `q = min(p, 1 − p)` (`expo_variation_ge`). McDiarmid's inequality for each average
+    (`Pr_avg_dev_le`) and a perturbation bound (`slope_mul_close`) give a sub-Gaussian tail for
+    `b̂ − γ*E W` (`Pr_biasHat_dev_le`). The estimator `v̂` and the variance in `M*` are both
+    `O(1/n)` for every assignment (`abs_varEst_le`, `Var_htH_le`), so no concentration of `v̂` is
+    used, and step 3 turns the tail into the first two exponentials (`Pr_mse_dev_le`), which makes
+    the third term unnecessary. The constant `c` may depend on `p`, `α`, `g`, `f`, the residual
+    bound, and `d_max` (or `s_max` and the cluster size bound), so the printed dependence on the
+    degree is not established, and the events are `≥ Δ/2`.
 - label: "Corollary 1"
   sketch: |
-    The first inequality is proved with non-strict events (`cor1_selection_error_le`, Theorem
-    1's `selection_error_le` at the true criterion `M**`). Three deterministic steps of the second
-    are proved; the concentration bound is not. (1) If two outcome
-    models differ by at most `δ` everywhere, each treated and control HT term moves by at most `δ`
-    (`E_mono` against `±δ·1{event}` and division by the positive exposure probability), and the two
-    `gate` terms move by at most `δ` each, so the biases differ by at most `4δ`
-    (`abs_bias_sub_le`). (2) With `|b* − b**| ≤ 4δ` and `|b**| ≤ U*`, the identity
-    `b*² − b**² = (b* − b**)((b* − b**) + 2b**)` gives `|b*² − b**²| ≤ 16δ² + 8δU* = δ̃`
-    (`abs_sq_sub_sq_le_deltaTilde`). (3) The triangle inequality turns `|M̂ − M**| > Δ/2` and
-    `|M* − M**| ≤ δ̃` into `|M̂ − M*| > Δ/2 − δ̃` (`event_subset_of_close`). The printed proof sets
-    `|M* − M**| = |b*² − b**²|`, which drops the variance difference `|v* − v**|`; the Lean
-    carries `|M* − M**| ≤ δ̃` as a hypothesis, so that gap is not hidden. The final bound
-    additionally rests on Theorem 1's concentration half, which is not formalized.
+    The first inequality is Theorem 1's union bound applied to the true criterion `M**`
+    (`cor1_selection_error_le`). If two outcome models differ by at most `δ` everywhere, their
+    biases differ by at most `4δ` (`abs_bias_sub_le`), and `|b**| ≤ U*` then gives
+    `|b*² − b**²| ≤ 16δ² + 8δU* = δ̃` (`abs_sq_sub_sq_le_deltaTilde`). The triangle step
+    (`event_subset_of_close`) takes `|M* − M**| ≤ δ̃` as a hypothesis, which the paper obtains only
+    by dropping the difference of the variances. The full bounds (`corollary1_unit`,
+    `corollary1_cluster`) do not use that step: they center directly at `M**`, where `v̂` and the
+    true variance are within `O(1/n)` of each other (`var_terms_le`). The bias signal still
+    concentrates around `γ*E W = |b*|` (`bias_linear`), and `δ̃` enters only as the gap between
+    `b*²` and `b**²` (`Pr_mse_dev_le`). When `δ̃ ≥ Δ/8` the bound holds trivially. The constants are
+    those of Theorem 1, and the events are `≥ Δ/2`.
+- label: "Proposition 5"
+  sketch: |
+    Only the case of a finite set `H` of thresholds is proved. The smallest distance between two
+    distinct elements of `H` is positive, so for small `δ` no `h` in `H` satisfies
+    `δ/2 < |h* − h| < δ` (`prop5_range_empty`). The supremum is then over the empty set, which Lean
+    reads as `0`, so the expectation is eventually `0` as `δ → 0` (`prop5_finite`). The argument
+    works for any criteria and uses nothing about their rate of convergence, and the paper's Donsker
+    sketch and "double prediction" are not formalized.
 ```
 
 ## Verification
 
 - `scripts/lake-locked.sh build ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.Paper`:
   passes, no `sorry`.
-- `scripts/axcheck.sh ThiyageswaranMcCormickBrennan`: 22/22 aliases use only `propext`,
+- `scripts/axcheck.sh ThiyageswaranMcCormickBrennan`: 44/44 aliases use only `propext`,
   `Classical.choice`, `Quot.sound`. `scripts/axcheck.sh ZiglerPapadogeorgou`: 107/107 after the
   `Var_pos_of_ne` move.
 - `uv run -q --with pytest --with scipy --with numpy --with mpmath pytest
-  tests/test_exact_thiyageswaran_mccormick_brennan.py -q`: 24 passed.
+  tests/test_exact_thiyageswaran_mccormick_brennan.py -q`: 39 passed.
 - `scripts/check-outline-coverage.py --require`, `scripts/check-note-outline.py --require`,
   `scripts/check-grades.py --require`, `scripts/check-sketches.py --require` and `typos`: clean.
 - Step 9: re-derivation review (all findings confirmed, Proposition 4 lowered to minor) and
   back-translation grades, applied 2026-12-15.
+- Backport review, 2026-12-23: a second re-derivation review and back-translation of the new
+  aliases. Findings 1 to 4 were confirmed, Proposition 4 was raised to moderate, and finding 8 was
+  extended after the reviewer's suggestion was checked by enumeration.
 
 ## Upstream results used
 
+- PaperLib: `HasBoundedDifferences.measureReal_abs_sub_integral_ge_le` (McDiarmid).
 - Mathlib: `Finset.sum_powerset_apply_card`, `Finset.sum_powerset_insert`,
   `Finset.sum_range_reflect`, `Nat.choose_symm`, `Asymptotics.isBigO_zero_right_iff`,
   `Asymptotics.isTheta_zero_right`, `BoundedVariationOn`.
-- Causalean: `FiniteDesign` and its linearity lemmas, `FiniteDesign.E_mono`.
-- ExperimentLib: `htExp`, `expProb`, `expInd`, `gate`, `nbrCount`, `Graph`
+- Causalean: `FiniteDesign` and its linearity lemmas, `FiniteDesign.E_mono`,
+  `prodDesign_toMeasure_eq_pi`.
+- ExperimentLib: `ReadsOnly`, `Var_sum_le_sum_card_mul_Var`, `htExp`, `expProb`, `expInd`, `gate`, `nbrCount`, `Graph`
   (`Core/Exposure/Exposure.lean`), `bernUniform` (`Statistics/DesignBased/Designs.lean`).

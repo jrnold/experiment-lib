@@ -25,13 +25,14 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Theorem 3.1 | As stated |  | `DengLi.Paper.thm_3_1`, `DengLi.Paper.thm_3_1_half` |
 | Section 3.3, self-pair bias | As stated |  | `DengLi.Paper.sec_3_3_self_bias`, `DengLi.Paper.sec_3_3_self_bias_half` |
 | Section 3.3, sum improves on received | False (counterexample) | minor | `DengLi.Paper.sec_3_3_self_counterexample` |
-| Proposition 3.3 | As stated |  | `DengLi.Paper.prop_3_3` |
-| Proposition 3.4 | As stated |  | `DengLi.Paper.prop_3_4` |
+| Proposition 3.3 | As stated | nit | `DengLi.Paper.prop_3_3` |
+| Proposition 3.4 | As stated | nit | `DengLi.Paper.prop_3_4` |
 | Theorem 3.2 | As stated |  | `DengLi.Paper.thm_3_2`, `DengLi.Paper.thm_3_2_expectation` |
-| Remark after Theorem 3.2 | Corrected | moderate | `DengLi.Paper.remark_3_2_sign`, `DengLi.Paper.remark_3_2_counterexample`, `DengLi.Paper.remark_3_2_iff`, `DengLi.Paper.remark_3_2_same_sign`, `DengLi.Paper.remark_3_2_large_share` |
-| Propositions 3.5 and 3.6 | Corrected | moderate | `DengLi.Paper.prop_3_5_3_6` |
-| Theorem 3.3 | Corrected | major | `DengLi.Paper.thm_3_3_internal`, `DengLi.Paper.thm_3_3`, `DengLi.Paper.thm_3_3_share`, `DengLi.Paper.thm_3_3_iff`, `DengLi.Paper.thm_3_3_regular`, `DengLi.Paper.thm_3_3_counterexample`, `DengLi.Paper.thm_3_3_path_counterexample` |
+| Remark after Theorem 3.2 | Corrected | moderate | `DengLi.Paper.remark_3_2_unbiased`, `DengLi.Paper.remark_3_2_sign`, `DengLi.Paper.remark_3_2_counterexample`, `DengLi.Paper.remark_3_2_iff`, `DengLi.Paper.remark_3_2_same_sign`, `DengLi.Paper.remark_3_2_large_share` |
+| Propositions 3.5 and 3.6 | Corrected | moderate | `DengLi.Paper.prop_3_5_3_6`, `DengLi.Paper.prop_3_5_3_6_counterexample` |
+| Theorem 3.3 | Corrected | major | `DengLi.Paper.thm_3_3_internal`, `DengLi.Paper.thm_3_3`, `DengLi.Paper.thm_3_3_share`, `DengLi.Paper.thm_3_3_iff`, `DengLi.Paper.thm_3_3_regular`, `DengLi.Paper.thm_3_3_regular_expectation`, `DengLi.Paper.thm_3_3_counterexample`, `DengLi.Paper.thm_3_3_path_counterexample` |
 | Remark after Theorem 3.3 | Corrected | moderate | `DengLi.Paper.remark_3_3_gain`, `DengLi.Paper.remark_3_3_abs_bias`, `DengLi.Paper.remark_3_3_counterexample` |
+| Statistical power of two-stage enrollment | False (counterexample) | moderate | `DengLi.Paper.two_stage_power_counterexample` |
 
 ### Non-vacuity witnesses
 
@@ -42,12 +43,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `DengLi.Paper.witness_remark_3_2_large_share` (Remark after Theorem 3.2): The remark after Theorem 3.2, large share: absolute biases `1/5` and `3/5`.
 - `DengLi.Paper.witness_thm_3_3` (Theorem 3.3): Theorem 3.3 with clusters enrolled with probability `1/5` and `π = 1/4`: bias `−23/5`.
 - `DengLi.Paper.witness_thm_3_3_regular` (Theorem 3.3): Theorem 3.3 on a regular graph with constant interaction: `σ̄ I = I_in = 2`.
-- `DengLi.Paper.witness_remark_3_3` (Remark after Theorem 3.3): The remark after Theorem 3.3: enrolling clusters has the smaller absolute bias.
+- `DengLi.Paper.witness_remark_3_3` (Remark after Theorem 3.3): The remark after Theorem 3.3: the absolute bias when clusters are enrolled is at most the `27/5` when users are.
 
 ### Not formalized
 
-- **Statistical power of two-stage enrollment**: The statement that two-stage enrollment costs no statistical power, and the use of the sample variance for inference; the paper gives no variance result.
-- **Simulations and applications**: Simulations and applications.
+- **Sample variance for inference**: The paper uses the sample variances of `Y_i` and `D_i` for inference and reports that they are reasonably accurate in simulations, but gives no formula or variance result to formalize.
+- **Simulations and applications** (remark): Simulations and applications. In Table 1 the first two columns do not add up to the third (`2.893%` against `0.621%`), so the columns are on different scales that the paper does not define.
 
 ## Build and checks
 
@@ -61,9 +62,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 Propositions 3.1 and 3.2, Theorem 3.1, and the formulas of §3.3 for the bias of the sum with
 self-pairs hold as stated, and so do Propositions 3.3 and 3.4 and Theorem 3.2 for independent
-enrollment. The points below are places where the printed statements and the formal versions
-differ, chiefly in the cluster-enrollment results. Each one comes with a Lean counterexample and,
-where one exists, the repair that the formalization proves. The full argument is in
+enrollment (the paper says "a proportion", and its proofs use independence). The points below are
+places where the printed statements and the formal versions differ, chiefly in the
+cluster-enrollment results. Each one comes with a Lean counterexample and, where one exists, the
+repair that the formalization proves. The full argument is in
 [`docs/notes/deng-li-proof-check.md`](../../../docs/notes/deng-li-proof-check.md).
 
 - **Theorem 3.3** (enrolling whole clusters) has an expectation and a bias that contradict each
@@ -72,21 +74,32 @@ where one exists, the repair that the formalization proves. The full argument is
   share of the *interaction* inside clusters, whereas `σ̄` averages over users the share of their
   *contacts* inside clusters. With four users in two clusters of two,
   `Y_ij = 1 + z_i + z_j + z_i z_j·1(same cluster)`, `π = 1/2` and `e = 1/5`, the bias is 0 and both
-  printed formulas give `−8/15`. The two shares agree when all users have the same number of
-  contacts. On the path `0 − 1 − 2 − 3` cut in the middle, the bias is `−2/5` against a printed
+  printed formulas give `−8/15`. The two shares agree when every contact has the same
+  interaction and all users have the same number of contacts, and then the printed expectation is
+  right. On the path `0 − 1 − 2 − 3` cut in the middle, the bias is `−2/5` against a printed
   `−3/10`.
-- **Propositions 3.5 and 3.6** carry the same `σ̄` error. The last lines of their proofs give the
+- **Propositions 3.5 and 3.6** carry the same `σ̄` error: in the example above both means are `7/2`
+  and the propositions print `97/30`. The last lines of their proofs give the
   means for whole clusters that are treated together, which differ from the propositions.
 - **The remark after Theorem 3.2** says the sum's absolute bias is always smaller than the
   received contrast's, and the displayed difference of the two biases has the wrong sign (it is
   `−(B + rI)`, with `r = eπ`). The sum is better exactly when `(B + rI)(B + (2 − 3r)I) ≥ 0`, and
   a sufficient condition is `BI ≥ 0` with `eπ ≤ 2/3`. With `β = −0.95`, `γ = 1`, `ζ = 1`,
   `e = 0.1` and `π = 0.5` on two users, the received contrast is unbiased and the sum has bias
-  `−0.9`. The paper's simulations satisfy the sufficient condition.
-- **The remark after Theorem 3.3** says enrolling clusters lowers the absolute bias. That holds
-  for `π ≤ 1/2` when interactions inside and across clusters have the same sign. With interaction
+  `−0.9`. The paper's simulations satisfy the sufficient condition. The text also says the sum is
+  biased whenever `p < 1` and `I ≠ 0`; it is unbiased at `eπ = 1/2`.
+- **The remark after Theorem 3.3** says enrolling clusters lowers the absolute bias. It does not
+  raise it for `π ≤ 1/2` when interactions inside and across clusters have the same sign. With interaction
   `1` inside clusters and `−1/2` across, `I = 0`, so enrolling users is unbiased while enrolling
   clusters has bias `4/5` (`π = 1/2`, `e = 1/5`).
+- **"Without sacrificing any statistical power"** (after Theorem 3.3) is false as a claim about the
+  variance at every outcome table. With `Y_ij = z_j`, four users in two clusters of two, `e = 1/5` and
+  `π = 1/2`, both designs are unbiased for `τ = 3`, and the variance is `273/10` when users are
+  enrolled and `93/2` when clusters are. This compares variances in one instance, not the power of a
+  test.
 - **§3.3's claim** that the sum improves on the received contrast with self-pairs is left to the
   reader and fails: with no pair outcomes and `s_i(z) = z`, the received contrast has bias 0 and
   the sum has bias 1.
+
+The use of the sample variance for inference, the order `O(|E|/n)` of the bias, and the simulations
+and application are not formalized.

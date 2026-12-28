@@ -20,8 +20,9 @@ BH-I at level `α` rejects `S` with `R = |S|`. The corrected interval of experim
 * `fcr_fixed_horizon` (**Theorem 4**): with fixed-horizon p-values and intervals, the conditional
   sums are at most `1` when the non-coverage events of experiment `i` are independent of the
   other experiments' p-values.
-* `fcr_sequential` (**Theorem 6**): at a stopping time `T`, with the conditions (16)–(17) as
-  hypotheses. Here the interval of `i` at level `1 − s` is `{θ : p^{i,θ}_n > s}`
+* `fcr_sequential` (**Theorem 6**, corrected): at a stopping time `T`, with the conditions
+  (16)–(17) as hypotheses, their events read at `T` and with `r − 1` other experiments
+  selected. Here the interval of `i` at level `1 − s` is `{θ : p^{i,θ}_n > s}`
   (Proposition 1), so it misses the truth iff the always valid p-value `g i` of the true
   parameter is at most `s`.
 -/

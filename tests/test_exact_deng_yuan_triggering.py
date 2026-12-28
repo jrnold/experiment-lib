@@ -11,15 +11,18 @@ arithmetic throughout.
 A user type is `(S, X, Y0, Y1)`: `S = 1` means the user would trigger if treated. A population is
 a list of `(probability, type)`. Samples are independent draws, enumerated exactly.
 
-Lean names: `cupedBasic_var`, `cupedBasic_lt_iff`, `cuped_E`, `cuped_mse`, `trg_var`,
-`cuped_var_pointMass`, `itt_eq_trig`, `itt_eq_dilute`, `soft_both`, `WeakPI`, `wPred`,
-`E_comp_mul`, `E_wPred`, `augPop`, `augPop_pred`, `augPop_wPred_eq_zero`, `augPop_scale`,
-`propensity_odds`, `augPop_const_mul_wPred_eq_zero`, `total_variance`, `augHT`, `E_augHT`, `trgHT_E`,
-`trgHT_unbiased`.
+Lean names (finite population, `Trigger.lean`): `cupedBasic_var`, `cupedBasic_lt_iff`, `cuped_E`,
+`cuped_mse`, `trg_var`, `cuped_var_pointMass`, `itt_eq_trig`, `itt_eq_dilute`, `soft_both`,
+`WeakPI`, `wPred`, `E_comp_mul`, `E_wPred`, `augPop`, `augPop_pred`, `augPop_wPred_eq_zero`,
+`augPop_scale`, `propensity_odds`, `augPop_const_mul_wPred_eq_zero`, `total_variance`, `augHT`,
+`E_augHT`, `trgHT_E`, `trgHT_unbiased`. The aliases in `Paper.lean` are the same identities on any
+probability space (`General.lean`, `Balancing.lean`). `balancing_increases_reduction`
+(`Optimality.lean`) is the counterexample to Section 3.1.
 
 Checked here and not in Lean: the self-normalized augmentation (3) has nonzero mean at finite
-sample sizes, and the first-order comparison behind the Section 3.1 claim that the true
-triggering probabilities give the largest variance reduction.
+sample sizes; the first-order comparisons for Section 3.1 (a coarser true score beats a finer one
+under strong ignorability; an estimated score beats the true one), with one seeded simulation of
+the second; and the effect of the weights that Study 1 prints.
 """
 
 from __future__ import annotations
@@ -335,6 +338,162 @@ def test_true_score_beats_finer_score_to_first_order():
     red = (a + A / nc) ** 2 / (b + V / nc)
     red_f = (a + Af / nc) ** 2 / (b + Vf / nc)
     assert red > red_f
+
+
+# ---------------------------------------------------------------------------- Section 3.1
+
+
+def moments(dist, d, a):
+    """(E a, cov(d, a), var a, cov^2 / var a)."""
+    c, v = cov(dist, d, a), var(dist, a)
+    return E(dist, a), c, v, c**2 / v
+
+
+def aug_ratio(w):
+    """Eq. (3) as printed on a sample `(treated, control)`; a ratio 0/0 is read as 0, as in Lean."""
+
+    def f(s):
+        n0 = sum(comp(u) for u in s[0])
+        t = F(sum(comp(u) * Y1_(u) for u in s[0])) / n0 if n0 else F(0)
+        return t - sum(w(u) * Y0_(u) for u in s[1]) / sum(w(u) for u in s[1])
+
+    return f
+
+
+def test_additional_balancing_can_increase_the_reduction():
+    """`balancing_increases_reduction`: eq. (3) as printed, four equally likely users, two users
+    per arm. Assumption 1 holds without covariates and given X."""
+    q = F(1, 4)
+    pop = [
+        (q, (0, 0, F(0), F(0))),
+        (q, (1, 0, F(0), F(1))),
+        (q, (0, 1, F(1), F(1))),
+        (q, (0, 1, F(-1), F(-1))),
+    ]
+    # Every conditional mean of Y0 given (S, X) or S is zero.
+    for s in (0, 1):
+        assert E(pop, lambda u: (S_(u) == s) * Y0_(u)) == 0
+        for x in (0, 1):
+            assert E(pop, lambda u: (S_(u) == s) * (X_(u) == x) * Y0_(u)) == 0
+    coarse, fine = w_pred(pop, key=lambda u: 0), w_pred(pop)
+    assert {coarse(u) for _, u in pop} == {F(3, 4)}
+    assert [fine(u) for _, u in pop] == [F(1, 2), F(1, 2), 1, 1]
+    sample = arms(pop, 2, 2)
+    delta = lambda s: F(sum(Y1_(u) for u in s[0])) / 2 - F(sum(Y0_(u) for u in s[1])) / 2
+    assert E(sample, delta) == F(1, 4) and var(sample, delta) == F(19, 32)
+    assert moments(sample, delta, aug_ratio(coarse)) == (0, F(9, 16), F(11, 16), F(81, 176))
+    assert moments(sample, delta, aug_ratio(fine)) == (0, F(29, 48), F(113, 144), F(841, 1808))
+    assert F(841, 1808) > F(81, 176)
+    # The ordering does not come from reading 0/0 as 0: it also holds given that (3) is defined.
+    ok = [(p, s) for p, s in sample if any(comp(u) for u in s[0])]
+    p_ok = sum(p for p, _ in ok)
+    assert p_ok == F(15, 16)
+    ok = [(p / p_ok, s) for p, s in ok]
+    m_c, m_f = moments(ok, delta, aug_ratio(coarse)), moments(ok, delta, aug_ratio(fine))
+    assert m_c[0] == m_f[0] == 0
+    assert m_f[3] > m_c[3]
+
+
+def ht_reduction(pop, w, nt, nc):
+    """cov^2/var for the unnormalized augmentation, exact at any sample sizes, and its mean."""
+    a = lambda u: comp(u) * Y1_(u)
+    b = lambda u: w(u) * Y0_(u)
+    c = cov(pop, Y1_, a) / nt + cov(pop, Y0_, b) / nc
+    v = var(pop, a) / nt + var(pop, b) / nc
+    return E(pop, a) - E(pop, b), c**2 / v
+
+
+def test_additional_balancing_unnormalized_with_overlap():
+    """The same failure for the unnormalized augmentation, with 0 < P(S = 0 | x) < 1."""
+    pop = []
+    for x, p0, a in ((0, F(1, 10), 1), (1, F(9, 10), 3)):
+        for s, ps in ((0, p0), (1, 1 - p0)):
+            for y in (F(a), F(-a)):
+                pop.append((F(1, 4) * ps, (s, x, y, y)))
+    assert sum(p for p, _ in pop) == 1
+    coarse, fine = w_pred(pop, key=lambda u: 0), w_pred(pop)
+    assert ht_reduction(pop, coarse, 10, 10) == (0, F(2178, 2675))
+    assert ht_reduction(pop, fine, 10, 10) == (0, F(3362, 3875))
+    assert F(3362, 3875) > F(2178, 2675)
+    # E[Y0] = 0 and E[Y0 | S = 0] = 0, so this ratio is also the first-order one for eq. (3).
+    assert E(pop, Y0_) == E(pop, lambda u: comp(u) * Y0_(u)) == 0
+
+
+# X is 0 or 1 with probability 1/2, P(S = 0 | X) = 1/5 or 4/5, and Y0 = Y1 = m(X) +- 1 with
+# m = 0 or 4, independent of S given X (strong principal ignorability).
+W_C = {0: F(1, 5), 1: F(4, 5)}
+M_C = {0: F(0), 1: F(4)}
+
+
+def pop_c():
+    return [
+        (F(1, 4) * (W_C[x] if s == 0 else 1 - W_C[x]), (s, x, M_C[x] + e, M_C[x] + e))
+        for x in (0, 1)
+        for s in (0, 1)
+        for e in (-1, 1)
+    ]
+
+
+def test_estimated_score_beats_true_score_to_first_order():
+    """Eq. (3), delta method. Estimating P(S = 0 | X) by the treated fractions leaves the covariance
+    with Delta(Y) unchanged and lowers the variance of the augmentation."""
+    pop = pop_c()
+    p0 = E(pop, comp)
+    mu0 = E(pop, lambda u: comp(u) * Y0_(u)) / p0
+    w = w_pred(pop)
+    assert aug_pop(pop, w) == 0
+    t_true = lambda u: comp(u) * (Y1_(u) - mu0) / p0
+    t_est = lambda u: t_true(u) - (comp(u) - w(u)) * (M_C[X_(u)] - mu0) / p0
+    c = lambda u: w(u) * (Y0_(u) - mu0) / p0
+    red = {}
+    for name, t in (("true", t_true), ("estimated", t_est)):
+        k = cov(pop, t, Y1_) + cov(pop, c, Y0_)
+        v = var(pop, t) + var(pop, c)
+        red[name] = (k, v)
+    assert red["true"] == (F(178, 25), F(6324, 625))
+    assert red["estimated"] == (F(178, 25), F(4148, 625))
+
+
+def test_estimated_score_beats_true_score_by_simulation():
+    """Eq. (3) with 2,000 users per arm, 40,000 replications. n cov^2/var is near 5.01 with the true
+    score and 7.64 with the estimated one."""
+    np = pytest.importorskip("numpy")
+    rng = np.random.default_rng(20261223)
+    n, reps = 2000, 40000
+    cells = pop_c()
+    p = np.array([float(q) for q, _ in cells])
+    s = np.array([S_(u) for _, u in cells])
+    x = np.array([X_(u) for _, u in cells])
+    y = np.array([float(Y0_(u)) for _, u in cells])
+    nt, nc = rng.multinomial(n, p, reps), rng.multinomial(n, p, reps)
+    delta = (nt @ y - nc @ y) / n
+    treated = (nt @ ((1 - s) * y)) / (nt @ (1 - s))
+
+    def control(w0, w1):
+        c0, c1 = nc[:, x == 0], nc[:, x == 1]
+        num = w0 * (c0 @ y[x == 0]) + w1 * (c1 @ y[x == 1])
+        return num / (w0 * c0.sum(1) + w1 * c1.sum(1))
+
+    est = [(nt @ ((1 - s) * (x == k))) / (nt @ (x == k)) for k in (0, 1)]
+    out = []
+    for w0, w1 in ((0.2, 0.8), est):
+        aug = treated - control(w0, w1)
+        assert abs(aug.mean()) < 5 * aug.std() / reps**0.5 + 2e-3
+        out.append(n * np.cov(delta, aug)[0, 1] ** 2 / aug.var())
+    assert abs(out[0] - 5.01) < 0.25
+    assert abs(out[1] - 7.64) < 0.25
+
+
+def test_study_1_weights_estimate_the_wrong_mean():
+    """Study 1 prints w = P(S = 1 | X). The control term of (3) then has population value
+    E[Y0 | S = 1], not E[Y0 | S = 0], and the augmentation is not mean zero."""
+    pop = pop_c()
+    w = w_pred(pop)
+    wrong = lambda u: 1 - w(u)
+    mean = lambda f: E(pop, lambda u: f(u) * Y0_(u)) / E(pop, f)
+    assert mean(comp) == mean(w) == F(16, 5)
+    assert mean(trig) == mean(wrong) == F(4, 5)
+    assert aug_pop(pop, wrong) == F(12, 5)
 
 
 if __name__ == "__main__":

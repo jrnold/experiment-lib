@@ -1,12 +1,13 @@
 /-
 Ogburn et al., §3.3, TMLE steps 3–5: the logistic fluctuation.
 
-The fluctuation `logit m_ε = logit m' + ε H` is fitted by weighted logistic likelihood. The score
-`tmleScore H Y l ε = ∑ Hᵢ (Yᵢ − σ(lᵢ + ε Hᵢ))` is continuous and strictly decreasing, so it has
-exactly one root when the weighted outcomes are not degenerate (`tmle_exists_unique`; the
+The fluctuation `logit m_ε = logit m' + ε` is an intercept shift fitted by logistic likelihood with
+weights `Hᵢ`. The score `tmleScore H Y l ε = ∑ Hᵢ (Yᵢ − σ(lᵢ + ε))` is continuous and strictly
+decreasing, so it has exactly one root when the weighted outcomes are not degenerate
+(`tmle_exists_unique`; the
 hypotheses are sufficient, and without them the root is at `±∞`). The root maximizes the
 likelihood (`tmle_isMax`), the updated regression solves the influence-function equation
-(`tmle_solves_eif`) and the plug-in estimator equals a one-step estimator (`tmle_one_step`).
+(`tmle_solves_eif`) and a second fluctuation returns a zero update (`tmle_one_step`).
 -/
 module
 

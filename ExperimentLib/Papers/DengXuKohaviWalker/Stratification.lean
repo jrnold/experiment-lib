@@ -1,5 +1,7 @@
 /-
-Stratification (Deng, Xu, Kohavi & Walker 2013, §3.1.1, eq. (2), and Appendix A).
+Stratification on a finite design (Deng, Xu, Kohavi & Walker 2013, §3.1.1, eq. (2), and
+Appendix A). `Paper.lean` tags the Appendix A results from this file; for §3.1.1 and eq. (2) it
+tags the versions for any probability space, in `PopulationStrata.lean`.
 
 - `Var_total`: the between/within decomposition `var Y = ∑ₖ wₖσₖ² + ∑ₖ wₖ(μₖ − μ)²` behind the
   §3.1.1 display, on any finite distribution.
@@ -111,6 +113,7 @@ omit [Fintype K] in
 lemma E_cond (k : K) (hk : wt D S k ≠ 0) : (condDesign D S k hk).E Y = condMean D Y S k := by
   rw [E_condDesign]; rfl
 
+omit [Fintype K] in
 /-- `var(Y | S = k) = σₖ²`, with `wₖσₖ² = within k`. -/
 lemma Var_cond (k : K) (hk : wt D S k ≠ 0) :
     (condDesign D S k hk).Var Y = within D Y S k / wt D S k := by

@@ -1,15 +1,17 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pytest"]
+# dependencies = ["pytest", "numpy", "scipy", "mpmath"]
 # ///
 """Mirror of `ExperimentLib/Papers/HamBojinovLindon/`.
 
 Ham, Lindon, Tingley & Bojinov (arXiv:2210.08639v4), design-based confidence sequences. The
 two-point designs of Theorem 2.1, the AM-GM slip of Appendix B, the panel counterexample to
-Theorem 4.3 and the limsup counterexample to Theorem C.1 are checked in exact rational arithmetic
+Theorem 4.3, the limsup counterexample to Theorem C.1, the error terms of eq. (15)'s counterexample
+and the post-treatment covariate example of Section 5.1 are checked in exact rational arithmetic
 (`fractions.Fraction`). The gamma mixture of Theorem 3.2, the Gaussian mixture of Theorem 4.1 and
 the choice of eta in Appendix F involve exponentials and logarithms and are checked in floating
-point (Simpson quadrature, power series, bisection).
+point (quadrature, power series, bisection, scipy's Lambert W). Eq. (14)'s coverage is also
+simulated with a fixed seed.
 
 Lean names: `SeqDesign.tauHat` (eq. (4)), `sigmaHatSq` (eq. (5)), `sigmaSq` (eq. (7)),
 `condVar_tauHat`, `appB_amgm_slip`, `shift_tauHat` (eq. (9)), `shift_sigmaHatSq` (eq. (10)),
@@ -17,16 +19,22 @@ Lean names: `SeqDesign.tauHat` (eq. (4)), `sigmaHatSq` (eq. (5)), `sigmaSq` (eq.
 `gammaDensity`, `VFun`, `Vmir_counterexample`, `gammaMixture_limsup_counterexample`,
 `fanWidth_limsup_counterexample`, `panel_coupled_var`, `panel_indep_var`,
 `gauss_mixture_closed_form`, `gauss_boundary_iff`, `etaObj`, `etaObjDeriv`,
-`etaObj_crit_iff`, `etaObj_deriv_at_printed`, `etaObj_printed_witness`.
+`etaObj_crit_iff`, `etaObj_deriv_at_printed`, `etaObj_printed_witness`, `etaObj_lambertW_isMin`,
+`fanProc_limsup_counterexample`, `gauss_mixture_coverage`, `strongApprox_counterexample`,
+`postTreatment_positivity_fails`, `postTreatment_proxy_biased`, `VFun_eq_kummerM`,
+`not_bddBelow_VFun_ge`, `measure_gammaMix_interval`.
 """
 
 from __future__ import annotations
 
 import math
 from fractions import Fraction as F
-from itertools import product
+from itertools import pairwise, product
 
+import mpmath as mp
+import numpy as np
 import pytest
+from scipy.special import lambertw
 
 # ---------------------------------------------------------------- Theorem 2.1 (exact)
 
@@ -364,3 +372,127 @@ def test_appendix_f_witness() -> None:
     assert 0 < alpha < 1
     assert math.isclose(2 * math.exp(-2), alpha**2 * math.exp(1))
     assert math.isclose(eta_obj_deriv(1.0, alpha, 1.0), -2.0)
+
+
+@pytest.mark.parametrize("alpha", [0.01, 0.05, 0.3, 0.9])
+@pytest.mark.parametrize("t", [1.0, 10.0, 500.0])
+def test_appendix_f_lambert_w(t: float, alpha: float) -> None:
+    """x* = (-W_{-1}(-alpha^2/e) - 1)/t is positive, critical, and the minimizer on a grid."""
+    x_star = (-lambertw(-(alpha**2) * math.exp(-1), -1).real - 1) / t
+    assert x_star > 0
+    scale = 1 / (t * x_star)
+    assert abs(eta_obj_deriv(t, alpha, x_star)) < 1e-9 * scale
+    f_star = eta_obj(t, alpha, x_star)
+    for k in range(-400, 401):
+        if k != 0:
+            assert f_star < eta_obj(t, alpha, x_star * math.exp(k / 50))
+
+
+# ------------------------------------------------ Eq. (13) under the limsup bound
+
+
+@pytest.mark.parametrize("lam", [F(1, 100), F(1, 4), F(1, 2), F(99, 100)])
+def test_eq_13_limsup_counterexample(lam: F) -> None:
+    """p = 1/2, m = 2, Y_1(1) = 0, Y_1(0) = 4/lam: E M_1 >= e^2/2 > 1 = M_0."""
+    p, m, b = F(1, 2), F(2), 4 / lam
+
+    def exponent(w: bool) -> tuple[F, F]:
+        dev = tau_hat(p, F(0), b, w) - (0 - b)
+        return lam * dev / m, sigma_hat_sq(p, F(0), b, w) / m**2
+
+    assert exponent(True) == (2, 0)  # exact: M_1 = e^2 when the first unit is treated
+    lin, quad = exponent(False)
+    m1_control = math.exp(float(lin) + fan_psi(float(lam)) * float(quad))
+    assert (math.exp(2) + m1_control) / 2 >= math.exp(2) / 2 > 3
+
+
+# ------------------------------------------------ Theorem 3.2: printed formula and limits
+
+
+@pytest.mark.parametrize("delta", ["0.5", "1", "2.7"])
+@pytest.mark.parametrize("a_t,b_t", [("-3", "0"), ("1.5", "2"), ("8", "10.25")])
+def test_printed_formula(delta: str, a_t: str, b_t: str) -> None:
+    """The mixture integral equals the printed 1F1 formula, for non-integer delta too."""
+    d, a, b = mp.mpf(delta), mp.mpf(a_t), mp.mpf(b_t)
+    norm = mp.gamma(d) - mp.gammainc(d, d)
+
+    def integrand(u: mp.mpf) -> mp.mpf:  # u = 1 - lambda
+        lam = 1 - u
+        f = d**d * mp.exp(-d * u) * u ** (d - 1) / norm
+        return f * mp.exp(lam * a + (lam + mp.log(u)) * b)
+
+    printed = d**d * mp.exp(-d) / norm / (b + d) * mp.hyp1f1(1, b + d + 1, a + b + d)
+    assert mp.almosteq(mp.quad(integrand, [0, 0.01, 0.1, 0.5, 1]), printed, rel_eps=1e-6)
+
+
+@pytest.mark.parametrize("m,sum_hat,s,t", [(2.0, 4.0, 8.0, 2), (5.0, -7.0, 40.0, 3)])
+def test_literal_lower_limit_is_minus_infinity(m: float, sum_hat: float, s: float, t: int) -> None:
+    """V_t(c) grows without bound as c -> -infinity, so {c : V_t(c) >= K} has no lower bound."""
+    values = [v_fun(1, m, sum_hat, s, t, -c) for c in (0.0, 10.0, 20.0, 40.0, 80.0)]
+    assert all(x < y for x, y in pairwise(values))
+    assert values[-1] > 1e6
+
+
+# ------------------------------------------------ Eq. (14): time-uniform coverage
+
+
+def test_eq_14_coverage_simulation() -> None:
+    """Simulation (seed 714): the miss rate over t <= 2000 is at most alpha, with predictable
+    standard deviations that depend on the past."""
+    rng = np.random.default_rng(714)
+    paths, horizon, eta2, alpha = 4000, 2000, 1.0, 0.1
+    total, var = np.zeros(paths), np.zeros(paths)
+    missed = np.zeros(paths, dtype=bool)
+    for t in range(1, horizon + 1):
+        sd = np.where(total > 0, 2.0, 0.5)
+        total += sd * rng.standard_normal(paths)
+        var += sd**2
+        a = var * eta2 + 1
+        half = np.sqrt(2 * a / (t**2 * eta2) * np.log(np.sqrt(a) / alpha))
+        missed |= np.abs(total / t) >= half
+    assert missed.mean() <= alpha
+
+
+# ------------------------------------------------ Eq. (15) as printed
+
+
+def test_eq_15_counterexample() -> None:
+    p, a, b = F(1, 2), F(1), F(-1)
+    for w in (True, False):
+        assert tau_hat(p, a, b, w) - (a - b) == 0  # u_j = 0 on both arms
+    assert sigma_sq(p, a, b) == 4  # the bound, against a true variance of 0
+    # the rate allowed by (15), over the sqrt(t) scale of the Gaussian sum, tends to 0
+    ratios = [(4 * t) ** 0.375 * math.log(4 * t) / math.sqrt(t) for t in (1e10, 1e20, 1e40, 1e80)]
+    assert all(x > y for x, y in pairwise(ratios))
+    assert ratios[-1] < 1e-6
+
+
+# ------------------------------------------------ Section 5.1: post-treatment covariates
+
+
+def test_post_treatment_covariate() -> None:
+    """X_{t+1} = W_t with a fair coin: the propensity given X_{1:T} is 0 or 1, and the proxy
+    estimator with proxy X_{t+1} and Y = 0 has mean -1 while tau = 0."""
+    p = F(1, 2)
+    for x in (0, 1):
+        joint = sum((p for w in (0, 1) if w == x and w == 1), F(0))
+        marginal = sum((p for w in (0, 1) if w == x), F(0))
+        assert joint / marginal == x
+    mean = expect(p, lambda w: tau_hat(p, 0 - F(int(w)), 0 - F(int(w)), w))
+    assert mean == -1
+
+
+# ------------------------------------------------ Theorem 4.3: the first stacked interval
+
+
+@pytest.mark.parametrize("eta2", [1.0, 0.821])
+def test_stacked_first_interval_misses(eta2: float) -> None:
+    """Ten units, one coin, Y = 1, p = 1/2, alpha = 0.05: |sum tauhat| = 20 on both outcomes of the
+    coin, above the unscaled half-width, so the t = 1 interval misses with probability one."""
+    n, p = 10, F(1, 2)
+    for w in (True, False):
+        assert abs(n * tau_hat(p, F(1), F(1), w)) == 20
+        s = float(n * sigma_hat_sq(p, F(1), F(1), w))
+        assert s == 40
+        half = math.sqrt((s * eta2 + 1) / eta2 * math.log((s * eta2 + 1) / 0.05**2))
+        assert half < 20

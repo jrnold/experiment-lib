@@ -1,5 +1,5 @@
 /-
-Vacuity sweep (M22): the hypotheses of Hu, Li & Wager's Theorem 2 with a graph that is not
+Vacuity sweep: the hypotheses of Hu, Li & Wager's Theorem 2 with a graph that is not
 complete, of Example 1 (every unit has a neighbour) and of Example 3 (equal cluster sizes, the
 two-stage design) have models. See `docs/notes/vacuity-sweep.md`.
 
@@ -10,6 +10,8 @@ two-stage design) have models. See `docs/notes/vacuity-sweep.md`.
 * `ade_aie_limOutcome_pair`: two units that are each other's neighbour.
 * `ade_aie_twoStage_halves`: four units in two clusters of size `m = 2`, one cluster treated, so the
   spillover coefficient `m − 1` is nonzero.
+* `twoStage_large_cluster_halves`: the large-cluster form on the same design.
+* `remark_aie_tendsto_half`: Remark 2's rate at `π = 1/2` under Bernoulli designs.
 -/
 module
 
@@ -69,6 +71,30 @@ theorem ade_aie_twoStage_halves (Y11 Y10 Y01 Y00 : Fin 4 → ℝ) :
             * ∑ i, (Y11 i - Y10 i))
           + (1 - ρ + ρ / (2 : ℕ)) * ((1 / (Fintype.card (Fin 4) : ℝ)) * ∑ i, (Y01 i - Y00 i))) :=
   ade_aie_twoStage_expoOutcome halves 1 (by simp) 2 (by norm_num) card_halves Y11 Y10 Y01 Y00
+
+/-- **`twoStage_large_cluster` is not vacuous**: the same four units, with own effect 1 when not
+exposed and no other effect. Here `τ_ADE = 3/4` and the approximation `1 − ρ` is `1/2`. -/
+theorem twoStage_large_cluster_halves :
+    ade (twoStageDesign halves 1 (by simp) (fun c => by rw [card_halves c]; norm_num))
+      (expoOutcome halves (fun _ => 0) (fun _ => 1) (fun _ => 0) (fun _ => 0)) = 3 / 4 := by
+  have h := (twoStage_large_cluster halves 1 (by simp) 2 (by norm_num) card_halves
+    (fun _ => 0) (fun _ => 1) (fun _ => 0) (fun _ => 0)).1
+  norm_num at h
+  linarith
+
+/-- **`remark_aie_tendsto` is not vacuous**: at `π = 1/2`, under Bernoulli(1/2) designs,
+`τ_AIE/√n` tends to `2`. -/
+theorem remark_aie_tendsto_half :
+    Filter.Tendsto (fun n : ℕ => aie (bernoulliDesign (fun _ : Fin (n + 1) => (1 / 2 : ℝ))
+        (fun _ => by norm_num) (fun _ => by norm_num)) (remarkOutcome (1 / 2))
+        / Real.sqrt ((n : ℝ) + 1)) Filter.atTop (nhds 2) := by
+  have h := (remark_aie_tendsto (π := 1 / 2) (by norm_num) (by norm_num) (fun n =>
+    bernoulliDesign (fun _ : Fin (n + 1) => (1 / 2 : ℝ)) (fun _ => by norm_num)
+      (fun _ => by norm_num))).1
+  have h2 : 1 / Real.sqrt (1 / 2 * (1 - 1 / 2)) = 2 := by
+    rw [show (1 / 2 * (1 - 1 / 2) : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    norm_num
+  rwa [h2] at h
 
 end ExperimentLib.Witness.HuLiWager
 

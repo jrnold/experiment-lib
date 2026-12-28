@@ -29,7 +29,8 @@ The fractional-exposure model and the threshold-`h` Horvitz-Thompson estimator o
   the linear model (3), `α + βᵢ zᵢ + γᵢ eᵢ + εᵢ`.
 * `treatEvt G h`, `ctrlEvt G h`: the events `{zᵢ = 1, eᵢ ≥ h}` and `{zᵢ = 0, eᵢ ≤ 1 − h}`.
 * `htH`: the estimator `τ̂_h` of eq. (7), Core's `htExp` with these two events.
-* `mse`, `IsMSEOptimal`: the mean squared error `Bias² + Var` and the threshold of eq. (9).
+* `mse`, `IsMSEOptimal`: the mean squared error `Bias² + Var` of `τ̂_h` and the threshold of
+  eq. (9).
 * `Positivity`, `BoundedVariationPsi`, `BoundedFirstOrder`: Assumptions 1, 2 and 3.
 * `powerCycle n k`: the `k`-th power of the `n`-cycle.
 
@@ -53,8 +54,9 @@ namespace ExperimentLib.TMB
 
 variable {U : Type*} [DecidableEq U]
 
-/-- The [exposure](goal) `eᵢ` of [unit `i`](hyp:i) under [an assignment](hyp:z) on [a
-graph](hyp:G): the fraction of its neighbors that are treated, `i` itself excluded. -/
+/-- The [exposure](goal) `eᵢ` of [unit `i`](hyp:i) under [an assignment](hyp:z) on [a graph](hyp:G):
+the fraction of its neighbors that are treated, `i` itself excluded. The paper does not define it
+for a unit with no neighbors; here it is `0` there, and results that need neighbors assume them. -/
 noncomputable def expo (G : Graph U) (z : U → Bool) (i : U) : ℝ :=
   (nbrCount G true z i : ℝ) / G.deg i
 
@@ -99,14 +101,17 @@ noncomputable def htH (D : FiniteDesign Ω) (a : Ω → U → Bool) (G : Graph U
 against no one treated. -/
 noncomputable abbrev ate (μ : U → (U → Bool) → ℝ) : ℝ := gate μ
 
-/-- The [mean squared error](goal) `Bias(τ̂)² + Var(τ̂)` of [an estimator](hyp:τhat) of
-[a target](hyp:τ) under [a design](hyp:D). -/
-noncomputable def mse (D : FiniteDesign Ω) (τhat : Ω → ℝ) (τ : ℝ) : ℝ :=
-  (D.E τhat - τ) ^ 2 + D.Var τhat
+/-- The [mean squared error](goal) `Bias(τ̂_h)² + Var(τ̂_h)` of the HT estimator with [threshold
+`h`](hyp:h), under [a design](hyp:D,a) on [a graph](hyp:G) with [potential outcomes](hyp:μ). -/
+noncomputable def mse (D : FiniteDesign Ω) (a : Ω → U → Bool) (G : Graph U)
+    (μ : U → (U → Bool) → ℝ) (h : ℝ) : ℝ :=
+  (D.E (htH D a G h μ) - ate μ) ^ 2 + D.Var (htH D a G h μ)
 
-/-- **Eq. (9).** [A threshold `h*` minimizes the criterion `M` over the candidates](goal)
-([`M`](hyp:M), [`h*`](hyp:hs)). -/
-def IsMSEOptimal {H : Type*} (M : H → ℝ) (hs : H) : Prop := ∀ h, M hs ≤ M h
+/-- **Eq. (9).** [The threshold `h*` minimizes the mean squared error of `τ̂_h` over the finite set
+`H` of candidate thresholds](goal) ([`H`](hyp:H), [`h*`](hyp:hs)). -/
+def IsMSEOptimal (D : FiniteDesign Ω) (a : Ω → U → Bool) (G : Graph U)
+    (μ : U → (U → Bool) → ℝ) (H : Finset ℝ) (hs : ℝ) : Prop :=
+  hs ∈ H ∧ ∀ h ∈ H, mse D a G μ hs ≤ mse D a G μ h
 
 /-- **Assumption 1 (Positivity).** [Each unit has both assignments with positive
 probability](goal) under [the design](hyp:D) and [its unit assignment](hyp:a). -/

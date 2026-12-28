@@ -37,7 +37,10 @@ public import ExperimentLib.Papers.Harshaw.FallbackAggregate
 public import ExperimentLib.Papers.Harshaw.FallbackAsymptotic
 public import ExperimentLib.Papers.Harshaw.ZeroCovRule
 public import ExperimentLib.Papers.Harshaw.Remarks
+public import ExperimentLib.Papers.Harshaw.VarSharp
 public import ExperimentLib.Papers.Harshaw.CIValidity
+public import ExperimentLib.Papers.Harshaw.PropB1
+public import ExperimentLib.Papers.Harshaw.DependencyDegree
 public import ExperimentLib.Papers.Harshaw.ClosedForms
 public import ExperimentLib.Papers.Harshaw.Witness
 public import ExperimentLib.Papers.Harshaw.WitnessFallback
@@ -63,6 +66,8 @@ open ExperimentLib.ResultsIndex
   doi := some "10.1214/23-EJS2111"
   license := "CC BY 4.0"
   formalPapers := .eligible
+  source := .latex
+  review := .rederivation
   linear := ["JRN-630"]
   note := "docs/notes/harshaw-proof-check.md"
   folders := ["ExperimentLib/Papers/Harshaw"]
@@ -135,9 +140,21 @@ alias witness_remark_4_3 := Witness.witness_var_floor
 
 /-! ### §5: variance estimation -/
 
-/-- Prop B.1 / the core of Thm 5.1: `ĉᵢⱼ` is unbiased for `Cov(τ̂ᵢ, τ̂ⱼ)`. -/
-@[paper_result "Proposition B.1" (verdict := asStated)]
+/-- Prop B.1, repaired by dropping §5.1's rule `Rᵢⱼ = 0` for uncorrelated exposures: under any
+design, `ĉᵢⱼ` is unbiased for `Cov(τ̂ᵢ, τ̂ⱼ)` for every pair with
+positive exposure variances whose coefficients solve the system.
+With the rule, which the paper's definition of `Rᵢⱼ` includes, the proposition is false for general
+designs (`prop_B_1_printed_false`). -/
+@[paper_result "Proposition B.1" (verdict := corrected) (severity := moderate)]
 alias prop_B_1 := Bipartite.E_covHat
+/-- Prop B.1 with the zero rule holds under independent cluster designs with `0 < p < 1`. -/
+@[paper_result "Proposition B.1" (verdict := corrected) (severity := moderate)]
+alias prop_B_1_cluster := Bipartite.E_covHatZ_cluster
+/-- Prop B.1 with the zero rule is false for general designs: under complete randomization of 2 of
+4 diversion units there is a pair whose coefficients solve the system, with `E ĉᵢⱼ = 0` and
+`Cov(τ̂ᵢ, τ̂ⱼ) = −1/2`. -/
+@[paper_result "Proposition B.1" (verdict := corrected) (severity := moderate)]
+alias prop_B_1_printed_false := Bipartite.covHatZ_biased
 /-- Thm 5.1, true under cluster designs. -/
 @[paper_result "Theorem 5.1" (verdict := corrected) (severity := major)]
 alias thm_5_1_cluster := Bipartite.varHatZ_unbiased_cluster
@@ -147,7 +164,16 @@ alias thm_5_1_counterexample := Bipartite.Thm51.varHatZ_biased_of_uncorrelated
 /-- Thm 5.1 when every pair's normal equations are solved (no zero-covariance rule), any design. -/
 @[paper_result "Theorem 5.1" (verdict := corrected) (severity := major)]
 alias thm_5_1_all_pairs := Bipartite.varHat_unbiased
-/-- App B.1's printed diagonal coefficient `b_ii` has the wrong sign. -/
+/-- App B.1's closed forms with `bᵢᵢ = −Cov(xᵢ, xᵢ²)/det Σᵢᵢ` solve the normal equations whenever
+the determinant is nonzero, on and off the diagonal. The off-diagonal forms are as printed. -/
+@[paper_result "Appendix B.1" (verdict := corrected) (severity := moderate)]
+alias app_B_1_solves := Bipartite.solves_C
+/-- App B.1's printed diagonal pair, with `bᵢᵢ = +Cov(xᵢ, xᵢ²)/det Σᵢᵢ`, never solves the normal
+equations for an exposure in `[0, 1]` with positive variance and `det Σᵢᵢ ≠ 0`. -/
+@[paper_result "Appendix B.1" (verdict := corrected) (severity := moderate)]
+alias app_B_1_printed_false := Bipartite.paper_diag_not_solves
+/-- The algebra behind `app_B_1_printed_false`: the printed pair satisfies the second diagonal
+equation exactly when `Var xᵢ · Cov(xᵢ, xᵢ²) = 0`. -/
 @[paper_result "Appendix B.1" (verdict := corrected) (severity := moderate)]
 alias app_B_1_diag := Bipartite.paper_diag_solves_iff
 /-- Prop 5.2 for the printed estimator: `0 ≤ E[n V̂'] − n Var τ̂ ≤ 4M² |𝓔|/n`, where `𝓔` is the set
@@ -171,8 +197,10 @@ alias prop_5_2_repaired_asymptotic := Bipartite.varHat'_asymp_unbiased
 /-- The hypotheses of Proposition 5.2 are satisfiable (`prop_5_2_repaired_asymptotic`). -/
 @[paper_witness "Proposition 5.2"]
 alias witness_prop_5_2_repaired := WitnessFallback.witness_prop_5_2_repaired
-/-- The factor `d_out` in `prop_5_2_repaired` comes from the repaired fallback: a degenerate pair
-can have excess exactly `2M²/Var xᵢ`. The printed estimator does not need it (`prop_5_2`). -/
+/-- An evaluation of the excess expression `eEx` for one pair under the repaired fallback: for two
+units with equal exposures, intercepts `M` and `−M`, zero slopes, and a chosen relation `good` that
+holds on the diagonal and fails for the pair, it equals `2M²/Var xᵢ`. This suggests why the bound in
+`prop_5_2_repaired` carries `d_out`; it does not show that the bound is attained. -/
 @[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
 alias prop_5_2_tight := Bipartite.excess_tight
 /-- Prop 5.2's printed fallback can be anti-conservative for a single pair, so the term-by-term
@@ -188,14 +216,35 @@ alias prop_5_2_conservative := Bipartite.fallback_conservative_cluster
 randomization, which is outside the paper's Assumption 2. -/
 @[paper_result "Proposition 5.2" (verdict := asStated) (severity := moderate)]
 alias prop_5_2_printed_needs_cluster := Bipartite.FallbackCR.fallback_needs_cluster
-/-- Thm 5.3, with the corrected growth condition `d_div³ d_out³/(Δ² n) → 0`. -/
+/-- Thm 5.3 (consistency), repaired with the growth condition `d_div³ d_out³/(Δ² n) → 0`, which is
+what the paper's own proof gives. The printed rate and consistency claim fail on a family checked
+in exact arithmetic outside Lean (`tests/test_exact_harshaw.py`). -/
 @[paper_result "Theorem 5.3" (verdict := corrected) (severity := major)]
 alias thm_5_3 := Bipartite.varHat_consistent
 /-- The hypotheses of Theorem 5.3 are satisfiable. -/
 @[paper_witness "Theorem 5.3"]
 alias witness_thm_5_3 := Bipartite.NonVacuity.witness_consistent
-/-- Cor 5.4: the Wald interval has asymptotic coverage `1 − α`. -/
-@[paper_result "Corollary 5.4" (verdict := corrected) (severity := minor)]
+/-- Thm 5.3, finite-sample bound with a sharper dependence on `Δ` than the paper's proof:
+`E(n V̂ − n Var τ̂)² ≤ 8M⁴ (m³ (K⁴ + 1/√Δ) + m²/(4Δ))/n`, `m = κ d_div d_out`,
+`K = d_out/(p(1−p))`. -/
+@[paper_result "Theorem 5.3" (verdict := corrected) (severity := major)]
+alias thm_5_3_sharp_rate := Bipartite.mse_vhat_le_sharp
+/-- Thm 5.3 (consistency), repaired with the weaker conditions `d_div³ d_out³/(√Δ n) → 0` and
+`d_div² d_out²/(Δ n) → 0` beside the printed `d_div³ d_out⁷ = o(n)`. -/
+@[paper_result "Theorem 5.3" (verdict := corrected) (severity := major)]
+alias thm_5_3_sharp := Bipartite.varHat_consistent_sharp
+/-- Thm 5.3 (consistency) under the two printed conditions, `d_div³ d_out⁷ = o(n)` and
+`Δ = ω(n^{-1/2})`, and one the paper does not state, `d_div⁴ d_out⁴ = O(n)`. -/
+@[paper_result "Theorem 5.3" (verdict := corrected) (severity := major)]
+alias thm_5_3_printed_delta := Bipartite.varHat_consistent_omega
+/-- The hypotheses of Theorem 5.3 are satisfiable (`thm_5_3_sharp`, `thm_5_3_printed_delta`). -/
+@[paper_witness "Theorem 5.3"]
+alias witness_thm_5_3_printed_delta := Bipartite.NonVacuity.witness_consistent_omega
+/-- Cor 5.4: the Wald interval has asymptotic coverage `1 − α` under Assumptions 1 to 4,
+`Δ = ω(n^{-1/2})`, and Theorem 4.3's growth condition `d_div⁴ d_out¹⁰ = o(n)`. The corollary prints
+that condition with the two degrees exchanged; its proof invokes Theorem 4.3, so this is read as a
+slip. Whether the exchanged condition also suffices is open. -/
+@[paper_result "Corollary 5.4" (verdict := asStated) (severity := minor)]
 alias cor_5_4 := Bipartite.ci_valid
 /-- The hypotheses of Corollary 5.4 are satisfiable. -/
 @[paper_witness "Corollary 5.4"]
@@ -212,10 +261,12 @@ alias prop_7_1 := Bipartite.exposureDesign_eq_corrClust
 /-- Prop 7.1: the two problems have the same maximizers. -/
 @[paper_result "Proposition 7.1" (verdict := asStated) (severity := nit)]
 alias prop_7_1_argmax := exposureDesign_isMax_iff
-/-- Algorithm 1: accepted moves never decrease the objective. -/
+/-- Algorithm 1, abstracted by `AcceptedMove`: accepted moves never decrease the objective. This is
+a property of the abstraction; the paper states none for the algorithm. -/
 @[paper_result "Algorithm 1" (verdict := partialProof)]
 alias alg_1_mono := localSearch_mono
-/-- Algorithm 1 (abstracted by `AcceptedMove`): no infinite chain of strictly improving moves. -/
+/-- Algorithm 1, abstracted by `AcceptedMove`: no infinite chain of strictly improving moves. The
+paper makes no termination claim. -/
 @[paper_result "Algorithm 1" (verdict := partialProof)]
 alias alg_1_no_cycling := localSearch_wellFounded
 /-- §7.2: at `φ = 0` a single cluster is always optimal, not just often. -/
@@ -242,7 +293,13 @@ alias prop_C_2_printed_false := Bipartite.corrClust_cs_paper_false
 
 /-! ### Appendix lemmas -/
 
-/-- Lemma A.1: the dependency degree is at most `κ d_div d_out`. -/
+/-- Lemma A.1: the errors `τ̂ᵢ − βᵢ` have dependency neighbourhoods of at most `κ d_div d_out`
+units. The independence proved is stronger than the paper's definition asks: it holds for pairs of
+errors too. -/
+@[paper_result "Lemma A.1" (verdict := asStated)]
+alias lemma_A_1_dependency := erl_errors_dep_degree
+/-- The count in Lemma A.1: at most `κ d_div d_out` units share a cluster with unit `i`. It says
+nothing about independence. -/
 @[paper_result "Lemma A.1" (verdict := asStated)]
 alias lemma_A_1 := Bipartite.card_dep_le
 /-- Lemma A.2 for any design with non-negatively correlated assignments. -/
@@ -251,24 +308,29 @@ alias lemma_A_2 := Var_x_ge_paper
 /-- Lemma A.3: the moment bound on `|τ̂ᵢ − βᵢ|`. -/
 @[paper_result "Lemma A.3" (verdict := asStated)]
 alias lemma_A_3 := moment_le
-/-- Lemma B.2, counting step: at most `4m²` pairs. -/
-@[paper_result "Lemma B.2" (verdict := partialProof) (severity := moderate)]
+/-- Lemma B.2: the errors `Cov(τ̂ᵢ, τ̂ⱼ) − ĉᵢⱼ`, over ordered pairs, have dependency neighbourhoods
+of at most `4(κ d_div d_out)²` pairs. The printed proof counts a set that misses some dependent
+pairs; the bound survives. -/
+@[paper_result "Lemma B.2" (verdict := asStated) (severity := moderate)]
+alias lemma_B_2_dependency := covHat_errors_dep_degree
+/-- The count in Lemma B.2: at most `4m²` dependent pairs `(k, l)` have `k` or `l` in the
+neighbourhood of `i` or `j`, if neighbourhoods have at most `m` units. -/
+@[paper_result "Lemma B.2" (verdict := asStated) (severity := moderate)]
 alias lemma_B_2 := card_touchPairs_le
-/-- Lemma B.3: each coefficient is at most `2/Δ` (in fact `1/(2Δ)`). -/
+/-- Lemma B.3: each coefficient is at most `2/Δ` in absolute value. (`abs_coef_le` has `1/(2Δ)`.) -/
 @[paper_result "Lemma B.3" (verdict := asStated) (severity := remark)]
 alias lemma_B_3 := abs_coef_le_paper
 /-- Lemma B.4 with `C = 2`. -/
 @[paper_result "Lemma B.4" (verdict := asStated)]
 alias lemma_B_4 := Var_covHat_le_paper
-/-- Lemma B.5, conditional form: given consistency of `n V̂` (hypothesis `hcons`, supplied by
-`thm_5_3` under the corrected growth condition) and `n Var τ̂ ≥ c` for all `n`,
-`Pr[V̂ < (1 − η) Var τ̂] → 0` and `Pr[(1 + η) Var τ̂ < V̂] → 0`, that is `V̂/Var τ̂ → 1` in
-probability. The paper states `Var τ̂/V̂ → 1`; its Chebyshev step bounds `|V̂ − Var τ̂|/Var τ̂`. -/
+/-- Lemma B.5: `Var τ̂/V̂ → 1` in probability under Assumptions 1 to 4, `d_div³ d_out⁷ = o(n)`,
+`Δ = ω(n^{-1/2})`, and the added condition `d_div⁴ d_out⁴ = O(n)`. The lemma prints Theorem 5.3's
+growth condition with the two degrees exchanged. -/
 @[paper_result "Lemma B.5" (verdict := conditional) (severity := minor)]
-alias lemma_B_5 := Bipartite.vhat_ratio
+alias lemma_B_5 := Bipartite.var_div_vhat_tendsto
 /-- The hypotheses of Lemma B.5 are satisfiable. -/
 @[paper_witness "Lemma B.5"]
-alias witness_lemma_B_5 := Witness.witness_vhat_ratio
+alias witness_lemma_B_5 := Bipartite.NonVacuity.witness_var_div_vhat
 /-- Lemma A.4 (Ross 2011, Theorem 3.6, cited as Lemma 3.6) with the paper's normalization and
 constant `√28`. The dependency neighbourhoods are pairwise: each pair `(eᵢ, eⱼ)` is independent of
 the errors outside both neighbourhoods, and `j ∈ Nᵢ` iff `i ∈ Nⱼ`. Ross's definition asks for
@@ -295,11 +357,13 @@ alias assumption_4_single := detDiag_eq_zero_of_single
 /-- §5.1: the rule "`Cov(xᵢ, xⱼ) = 0` implies `Cov(τ̂ᵢ, τ̂ⱼ) = 0`" fails for general designs. -/
 @[paper_result "§5.1 zero-covariance rule" (verdict := falseCounterexample) (severity := moderate)]
 alias sec_5_zero_cov_rule_false := Bipartite.ZeroCov.zero_cov_rule_fails
-/-- §6: the Bernoulli-design remark is false. -/
+/-- §6: the Bernoulli-design remark is false when "exactly Bernoulli" means independent Bernoulli
+assignment of the diversion units. If it means exposures in `{0, 1}`, the remark is true
+(`sec_6_binary`). -/
 @[paper_result "§6 Bernoulli-design remark" (verdict := falseCounterexample) (severity := minor)]
 alias sec_6_bernoulli_false := Bipartite.Sec6.erl_bern_ne_atte
-/-- §6: when the exposures take values in `{0, 1}`, `E[τ̂ᵢ] = μᵢ(1) − μᵢ(0)` under any design, which
-is the remark's intuition. -/
+/-- §6: when the exposures take values in `{0, 1}`, `E[τ̂ᵢ] = μᵢ(1) − μᵢ(0)` under any design: the
+remark under its other reading. -/
 @[paper_result "§6 Bernoulli-design remark" (verdict := falseCounterexample) (severity := minor)]
 alias sec_6_binary := Bipartite.E_tauI_binary
 /-- §7.1: the all-or-nothing exposure variance is `1/4`. -/
@@ -315,13 +379,15 @@ alias sec_7_1_aa_mse := Bipartite.mse_aa
 
 /-! ### Not formalized -/
 
-/-- The family of graphs on which Thm 5.3's printed rate fails needs closed forms for Walsh sums
-over growing graphs; it is checked in Python (`docs/notes/harshaw-thm53-rate.md`). The corrected
-consistency theorem is `thm_5_3`. -/
+/-- The family of graphs on which Thm 5.3's printed rate and consistency claim fail needs closed
+forms for Walsh sums over growing graphs. It is computed in exact arithmetic in
+`tests/test_exact_harshaw.py` and described in `docs/notes/harshaw-thm53-rate.md`; the limits
+along the family are a hand argument from the closed form. -/
 paper_not_formalized "Theorem 5.3 rate counterexample" (severity := major)
 
 /-- Running times of Algorithm 1 and the NP-hardness remark for Corr-Clust: complexity claims,
-outside the scope of the formalization. The paper claims no approximation ratio. -/
+outside the scope of the formalization. Both are in §7; Appendix C states neither. The paper
+claims no approximation ratio. -/
 paper_not_formalized "§7 and Appendix C running times and NP-hardness"
 
 /-- Simulations. -/

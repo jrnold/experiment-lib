@@ -14,6 +14,8 @@ END ATTRIBUTION -/
 Harshaw et al. (arXiv:2103.06392v3), App. B.1: the printed closed form of the diagonal
 coefficients.
 
+- `paper_diag_not_solves`: for a nonconstant exposure in `[0, 1]` with `det Σᵢᵢ ≠ 0`, the printed
+  pair never solves the system, since `Cov(x, x²) ≥ E x · Var x > 0`.
 - `paper_diag_solves_iff`: the printed `b_ii = +Cov(x, x²)/det` solves the 2×2 system only when
   `Var x · Cov(x, x²) = 0`. The corrected solution (`b_ii = −Cov(x, x²)/det`) is
   `Bipartite.diag_solves` in `Core/Model/BipartiteVarianceEst.lean`.
@@ -23,6 +25,7 @@ Moved from `Papers/Bipartite/VarianceEst.lean` (JRN-696); the namespace stays `B
 module
 
 public import ExperimentLib.Core.Model.BipartiteVarianceEst
+public import Causalean.Experimentation.DesignBased.EdgeVarianceBound
 
 @[expose] public section
 
@@ -38,5 +41,53 @@ theorem paper_diag_solves_iff (V2 C V : ℝ) (hdet : V * V2 - C ^ 2 ≠ 0) :
     · linarith
     · exact absurd h hdet
   · intro h; left; linarith
+
+open Causalean.Experimentation.DesignBased in
+/-- For [a statistic in `[0, 1]`](hyp:h0,h1) with [positive variance](hyp:hV),
+[`Cov(x, x²) > 0`](goal). -/
+lemma Cov_sq_pos {Ω : Type*} [Fintype Ω] (P : FiniteDesign Ω) (x : Ω → ℝ) (h0 : ∀ z, 0 ≤ x z)
+    (h1 : ∀ z, x z ≤ 1) (hV : 0 < P.Var x) : 0 < P.Cov x (fun z => x z * x z) := by
+  have hsq : P.E (fun z => x z ^ 2) ≤ P.E x := P.E_mono fun z => by nlinarith [h0 z, h1 z]
+  have hμ : 0 < P.E x := by
+    rcases (P.E_nonneg h0).lt_or_eq with h | h
+    · exact h
+    · rw [P.Var_eq, ← h] at hV
+      rw [← h] at hsq
+      nlinarith
+  have hc : P.Cov x (fun z => x z * x z) =
+      P.E (fun z => (x z - P.E x) ^ 2 * x z) + P.E x * P.Var x := by
+    have e : P.E (fun z => (x z - P.E x) ^ 2 * x z) =
+        P.E (fun z => x z * (x z * x z)) - 2 * P.E x * P.E (fun z => x z ^ 2)
+          + P.E x ^ 2 * P.E x := by
+      have : (fun z => (x z - P.E x) ^ 2 * x z) = fun z =>
+          (x z * (x z * x z) - 2 * P.E x * x z ^ 2) + P.E x ^ 2 * x z := by
+        funext z; ring
+      rw [this, P.E_add, P.E_sub, P.E_const_mul, P.E_const_mul]
+    have e2 : P.E (fun z => x z * x z) = P.E (fun z => x z ^ 2) :=
+      P.E_congr fun z => by ring
+    rw [P.Cov_eq, e, P.Var_eq, e2]
+    ring
+  rw [hc]
+  have h2 : 0 ≤ P.E (fun z => (x z - P.E x) ^ 2 * x z) :=
+    P.E_nonneg fun z => mul_nonneg (sq_nonneg _) (h0 z)
+  linarith [mul_pos hμ hV]
+
+open Causalean.Experimentation.DesignBased in
+/-- **The printed diagonal coefficients never solve the system.** For [exposures in
+`[0, 1]`](hyp:h0,h1) with [positive variance](hyp:hV) and [`det Σᵢᵢ ≠ 0`](hyp:hdet), [the pair
+`aᵢᵢ = Var xᵢ/det Σᵢᵢ`, `bᵢᵢ = +Cov(xᵢ, xᵢ²)/det Σᵢᵢ` printed in App. B.1 does not solve the normal
+equations](goal). -/
+theorem paper_diag_not_solves {Ω O : Type*} [Fintype Ω] (P : FiniteDesign Ω) (X : O → Ω → ℝ)
+    (i : O) (h0 : ∀ z, 0 ≤ X i z) (h1 : ∀ z, X i z ≤ 1) (hV : 0 < P.Var (X i))
+    (hdet : P.Var (X i) * P.Var (prod X i i) - P.Cov (X i) (prod X i i) ^ 2 ≠ 0) :
+    ¬ Solves P X i i
+      (P.Var (X i) / (P.Var (X i) * P.Var (prod X i i) - P.Cov (X i) (prod X i i) ^ 2))
+      (P.Cov (X i) (prod X i i) /
+        (P.Var (X i) * P.Var (prod X i i) - P.Cov (X i) (prod X i i) ^ 2)) 0 := by
+  intro h
+  have r2 := h.row2
+  rw [zero_mul, add_zero, P.Cov_comm (prod X i i) (X i)] at r2
+  have h2 := (paper_diag_solves_iff _ _ _ hdet).1 r2
+  exact (mul_pos hV (Cov_sq_pos P (X i) h0 h1 hV)).ne' h2
 
 end Bipartite

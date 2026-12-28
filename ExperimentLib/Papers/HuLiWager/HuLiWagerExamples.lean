@@ -1,5 +1,5 @@
 /-
-M22: Hu, Li & Wager (2022), §4 Examples 1 and 2, and the bridge to the project's models. See
+Hu, Li & Wager (2022), §4 Examples 1 and 2, and the bridge to the project's models. See
 `docs/notes/hu-li-wager-proof-check.md`.
 
 * Example 1 (linear-in-means on a directed graph `E`): `ade_limOutcome` (`τ_ADE = β₂`),
@@ -145,7 +145,9 @@ noncomputable def satOutcome (α β : U → ℝ) (ν : U → U → ℝ) (ε : U 
     U → (U → Bool) → ℝ := fun i z =>
   α i + β i * (if z i then 1 else 0) + ∑ j ∈ univ.erase i, ν i j * (if z j then 1 else 0) + ε i
 
-/-- The saturated model is M12's `linB`, with direct effects on the diagonal. -/
+/-- The saturated model is `linB`, with direct effects on the diagonal. Under it the effect of `i`
+on `j` is `ν_ji`; the derivation in Appendix B writes `ν_ij`, which leaves the double sum
+unchanged. -/
 theorem satOutcome_eq_linB (α β : U → ℝ) (ν : U → U → ℝ) (ε : U → ℝ) :
     satOutcome α β ν ε = linB (fun i => α i + ε i) (fun i j => if i = j then β i else ν i j) := by
   funext i z

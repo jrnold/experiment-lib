@@ -1,8 +1,8 @@
 /-
 Exact pieces behind the efficiency results of Johari, Pekelis & Walsh (arXiv:1512.04922v3, §5 and
-Appendices A–B). Theorems 2–3 and Propositions 2–6 are asymptotic and rest on cited results
+Appendices A–B). Theorems 2–3 and Propositions 2 and 4–6 are asymptotic and rest on cited results
 (Pollak & Siegmund 1975, Lai & Siegmund 1977 and 1979, Hoeffding 1960) that the library does not
-have. What is exact is formalized here.
+have. What is exact is formalized here. Proposition 3 is proved in `Conservative.lean`.
 
 * `expFamInfo`, `expFamInfo_normal`, `expFamInfo_normal_mean` (eq. (10)): the information number
   `I(θ, θ₀) = (θ − θ₀)ψ'(θ) − (ψ(θ) − ψ(θ₀))`; for `N(·, v)` data it is `v(η − η₀)²/2` in the
@@ -17,7 +17,7 @@ have. What is exact is formalized here.
   run-length at least its type II error, `E τ/M ≥ 1 − P(reject)`. So the ratio of
   Proposition 4 cannot tend to zero unless the average power tends to one.
 * `withDensity_le_mul_add` (the change of measure behind **Proposition 3**): for an event `A`
-  and likelihood ratio `ℓ`, `P₁(A) ≤ c P₀(A) + P₁(ℓ > c)`.
+  and likelihood ratio `ℓ`, `P₁(A) ≤ c P₀(A) + P₁(ℓ > c)`; used in `Conservative.lean`.
 * `neg_inv_info_mul_log_pdf`, `mixObjective_min`, `mixture_ratio_eq` (**eq. (12)**): for normal data
   and a `N(0, γ²)` mixture the integrand of eq. (11) is `θ⁻² log γ² + 1/γ²` plus a term free of
   `γ`, so the objective is `a log γ² + p/γ²` with `a = E_G[1_A θ⁻²]` and `p = P_G(A)`. It is

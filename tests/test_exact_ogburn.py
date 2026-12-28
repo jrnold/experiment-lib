@@ -147,11 +147,13 @@ def test_a1_counterexample():
 def eif_mean(law, units, Y, V, Vs, W, mprime, H, psi):
     return E(
         law,
-        lambda o: sum(
-            mprime(Vs(i, o), W(i, o)) - psi + H(i, o) * (Y(i, o) - mprime(V(i, o), W(i, o)))
-            for i in units
-        )
-        / F(len(units)),
+        lambda o: (
+            sum(
+                mprime(Vs(i, o), W(i, o)) - psi + H(i, o) * (Y(i, o) - mprime(V(i, o), W(i, o)))
+                for i in units
+            )
+            / F(len(units))
+        ),
     )
 
 
@@ -181,9 +183,7 @@ def test_E_eif_identity(seed):
     law = [(o, F(wt, sum(weights))) for o, wt in zip(omegas, weights)]
     units = [0, 1, 2]
     vs, ws = [0, 1], [0, 1]
-    tbl = {
-        k: {(i, o): rng.choice(vs) for i in units for o in omegas} for k in ("V", "Vs", "W")
-    }
+    tbl = {k: {(i, o): rng.choice(vs) for i in units for o in omegas} for k in ("V", "Vs", "W")}
     ytbl = {(i, o): F(rng.randint(-5, 5)) for i in units for o in omegas}
     V = lambda i, o: tbl["V"][(i, o)]  # noqa: E731
     Vs = lambda i, o: tbl["Vs"][(i, o)]  # noqa: E731
@@ -261,7 +261,8 @@ def test_c5_ball_two():
     nbr = lambda i: {(i - 1) % n, (i + 1) % n}  # noqa: E731
     ball1 = {0} | nbr(0)
     ball2 = set().union(*({j} | nbr(j) for j in ball1))
-    assert len(ball2) == 5 and len(nbr(0)) == 2  # 5 > K^2 = 4 with K = degree
+    K = len(ball1)  # the paper's K counts the unit (A_ii = 1)
+    assert K == 3 and len(ball2) == 5 <= K**2  # though 5 > 2^2, the number of ties squared
 
 
 def test_phi_neg_half():
@@ -467,9 +468,7 @@ def test_latent_A3b_joint():
                 for b in itertools.product([False, True], repeat=len(J)):
                     pa = Pr(law, lambda w, a=a, f=blockI: f(w) == a)
                     pb = Pr(law, lambda w, b=b, f=blockJ: f(w) == b)
-                    pab = Pr(
-                        law, lambda w, a=a, b=b, f=blockI, g=blockJ: f(w) == a and g(w) == b
-                    )
+                    pab = Pr(law, lambda w, a=a, b=b, f=blockI, g=blockJ: f(w) == a and g(w) == b)
                     assert pab == pa * pb
             checked += 1
     assert checked > 0
@@ -566,8 +565,10 @@ def sem_identification_check(intervention):
         return c, x, z
 
     target = sum(
-        pa * pb * sum(fY(i, intervention(i, obs(a)[0], obs(a)[1], a[2]), Wf(i, a[0]), b)
-                      for i in range(n)) / F(n)
+        pa
+        * pb
+        * sum(fY(i, intervention(i, obs(a)[0], obs(a)[1], a[2]), Wf(i, a[0]), b) for i in range(n))
+        / F(n)
         for a, pa in law
         for b, pb in law_y
     )
@@ -733,9 +734,10 @@ def test_tmle_solves_eif_and_one_step(seed):
     eps = tmle_root(H, Y, offset)
     assert abs(lean_score(H, Y, offset, eps)) < 1e-9
     psi = sum(sigmoid(x + eps) for x in ls) / n
-    ee = sum(
-        sigmoid(ls[i] + eps) - psi + H[i] * (Y[i] - sigmoid(offset[i] + eps)) for i in range(n)
-    ) / n
+    ee = (
+        sum(sigmoid(ls[i] + eps) - psi + H[i] * (Y[i] - sigmoid(offset[i] + eps)) for i in range(n))
+        / n
+    )
     assert abs(ee) < 1e-9
     # a second fluctuation from the updated offsets has its root at 0
     updated = [x + eps for x in offset]
@@ -745,3 +747,240 @@ def test_tmle_solves_eif_and_one_step(seed):
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+# ---------------------------------------------------------------------------------------------
+# Theorem 1 is false under (A2), (A3): the rook's graph with leaves (`rook_counterexample`)
+
+
+def hop_ball(adj, i, r):
+    s = {i}
+    for _ in range(r):
+        s |= {v for u in s for v in adj[u]}
+    return s
+
+
+def rook_with_leaves(D):
+    core = list(itertools.product(range(D), repeat=2))
+    adj = [
+        {k for k, q in enumerate(core) if q != p and (p[0] == q[0] or p[1] == q[1])} for p in core
+    ]
+    idx = [None] * len(core)  # the latent coin each covariate reads; the core shares one
+    for k in range(len(core)):
+        for _ in range(D):
+            adj[k].add(len(adj))
+            idx.append(len(adj))
+            adj.append({k})
+    return adj, idx
+
+
+def rook_W(adj, C):
+    return [int(any(C[j] for j in adj[i])) for i in range(len(adj))]
+
+
+@pytest.mark.parametrize("D", [1, 2, 3, 5, 8])
+def test_rook_network_and_assumptions(D):
+    adj, idx = rook_with_leaves(D)
+    n = len(adj)
+    K = 1 + max(map(len, adj))
+    assert n == D**2 + D**3 and K <= 3 * D
+    assert F(K**2, n) <= F(9, 1 + D)
+    closed = [adj[i] | {i} for i in range(n)]
+    for i in range(n):
+        two = hop_ball(adj, i, 2)
+        for j in range(n):
+            if idx[i] == idx[j]:
+                assert j in two  # joint (A3b): a coin is shared only within two hops
+                if j not in closed[i]:  # printed (A3b): never exactly one mutual contact
+                    assert len(closed[i] & closed[j]) != 1
+
+
+def test_rook_average_follows_shared_bit():
+    """Exact over all latent coins for D = 2 (512 points)."""
+    D = 2
+    adj, idx = rook_with_leaves(D)
+    coins = sorted({x for x in idx if x is not None})
+    psi, bound = F(0), F(1, 2 * (1 + D))
+    m = {0: F(1, 4), 1: F(3, 4)}
+    pts = list(itertools.product([0, 1], repeat=len(coins) + 1))
+    for U, *own in pts:
+        val = dict(zip(coins, own, strict=True))
+        C = [U if x is None else val[x] for x in idx]
+        avg = sum(m[w] for w in rook_W(adj, C)) / F(len(adj))
+        assert abs(avg - m[U]) <= bound
+        psi += avg / len(pts)
+    assert abs(psi - F(1, 2)) <= bound
+
+
+def test_rook_nuisances_and_identification():
+    """Every error is enumerated for D = 1 (one core unit, one leaf)."""
+    adj, _ = rook_with_leaves(1)
+    units = [0, 1]
+    law = product_law([[(b, F(1, 2)) for b in (0, 1)]] * 8)
+    V = lambda i, o: o[2 + i]  # noqa: E731
+    Vs = lambda i, o: 1  # noqa: E731
+    W = lambda i, o: rook_W(adj, o[:2])[i]  # noqa: E731
+
+    def Y(i, o):
+        a, b = o[4 + 2 * i], o[5 + 2 * i]
+        return F(int(a or b) if W(i, o) else int(a and b))
+
+    for v in (0, 1):
+        for w in (0, 1):
+            assert m_pool(law, units, Y, V, W, v, w) == F(1, 4) + F(w, 2)
+            assert h_bar(law, units, Vs, W, v, w) / h_bar(law, units, V, W, v, w) == 2 * v
+    psi = psi_pool(law, units, Y, V, Vs, W, (0, 1), (0, 1))
+    assert psi == E(law, lambda o: (Y(0, o) + Y(1, o)) / 2)  # Y does not depend on X
+
+
+def test_rook_estimator_simulated():
+    """One floating-point draw for each U at D = 20 (n = 8400): the estimator is near 1/4 + U/2."""
+    rng = random.Random(1)
+    adj, idx = rook_with_leaves(20)
+    n = len(adj)
+    for U in (0, 1):
+        C = [U if x is None else rng.getrandbits(1) for x in idx]
+        W = rook_W(adj, C)
+        est = 0.0
+        for w in W:
+            x, a, b = (rng.getrandbits(1) for _ in range(3))
+            y = (a | b) if w else (a & b)
+            est += 0.25 + w / 2 + 2 * x * (y - 0.25 - w / 2)
+        assert abs(est / n - (0.25 + U / 2)) < 1 / 16  # and psi_n is within 1/42 of 1/2
+
+
+# ---------------------------------------------------------------------------------------------
+# §3.4: equal degrees and the rate sqrt(n) (`clique_rate_counterexample`)
+
+
+@pytest.mark.parametrize("K,groups", [(2, 2), (3, 3), (2, 4)])
+def test_clique_rate(K, groups):
+    n = K * groups
+    law = product_law([[(0, F(1, 2)), (1, F(1, 2))]] * n)
+    v = var(law, lambda w: F(sum(w), n))
+    assert v == F(1, 4 * n)
+    assert F(n, K**2) * v == F(1, 4 * K**2)
+
+
+# ---------------------------------------------------------------------------------------------
+# §3.5: the plug-in variance with psi_hat for psi_n (`plugIn_counterexample`)
+
+
+@pytest.mark.parametrize("N", [1, 2, 3])
+def test_plug_in_variance(N):
+    n = 4 * N
+    adj = [set() for _ in range(2 * N)]
+    for k in range(N):
+        a = 2 * N + 2 * k
+        adj += [{a + 1}, {a}]
+    law = product_law([[(0, F(1, 2)), (1, F(1, 2))]] * n)
+    Y = lambda i, w: (F(3, 4) if adj[i] else F(0)) + F(w[i], 4)  # noqa: E731
+    mean = lambda w: sum(Y(i, w) for i in range(n)) / n  # noqa: E731
+    assert n * var(law, mean) == F(1, 64)
+    balls = [hop_ball(adj, i, 2) for i in range(n)]
+    for w, _ in law:
+        t = mean(w)
+        f = [Y(i, w) - t for i in range(n)]
+        assert F(1, n) * sum(f[i] * f[j] for i in range(n) for j in balls[i]) >= F(1, 12)
+
+
+def plug_in_ratio(adj, mu, centre):
+    """E[sum of f_i f_j over pairs within two hops] / Var(sum Y), Y_i ~ Bern(mu_i) independent."""
+    n = len(adj)
+    true = sum(x * (1 - x) for x in mu)
+    gap = [mu[i] - centre[i] for i in range(n)]
+    return (true + sum(gap[i] * gap[j] for i in range(n) for j in hop_ball(adj, i, 2))) / true
+
+
+def test_plug_in_ratios():
+    pairs = [set() for _ in range(4)] + [{5}, {4}, {7}, {6}]
+    mu = [F(1, 4)] * 4 + [F(3, 4)] * 4
+    assert plug_in_ratio(pairs, mu, [F(1, 2)] * 8) == F(3, 2)
+    assert plug_in_ratio(pairs, mu, mu) == 1  # centring each unit, as the appendix's f_C does
+    L = 15
+    comb = [{(i - 1) % L, (i + 1) % L} for i in range(L)]
+    for i in range(0, L, 3):
+        comb[i].add(len(comb))
+        comb.append({i})
+    mu = [F(19, 20) if len(a) == 3 else F(1, 20) for a in comb]
+    psi = sum(mu) / len(mu)
+    assert plug_in_ratio(comb, mu, [psi] * len(mu)) == F(-253, 152)
+
+
+# ---------------------------------------------------------------------------------------------
+# The appendix under (A3b): radius four (`latent_pairs_counterexample`, `var_sum_eq_ball_four`)
+
+
+def test_latent_pairs():
+    law = product_law([COIN] * 5)
+    idx = [0, 1, 2, 1, 4]
+    W = [lambda w, i=i: sum(int(w[idx[j]]) for j in range(5) if abs(i - j) <= 1) for i in range(5)]
+    total = var(law, lambda w: sum(f(w) for f in W))
+    pairs = {(i, j): cov(law, W[i], W[j]) for i in range(5) for j in range(5)}
+    assert total == F(53, 4)
+    assert sum(c for (i, j), c in pairs.items() if abs(i - j) <= 2) == F(47, 4)
+    assert sum(c for (i, j), c in pairs.items() if abs(i - j) <= 4) == total
+
+
+# ---------------------------------------------------------------------------------------------
+# Common m with degree-dependent equations (`degree_pooled_counterexample`)
+
+
+def test_degree_pooled_counterexample():
+    law = product_law([COIN] * 3)
+    units, K = [0, 1, 2], [2, 2, 1]
+    V = lambda i, o: int(o[i]) if K[i] == 2 else 1  # noqa: E731
+    Vs = lambda i, o: 1  # noqa: E731
+    W = lambda i, o: 0  # noqa: E731
+    effect = {2: F(3), 1: F(1)}
+    Y = lambda i, o: effect[K[i]] * V(i, o)  # noqa: E731
+    assert sum(effect[k] for k in K) / 3 == F(7, 3)
+    assert psi_pool(law, units, Y, V, Vs, W, (0, 1), (0,)) == 2
+
+
+# ---------------------------------------------------------------------------------------------
+# TMLE step 2 with a random V*
+
+
+def test_tmle_step2_single_draw():
+    """One random V* per unit adds q(1-q)/n that D_n, which averages over V*, does not have."""
+    q = F(1, 3)
+    draw = [(1, q), (0, 1 - q)]
+    law = product_law([draw] * 3)
+    assert 3 * var(law, lambda w: F(sum(w), 3)) == q * (1 - q)
+
+
+# ---------------------------------------------------------------------------------------------
+# Eq. (6) and §4.3: X*_j = f_X(s*_CX,j(C), eps_X,j) (`summaryIntervention`, `covTieIntervention`)
+
+
+def test_eq6_identification():
+    """Units 0-1 tied, 2 alone. f_X(w, e) = 1{e > w}, s*_CX,j(C) = 1 - C_j, s*_X,i(x) = 1 - x_i.
+
+    The counterfactual uses the same eps_X as the data; the per-unit g-formula still holds.
+    """
+    eX = [(0, F(1, 4)), (1, F(1, 2)), (2, F(1, 4))]
+    law = [((c, x), p * q) for c, p in product_law([COIN] * 3) for x, q in product_law([eX] * 3)]
+    nb = [[1], [0], []]
+
+    def Wf(i, o):
+        return int(o[0][i])
+
+    def Vf(i, o):
+        return int(o[1][i] > Wf(i, o))
+
+    def Vs(i, o):
+        return 1 - int(o[1][i] > 1 - Wf(i, o))
+
+    def mu(i, v, w):
+        return F(1 + len(nb[i])) * v + F(1, 2) * w + v * w
+
+    for i in range(3):
+        lhs = E(law, lambda o, i=i: mu(i, Vs(i, o), Wf(i, o)))
+        Y = lambda k, o: mu(k, Vf(k, o), Wf(k, o))  # noqa: E731
+        rhs = sum(
+            h_joint(law, Vs, Wf, i, v, w) * m_unit(law, Y, Vf, Wf, i, v, w)
+            for v in (0, 1)
+            for w in (0, 1)
+        )
+        assert lhs == rhs

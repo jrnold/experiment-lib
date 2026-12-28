@@ -1,8 +1,9 @@
 /-
-Park & Wager (arXiv:2604.24017v2): non-vacuity witnesses.
+Park & Wager (arXiv:2604.24017v2): non-vacuity witnesses on finite designs.
 
-Concrete instances whose hypotheses hold, for the results named below. Results not listed here
-(Props 7–9, S3, the robustness results) have no witness.
+Concrete instances whose hypotheses hold, for the results named below. `WitnessApplied.lean` has
+the witness for Lemma S5, and `WitnessGeneral.lean` those for the theorems on general product
+measures.
 
 * `witness_seff_pos`: two fair coins and a uniformly random singleton part have Definition 6's
   `s_eff = 1 > 0` (Lemma 6).

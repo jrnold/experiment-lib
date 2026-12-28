@@ -8,10 +8,13 @@ Deng, Xu, Kohavi & Walker (WSDM 2013), CUPED. Users are independent draws from a
 superpopulation; every check enumerates all samples and computes in exact rational arithmetic
 (`fractions.Fraction`).
 
-Lean names: `Var_cv`, `thetaStar`, `Var_thetaStar_corr` (eqs. (4)-(5)), `yCV` (eq. (3)),
-`deltaCV` (eq. (7)), `E_deltaCV`, `Var_deltaCV`, `thetaStar_delta_eq`, `deltaCV_opt`,
-`common_theta_counterexample`, `condMean_optimal` (eq. (6)), `Var_total`, `yStrat` (eq. (2)),
-`Var_yStrat_prop`, `appA_cv_eq_strat`, `appA_binary_theta`, `appB_theta`.
+Lean names, in `Population.lean`: `variance_sub_mul`, `cvCoef`, `variance_cvMean_cvCoef` (eqs.
+(4)-(5)), `cvMean` (eq. (3)), `deltaCv` (eq. (7)), `integral_deltaCv`, `variance_deltaCv`,
+`cvCoef_delta`, `variance_deltaCv_opt`, `variance_deltaCv_equal`, `variance_deltaCv_balanced`,
+`adjMean_optimal` (eq. (6)), `cvCoef_linear_comb` (eq. (8)); in `PopulationStrata.lean`:
+`variance_eq_within_add_between`, `stratMean` (eq. (2)), `variance_stratMean_prop`; in
+`Sampling.lean`: `common_theta_counterexample`, `pooled_theta_counterexample`; in
+`Stratification.lean`: `appA_cv_eq_strat`, `appA_binary_theta`.
 """
 
 from __future__ import annotations
@@ -87,7 +90,7 @@ def test_var_cv_expansion_and_optimum(seed):
     for th in [F(-2), F(0), F(1, 3), F(5, 2)]:
         lhs = var(D, lambda u: Y(u) - th * X(u))
         assert lhs == vy - 2 * th * c + th**2 * vx
-        # Var_cv_lt_iff
+        # variance_sub_mul_lt_iff
         assert (lhs < vy) == (th * (th * vx - 2 * c) < 0)
     if vx > 0 and vy > 0:
         ts = c / vx
@@ -146,7 +149,7 @@ def test_delta_cv_mean_and_variance(seed):
 
 
 @pytest.mark.parametrize("seed", SEEDS)
-def test_pooled_theta_and_rho_delta(seed):
+def test_best_common_theta_and_rho_delta(seed):
     rng = random.Random(seed)
     D = rand_pop(rng)
     nt, nc = 2, 1
@@ -157,10 +160,10 @@ def test_pooled_theta_and_rho_delta(seed):
     if vB == 0 or var(S, A) == 0:
         pytest.skip("degenerate")
     ts = cov(S, A, B) / vB
-    pooled = (cov(D, lambda u: u["y1"], lambda u: u["x1"]) / nt + cov(D, lambda u: u["y0"], lambda u: u["x"]) / nc) / (
+    best = (cov(D, lambda u: u["y1"], lambda u: u["x1"]) / nt + cov(D, lambda u: u["y0"], lambda u: u["x"]) / nc) / (
         var(D, lambda u: u["x1"]) / nt + var(D, lambda u: u["x"]) / nc
     )
-    assert ts == pooled
+    assert ts == best
     vmin = var(S, lambda w: A(w) - ts * B(w))
     rho2 = cov(S, A, B) ** 2 / (var(S, A) * vB)
     assert vmin == var(S, A) * (1 - rho2)
@@ -177,7 +180,7 @@ def test_common_theta_counterexample():
     assert rho2("y1") == 1 and rho2("y0") == 1
     S = two_arm(coin, 1, 1)
     assert var(S, lambda w: delta_cv(w, 0)) == 5
-    # paper's claim would give 5 * (1 - 1) = 0
+    # the paper's claim with the per-arm rho would give 5 * (1 - 1) = 0
     best = None
     for k in range(-40, 41):
         th = F(k, 8)
@@ -186,6 +189,71 @@ def test_common_theta_counterexample():
         assert v >= F(1, 2)
         best = v if best is None else min(best, v)
     assert best == F(1, 2)  # attained at theta = 3/2
+    # with theta and rho from the pooled arms the claim is exact here (nt = nc)
+    th, rho2_pooled = pooled_theta_rho2(coin, F(1, 2))
+    assert (th, rho2_pooled) == (F(3, 2), F(9, 10))
+    assert 5 * (1 - rho2_pooled) == F(1, 2)
+
+
+def pooled_theta_rho2(D, share):
+    """theta and rho^2 in the pooled population, a treated user having probability `share`."""
+    P = [(share * p, (u["y1"], u["x"])) for p, u in D]
+    P += [((1 - share) * p, (u["y0"], u["x"])) for p, u in D]
+    c = cov(P, lambda z: z[0], lambda z: z[1])
+    vy, vx = var(P, lambda z: z[0]), var(P, lambda z: z[1])
+    return c / vx, c**2 / (vy * vx)
+
+
+def test_unbalanced_pooled_counterexample():
+    """`pooled_theta_counterexample`: Y1 = 5X, Y0 = X, nt = 9, nc = 1."""
+    coin = [(F(1, 2), {"x": s, "y0": s, "y1": 5 * s}) for s in (F(1), F(-1))]
+    th, rho2 = pooled_theta_rho2(coin, F(9, 10))
+    assert (th, rho2) == (F(23, 5), F(529, 565))
+    S = two_arm(coin, 9, 1)
+    v0 = var(S, lambda w: delta_cv(w, F(0)))
+    vp = var(S, lambda w: delta_cv(w, th))
+    assert v0 == F(34, 9) and vp == F(584, 45) and vp > v0
+    best = var(S, lambda w: delta_cv(w, F(7, 5)))
+    assert best == F(8, 5) > v0 * (1 - rho2) == F(136, 565)
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_balanced_arms_within_arm_rho(seed):
+    """`variance_deltaCv_balanced`: exact at nt = nc with within-arm moments averaged. The pooled
+    population has the same theta, but its rho^2 also counts the mean difference."""
+    rng = random.Random(seed)
+    D = rand_pop(rng)
+    y1, y0, x = (lambda u: u["y1"]), (lambda u: u["y0"]), (lambda u: u["x"])
+    c = (cov(D, y1, x) + cov(D, y0, x)) / 2
+    vy, vx = (var(D, y1) + var(D, y0)) / 2, var(D, x)
+    if vy == 0 or vx == 0:
+        pytest.skip("degenerate")
+    S = two_arm(D, 2, 2)
+    v0 = var(S, lambda w: delta_cv(w, F(0)))
+    vmin = var(S, lambda w: delta_cv(w, c / vx))
+    assert vmin == v0 * (1 - c**2 / (vy * vx))
+    for th in (c / vx - 1, c / vx + F(1, 3)):
+        assert vmin <= var(S, lambda w: delta_cv(w, th))
+    th_pool, rho2_pool = pooled_theta_rho2(D, F(1, 2))
+    delta = E(D, y1) - E(D, y0)
+    assert th_pool == c / vx
+    assert rho2_pool == c**2 / ((vy + delta**2 / 4) * vx)
+
+
+def test_estimated_common_theta_is_biased():
+    """A theta estimated from the pooled sample and shared by both arms is not enough for exact
+    unbiasedness: Y1 = X^2, Y0 = 0, X uniform on {-1, 0, 2}, nt = nc = 2."""
+    D = [(F(1, 3), {"x": F(v), "y1": F(v * v), "y0": F(0)}) for v in (-1, 0, 2)]
+
+    def est(w):
+        t, c = w
+        obs = [(u["y1"], u["x"]) for u in t] + [(u["y0"], u["x"]) for u in c]
+        my, mx = sum(y for y, _ in obs) / 4, sum(v for _, v in obs) / 4
+        vx = sum((v - mx) ** 2 for _, v in obs)
+        th = sum((y - my) * (v - mx) for y, v in obs) / vx if vx else F(0)
+        return delta_cv(w, th)
+
+    assert E(two_arm(D, 2, 2), est) - F(5, 3) == F(-9608, 13851)
 
 
 def test_equal_moments_claim_holds():
@@ -271,8 +339,8 @@ def test_total_variance_and_stratified_sampling():
 
 def test_post_stratification_is_only_asymptotic():
     """§3.1.2: with random stratum counts the estimator is undefined with positive probability
-    and, conditional on all strata non-empty, its variance exceeds sum_k w_k sigma_k^2 / n
-    once the counts can differ from n w_k."""
+    and, conditional on all strata non-empty, its variance differs from sum_k w_k sigma_k^2 / n.
+    With the two equal weights used here it is larger once the counts can differ from n w_k."""
     D = strata_pop()
     w, mu, wsig = strata_moments(D)
     target = sum(wsig.values())
@@ -291,6 +359,17 @@ def test_post_stratification_is_only_asymptotic():
             assert var(cond, post) == target / n  # counts forced to n_k = n w_k = 1
         else:
             assert var(cond, post) > target / n
+
+
+def test_post_stratified_variance_can_be_smaller():
+    """w = (1/4, 3/4), sigma = (1, 0), n = 2: non-empty strata force the counts (1, 1)."""
+    D = [(F(1, 8), {"s": 0, "y": F(1)}), (F(1, 8), {"s": 0, "y": F(-1)}), (F(3, 4), {"s": 1, "y": F(0)})]
+    w, _, wsig = strata_moments(D)
+    ok = [(p, s) for p, s in iid(D, 2) if {u["s"] for u in s} == {0, 1}]
+    tot = sum(p for p, _ in ok)
+    cond = [(p / tot, s) for p, s in ok]
+    assert var(cond, lambda s: sum(w[u["s"]] * u["y"] for u in s)) == F(1, 16)
+    assert sum(wsig.values()) / 2 == F(1, 8)
 
 
 # ---------------------------------------------------------------------------- Appendix A

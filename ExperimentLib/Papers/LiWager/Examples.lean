@@ -12,6 +12,8 @@ Li & Wager (arXiv:2007.13302v6), Examples 1 and 2 of Section 5 (the variance inf
   against a right-hand side of `0`). With `φ ≥ 0` (and `a₀, a ≥ 0`) the bound holds
   (`half_E_exQ_sq_le`).
 
+`Graphon.lean` proves both examples for general graphons.
+
 Example 3 (the star graphon) is a limit in `η → 0`; it is checked by hand and numerically in
 `tests/test_exact_li_wager.py`, not in Lean.
 -/
@@ -119,8 +121,8 @@ theorem exQ_le (p a0 a φ : ι → ℝ) (com : ι → K) (hp : ∀ c, 0 ≤ p c)
 
 /-- **Example 2 (eq. `disjoint_bound`), with `φ ≥ 0` added.** Under the hypotheses of
 `exQ_le`, [`½ E[Q²] ≤ (E[a₀²]/ā₀²)(∫φ)² + ∑_c p_c (a(c)²/ā_{com c}²)(∫_{I_{com c}} φ)²`](goal).
-Grouping the last sum by community gives the paper's
-`∑ₖ P(Iₖ) (E[aₖ² | Iₖ]/E[aₖ | Iₖ]²) E[φ | Iₖ]²`. -/
+The last sum is over cells; `half_integral_comQ_sq_le` states the paper's form, grouped by
+community, for general types. -/
 theorem half_E_exQ_sq_le (p a0 a φ : ι → ℝ) (com : ι → K) (hp : ∀ c, 0 ≤ p c)
     (ha0 : ∀ c, 0 ≤ a0 c) (ha : ∀ c, 0 ≤ a c) (hφ : ∀ c, 0 ≤ φ c) (hb0 : 0 < exBar0 p a0)
     (hb : ∀ k, 0 < exBar p a com k) :

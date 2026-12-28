@@ -18,6 +18,9 @@ Park & Wager (arXiv:2604.24017v2), §5.3: computable proxies via covariates. The
   `Var_le_oracleUB` (the Poincaré inequality for the partition), `sq_sum_hoeffding_le` and
   `Var_sum_le_hStar` (at most `h_⋆` local statistics share a Hoeffding component),
   `sum_Var_intOut_le` (`∑_{k : i ∈ D_k} Var E[X | W_{−V_k}] ≤ (νᵢ − 1) Var X`).
+* `dropProxy_sub_eq`, the algebra behind `IPW.dropProxy_eq_proxyForm_one`, shared with
+  `IPWGeneral.lean`, which has these results on arbitrary measurable spaces (cited by
+  `Paper.lean`).
 -/
 module
 
@@ -374,6 +377,43 @@ section IPWSetting
 
 variable {U : Type*} [Fintype U] [DecidableEq U] {κ : Type*} [Fintype κ] [DecidableEq κ]
 
+omit [Fintype ι] in
+/-- **The drop-and-recompute display after eq. (proxy_form)**, for [unit statistics `aᵢ −
+bᵢ`](hyp:a,b): [`(n − |H_A|)⁻¹ ∑_{i ∉ H_A} (aᵢ − bᵢ) = n⁻¹ ∑_{i ∉ H_A} (aᵢ − bᵢ) + n⁻¹ ∑_{i ∈
+H_A} (μ̂₁ − μ̂₀)`](goal), `μ̂₁` and `μ̂₀` the averages of the `aⱼ` and `bⱼ` over `j ∉ H_A`. (With
+Lean's `1/0 = 0` it also holds when `|H_A| = n`.) -/
+theorem dropProxy_sub_eq {α : ι → Type*} (N : U → Finset ι) (a b : U → (∀ i, α i) → ℝ)
+    (A : Finset ι) (w : ∀ i, α i) :
+    dropProxy N (fun i w => a i w - b i w) A w
+      = (1 / (Fintype.card U : ℝ)) * ∑ i ∈ (halo N A)ᶜ, (a i w - b i w)
+        + (1 / (Fintype.card U : ℝ)) * ∑ _i ∈ halo N A,
+            ((1 / ((Fintype.card U : ℝ) - (halo N A).card)) * ∑ j ∈ (halo N A)ᶜ, a j w
+              - (1 / ((Fintype.card U : ℝ) - (halo N A).card)) * ∑ j ∈ (halo N A)ᶜ, b j w) := by
+  set H := halo N A
+  set S := ∑ i ∈ Hᶜ, (a i w - b i w)
+  have hS : ∑ j ∈ Hᶜ, a j w - ∑ j ∈ Hᶜ, b j w = S := by
+    rw [← Finset.sum_sub_distrib]
+  rw [← mul_sub, hS, Finset.sum_const, nsmul_eq_mul]
+  unfold dropProxy
+  change 1 / ((Fintype.card U : ℝ) - H.card) * S = _
+  by_cases h0 : (Fintype.card U : ℝ) - H.card = 0
+  · have hcard : (Hᶜ).card = 0 := by
+      rw [Finset.card_compl]
+      have : (Fintype.card U : ℝ) = H.card := by linarith
+      have : Fintype.card U = H.card := by exact_mod_cast this
+      omega
+    have : S = 0 := by
+      simp only [S, Finset.card_eq_zero.mp hcard, Finset.sum_empty]
+    rw [h0, this]; simp
+  · have hn : (Fintype.card U : ℝ) ≠ 0 := by
+      intro hn
+      have : H.card ≤ Fintype.card U := Finset.card_le_univ H
+      have : (H.card : ℝ) ≤ Fintype.card U := by exact_mod_cast this
+      have : (0 : ℝ) ≤ H.card := Nat.cast_nonneg _
+      apply h0; linarith
+    field_simp
+    ring
+
 /-- [The IPW structure of §5.2](goal) under [a product design](hyp:D): exposure indicators `Tᵢ, Cᵢ ∈
 {0, 1}` with `Tᵢ Cᵢ = 0`, `Tᵢ` a function of `W_{N_{i,1}}` and `Cᵢ` of `W_{N_{i,0}}`, positive
 propensities `pᵢ = E Tᵢ`, `qᵢ = E Cᵢ`, and potential outcomes `Yᵢ(1) = Yᵢ(Z = 1ₙ)`, `Yᵢ(0)`. -/
@@ -565,31 +605,8 @@ theorem dropProxy_eq_proxyForm_one (A : Finset ι) (w : ∀ i, α i) :
             ((1 / ((Fintype.card U : ℝ) - (halo M.N A).card))
                 * ∑ j ∈ (halo M.N A)ᶜ, M.T j w / M.p j * M.Y1 j
               - (1 / ((Fintype.card U : ℝ) - (halo M.N A).card))
-                * ∑ j ∈ (halo M.N A)ᶜ, M.C j w / M.q j * M.Y0 j) := by
-  set H := halo M.N A
-  set S := ∑ i ∈ Hᶜ, M.psi i w
-  have hS : ∑ j ∈ Hᶜ, M.T j w / M.p j * M.Y1 j - ∑ j ∈ Hᶜ, M.C j w / M.q j * M.Y0 j = S := by
-    rw [← Finset.sum_sub_distrib]; rfl
-  rw [← mul_sub, hS, Finset.sum_const, nsmul_eq_mul]
-  unfold dropProxy
-  change 1 / ((Fintype.card U : ℝ) - H.card) * S = _
-  by_cases h0 : (Fintype.card U : ℝ) - H.card = 0
-  · have hcard : (Hᶜ).card = 0 := by
-      rw [Finset.card_compl]
-      have : (Fintype.card U : ℝ) = H.card := by linarith
-      have : Fintype.card U = H.card := by exact_mod_cast this
-      omega
-    have : S = 0 := by
-      simp only [S, Finset.card_eq_zero.mp hcard, Finset.sum_empty]
-    rw [h0, this]; simp
-  · have hn : (Fintype.card U : ℝ) ≠ 0 := by
-      intro hn
-      have : H.card ≤ Fintype.card U := Finset.card_le_univ H
-      have : (H.card : ℝ) ≤ Fintype.card U := by exact_mod_cast this
-      have : (0 : ℝ) ≤ H.card := Nat.cast_nonneg _
-      apply h0; linarith
-    field_simp
-    ring
+                * ∑ j ∈ (halo M.N A)ᶜ, M.C j w / M.q j * M.Y0 j) :=
+  dropProxy_sub_eq M.N _ _ A w
 
 /-- [The oracle-plus-proxy decomposition `E V̂ = UB + PE`](goal) (the display before Proposition
 15), for [proxies computable from `W_{−V_k}`](hyp:hg). -/

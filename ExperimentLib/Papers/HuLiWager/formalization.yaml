@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "ExperimentLib.Papers.HuLiWager"
-  description: "Lean 4 formalization of arXiv:2104.03802v1, part of the experiment-lib library (ExperimentLib/Papers/HuLiWager). Verdicts per result are in Paper.lean and README.md."
+  description: "Lean 4 formalization of arXiv:2104.03802v4, part of the experiment-lib library (ExperimentLib/Papers/HuLiWager). Verdicts per result are in Paper.lean and README.md."
   authors:
     - "Jeff Arnold"
   license: "Apache-2.0"
@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2104.03802"
     source_category: "arxiv"
     arxiv: "2104.03802"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     doi: "10.1093/biomet/asac008"
     venue: "Biometrika 109(4), 1165–1172 (2022)"
 

@@ -25,12 +25,12 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | Example after Theorem 4.2 | As stated |  | `Harshaw.Paper.example_4_2_sparse` |
 | Theorem 4.3 | As stated | remark | `Harshaw.Paper.thm_4_3_finite`, `Harshaw.Paper.thm_4_3`, `Harshaw.Paper.thm_4_3_limit`, `Harshaw.Paper.thm_4_3_wasserstein`, `Harshaw.Paper.thm_4_3_wasserstein_limit` |
 | Remark after Theorem 4.3 | As stated |  | `Harshaw.Paper.remark_4_3` |
-| Proposition B.1 | As stated |  | `Harshaw.Paper.prop_B_1` |
+| Proposition B.1 | Corrected | moderate | `Harshaw.Paper.prop_B_1`, `Harshaw.Paper.prop_B_1_cluster`, `Harshaw.Paper.prop_B_1_printed_false` |
 | Theorem 5.1 | Corrected | major | `Harshaw.Paper.thm_5_1_cluster`, `Harshaw.Paper.thm_5_1_counterexample`, `Harshaw.Paper.thm_5_1_all_pairs` |
-| Appendix B.1 | Corrected | moderate | `Harshaw.Paper.app_B_1_diag` |
+| Appendix B.1 | Corrected | moderate | `Harshaw.Paper.app_B_1_solves`, `Harshaw.Paper.app_B_1_printed_false`, `Harshaw.Paper.app_B_1_diag` |
 | Proposition 5.2 | As stated | moderate | `Harshaw.Paper.prop_5_2`, `Harshaw.Paper.prop_5_2_asymptotic`, `Harshaw.Paper.prop_5_2_repaired`, `Harshaw.Paper.prop_5_2_repaired_asymptotic`, `Harshaw.Paper.prop_5_2_tight`, `Harshaw.Paper.prop_5_2_fallback_false`, `Harshaw.Paper.prop_5_2_conservative`, `Harshaw.Paper.prop_5_2_printed_needs_cluster` |
-| Theorem 5.3 | Corrected | major | `Harshaw.Paper.thm_5_3` |
-| Corollary 5.4 | Corrected | minor | `Harshaw.Paper.cor_5_4` |
+| Theorem 5.3 | Corrected | major | `Harshaw.Paper.thm_5_3`, `Harshaw.Paper.thm_5_3_sharp_rate`, `Harshaw.Paper.thm_5_3_sharp`, `Harshaw.Paper.thm_5_3_printed_delta` |
+| Corollary 5.4 | As stated | minor | `Harshaw.Paper.cor_5_4` |
 | Theorem 6.1 | As stated |  | `Harshaw.Paper.thm_6_1` |
 | Proposition 7.1 | As stated | nit | `Harshaw.Paper.prop_7_1`, `Harshaw.Paper.prop_7_1_argmax` |
 | Algorithm 1 | Partial |  | `Harshaw.Paper.alg_1_mono`, `Harshaw.Paper.alg_1_no_cycling` |
@@ -38,10 +38,10 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | §7.2 penalty term | As stated |  | `Harshaw.Paper.sec_7_2_penalty`, `Harshaw.Paper.sec_7_2_penalty_eq` |
 | Proposition C.1 | As stated | remark | `Harshaw.Paper.prop_C_1`, `Harshaw.Paper.prop_C_1_argmax` |
 | Proposition C.2 | Corrected | minor | `Harshaw.Paper.prop_C_2`, `Harshaw.Paper.prop_C_2_printed_false` |
-| Lemma A.1 | As stated |  | `Harshaw.Paper.lemma_A_1` |
+| Lemma A.1 | As stated |  | `Harshaw.Paper.lemma_A_1_dependency`, `Harshaw.Paper.lemma_A_1` |
 | Lemma A.2 | As stated |  | `Harshaw.Paper.lemma_A_2` |
 | Lemma A.3 | As stated |  | `Harshaw.Paper.lemma_A_3` |
-| Lemma B.2 | Partial | moderate | `Harshaw.Paper.lemma_B_2` |
+| Lemma B.2 | As stated | moderate | `Harshaw.Paper.lemma_B_2_dependency`, `Harshaw.Paper.lemma_B_2` |
 | Lemma B.3 | As stated | remark | `Harshaw.Paper.lemma_B_3` |
 | Lemma B.4 | As stated |  | `Harshaw.Paper.lemma_B_4` |
 | Lemma B.5 | Conditional | minor | `Harshaw.Paper.lemma_B_5` |
@@ -64,20 +64,21 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 - `Harshaw.Paper.witness_prop_5_2` (Proposition 5.2): The hypotheses of Proposition 5.2 are satisfiable (`prop_5_2_asymptotic`).
 - `Harshaw.Paper.witness_prop_5_2_repaired` (Proposition 5.2): The hypotheses of Proposition 5.2 are satisfiable (`prop_5_2_repaired_asymptotic`).
 - `Harshaw.Paper.witness_thm_5_3` (Theorem 5.3): The hypotheses of Theorem 5.3 are satisfiable.
+- `Harshaw.Paper.witness_thm_5_3_printed_delta` (Theorem 5.3): The hypotheses of Theorem 5.3 are satisfiable (`thm_5_3_sharp`, `thm_5_3_printed_delta`).
 - `Harshaw.Paper.witness_cor_5_4` (Corollary 5.4): The hypotheses of Corollary 5.4 are satisfiable.
 - `Harshaw.Paper.witness_lemma_B_5` (Lemma B.5): The hypotheses of Lemma B.5 are satisfiable.
 - `Harshaw.Paper.witness_lemma_A_4` (Lemma A.4): The hypotheses of Lemma A.4 are satisfiable.
 
 ### Not formalized
 
-- **Theorem 5.3 rate counterexample** (major): The family of graphs on which Thm 5.3's printed rate fails needs closed forms for Walsh sums over growing graphs; it is checked in Python (`docs/notes/harshaw-thm53-rate.md`). The corrected consistency theorem is `thm_5_3`.
-- **§7 and Appendix C running times and NP-hardness**: Running times of Algorithm 1 and the NP-hardness remark for Corr-Clust: complexity claims, outside the scope of the formalization. The paper claims no approximation ratio.
+- **Theorem 5.3 rate counterexample** (major): The family of graphs on which Thm 5.3's printed rate and consistency claim fail needs closed forms for Walsh sums over growing graphs. It is computed in exact arithmetic in `tests/test_exact_harshaw.py` and described in `docs/notes/harshaw-thm53-rate.md`; the limits along the family are a hand argument from the closed form.
+- **§7 and Appendix C running times and NP-hardness**: Running times of Algorithm 1 and the NP-hardness remark for Corr-Clust: complexity claims, outside the scope of the formalization. Both are in §7; Appendix C states neither. The paper claims no approximation ratio.
 - **§8 simulations**: Simulations.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.Harshaw.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.GaussianCDF`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.WaldCoverage`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.Exposure.BipartiteCluster`, `ExperimentLib.Core.Model.BipartiteVarianceEst`, `ExperimentLib.Probability.CentralLimitTheorem.PairDependencyW1`, `ExperimentLib.Probability.RinottError`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.DesignBased.EdgeVarianceBound`, `Causalean.Experimentation.DesignBased.GaussianCDF`, `Causalean.Experimentation.DesignBased.InProb`, `Causalean.Experimentation.DesignBased.WaldCoverage`, `ExperimentLib.Core.Design.SaturationDesign`, `ExperimentLib.Core.Exposure.BipartiteCluster`, `ExperimentLib.Core.Model.BipartiteVarianceEst`, `ExperimentLib.Probability.CentralLimitTheorem.PairDependencyW1`, `ExperimentLib.Probability.RinottError`, `ExperimentLib.Statistics.DesignBased.DependencyVariance`, `ExperimentLib.Statistics.DesignBased.Designs`, `ExperimentLib.Statistics.DesignBased.Variance`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_harshaw.py`.
 <!-- END GENERATED -->
 
@@ -85,39 +86,46 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 
 The estimator theory holds as stated: ERL is unbiased (Theorems 4.1 and 6.1), the MSE bound of
 Theorem 4.2 holds, the CLT of Theorem 4.3 holds under the printed growth condition, and
-Propositions 7.1 and C.1 hold. The points below are in the variance-estimation section, where the
-printed statements and the formal versions differ. Each one comes with a Lean counterexample and,
-where one exists, the repair that the formalization proves. The full argument is in
+Propositions 7.1 and C.1 hold. The points below are mostly in the variance-estimation section, where
+some printed statements and the formal versions differ. The counterexamples and repairs are in Lean
+except where the text says otherwise. The full argument is in
 [`docs/notes/harshaw-proof-check.md`](../../../docs/notes/harshaw-proof-check.md).
 
-- **Theorem 5.3's rate** fails as printed. On a family checked in Python, `d_div³ d_out⁷ = o(n)`
-  and `Δ√n → ∞` hold while the MSE of `n V̂` tends to infinity. The corrected condition
-  `d_div³ d_out³/(Δ² n) → 0` gives consistency, and Lean proves it.
-- **Theorem 5.1** (unbiasedness of the variance estimator) holds for independent cluster designs
-  and is false for general designs (`thm_5_1_counterexample`). The §5.1 zero-covariance rule is
-  false for general designs as well (`zero_cov_rule_fails`).
-- **Appendix B.1's diagonal coefficient `b_ii`** has the wrong sign. A reader who implements the
-  estimator from the printed form gets a biased variance estimate, although the main theorems
-  hold for coefficients that solve the normal equations (`diag_solves`).
+- **Theorem 5.3's rate** and its consistency claim fail as printed. On a family computed in exact
+  arithmetic (`tests/test_exact_harshaw.py`, not Lean), `d_div³ d_out⁷ = o(n)` and `Δ√n → ∞` while the
+  MSE of `n V̂` grows; the limits are a hand argument. Lean proves consistency under
+  `d_div³ d_out³/(Δ² n) → 0` (`varHat_consistent`), under weaker conditions from a sharper variance
+  bound (`mse_vhat_le_sharp`, `varHat_consistent_sharp`), and under the printed conditions together
+  with `(d_div d_out)⁴ = O(n)` (`varHat_consistent_omega`).
+- **Corollary 5.4** holds with the printed condition on `Δ` and Theorem 4.3's growth condition
+  `d_div⁴ d_out¹⁰ = o(n)`; the corollary prints that condition with the degrees exchanged. Its proof
+  cites Theorem 5.3, so the Lean uses the sharper bound instead.
+- **Lemma B.5** exchanges the degrees of Theorem 5.3's condition in the same way. It is proved in its
+  printed form, `Var τ̂/V̂ → 1`, with the added condition `(d_div d_out)⁴ = O(n)`. Whether it or
+  Corollary 5.4 holds with the exponents exactly as printed is open.
+- **Theorem 5.1** (unbiasedness of the variance estimator) and **Proposition B.1** (the same for one
+  pair) hold for independent cluster designs and are false for general designs
+  (`thm_5_1_counterexample`, `prop_B_1_printed_false`), because §5.1 sets the weight to zero for
+  uncorrelated exposures. Without that rule both hold for any design. The zero-covariance rule
+  itself is false for general designs (`zero_cov_rule_fails`).
+- **Appendix B.1's diagonal coefficient `b_ii`** has the wrong sign, and the printed pair never
+  solves the paper's system (`paper_diag_not_solves`). The corrected closed forms do (`solves_C`).
 - **Proposition 5.2** holds under Assumptions 1 and 2, with the printed rate, once `𝓔` is read as the
   pairs with `det Σᵢⱼ = 0` (the paper prints `det Σᵢᵢ`, for which the claim is false):
-  `0 ≤ E[n V̂'] − n Var τ̂ ≤ 4M² |𝓔|/n` (`fallback_excess_le_cluster`). The argument before it does not:
+  `0 ≤ E[n V̂'] − n Var τ̂ ≤ 4M² |𝓔|/n` (`fallback_excess_le_cluster`). The argument before it fails:
   the off-diagonal fallback is not conservative term by term (`paper_fallback_anticonservative`). A
-  repaired fallback is conservative under any design, at the price of a factor `d_out` in the
-  excess (`varHat'_excess_le_cluster`, `excess_tight`).
-- **Lemma A.4** is proved for symmetric, pairwise dependency neighbourhoods, a stronger hypothesis than Ross's
-  that the errors of Theorem 4.3 satisfy, and gives the Wasserstein bound and limit in that
-  theorem's proof (`erl_wasserstein`, `erl_wasserstein_tendsto`).
-- **Lemma B.2's bound** holds, but the proof counts `C(2m, 2)` pairs from a `2m`-set, which is not
-  the set of dependent pairs: one coordinate can range over a neighborhood that misses the
-  clusters of `i` and `j`. Counting `2m·m + 2m·m` gives the printed `4m²`.
-- **Growth conditions.** Corollary 5.4 restates Theorem 4.3's `d_div⁴ d_out¹⁰ = o(n)` as
-  `d_out⁴ d_div¹⁰`, and Lemma B.5 restates `d_div³ d_out⁷` as `d_out³ d_div⁷`. Lemma B.5 also
-  states `Var τ̂/V̂ → 1`, while its Chebyshev step bounds the `V̂/Var τ̂` form.
-- **Smaller statements.** Proposition C.2 has sign errors in a reformulation, the §6 remark about
-  Bernoulli designs is false as stated, and the all-or-nothing variance in §7.1 is `1/4`, not `1`.
-  Proposition 7.1 is an identity up to the positive factor `p(1 − p)`, which does not change the
-  maximizers.
+  repaired fallback is conservative under any design, with a factor `d_out` in its excess bound
+  (`varHat'_excess_le_cluster`).
+- **Lemma A.4** is proved for symmetric, pairwise dependency neighbourhoods, a stronger hypothesis
+  than Ross's that the errors of Theorem 4.3 satisfy, and gives the Wasserstein bound and limit in
+  that theorem's proof (`erl_wasserstein`, `erl_wasserstein_tendsto`).
+- **Lemma B.2** holds (`covHat_errors_dep_degree`), but its proof counts `C(2m, 2)` pairs from a
+  `2m`-set, which is not the set of dependent pairs: one coordinate can range over a neighbourhood
+  that misses the clusters of `i` and `j`. Counting `2m·m + 2m·m` gives the printed `4m²`.
+- **Smaller statements.** Proposition C.2 has sign errors in a reformulation. The §6 remark is false
+  for independent Bernoulli assignment of the diversion units, and true if it means exposures in
+  `{0, 1}`. The all-or-nothing variance in §7.1 is `1/4`, not `1`. Proposition 7.1 is an identity up
+  to the positive factor `p(1 − p)`, which does not change the maximizers.
 - Sharpenings, not errors: Theorem 4.2 improves by a factor `d_out`, so `d_div d_out² = o(n)`
   suffices; Theorem 4.3 also gets a finite-sample Kolmogorov bound from Rinott's theorem, in a
   different metric from the paper's Wasserstein argument.

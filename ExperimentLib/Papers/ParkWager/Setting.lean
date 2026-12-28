@@ -65,7 +65,9 @@ lemma sum_treatInd_update_sub (z : U → Bool) (i : U) :
 
 /-- **With self-loops HT is biased.** If every unit is linked to every unit, itself included (the
 matrix that Lemma 2's construction produces from the constant graphon `1`), and `fᵢ(w, x) = x`,
-then `τ̄ = 0` but `E[τ̂_HT] = 1/n`, for every `π ∈ (0, 1)`. -/
+then `τ̄ = 0` but `E[τ̂_HT] = 1/n`, for every `π ∈ (0, 1)`. Here `τ̄` is the paper's displayed
+estimand, which holds the share `Rᵢ` fixed while `w` switches; toggling `Wᵢ` inside `Rᵢ` as well
+would give `1/n`. -/
 theorem loop_ht_bias [Nonempty U] (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) :
     (bern U π hπ0.le hπ1.le).E
         (htPW π (matShare (fun _ _ : U => (1 : ℝ))) (fun _ _ x => x))

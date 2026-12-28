@@ -5,12 +5,13 @@ Appendix E): the Gaussian-mixture boundary.
 * The last display of Step 1, with `V = Σ_j σ²_{j|j−1}` and the `N(0, η²)` mixing density,
   `∫ exp(λL − λ²V/2) dN(0, η²)(λ) = (1 + η²V)^{−1/2} exp(η²L²/(2(1 + η²V)))`, is
   `Statistics.Sequential.gauss_mixture_closed_form`.
-* `gauss_boundary_iff`: eq. (14) and the half-width of Theorem 4.1. The mixture is below `1/α`
-  iff `(L/t)² < ((1 + η²V)/(t²η²)) log((1 + η²V)/α²)`.
+* `gauss_boundary_iff`: the algebra in eq. (14) and the half-width of Theorem 4.1. The mixture is
+  below `1/α` iff `(L/t)² < ((1 + η²V)/(t²η²)) log((1 + η²V)/α²)`.
 
-The rest of Theorem 4.1 (Strassen-type strong approximation of the martingale by Gaussian sums,
-and the switch from the true to the estimated variance) is asymptotic and rests on results Mathlib
-does not have; see the note.
+`GaussianCoverage.lean` proves the probability statement of eq. (14), and
+`RelativeConsistency.lean` the switch from the true to the estimated variance (Step 3, repaired).
+Step 2's strong approximation is not proved; as printed, eq. (15) is false
+(`StrongApprox.lean`).
 -/
 module
 
@@ -24,8 +25,9 @@ open scoped NNReal
 namespace ExperimentLib
 namespace HamBojinovLindon
 
-/-- **Eq. (14).** For `t > 0`, `η² > 0`, `V ≥ 0` and `α > 0`, the mixture is below `1/α` iff
-`(L/t)² < ((1 + η²V)/(t²η²)) log((1 + η²V)/α²)`, the squared half-width of Theorem 4.1. -/
+/-- **The algebra in eq. (14).** For `t > 0`, `η² > 0`, `V ≥ 0` and `α > 0`, the mixture is
+below `1/α` iff `(L/t)² < ((1 + η²V)/(t²η²)) log((1 + η²V)/α²)`, the squared half-width of
+Theorem 4.1. -/
 theorem gauss_boundary_iff {V η2 α L t : ℝ} (hV : 0 ≤ V) (hη : 0 < η2) (hα : 0 < α)
     (ht : 0 < t) :
     √(1 / (1 + η2 * V)) * Real.exp (η2 * L ^ 2 / (2 * (1 + η2 * V))) < 1 / α ↔

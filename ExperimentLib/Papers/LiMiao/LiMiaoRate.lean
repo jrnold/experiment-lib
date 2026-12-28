@@ -2,7 +2,7 @@
 JRN-670: the rates of arXiv:2505.20780v2 (Theorems 2(ii) and 3) for the pair Horvitz–Thompson
 estimator under Bernoulli assignment. See `docs/notes/dyadic-proof-check.md` ("paper B").
 
-With outcomes bounded by `K` (Assumption 2), treatment probabilities at least `P₁` and control
+With outcomes bounded by `K` (Assumption 3), treatment probabilities at least `P₁` and control
 probabilities at least `P₀`, and the paper's counterfactual degrees `|N_i(b)|` (`nbrD`), with
 `d₁(b)` their mean (`avgDeg`) and `d₂(b)` the mean of their squares (`sqDeg`):
 
@@ -223,7 +223,7 @@ lemma prod_term_le (i j : U) :
 
 include hp0 hp1 hK hP1 hP0 hP1p hP0q in
 /-- **The variance bound behind Theorem 2(ii)** (Bernoulli assignment). With [probabilities in
-`(0, 1)`](hyp:hp0,hp1), [outcomes bounded by `K`](hyp:hK) (Assumption 2), [treatment probabilities
+`(0, 1)`](hyp:hp0,hp1), [outcomes bounded by `K`](hyp:hK) (Assumption 3), [treatment probabilities
 at least `P₁ > 0`](hyp:hP1,hP1p) and [control probabilities at least `P₀ > 0`](hyp:hP0,hP0q),
 [`Var(τ̂_HT) ≤ (8K²/n)(d₂(1)/P₁ + d₂(0)/P₀ + d₁(1)/P₁² + d₁(0)/P₀²)`](goal), with the paper's
 counterfactual degrees. -/

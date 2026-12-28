@@ -486,7 +486,7 @@ def test_theorem5_not_op1():
 
 
 # ---------------------------------------------------------------------------------------------
-# The corrected scale `n/max_b d_2(b)`: spot checks of v1's variance bound (not formalized)
+# The corrected scale `n/max_b d_2(b)`: closed forms on the complete graph and the matching
 
 
 def complete_hat_closed(n, t):
@@ -514,9 +514,9 @@ def binom_var(n, f):
 
 def test_corrected_scale_complete_graph():
     """On the complete graph `d_2 = (n - 1)^2`, so the corrected scale is `n/(n - 1)^2`. Both
-    `Var(varHat)` and `Var(varHatAdj(n - 1))` stay bounded, so the scaled variance, the hypothesis
-    of `tendsto_Pr_varHat_dev_ge` and `tendsto_Pr_varHatAdj_le_var_sub`, goes to 0 like `1/n^2`. The paper's bound
-    `Var(varHat) <= C max d_2 d_inf^2 / n^3` is of order `n` here, so it holds with room."""
+    `Var(varHat)` and `Var(varHatAdj(n - 1))` stay bounded, so the scaled variance goes to 0 like
+    `1/n^2`. The bound `Var(varHat) <= C max d_2 d_inf^2 / n^3` (`var_varHat_le`) is of order `n`
+    here, so it holds with room."""
     prev = None
     for n in (10, 40, 160, 640):
         s2 = F(n, (n - 1) ** 2) ** 2
@@ -533,11 +533,173 @@ def test_corrected_scale_complete_graph():
 def test_corrected_scale_matching():
     """The matching of the Lean witness (`WitnessMatching.lean`): `varHat` and `varHatAdj(1)` are
     `C/N^2` times a sum of `N/2` independent indicators of probability 1/2, so
-    `N^2 Var = C^2/(8N)` exactly, below the Lean bound `C^2/(2N)` (which uses `Var <= 1` per
-    indicator)."""
+    `N^2 Var = C^2/(8N)` exactly."""
     for n in (4, 6, 8):
         p = [F(1, 2)] * n
         Y = matching_outcome(n, n // 2)
         for est, C in ((lambda z: var_hat(p, Y, z), 64), (lambda z: var_hat_adj(p, 1, Y, z), 96)):
             _, v = moments(p, est)
             assert n**2 * v == F(C**2, 8 * n)
+
+
+# ---------------------------------------------------------------------------------------------
+# The degree bound on the variance of the variance estimators (`LiMiaoVarianceBound.lean`)
+
+
+def max_deg(Y, b):
+    return max(nbr_d(Y, i, b) for i in range(len(Y)))
+
+
+def coordinate_bound(p, Y, delta, K):
+    """The change of `n^2 varHatAdj` when unit `u` flips is at most
+    `sum_b (8K^2/c^4)(2 d_inf(b) + delta) |N_u(b)|` (`arm_change_le`)."""
+    c = min(min(p), min(1 - x for x in p))
+    return [
+        sum(8 * F(K) ** 2 / c**4 * (2 * max_deg(Y, b) + delta) * nbr_d(Y, u, b) for b in (0, 1))
+        for u in range(len(p))
+    ]
+
+
+@pytest.mark.parametrize("seed", range(16))
+def test_variance_bound(seed):
+    """`var_varHat_le` and `var_varHatAdj_le`, with the one-unit changes behind them."""
+    rng = random.Random(900 + seed)
+    n = rng.randint(2, 5)
+    K = rng.randint(1, 3)
+    p = [F(rng.randint(2, 8), 10) for _ in range(n)]
+    c = min(min(p), min(1 - x for x in p))
+    Y = random_outcome(rng, n, K, rng.choice([0.2, 0.5, 0.9]))
+    top = max(max_deg(Y, 0), max_deg(Y, 1))
+    ests = [(0, lambda z: var_hat(p, Y, z)), (top, lambda z: var_hat_adj(p, top, Y, z))]
+    for delta, est in ests:
+        table = {z: est(z) for z, _ in assignments(p)}
+        change = coordinate_bound(p, Y, delta, K)
+        for z in table:
+            for u in range(n):
+                flipped = z[:u] + (1 - z[u],) + z[u + 1 :]
+                assert n**2 * abs(table[z] - table[flipped]) <= change[u]
+        _, v = moments(p, lambda z: table[z])
+        assert v <= sum(x**2 for x in change) / F(n) ** 4
+        assert v <= F(128 * K**4) / (c**8 * n**3) * sum(
+            (2 * max_deg(Y, b) + delta) ** 2 * sq_deg(Y, b) for b in (0, 1)
+        )
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_adjusted_estimator_is_monotone_in_delta(seed):
+    """`varHatAdj_mono`: nondecreasing in `Delta` on every assignment, so Theorem 6 needs no upper
+    bound on `Delta`."""
+    rng = random.Random(1000 + seed)
+    n = rng.randint(2, 4)
+    p = random_probs(rng, n)
+    Y = random_outcome(rng, n, 2, 0.6)
+    for z, _ in assignments(p):
+        vals = [var_hat_adj(p, d, Y, z) for d in (-1, 0, F(1, 2), 3)]
+        assert vals == sorted(vals)
+
+
+# ---------------------------------------------------------------------------------------------
+# Section 4: nonnegative effects do not make `varHat` asymptotically conservative
+
+
+def test_section4_identities():
+    """On the complete graph with outcomes 1 and `T^2 = (2t - n)^2/n`:
+    `varHat - Var = 16(3n - 5)(T^2 - 1)/n` and
+    `varHatAdj(n - 1) - Var = 8((4n - 5) T^2 - (3n - 4))/n`."""
+    for n in range(3, 60):
+        sig2 = F(16 * (n - 1) ** 2, n)
+        for t in range(n + 1):
+            t2 = F((2 * t - n) ** 2, n)
+            assert complete_hat_closed(n, t) - sig2 == F(16 * (3 * n - 5), n) * (t2 - 1)
+            assert complete_adj_closed(n, t) - sig2 == F(8, n) * ((4 * n - 5) * t2 - (3 * n - 4))
+
+
+def test_section4_counterexample():
+    """Every pair effect is 0, so the paper's sentence applies, but `Pr(varHat >= Var)` tends to
+    `2(1 - Phi(1)) = 0.3173`, not 1. In expectation `varHat` is exactly unbiased here."""
+    limit = 1 - math.erf(1 / math.sqrt(2))
+    assert abs(limit - 0.317311) < 1e-6
+    for n in (100, 300, 1000, 3000, 6000):
+        sig2 = F(16 * (n - 1) ** 2, n)
+        num = sum(math.comb(n, t) for t in range(n + 1) if complete_hat_closed(n, t) >= sig2)
+        pr = float(F(num, 2**n))
+        assert abs(pr - limit) <= 1 / math.sqrt(n), (n, pr)
+    for n in (4, 10, 50):
+        e = sum(F(math.comb(n, t), 2**n) * complete_hat_closed(n, t) for t in range(n + 1))
+        assert e == F(16 * (n - 1) ** 2, n)
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_section4_nonnegative_effects_in_expectation(seed):
+    """`varHat_conservative_of_nonneg`: nonnegative effects give `E varHat >= Var`."""
+    rng = random.Random(1100 + seed)
+    n = rng.randint(2, 4)
+    p = random_probs(rng, n)
+    Y = random_outcome(rng, n, 2, 0.6)
+    for i in range(n):
+        for j in range(n):
+            Y[i][j][1][1] = max(Y[i][j][1][1], Y[i][j][0][0])
+    _, v = moments(p, lambda z: pair_ht(p, Y, z))
+    assert moments(p, lambda z: var_hat(p, Y, z))[0] >= v
+
+
+# ---------------------------------------------------------------------------------------------
+# Theorem 5, the Lean counterexample: control outcomes -1 on m pairs
+
+
+@pytest.mark.parametrize(("pairs", "m"), [(1, 1), (2, 1), (3, 1), (4, 2), (4, 1)])
+def test_sparse_matching(pairs, m):
+    """`varHat = (8/n) tauhat` (`varHat_sparseY`), `Var(tauhat) >= 6/n` (`var_sparseY_ge`), and the
+    degrees `d_2(1) = 1`, `d_2(0) = m/pairs`."""
+    n = 2 * pairs
+    p = [F(1, 2)] * n
+    Y = matching_outcome(n, m)
+    for k in range(m):
+        i, j = 2 * k, 2 * k + 1
+        Y[i][j][0][0] = Y[j][i][0][0] = F(-1)
+    for z, _ in assignments(p):
+        assert var_hat(p, Y, z) == F(8, n) * pair_ht(p, Y, z)
+    _, v = moments(p, lambda z: pair_ht(p, Y, z))
+    assert v == F(6 * (n - 2 * m) + 8 * 2 * m, n**2)
+    assert v >= F(6, n)
+    assert sq_deg(Y, 1) == 1 and sq_deg(Y, 0) == F(m, pairs)
+    assert max_deg(Y, 1) == max_deg(Y, 0) == 1
+
+
+# ---------------------------------------------------------------------------------------------
+# The plug-in degree: a mean above the maximum degree is not a probability statement
+
+
+def test_plug_in_degree_can_miss_the_maximum():
+    """A ring with outcomes in both arms, plus a hub with `L` control-only partners. Whenever the
+    hub is treated the plug-in degree is at most `2/p^2`, below `d_inf(0) >= L`, although its mean
+    is at least `L`."""
+    n, L = 11, 9
+    p = [F(1, 2)] * n
+    Y = [[[[F(0)] * 2 for _ in range(2)] for _ in range(n)] for _ in range(n)]
+    for i in range(n):
+        j = (i + 1) % n
+        Y[i][j][1][1] = Y[i][j][0][0] = F(1)
+    for j in range(1, L + 1):
+        Y[0][j][0][0] = F(1)
+    assert max_deg(Y, 0) == L + 1
+
+    def d_hat(z):
+        return max(
+            sum(
+                4
+                for j in range(n)
+                if j != i
+                and z[i] == z[j]
+                and (Y[i][j][z[i]][z[j]] != 0 or Y[j][i][z[j]][z[i]] != 0)
+            )
+            for i in range(n)
+        )
+
+    mean = F(0)
+    for z, w in assignments(p):
+        d = d_hat(z)
+        mean += w * d
+        if z[0]:
+            assert d <= 8 < L
+    assert mean >= max_deg(Y, 0)

@@ -13,8 +13,10 @@ The limit matches the paper: `Kₙ` converges to `L ≡ 1`, and for this `f` the
 outcome functions are `shareOutcome`
 (`Statistics/DesignBased/AnonymousInterference/Examples.lean`).
 
-Two smaller witnesses: the remark after Definition 3 (`edgeDensity_tendsto`) along the graphs of
-`gap_sequence`, and Lemma 10(a) (`interpret_a`) at `ρₙ = 2`, `α = 0`.
+Two smaller witnesses, for the forms with matrices or bare sequences: `edgeDensity_tendsto` along
+the graphs of `gap_sequence`, and `interpret_a` at `ρₙ = 2`, `α = 0`. The witnesses for the
+paper's own statements are `isolateFirst_edgeDensity` and `isolateFirst_tendsto` (`Kernel.lean`) and
+`interpret_complete` (`DegreeProfile.lean`).
 -/
 module
 

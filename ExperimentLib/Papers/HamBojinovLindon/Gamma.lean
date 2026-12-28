@@ -4,14 +4,15 @@ The truncated gamma mixing density of Theorem 3.2 of Ham, Lindon, Tingley and Bo
 `f(λ) = δ^δ e^{−δ(1−λ)} (1 − λ)^{δ−1}/(Γ(δ) − Γ(δ, δ))` on `(0, 1)`.
 
 * `gammaLower δ = ∫_0^δ e^{−v} v^{δ−1} dv`, the lower incomplete gamma function `γ(δ, δ)`. By the
-  definition of the upper incomplete gamma function, `Γ(δ) − Γ(δ, δ) = γ(δ, δ)`; Mathlib has `Γ`
-  but not `Γ(·, ·)`, so the normalizer is kept as this integral. `gammaLower_pos`: it is positive.
+  definition of the upper incomplete gamma function, `Γ(δ) − Γ(δ, δ) = γ(δ, δ)`
+  (`gammaLower_eq` in `Kummer.lean`, with PaperLib's `Real.upperIncompleteGamma`).
+  `gammaLower_pos`: it is positive.
 * `integral_gammaDensity`: `∫_0^1 f = 1` (substitute `u = 1 − λ`, then `v = δu`), so `f` is a
   probability density on `(0, 1)` for every `δ > 0`.
 * `gammaDensity_mul_exp`: for `λ ∈ (0, 1)`,
   `f(λ) exp(λA + ψ(λ)B) = (δ^δ e^{−δ}/γ(δ,δ)) e^{λ(A + B + δ)} (1 − λ)^{B + δ − 1}`, Appendix D's
   integrand identity. Its integral over `(0, 1)` is `₁F₁(1; B + δ + 1; A + B + δ)/(B + δ)` by
-  Euler's integral for Kummer's function (checked by hand; Mathlib has no `₁F₁`).
+  Euler's integral for Kummer's function (`VFun_eq_kummerM` in `Kummer.lean`).
 * `gammaWeight δ`: `f` extended by zero outside `(0, 1)`; measurable, nonnegative, integral `1`.
 -/
 module

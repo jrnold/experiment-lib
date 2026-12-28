@@ -1,8 +1,8 @@
 # Proof check: Deng, Li, Zhang, Wang & Chen, aggregated dyadic data (arXiv:2402.12653)
 
 **Date:** 2026-12-03 (JRN-594, Lean milestone M29). Split on 2026-12-22 from
-`docs/notes/dyadic-proof-check.md`, which now covers only Li, Deng, Wang & Miao (arXiv:2505.20780),
-called **paper B** here. This paper is **paper A**.
+`docs/notes/dyadic-proof-check.md`, which now covers only Li, Deng, Wang & Miao (arXiv:2505.20780).
+Re-derived and graded on 2026-12-22, with the fixes applied on 2026-12-23 (JRN-714; see "Review").
 
 **Source.** arXiv:2402.12653v1, "Unbiased estimation for total treatment effect under interference
 using aggregated dyadic data" (the only version). Read in full: Sections 1 to 5 and Appendix A
@@ -11,22 +11,22 @@ using aggregated dyadic data" (the only version). Read in full: Sections 1 to 5 
 Read from: LaTeX source (this backfill, 2026-12-22, `~/data/experiment-lib/papers/2402.12653/src/main.tex`).
 How the original check of 2026-12-03 read the paper is unrecorded.
 
-**Method.** Every claim in the table was derived by hand, checked by exact enumeration, and then
+**Method.** Every claim in the Summary table was derived by hand, checked by exact enumeration, and
 proved in Lean: `ExperimentLib/Papers/DengLi/` for the paper, `ExperimentLib/Core/Dyadic/` for the
-paper-independent results. `tests/test_exact_dyadic.py` covers both papers (`fractions.Fraction`;
+paper-independent results. A finding that rests on something other than Lean says so where it is made. `tests/test_exact_dyadic.py` covers both papers (`fractions.Fraction`;
 designs are probability tables over all assignments of 2 to 6 units).
 
 **Setup.** `Y_ij(z_i, z_j)` is the interaction from `i` to `j`, for `i ≠ j`. Per unit,
 `τ = (1/n) ∑_{i≠j} (Y_ij(1,1) − Y_ij(0,0))`. One pair has a sender effect
 `β_ij = Y_ij(1,0) − Y_ij(0,0)`, a receiver effect `γ_ij = Y_ij(0,1) − Y_ij(0,0)` and an interaction
-`ζ_ij`, and `B, G, I` are their sums over ordered pairs divided by `n`, so `τ = B + G + I`. Paper
-A's linear model is this setup and nothing more (`exists_linPair`). Its `p` and `π` (enrollment and
+`ζ_ij`, and `B, G, I` are their sums over ordered pairs divided by `n`, so `τ = B + G + I`. The
+paper's linear model is this setup and nothing more (`exists_linPair`). Its `p` and `π` (enrollment and
 treatment given enrollment) are `e` and `π` here.
 
 ## Summary
 
-Status **True** means true as printed. "Theirs" means the papers state it, "ours" that I did not
-find it in the texts listed above.
+Status **True** means true as printed. "Theirs" means the paper states it, "ours" that I did not
+find it in the paper.
 
 | Claim | Origin | Status | Lean |
 |---|---|---|---|
@@ -35,11 +35,13 @@ find it in the texts listed above.
 | §3.3: with self-pairs the sum's bias at `1/2` is the mean self effect | theirs | **True** | `dl_selfPair_bias_half`; any `π`: `dl_selfPair_bias` |
 | §3.3: even with self-pairs the sum improves on the received contrast | theirs | **False** | `selfPair_counterexample` |
 | Props. 3.3 and 3.4, Theorem 3.2: bias `−(1 − 2eπ) I` | theirs | **True** for independent enrollment | `E_enrollRecv_userEnroll`, `E_enrollSent_userEnroll`, `E_enrollSum_sub_tauP_userEnroll`, `E_enrollSum_userEnroll`; any enrollment design: `E_enrollSum` |
+| after Theorem 3.2: the sum is biased when `e < 1` and `I ≠ 0` | theirs | **False** at `eπ = 1/2` | `remarkPair_enrollSum_unbiased` |
 | display after Theorem 3.2: difference of the two biases | theirs | **Wrong sign** | `remark_difference_sign` |
 | after Theorem 3.2: the sum's absolute bias is smaller than the received contrast's | theirs | **False** | `remarkPair_enrollSum_biased`; exact condition `abs_bias_sum_le_iff`; sufficient `abs_bias_sum_le_of_same_sign` |
 | Theorem 3.3: the printed bias against the printed expectation | theirs | **Contradict each other** unless `π = 1/2`, `σ̄ = 0` or `I = 0` | `statedExpCluster_sub_eq_statedBias_iff` |
-| Theorem 3.3 and Props. 3.5, 3.6: expectation with `σ̄` | theirs | **False** in general; right with the interaction's within-cluster share | `E_enrollSum_sub_tauP_unitDesign`, `E_enrollSum_eq_statedExpCluster_share`, `E_enrollSum_eq_statedExpCluster_iff`, `statedBiasCluster_counterexample`, `path_counterexample` |
-| after Theorem 3.3: enrolling clusters lowers the absolute bias | theirs | **False** in general; true for `π ≤ 1/2` and interactions of one sign | `cluster_enrollment_counterexample`, `cluster_enrollment_abs_bias_le`, `cluster_enrollment_gain` |
+| Theorem 3.3 and Props. 3.5, 3.6: expectation with `σ̄` | theirs | **False** in general; right with the interaction's within-cluster share | `E_enrollSum_sub_tauP_unitDesign`, `E_enrollSum_eq_statedExpCluster_share`, `E_enrollSum_eq_statedExpCluster_iff`, `E_enrollRecv_and_enrollSent_unitDesign`, `statedBiasCluster_counterexample`, `path_counterexample`, `statedRecvSentCluster_counterexample`; right with `σ̄` for equal interactions and equal contact counts: `E_enrollSum_eq_statedExpCluster_of_regular` |
+| after Theorem 3.3: enrolling clusters lowers the absolute bias | theirs | **False** in general; it is not raised for `π ≤ 1/2` and interactions of one sign | `cluster_enrollment_counterexample`, `cluster_enrollment_abs_bias_le`, `cluster_enrollment_gain` |
+| after Theorem 3.3: enrolling clusters costs no statistical power | theirs | **False** as a claim about the variance at every outcome table: `93/2` against `273/10`, both designs unbiased | `two_stage_variance_counterexample` |
 | The received and sent contrasts are the ADE and AIE of the received metric, and the sum is `f′(p)` with `f` quadratic | ours | **True** | `E_recvHT_eq_ade`, `E_sentHT_eq_aie`, `bernPoly_mean_recv`, `E_sumHT_eq_deriv` |
 | Partial enrollment does not bias the pair estimator: enrolled pairs alone, weighted by their pair enrollment probability, are unbiased for the population's `τ` | ours | **True** for any enrollment design that enrolls every pair with positive probability | `E_pairEnroll` |
 
@@ -65,7 +67,7 @@ settings:
     random: 'cluster enrollment and unit treatment W'
     fixed: 'potential pair outcomes and the graph, and the clusters'
     law: 'each cluster enrolled with probability p (read as independent), enrolled units treated by independent Bernoulli(pi) coins'
-    results: ['Propositions 3.5 and 3.6', 'Theorem 3.3', 'Remark after Theorem 3.3', 'Statistical power of two-stage enrollment']
+    results: ['Propositions 3.5 and 3.6', 'Theorem 3.3', 'Remark after Theorem 3.3', 'Statistical power of two-stage enrollment', 'Sample variance for inference']
   numerical:
     random: 'assignments in the simulations and the Weixin experiment'
     fixed: 'the generated coefficients in the simulations'
@@ -376,9 +378,19 @@ results:
     source: "own"
     statement: |
       From equations \eqref{equa:bias_sub} and \eqref{equa:bias_cluster_sub}, we can observe that the absolute bias of the estimator $\hat{\tau}_c(p, \pi)$ in the two-stage experiment is reduced by $\frac{\bar{\sigma}(1-2p\pi)}{n} \sum_{i \neq j}\zeta_{i,j}$ compared to the absolute bias of the estimator $\hat{\tau}(p, \pi)$ in the simple randomized experiment. This indicates that the two-stage experiment can further reduce the bias of the estimator without sacrificing any statistical power. This is a significant finding, as it suggests that a two-stage experimental design can provide more accurate estimates of the treatment effect, thereby improving the reliability of our results. In practical applications, the value of $\bar{\sigma}$ typically falls between  $30\%$ to $40\%$ \cite{kakhki}, meaning that the bias can be reduced by a minimum of 30\%.
-      Several potential avenues exist for extending our current work. Firstly, we have not yet presented the variance properties of these estimators. In practical applications, we utilize the sample variance of $Y_i$ and $D_i$ to facilitate statistical inference. Our simulation findings suggest that the sample variance provides a reasonably accurate estimate of the true variance. Future work could involve deriving the expression for the variance of these estimators, demonstrating the convergence rate, and proposing alternative estimators for variance within a dyadic data structure.
     inherits: ['Assumption A2', 'Equation (7)']
     depends_on: ['Theorem 3.3']
+    readings:
+      - choice: 'what "statistical power" refers to, when the paper gives no test and no variance'
+        reading: 'the variance of tau_c is no larger than that of tau at the same p and pi, for all outcomes'
+        evidence: 'the sentence compares the two designs with no condition on the outcomes; at equal means a larger variance is a loss of precision'
+  - label: 'Sample variance for inference'
+    kind: 'result'
+    source: "own"
+    statement: |
+      Several potential avenues exist for extending our current work. Firstly, we have not yet presented the variance properties of these estimators. In practical applications, we utilize the sample variance of $Y_i$ and $D_i$ to facilitate statistical inference. Our simulation findings suggest that the sample variance provides a reasonably accurate estimate of the true variance. Future work could involve deriving the expression for the variance of these estimators, demonstrating the convergence rate, and proposing alternative estimators for variance within a dyadic data structure.
+    inherits: ['Assumption A2', 'Equation (7)']
+    depends_on: ['Equations (11) to (13)']
     readings: []
   - label: 'Simulations and applications'
     kind: 'result'
@@ -415,7 +427,7 @@ sum is
 E[received + sent] = τ + (1/n) ∑_{i≠j} (p_i + p_j − 1) ζ_ij,
 ```
 
-which is `τ + (2p − 1) I` at a common `p`. Paper A has the common-`p` case.
+which is `τ + (2p − 1) I` at a common `p`. The paper has the common-`p` case.
 
 **Through M22 (arXiv:2104.03802).** Let `f(t)` be the mean of what users receive when everyone is
 treated independently with probability `t`. It is `f(0) + t(B + G) + t² I` (`bernPoly_mean_recv`),
@@ -426,9 +438,13 @@ sum targets `f′(p) = τ + (2p − 1) I`, and at `p = 1/2` the slope of a quadr
 its secant slope `f(1) − f(0) = τ`.
 
 **Self-pairs.** If users also have an outcome of their own, `s_i(z_i)`, it enters both contrasts. At
-`π = 1/2` the sum's bias is the mean self effect, as paper A says. It adds that the sum still
-improves on the received contrast and leaves the proof to the reader. With no pair outcomes and
-`s_i(z) = z`, the received contrast has bias 0 and the sum has bias 1.
+`π = 1/2` the sum's bias is the mean self effect, as the paper says; at any `π` it is `(2π − 1) I`
+plus the mean self effect (Lean, `dl_selfPair_bias`). The paper adds that the sum still improves on
+the received contrast and leaves the proof to the reader. With no pair outcomes and `s_i(z) = z`, the
+received contrast has bias 0 and the sum has bias 1 (Lean, `selfPair_counterexample`). The failure is
+not special to having no pair outcomes: at `π = 1/2` the received contrast has bias `−(B + I/2)`, so
+the sum is worse whenever the mean self effect exceeds `|B + I/2|` in absolute value (hand
+derivation, checked by exact enumeration on random outcomes).
 
 ## 2. Partial enrollment
 
@@ -441,10 +457,15 @@ E[sum] − τ = −(1/n) ∑_{i≠j} (1 − 2π P(V_i = V_j = 1)/e) ζ_ij       
 ```
 
 The design matters only through the pair enrollment probabilities. Independent users give `e²` and
-paper A's `−(1 − 2eπ) I`. The paper enrolls "a proportion" of users; if that means a fixed number
+the paper's `−(1 − 2eπ) I`. The paper enrolls "a proportion" of users; if that means a fixed number
 `n₁`, replace `e` by `(n₁ − 1)/(n − 1)` in the formula.
 
-**The remark after Theorem 3.2.** Write `r = eπ`. The received contrast has bias `−(B + (1 − r) I)`
+**When a subset is not biased.** The text after Theorem 3.2 says that the sum is biased when `p < 1`,
+given `I ≠ 0`. The bias `−(1 − 2eπ) I` vanishes at `eπ = 1/2`, for example at `e = 4/5`, `π = 5/8`
+(Lean, `remarkPair_enrollSum_unbiased`). The statement is right for `eπ ≠ 1/2`, in particular
+whenever `π ≤ 1/2` and `e < 1`.
+
+**The comparison after Theorem 3.2.** All of this paragraph is proved in Lean. Write `r = eπ`. The received contrast has bias `−(B + (1 − r) I)`
 and the sum has bias `−(1 − 2r) I`. The received bias minus the sum's bias is `−(B + r I)`, and the
 paper prints `+(B + r I)`. It concludes that the sum's absolute bias is always smaller.
 
@@ -463,7 +484,7 @@ enrolled is treated together with probability `π²` and in control together wit
 `(1 − π)²`, whatever the enrollment design. Weight enrolled pairs by `1/(P(V_i = V_j = 1) π²)` and
 `−1/(P(V_i = V_j = 1)(1 − π)²)` and the mean is the whole population's `τ`.
 
-## 3. Enrolling whole clusters (paper A, Theorem 3.3)
+## 3. Enrolling whole clusters (Theorem 3.3)
 
 Clusters are enrolled independently with probability `e`, and users inside them are treated with
 probability `π`. Two users of one cluster are both enrolled with probability `e`, two users of
@@ -475,7 +496,7 @@ E[sum] − τ = −(1 − 2π) I_in − (1 − 2eπ)(I − I_in)                
 ```
 
 Pairs inside a cluster behave as in a full-population experiment, pairs across clusters as in
-Theorem 3.2. The paper prints two formulas:
+Theorem 3.2. The findings of this section rest on Lean unless they say otherwise. The paper prints two formulas:
 
 ```
 expectation:  E[sum] = B + G + 2π(σ̄ + (1 − σ̄) e) I
@@ -484,7 +505,10 @@ bias:         −(1 − 2eπ)(1 − σ̄) I
 
 1. **They contradict each other.** The expectation implies the bias `−(1 − 2π(σ̄ + (1 − σ̄) e)) I`.
    The difference between the two is `(2π − 1) σ̄ I`, so they agree iff `π = 1/2`, `σ̄ = 0` or
-   `I = 0`. (The left side of the bias display also names the sent contrast instead of the sum.)
+   `I = 0`. (The left side of the bias display also names the sent contrast instead of the sum.) The case
+   `e = 1` shows it plainly: everyone is enrolled, so Theorem 3.1's bias `−(1 − 2π) I` applies, and
+   the printed bias is `−(1 − 2π)(1 − σ̄) I` (exact computation: `−6/5` against `−4/5` for four
+   users, `Y_ij = z_i z_j`, `π = 3/10`).
 2. **`σ̄` is the wrong share.** The expectation is right with `I_in/I`, the share of the
    *interaction* inside clusters. `σ̄` is the average over users of the share of their *contacts*
    inside clusters. For `e < 1` the printed expectation holds iff `σ̄ I = I_in`.
@@ -492,7 +516,9 @@ bias:         −(1 − 2eπ)(1 − σ̄) I
 **Counterexample.** Four users in two clusters of two,
 `Y_ij = 1 + z_i + z_j + z_i z_j·1(same cluster)`, `π = 1/2`, `e = 1/5`. The true bias is 0: all of
 the interaction is inside clusters. Both of the paper's formulas give `−8/15 ≈ −0.533`, with
-`σ̄ = 1/3`.
+`σ̄ = 1/3`. The same instance refutes Propositions 3.5 and 3.6: the received and the sent contrast
+both have mean `7/2`, and the propositions print `97/30`
+(`statedRecvSentCluster_counterexample`).
 
 *The definition of `σ̄`.* The paper says "the proportion of each user's friends within the same
 cluster relative to their total number of friends", and the graph's edges are the pairs with an
@@ -501,48 +527,455 @@ nothing else, one could say that only pairs inside clusters are friends; then `�
 formula is right. The main effects above rule that out: every ordered pair has a nonzero outcome in
 all four cells, so all three other users are friends and `σ̄ = 1/3`. The displayed formula for `σ̄`
 counts all cluster-mates of `i` in the numerator, friends or not and possibly `i` itself. Counting
-`i` gives `σ̄ = 2/3` and a printed bias of `−4/15`. No value but 1 gives the right answer.
+`i` gives `σ̄ = 2/3` and a printed bias of `−4/15` (exact computation). No value but 1 gives the right
+answer.
 
 **Equal effects are not enough.** If every contact has the same interaction, `I_in/I` is the share
 of contacts inside clusters pooled over users, and `σ̄` averages the users' shares. They agree when
-all users have the same number of contacts (`sigmaBar_mul_inter_of_regular`). On the path
+all users have the same number of contacts (`sigmaBar_mul_inter_of_regular`), and then the printed
+expectation is right (`E_enrollSum_eq_statedExpCluster_of_regular`); the printed bias still
+contradicts it as in point 1. On the path
 `0 − 1 − 2 − 3` cut in the middle `σ̄ = 3/4`, the pooled share is `2/3`, the bias at `π = 1/2`,
 `e = 1/5` is `−2/5` and the printed one is `−3/10`.
 
 **The printed proof is of something else.** The last lines of the proofs of Propositions 3.5 and 3.6
 have a main-effect term `β_ij σ̄` (or `γ_ij σ̄`) and `σ̄ + (1 − σ̄) eπ` as the factor on `ζ_ij`.
 Those are the means when whole clusters are *treated* together, and they differ from the
-propositions.
+propositions (read from the source and re-derived by hand).
 
 **Does enrolling clusters help?** It moves the mean by `2π(1 − e) I_in` (`cluster_enrollment_gain`),
 not by the paper's `σ̄(1 − 2eπ) I`. If `π ≤ 1/2` and the interactions inside and across clusters
-have the same sign, the absolute bias goes down. With interaction `1` inside clusters and `−1/2`
+have the same sign, the absolute bias does not go up (`cluster_enrollment_abs_bias_le`). With interaction `1` inside clusters and `−1/2`
 across, `I = 0`: enrolling users is unbiased, and enrolling clusters has bias `4/5` (`π = 1/2`,
-`e = 1/5`).
+`e = 1/5`; `cluster_enrollment_counterexample`). The condition `π ≤ 1/2` matters too: with all of the
+interaction inside clusters (`I = I_in = 1`), `e = 1/10` and `π = 19/20`, the absolute bias is `0.81`
+for users and `0.90` for clusters (exact arithmetic from the two bias formulas). The paper's "minimum
+of 30%" reduction rests on the rejected `σ̄` formula; at `π = 1/2` the relative reduction is `I_in/I`.
+
+**Power.** The paper says that the two-stage experiment reduces the bias "without sacrificing any
+statistical power", and gives no variance. The variance can go up. Take four users in two clusters
+of two, `Y_ij = z_j`, and `π = 1/2`. There is no interaction, so both designs are unbiased for
+`τ = 3`.
+
+| `e` | variance, users enrolled | variance, clusters enrolled | rests on |
+|---|---|---|---|
+| `1/5` | `273/10` | `93/2` | Lean (`two_stage_variance_counterexample`) and exact enumeration |
+| `1/2` | `57/4` | `39/2` | exact enumeration |
+
+`D_i` sums the outcomes of other users, and enrolling clusters correlates their enrollment with that
+of `i`. This compares the variances of the sum estimator at one outcome table. It is not a
+calculation of the power of a test, and it does not say that clusters have the larger variance for
+every outcome: with outcomes that nobody's treatment affects, the two variances are equal in the
+same instance (exact enumeration).
+
+## Slips in the printed proofs and text
+
+None affects a result. All were checked against the LaTeX.
+
+- Proof of Proposition 3.3, item 2: `E(V_i W_i W_j) = p²π` should be `p²π²`. The next display uses the
+  right value.
+- Proof of Proposition 3.4, control sum: `V_i(1 − W_j)` should be `V_i(1 − W_i)`.
+- Proof of Proposition 3.6: the first expectation display has `β_ji` and `γ_ji` where the terms are
+  `β_ij` and `γ_ij`. Its last line has the larger problem described in section 3.
+- The text before equation (13) defines the sum as `τ̂¹ + τ̂¹`; the display has `τ̂¹ + τ̂²`.
+- The bias display of Theorem 3.3 has `τ̂²_c` for `τ̂_c`.
+
+## A gap in Table 1
+
+This is a remark on the reporting, not an error in a result, and rests on arithmetic from the
+printed table. Equation (13) makes `τ̂ = τ̂¹ + τ̂²` on every data set, but Table 1 has
+`−0.605% + 3.498% = 2.893%` against `0.621%`, and `−0.712% + 3.381% = 2.669%` against `0.678%`. The
+half-widths cannot be on one scale either: the standard deviation of a sum is at least the difference
+of the two standard deviations, and `1.198 − 0.255 = 0.943` exceeds the printed `0.5` (`0.822` for the
+second metric). So the columns are on different scales or baselines. The paper says only that each
+metric was re-scaled to make the interval of `τ̂` one unit wide.
 
 ## Severities
 
-The results index (`ExperimentLib/Papers/DengLi/Paper.lean`, `docs/notes/results-index.md`) records a
-verdict and a severity per result. This list is the source for the severities; the tags must agree
-with it. Results not listed have severity `none`. Definitions of the levels are in the README
-("Results index").
+The tags in `ExperimentLib/Papers/DengLi/Paper.lean` record a verdict and a severity per result. This
+list is the source for the severities; the tags must agree with it. Results not listed have severity `none`. Definitions of the levels are in the root
+`README.md` ("Verdicts and severities").
 
 | Result | Verdict | Severity | Why |
 |---|---|---|---|
 | Theorem 3.3 | corrected | major | The cluster-enrollment headline: the printed bias and expectation contradict each other and both are wrong for the paper's own setting (`σ̄` is the wrong share; bias `−8/15` printed against `0`). A reader computing the bias gets the wrong value. |
-| Propositions 3.5 and 3.6 | corrected | moderate | Intermediate formulas with the same `σ̄` error; the printed proof is of the case where whole clusters are treated. The headline error is carried by Theorem 3.3. |
-| remark after Theorem 3.2 | corrected | moderate | The sum's absolute bias is not always smaller (counterexample), and the displayed difference has the wrong sign. A secondary claim that guides the choice of estimator; the exact and sufficient conditions are proved. |
-| remark after Theorem 3.3 | corrected | moderate | "Enrolling clusters lowers the absolute bias" is false in general (bias `4/5` against `0`); true for `π ≤ 1/2` and one-signed interactions. |
+| Propositions 3.5 and 3.6 | corrected | moderate | Intermediate formulas with the same `σ̄` error; printed `97/30` against `7/2`; the printed proof is of the case where whole clusters are treated. The headline error is carried by Theorem 3.3. |
+| remark after Theorem 3.2 | corrected | moderate | The sum's absolute bias is not always smaller (counterexample), the displayed difference has the wrong sign, and the sum is not always biased when `e < 1`. A secondary claim that guides the choice of estimator; the exact and sufficient conditions are proved. |
+| remark after Theorem 3.3 | corrected | moderate | "Enrolling clusters lowers the absolute bias" is false in general (bias `4/5` against `0`); it is not raised for `π ≤ 1/2` and one-signed interactions. |
+| Statistical power of two-stage enrollment | falseCounterexample | moderate | A secondary claim that recommends the design. The variance is larger under cluster enrollment at one outcome table (`93/2` against `273/10`) where both designs are unbiased. No repair stated. |
 | §3.3 "sum improves on received" | falseCounterexample | minor | A side claim left to the reader; counterexample (bias `0` against `1`). No repair stated. |
+| Propositions 3.3 and 3.4 | asStated | nit | Typos in the printed proofs. |
+| Simulations and applications | notFormalized | remark | Table 1's columns are on different scales that the paper does not define. |
+
+## Assumption ledger
+
+| Result | Hypothesis | Why it is needed | Status |
+|---|---|---|---|
+| Propositions 3.3 and 3.4, Theorem 3.2 | users are enrolled by independent Bernoulli(`e`) draws, independent of the treatment coins | the pair enrollment probability must be `e²` | the paper says "randomly select a proportion `p`"; its proofs use `p²`. With a fixed number `n₁` drawn, replace the `e` in `eπ` by `(n₁ − 1)/(n − 1)` |
+| Propositions 3.5 and 3.6, Theorem 3.3 and the claims after it | clusters are enrolled by independent Bernoulli(`e`) draws, independent of the coins | the pair enrollment probability across clusters must be `e²` | same wording for clusters. With `m` of `K` clusters drawn, the factor on `ζ_ij` across clusters is `π(m − 1)/(K − 1)` instead of `eπ` |
+| All | `0 < π < 1`, `0 < e ≤ 1` | the weights divide by `π`, `1 − π`, and `e` | the paper states `0 < p ≤ 1`; `0 < π < 1` is implied by the estimators |
+| Section 3.3, self-pairs | `z_ii` depends on `W_i` alone, enters `Y_i` and `D_i`, and counts once in `τ` | the paper does not say how it enters | the only reading that gives the printed bias |
+| `E_enrollSum_eq_statedExpCluster_share` | `I ≠ 0` | the share `I_in/I` divides by it | regularity |
+| `E_enrollSum_eq_statedExpCluster_iff` | `e < 1` | at `e = 1` every share gives the right expectation | needed for the "only if" direction |
+| `σ̄` | a user with no contacts contributes 0 | Lean division is total | the paper's ratio is undefined there; every user has a contact in the counterexamples |
+
+## Upstream search
+
+Searched with `scripts/find-upstream.py`; logs in `~/data/experiment-lib/logs/upstream-search/`:
+`2026-12-22-deng-li-review.txt` and `2026-12-23-deng-li-fixes.txt`.
+
+| Ingredient | Verdict | Evidence |
+|---|---|---|
+| Two-stage (compound) design | present, used | `compoundCore`, `vendor/Causalean/Experimentation/DesignBased/TwoStage.lean`, through `enrollCoins` |
+| Independent Bernoulli assignment, its moments, and pushforward of a design | present, used | `bernoulliDesign`, `bernoulliDesign_E_treat` (Causalean), `FiniteDesign.E_map`, `FiniteDesign.Var_eq` (`vendor/Causalean/Stat/FiniteDesign/DesignCore.lean`) |
+| Unit-level law of cluster randomization | present, used | `unitDesign`, `ExperimentLib/Core/Design/ClusterUnitDesign.lean` |
+| Variance of the pair estimator for dyadic outcomes | present, not used | `ExperimentLib/Core/Dyadic/DyadicVariance.lean`; it is about the pair estimator, and the power claim is about the sum of unit contrasts |
+| Variance of the sum of unit contrasts under user or cluster enrollment | absent | terms `design.?effect`, `intra.?class`, cluster sampling, `two.?stage`, `dyadic`, `variance.*cluster` (second log); judged from the listed files and titles, not by reading every hit. `Power.lean` evaluates the one instance as a finite sum |
 
 ## Not formalized or not checked
 
-- The statement that two-stage enrollment costs no statistical power, and the use of the sample
-  variance for inference. The paper gives no variance result.
-- Simulations and applications.
+- The use of the sample variances of `Y_i` and `D_i` for inference (Discussion). The paper gives no
+  formula for combining them, so there is nothing definite to prove or refute.
+- The order `O(|E|/n)` of the bias after Theorem 3.2. It follows from Theorem 3.2 if the `ζ_ij` are
+  bounded, which the paper does not say (hand derivation).
+- The "minimum of 30%" reduction after Theorem 3.3, which rests on the rejected formula (section 3).
+- A general formula for the variance under either enrollment design, and any condition under which
+  enrolling clusters does not raise it.
+- Simulations and applications. The simulations were not rerun, and the Weixin data are not public.
 
 ## Files
 
-- `ExperimentLib/Papers/DengLi/`, `ExperimentLib/Core/Dyadic/Dyadic.lean`,
+- `ExperimentLib/Papers/DengLi/`: `DengLiDyadic.lean` (results), `Power.lean` (the variance
+  comparison), `Witness.lean`, `WitnessApplied.lean`, `Paper.lean` (tags)
+- `ExperimentLib/Core/Dyadic/Dyadic.lean`, `ExperimentLib/Core/Dyadic/LinearPair.lean`,
   `ExperimentLib/Core/Dyadic/Witness.lean`
 - `tests/test_exact_dyadic.py`
+
+## Statement grades
+
+Back-translated from the Lean alone by a reviewer who had not seen the paper or this note
+(2026-12-22), then compared with the Paper outline by a second reviewer. The agent that applied the
+fixes wrote the entries for the four aliases added since then: `remark_3_2_unbiased`,
+`prop_3_5_3_6_counterexample`, `thm_3_3_regular_expectation`, and `two_stage_power_counterexample`. A separate reader then read the Lean of the new and changed statements, compared it
+with the outline's quotations (2026-12-23), and agreed with every grade.
+
+```yaml
+# Common notation. n units; Y_ij(a,b) is the outcome from i to j; beta_ij = Y_ij(1,0) - Y_ij(0,0);
+# gamma_ij = Y_ij(0,1) - Y_ij(0,0); zeta_ij = Y_ij(1,1) - Y_ij(1,0) - Y_ij(0,1) + Y_ij(0,0).
+# B, G, I = (1/n) times their sums over ordered pairs i != j; tau = B + G + I; I_in = the part of I
+# from pairs in one cluster. T1, T2 = received and sent contrasts with everyone enrolled; E1, E2 = the
+# same among enrolled units. User enrollment: independent Bernoulli(e) draws per unit; cluster
+# enrollment: one independent Bernoulli(e) draw per cluster; enrolled units are treated by independent
+# Bernoulli(pi) coins, and the rest are controls. sbar = the average over units of the share of
+# contacts N(i) in the unit's own cluster.
+# StExp(s,e,pi) = B + G + 2 pi (s + (1-s) e) I; StBias(s,e,pi) = -(1 - 2 e pi)(1-s) I.
+- alias: eq_7
+  label: "Equation (7)"
+  grade: matched
+  back_translation: |
+    For every pair outcome Y (any U, not necessarily finite) and all i, j, a, b:
+    Y_ij(a,b) = Y_ij(0,0) + beta_ij a + gamma_ij b + zeta_ij a b.
+- alias: prop_3_1
+  label: "Proposition 3.1"
+  grade: matched
+  back_translation: |
+    For every finite U, every pi in (0,1) and every Y, under independent Bernoulli(pi) treatment:
+    E[T1] = (1/n) sum_{i != j} (gamma_ij + pi zeta_ij).
+- alias: prop_3_2
+  label: "Proposition 3.2"
+  grade: matched
+  back_translation: |
+    Same setting as Proposition 3.1: E[T2] = (1/n) sum_{i != j} (beta_ij + pi zeta_ij).
+- alias: thm_3_1
+  label: "Theorem 3.1"
+  grade: matched
+  back_translation: |
+    Same setting: E[T1 + T2] = (1/n) sum_{i != j} (beta_ij + gamma_ij + 2 pi zeta_ij).
+- alias: thm_3_1_half
+  label: "Theorem 3.1"
+  grade: matched
+  back_translation: |
+    For every finite U and every Y, with independent Bernoulli(1/2) treatment:
+    E[T1 + T2] = tau = (1/n) sum_{i != j} (Y_ij(1,1) - Y_ij(0,0)).
+- alias: sec_3_3_self_bias
+  label: "Section 3.3, self-pair bias"
+  grade: matched
+  back_translation: |
+    Let each unit also have an own outcome s_i(a), an arbitrary function of its own treatment.
+    The self-pair received contrast is T1 + (1/n) sum_i w_i s_i(z_i), and the self-pair sum is
+    (T1 + own contrast) + (T2 + own contrast), where w_i = z_i/pi - (1-z_i)/(1-pi). So the own
+    outcome enters the estimator twice. The target is tau_self = tau + (1/n) sum_i (s_i(1) - s_i(0)),
+    where it enters once. For every pi in (0,1), Y and s:
+    E[self-pair sum] - tau_self = (2 pi - 1) I + (1/n) sum_i (s_i(1) - s_i(0)).
+- alias: sec_3_3_self_bias_half
+  label: "Section 3.3, self-pair bias"
+  grade: matched
+  back_translation: |
+    Same definitions, pi = 1/2: E[self-pair sum] - tau_self = (1/n) sum_i (s_i(1) - s_i(0)).
+- alias: sec_3_3_self_counterexample
+  label: "Section 3.3, sum improves on received"
+  grade: counterexample
+  back_translation: |
+    For every nonempty finite U, with pi = 1/2, all pair outcomes identically zero and own
+    outcomes s_i(a) = a: the self-pair received contrast has bias 0 for tau_self (= 1), and the
+    self-pair sum has bias 1.
+- alias: prop_3_3
+  label: "Proposition 3.3"
+  grade: matched
+  back_translation: |
+    For every finite U, e in (0,1], pi in (0,1) and Y, under user enrollment:
+    E[E1] = (1/n) sum_{i != j} (gamma_ij + e pi zeta_ij).
+- alias: prop_3_4
+  label: "Proposition 3.4"
+  grade: matched
+  back_translation: |
+    Same setting: E[E2] = (1/n) sum_{i != j} (beta_ij + e pi zeta_ij).
+- alias: thm_3_2
+  label: "Theorem 3.2"
+  grade: matched
+  back_translation: |
+    Same setting: E[E1 + E2] - tau = -(1 - 2 e pi) I.
+- alias: thm_3_2_expectation
+  label: "Theorem 3.2"
+  grade: matched
+  back_translation: |
+    Same setting: E[E1 + E2] = (1/n) sum_{i != j} (beta_ij + gamma_ij + 2 e pi zeta_ij).
+- alias: remark_3_2_unbiased
+  label: "Remark after Theorem 3.2"
+  grade: counterexample
+  back_translation: |
+    For the two-unit table of remark_3_2_counterexample, I != 0, and under user enrollment with
+    e = 4/5 and pi = 5/8, E[E1 + E2] - tau = 0.
+- alias: remark_3_2_sign
+  label: "Remark after Theorem 3.2"
+  grade: repair
+  back_translation: |
+    Under user enrollment, for every e in (0,1], pi in (0,1), Y:
+    (E[E1] - tau) - (E[E1 + E2] - tau) = -(B + e pi I).
+- alias: remark_3_2_counterexample
+  label: "Remark after Theorem 3.2"
+  grade: counterexample
+  back_translation: |
+    Take two units with, on each ordered pair, Y(a,b) = -(19/20) a + b + a b (so beta = -19/20,
+    gamma = 1, zeta = 1), e = 1/10, pi = 1/2, user enrollment. Then tau = 21/20,
+    E[E1] - tau = 0 and E[E1 + E2] - tau = -9/10.
+- alias: remark_3_2_iff
+  label: "Remark after Theorem 3.2"
+  grade: repair
+  back_translation: |
+    Under user enrollment, for every e in (0,1], pi in (0,1), Y, with r = e pi:
+    |E[E1 + E2] - tau| ≤ |E[E1] - tau|  if and only if  (B + r I)(B + (2 - 3 r) I) ≥ 0.
+- alias: remark_3_2_same_sign
+  label: "Remark after Theorem 3.2"
+  grade: repair
+  back_translation: |
+    Under user enrollment, if B I ≥ 0 (population totals) and e pi ≤ 2/3, then
+    |E[E1 + E2] - tau| ≤ |E[E1] - tau|.
+- alias: remark_3_2_large_share
+  label: "Remark after Theorem 3.2"
+  grade: side result
+  back_translation: |
+    Under user enrollment, if the total B = 0, I != 0 and e pi > 2/3, then
+    |E[E1] - tau| < |E[E1 + E2] - tau|.
+- alias: prop_3_5_3_6
+  label: "Propositions 3.5 and 3.6"
+  grade: repair
+  back_translation: |
+    Under cluster enrollment, for every clustering, e in (0,1], pi in (0,1), Y:
+    E[E1] = G + pi I_in + e pi (I - I_in), and E[E2] = B + pi I_in + e pi (I - I_in).
+- alias: prop_3_5_3_6_counterexample
+  label: "Propositions 3.5 and 3.6"
+  grade: counterexample
+  back_translation: |
+    Take the table of thm_3_3_counterexample, clusters {0,1}, {2,3}, e = 1/5, pi = 1/2, cluster
+    enrollment, and N(i) = all other units. Then sbar = 1/3, E[E1] = E[E2] = 7/2, and the printed
+    values G + (s pi + (1-s) e pi) I and B + (s pi + (1-s) e pi) I at s = 1/3 are both 97/30.
+- alias: thm_3_3_internal
+  label: "Theorem 3.3"
+  grade: side result
+  back_translation: |
+    For all reals s, e, pi and every Y:
+    StExp(s,e,pi) - tau = StBias(s,e,pi)  if and only if  pi = 1/2, or s = 0, or I = 0.
+- alias: thm_3_3
+  label: "Theorem 3.3"
+  grade: repair
+  back_translation: |
+    Under cluster enrollment, for every clustering, e in (0,1], pi in (0,1), Y:
+    E[E1 + E2] - tau = -(1 - 2 pi) I_in - (1 - 2 e pi)(I - I_in).
+- alias: thm_3_3_share
+  label: "Theorem 3.3"
+  grade: repair
+  back_translation: |
+    Under cluster enrollment, if I != 0, then E[E1 + E2] = StExp(I_in / I, e, pi).
+- alias: thm_3_3_iff
+  label: "Theorem 3.3"
+  grade: repair
+  back_translation: |
+    Under cluster enrollment with 0 < e < 1, pi in (0,1), for every real s:
+    E[E1 + E2] = StExp(s,e,pi)  if and only if  s I = I_in.
+- alias: thm_3_3_regular
+  label: "Theorem 3.3"
+  grade: side result
+  back_translation: |
+    Let clus : U -> C, contact sets N(i) with i not in N(i), |N(i)| = d != 0 for every i, a constant
+    c, and suppose for all i != j that zeta_ij = c if j in N(i) and 0 otherwise. Then
+    sbar * I = I_in.
+- alias: thm_3_3_regular_expectation
+  label: "Theorem 3.3"
+  grade: repair
+  back_translation: |
+    Under the hypotheses of thm_3_3_regular and cluster enrollment, for every e in (0,1] and pi in
+    (0,1): E[E1 + E2] = StExp(sbar, e, pi).
+- alias: thm_3_3_counterexample
+  label: "Theorem 3.3"
+  grade: counterexample
+  back_translation: |
+    Four units, clusters {0,1}, {2,3}; Y_ij(a,b) = 1 + a + b + a b 1{same cluster}; e = 1/5,
+    pi = 1/2, cluster enrollment. Then: (i) every Y_ij(a,b) is nonzero; (ii) with N(i) = all other
+    units, sbar = 1/3; (iii) E[E1 + E2] - tau = 0; (iv) StBias(1/3) = -8/15;
+    (v) StExp(1/3) - tau = -8/15; (vi) for every s, StBias(s) = 0 implies s = 1.
+- alias: thm_3_3_path_counterexample
+  label: "Theorem 3.3"
+  grade: counterexample
+  back_translation: |
+    Four units on the undirected path 0-1-2-3, clusters {0,1}, {2,3}; zeta_ij = 1 on path edges
+    (both directions) and 0 otherwise, all other effects and baselines zero; e = 1/5, pi = 1/2.
+    Then sbar = 3/4 (N = path neighbours), I = 3/2, I_in = 1, E[E1 + E2] - tau = -2/5 under cluster
+    enrollment, and StBias(3/4) = -3/10.
+- alias: remark_3_3_gain
+  label: "Remark after Theorem 3.3"
+  grade: repair
+  back_translation: |
+    For every clustering, e in (0,1], pi in (0,1), Y, at the same e and pi:
+    E_cluster[E1 + E2] - E_user[E1 + E2] = 2 pi (1 - e) I_in.
+- alias: remark_3_3_abs_bias
+  label: "Remark after Theorem 3.3"
+  grade: repair
+  back_translation: |
+    For e in (0,1], 0 < pi ≤ 1/2, and I_in (I - I_in) ≥ 0:
+    |E_cluster[E1 + E2] - tau| ≤ |E_user[E1 + E2] - tau|.
+- alias: remark_3_3_counterexample
+  label: "Remark after Theorem 3.3"
+  grade: counterexample
+  back_translation: |
+    Four units, clusters {0,1}, {2,3}; zeta_ij = 1 within a cluster and -1/2 across, all other
+    effects zero; e = 1/5, pi = 1/2. Then E_user[E1 + E2] - tau = 0 and
+    E_cluster[E1 + E2] - tau = 4/5.
+- alias: two_stage_power_counterexample
+  label: "Statistical power of two-stage enrollment"
+  grade: counterexample
+  back_translation: |
+    Four units, clusters {0,1}, {2,3}; Y_ij(a,b) = b for all i != j; e = 1/5, pi = 1/2. Then tau = 3,
+    E_user[E1 + E2] = E_cluster[E1 + E2] = 3, Var_user(E1 + E2) = 273/10, and
+    Var_cluster(E1 + E2) = 93/2.
+```
+
+## Proof sketches
+
+```yaml
+- label: "Equation (7)"
+  sketch: >-
+    Set the baseline to Y_ij(0,0) and the three coefficients to the sender effect, the receiver
+    effect, and the interaction (`sndEff`, `rcvEff`, `inter`). Checking the four values of
+    (W_i, W_j) gives the identity (`exists_linPair`).
+- label: "Proposition 3.1"
+  sketch: >-
+    Rewrite the received contrast as a sum over ordered pairs in which pair (i, j) carries the
+    weight of the receiver j (`recvHT_eq`, using `pairMean_swap`), and pass the expectation through
+    the sum (`E_pairMean`). Under independent coins each term is an average over the four cells of
+    (W_i, W_j) (`E_two_bernoulli`), which simplifies to the receiver effect plus pi times the
+    interaction (`E_recvHT`, then the common-probability case `E_recvHT_bdc`).
+- label: "Proposition 3.2"
+  sketch: >-
+    As for Proposition 3.1, but pair (i, j) carries the weight of the sender i (`sentHT_eq`). The
+    four-cell average leaves the sender effect plus pi times the interaction (`E_sentHT`).
+- label: "Theorem 3.1"
+  sketch: >-
+    Split the expectation of the sum into the two contrasts and use `E_sumHT`, which adds `E_recvHT`
+    and `E_sentHT`; at a common probability this is tau + (2 pi - 1) I (`E_sumHT_common`).
+    Substituting tau_ij = beta_ij + gamma_ij + zeta_ij gives the printed expectation, and at
+    pi = 1/2 the correction term vanishes (`sumHT_unbiased_half`).
+- label: "Section 3.3, self-pair bias"
+  sketch: >-
+    A self-pair outcome depends on one unit's coin and enters both aggregates, so the estimator is
+    the pair sum plus two copies of the unit contrast on own outcomes, while the estimand counts them
+    once. Each copy is unbiased for the mean self effect (`E_contrast_own`) and the pair part is
+    biased by (2 pi - 1) I (`E_sumHT_common`), so the total bias is (2 pi - 1) I plus the mean self
+    effect (`dl_selfPair_bias`); at pi = 1/2 only the self effect remains.
+- label: "Section 3.3, sum improves on received"
+  sketch: >-
+    Take no pair outcomes and own outcome s_i(a) = a, at pi = 1/2. The received contrast is then an
+    unbiased estimator of the mean self effect, so it has bias 0, while the sum counts that effect
+    twice and has bias 1 (`selfPair_counterexample`). The paper leaves the proof of the claimed
+    improvement to the reader, and no repair is stated.
+- label: "Proposition 3.3"
+  sketch: >-
+    Write the received contrast as a sum over pairs and compute each pair's mean by conditioning on
+    enrollment and then summing over the two coins (`E_enroll_two`). For any enrollment design with
+    marginals e_j this gives the receiver effect plus pi P(V_i = V_j = 1)/e_j times the interaction
+    (`E_enrollRecv`). Independent enrollment makes the joint probability e^2.
+- label: "Proposition 3.4"
+  sketch: >-
+    The same calculation with the sender's weight gives the sender effect plus
+    pi P(V_i = V_j = 1)/e_i times the interaction (`E_enrollSent`), which is e pi under independent
+    enrollment.
+- label: "Theorem 3.2"
+  sketch: >-
+    Add the two contrasts to get, for any enrollment design with common marginal e, the bias
+    -(1/n) sum (1 - 2 pi P(V_i = V_j = 1)/e) zeta_ij (`E_enrollSum`). Substituting
+    P(V_i = V_j = 1) = e^2 gives -(1 - 2 e pi) I, and adding tau = B + G + I (`tauP_eq_sum`) gives
+    the expectation.
+- label: "Remark after Theorem 3.2"
+  sketch: >-
+    With r = e pi, the received contrast has bias -(B + (1 - r) I) and the sum -(1 - 2r) I, so their
+    difference is -(B + r I), the negative of the printed display. The claimed ranking of absolute
+    biases fails on two users with beta = -0.95, gamma = zeta = 1, e = 0.1, pi = 0.5, where the
+    biases are 0 and -0.9. Factoring the difference of squares gives the exact condition
+    (B + r I)(B + (2 - 3r) I) >= 0 (`abs_bias_sum_le_iff`), which holds when B I >= 0 and r <= 2/3 and
+    fails when B = 0, I != 0 and r > 2/3. The sum is also not always biased when e < 1: at r = 1/2 the
+    bias formula vanishes (`remarkPair_enrollSum_unbiased`).
+- label: "Propositions 3.5 and 3.6"
+  sketch: >-
+    Apply the any-design formulas `E_enrollRecv` and `E_enrollSent`. Under independent cluster
+    enrollment the joint probability is e within a cluster and e^2 across (`cell_clusterEnroll`), so
+    the factor on zeta_ij is pi inside and e pi across; splitting the pair sum at cluster boundaries
+    (`pairMean_split`) gives the corrected means. The printed versions replace the within-cluster
+    share of the interaction by the average share of contacts, and the appendix proofs end with the
+    formulas for treatment assigned by cluster. With main effects of 1 on every pair of four users and
+    interaction 1 only inside the two clusters, both means are 7/2 and the printed ones are 97/30
+    (`statedRecvSentCluster_counterexample`).
+- label: "Theorem 3.3"
+  sketch: >-
+    Adding the corrected Propositions 3.5 and 3.6 gives the bias
+    -(1 - 2 pi) I_in - (1 - 2 e pi)(I - I_in), so the printed expectation holds with I_in/I in place
+    of sigma-bar, and for e < 1 exactly when sigma-bar I = I_in; a constant interaction on contacts
+    with equal degrees is one such case (`sigmaBar_mul_inter_of_regular`,
+    `E_enrollSum_eq_statedExpCluster_of_regular`). The printed bias and expectation differ by
+    (2 pi - 1) sigma-bar I, an algebraic identity. Two counterexamples on four users in two clusters
+    show the failure: main effects on every pair with interaction only inside clusters (true bias 0,
+    printed -8/15), and a path cut in the middle (-2/5 against -3/10).
+- label: "Remark after Theorem 3.3"
+  sketch: >-
+    Subtracting the user-enrollment bias from the cluster-enrollment bias shows that clustering moves
+    the mean by 2 pi (1 - e) I_in. If pi <= 1/2 and I_in and I - I_in have the same sign, comparing
+    squares shows the absolute bias does not increase. Without the sign condition it can: with
+    interaction 1 inside clusters and -1/2 across, I = 0, user enrollment is unbiased and cluster
+    enrollment has bias 4/5.
+- label: "Statistical power of two-stage enrollment"
+  sketch: >-
+    Take Y_ij = W_j on four users in two clusters, e = 1/5 and pi = 1/2. There is no interaction, so
+    the bias formulas (`E_enrollSum_sub_tauP_userEnroll`, `E_enrollSum_sub_tauP_unitDesign`) give mean
+    3 under both designs. The estimator is 5/2 times an integer function of the enrollment and coin
+    vectors (`enrollSum_receiverOnly`), so each second moment is a finite integer sum that the kernel
+    evaluates (`sumZ_sq_user`, `sumZ_sq_cluster`): 363/10 for users and 111/2 for clusters.
+    Subtracting 9 (`FiniteDesign.Var_eq`) gives the variances 273/10 and 93/2. The paper gives no
+    argument for its claim, and no repair is stated.
+```
+
+## Review
+
+A re-derivation review (2026-12-22) derived every result from the LaTeX before reading this note and
+confirmed all of its findings. It added the power counterexample, the unbiased case `eπ = 1/2`, the
+proof typos, and the Table 1 remark. The reports are in
+`~/data/experiment-lib/logs/jrn-714/batch-3/` (`deng-li-rederivation.md`,
+`deng-li-grades-report.md`, `deng-li-fixes.md`).

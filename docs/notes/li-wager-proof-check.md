@@ -23,26 +23,33 @@ Lean (M32) and the triage note called `prop:unbiased_rate` "Prop 3"; it is Propo
 
 ## Summary
 
-The direct-effect half of the paper holds up. The indirect-effect half has one wrong result:
-Proposition 5's limiting variance constant is wrong (moderate). Its rate `nρₙ²` is right, but the
-proof relabels a double sum incorrectly and drops a factor `1/(π(1 − π))`. Lean proves the
-corrected relabeling, the exact variance of the leading term, and two counterexamples: a finite
-one on a three-unit path and an asymptotic one on `Kₙ`, where `Var(τ̂ᵁ_IND)/n → c²/(π(1 − π))`
-while the paper's `ν` is `c²`. Example 2's bound needs an unstated sign condition (`φ` sign-definite); Lean
-proves a counterexample without it and the bound with it. The rest are typos.
+One stated result is wrong. Proposition 5's limiting variance constant fails on the complete graph
+with constant outcomes (moderate; Lean counterexample, for the indirect and the total estimator).
+Its rate `nρₙ²` is right there, but the proof relabels a double sum incorrectly and drops a factor
+`1/(π(1 − π))`. The corrected constant for general outcomes is derived by hand only, so the verdict
+is `falseCounterexample`, not `corrected`. Example 2's bound needs `φ` to have one sign (minor);
+Lean proves a counterexample without that condition and the bound with it, for general types.
 
-Theorem 4 (the direct-effect CLT) is formalized for HT, design-based and conditional on the
-graph, with the limiting variance as a hypothesis. The triage note had called it infeasible. Park
-& Wager's route makes it short: Li & Wager's treated fraction `Mᵢ/Nᵢ` is Park & Wager's share
-(`fracTreated_eq_share`), their `Rᵢ + Qᵢ` is Park & Wager's `ψᵢ` (`lw_psi_eq`), and Park & Wager's
-`tendstoInDistribution_htPW_of_var` then gives the CLT. The same bridge gives Lemma 2 for HT as an `L²` bound of
-exactly the paper's order `δ²` (`E_htEst_remainder_sq_le`). A witness on `Kₙ` discharges every hypothesis
-at once.
+One step in the proof of Theorem 4 is wrong, although the theorem's conclusion survives (minor,
+finding 3): the second moment of the degree-fluctuation term is of order `1/n` in a dense graph with
+unequal expected degrees, not `1/n²` as printed. In the proof of Lemma 2 one inequality is false
+and is repaired by a termwise bound (nit, finding 5). The other findings are typos and remarks.
+
+Theorem 4 is formalized for HT only, design-based and conditional on the graph. The convergence of
+the variance, which the paper proves from the graphon model, is a hypothesis, so this is a partial
+proof. Park & Wager's route makes it short: Li & Wager's treated fraction `Mᵢ/Nᵢ` is Park & Wager's
+share (`fracTreated_eq_share`), their `Rᵢ + Qᵢ` is Park & Wager's `ψᵢ` (`lw_psi_eq`), and Park &
+Wager's `tendstoInDistribution_htPW_of_var` then gives the CLT. The same bridge gives Lemma 2 for HT
+as an `L²` bound of the paper's order `δ²` (`E_htEst_remainder_sq_le`). A witness on `Kₙ` discharges
+every hypothesis at once.
 
 Not formalized: the graphon identification of the variance and the population-level CLT, the
-Hájek half of Theorem 4, and the whole PC-balancing CLT for the indirect effect (Theorem 6,
-Corollary 7, Lemma 8, Propositions 9–14 and the random-matrix lemmas). Those need random graphs,
-eigenvector perturbation and a Stein CLT for local dependence, none of which the library has.
+Hájek half of Theorem 4, and the PC-balancing CLT for the indirect effect (Theorem 6, Corollary 7,
+Lemma 8, Propositions 9 to 14 and the random-matrix lemmas). Much of what they need exists in
+PaperLib or in this library: a local-dependence Stein bound, eigenspace perturbation bounds, a
+Hanson–Wright inequality, and an operator-norm bound for inhomogeneous random graphs ("Upstream
+search"). What is missing is the sparse graph sampled from a graphon with latent types, and the work
+of assembling the pieces.
 
 ## Paper outline
 
@@ -1405,7 +1412,9 @@ symbols:
 - **Design.** Bernoulli(`π`), `0 < π < 1` (`bernC`). This is the only randomness in the
   design-based results. The paper's graph is `G(n, G, ρₙ)` from a graphon (Assumptions 2 and 4);
   here it is a fixed sequence, and the degree conditions the graphon model supplies with high
-  probability are hypotheses.
+  probability are hypotheses. The exceptions are the variance comparison, eq. `CS_bound` and
+  Proposition 32's identity (square-integrable variables on any probability space) and Examples 1
+  and 2 (general graphons).
 - **Smoothness.** Assumption 5 asks for bounded derivatives up to order 3. The CLT and Lemma 2 use
   Park & Wager's class `ℱ`: values and two derivatives bounded by `C` on `[0, 1]`
   (`ClassF`, `Statistics/DesignBased/AnonymousInterference/Regularity.lean`). The third
@@ -1413,39 +1422,45 @@ symbols:
 - **Targets.** `τ̄_DIR` is the average direct effect `(1/n)∑ᵢ E[fᵢ(1, Mᵢ/Nᵢ) − fᵢ(0, Mᵢ/Nᵢ)]`
   (eq. `HH`; `ade` from M22 with `lw_ade_eq_adePW`). `τ̄_IND` and `τ̄_TOT` are M22's AIE and the
   derivative `d/dπ E_π[Ȳ]`.
-- **Step graphons.** Example 2 is formalized on a step graphon: finitely many cells with masses
-  `p_c` and a community label per cell (`exGraphon`, `exQ`).
+- **Graphons.** Example 1 is stated for any `G`, with `Qᵢ = E[G(Uᵢ, Uⱼ)φⱼ/g(Uⱼ) | Uᵢ]` a
+  conditional expectation (`graphonQ`). Example 2 takes types in any probability space, finitely
+  many measurable communities and measurable loadings in `[0, 1]` (`comQ`). Its counterexample is a
+  step graphon: finitely many cells with masses `p_c` and a community label per cell (`exGraphon`,
+  `exQ`).
 
 ## Results
 
 | Paper | Statement | Verdict | Lean |
 |---|---|---|---|
-| Assumption 3 | anonymous interference respects the graph | As stated | `lw_respectsGraph`, `lw_ade_anon` |
-| Eq. `HT_unb` | HT is unbiased for `τ̄_DIR` | As stated | `lw_ht_dir_unbiased` |
+| Assumption 3 | `Yᵢ = fᵢ(Wᵢ, Mᵢ/Nᵢ)` | As stated (for fixed `fᵢ`) | `anonOutcome`; consequences `lw_respectsGraph`, `lw_ade_anon` |
+| Eq. `HT_unb` | HT is unbiased for `τ̄_DIR`, any potential outcomes | As stated | `hlw_ht_ade_unbiased`; anonymous case `lw_ht_dir_unbiased` |
 | Prop 1 (`estimands`) | `τ̄_DIR`, `τ̄_IND` close to their `π`-expansions; graphon limits | Partial: finite-`n` bounds `O(B/minᵢNᵢ)` and `O(B/√minᵢNᵢ)`; limits not formalized | `abs_ade_sub_le`, `abs_ade_sub_le_of_minDeg`, `abs_aie_sub_le` |
-| Lemma 2 (`direct`), HT | `τ̂ᴴᵀ − τ̄ = (1/n)∑(Rᵢ + Qᵢ)(Wᵢ − π) + O_p(δ)` | As stated for HT, sharper (an `L²` bound); the exact seven-term decomposition | `E_htEst_remainder_sq_le`, `Pr_htEst_remainder_ge_le`, `htEst_sub_ade_decomp`, `lw_index_swap_of_nonempty` |
+| Lemma 2 (`direct`), HT | `τ̂ᴴᵀ − τ̄ = (1/n)∑(Rᵢ + Qᵢ)(Wᵢ − π) + O_p(δ)` | Partial: the HT line only, as an `L²` bound; the exact seven-term decomposition; a false step in the paper's proof (nit, finding 5) | `E_htEst_remainder_sq_le`, `Pr_htEst_remainder_ge_le`, `htEst_sub_ade_decomp`, `lw_index_swap_of_nonempty` |
 | Lemma 2, Hájek line | Hájek linearization | Not formalized; presentational centering slip (nit, finding 4) | — |
 | Prop 3 (`function_mi_ni`) | `(1/n)∑(Wᵢ − π)αᵢ(Mᵢ/Nᵢ) = O_p(B/√(n minᵢNᵢ))` | As stated | `E_sq_sum_dev_mul_frac_le`, `avg_dev_mul_frac_bounds` |
-| Thm 4 (`directCLT`), HT | `√n(τ̂ᴴᵀ − τ̄_DIR) ⇒ N(0, π(1 − π)E[(R + Q)²])` | Conditional: given the graph, with the variance limit as a hypothesis | `htEst_clt_of_tendsto_var`, `fracTreated_eq_share`, `lw_psi_eq`; witness `witness_htEst_clt` |
-| Thm 4, Hájek | `√n(τ̂ᴴᴬᴶ − τ̄_DIR) ⇒ N(0, Var(R + Q) + (EQ)²)` | Not formalized; the appendix's last display has `E[Q²]` for `(EQ)²` (finding 6) | — |
-| Thm 4, variance comparison | the two Hájek variance forms; Hájek ≤ HT iff `(EQ)² ≤ (E[R + Q])²` | As stated | `lw_hajek_var_eq`, `lw_hajek_le_ht_iff` |
+| Thm 4 (`directCLT`), HT | `√n(τ̂ᴴᵀ − τ̄_DIR) ⇒ N(0, π(1 − π)E[(R + Q)²])` | Partial: given the graph, with the convergence of the variance assumed; a false bound in the paper's proof (minor, finding 3) | `htEst_clt_of_tendsto_var`, `fracTreated_eq_share`, `lw_psi_eq`; witness `witness_htEst_clt` |
+| Thm 4, Hájek | `√n(τ̂ᴴᴬᴶ − τ̄_DIR) ⇒ N(0, Var(R + Q) + (EQ)²)` | Not formalized; two final displays of the appendix have `E[Q²]` for `(EQ)²` (finding 7) | — |
+| Thm 4, variance comparison | the two Hájek variance forms; Hájek ≤ HT iff `(EQ)² ≤ (E[R + Q])²` | As stated, for square-integrable `R`, `Q` on any probability space | `lw_hajek_var_eq`, `lw_hajek_le_ht_iff` |
 | Eq. `CLT_DIR_POP` | CLT around the population target | Not formalized (random graphons) | — |
 | §4.1 | `τ̂ᵁ_TOT = τ̂ᴴᵀ + τ̂ᵁ_IND`; both unbiased; `τ̂ᵁ_TOT = V̂′(π)` | As stated | `lw_uTot_eq_ht_add_uInd`, `lw_uInd_unbiased`, `lw_uTot_unbiased`, `lw_unbiased_anon`, `lw_hasDerivAt_vHat` |
-| Prop 5 (`unbiased_rate`) | `Var(τ̂ᵁ_IND)/(nρₙ²) → ν` | **Wrong constant** (finding 1); corrected leading term and two counterexamples | `lw_sum_mul_nbrDev`, `lw_var_linear_term`, `lw_uInd_decomp`, `lw_unbiased_rate_counterexample`, `lw_unbiased_rate_complete_tendsto`, `lw_unbiased_rate_ne` |
+| Prop 5 (`unbiased_rate`) | `Var(τ̂ᵁ_IND)/(nρₙ²) → ν`, and the same for `τ̂ᵁ_TOT` | **False constant** (finding 1): counterexamples for both estimators; the leading term's exact variance | `lw_unbiased_rate_complete_tendsto`, `lw_unbiased_rate_complete_total_tendsto`, `lw_unbiased_rate_ne`, `lw_unbiased_rate_counterexample`, `lw_sum_mul_nbrDev`, `lw_var_linear_term`, `lw_uInd_decomp` |
 | Thm 6 (`IND_CLT`), Cor 7 | PC-balancing CLT | Not formalized | — |
-| Lemma 8, Props 9–14 | steps of Theorem 6 | Not formalized; Prop 13 typo (finding 7); Prop 14's `σ²_IND` checked exactly in Python | — |
-| Eq. `CS_bound` | `V ≤ V₀ + 2√(V₀EQ²) + EQ²` | As stated | `lw_cs_bound` |
-| Example 1 | additive interference: `Q = 0` | As stated | `lwQ_eq_zero_of_additive` |
-| Example 2 | eq. `disjoint_bound` | **Needs sign-definite `φ`** (finding 2); counterexample and repaired bound (`φ ≥ 0`) | `exQ_sq_bound_fails_of_neg_phi`, `half_E_exQ_sq_le`; witness `witness_half_E_exQ_sq_le` |
+| Lemma 8, Props 9–14 | steps of Theorem 6 | Not formalized; Prop 13 typo (finding 8); Prop 14's `σ²_IND` checked exactly in Python | — |
+| Eq. `CS_bound` | `V ≤ V₀ + 2√(V₀EQ²) + EQ²` | As stated, on any probability space | `lw_cs_bound` |
+| Example 1 | additive interference: `Q = 0`, `V = V₀` | As stated, for every graphon | `graphonQ_eq_zero_of_additive`; at finite `n`, `lwQ_eq_zero_of_additive` |
+| Example 2 | eq. `disjoint_bound` | **Needs `φ` of one sign** (finding 2); counterexample and repaired bound | `exQ_sq_bound_fails_of_neg_phi`, `half_integral_comQ_sq_le`, `half_E_exQ_sq_le`; witnesses `witness_half_integral_comQ_sq_le`, `witness_half_E_exQ_sq_le` |
 | Example 3 | star graphon: `ηE[Q²] → (Eφ)²` | Correct (by hand and Python); not formalized | — |
-| §5 sensitivity analysis | the constants and the interval `(0.015, 0.464)` | Correct up to a typo (finding 5); Python | — |
-| Procedure 1 | PC balancing | Not formalized; eq. `PC_oracle` typo (finding 7) | — |
-| Lemmas 15–23, 25–30 | random-graph and random-matrix lemmas | Not formalized; Lemma 17 typo (finding 7) | — |
+| §5 sensitivity analysis | the constants and the interval `(0.015, 0.464)` | Correct up to typos (findings 6 and 8); Python | — |
+| Procedure 1 | PC balancing | Not formalized; eq. `PC_oracle` typo (finding 8) | — |
+| Lemmas 15–23, 25–30 | random-graph and random-matrix lemmas | Not formalized; Lemma 17 typo (finding 8) | — |
 | Lemma 24 (`M_pi_N_ai`) | `∑(Mᵢ − πNᵢ)aᵢ = O_p(‖Ea‖)` | As stated, exactly: `E[(·)²] = π(1 − π)‖Ea‖²` | `E_sq_sum_nbrDev_mul_eq` |
-| Thm 31 | Ross's local-dependence CLT | Cited; not formalized | — |
-| Prop 32 | the plug-in variance estimator targets `π(1 − π)V₀ + σ₀²` | Partial: the identity in the proof | `lw_var_identity` |
+| Thm 31 | Ross's local-dependence CLT | Cited; not tagged here, but PaperLib has it ("Upstream search") | — |
+| Prop 32 | the plug-in variance estimator targets `π(1 − π)V₀ + σ₀²` | Not formalized; the variance identity its proof starts from is proved | `lw_var_identity` |
 
 ## Findings
+
+Each finding says what it rests on: Lean, exact computation, numerical computation, or a derivation
+by hand.
 
 1. **Proposition 5's constant is wrong (moderate).** The proof writes
    `τ̂ᵁ_IND ≈ (1/(nπ(1 − π)))∑ᵢ bᵢ(Mᵢ − πNᵢ)` with `bᵢ = πfᵢ(1, π) + (1 − π)fᵢ(0, π)` and then
@@ -1457,31 +1472,48 @@ symbols:
    proof's weight gives `16/9` and the display `4/9` (`lw_unbiased_rate_counterexample`). On
    `Kₙ` (graphon `G ≡ 1`, `ρₙ = 1`) with `Yᵢ ≡ c`, `Var(τ̂ᵁ_IND) = c²(n − 1)²/(nπ(1 − π))`, so
    `Var/(nρₙ²) → c²/(π(1 − π))`, while the paper's `ν` is `c²` under either reading of its
-   display (`lw_unbiased_rate_complete_tendsto`, `lw_unbiased_rate_ne`). The 3-unit path is a finite-`n` illustration that the proof's weight and
-   the display differ from the exact variance; the `Kₙ` limit is the actual counterexample to the
-   asymptotic proposition. The paper also claims `Var(τ̂ᵁ_TOT) ~ ν nρₙ²`; the `Kₙ` counterexample
-   carries over, since `τ̂ᵁ_TOT = τ̂ᵁ_IND +` the HT term and the HT variance is `O(1/n)`. The corrected constant,
-   derived by hand, is `ν* = E[(E[b(U′)G(U, U′) | U])²]/(π(1 − π))`. The rate `nρₙ²` and the
-   paper's qualitative point (`τ̂ᵁ_IND` is far noisier than the PC-balancing estimator) survive.
+   display (`lw_unbiased_rate_complete_tendsto`, `lw_unbiased_rate_ne`). The 3-unit path is a
+   finite-`n` illustration that the proof's weight and the display differ from the exact variance; the `Kₙ` limit is the actual counterexample to the
+   asymptotic proposition. The claim for `Var(τ̂ᵁ_TOT)` fails on the same graphs with the
+   same limit (`lw_unbiased_rate_complete_total_tendsto`). The statement and the proof also disagree
+   with each other: the statement's `ν` is `(E[b₁g(U₁)])²` and the proof ends with
+   `E[b₁²g(U₁)²]`. The corrected constant is `ν* = E[(E[b(U′)G(U, U′) | U])²]/(π(1 − π))`, derived
+   by hand. That derivation also has to control the remainder's variance: the proof bounds the `B₂`
+   term only in first moment, and an `O_p` statement does not give a limit of variances. A flip
+   (Efron–Stein) bound gives a remainder variance of at most `C∑ₖ(Nₖ + Nₖ²/minᵢNᵢ)/n²`, which is
+   `o(nρₙ²)`. The rate `nρₙ²` and the paper's qualitative point (`τ̂ᵁ_IND` is far noisier than the
+   PC-balancing estimator) survive when `ν* > 0`; the paper's remark that the variance goes to
+   infinity needs that too.
    The paper's weight is right when `b` is constant on each neighborhood
-   (`lw_nbrSum_of_const`), as in its stochastic-block-model discussion. The proof of the
-   bilinear and remainder terms is not formalized.
+   (`lw_nbrSum_of_const`), as in its stochastic-block-model discussion. Rests on Lean for the
+   counterexamples and on a derivation by hand for `ν*`.
 2. **Example 2 needs sign-definite `φ` (minor).** The display bounds
    `Q(u) = ∫ G(u, v)φ(v)/g(v) dv` term by term using `g(v) ≥ a₀(v)ā₀` and `g(v) ≥ aₖ(v)āₖ`, which
    is valid only when `φ(v) = E[f′(1, π) − f′(0, π) | U = v]` is nonnegative (or after replacing
    `φ` by `|φ|`). Counterexample: two cells of mass `1/2` in one community, `a₀ = (1, 0)`,
    `a = (0, 1)` and `φ = (1, −1)`. Then `g ≡ 1/2`, `Q = (1, −1)`, `½E[Q²] = 1/2`, but both terms
    of eq. `disjoint_bound` are `0` because `∫φ = 0` (`exQ_sq_bound_fails_of_neg_phi`). With
-   `φ ≥ 0` the bound holds on every step graphon (`half_E_exQ_sq_le`); by symmetry it also holds
-   for `φ ≤ 0`, so the condition is that `φ` be sign-definite, and Lean proves the `φ ≥ 0` case; Python also finds
-   failures with strictly positive loadings when `φ` changes sign. The last factor's `U_i ∈ I_j`
-   should read `I_k` (nit).
-3. **Theorem 4's dense case needs `G ≤ 1` (minor).** The limit `Q` is written with the graphon
-   `G` but the finite-`n` coefficient `Qₙ` uses the edge probability `min(1, ρₙG)`. In the dense
-   case `ρₙ = 1` the two agree only if `G ≤ 1`. The formalization is conditional on the graph, so
-   it does not see this. The paper's own commented-out remark near `main.tex` line 558 says the
-   scaling `Gₙ = ρₙG` holds if `G` is bounded by 1: "This is not true in general for `G` not
-   bounded by 1."
+   `φ ≥ 0` or `φ ≤ 0` throughout, the bound holds for types in any probability space
+   (`half_integral_comQ_sq_le`). Python also finds failures with strictly positive loadings when `φ`
+   changes sign. The sensitivity analysis is unaffected, because the bound applied to `|φ|` still
+   gives what it uses (by hand). The last factor's `U_i ∈ I_j` should read `I_k` (nit). Rests on
+   Lean.
+3. **A bound in the proof of Theorem 4 is false (minor).** The proof splits
+   `∑_{j≠i} Eᵢⱼφⱼ/Nⱼ` into a main term and the degree-fluctuation term
+   `T = ∑_{j≠i} Eᵢⱼφⱼ(Nⱼ − (n − 1)gₙ(Uⱼ))/((n − 1)gₙ(Uⱼ)Nⱼ)`, and bounds `E[T²]` by
+   `CB²/(n²ρₙ²)`. It gets there by saying that, conditional on all the types `U`, `Nⱼ − Eᵢⱼ` is
+   Binomial with success probability `gₙ(Uⱼ)`. That is its law given `Uⱼ` alone. Given all of `U` it
+   is a sum of independent, non-identical indicators, and its mean differs from `(n − 1)gₙ(Uⱼ)` by
+   an amount that the terms `j` share, so the cross terms do not vanish. For `ρₙ = 1`,
+   `G(u, v) = a(u)a(v)` with `a = 0.4` and `0.8` on half the types each, and `f(1, x) = x`,
+   `f(0, x) = 0` (so `φ ≡ 1`), `nE[T²] → E[a²]Var(a)/(E a)⁴ = 10/81`. The limit is derived by hand. The
+   values of `nE[T²]` are `0.174`, `0.148` and `0.136` at `n = 200`, `400` and `800`, with the gap to
+   `10/81 ≈ 0.1235` halving each time; they are computed in floating point from a conditional
+   formula that is checked exactly against full enumeration at `n = 4`
+   (`test_theorem4_degree_term_is_order_one_over_n`, `test_theorem4_degree_term_formula`). With a
+   constant graphon the printed order holds. The theorem's conclusion survives: the correct bound
+   `C(1/(n²ρₙ²) + 1/n)` still tends to zero, and is no larger than the `C/(nρₙ)` error of the main
+   term (by hand for sparse `ρₙ`). The Lean theorem does not use this step.
 4. **Lemma 2's Hájek line centers at `E[R]` (nit).** The lemma is stated conditionally on the
    graph and the outcome functions, and there `E[Rᵢ]` is undefined; the natural centering is the
    sample mean `R̄ = (1/n)∑Rᵢ`, which gives the coefficient `Rᵢ − R̄ + Qᵢ`. This is presentational,
@@ -1489,50 +1521,85 @@ symbols:
    `(R̄ − E R)·(1/n)∑(Wᵢ − π) = O_p(1/n)`, and since `1/n ≲ δ` the paper's `O_p(δ)` statement
    still holds as written. (The coefficient gap `R̄ − E R` is `O_p(n^{-1/2})`, but the estimator
    gap is the smaller `O_p(1/n)`.) The proof also writes `CB` for `CB²` (nit).
-5. **Sensitivity analysis typo (nit).** "Standard error estimate of 0.99" and
+5. **A step in the proof of Lemma 2 is false (nit).** The sixth summand's second moment is bounded
+   by `C∑γᵢⱼ²/minᵢNᵢ⁴ ≤ C∑γᵢⱼ/minᵢNᵢ³`, which needs `γᵢⱼ ≤ minᵢNᵢ`. On the complete bipartite graph
+   `K_{m,m}` with one disjoint edge added, the left sum is `m` times the right one, so no constant
+   works (`test_lemma2_sixth_term_chain`, exact for `m = 2, 5, 20`; by hand for every `m`). The
+   lemma is unaffected: keeping the degrees, `γᵢⱼ²/(Nᵢ²Nⱼ²) ≤ γᵢⱼ/minᵢNᵢ³` holds termwise since
+   `γᵢⱼ ≤ min(Nᵢ, Nⱼ)`. For HT the order is also proved in Lean by another route.
+6. **Sensitivity analysis typo (nit).** "Standard error estimate of 0.99" and
    `V₀ = 4 × 473 × 0.99²` should be `0.099`. With `0.099` the constants `0.0098`, `0.0129` and
    `0.0042` of eq. `hyp_quant` are right (`0.009801`, `0.012875`, `0.004228`), and inverting the
    test gives `(0.01505, 0.46424)`, the printed `(0.015, 0.464)`; the Gaussian interval
-   `0.211 ± 1.96 × 0.099` is `(0.017, 0.405)` (`test_sensitivity_*`).
-6. **Theorem 4's appendix display (nit).** The main text gives the Hájek variance as
+   `0.211 ± 1.96 × 0.099` is `(0.017, 0.405)`. Rests on computation (`test_sensitivity_*`).
+7. **Theorem 4's appendix displays (nit).** The main text gives the Hájek variance as
    `Var(R + Q) + (EQ)²`, which is right and equals `Var R + 2Cov(R, Q) + EQ²`
-   (`lw_hajek_var_eq`). The last line of the appendix proof writes `E[Q²]` for `(EQ)²`, and the
-   display before it is garbled.
-7. **Other typos (nit).** Eq. `PC_oracle` writes `β̃_l` for `β̃_k`. Proposition 13's `ξⱼ` uses `fᵢ`
-   for `fⱼ`. Lemma 17 writes `γᵢⱼ = ∑ₖ EᵢₖEᵢⱼ` for `EᵢₖEⱼₖ`. Eq. `taylor2` is missing a `½`.
-   Proposition 32's proof drops a factor `π(1 − π)` in one line; the conclusion is unaffected
-   (`lw_var_identity`).
-8. **Checked and correct.** Example 1, Example 3 (`Q(u ≤ η) = ∫₀^η φ + η⁻¹∫_η^1 φ`,
-   `Q(u > η) = ∫₀^η φ`, so `ηE[Q²] → (Eφ)²`), eq. `CS_bound`, the Hájek-versus-HT criterion,
-   Proposition 14's `σ²_IND` (the variance of a bilinear-plus-linear form in `Wᵢ − π` is
-   `π̄²∑_{i<j}Eᵢⱼ(αᵢ + αⱼ)² + π̄∑ᵢ(∑ⱼEᵢⱼηⱼ)²`, cross terms vanish, and `E[G(u, U)η] = 0` by
-   orthogonality; `test_prop14_bilinear_variance`) and Lemma 24 (exact, `E_sq_sum_nbrDev_mul_eq`).
+   (`lw_hajek_var_eq`, Lean). The final Hájek displays of the appendix, for the sample target and
+   for the population target, both write `E[Q²]` for `(EQ)²`. The population displays also omit
+   `− τ_DIR` on the left.
+8. **Other typos (nit, by reading).** Eq. `PC_oracle` writes `β̃_l` for `β̃_k`. Proposition 13's
+   `ξⱼ` uses `fᵢ` for `fⱼ`. Lemma 17 writes `γᵢⱼ = ∑ₖ EᵢₖEᵢⱼ` for `EᵢₖEⱼₖ`. Eq. `taylor2` is
+   missing a `½`. The proof of Lemma 2 defines `Mᵢⱼ = ζᵢEᵢⱼ/Nⱼ` where the quadratic form needs
+   `/Nᵢ`. Eqs. `hypt` and `hyp_quant` write `Φ(1 − α/2)` for the normal quantile. Eq. `dir_recap`
+   centers at `τ̄_DIR` but includes `σ₀²`, which belongs to the population target `τ_DIR`.
+   Proposition 32's proof writes `=` for `≤` where it drops `π(1 − π)` in the bound on `E[Δ₁²]`; its
+   variance identity is right as printed (`lw_var_identity`, Lean).
+9. **The dense case (remark, not an error).** An earlier version of this note said Theorem 4 needs an
+   unstated `G ≤ 1` when `ρₙ = 1`. Assumption 2 takes `Gₙ` with values in `[0, 1]`, and Assumption 4
+   sets `Gₙ = min(1, ρₙG)` and writes `Gₙ = G` for dense graphs, so `G ≤ 1` is already assumed.
+10. **Checked and correct.** Example 1 (Lean), Example 3 (`Q(u ≤ η) = ∫₀^η φ + η⁻¹∫_η^1 φ`,
+   `Q(u > η) = ∫₀^η φ`, so `ηE[Q²] → (Eφ)²`; by hand and Python), eq. `CS_bound` and the
+   Hájek-versus-HT criterion (Lean), Proposition 14's `σ²_IND` (the variance of a
+   bilinear-plus-linear form in `Wᵢ − π` is `π̄²∑_{i<j}Eᵢⱼ(αᵢ + αⱼ)² + π̄∑ᵢ(∑ⱼEᵢⱼηⱼ)²`, cross terms
+   vanish, and `E[G(u, U)η] = 0` by orthogonality; by hand and `test_prop14_bilinear_variance`) and
+   Lemma 24 (Lean, exact, `E_sq_sum_nbrDev_mul_eq`).
 
 ## Severities
 
 | Result | Verdict | Severity | Why |
 |---|---|---|---|
-| Prop 5 | corrected | moderate | The limiting constant is wrong; the rate is right (finding 1). |
-| Example 2 | corrected | minor | Needs sign-definite `φ` (finding 2). |
-| Thm 4 | conditional | minor | Variance limit as a hypothesis, given the graph; the dense case needs `G ≤ 1` (finding 3). |
-| Lemma 2 | partialProof | minor | The minor is for the HT-only coverage; the Hájek line's centering at `E[R]` is a nit (finding 4). |
-| Thm 4 (Hájek) | notFormalized | nit | `E[Q²]` for `(EQ)²` in the appendix (finding 6). |
-| §5 sensitivity analysis | notFormalized | nit | `0.99` for `0.099` (finding 5; Python). |
-| Prop 13, Lemma 17, Procedure 1 | notFormalized | nit | Typos (finding 7). |
-| Prop 32 | partialProof | nit | A dropped factor in the proof (finding 7). |
+| Prop 5 | falseCounterexample | moderate | The limiting constant is wrong; the rate is right; the repair is by hand (finding 1). |
+| Example 2 | corrected | minor | Needs `φ` of one sign (finding 2). |
+| Thm 4 | partialProof | minor | A false bound in the proof, conclusion unaffected (finding 3). Lean assumes the variance limit. |
+| Lemma 2 | partialProof | nit | A false step with a termwise repair (finding 5), and centering at `E[R]` (finding 4). Lean covers HT only. |
+| Thm 4 (Hájek) | notFormalized | nit | `E[Q²]` for `(EQ)²` in the appendix (finding 7). |
+| §5 sensitivity analysis | notFormalized | nit | `0.99` for `0.099`, and notation (findings 6 and 8). |
+| Prop 13, Lemma 17, Procedure 1 | notFormalized | nit | Typos (finding 8). |
+| Prop 32 | notFormalized | nit | `=` for `≤` in the proof (finding 8). |
 
-## Hypotheses added
+## Assumption ledger
 
-- **Theorem 4 (HT).** The graph and the outcome functions are fixed; the randomness is the
-  Bernoulli assignment only. Added, as Park & Wager's Theorem 1 needs them: `nρₙ → ∞`,
-  `∑ᵢNᵢ⁴ ≤ C′n⁵ρₙ⁴` and `minᵢNᵢ ≥ c′nρₙ` eventually (what the graphon model with the paper's
-  `G_lower_bound` and a fourth graphon moment gives with high probability), and convergence of
-  `π(1 − π)(1/n)∑ᵢ(Rᵢ + Qᵢ)²` to `V`. Outcome functions are in `ℱ` (two derivatives, not three).
-- **Lemma 2 (HT).** A minimum degree `δ > 0` and outcome functions in `ℱ`. The bound is explicit:
-  `4((A² + 4W²C²)/(nδ) + (A² + 10W²C²)∑ᵢⱼγᵢⱼ/(n²δ³))` with `W = 1/π + 1/(1 − π)`, `A = CW`.
-- **Example 2.** `φ ≥ 0`, nonnegative loadings, positive `ā₀` and `āₖ`, on a step graphon whose
-  communities partition `[0, 1]`.
-- **Proposition 1.** Every unit has a neighbor (the paper's limits need `minᵢNᵢ → ∞` anyway).
+| Result | Hypothesis | Why it is needed | Status |
+|---|---|---|---|
+| Lemma 2, Prop 3, Thm 4, §4.1 | the graph and the outcome functions are fixed | the randomness is the Bernoulli assignment | the paper's conditional reading of these results; its unconditional limits are not proved |
+| Prop 1, Lemma 2 | every unit has a neighbor | the bounds divide by `Nᵢ` | regularity: the paper needs `minᵢNᵢ → ∞` |
+| Prop 1, direct | a second-order expansion at `π` with error `(B/2)(x − π)²` | replaces Assumption 5 | implied by bounded second derivatives |
+| Prop 1, indirect | the error of `f(x) − f(x′) ≈ d(x − x′)` is at most `B` times the distance from `x` to `x′` times the sum of their distances to `π` | the pair effect of `i` on `j` | implied by bounded second derivatives |
+| Lemma 2, Thm 4 | `f`, `f′`, `f″` bounded by `C` on `[0, 1]` (`ClassF`) | the Taylor remainder | weaker than Assumption 5, which has three derivatives |
+| Lemma 2 | a lower bound `0 < δ ≤ Nᵢ` | the bound `4((A² + 4W²C²)/(nδ) + (A² + 10W²C²)∑ᵢⱼγᵢⱼ/(n²δ³))`, `W = 1/π + 1/(1 − π)`, `A = CW` | the paper's `minᵢNᵢ` |
+| Thm 4 (HT) | `π(1 − π)(1/n)∑ᵢ(Rᵢ + Qᵢ)² → V` | the limit law's variance | **assumed; the paper proves it** from the graphon model |
+| Thm 4 (HT) | `∑ᵢNᵢ⁴ ≤ C′n⁵ρₙ⁴` eventually | Lyapunov's condition | stronger than the paper, which assumes graphon moments of order 1 and 2; a fourth moment would give it |
+| Thm 4 (HT) | `minᵢNᵢ ≥ c′nρₙ` eventually | the remainder | a consequence, with high probability, of the paper's `G_lower_bound` |
+| Variance comparison, eq. `CS_bound`, Prop 32's identity | square-integrable variables, probability measure | the moments exist | implied by Assumption 5 and the moment conditions |
+| Example 2 (repair) | `φ` of one sign | false without it (finding 2) | added |
+| Example 2 (repair) | `φ` integrable; loadings measurable, in `[0, 1]`; `ā₀ > 0` and `āₖ > 0` | the integrals and the divisions by `ā₀`, `āₖ` | regularity; the display divides by them |
+
+## Upstream search
+
+Searched with `scripts/find-upstream.py`; logs in `~/data/experiment-lib/logs/upstream-search/`:
+`2026-12-22-li-wager-rev.txt` and `2026-12-23-li-wager-fixes.txt`. An earlier version of this note
+said that none of the tools for Theorem 6 is in Mathlib or the library; that was wrong. PaperLib
+paths are relative to `.lake/packages/PaperLib/PaperLib/`. The statements named here were read.
+
+| Ingredient | Verdict | Evidence |
+|---|---|---|
+| Local-dependence Stein bound in Wasserstein distance (Theorem 31) | present, normalized | `ProbabilityTheory.wassersteinEDist_one_localDependence_variance_le` (`Probability/SteinMethod/LocalDependence.lean`), for variance 1 and fourth moments, with the same two terms. In this library, `w1_stdNormal_of_dependencyGraph_fourthMoment` (`Probability/CentralLimitTheorem/DependencyGraphW1.lean`) and `IsPairDependencyNeighborhood.wassersteinEDist_one_sum_div_gaussianReal_le_ross` (`PairDependencyW1.lean` beside it) |
+| Davis–Kahan with an aligning rotation (Lemma 8, Lemma 26) | partial | `Matrix.IsTopEigenBasis.symmetric_procrustes_frobenius_le` (`Analysis/Matrix/JordanWielandtProcrustes.lean`) aligns by the same SVD rotation, but only for the top `r` eigenvalues, with the denominator `gap − ‖W‖`; the paper's version covers any block of eigenvalues. `Matrix.OrderedSVD.davis_kahan_yu_wang_samworth` (`LinearAlgebra/Matrix/OrderedSVD/DavisKahanWedin.lean`) is the sin-Theta form, without the rotation; `Matrix.yuWangSamworth_oneDim_opNorm` (`Analysis/Matrix/DavisKahan.lean`) is one-dimensional |
+| Operator norm of a sparse random adjacency matrix (Lemma 25) | partial | `SimpleGraph.inhomogeneousRandomMeasure_l2_opNorm_adj_sub_expected_two_exp_le` (`Probability/Concentration/InhomogeneousSpectral.lean`), for fixed edge probabilities, so conditional on the types |
+| Hanson–Wright inequality (Lemma 2's third summand) | present | `hanson_wright_abs_ge` (`Probability/Concentration/Quadratic/HansonWrightBound.lean`), for independent sub-Gaussian coordinates. Not used: the Lean proof bounds second moments |
+| Covariance Cauchy–Schwarz (eq. `CS_bound`) | present, used | `ProbabilityTheory.covariance_sq_le_variance_mul` (`Statistics/Dependence/Correlation.lean`) |
+| Graphons | present | `Combinatorics/DenseGraphLimits/` (directory and module titles seen; statements not read) |
+| A graph sampled from `min(1, ρₙG(Uᵢ, Uⱼ))` with latent types `Uᵢ` | not found | terms `graphon`, `latent (position\|type)`, `inhomogeneous.{0,20}random`, `sparse graphon`, `W-random`. The candidates listed for `inhomogeneous` have fixed edge probabilities; the graphon files were not read one by one |
 
 ## Not formalized
 
@@ -1543,11 +1610,11 @@ symbols:
   `τ̂ᴴᴬᴶ − τ̄ = (1/n)∑(Rᵢ − R̄ + Qᵢ)(Wᵢ − π) + o_p(n^{-1/2})` reuses the HT remainder; the extra
   ratio term is `(π̂ − π)` times an `O_p(n^{-1/2})` factor on the event `|π̂ − π| ≤ min(π, 1 − π)/2`.
 - **The indirect-effect CLT.** Theorem 6, Corollary 7, Lemma 8, Propositions 9–14, Procedure 1
-  and Lemmas 17, 18, 20–22 and 25–30 need eigenvector perturbation (Davis–Kahan), operator-norm
-  concentration for sparse random matrices and Ross's local-dependence Stein CLT (Theorem 31).
-  None of these is in Mathlib or the library. Lemma 24 is the exception: it is design-based and
-  exact.
-- **Proposition 5's remainder terms.** The bilinear term (bounded by Efron–Stein,
+  and Lemmas 17, 18, 20–22 and 25–30 need eigenvector perturbation, operator-norm concentration for
+  sparse random matrices and a local-dependence Stein bound. Each exists upstream in full or in part
+  ("Upstream search"). What stops the formalization is the missing sampled-graph model and the length
+  of the argument. Lemma 24 is the exception: it is design-based and exact.
+- **Proposition 5's corrected limit.** It needs the graphon model. The bilinear term (bounded by Efron–Stein,
   `Var ≤ 16C²∑ₖNₖ/(n²π̄²)`) and the interference remainder are sketched by hand but not
   formalized. The counterexamples do not need them: with constant outcomes the linear term is the
   whole estimator.
@@ -1565,8 +1632,10 @@ symbols:
 | `LemmaDirect.lean` | Lemma 2 (exact decomposition), Proposition 3, `lwR`, `lwQ`, `lwLin` |
 | `DirectCLT.lean` | the bridge to Park & Wager's setting in `Statistics/DesignBased/AnonymousInterference/`, Lemma 2 (HT, `L²`), Theorem 4 (HT) |
 | `VarianceAlgebra.lean` | Theorem 4's variance forms, eq. `CS_bound`, Proposition 32's identity |
-| `Examples.lean` | Examples 1 and 2 |
+| `Examples.lean` | Example 1 at finite `n`; Example 2 on step graphons, with the counterexample |
+| `Graphon.lean` | Example 1 for every graphon; Example 2's repaired bound for general types |
 | `Witness.lean` | witnesses for Theorem 4, Lemma 2 and Example 2 |
+| `WitnessApplied.lean` | Proposition 5's limit at `π = 1/2`, `c = 1` |
 | `Paper.lean` | the index, by the paper's numbering |
 
 The WIP files `LiWager.lean` and `LiWagerCLT.lean` (M32) are split into these. The review found
@@ -1578,16 +1647,426 @@ to the paper's numbers, and the triage note's "Prop 3" for Proposition 5 is corr
 The triage note ranked this paper 5th and called the CLTs and graphon results infeasible. The
 direct-effect CLT is feasible design-based, conditional on the graph, and is done here through
 Park & Wager's route (exact linearization, Efron–Stein remainder, PaperLib's Lyapunov CLT,
-Slutsky). The graphon identification and the indirect-effect CLT remain out of reach.
+Slutsky). The graphon identification and the indirect-effect CLT are not attempted.
 
 ## Verification
 
-- `lake build` (all 8,195 jobs) succeeds; `ParkWager` was rebuilt against the new
-  `LiWager/Tools.lean` import. The only warnings in `LiWager/` are deprecations (`if_pos`, `if_neg`,
-  `if_true`, `if_false`) in proofs carried over from M32.
-- `lake exe results_index` exits 0 and regenerates `docs/papers.json`.
-- `#print axioms` on the 36 `Paper.lean` aliases and the 3 witnesses: all
-  `[propext, Classical.choice, Quot.sound]` (script and log:
-  `~/data/experiment-lib/lw-axioms.lean`, `lw-axioms.log`).
-- `uv run --no-project --with pytest --with numpy python -m pytest -q tests/test_exact_li_wager.py`:
-  64 passed.
+Run on 2026-12-23, after the review fixes:
+
+- `scripts/lake-locked.sh build ExperimentLib.Papers.LiWager.Paper` succeeds. The full library was
+  not rebuilt.
+- `scripts/axcheck.sh LiWager`: 37 `paper_result` aliases and 5 witnesses pass (standard axioms
+  only, no vacuous alias, no missing witness).
+- `tests/test_exact_li_wager.py`: 77 passed.
+- `docs/papers.json` was not regenerated in this pass.
+
+A re-derivation reviewer and a separate back-translation reviewer read the paper and the Lean on
+2026-12-22. Their findings were checked against the LaTeX and the Lean before being recorded here.
+
+## Statement grades
+
+Back-translated from the Lean by a reviewer (2026-12-22), then compared with the Paper outline. The
+agent that applied the review fixes wrote the entries for the aliases that are new or changed since
+then: `assumption_3`, `eq_ht_unbiased`, `thm_4_hajek_var`, `thm_4_hajek_le_ht`,
+`prop_5_total_limit`, `eq_cs_bound`, `example_1`, `example_2_repair` and `prop_32_identity`. A separate reader then read the Lean of the new and changed statements, compared it
+with the outline's quotations (2026-12-23), and agreed with every grade. It also regraded three. `thm_4_ht` went from assumed crux to
+weaker, with the verdict lowered to `partialProof`: the assumed step is the convergence of
+`π(1 − π)(1/n)∑ᵢ(Rᵢ + Qᵢ)²`. `example_1_graph` (formerly `example_1`) and `example_2_bound` went to
+side result and weaker, since general statements now carry those labels; the separate reader did not
+check the regrade of `example_2_bound`.
+
+```yaml
+- alias: assumption_3
+  label: "Assumption 3"
+  grade: matched
+  back_translation: |
+    A definition. For a finite undirected graph G without self-neighbors and functions
+    f_i : {0,1} x R -> R, the outcome of unit i at assignment w is
+    Y_i(w) = f_i(w_i, M_i/N_i), where M_i is the number of treated neighbors of i, N_i the number of
+    neighbors, and 0/0 = 0. The functions f_i are fixed, not random.
+- alias: assumption_3_respects_graph
+  label: "Assumption 3"
+  grade: side result
+  back_translation: |
+    For every set U (finiteness not needed), graph G and functions f, the anonymous
+    outcomes Y_i(W) = f_i(W_i, X_i(W)) respect G: if i != j and j is not a neighbor of i, then
+    changing w_i from 0 to 1 leaves Y_j unchanged, at every assignment.
+- alias: eq_ht_unbiased
+  label: "Eq. HT_unb"
+  grade: matched
+  back_translation: |
+    For every finite U, arbitrary potential outcomes Y_i(w), and unit-specific probabilities
+    0 < pi_i < 1, under independent W_i ~ Ber(pi_i): E[HT(W)] = tau_DIR, the average over i of
+    E[Y_i(W with w_i = 1) - Y_i(W with w_i = 0)]. No graph or interference condition.
+- alias: prop_1_direct
+  label: "Proposition 1"
+  grade: weaker
+  back_translation: |
+    Let 0 < pi < 1, every unit have at least one neighbor, and f, numbers d_i(w), and B real be
+    such that for every i, w and x in [0,1]:
+    |f_i(w,x) - f_i(w,pi) - d_i(w)(x - pi)| ≤ (B/2)(x - pi)^2.
+    Then under Ber(pi),
+    |tau_DIR - (1/n) sum_i (f_i(1,pi) - f_i(0,pi))| ≤ B pi(1-pi) (1/n) sum_i 1/N_i.
+- alias: prop_1_direct_min
+  label: "Proposition 1"
+  grade: weaker
+  back_translation: |
+    Let 0 < pi < 1, B ≥ 0,
+    m > 0 with m ≤ N_i for all i (so no unit is isolated), and f, d_i(w)
+    satisfy |f_i(w,x) - f_i(w,pi) - d_i(w)(x - pi)| ≤ (B/2)(x - pi)^2 for all i, w, x in [0,1].
+    Then under Ber(pi) both
+    |tau_DIR - (1/n) sum_i (f_i(1,pi) - f_i(0,pi))| ≤ B pi(1-pi)/m
+    and B pi(1-pi)/m ≤ B/(4m).
+- alias: prop_1_indirect
+  label: "Proposition 1"
+  grade: weaker
+  back_translation: |
+    Let 0 < pi < 1, B ≥ 0, every unit have a neighbor, and f, d satisfy, for all i, w and
+    x, x' in [0,1]:
+    |f_i(w,x) - f_i(w,x') - d_i(w)(x - x')| ≤ B |x - x'| (|x - pi| + |x' - pi|).
+    Then under Ber(pi),
+    |tau_IND - (1/n) sum_j (pi d_j(1) + (1-pi) d_j(0))|
+      ≤ B (1/n) sum_j (2 sqrt(pi(1-pi)/N_j) + 2/N_j).
+- alias: lemma_2_decomposition
+  label: "Lemma 2"
+  grade: side result
+  back_translation: |
+    Let 0 < pi < 1, every unit have a neighbor, f arbitrary, d_i(w), s_i(w) arbitrary numbers, and
+    r_i(w,x) = f_i(w,x) - f_i(w,pi) - d_i(w)(x-pi) - (s_i(w)/2)(x-pi)^2.
+    For every assignment W (not in probability), with V_i = W_i - pi and X_i = X_i(W),
+    HT(W) - tau_DIR =
+        (1/n) sum_i V_i (f_i(1,pi)/pi + f_i(0,pi)/(1-pi))
+      + (1/n) sum_i V_i sum_{j in N(i)} (d_j(1) - d_j(0))/N_j
+      + (1/n) sum_i V_i (X_i - pi)(d_i(1)/pi + d_i(0)/(1-pi))
+      + (1/(2n)) sum_i V_i (X_i - pi)^2 (s_i(1)/pi + s_i(0)/(1-pi))
+      + (1/n) sum_i V_i (r_i(1,X_i)/pi + r_i(0,X_i)/(1-pi))
+      + (1/(2n)) sum_i ((X_i - pi)^2 - pi(1-pi)/N_i)(s_i(1) - s_i(0))
+      + (1/n) sum_i ((r_i(1,X_i) - E r_i(1,X_i)) - (r_i(0,X_i) - E r_i(0,X_i))).
+- alias: lemma_2_index_swap
+  label: "Lemma 2"
+  grade: side result
+  back_translation: |
+    For every graph with no isolated unit, assignment W, real pi and numbers d_j:
+    sum_j (X_j - pi) d_j = sum_i (W_i - pi) sum_{j in N(i)} d_j/N_j.
+- alias: lemma_2_ht
+  label: "Lemma 2"
+  grade: weaker
+  back_translation: |
+    Let 0 < pi < 1, C ≥ 0, n ≥ 1, and f, f', f'' such that for each i, w: on [0,1], f_i(w,.) has
+    derivative f'_i(w,.) and f'_i(w,.) has derivative f''_i(w,.) (one-sided at the endpoints), with
+    |f|, |f'|, |f''| ≤ C there. Let delta > 0 be real with delta ≤ N_i for all i. Put
+    a = 1/pi + 1/(1-pi), A = C a, gamma_ij = |N(i) cap N(j)| (diagonal included, gamma_ii = N_i),
+    L(W) = (1/n) sum_i (W_i - pi)(R_i + Q_i), R_i = f_i(1,pi)/pi + f_i(0,pi)/(1-pi),
+    Q_i = sum_{j in N(i)} (f'_j(1,pi) - f'_j(0,pi))/N_j. Then under Ber(pi):
+    E[(HT - tau_DIR - L)^2]
+      ≤ 4 ( (A^2 + 4 a^2 C^2)/(n delta)
+             + (A^2 + 10 a^2 C^2) (sum_{i,j} gamma_ij)/(n^2 delta^3) ).
+- alias: lemma_2_ht_prob
+  label: "Lemma 2"
+  grade: weaker
+  back_translation: |
+    Let 0 < pi < 1, C ≥ 0, n ≥ 1, and f, f', f'' such that for each i, w: on [0,1], f_i(w,.) has
+    derivative f'_i(w,.) and f'_i(w,.) has derivative f''_i(w,.) (one-sided at the endpoints), with
+    |f|, |f'|, |f''| ≤ C there. Let delta > 0 be real with delta ≤ N_i for all i. Put
+    a = 1/pi + 1/(1-pi), A = C a, gamma_ij = |N(i) cap N(j)| (diagonal included, gamma_ii = N_i),
+    L(W) = (1/n) sum_i (W_i - pi)(R_i + Q_i), R_i = f_i(1,pi)/pi + f_i(0,pi)/(1-pi),
+    Q_i = sum_{j in N(i)} (f'_j(1,pi) - f'_j(0,pi))/N_j. Then under Ber(pi), for every t > 0,
+    Pr(|HT - tau_DIR - L| ≥ t) ≤ (4/t^2) ( (A^2 + 4 a^2 C^2)/(n delta)
+      + (A^2 + 10 a^2 C^2) (sum_{i,j} gamma_ij)/(n^2 delta^3) ).
+- alias: prop_3_sq
+  label: "Proposition 3"
+  grade: matched
+  back_translation: |
+    For every graph (isolated units allowed, X_i = 0 there), 0 ≤ pi ≤ 1, arbitrary functions
+    alpha_i : R → R and numbers c_i with E[alpha_i(X_i)^2] ≤ c_i under Ber(pi):
+    E[(sum_i (W_i - pi) alpha_i(X_i))^2] ≤ sum_i (pi(1-pi) + N_i) c_i.
+- alias: prop_3
+  label: "Proposition 3"
+  grade: regularity
+  back_translation: |
+    Let 0 ≤ pi ≤ 1, m ≥ 1 real with m ≤ N_i for all i, K ≥ 0, and
+    E[alpha_i(X_i)^2] ≤ K/N_i^2 for all i. Put S = (1/n) sum_i (W_i - pi) alpha_i(X_i). Under
+    Ber(pi): E S = 0; E S^2 ≤ 2K/(n m); and for every t > 0, Pr(|S| ≥ t) ≤ 2K/(n m t^2).
+- alias: thm_4_ht
+  label: "Theorem 4"
+  grade: weaker
+  back_translation: |
+    Fix 0 < pi < 1. For each n, a graph G_n on {1..n} and f_n, f'_n, f''_n in the smoothness class
+    of lemma_2_ht with one constant C ≥ 0 for all n. Let rho_n > 0 (all n) with n rho_n → infinity,
+    C' ≥ 0, c' > 0, and for all large n: sum_i N_i^4 ≤ C' n^5 rho_n^4 and N_i ≥ c' n rho_n for all i.
+    Let V ≥ 0 and assume
+    pi(1-pi) (1/n) sum_i (R_{n,i} + Q_{n,i})^2 → V,
+    with R, Q as in lemma_2_ht. Let Z be any random variable with law N(0,V) (a point mass at 0 if
+    V = 0). Then, the only randomness being W ~ Ber(pi)^n,
+    sqrt(n) (HT_n - tau_DIR,n) → Z in distribution.
+- alias: thm_4_bridge
+  label: "Theorem 4"
+  grade: side result
+  back_translation: |
+    For every graph, assignment and unit: M_i/N_i (0 if N_i = 0) = (sum_{j in N(i)} W_j)/max(1, N_i).
+- alias: thm_4_psi
+  label: "Theorem 4"
+  grade: side result
+  back_translation: |
+    With no isolated unit, any real pi and any f, d: R_i + Q_i equals
+    f_i(1,pi)/pi + f_i(0,pi)/(1-pi) + sum_{j in N(i)} (d_j(1) - d_j(0))/max(1, N_j),
+    the upstream coefficient psi_i.
+- alias: thm_4_hajek_var
+  label: "Theorem 4: variance comparison"
+  grade: side result
+  back_translation: |
+    For every probability space and square-integrable real random variables R, Q:
+    Var(R+Q) + (E Q)^2 = Var R + 2 Cov(R,Q) + E[Q^2].
+- alias: thm_4_hajek_le_ht
+  label: "Theorem 4: variance comparison"
+  grade: regularity
+  back_translation: |
+    For every probability space and square-integrable real random variables R, Q:
+    Var(R+Q) + (E Q)^2 <= E[(R+Q)^2]  if and only if  (E Q)^2 <= (E[R+Q])^2.
+- alias: sec_4_1_split
+  label: "§4.1"
+  grade: matched
+  back_translation: |
+    Define TOT(W) = (1/n) sum_i Y_i ((M_i + W_i)/pi - (N_i - M_i + 1 - W_i)/(1-pi)) and
+    IND(W) = (1/n) sum_i Y_i (M_i/pi - (N_i - M_i)/(1-pi)).
+    For every graph, any real pi, any outcomes Y_i(W) and every W: TOT = HT + IND.
+- alias: sec_4_1_ind_unbiased
+  label: "§4.1"
+  grade: matched
+  back_translation: |
+    For 0 < pi < 1 and any outcomes Y that respect G: E[IND] = tau_IND under Ber(pi).
+- alias: sec_4_1_tot_unbiased
+  label: "§4.1"
+  grade: matched
+  back_translation: |
+    For 0 < pi < 1 and outcomes Y that respect G, both: E[TOT] equals the derivative at s = pi of
+    s → sum_W s^{#treated}(1-s)^{#control} (1/n) sum_i Y_i(W), and E[TOT] = tau_AOE under Ber(pi).
+- alias: sec_4_1_anon
+  label: "§4.1"
+  grade: side result
+  back_translation: |
+    For anonymous outcomes f, any graph and 0 < pi < 1: E[TOT] = d/ds E_s[mean outcome] at s = pi,
+    and E[IND] = tau_IND. No further conditions.
+- alias: sec_4_1_derivative
+  label: "§4.1"
+  grade: matched
+  back_translation: |
+    Let T_i = number of treated and K_i = number of control units in {i} union N(i). Define
+    Vhat(p) = (1/n) sum_i Y_i(W) (p/pi)^{T_i} ((1-p)/(1-pi))^{K_i}.
+    For every real pi with pi != 0 and pi != 1, outcomes Y and assignment W, Vhat is differentiable
+    at p = pi with derivative TOT(W).
+- alias: prop_5_relabel
+  label: "Proposition 5"
+  grade: side result
+  back_translation: |
+    With A_i = sum_{j in N(i)} b_j: for any weights b, real pi and assignment,
+    sum_i b_i (M_i - pi N_i) = sum_i A_i (W_i - pi).
+- alias: prop_5_linear_variance
+  label: "Proposition 5"
+  grade: side result
+  back_translation: |
+    For 0 < pi < 1 and any b: under Ber(pi),
+    Var( (1/(n pi(1-pi))) sum_i A_i (W_i - pi) ) = (sum_i A_i^2)/(n^2 pi(1-pi)).
+- alias: prop_5_decomposition
+  label: "Proposition 5"
+  grade: side result
+  back_translation: |
+    Let pi != 0, 1, b_j = pi f_j(1,pi) + (1-pi) f_j(0,pi), alpha_i = f_i(1,pi) - f_i(0,pi),
+    k = 1/(n pi(1-pi)). For anonymous outcomes and every W:
+    IND = k sum_i A_i (W_i - pi) + k sum_i (W_i - pi) alpha_i (M_i - pi N_i)
+          + k sum_i (f_i(W_i,X_i) - f_i(W_i,pi)) (M_i - pi N_i).
+- alias: prop_5_counterexample
+  label: "Proposition 5"
+  grade: side result
+  back_translation: |
+    On the path 0 - 1 - 2, pi = 1/2, outcomes not depending on W with Y = (0,1,0), three facts:
+    Var(IND) = 8/9; (sum_i (b_i N_i)^2)/(9 * 1/4) = 16/9; (sum_i (b_i N_i)^2)/9 = 4/9,
+    where b = (0,1,0).
+- alias: prop_5_complete_limit
+  label: "Proposition 5"
+  grade: counterexample
+  back_translation: |
+    For 0 < pi < 1 and any real c: with G_n the complete graph on n units and all outcomes
+    constant c, Var(IND_n)/(n * 1^2) → c^2/(pi(1-pi)) as n → infinity.
+- alias: prop_5_total_limit
+  label: "Proposition 5"
+  grade: counterexample
+  back_translation: |
+    For 0 < pi < 1 and any real c: with G_n the complete graph on n units and all outcomes
+    constant c, Var(TOT_n)/(n * 1^2) -> c^2/(pi(1-pi)) as n -> infinity.
+- alias: prop_5_limit_ne
+  label: "Proposition 5"
+  grade: side result
+  back_translation: |
+    For 0 < pi < 1 and c != 0: c^2/(pi(1-pi)) != c^2.
+- alias: eq_cs_bound
+  label: "Eq. CS_bound"
+  grade: regularity
+  back_translation: |
+    For every probability space and square-integrable real random variables R, Q:
+    Var R + 2 Cov(R,Q) + E[Q^2] <= Var R + 2 sqrt(Var R * E[Q^2]) + E[Q^2].
+- alias: example_1
+  label: "Example 1"
+  grade: matched
+  back_translation: |
+    For any measure, any G : R x R -> R, maps U_i, U_j, any R, real pi, and
+    f(w,x) = a(w) + b(x) pointwise (a and b random): f'(1,pi) = f'(0,pi) everywhere;
+    Q_i = E[G(U_i,U_j)(f'(1,pi) - f'(0,pi))/g(U_j) | U_i], with g(u) the integral of G(u,t) over
+    t in [0,1], is identically 0; and Var R + 2 Cov(R,Q_i) + E[Q_i^2] = Var R.
+- alias: example_1_graph
+  label: "Example 1"
+  grade: side result
+  back_translation: |
+    For any graph and numbers d_j(w) with d_j(1) = d_j(0) for every j:
+    Q_i = sum_{j in N(i)} (d_j(1) - d_j(0))/N_j = 0 for every i.
+- alias: example_2_counterexample
+  label: "Example 2"
+  grade: counterexample
+  back_translation: |
+    Setup: finitely many cells with masses p, loadings a0, a, a community map com;
+    G(c,d) = a0(c)a0(d) + 1{com c = com d} a(c)a(d); g(d) = sum_e p_e G(d,e);
+    Q(c) = sum_d p_d G(c,d) phi(d)/g(d); abar0 = sum p a0; abar_k = sum_{com c = k} p_c a(c);
+    Phi_k = sum_{com c = k} p_c phi(c).
+    Instance: two cells of mass 1/2, one community, a0 = (1,0), a = (0,1), phi = (1,-1). Then
+    (1/2) sum_c p_c Q(c)^2 = 1/2, while
+    (sum p a0^2)/abar0^2 * (sum p phi)^2 + sum_c p_c (a(c)^2/abar_{com c}^2) Phi_{com c}^2 = 0.
+- alias: example_2_repair
+  label: "Example 2"
+  grade: repair
+  back_translation: |
+    Types v in any probability space, finitely many measurable communities I_k; measurable
+    loadings a0, a with values in [0,1]; G(u,v) = a0(u)a0(v) + 1{same community} a(u)a(v);
+    g(v) = integral of G(v,.); phi integrable, and either phi >= 0 everywhere or phi <= 0 everywhere;
+    E a0 > 0 and the integral of a over each I_k positive. With Q(u) the integral of
+    G(u,v) phi(v)/g(v) over v,
+    (1/2) E[Q^2] <= E[a0^2]/(E a0)^2 (E phi)^2
+      + sum_k P(I_k) E[a^2 | I_k]/E[a | I_k]^2 (E[phi | I_k])^2.
+- alias: example_2_bound
+  label: "Example 2"
+  grade: weaker
+  back_translation: |
+    Setup: finitely many cells with masses p, loadings a0, a, a community map com;
+    G(c,d) = a0(c)a0(d) + 1{com c = com d} a(c)a(d); g(d) = sum_e p_e G(d,e);
+    Q(c) = sum_d p_d G(c,d) phi(d)/g(d); abar0 = sum p a0; abar_k = sum_{com c = k} p_c a(c);
+    Phi_k = sum_{com c = k} p_c phi(c).
+    For any finite set of cells and community type K: Assume p, a0, a, phi all pointwise
+    ≥ 0, abar0 > 0, and abar_k > 0 for every k in K. Then
+    (1/2) sum_c p_c Q(c)^2 ≤ (sum p a0^2)/abar0^2 * (sum p phi)^2
+                              + sum_c p_c (a(c)^2/abar_{com c}^2) Phi_{com c}^2.
+- alias: prop_32_identity
+  label: "Proposition 32"
+  grade: side result
+  back_translation: |
+    For every probability space, square-integrable f1, f0 and 0 < pi < 1:
+    pi(1-pi) Var(f1/pi + f0/(1-pi)) + Var(f1 - f0) = Var(f1)/pi + Var(f0)/(1-pi).
+- alias: lemma_24
+  label: "Lemma 24"
+  grade: matched
+  back_translation: |
+    For every graph, 0 ≤ pi ≤ 1 and fixed numbers a_i: under Ber(pi),
+    E[(sum_i (M_i - pi N_i) a_i)^2] = pi(1-pi) sum_i (sum_{j in N(i)} a_j)^2.
+```
+
+## Proof sketches
+
+```yaml
+- label: "Assumption 3"
+  sketch: |
+    The label is a definition, `anonOutcome`, so there is nothing to prove. `lw_respectsGraph`
+    checks its main consequence: for `j ≠ i` with `j` not a neighbor of `i`, symmetry of the graph puts
+    `i` outside `j`'s neighborhood, so changing `Wᵢ` changes neither `Wⱼ` nor the treated fraction
+    `Mⱼ/Nⱼ` (`fracTreated_update_of_not_mem`), and the pair effect of `i` on `j` is zero.
+- label: "Eq. HT_unb"
+  sketch: |
+    `hlw_ht_ade_unbiased` holds for arbitrary potential outcomes and independent Bernoulli
+    assignment. It identifies `τ̄_DIR` with Causalean's expected average treatment effect
+    (`ade_eq_EATE`) and applies `htEst_unbiased`. As in the paper, the point is that `Wᵢ` is independent
+    of the other coordinates that move unit `i`'s outcome.
+- label: "Proposition 1"
+  sketch: |
+    Direct part: take expectations of the second-order Taylor bound at `π`; the linear term
+    vanishes and `E[(Mᵢ/Nᵢ − π)²] = π(1 − π)/Nᵢ` (`abs_ade_sub_le`, then the minimum-degree form).
+    Indirect part: `abs_aie_sub_le` keeps only neighbor pairs, swaps the double sum
+    (`sum_nbr_swap`), and approximates each pair effect of `i` on `j` by `d_j(Wⱼ)/Nⱼ` using a
+    remainder-Lipschitz condition, with error of order `|Mⱼ/Nⱼ − π|/Nⱼ + 1/Nⱼ²`; summing over the
+    `Nⱼ` neighbors and using `E|X| ≤ √(E X²)` gives `O(B/√Nⱼ)`. The paper instead writes the
+    indirect effect as `E[Yᵢ(Mᵢ − πNᵢ)]` and expands `fᵢ`. The graphon limits are not proved.
+- label: "Lemma 2"
+  sketch: |
+    `htEst_sub_ade_decomp` is the paper's seven-term identity: rewrite the HT summand, Taylor
+    expand to second order with an exact remainder, subtract the expectation, and swap the sum in
+    the second term (`lw_index_swap_of_nonempty`). The `O_p(δ)` bound does not bound those terms
+    one by one as the paper does (Hanson–Wright and moment bounds). `E_htEst_remainder_sq_le`
+    identifies the outcomes and linear coefficient with Park and Wager's (`fracTreated_eq_share`,
+    `lw_psi_eq`) and applies their flip-bound argument `E_remHT_sq_le` (Efron–Stein,
+    `lw_var_le_sum_flip`), which needs only two derivatives; Chebyshev gives
+    `Pr_htEst_remainder_ge_le`. The Hájek line is not formalized.
+- label: "Proposition 3"
+  sketch: |
+    Expand the square into pairs. Non-adjacent distinct pairs have mean zero because `Wᵢ` is
+    independent of every other factor, diagonal terms equal `π(1 − π)E[αᵢ²]`, and adjacent pairs
+    are bounded by `(E[αᵢ²] + E[αⱼ²])/2` (`E_sq_sum_dev_mul_frac_le`, using AM–GM where the paper
+    uses Cauchy–Schwarz). With `E[αᵢ²] ≤ K/Nᵢ²` and every degree at least `m ≥ 1`, the average has
+    mean zero and second moment at most `2K/(nm)`, and Chebyshev finishes.
+- label: "Theorem 4"
+  sketch: |
+    For Horvitz–Thompson only, conditionally on the graph. With every degree positive, `Mᵢ/Nᵢ` is
+    Park and Wager's share and `Rᵢ + Qᵢ` their coefficient `ψᵢ`, so
+    `htEst_clt_of_tendsto_var` is `tendstoInDistribution_htPW_of_var`: an Efron–Stein bound makes
+    the remainder negligible, a fourth-moment bound on `ψᵢ` gives Lyapunov's condition for the
+    linear term, and Slutsky combines them. The variance limit is assumed, not identified with the
+    graphon formula, and the degree condition on `∑ Nᵢ⁴` is stronger than the paper's second
+    moment. The paper instead replaces `Qᵢ` by a graphon limit and treats i.i.d. averages.
+- label: "Theorem 4: variance comparison"
+  sketch: |
+    Both results are algebra for square-integrable `R`, `Q` on a probability space.
+    `lw_hajek_var_eq` expands the variance of the sum and writes `Var Q = E[Q²] − (EQ)²`, which turns
+    `Var(R + Q) + (EQ)²` into `Var R + 2 Cov(R, Q) + EQ²`. `lw_hajek_le_ht_iff` rewrites `Var(R + Q)` as
+    `E[(R + Q)²] − (E[R + Q])²`.
+- label: "§4.1"
+  sketch: |
+    The split `τ̂ᵁ_TOT = τ̂ᴴᵀ + τ̂ᵁ_IND` is termwise algebra. Swapping the double sum over an
+    undirected graph shows that `τ̂ᵁ_IND` is the HT estimator of the average indirect effect
+    (`lw_uInd_eq_htAIE`), so `E_htAIE_eq_aie_of_respectsGraph` gives its unbiasedness, and adding
+    the direct part with `deriv_bernPoly_const_eq_aoe` identifies the total effect with
+    `d/dπ E_π[Ȳ]`. The derivative identity differentiates each reweighting factor in `π′` and
+    evaluates at `π′ = π` (`lw_hasDerivAt_vHat`).
+- label: "Proposition 5"
+  sketch: |
+    Swapping the double sum gives `∑ᵢ bᵢ(Mᵢ − πNᵢ) = ∑ᵢ Aᵢ(Wᵢ − π)` with `Aᵢ` the sum of the
+    neighbors' `b` (`lw_sum_mul_nbrDev`); the printed proof uses `bᵢNᵢ` there and drops
+    `1/(π(1 − π))`. The linear term then has variance `∑ Aᵢ²/(n²π(1 − π))`, and `lw_uInd_decomp`
+    splits the estimator exactly. With constant outcomes `c` the linear term is the whole
+    estimator, so on `Kₙ` the variance over `n` tends to `c²/(π(1 − π))`, not `c²`. The total
+    estimator adds the direct term `bᵢ` to `Aᵢ` (`lw_var_uTot_const`) and has the same limit. A three-unit
+    path shows the same gap at finite `n`. The general corrected limit is not formalized.
+- label: "Eq. CS_bound"
+  sketch: |
+    `lw_cs_bound` applies the Cauchy–Schwarz inequality for the covariance (PaperLib's
+    `covariance_sq_le_variance_mul`), bounds `Var Q` by `E[Q²]`, and takes square roots.
+- label: "Example 1"
+  sketch: |
+    If `f(w, x) = a(w) + b(x)`, then `f′(1, π)` and `f′(0, π)` are both `b′(π)`, so the integrand
+    in the conditional expectation that defines `Q` is zero, hence `Q = 0` and both extra terms of `V`
+    vanish (`graphonQ_eq_zero_of_additive`). `lwQ_eq_zero_of_additive` is the same observation for the
+    finite-graph coefficient.
+- label: "Example 2"
+  sketch: |
+    The printed bound fails when `φ` changes sign: with two equal cells in one community,
+    `a₀ = (1, 0)`, `a = (0, 1)` and `φ = (1, −1)`, the left side is `1/2` and the right side `0`
+    (`exQ_sq_bound_fails_of_neg_phi`), because dropping a nonnegative term from the denominator `g(v)`
+    only bounds the integrand when its numerator is nonnegative. With `φ ≥ 0`, `comDeg_eq` gives
+    `g(v) = a₀(v)ā₀ + a(v)āₖ`, `comQ_nonneg_le` drops one term at a time under the integral, and
+    `half_integral_comQ_sq_le_of_nonneg` squares with `(x + y)² ≤ 2(x² + y²)` and integrates community
+    by community. The case `φ ≤ 0` follows by replacing `φ` with `−φ`.
+- label: "Lemma 24"
+  sketch: |
+    Swap the double sum to write `∑ᵢ (Mᵢ − πNᵢ)aᵢ = ∑ᵢ (Ea)ᵢ(Wᵢ − π)` (`lw_sum_mul_nbrDev`);
+    independence of the coins then gives second moment `π(1 − π)‖Ea‖²` exactly (`E_linForm_sq`),
+    and the paper's `O_p` statement follows by Chebyshev.
+- label: "Proposition 32"
+  sketch: |
+    Only the variance identity is proved. `lw_var_identity` expands the two variances of linear
+    combinations of `f₁` and `f₀` into variances and a covariance, and the covariance terms cancel.
+    Consistency of the plug-in estimator is not formalized.
+```

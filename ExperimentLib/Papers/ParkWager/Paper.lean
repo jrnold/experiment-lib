@@ -8,8 +8,8 @@ does not reset it, so the appendix lemmas are 9–16: 9 (unnamed: SUTVA converge
 
 Theorem 1 is formalized for HT with the limiting variance as a hypothesis (`thm_1_ht`); the
 identification of that variance with `V^HT_{L,ℓ,π}` (Lemma 1, Proposition 5, Lemma 6, Corollary 8)
-and the Hájek half are not. Lemma 10(b) and (c) restate Condition 3; they appear as the
-hypotheses `h3b` and `h3a` of `tendstoInDistribution_htPW_of_var`.
+and the Hájek half are not. Definitions 2 and 3, the remarks after Definition 3 and Condition 3,
+Lemma 4, §4.2 and Lemma 10 are stated for the paper's own objects on `[0, 1]`.
 `docs/notes/park-wager-convergent-interference-proof-check.md` gives the verdicts.
 
 Each alias carries a `paper_result` or `paper_witness` tag for the results index
@@ -23,6 +23,9 @@ public import ExperimentLib.Papers.ParkWager.Remarks
 public import ExperimentLib.Papers.ParkWager.Consistency
 public import ExperimentLib.Papers.ParkWager.LimitVariance
 public import ExperimentLib.Papers.ParkWager.LinearStat
+public import ExperimentLib.Papers.ParkWager.OutcomeClass
+public import ExperimentLib.Papers.ParkWager.Kernel
+public import ExperimentLib.Papers.ParkWager.DegreeProfile
 public import ExperimentLib.Meta.ResultsIndex
 
 @[expose] public section
@@ -45,125 +48,174 @@ open ExperimentLib.Statistics.DesignBased.AnonymousInterference
   linear := ["JRN-650"]
   note := "docs/notes/park-wager-convergent-interference-proof-check.md"
   folders := ["ExperimentLib/Papers/ParkWager"]
+  source := .latex
+  review := .rederivation
 
 /-! ### §2–§3: setting, cut norm, examples -/
 
 /-- §2.1: the HT estimator as displayed. -/
 @[paper_result "§2.1" (verdict := asStated)]
 alias sec_2_1_ht := htPW_eq
-/-- §2.1: HT is unbiased for the ADE on a simple graph under Bernoulli(`π`). -/
+/-- §2.1, not claimed by the paper: HT is unbiased for the ADE on a simple graph under
+Bernoulli(`π`). -/
 @[paper_result "§2.1" (verdict := asStated)]
 alias sec_2_1_ht_unbiased := htPW_unbiased
-/-- Definition 2 (cut norm), on step functions of the `n × n` grid; `le_cutNorm` is the display
-after it. -/
+/-- §2.1: the class `ℱ`, with derivatives of orders 0 to 3 bounded by `C`. The direct proof of
+Theorem 1 needs only orders 0 to 2. -/
+@[paper_result "§2.1 class ℱ" (verdict := asStated) (severity := remark)]
+alias sec_2_1_classF := outcomeClass
+/-- §2.1: a member of `ℱ` satisfies the order-two class that the proofs use. -/
+@[paper_result "§2.1 class ℱ" (verdict := asStated) (severity := remark)]
+alias sec_2_1_classF_order_two := classF_of_mem_outcomeClass
+/-- Definition 2 (cut norm): the supremum over measurable `S, T ⊆ [0, 1]`. -/
 @[paper_result "Definition 2" (verdict := asStated)]
-alias def_2 := cutNorm
-/-- Definition 2: fractional sets do no better than sets, so the grid cut norm is the paper's. -/
+alias def_2 := kernelCutNorm
+/-- The display after Definition 2, for two graphs on `n` vertices. -/
+@[paper_result "Definition 2" (verdict := asStated)]
+alias def_2_display := abs_block_le_kernelCutNorm
+/-- Definition 2 on step functions: the supremum is a maximum over sets of units. -/
+@[paper_result "Definition 2" (verdict := asStated)]
+alias def_2_step := kernelCutNorm_stepFn
+/-- Definition 2 on the grid: weights in `[0, 1]` do no better than sets of units, the step that
+reduces measurable sets to unions of cells in `def_2_step`. -/
 @[paper_result "Definition 2" (verdict := asStated)]
 alias def_2_fractional := abs_bilinear_le_cutNorm
-/-- The remark after Definition 3: cut-norm convergence gives convergence of edge densities. -/
-@[paper_result "Remark after Definition 3" (verdict := partialProof)]
-alias def_3_edge_density := edgeDensity_tendsto
-/-- The hypotheses of Remark after Definition 3 are satisfiable. -/
+/-- Definition 3: graph convergence at scale `ρₙ`, up to relabeling. -/
+@[paper_result "Definition 3" (verdict := asStated)]
+alias def_3 := GraphTendsto
+/-- A sequence that converges in the sense of Definition 3: `Kₙ` with one vertex isolated. -/
+@[paper_witness "Definition 3"]
+alias witness_def_3 := isolateFirst_graphTendsto
+/-- The remark after Definition 3: `‖Aₙ‖₁/ρₙ → ‖A‖₁` when `Aₙ` converges to the kernel `A`. -/
+@[paper_result "Remark after Definition 3" (verdict := asStated)]
+alias def_3_edge_density := graphTendsto_edgeDensity
+/-- The remark after Definition 3 applies to `Kₙ` with one vertex isolated. -/
 @[paper_witness "Remark after Definition 3"]
-alias witness_def_3_edge_density := Witness.edgeDensity_tendsto_gap
-/-- Lemma 2's construction copies the graphon's diagonal: self-loops when `L(u, u) ≠ 0`. -/
-@[paper_result "Lemma 2" (verdict := partialProof) (severity := nit)]
+alias witness_def_3_edge_density := isolateFirst_edgeDensity
+/-- Lemma 2's convergence claims are not formalized. Its construction copies the graphon's
+diagonal, so it has a self-loop at every unit when `L(u, u) = 1`. -/
+@[paper_result "Lemma 2" (verdict := notFormalized) (severity := nit)]
 alias lemma_2_diag := graphonMatrix_diag
-/-- Finding: with Lemma 2's self-loops HT is biased by `1/n`. -/
-@[paper_result "Lemma 2" (verdict := partialProof) (severity := nit)]
+/-- Finding: with every self-loop present and `f(w, x) = x`, `E[τ̂_HT] = 1/n` while the displayed
+estimand, which holds `Rᵢ` fixed, is 0. -/
+@[paper_result "Lemma 2" (verdict := notFormalized) (severity := nit)]
 alias lemma_2_loop_bias := loop_ht_bias
-/-- §3.1.2: the half graph is Lemma 2's construction. -/
+/-- §3.1.2: the half graph is Lemma 2's construction. The `L¹` limit is not formalized. -/
 @[paper_result "§3.1.2 half graph" (verdict := partialProof) (severity := remark)]
 alias lemma_2_half_graph := graphonMatrix_half
-/-- §3.1.2: the half graph has a vertex of degree 1, so it fails Condition 3(b). -/
+/-- The half graph has a vertex of degree 1, so it fails Condition 3(b), as the paper's §5 says. -/
 @[paper_result "§3.1.2 half graph" (verdict := partialProof) (severity := remark)]
-alias half_graph_fails_cond_3b := halfGraph_first
-/-- Lemma 4 (`perturb`), finite form. -/
+alias half_graph_fails_cond_3b := not_minDeg_halfGraph
+/-- The half graphs therefore fail Condition 3 as a whole. -/
+@[paper_witness "§3.1.2 half graph"]
+alias witness_half_graph := not_degreeCondition_halfGraph
+/-- Lemma 4 (`perturb`), with a rate: on the grid, `k` changed pairs move the cut-norm distance by
+at most `2k/(n²ρ)`. -/
 @[paper_result "Lemma 4" (verdict := asStated) (severity := remark)]
 alias lemma_4_finite := perturb_finite
-/-- Lemma 4 (`perturb`). -/
+/-- Lemma 4 (`perturb`), for any integrable limit. -/
 @[paper_result "Lemma 4" (verdict := asStated) (severity := remark)]
-alias lemma_4 := perturb_tendsto
+alias lemma_4 := perturb_kernel_tendsto
 /-- Finding: Lemma 4 keeps cut-norm convergence but can break Condition 3(b). -/
 @[paper_result "Lemma 4" (verdict := asStated) (severity := remark)]
-alias lemma_4_breaks_cond_3b := gap_sequence
-/-- The hypotheses of Lemma 4 are satisfiable. -/
+alias lemma_4_breaks_cond_3b := isolateFirst_breaks_minDeg
+/-- Lemma 4 applies to `Kₙ` with the edges at one vertex deleted. -/
 @[paper_witness "Lemma 4"]
-alias witness_lemma_4 := gap_sequence
+alias witness_lemma_4 := isolateFirst_tendsto
 
 /-! ### §4: Conditions and Theorem 1 -/
 
 /-- The remark after Condition 3: in the dense case Condition 3(a) holds. -/
 @[paper_result "Remark after Condition 3" (verdict := asStated)]
 alias cond_3a_dense := sum_deg_pow_four_le
-/-- Theorem 1 (HT), with the limiting variance `V` as a hypothesis. -/
-@[paper_result "Theorem 1 (HT)" (verdict := conditional) (severity := remark)]
+/-- The remark after Condition 3: a graphon is in `L⁴`, so Condition 2(a) holds in the dense
+case. -/
+@[paper_result "Remark after Condition 3: Condition 2(a)" (verdict := asStated)]
+alias cond_2a_dense := memLp_four_of_graphon
+/-- Theorem 1 (HT), assuming that `π(1 − π)(1/n) ∑ ψᵢ²` converges. The paper derives this from the
+graph limit and identifies the limit as `V^HT`; neither step is formalized. -/
+@[paper_result "Theorem 1 (HT)" (verdict := partialProof) (severity := remark)]
 alias thm_1_ht := tendstoInDistribution_htPW_of_var
-/-- Theorem 1, the probabilistic step: a statistic within `o_p(n^{-1/2})` of a linear form with
-converging variance and a Lyapunov bound is asymptotically normal. -/
-@[paper_result "Theorem 1 (HT)" (verdict := conditional) (severity := remark)]
+/-- Theorem 1, the probabilistic step: a statistic within `o(n^{-1/2})` in `L²` of a linear form
+with converging variance and a Lyapunov bound is asymptotically normal. -/
+@[paper_result "Theorem 1 (HT)" (verdict := partialProof) (severity := remark)]
 alias thm_1_clt_step := tendstoInDistribution_of_linear
 /-- Theorem 1, the remainder rate `n E[rem²] = O(1/(n ρₙ))` (Lemma 7 with Lemma 10). -/
-@[paper_result "Theorem 1 (HT)" (verdict := conditional) (severity := remark)]
+@[paper_result "Theorem 1 (HT)" (verdict := partialProof) (severity := remark)]
 alias thm_1_remainder_rate := n_E_remHT_sq_le
 /-- Theorem 1, the Lyapunov rate `(1/n²) ∑ ψᵢ⁴ = O(1/n)`. -/
-@[paper_result "Theorem 1 (HT)" (verdict := conditional) (severity := remark)]
+@[paper_result "Theorem 1 (HT)" (verdict := partialProof) (severity := remark)]
 alias thm_1_lyapunov_rate := sum_psi_four_le
 /-- Non-vacuity: Theorem 1 (HT) on `Kₙ`, `π = 1/2`, limit `N(0, 1)`. -/
 @[paper_witness "Theorem 1 (HT)"]
 alias thm_1_witness := Witness.tendstoInDistribution_htPW_complete
-/-- Theorem 1's first-moment shadow: HT is consistent when the minimum degree grows. -/
-@[paper_result "Theorem 1 (HT)" (verdict := conditional) (severity := remark)]
+/-- Beside Theorem 1, not claimed by the paper: HT is consistent when the minimum degree grows. -/
+@[paper_result "Theorem 1 (HT)" (verdict := partialProof) (severity := remark)]
 alias thm_1_consistency := ht_consistent
 
-/-- Lemma 7 (`move`) for HT, exact form: `τ̂_HT − τ̄` is the linear term plus a remainder. -/
-@[paper_result "Lemma 7 (HT)" (verdict := asStated) (severity := remark)]
+/-- Lemma 7 (`move`) for HT, exact form: `τ̂_HT` is a constant plus the linear term, a cross term,
+and a Taylor term. -/
+@[paper_result "Lemma 7 (HT)" (verdict := partialProof) (severity := remark)]
 alias lemma_7_decomp := htPW_decomp
-/-- Lemma 7 (`move`) for HT, the remainder's second moment (Efron–Stein). -/
-@[paper_result "Lemma 7 (HT)" (verdict := asStated) (severity := remark)]
+/-- Lemma 7 (`move`) for HT and a deterministic population: the remainder's second moment
+(Efron–Stein). The display for the random `(Lₙ, ℓₙ)` is not formalized. -/
+@[paper_result "Lemma 7 (HT)" (verdict := partialProof) (severity := remark)]
 alias lemma_7_remainder := E_remHT_sq_le
 /-- Lemma 7: the class `ℱ` gives the Taylor flip bound (orders 0–2 suffice). -/
-@[paper_result "§2.1 class ℱ" (verdict := asStated) (severity := remark)]
+@[paper_result "Lemma 7 (HT)" (verdict := partialProof) (severity := remark)]
 alias lemma_7_taylor := taylorFlip_of_classF
 
-/-- §4.2: `V^HT ≥ V^HAJ` iff `(E[R + Q])² ≥ (E Q)²`. -/
+/-- §4.2: `V^HT ≥ V^HAJ` iff `(E[ℛᵢ + 𝒬ᵢ])² ≥ (E 𝒬ᵢ)²`, for `(L, ℓ)` under Condition 2. -/
 @[paper_result "§4.2" (verdict := asStated)]
-alias sec_4_2_comparison := vHaj_le_vHT_iff
-/-- §4.2: without interference the Hájek variance is never larger. -/
+alias sec_4_2_comparison := kernel_vHaj_le_vHT_iff
+/-- §4.2: without interference `𝒬ᵢ = 0` and the Hájek variance is never larger. -/
 @[paper_result "§4.2" (verdict := asStated)]
-alias sec_4_2_no_interference := vHaj_le_vHT_of_Q_zero
-/-- §4.2: under interference HT can have the smaller limiting variance. -/
+alias sec_4_2_no_interference := kernel_vHaj_le_vHT_of_no_interference
+/-- §4.2: HT can have the smaller limiting variance, from `L ≡ 1`, `ℓ(t, w, x) = w (x − 1)` and
+`π = 1/2`. -/
 @[paper_result "§4.2" (verdict := asStated)]
 alias sec_4_2_ht_can_win := vHT_lt_vHaj_witness
+/-- §4.2: `ℛᵢ + 𝒬ᵢ` is square integrable under Condition 2, so both variances are finite. -/
+@[paper_result "§4.2" (verdict := asStated)]
+alias sec_4_2_finite := memLp_influence
 
 /-! ### Appendix -/
 
-/-- Lemma 10(a) (`interpret`): `log ρₙ / log n > α` eventually gives `ρₙ ≥ n^α`. -/
+/-- Lemma 10 (`interpret`), (a) to (e), from Conditions 1 and 3. -/
+@[paper_result "Lemma 10" (verdict := asStated)]
+alias lemma_10 := interpret_of_conditions
+/-- Lemma 10 applies to `Kₙ` with `ρₙ = 1`. -/
+@[paper_witness "Lemma 10"]
+alias witness_lemma_10 := interpret_complete
+/-- Lemma 10(a), the step: `log ρₙ / log n > α` eventually gives `ρₙ ≥ n^α`. -/
 @[paper_result "Lemma 10" (verdict := asStated)]
 alias lemma_10_a := interpret_a
-/-- The hypotheses of Lemma 10 are satisfiable. -/
+/-- The hypotheses of the step for Lemma 10(a) are satisfiable. -/
 @[paper_witness "Lemma 10"]
 alias witness_lemma_10_a := Witness.interpret_a_const_two
-/-- Lemma 10 (c) ⇒ (d). -/
+/-- Lemma 10, the step (c) ⇒ (d). -/
 @[paper_result "Lemma 10" (verdict := asStated)]
 alias lemma_10_d := sum_sq_le_of_sum_pow_four_le
-/-- Lemma 10 (c) ⇒ (e). -/
+/-- Lemma 10, the step (c) ⇒ (e). -/
 @[paper_result "Lemma 10" (verdict := asStated)]
 alias lemma_10_e := sum_le_of_sum_pow_four_le
-/-- Eq. (`useful`): `∑ᵢⱼ γᵢⱼ = ∑ₖ degₖ²`. -/
+/-- Eq. (`useful`): `∑ᵢⱼ γᵢⱼ = ∑ₖ degₖ²`, an equality where the paper prints `≤`. -/
 @[paper_result "Eq. (useful)" (verdict := asStated)]
 alias eq_useful := sum_gamma_eq
-/-- Lemma 15 (`coupling_lemma_Haj`): the factorization of `D₃`. -/
-@[paper_result "Lemma 15" (verdict := partialProof)]
+/-- Lemma 15 (`coupling_lemma_Haj`) is not formalized. One step of its proof: the factorization of
+`D₃`. -/
+@[paper_result "Lemma 15" (verdict := notFormalized)]
 alias lemma_15_d3 := d3_eq
-/-- Lemma 15 (`coupling_lemma_Haj`): the bound on `D₃`. -/
-@[paper_result "Lemma 15" (verdict := partialProof)]
+/-- Lemma 15 (`coupling_lemma_Haj`), one step of its proof: the bound on the coefficient factor of
+`D₃`. -/
+@[paper_result "Lemma 15" (verdict := notFormalized)]
 alias lemma_15_d3_bound := d3_bound
-/-- Lemma 16 (`permutation`) for HT. -/
+/-- Lemma 16 (`permutation`) for HT, for a fixed population and permutation; the random case follows
+by conditioning. -/
 @[paper_result "Lemma 16" (verdict := asStated)]
 alias lemma_16_ht := permutation_law_ht
-/-- Lemma 16 (`permutation`) for Hájek. -/
+/-- Lemma 16 (`permutation`) for Hájek, for a fixed population and permutation, with an empty arm
+contributing 0. -/
 @[paper_result "Lemma 16" (verdict := asStated)]
 alias lemma_16_hajek := permutation_law_hajek
 
@@ -171,8 +223,8 @@ alias lemma_16_hajek := permutation_law_hajek
 
 /-- Convergence under SUTVA: `L¹` convergence of step functions. -/
 paper_not_formalized "Definition 1"
-/-- Convergence of `(Gₙ, vₙ)`: needs measure-preserving relabelings of `[0, 1]`. Used through its
-consequence, the variance hypothesis of `thm_1_ht`. -/
+/-- Joint convergence of `(Gₙ, vₙ)` under one relabeling. Definition 3 covers the graph part; no
+formalized result uses the joint form. -/
 paper_not_formalized "Definition 4"
 /-- `G(n, L, ρₙ)` converges almost surely: random graphons. -/
 paper_not_formalized "Lemma 1"
@@ -180,12 +232,10 @@ paper_not_formalized "Lemma 1"
 paper_not_formalized "Remark after Lemma 1"
 /-- Random thinning converges almost surely. -/
 paper_not_formalized "Lemma 3"
-/-- Dense case, Condition 2(a): a statement about the kernel `L`. -/
-paper_not_formalized "Remark after Condition 3: Condition 2(a)"
 /-- The identification `V = V^HT_{L,ℓ,π}` in Theorem 1 (graphons, cut distance, the coupling). -/
 paper_not_formalized "Theorem 1: identification of the variance"
 /-- Theorem 1 for Hájek: a ratio estimator, undefined when one arm is empty. -/
-paper_not_formalized "Theorem 1 (Hájek)" (severity := nit)
+paper_not_formalized "Theorem 1 (Hájek)" (severity := remark)
 /-- Li & Wager's Theorem 4, cited. -/
 paper_not_formalized "Proposition 5"
 /-- The coupling of `(Gₙ, vₙ)` with `(Lₙ, ℓₙ)`. -/
@@ -203,7 +253,7 @@ paper_not_formalized "Lemma 13"
 /-- The Hájek linearization. -/
 paper_not_formalized "Lemma 14"
 /-- The simulations; the limiting variances are checked in Python, and HT's `0.19958` is printed
-as 0.199. -/
+as 0.199, which may be a Monte Carlo value. -/
 paper_not_formalized "§5 simulations" (severity := nit)
 
 end Paper

@@ -13,6 +13,9 @@ filtration `𝒢 n = σ(ω 0, …, ω (n − 1))` and `W n ω = ω n`.
   `0`. On `{W_1 = 1}` (probability `1/2`), `τ̂_1 = 0`, `τ_1 = −12/α`, `S_1 = 0`, and Theorem C.1's
   half-width at `t = 1` is `6 log(2/α) < 12/α`: the sequence misses with probability at least
   `1/2 > α` whenever `α < 1/2`. The theorems need the bound at every time (`Bounded`).
+* `fanProc_limsup_counterexample`: under the same `limsup` bound eq. (13) fails too. For every
+  `λ ∈ (0, 1)`, with `Y_1(0) = 4/λ` and all other outcomes `0`, the process of eq. (13) has
+  `E M_1 ≥ e²/2 > 1 = M_0`, so it is not a supermartingale.
 -/
 module
 
@@ -138,8 +141,8 @@ noncomputable def limsupDesign (α : ℝ) : SeqDesign coinP coinFilt :=
 
 /-- **Theorem C.1 fails under Assumption 2.2 as printed (`limsup` bound).** The outcomes are
 bounded by `M = 1` from the second draw on (so `limsup |Y| ≤ 1`), the propensity is `1/2`
-(`p_min = 1/2`, `m = M/p_min = 2`), yet the sequence misses at `t = 1` with probability `1/2`,
-which exceeds `α` for `α < 1/2`. -/
+(`p_min = 1/2`, `m = M/p_min = 2`), yet the sequence misses at `t = 1` with probability at
+least `1/2`, which exceeds `α` for `α < 1/2`; the statement gives `> α`. -/
 theorem fanWidth_limsup_counterexample {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1 / 2) :
     (∀ n, 1 ≤ n → ∀ ω, |(limsupDesign α).a n ω| ≤ 1 ∧ |(limsupDesign α).b n ω| ≤ 1) ∧
     (∀ n ω, (limsupDesign α).p n ω = 1 / 2) ∧
@@ -180,6 +183,53 @@ theorem fanWidth_limsup_counterexample {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1
     _ = coinP {ω : ℕ → Bool | ω 0 = true} := by
         rw [coin_prob_true, one_div, ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
     _ ≤ _ := measure_mono hsub
+
+/-- The design of eq. (13)'s counterexample: `Y_1(1) = 0`, `Y_1(0) = 4/λ`, then all zero. -/
+noncomputable def limsupDesignFan (l : ℝ) : SeqDesign coinP coinFilt :=
+  coinDesign (fun _ => 0) (fun n => if n = 0 then 4 / l else 0)
+
+/-- **Eq. (13) fails under Assumption 2.2 as printed (`limsup` bound).** For every `λ ∈ (0, 1)`
+the outcomes of `limsupDesignFan λ` are bounded by `M = 1` from the second draw on and `p ≡ 1/2`
+(so `m = 2`), yet eq. (13)'s process is not a supermartingale: its mean at `t = 1` is at least
+`e²/2 > 1`, its value at `t = 0`. -/
+theorem fanProc_limsup_counterexample {l : ℝ} (hl0 : 0 < l) (_hl1 : l < 1) :
+    (∀ n, 1 ≤ n → ∀ ω, |(limsupDesignFan l).a n ω| ≤ 1 ∧ |(limsupDesignFan l).b n ω| ≤ 1) ∧
+    (∀ n ω, (limsupDesignFan l).p n ω = 1 / 2) ∧
+    ¬ Supermartingale ((limsupDesignFan l).fanProc 2 l) coinFilt coinP := by
+  refine ⟨fun n hn ω => ?_, fun _ _ => rfl, fun h => ?_⟩
+  · have : n ≠ 0 := by omega
+    show |(0 : ℝ)| ≤ 1 ∧ |(if n = 0 then 4 / l else 0 : ℝ)| ≤ 1
+    simp [this]
+  have hmean := h.setIntegral_le (Nat.zero_le 1) (s := Set.univ) MeasurableSet.univ
+  have h0 : ∀ ω, (limsupDesignFan l).fanProc 2 l 0 ω = 1 := fun ω => by
+    simp [SeqDesign.fanProc, SeqDesign.devSum, SeqDesign.S]
+  simp only [h0, integral_const, Measure.restrict_univ, probReal_univ,
+    smul_eq_mul, mul_one] at hmean
+  have hA : MeasurableSet {ω : ℕ → Bool | ω 0 = true} :=
+    (measurable_pi_apply (X := fun _ : ℕ => Bool) 0) (measurableSet_singleton true)
+  have h1 : ∀ ω ∈ {ω : ℕ → Bool | ω 0 = true},
+      (limsupDesignFan l).fanProc 2 l 1 ω = Real.exp 2 := fun ω hω => by
+    have hω' : ω 0 = true := hω
+    have hS : (limsupDesignFan l).S 1 ω = 0 := by
+      simp [SeqDesign.S, SeqDesign.sigmaHatSq, limsupDesignFan, coinDesign, hω']
+    have hd : (limsupDesignFan l).devSum 1 ω = 4 / l := by
+      simp [SeqDesign.devSum, SeqDesign.tauHat, SeqDesign.tau, limsupDesignFan, coinDesign, hω']
+    rw [SeqDesign.fanProc, hS, hd]
+    congr 1
+    field_simp
+    norm_num
+  have h2 : Real.exp 2 / 2 ≤ ∫ ω, (limsupDesignFan l).fanProc 2 l 1 ω ∂coinP := by
+    calc Real.exp 2 / 2 = ∫ _ in {ω : ℕ → Bool | ω 0 = true}, Real.exp 2 ∂coinP := by
+          rw [setIntegral_const, measureReal_def, coin_prob_true]
+          simp
+          ring
+      _ = ∫ ω in {ω : ℕ → Bool | ω 0 = true}, (limsupDesignFan l).fanProc 2 l 1 ω ∂coinP :=
+          (setIntegral_congr_fun hA h1).symm
+      _ ≤ ∫ ω, (limsupDesignFan l).fanProc 2 l 1 ω ∂coinP :=
+          setIntegral_le_integral (h.integrable 1)
+            (Eventually.of_forall fun _ => (Real.exp_pos _).le)
+  have h3 := Real.add_one_le_exp 2
+  linarith
 
 end HamBojinovLindon
 end ExperimentLib

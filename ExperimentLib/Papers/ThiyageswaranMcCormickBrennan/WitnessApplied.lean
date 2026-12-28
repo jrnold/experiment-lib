@@ -11,15 +11,18 @@ Source paper attribution (adapted work):
    ExperimentLib/Papers/ThiyageswaranMcCormickBrennan/README.md.
 END ATTRIBUTION -/
 /-
-Satisfiability witness for Thiyageswaran, McCormick & Brennan (arXiv:2405.15887v2): Assumption 3
-(bounded first-order interactions) holds for the sequence of empty graphs on `Fin (n + 1)`,
-where every closed neighborhood is the unit alone.
+Satisfiability witnesses for Thiyageswaran, McCormick & Brennan (arXiv:2405.15887v2):
+* Assumption 3 (bounded first-order interactions) holds for the sequence of empty graphs on
+  `Fin (n + 1)`, where every closed neighborhood is the unit alone.
+* The asymptotic forms of Propositions 2 and 4 apply at `d = 2`, `h = 1/2`.
 -/
 module
 
-public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.Setting
+public import ExperimentLib.Papers.ThiyageswaranMcCormickBrennan.CycleVariance
 
 @[expose] public section
+
+open Asymptotics Filter
 
 namespace ExperimentLib.TMB.WitnessApplied
 
@@ -32,5 +35,19 @@ def emptyG (n : ℕ) : Graph (Fin (n + 1)) where
 /-- Assumption 3 for the empty graphs: every closed neighborhood has size `1`. -/
 theorem boundedFirstOrder_model : BoundedFirstOrder (fun n => Fin (n + 1)) emptyG :=
   ⟨1, fun n i => by simp [Graph.cnbhd, emptyG]⟩
+
+/-- `cycleVar_isBigO_prop2Bound` applied on the cycle (`k = 1`) at `h = 1/2`, `α = 1`,
+`β = γ = 0`, where the printed bracket is `2`. -/
+theorem prop2_order_applied :
+    (fun m : ℕ => cycleVar (m + (2 * 1 + 1)) 1 (((1 : ℕ) : ℝ) / (2 * 1 : ℕ)) 1 0 0)
+      =O[atTop] fun m : ℕ =>
+        prop2Bound (m + (2 * 1 + 1)) 1 (1 / 2) (((1 : ℕ) : ℝ) / (2 * 1 : ℕ)) 1 0 0 :=
+  cycleVar_isBigO_prop2Bound le_rfl (by norm_num) (by norm_num)
+
+/-- `prop4_display_isTheta` applied at `d = 2`, `p = h = 1/2`, `β = 1`, `γ = 0`. -/
+theorem prop4_display_applied :
+    prop4Lhs 2 (1 / 2) (1 / 2) 1 0 =Θ[atTop] prop4Rhs (1 / 2) (1 / 2) 1 :=
+  prop4_display_isTheta (by norm_num) (by norm_num) (by norm_num) (by norm_num) one_ne_zero
+    (by norm_num)
 
 end ExperimentLib.TMB.WitnessApplied

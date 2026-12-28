@@ -1,20 +1,21 @@
 /-
-Two counterexamples to Theorem 3.2 of Ham, Lindon, Tingley and Bojinov (arXiv:2210.08639v4) as
-printed, both with `δ = 1` and `m = M/p_min = 1/(1/2) = 2`.
+Two counterexamples to Theorem 3.2 of Ham, Lindon, Tingley and Bojinov (arXiv:2210.08639v4) under
+its intended reading, both with `δ = 1` and `m = M/p_min = 1/(1/2) = 2`.
 
 * **The printed limits.** Theorem 3.2 sets `L_t = inf{τ : V_t(τ) ≥ 2/α}` and
   `U_t = 1 − inf{1 − τ : V_t(1 − τ) ≥ 2/α}`. Since `V_t` is antitone (`VFun_antitone`), the set
   `{c : V_t(c) ≥ 2/α}` is a down-set; in the design `Y(1) ≡ 1`, `Y(0) ≡ −1`, `p ≡ 1/2` it is
-  unbounded below, so the literal `L_t` is `−∞` (and `U_t = 1 − L_t = +∞`), a vacuous interval.
-  Under the evident intent, `L'_t = inf{c : V_t(c) < 2/α}`, the mirrored upper limit
-  `U'_t = 1 − L'_t` is at most `3/2`, below the true running mean `τ̄_t = 2` on every assignment
-  path (`mirrorDesign_upper_limit_fails`, at `t = ⌈500/α⌉`). The substitution `τ ↦ 1 − τ` is the
-  `[0, 1]`-valued mirror of Waudby-Smith and Ramdas; here the right mirror negates `τ̂`
-  (`measure_exists_VFun_ge_or_neg_le` in `GammaMixture`).
+  unbounded below, so the literal `L_t` is `−∞` (and `U_t = 1 − L_t = +∞`): the whole line, which
+  covers trivially. `Kummer.lean` proves this for every design (`not_bddBelow_VFun_ge`). Under
+  the evident intent, `L'_t = inf{c : V_t(c) < 2/α}`, the mirrored upper limit `U'_t = 1 − L'_t`
+  is at most `3/2`, below the true running mean `τ̄_t = 2` on every assignment path
+  (`mirrorDesign_upper_limit_fails`; the proof takes `t = ⌈500/α⌉`). The substitution
+  `τ ↦ 1 − τ` is the `[0, 1]`-valued mirror of Waudby-Smith and Ramdas; here the right
+  mirror negates `τ̂` (`measure_exists_VFun_ge_or_neg_le` in `GammaMixture`).
 * **The `limsup` bound.** With `Y_1(1) = 0`, `Y_1(0) = 64/α` and all later outcomes `0`
   (Assumption 2.2 holds with `M = 1`), on `{W_1 = 1}` the mixture at the truth is
   `V_1(τ̄_1) ≥ e^{16/α}/8 ≥ 2/α`, so even the corrected sequence misses with probability
-  `1/2 > α` for `α < 1/2` (`gammaMixture_limsup_counterexample`).
+  at least `1/2 > α` for `α < 1/2` (`gammaMixture_limsup_counterexample`).
 
 Estimates used: for `δ = 1` the density is `e^{λ−1}/γ(1, 1) ≥ e^{λ−1} ≥ λ`; on
 `[2/5, 1/2]`, `log(1 − λ) ≥ −2λ`, so the exponent `t((9/4)λ + log(1 − λ)) ≥ t/10`.
@@ -123,8 +124,9 @@ lemma Vmir_two_le (t : ℕ) : Vmir t 2 ≤ 1 := by
           _ = gammaDensity 1 l := mul_one _
     _ = 1 := integral_gammaDensity one_pos
 
-/-- The deterministic core of the mirror counterexample. At `t = ⌈500/α⌉`: every `c ≤ −1/2` has
-`V_t(c) ≥ 2/α`, so `{c : V_t(c) ≥ 2/α}` is unbounded below (the printed `L_t` is `−∞`); the true
+/-- The deterministic core of the mirror counterexample. For some `t ≥ 1` (the proof takes
+`t = ⌈500/α⌉`): every `c ≤ −1/2` has
+`V_t(c) ≥ 2/α`, so `{c : V_t(c) ≥ 2/α}` is unbounded below (the literal `L_t` is `−∞`); the true
 mean `2` has `V_t(2) < 2/α`; and the mirrored limit `1 − inf{c : V_t(c) < 2/α}` is below `2`. -/
 theorem Vmir_counterexample {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ t : ℕ, 0 < t ∧
@@ -182,11 +184,12 @@ lemma mirrorDesign_sigmaHatSq (n : ℕ) (ω : ℕ → Bool) : mirrorDesign.sigma
   simp only [mirrorDesign, coinDesign, SeqDesign.sigmaHatSq]
   split_ifs <;> norm_num
 
-/-- **Theorem 3.2's printed limits fail.** In `mirrorDesign` (every hypothesis holds, with
-`δ = 1`, `m = 2`), at `t = ⌈500/α⌉` and on every assignment path: the set
+/-- **Theorem 3.2 fails under its intended reading.** In `mirrorDesign` (every hypothesis holds,
+with `δ = 1`, `m = 2`), at some `t ≥ 1` and on every assignment path: the set
 `{c : V_t(c) ≥ 2/α}` whose infimum the paper calls `L_t` is unbounded below, and the mirrored
-upper limit `1 − inf{c : V_t(c) < 2/α}` is below the true running mean `τ̄_t`. So the printed
-upper limit misses with probability one. -/
+upper limit `1 − inf{c : V_t(c) < 2/α}` is below the true running mean `τ̄_t`. So the literal
+interval is the whole line (`L_t = −∞`), and with `L_t` read as `inf{c : V_t(c) < 2/α}` the
+printed mirror `1 − L_t` misses on every path. -/
 theorem mirrorDesign_upper_limit_fails {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     mirrorDesign.Bounded 2 ∧ ∃ t : ℕ, 0 < t ∧ ∀ ω : ℕ → Bool,
       ¬ BddBelow {c | 2 / α ≤
@@ -245,7 +248,7 @@ lemma VFun_limsup_ge {B : ℝ} (hB : 0 ≤ B) :
 /-- **Theorem 3.2 fails under Assumption 2.2 as printed (`limsup` bound), even read as
 corrected.** The outcomes are bounded by `M = 1` from the second draw on, the propensity is
 `1/2` (`m = 2`), and with `δ = 1` the true running mean is rejected at `t = 1`,
-`V_1(τ̄_1) ≥ 2/α`, with probability `1/2 > α`. -/
+`V_1(τ̄_1) ≥ 2/α`, with probability at least `1/2`; the statement gives `> α`. -/
 theorem gammaMixture_limsup_counterexample {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1 / 2) :
     (∀ n, 1 ≤ n → ∀ ω, |(limsupDesignGamma α).a n ω| ≤ 1 ∧ |(limsupDesignGamma α).b n ω| ≤ 1) ∧
     (∀ n ω, (limsupDesignGamma α).p n ω = 1 / 2) ∧

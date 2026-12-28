@@ -3,102 +3,86 @@ Li & Wager (arXiv:2007.13302v6), variance algebra of Theorem 4, §5 and Proposit
 
 The two forms of the Hájek variance (`lw_hajek_var_eq`), the Hájek-versus-HT criterion
 (`lw_hajek_le_ht_iff`), eq. `CS_bound` (`lw_cs_bound`) and the identity in the proof of
-Proposition 32 (`lw_var_identity`).
+Proposition 32 (`lw_var_identity`). All are for square-integrable random variables on an arbitrary
+probability space; in the paper `R` and `Q` are functions of the type `Uᵢ` and the outcome
+function `fᵢ`.
 -/
 module
 
-public import ExperimentLib.Papers.LiWager.Setting
-public import Causalean.Stat.FiniteDesign.MeasureBridge
+public import Mathlib.Probability.Moments.Covariance
+public import Mathlib.Probability.Moments.Variance
+public import PaperLib.Statistics.Dependence.Correlation
 
 @[expose] public section
 
-open scoped BigOperators
-open Finset
-open Causalean.Experimentation.DesignBased
-open Causalean.Experimentation.UnknownInterference (htEst htSummand)
+open MeasureTheory ProbabilityTheory
 
 namespace ExperimentLib
 
-variable {U : Type*} [Fintype U] [DecidableEq U]
-
-/-! ### §3: the asymptotic-variance algebra
-
-`R`, `Q` are any random variables on a finite probability space (in the paper, functions of the
-graphon position `Uᵢ`). -/
+/-! ### §3: the asymptotic-variance algebra -/
 
 section VarAlgebra
 
-variable {Ω : Type*} [Fintype Ω] (D : FiniteDesign Ω)
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-omit [Fintype U] [DecidableEq U] in
-lemma E_lin2_sq (X Y : Ω → ℝ) (a b : ℝ) :
-    D.E (fun u => (a * X u + b * Y u) ^ 2)
-      = a ^ 2 * D.E (fun u => X u ^ 2) + 2 * a * b * D.E (fun u => X u * Y u)
-        + b ^ 2 * D.E (fun u => Y u ^ 2) := by
-  rw [D.E_congr (fun u => show (a * X u + b * Y u) ^ 2
-      = a ^ 2 * X u ^ 2 + ((2 * a * b) * (X u * Y u) + b ^ 2 * Y u ^ 2) by ring),
-    D.E_add, D.E_add, D.E_const_mul, D.E_const_mul, D.E_const_mul]
-  ring
-
-omit [Fintype U] [DecidableEq U] in
-lemma E_lin2 (X Y : Ω → ℝ) (a b : ℝ) :
-    D.E (fun u => a * X u + b * Y u) = a * D.E X + b * D.E Y := by
-  rw [D.E_add, D.E_const_mul, D.E_const_mul]
-
-omit [Fintype U] [DecidableEq U] in
 /-- **The Hájek variance in two forms.** Theorem `theo:directCLT` gives the Hájek variance as
-`Var(R + Q) + (E Q)²`; §3 (eq. `dir_recap`) writes it `V = Var R + 2 Cov(R, Q) + E Q²`. -/
-theorem lw_hajek_var_eq (R Q : Ω → ℝ) :
-    D.Var (fun u => R u + Q u) + (D.E Q) ^ 2
-      = D.Var R + 2 * D.Cov R Q + D.E (fun u => Q u ^ 2) := by
-  have h := E_lin2_sq D R Q 1 1
-  have h' := E_lin2 D R Q 1 1
-  simp only [one_mul, one_pow, mul_one] at h h'
-  rw [FiniteDesign.Var_eq, FiniteDesign.Var_eq, FiniteDesign.Cov_eq, h, h']
+`Var(R + Q) + (E Q)²` (times `π(1 − π)`); §5 (eq. `dir_recap`) writes it
+`V = Var R + 2 Cov(R, Q) + E Q²`. They agree for all square-integrable `R` and `Q`. -/
+theorem lw_hajek_var_eq {R Q : Ω → ℝ} (hR : MemLp R 2 μ) (hQ : MemLp Q 2 μ) :
+    Var[fun ω => R ω + Q ω; μ] + (∫ ω, Q ω ∂μ) ^ 2
+      = Var[R; μ] + 2 * cov[R, Q; μ] + ∫ ω, Q ω ^ 2 ∂μ := by
+  have h : Var[fun ω => R ω + Q ω; μ] = Var[R; μ] + 2 * cov[R, Q; μ] + Var[Q; μ] :=
+    variance_add hR hQ
+  have hv : Var[Q; μ] = ∫ ω, Q ω ^ 2 ∂μ - (∫ ω, Q ω ∂μ) ^ 2 := variance_eq_sub hQ
+  rw [h, hv]
   ring
 
-omit [Fintype U] [DecidableEq U] in
-/-- **Hájek versus HT (Theorem `theo:directCLT`).** The Hájek variance `Var(R + Q) + (E Q)²` is at
-most the HT variance `E[(R + Q)²]` iff `(E Q)² ≤ (E[R + Q])²`. -/
-theorem lw_hajek_le_ht_iff (R Q : Ω → ℝ) :
-    D.Var (fun u => R u + Q u) + (D.E Q) ^ 2 ≤ D.E (fun u => (R u + Q u) ^ 2)
-      ↔ (D.E Q) ^ 2 ≤ (D.E (fun u => R u + Q u)) ^ 2 := by
-  rw [FiniteDesign.Var_eq]
+/-- **Hájek versus HT (Theorem `theo:directCLT`).** For square-integrable `R` and `Q`, the Hájek
+variance `Var(R + Q) + (E Q)²` is at most the HT variance `E[(R + Q)²]` iff
+`(E Q)² ≤ (E[R + Q])²`. -/
+theorem lw_hajek_le_ht_iff {R Q : Ω → ℝ} (hR : MemLp R 2 μ) (hQ : MemLp Q 2 μ) :
+    Var[fun ω => R ω + Q ω; μ] + (∫ ω, Q ω ∂μ) ^ 2 ≤ ∫ ω, (R ω + Q ω) ^ 2 ∂μ
+      ↔ (∫ ω, Q ω ∂μ) ^ 2 ≤ (∫ ω, (R ω + Q ω) ∂μ) ^ 2 := by
+  have hv : Var[fun ω => R ω + Q ω; μ]
+      = ∫ ω, (R ω + Q ω) ^ 2 ∂μ - (∫ ω, (R ω + Q ω) ∂μ) ^ 2 := variance_eq_sub (hR.add hQ)
+  rw [hv]
   constructor <;> intro h <;> linarith
 
-omit [Fintype U] [DecidableEq U] in
-/-- **Eq. `CS_bound`.** `V = Var R + 2 Cov(R, Q) + E Q² ≤ V₀ + 2√(V₀ E Q²) + E Q²`, `V₀ = Var R`. -/
-theorem lw_cs_bound (R Q : Ω → ℝ) :
-    D.Var R + 2 * D.Cov R Q + D.E (fun u => Q u ^ 2)
-      ≤ D.Var R + 2 * Real.sqrt (D.Var R * D.E (fun u => Q u ^ 2)) + D.E (fun u => Q u ^ 2) := by
-  have hR : 0 ≤ D.Var R := D.E_nonneg fun _ => sq_nonneg _
-  have hQ : D.Var Q ≤ D.E (fun u => Q u ^ 2) := by
-    rw [FiniteDesign.Var_eq]; nlinarith [sq_nonneg (D.E Q)]
-  let : MeasurableSpace Ω := ⊤
-  have : MeasurableSingletonClass Ω := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
-  have hc : D.Cov R Q ≤ Real.sqrt (D.Var R) * Real.sqrt (D.E (fun u => Q u ^ 2)) :=
-    (le_abs_self _).trans ((D.abs_Cov_le R Q).trans
-      (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hQ) (Real.sqrt_nonneg _)))
-  rw [Real.sqrt_mul hR]
-  linarith
+/-- **Eq. `CS_bound`.** For square-integrable `R` and `Q`, with `V₀ = Var R`,
+`V = Var R + 2 Cov(R, Q) + E Q² ≤ V₀ + 2√(V₀ E Q²) + E Q²`. The Cauchy–Schwarz step is PaperLib's
+`covariance_sq_le_variance_mul`. -/
+theorem lw_cs_bound {R Q : Ω → ℝ} (hR : MemLp R 2 μ) (hQ : MemLp Q 2 μ) :
+    Var[R; μ] + 2 * cov[R, Q; μ] + ∫ ω, Q ω ^ 2 ∂μ
+      ≤ Var[R; μ] + 2 * Real.sqrt (Var[R; μ] * ∫ ω, Q ω ^ 2 ∂μ) + ∫ ω, Q ω ^ 2 ∂μ := by
+  have hv : Var[Q; μ] = ∫ ω, Q ω ^ 2 ∂μ - (∫ ω, Q ω ∂μ) ^ 2 := variance_eq_sub hQ
+  have hle : Var[Q; μ] ≤ ∫ ω, Q ω ^ 2 ∂μ := by rw [hv]; linarith [sq_nonneg (∫ ω, Q ω ∂μ)]
+  have hc : cov[R, Q; μ] ^ 2 ≤ Var[R; μ] * ∫ ω, Q ω ^ 2 ∂μ :=
+    (covariance_sq_le_variance_mul hR hQ).trans
+      (mul_le_mul_of_nonneg_left hle (variance_nonneg R μ))
+  linarith [Real.le_sqrt_of_sq_le hc]
 
-omit [Fintype U] [DecidableEq U] in
-/-- **The identity in the proof of Proposition `prop:var_estimator` (§9).** For `0 < π < 1`,
+/-- **The identity in the proof of Proposition `prop:var_estimator`.** For `0 < π < 1` and
+square-integrable `f₁`, `f₀`,
 `π(1 − π) Var(f₁/π + f₀/(1 − π)) + Var(f₁ − f₀) = Var f₁/π + Var f₀/(1 − π)`: the plug-in variance
 of the no-interference analysis targets `π(1 − π)V₀ + σ₀²`. -/
-theorem lw_var_identity (f₁ f₀ : Ω → ℝ) (π : ℝ) (hπ0 : 0 < π) (hπ1 : π < 1) :
-    π * (1 - π) * D.Var (fun u => f₁ u / π + f₀ u / (1 - π)) + D.Var (fun u => f₁ u - f₀ u)
-      = D.Var f₁ / π + D.Var f₀ / (1 - π) := by
+theorem lw_var_identity {f₁ f₀ : Ω → ℝ} (h₁ : MemLp f₁ 2 μ) (h₀ : MemLp f₀ 2 μ) (π : ℝ)
+    (hπ0 : 0 < π) (hπ1 : π < 1) :
+    π * (1 - π) * Var[fun ω => f₁ ω / π + f₀ ω / (1 - π); μ] + Var[fun ω => f₁ ω - f₀ ω; μ]
+      = Var[f₁; μ] / π + Var[f₀; μ] / (1 - π) := by
   have hq : (1 - π) ≠ 0 := sub_ne_zero.mpr hπ1.ne'
   have hp : π ≠ 0 := hπ0.ne'
-  have e1 := E_lin2_sq D f₁ f₀ (1 / π) (1 / (1 - π))
-  have e2 := E_lin2 D f₁ f₀ (1 / π) (1 / (1 - π))
-  have e3 := E_lin2_sq D f₁ f₀ 1 (-1)
-  have e4 := E_lin2 D f₁ f₀ 1 (-1)
-  rw [D.Var_congr (fun u => show f₁ u / π + f₀ u / (1 - π) = 1 / π * f₁ u + 1 / (1 - π) * f₀ u
-      by ring), D.Var_congr (fun u => show f₁ u - f₀ u = 1 * f₁ u + (-1) * f₀ u by ring),
-    FiniteDesign.Var_eq, FiniteDesign.Var_eq, FiniteDesign.Var_eq, FiniteDesign.Var_eq, e1, e2, e3,
-    e4]
+  have e1 : Var[fun ω => f₁ ω / π + f₀ ω / (1 - π); μ]
+      = Var[fun ω => π⁻¹ * f₁ ω; μ] + 2 * cov[fun ω => π⁻¹ * f₁ ω, fun ω => (1 - π)⁻¹ * f₀ ω; μ]
+        + Var[fun ω => (1 - π)⁻¹ * f₀ ω; μ] := by
+    rw [← variance_add (h₁.const_mul _) (h₀.const_mul _)]
+    congr 1
+    funext ω
+    simp only [Pi.add_apply]
+    ring
+  have e2 : Var[fun ω => f₁ ω - f₀ ω; μ] = Var[f₁; μ] - 2 * cov[f₁, f₀; μ] + Var[f₀; μ] :=
+    variance_sub h₁ h₀
+  rw [e1, e2, covariance_const_mul_left, covariance_const_mul_right, variance_const_mul,
+    variance_const_mul]
   field_simp
   ring
 

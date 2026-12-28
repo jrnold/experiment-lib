@@ -35,6 +35,11 @@ extend-ignore-re = [
   "lemma:Eij_expectaions",
   # Verbatim quote of Li & Miao (arXiv:2505.20780)
   "mis-specified exposure mapping",
+  # Verbatim quotes of Ogburn et al. (arXiv:1705.08527)
+  "asymptotically neglible",
+  "variance esitmation",
+  # Verbatim quote of Deng et al. (arXiv:2112.13299)
+  "\\bCompliers\\b",
   # The LaTeX environment, in verbatim displays
   "\\{multline\\*?\\}",
 ]

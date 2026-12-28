@@ -1,9 +1,12 @@
 /-
-Park & Wager (arXiv:2603.25032v2), Definition 2 and Lemma 4 (`perturb`): the cut norm of a step
-function on the `n × n` grid (`cutNorm`; `le_cutNorm` is the display after Definition 2,
-`abs_bilinear_le_cutNorm` shows fractional sets do no better, so this is the paper's cut norm of the
-step function), `cutNorm_le_l1`, `l1_adj_sub`, `perturb_finite`, `perturb_tendsto`, and the step
-used for `M₂` (`sum_abs_le_two_cutNorm`).
+Park & Wager (arXiv:2603.25032v2), Definition 2 and Lemma 4 (`perturb`) for matrices.
+
+`cutNorm` is the cut norm of a step function on the `n × n` grid, as a maximum over sets of units.
+`le_cutNorm` bounds each block by it, and `abs_bilinear_le_cutNorm` shows that weights in `[0, 1]`
+do no better. `Kernel.lean` has the paper's cut norm of an integrable function, proves that it
+equals `cutNorm` on step functions (`kernelCutNorm_stepFn`), and states Lemma 4 for a general limit.
+Also here: `cutNorm_le_l1`, `l1_adj_sub`, `perturb_finite`, `perturb_tendsto`, and the step used for
+`M₂` (`sum_abs_le_two_cutNorm`).
 -/
 module
 
@@ -27,8 +30,8 @@ variable {U V : Type*} [Fintype U] [DecidableEq U] [Fintype V] [DecidableEq V]
 /-! ### Lemma 4 (`perturb`): the cut norm -/
 
 /-- The [cut norm](goal) of [a step function on the `n × n` grid](hyp:M) (cell values
-`M i j`): `maxₛ,ₜ |∑_{i ∈ S, j ∈ T} M i j| / n²`. By `abs_bilinear_le_cutNorm` and
-`le_cutNorm` this is the paper's `sup` over measurable `S, T ⊆ [0, 1]`. -/
+`M i j`): `maxₛ,ₜ |∑_{i ∈ S, j ∈ T} M i j| / n²`, over sets of units. `kernelCutNorm_stepFn`
+(`Kernel.lean`) proves that this is the paper's `sup` over measurable `S, T ⊆ [0, 1]`. -/
 noncomputable def cutNorm (M : U → U → ℝ) : ℝ :=
   (univ : Finset (Finset U × Finset U)).sup' univ_nonempty
       (fun ST => |∑ i ∈ ST.1, ∑ j ∈ ST.2, M i j|) / (Fintype.card U : ℝ) ^ 2
@@ -133,8 +136,8 @@ lemma exists_abs_sum_mul_le (c t : U → ℝ) (ht : ∀ j, 0 ≤ t j ∧ t j ≤
 omit [DecidableEq U] in
 /-- **Fractional sets do no better.** For [weights `s, t ∈ [0, 1]ⁿ`](hyp:hs,ht) (the shares of
 the grid cells that measurable sets `S, T ⊆ [0, 1]` cover),
-`|(1/n²) ∑ᵢⱼ sᵢ tⱼ Mᵢⱼ| ≤ ‖M‖_□`: for a step function the paper's supremum over measurable sets
-is [attained on unions of cells](goal), so `cutNorm` is the paper's cut norm. -/
+[`|(1/n²) ∑ᵢⱼ sᵢ tⱼ Mᵢⱼ| ≤ ‖M‖_□`](goal). `kernelCutNorm_stepFn` uses this to reduce measurable
+sets to unions of cells. -/
 theorem abs_bilinear_le_cutNorm (M : U → U → ℝ) (s t : U → ℝ) (hs : ∀ i, 0 ≤ s i ∧ s i ≤ 1)
     (ht : ∀ j, 0 ≤ t j ∧ t j ≤ 1) :
     |∑ i, ∑ j, s i * t j * M i j| / (Fintype.card U : ℝ) ^ 2 ≤ cutNorm M := by
@@ -251,9 +254,10 @@ theorem perturb_finite (A B : Graph U) (L : U → U → ℝ) (ρ : ℝ) (hρ : 0
     _ = 2 * (numDiff A B : ℝ) / ((Fintype.card U : ℝ) ^ 2 * ρ) := by
         rw [inv_mul_eq_div, div_div]
 
-/-- **Lemma 4 (`perturb`).** Along [a sequence of populations](hyp:A) with [step kernels
-`Lₙ`](hyp:L) and [scale factors `ρₙ > 0`](hyp:hρ), if [`‖ρₙ⁻¹Aₙ − Lₙ‖_□ → 0`](hyp:hA) and
-[`Bₙ` differs from `Aₙ` on `o(n²ρₙ)` pairs](hyp:hk), then [`‖ρₙ⁻¹Bₙ − Lₙ‖_□ → 0`](goal). -/
+/-- **Lemma 4 (`perturb`), with matrices in place of the limit.** Along [a sequence of
+populations](hyp:A) with [step kernels `Lₙ`](hyp:L) and [scale factors
+`ρₙ > 0`](hyp:hρ), if [`‖ρₙ⁻¹Aₙ − Lₙ‖_□ → 0`](hyp:hA) and [`Bₙ` differs from `Aₙ` on `o(n²ρₙ)`
+pairs](hyp:hk), then [`‖ρₙ⁻¹Bₙ − Lₙ‖_□ → 0`](goal). -/
 theorem perturb_tendsto {ι : ℕ → Type*} [∀ n, Fintype (ι n)] [∀ n, DecidableEq (ι n)]
     (A B : ∀ n, Graph (ι n)) (L : ∀ n, ι n → ι n → ℝ) (ρ : ℕ → ℝ) (hρ : ∀ n, 0 < ρ n)
     (hA : Tendsto (fun n => cutNorm (fun i j => (ρ n)⁻¹ * adj (A n) i j - L n i j)) atTop (𝓝 0))

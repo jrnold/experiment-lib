@@ -14,7 +14,7 @@ END ATTRIBUTION -/
 B14: non-vacuity of the asymptotic theorems (`erl_clt`, `varHat_consistent`, `ci_valid`).
 
 We build one explicit sequence of bipartite experiments `W` satisfying every hypothesis of the
-three theorems, and instantiate them.
+theorems, and instantiate them.
 
 The witness: experiment `n` has outcome units `Fin n` and diversion units `Fin n × Bool`;
 unit `i` puts weight `1/2` on each of its two private diversion units `(i, false)`, `(i, true)`;
@@ -24,7 +24,7 @@ every diversion unit is its own cluster (`clus = id`, `κ = 1`); `p = 1/2` (`q =
 - `E xᵢ = 1/2`, `Var xᵢ = 1/8`, `det Σᵢᵢ = 1/512` (so `Δ = 1/512`);
 - `Cov(xᵢ, xⱼ) = 0` for `i ≠ j` (so `hΔoff` is vacuous);
 - `Var τ̂ᵢ = 19`, `Var τ̂ = 19/n` (`W_V`), so `n Var τ̂ = 19` (the floor, `c = 19`);
-- the growth conditions are `2¹⁰/n`, `2⁷/n`, `8·512²/n → 0`.
+- the growth conditions are `2¹⁰/n`, `2⁷/n`, `8·512²/n → 0`, `√n/512 → ∞` and `16/n ≤ 16`.
 For `ci_valid`, `witness_exists_z` shows that for every `α ∈ (0, 1)` some `z ≥ 0` has
 `Φ(z) = 1 − α/2` (intermediate value theorem), and `witness_ci_valid_exists` packages it.
 -/
@@ -283,7 +283,22 @@ lemma hΔgrowth : Tendsto (fun n => (((fun _ => 1 : ℕ → ℕ) n : ℝ) ^ 3 *
   push_cast
   rw [div_div]
 
-/-! ### The three theorems, instantiated -/
+/-- `Δ√n = √n/512 → ∞`: the printed condition `Δ = ω(n^{-1/2})`. -/
+lemma hΔomega : Tendsto (fun n => (fun _ => (1 / 512 : ℝ)) n *
+    Real.sqrt (Fintype.card (Fin n))) atTop atTop := by
+  simp only [Fintype.card_fin]
+  exact (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop
+    (by norm_num)
+
+lemma hB : ∀ᶠ n in atTop, (((fun _ => 1 : ℕ → ℕ) n : ℝ) ^ 4 *
+    ((fun _ => 2 : ℕ → ℕ) n : ℝ) ^ 4) / (Fintype.card (Fin n) : ℝ) ≤ 16 := by
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  rw [Fintype.card_fin, div_le_iff₀ (by linarith)]
+  norm_num
+  linarith
+
+/-! ### The theorems, instantiated -/
 
 /-- **Thm 4.3 is non-vacuous.** For the witness, `Pr[(τ̂ − τ)/√Var τ̂ ≤ s] → Φ(s)`. -/
 theorem witness_clt (s : ℝ) :
@@ -292,7 +307,7 @@ theorem witness_clt (s : ℝ) :
   erl_clt W (1 / 4) (by norm_num) hpq 2 (by norm_num) hM 1 hκ (fun _ => 1) (fun _ => 2) hD hO
     19 (by norm_num) hfloor hgrowth s
 
-/-- **Thm 5.2 (corrected) is non-vacuous.** For the witness, `E[(n V̂ − n Var τ̂)²] → 0` and
+/-- **Thm 5.3 (corrected) is non-vacuous.** For the witness, `E[(n V̂ − n Var τ̂)²] → 0` and
 `n V̂ − n Var τ̂ → 0` in probability (here `n Var τ̂ = 19`). -/
 theorem witness_consistent :
     Tendsto (fun n => (W.P n).E (fun z => ((Fintype.card (Fin n) : ℝ) * W.vhat n z
@@ -303,14 +318,33 @@ theorem witness_consistent :
   varHat_consistent W (1 / 4) (by norm_num) hpq 2 hM 1 hκ (fun _ => 1) (fun _ => 2) hD hO
     (fun _ => 1 / 512) (fun _ => by norm_num) hΔdiag hΔoff hcard hgrowth1 hΔgrowth
 
-/-- **Cor 5.3 (corrected) is non-vacuous**, for every `α` and every `z ≥ 0` with
+/-- **Thm 5.3 with the printed `Δ` condition is non-vacuous** (`varHat_consistent_omega`, and
+through it `varHat_consistent_sharp`), on the same witness, with `d_div⁴ d_out⁴/n ≤ 16`. -/
+theorem witness_consistent_omega :
+    Tendsto (fun n => (W.P n).E (fun z => ((Fintype.card (Fin n) : ℝ) * W.vhat n z
+        - (Fintype.card (Fin n) : ℝ) * W.V n) ^ 2)) atTop (𝓝 0) ∧
+    FiniteDesign.TendstoInProb (fun n => W.P n)
+      (fun n z => (Fintype.card (Fin n) : ℝ) * W.vhat n z)
+      (fun n => (Fintype.card (Fin n) : ℝ) * W.V n) :=
+  varHat_consistent_omega W (1 / 4) (by norm_num) hpq 2 hM 1 hκ (fun _ => 1) (fun _ => 2) hD hO
+    (fun _ => 1 / 512) (fun _ => by norm_num) hΔdiag hΔoff hgrowth1 hΔomega 16 hB
+
+/-- **Lemma B.5 is non-vacuous:** on the witness, `Var τ̂/V̂ → 1` in probability. -/
+theorem witness_var_div_vhat :
+    FiniteDesign.TendstoInProb (fun n => W.P n) (fun n z => W.V n / W.vhat n z)
+      (fun _ => 1) :=
+  var_div_vhat_tendsto W (1 / 4) (by norm_num) hpq 2 hM 1 hκ (fun _ => 1) (fun _ => 2) hD hO
+    19 (by norm_num) hfloor (fun _ => 1 / 512) (fun _ => by norm_num) hΔdiag hΔoff hgrowth1
+    hΔomega 16 hB
+
+/-- **Cor 5.4 is non-vacuous**, for every `α` and every `z ≥ 0` with
 `Φ(z) = 1 − α/2`: the coverage of `τ̂ ± z √V̂` tends to `1 − α`. -/
 theorem witness_ci_valid (α z : ℝ) (hz0 : 0 ≤ z) (hz : stdNormalCdf z = 1 - α / 2) :
     Tendsto (fun n => (W.P n).Pr
       (fun ω => |W.tau n - W.est n ω| ≤ z * Real.sqrt (W.vhat n ω))) atTop (𝓝 (1 - α)) :=
   ci_valid W (1 / 4) (by norm_num) hpq 2 (by norm_num) hM 1 hκ (fun _ => 1) (fun _ => 2) hD hO
     19 (by norm_num) hfloor hgrowth (fun _ => 1 / 512) (fun _ => by norm_num) hΔdiag hΔoff
-    hΔgrowth α z hz0 hz
+    hΔomega α z hz0 hz
 
 /-- For every `α ∈ (0, 1)` there is a `z ≥ 0` with `Φ(z) = 1 − α/2`. -/
 theorem witness_exists_z (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
@@ -329,7 +363,7 @@ theorem witness_exists_z (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     ⟨by rw [h0]; linarith, hT.le⟩
   exact ⟨z, hz0, hz⟩
 
-/-- **Cor 5.3 for the witness, with `z` supplied:** for every `α ∈ (0, 1)` there is `z ≥ 0` with
+/-- **Cor 5.4 for the witness, with `z` supplied:** for every `α ∈ (0, 1)` there is `z ≥ 0` with
 `Φ(z) = 1 − α/2` and coverage of `τ̂ ± z √V̂` tending to `1 − α`. -/
 theorem witness_ci_valid_exists (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ z, 0 ≤ z ∧ stdNormalCdf z = 1 - α / 2 ∧

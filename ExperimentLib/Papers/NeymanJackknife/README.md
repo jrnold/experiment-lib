@@ -19,30 +19,31 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 | :--- | :--- | :--- | :--- |
 | Definition 4 | As stated |  | `NeymanJackknife.Paper.def_4` |
 | Definition 6 | As stated |  | `NeymanJackknife.Paper.definition6` |
-| Theorem 1 | Corrected | minor | `NeymanJackknife.Paper.thm_1`, `NeymanJackknife.Paper.thm_1_counterexample` |
+| Theorem 1 | As stated | remark | `NeymanJackknife.Paper.thm_1`, `NeymanJackknife.Paper.thm_1_counterexample` |
 | Lemma 2 | As stated |  | `NeymanJackknife.Paper.lemma_2` |
 | Lemma 3 | As stated |  | `NeymanJackknife.Paper.lemma_3` |
 | Lemma 4 | As stated |  | `NeymanJackknife.Paper.lemma_4`, `NeymanJackknife.Paper.lemma_4_dirichlet` |
 | Equation (decomp) | As stated |  | `NeymanJackknife.Paper.eq_decomp` |
-| Theorem 5 | Corrected | minor | `NeymanJackknife.Paper.thm_5`, `NeymanJackknife.Paper.thm_5_counterexample` |
+| Theorem 5 | As stated | remark | `NeymanJackknife.Paper.thm_5`, `NeymanJackknife.Paper.thm_5_counterexample` |
 | Lemma 6 | As stated | remark | `NeymanJackknife.Paper.lemma_6`, `NeymanJackknife.Paper.lemma_6_gap` |
 | Proposition 7 | Partial | remark | `NeymanJackknife.Paper.prop_7`, `NeymanJackknife.Paper.prop_7_mc`, `NeymanJackknife.Paper.prop_7_prop`, `NeymanJackknife.Paper.prop_7_gap_le` |
 | Proposition 8 | Partial |  | `NeymanJackknife.Paper.prop_8` |
-| Proposition 9 | Conditional | remark | `NeymanJackknife.Paper.prop_9`, `NeymanJackknife.Paper.prop_9_prop` |
+| Proposition 9 | As stated |  | `NeymanJackknife.Paper.prop_9`, `NeymanJackknife.Paper.prop_9_prop` |
 | Proposition 10 | As stated | remark | `NeymanJackknife.Paper.prop_10`, `NeymanJackknife.Paper.prop_10_counterexample`, `NeymanJackknife.Paper.prop_10_asymptotic` |
 | Equation (NW_start) | As stated |  | `NeymanJackknife.Paper.eq_NW_start` |
-| Theorem 11 | Partial | minor | `NeymanJackknife.Paper.thm_11`, `NeymanJackknife.Paper.thm_11_lam`, `NeymanJackknife.Paper.thm_11_counterexample` |
+| Theorem 11 | As stated | remark | `NeymanJackknife.Paper.thm_11`, `NeymanJackknife.Paper.thm_11_lam`, `NeymanJackknife.Paper.thm_11_counterexample` |
 | Equation (two_stage_NJ) | As stated |  | `NeymanJackknife.Paper.eq_two_stage_NJ`, `NeymanJackknife.Paper.eq_two_stage_NJ_conservative` |
-| Lemma 12 | As stated | nit | `NeymanJackknife.Paper.lemma_12_bias`, `NeymanJackknife.Paper.lemma_12_bias_corrected`, `NeymanJackknife.Paper.lemma_12_counterexample`, `NeymanJackknife.Paper.lemma_12_heteroP`, `NeymanJackknife.Paper.lemma_12_var` |
+| Lemma 12 | As stated | remark | `NeymanJackknife.Paper.lemma_12_bias`, `NeymanJackknife.Paper.lemma_12_bias_corrected`, `NeymanJackknife.Paper.lemma_12_counterexample`, `NeymanJackknife.Paper.lemma_12_heteroP`, `NeymanJackknife.Paper.lemma_12_var` |
 | Corollary 13 | As stated |  | `NeymanJackknife.Paper.cor_13`, `NeymanJackknife.Paper.cor_13_graph` |
-| Section 5.2 IPW estimator | As stated |  | `NeymanJackknife.Paper.ipw_unbiased`, `NeymanJackknife.Paper.ipw_N_nonempty` |
+| Proposition 14 | As stated |  | `NeymanJackknife.Paper.prop_14`, `NeymanJackknife.Paper.prop_14_general` |
+| Section 5.2 IPW estimator | As stated |  | `NeymanJackknife.Paper.ipw_psi`, `NeymanJackknife.Paper.ipw_unbiased`, `NeymanJackknife.Paper.ipw_N_nonempty` |
 | Equation (CE_form) | As stated |  | `NeymanJackknife.Paper.eq_CE_form` |
-| Proposition 15 | As stated | nit | `NeymanJackknife.Paper.prop_15`, `NeymanJackknife.Paper.prop_15_general`, `NeymanJackknife.Paper.prop_15_corrected`, `NeymanJackknife.Paper.prop_15_counterexample` |
+| Proposition 15 | As stated | remark | `NeymanJackknife.Paper.prop_15`, `NeymanJackknife.Paper.prop_15_general`, `NeymanJackknife.Paper.prop_15_corrected`, `NeymanJackknife.Paper.prop_15_counterexample` |
 | Proposition 16 | As stated |  | `NeymanJackknife.Paper.prop_16` |
 | Equation (proxy_form) | As stated |  | `NeymanJackknife.Paper.eq_proxy_form_drop` |
 | Proposition S3 | As stated |  | `NeymanJackknife.Paper.prop_S3`, `NeymanJackknife.Paper.prop_S3_admissible` |
-| Remark after Proposition S3 | Conditional | remark | `NeymanJackknife.Paper.remark_prop_S3`, `NeymanJackknife.Paper.prop_S3_corollary` |
-| Proposition S4 | As stated | nit | `NeymanJackknife.Paper.prop_S4`, `NeymanJackknife.Paper.prop_S4_halo`, `NeymanJackknife.Paper.prop_S4_seff` |
+| Remark after Proposition S3 | As stated |  | `NeymanJackknife.Paper.remark_prop_S3`, `NeymanJackknife.Paper.prop_S3_corollary`, `NeymanJackknife.Paper.remark_prop_S3_neyman` |
+| Proposition S4 | As stated | remark | `NeymanJackknife.Paper.prop_S4`, `NeymanJackknife.Paper.prop_S4_halo`, `NeymanJackknife.Paper.prop_S4_seff` |
 | Remark after Proposition S4 | As stated |  | `NeymanJackknife.Paper.prop_S4_remark` |
 | Lemma S5 | As stated |  | `NeymanJackknife.Paper.lemma_S5`, `NeymanJackknife.Paper.lemma_S5_asymptotic` |
 | Lemma S6 | As stated |  | `NeymanJackknife.Paper.lemma_S6` |
@@ -51,58 +52,54 @@ Generated from the `paper_result` tags in [`Paper.lean`](Paper.lean). Verdicts a
 ### Non-vacuity witnesses
 
 - `NeymanJackknife.Paper.witness_seff` (Lemma 6, Definition 6): Lemma 6 on a concrete rule: `s_eff = 1`.
-- `NeymanJackknife.Paper.witness_joint` (Theorem 1, Theorem 5, Theorem 11, Equation (two_stage_NJ), Lemma 12, Proposition 15, Section 5.2 IPW estimator): One model (two coins, two IPW units, singleton parts) for Theorems 1, 5 and 11 (with a computable proxy and `s_eff = 1`), eq. (two_stage_NJ), Lemma 12 and Prop 15.
+- `NeymanJackknife.Paper.witness_joint` (Theorem 1, Theorem 5): Two coins, two IPW units, singleton parts: Theorem 5 with `s_eff = 1` and a computable proxy (and the finite forms of Lemma 12 and Prop 15).
+- `NeymanJackknife.Paper.witness_thm_11` (Theorem 11): Theorem 11 for two uniform draws on `[0, 1]`, a random coordinate, and the IPW estimator.
+- `NeymanJackknife.Paper.witness_two_stage_NJ` (Equation (two_stage_NJ)): Eq. (two_stage_NJ) on the same model, singleton parts.
+- `NeymanJackknife.Paper.witness_lemma_12` (Lemma 12): Lemma 12 on the same model.
+- `NeymanJackknife.Paper.witness_cor_13` (Corollary 13): Cor 13 on `r + 2` uniform draws, constants free of `r`.
+- `NeymanJackknife.Paper.witness_prop_14` (Proposition 14): Prop 14 on `r + 2` uniform draws, `r → ∞`: every hypothesis holds.
+- `NeymanJackknife.Paper.witness_prop15` (Proposition 15, Section 5.2 IPW estimator): Prop 15 and unbiasedness on two uniform draws.
 - `NeymanJackknife.Paper.witness_prop16` (Proposition 16): Prop 16 on the same model with zero imputations.
 - `NeymanJackknife.Paper.witness_prop10` (Proposition 10): Prop 10 on the 6-cycle with `s = M = 1`.
 - `NeymanJackknife.Paper.witness_propS4` (Proposition S4): Prop S4 on the edgeless graph on two vertices.
 - `NeymanJackknife.Paper.witness_var_le_E_njVar_bool_applied` (Theorem 1): The hypotheses of `var_le_E_njVar_bool` are satisfiable.
-- `NeymanJackknife.Paper.witness_nj_conservative_indep_min_applied` (Theorem 11): The hypotheses of `nj_conservative_indep_min` are satisfiable.
-- `NeymanJackknife.Paper.witness_nj_conservative_parts_applied` (Equation (two_stage_NJ)): The hypotheses of `nj_conservative_parts` are satisfiable.
-- `NeymanJackknife.Paper.witness_robust_asymptotic_applied` (Lemma S5): The hypotheses of `robust_asymptotic` are satisfiable.
+- `NeymanJackknife.Paper.witness_robust_asymptotic_applied` (Lemma S5): Lemma S5, asymptotic form, on `m + 1` fair coins, `m → ∞`.
 
 ### Not formalized
 
-- **Proposition 14**: Coverage of the Wald interval: needs a CLT for `τ̂` in the §5 setting and `V̂/Var τ̂ → 1`; not attempted.
-- **Lemma S1** (remark): The gap of permutation-invariant rules on the CRD: needs the spectrum of the Johnson scheme. The triage note's suspected gap in its proof (`χ_d` to `χ_1`) is not an error.
+- **Lemma S1** (remark): The gap of permutation-invariant rules on the CRD: needs the eigenvalues of the Gibbs kernel on every level of the Johnson scheme. The step from `χ_d` to `χ_1` in its proof is correct.
 - **Lemma S2**: The gap of stratified rules: needs the Johnson-scheme spectrum within strata; checked numerically in Python.
-- **Examples 1–3**: Examples 1–3 (RGCR, CGD, requester designs): illustrations.
+- **Examples 1–3**: Examples 1–3 (RGCR, CGD, requester designs): each states the exposure sets of a design. Correct by hand, and for Examples 2 and 3 by an exhaustive check on small graphs.
 
 ## Build and checks
 
 - Build: `lake build ExperimentLib.Papers.NeymanJackknife.Paper`. Every tagged declaration uses only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lake exe results_index` refuses to write the index otherwise.
-- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.TwoStageInterference.CompleteRandomization`, `Causalean.Experimentation.TwoStageInterference.VarianceConservative`, `ExperimentLib.Core.Probability.FibreExpectation`, `ExperimentLib.Core.Probability.Hoeffding`, `ExperimentLib.Statistics.DesignBased.Variance`.
+- Imports from elsewhere in this library or from vendored Causalean: `Causalean.Experimentation.TwoStageInterference.CompleteRandomization`, `Causalean.Experimentation.TwoStageInterference.VarianceConservative`, `ExperimentLib.Core.Probability.FibreExpectation`, `ExperimentLib.Core.Probability.Hoeffding`, `ExperimentLib.Probability.CentralLimitTheorem.DependencyGraph`, `ExperimentLib.Statistics.DesignBased.Variance`.
 - Exact-arithmetic mirror: `uv run --with pytest pytest -q tests/test_exact_neyman_jackknife.py`.
 <!-- END GENERATED -->
 ## Formalization Notes
 
-Every result checked holds as printed, or with a hypothesis that the paper uses implicitly, and
-every identity in §4 (the CRD formula, the Neyman and Newey–West connections, the network HAC
-form) checks exactly. Where a hypothesis is implicit, the note gives a Lean counterexample and the
-version the formalization proves. The full argument is in
+The review found no error in the paper beyond degenerate cases. The full argument is in
 [`docs/notes/park-wager-neyman-jackknife-proof-check.md`](../../../docs/notes/park-wager-neyman-jackknife-proof-check.md).
 
-- **Theorems 1, 5, and 11** need `s_eff > 0` for the estimator `(m/s_eff) ∑ …` to be defined.
-  Definition 6 allows `s_eff = 0`, and the proof of Theorem 11 dismisses that case as trivial,
-  which is right if `m/0 = ∞` and `∞ · 0` stays undefined. Under Lean's `m/0 = 0` the bound fails:
-  with one fair coin and `S = ∅`, `V̂ = 0` while `Var f = 1/4`. The formal statements assume
-  `0 < s_eff`.
-- **Lemma 12 and Proposition 15** hold as printed in the IPW setting, where `Nᵢ ≠ ∅` follows from
-  positive propensities and `TᵢCᵢ = 0`. Their proofs use only boundedness and locality, and read
-  for general bounded unit statistics they need `Nᵢ ≠ ∅`: a unit with `Nᵢ = ∅` has `νᵢ = 0` and
-  makes `∑ᵢ (νᵢ − 1)` too small. For Lemma 12 with three units and two fair coins, the true gap is
-  `1/18` and the printed bound is `0`. The formalization proves the printed bounds under
-  `Nᵢ ≠ ∅` and versions with `(νᵢ − 1)⁺` that need nothing.
-- **Proposition 10's** hypothesis `s + 2M ≤ n/2` is needed. The identity holds under the weaker
-  `2L ≤ n + 1`, with `L = s + 2M`, and fails beyond it: `n = 4` and `s = M = 1` give `V̂ = 2`
-  against `4`. This documents necessity and does not refute the proposition. The paper does not
-  define "circular Bartlett weights"; the formalization uses `max(0, 1 − d/L)`, the weights the
-  proof produces.
-- **Propositions 7 and 9** and the remark after Proposition S3 rest on the closed-form `s_eff` of
-  Proposition 7. Lean proves only that the true `s_eff` is at most that value, so these results are
-  conditional on the equality, which the Python mirror confirms numerically. This includes the
-  conservativeness of the CRD Neyman Jackknife itself.
-- **Lemma 6** holds for any product design over finite alphabets, not only Bernoulli, and the
-  paper's spectral gap coincides with the variational gap used in its proofs.
-- Small points: the drop-and-recompute proxies of §4.3, §5, and Proposition S4 divide by
-  `n − |D_k|`, so `|D_k| < n` is implicit, and the spectral-gap lower bounds in Propositions 7
-  and 8 and Lemmas S1 and S2 are not formalized.
+- **Theorems 1, 5, and 11** presuppose `s_eff > 0`, since the estimator is `(m/s_eff) ∑ …`. The
+  formal statements assume it. Under Lean's `m/0 = 0` the excluded case has `V̂ = 0` while
+  `Var f = 1/4` (one fair coin, `S = ∅`).
+- **Section 5** (Theorem 11, Lemma 12, Corollary 13, Propositions 14 to 16) is proved for
+  independent entries in arbitrary measurable spaces. The proofs use a Hoeffding decomposition for
+  commuting projections (`Projections.lean`).
+- **Proposition 14** (coverage) is proved for sequences of experiments with constants free of `n`.
+  It combines a dependency-graph CLT with `V̂/E V̂ → 1` from below and `E V̂ ≥ Var τ̂`.
+- **Lemma 12 and Proposition 15** hold as printed for the IPW estimator, where `Nᵢ ≠ ∅` follows from
+  positive propensities and `TᵢCᵢ = 0`. For general bounded local statistics their bias bounds need
+  `Nᵢ ≠ ∅`, or `(νᵢ − 1)⁺` in place of `νᵢ − 1`; Lean has a counterexample for each.
+- **Proposition 10** needs a bandwidth condition. The identity holds under `2L ≤ n + 1`, with
+  `L = s + 2M`, slightly weaker than the paper's `s + 2M ≤ n/2`, and fails at `n = 4`, `s = M = 1`.
+  The formalization uses the weights `max(0, 1 − d/L)`, which the paper's proof produces.
+- **Proposition 7** is partial: Lean proves the formulas, and that the true `s_eff` is at most the
+  closed form. The matching lower bound, on which the conservativeness of the CRD Neyman Jackknife
+  rests, is checked by hand and in Python. Proposition 9 and the remark after Proposition S3 are
+  about the closed form and do not depend on it.
+- **Proposition 8** has only its coefficient algebra, and **Proposition S7** only a finite core.
+- **Lemma 6** holds for any product design over finite alphabets, not only Bernoulli.
+- **Not formalized:** Lemmas S1 and S2, and Examples 1 to 3.
